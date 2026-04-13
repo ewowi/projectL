@@ -18,7 +18,7 @@
         <link rel="prev" href="../design/">
       
       
-        <link rel="next" href="../iterations/">
+        <link rel="next" href="../standards-and-guidelines/">
       
       
         
@@ -305,6 +305,25 @@
   
   
     <li class="md-tabs__item">
+      <a href="../standards-and-guidelines/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Standards and Guidelines
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
       <a href="../iterations/" class="md-tabs__link">
         
   
@@ -519,6 +538,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Build and Cross-compilation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#first-demo-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First Demo Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#desktop-packaging-electron" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Desktop Packaging: Electron
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -526,6 +573,17 @@
     <span class="md-ellipsis">
       
         ESP-IDF vs Arduino Framework
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#platform-abstraction-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Platform Abstraction Layer
       
     </span>
   </a>
@@ -652,6 +710,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../standards-and-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../iterations/" class="md-nav__link">
         
   
@@ -707,6 +792,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Build and Cross-compilation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#first-demo-scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First Demo Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#desktop-packaging-electron" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Desktop Packaging: Electron
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -714,6 +827,17 @@
     <span class="md-ellipsis">
       
         ESP-IDF vs Arduino Framework
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#platform-abstraction-layer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Platform Abstraction Layer
       
     </span>
   </a>
@@ -860,6 +984,17 @@
 <li>The core runtime compiles and runs on PC without hardware present, so most development and debugging happens on PC.</li>
 </ul>
 <p><strong>Iteration 1 targets PC first.</strong> ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.</p>
+<h3 id="first-demo-scope">First Demo Scope<a class="headerlink" href="#first-demo-scope" title="Permanent link">&para;</a></h3>
+<p>The smallest runnable demo on PC is:</p>
+<ul>
+<li><strong>Scheduler</strong> running the hot path.</li>
+<li><strong>One effect Module</strong> producing pixel output.</li>
+<li><strong>One output driver Module</strong> consuming it (a simple PC-native visualizer is sufficient).</li>
+<li><strong>Web UI</strong> served by the runtime, rendering the effect Module's JSON controls.</li>
+</ul>
+<p>This is the agreed scope for the first end-to-end walking skeleton. Anything beyond it (multiple Modules, persistence, real hardware) is deferred until the skeleton works.</p>
+<h3 id="desktop-packaging-electron">Desktop Packaging: Electron<a class="headerlink" href="#desktop-packaging-electron" title="Permanent link">&para;</a></h3>
+<p><a href="https://github.com/ewowi/ESP32Devices">ESP32Devices</a> is an Electron + Node.js app that discovers MoonLight devices on the network via UDP. It was quick to set up and is a candidate pattern for a projectMM desktop companion — a host that runs the runtime (or connects to remote instances) and presents the frontend in a native window. Whether Electron is the right choice for the primary PC <em>runtime</em> target (as opposed to a companion app) is open: its footprint is much larger than a plain binary, but it gives us cross-OS packaging for free. Evaluated alongside other options in a later cycle.</p>
 <hr />
 <h2 id="esp-idf-vs-arduino-framework">ESP-IDF vs Arduino Framework<a class="headerlink" href="#esp-idf-vs-arduino-framework" title="Permanent link">&para;</a></h2>
 <p><strong>Status:</strong> open.</p>
@@ -903,6 +1038,27 @@
 <p><strong>Direction:</strong> favor ESP-IDF, particularly for newer boards (ESP32-P4) where ESP-IDF exposes hardware capabilities not available through the Arduino layer. The key enabler is a <strong>platform abstraction layer</strong> that mediates between Arduino-style calls and ESP-IDF calls on ESP32, and between ESP32, rPi, and PC on the other axis. This keeps Modules portable and lets the underlying framework change without rewriting Module code.</p>
 <p><strong>Criterion:</strong> the decision rests primarily on whether the light driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive lights cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.</p>
 <p><strong>Action for a later cycle:</strong> prototype the minimum viable light output driver under pure ESP-IDF and measure.</p>
+<hr />
+<h2 id="platform-abstraction-layer">Platform Abstraction Layer<a class="headerlink" href="#platform-abstraction-layer" title="Permanent link">&para;</a></h2>
+<p>The platform abstraction layer (PAL) mediates two independent axes:</p>
+<ul>
+<li><strong>Framework axis (ESP32 only):</strong> ESP-IDF vs Arduino-on-ESP-IDF.</li>
+<li><strong>Platform axis:</strong> ESP32 vs Raspberry Pi vs PC.</li>
+</ul>
+<p>These are kept decoupled so that swapping the ESP32 framework does not touch rPi or PC code, and vice versa.</p>
+<p><strong>Starting reference:</strong> MoonLight's in-progress <a href="https://github.com/MoonModules/MoonLight/tree/main/src/MoonBase/utilities"><code>pal.h</code> / <code>pal_espidf.cpp</code></a>. It is a work in progress and needs to be thought through further before it graduates into projectMM.</p>
+<p><strong>Minimal API surface (provisional):</strong></p>
+<ul>
+<li>GPIO read/write</li>
+<li>High-resolution timers</li>
+<li>Filesystem (read/write/list, LittleFS on ESP32, POSIX elsewhere)</li>
+<li>Network sockets and discovery</li>
+<li>Thread/task creation and pinning</li>
+<li>Light output drivers (GPIO-based and network: Art-NET, DDP, E1.31)</li>
+</ul>
+<p><strong>Hot-path constraint.</strong> The PAL sits on the hot path. It must not add measurable overhead. On ESP32, small wrappers are marked <code>inline</code> (or <code>static inline</code> in headers) so the compiler eliminates the call; on PC/rPi the cost is negligible and overhead is not a concern. Whether <code>inline</code> alone is sufficient on ESP32 is a question for measurement once the first real Module is running on hardware.</p>
+<p><strong>Testing benefit.</strong> The PAL doubles as a testing seam. Platform-specific calls buried inside Module code are hard to test, which in practice tends to produce trivial tests that only check compilation. If those calls go through the PAL, a test implementation of the PAL lets non-trivial tests run on PC without hardware — and tests for the PAL itself can target each platform separately. See <a href="../standards-and-guidelines/#testing">standards-and-guidelines.md</a> for the non-trivial-test rule.</p>
+<p><strong>Open:</strong> the full PAL API surface, and a clean pattern for declaring platform-specific implementations without leaking <code>#ifdef</code> into Modules.</p>
 <hr />
 <h2 id="candidate-third-party-libraries">Candidate Third-party Libraries<a class="headerlink" href="#candidate-third-party-libraries" title="Permanent link">&para;</a></h2>
 <p>Libraries currently in use across MoonLight that we may adopt, replace, or drop:</p>
