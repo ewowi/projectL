@@ -899,8 +899,8 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Criterion:</strong> the decision rests primarily on whether the LED driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive LEDs cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.</p>
-<p><strong>Action for a later cycle:</strong> prototype the minimum viable LED driver under pure ESP-IDF and measure.</p>
+<p><strong>Criterion:</strong> the decision rests primarily on whether the light driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive lights cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.</p>
+<p><strong>Action for a later cycle:</strong> prototype the minimum viable light output driver under pure ESP-IDF and measure.</p>
 <hr />
 <h2 id="candidate-third-party-libraries">Candidate Third-party Libraries<a class="headerlink" href="#candidate-third-party-libraries" title="Permanent link">&para;</a></h2>
 <p>Libraries currently in use across MoonLight that we may adopt, replace, or drop:</p>
@@ -915,7 +915,7 @@
 <tbody>
 <tr>
 <td><a href="https://github.com/FastLED/FastLED">FastLED</a></td>
-<td>LED driving</td>
+<td>LED / light driving</td>
 <td>Arduino-oriented; see ESP-IDF question above</td>
 </tr>
 <tr>
@@ -986,7 +986,7 @@
 <h2 id="open-implementation-questions">Open Implementation Questions<a class="headerlink" href="#open-implementation-questions" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>ESP-IDF vs Arduino</strong> — see above.</li>
-<li><strong>LED driver under ESP-IDF</strong> — feasibility of FastLED alternative or port.</li>
+<li><strong>Light output driver under ESP-IDF</strong> — feasibility of FastLED alternative or port.</li>
 <li><strong>Simulator coverage</strong> — how far can Wokwi/WASM take us?</li>
 <li><strong>Hardware-in-the-loop</strong> — what does an affordable, reliable setup look like?</li>
 <li><strong>Installer strategy per platform</strong> — deferred.</li>

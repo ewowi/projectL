@@ -782,7 +782,7 @@
 <p><strong>Working name:</strong> projectMM (MM = MoonModules). Temporary name — may change before first release.</p>
 </blockquote>
 <p>A cross-platform, open-source runtime for <strong>modular, loop-driven processes</strong>. Small units of work (<code>Modules</code>) with a <code>setup()</code>/<code>loop()</code> lifecycle, scheduled as fast as possible across ESP32, Raspberry Pi, and PC.</p>
-<p>The entry domain is LED animation. The runtime is shaped to fit audio processing, sensor pipelines, and other repeating-process domains without modification.</p>
+<p>The entry domain is light control — LEDs and other light sources, driven directly via GPIO or over a network (Art-NET, DDP, E1.31). The runtime is shaped to fit audio processing, sensor pipelines, and other repeating-process domains without modification.</p>
 <p><strong>Full docs:</strong> <a href="https://ewowi.github.io/projectMM">projectMM</a></p>
 <hr />
 <h2 id="why-we-are-building-this">Why We Are Building This<a class="headerlink" href="#why-we-are-building-this" title="Permanent link">&para;</a></h2>
@@ -792,11 +792,11 @@
 <li><strong>Technical debt compounds.</strong> Every system we have shipped or contributed to eventually hit a wall where the cost of adding features exceeded the value delivered. Rather than paying that tax again on an inherited codebase, we want to start clean with explicit anti-debt practices baked into the process.</li>
 <li><strong>Contribution friction is real.</strong> Past projects have been effectively single-maintainer despite being open source. We want to design the system — its code, its documentation, its module boundaries — so that a new contributor (human or AI) can make a meaningful change on day one.</li>
 <li><strong>Cross-platform from the start.</strong> Previous projects started MCU-first and bolted on desktop support later, which never felt native. projectMM treats PC, Raspberry Pi, and ESP32 as peer targets from commit #1.</li>
-<li><strong>A generic runtime beats a domain-specific one.</strong> LED animation is our entry domain, but the same runtime shape (modules with a setup/loop lifecycle, a hot path, JSON-driven UI) fits audio processing, sensor pipelines, and other repeating-process domains. Designing generically costs little extra now and buys optionality later.</li>
+<li><strong>A generic runtime beats a domain-specific one.</strong> Light control (LEDs and other lights, via GPIO or network) is our entry domain, but the same runtime shape (modules with a setup/loop lifecycle, a hot path, JSON-driven UI) fits audio processing, sensor pipelines, and other repeating-process domains. Designing generically costs little extra now and buys optionality later.</li>
 </ul>
 <hr />
 <h2 id="vision">Vision<a class="headerlink" href="#vision" title="Permanent link">&para;</a></h2>
-<p>Build a cross-platform, open-source runtime for <strong>modular, loop-driven processes</strong> — small units of work with a setup/loop lifecycle that the runtime schedules as fast as possible. The first domain is LED animation and driving; the runtime is designed so that audio processing, sensor pipelines, and other repeating-process domains fit the same shape.</p>
+<p>Build a cross-platform, open-source runtime for <strong>modular, loop-driven processes</strong> — small units of work with a setup/loop lifecycle that the runtime schedules as fast as possible. The first domain is light control — LEDs and other light sources driven via GPIO or network protocols (Art-NET, DDP, E1.31); the runtime is designed so that audio processing, sensor pipelines, and other repeating-process domains fit the same shape.</p>
 <hr />
 <h2 id="core-principles">Core Principles<a class="headerlink" href="#core-principles" title="Permanent link">&para;</a></h2>
 <ul>

@@ -875,7 +875,7 @@
                              |
 +----------------------------v---------------------------------+
 |                    Platform Abstraction                      |
-|        GPIO  |  Net  |  FS  |  Audio  |  LED drivers         |
+|  GPIO  |  Net (Art-NET / DDP / E1.31)  |  FS  |  Audio  |  Light drivers  |
 +----+-----------------------+-----------------------+---------+
      |                       |                       |
 +----v------+         +------v-----+         +-------v------+
@@ -898,16 +898,16 @@
 <li>Publishes a JSON description of its controls and state.</li>
 <li>May declare inputs and outputs that connect it to other Modules (mechanism TBD — see <a href="../design/">design.md</a>).</li>
 </ul>
-<p>LED effects, LED layouts and drivers, audio processors, sensor readers, and network bridges are all Modules. The runtime treats them identically.</p>
+<p>Light effects, light layouts and drivers (GPIO-based and network), audio processors, sensor readers, and network bridges are all Modules. The runtime treats them identically.</p>
 <h3 id="hot-path">Hot Path<a class="headerlink" href="#hot-path" title="Permanent link">&para;</a></h3>
 <p>The hot path is the sequence executed every scheduler tick:</p>
 <ol>
 <li>Run <code>loop()</code> for each active Module, in a defined order.</li>
-<li>Flush output drivers (e.g. push pixel buffers to LED strips, write audio frames to an audio device).</li>
+<li>Flush output drivers (e.g. push pixel buffers to LED strips or network light controllers (Art-NET, DDP, E1.31), write audio frames to an audio device).</li>
 </ol>
 <p>The hot path is <strong>measured and budgeted</strong>. A Module that blows its budget is a bug, not a feature request. Timings are exposed to the frontend so regressions are visible.</p>
 <h3 id="platform-abstraction">Platform Abstraction<a class="headerlink" href="#platform-abstraction" title="Permanent link">&para;</a></h3>
-<p>A thin layer that exposes GPIO, networking, filesystem, audio I/O, and LED drivers with the same API across platforms where possible. Modules depend on this layer, not on the raw platform.</p>
+<p>A thin layer that exposes GPIO, networking, filesystem, audio I/O, and light output drivers (GPIO-based and network) with the same API across platforms where possible. Modules depend on this layer, not on the raw platform.</p>
 <h3 id="control-interfaces">Control Interfaces<a class="headerlink" href="#control-interfaces" title="Permanent link">&para;</a></h3>
 <p>External tools control a projectMM instance through:</p>
 <ul>
