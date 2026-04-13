@@ -1,0 +1,53 @@
+site_name: projectMM
+site_url: https://moonmodules.org/projectMM
+site_description: Cross-platform, open-source runtime for modular, loop-driven processes
+site_author: MoonModules
+
+repo_name: MoonModules/projectMM
+repo_url: https://github.com/MoonModules/projectMM
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - Process: process.md
+  - Architecture: architecture.md
+  - Design: design.md
+  - Implementation: implementation.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+plugins:
+  - search
