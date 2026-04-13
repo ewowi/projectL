@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/iterations/">
       
       
-        <link rel="prev" href="../modules/">
+        <link rel="prev" href="../modules/hello-module/">
       
       
       
@@ -338,17 +338,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../modules/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../modules/" class="md-tabs__link">
+          
+  
   
   Modules
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -586,9 +587,25 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../modules/" class="md-nav__link">
+    
+    
+    
+    
+      
+      
         
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -602,7 +619,79 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/hello-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -938,7 +1027,7 @@
   <a href="#phase-1-hello-scheduler" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 1 — Hello, scheduler
+        Phase 1 — Hello, scheduler ✅
       
     </span>
   </a>
@@ -949,7 +1038,7 @@
   <a href="#phase-2-the-module-lifecycle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 2 — The Module lifecycle
+        Phase 2 — The Module lifecycle ✅
       
     </span>
   </a>
@@ -1304,7 +1393,7 @@
   <a href="#phase-1-hello-scheduler" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 1 — Hello, scheduler
+        Phase 1 — Hello, scheduler ✅
       
     </span>
   </a>
@@ -1315,7 +1404,7 @@
   <a href="#phase-2-the-module-lifecycle" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 2 — The Module lifecycle
+        Phase 2 — The Module lifecycle ✅
       
     </span>
   </a>
@@ -1578,7 +1667,7 @@
 <hr />
 <h2 id="iteration-5-phased-plan">Iteration 5 — Phased Plan<a class="headerlink" href="#iteration-5-phased-plan" title="Permanent link">&para;</a></h2>
 <p>Iteration 4's answers describe a complete walking skeleton. That is more than one iteration's worth of work, so iteration 5 executes it in phases, simple to complex. <strong>Every phase ends with tested and documented code</strong> — no phase merges without doctest cases and a doc page. doctest runs in CI on the iteration-4 matrix (macOS native + <code>esp32dev</code>) from phase 1 onward.</p>
-<h3 id="phase-1-hello-scheduler">Phase 1 — Hello, scheduler<a class="headerlink" href="#phase-1-hello-scheduler" title="Permanent link">&para;</a></h3>
+<h3 id="phase-1-hello-scheduler">Phase 1 — Hello, scheduler ✅<a class="headerlink" href="#phase-1-hello-scheduler" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> the smallest thing that proves the toolchain works end to end.</p>
 <ul>
 <li>A <code>main</code> entry point on PC that prints <code>"projectMM hello"</code> and exits.</li>
@@ -1590,7 +1679,8 @@
 <li>Doc page: <code>docs/modules/index.md</code> placeholder + a short "how to build" page.</li>
 </ul>
 <p><strong>Done when:</strong> a green CI run on a fresh clone, no Modules yet.</p>
-<h3 id="phase-2-the-module-lifecycle">Phase 2 — The Module lifecycle<a class="headerlink" href="#phase-2-the-module-lifecycle" title="Permanent link">&para;</a></h3>
+<p><strong>Result (commit <code>4d853d9</code>):</strong> CI green. Build logs: <a href="../build-logs/build-pc.log">build-logs/build-pc.log</a>, <a href="../build-logs/build-esp32.log">build-logs/build-esp32.log</a>. Git hooks auto-installed via CMake (PC) and PlatformIO <code>extra_scripts</code> (ESP32).</p>
+<h3 id="phase-2-the-module-lifecycle">Phase 2 — The Module lifecycle ✅<a class="headerlink" href="#phase-2-the-module-lifecycle" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> one Module the scheduler can call.</p>
 <ul>
 <li><code>Module</code> base class with <code>setup()</code>, <code>loop()</code>, <code>teardown()</code>.</li>
@@ -1601,6 +1691,7 @@
 <li>Doc page for HelloModule.</li>
 </ul>
 <p><strong>Done when:</strong> HelloModule runs on both targets and timings are printed.</p>
+<p><strong>Result:</strong> 4 doctest cases, 14 assertions, all passing (<a href="../build-logs/run-tests.log">build-logs/run-tests.log</a>). PC timing table in <a href="../build-logs/run-pc.log">build-logs/run-pc.log</a>. ESP32: 52 000 fps, RAM 4.2%, Flash 11.0% (<a href="../build-logs/run-esp32.log">build-logs/run-esp32.log</a>, <a href="../build-logs/build-esp32.log">build-logs/build-esp32.log</a>). HelloModule doc: <a href="../modules/hello-module/">docs/modules/hello-module.md</a>.</p>
 <h3 id="phase-3-channels-array-and-the-first-effect">Phase 3 — Channels array and the first effect<a class="headerlink" href="#phase-3-channels-array-and-the-first-effect" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> producer/consumer hand-off with real pixel data.</p>
 <ul>

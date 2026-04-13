@@ -342,17 +342,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../modules/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../modules/" class="md-tabs__link">
+          
+  
   
   Modules
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -657,10 +658,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#run-tests" class="md-nav__link">
+  <a href="#run-and-capture-output" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run tests
+        Run and capture output
       
     </span>
   </a>
@@ -668,10 +669,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#capture-build-log-locally" class="md-nav__link">
+  <a href="#run-tests-and-capture-output" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capture build log locally
+        Run tests and capture output
       
     </span>
   </a>
@@ -696,10 +697,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#capture-build-log-and-footprint-locally" class="md-nav__link">
+  <a href="#flash-and-run-on-a-device" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capture build log and footprint locally
+        Flash and run on a device
       
     </span>
   </a>
@@ -708,6 +709,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log files
+      
+    </span>
+  </a>
   
 </li>
       
@@ -774,9 +786,25 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../modules/" class="md-nav__link">
+    
+    
+    
+    
+      
+      
         
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
@@ -790,7 +818,79 @@
   
   
 
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/hello-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -911,10 +1011,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#run-tests" class="md-nav__link">
+  <a href="#run-and-capture-output" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Run tests
+        Run and capture output
       
     </span>
   </a>
@@ -922,10 +1022,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#capture-build-log-locally" class="md-nav__link">
+  <a href="#run-tests-and-capture-output" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capture build log locally
+        Run tests and capture output
       
     </span>
   </a>
@@ -950,10 +1050,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#capture-build-log-and-footprint-locally" class="md-nav__link">
+  <a href="#flash-and-run-on-a-device" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Capture build log and footprint locally
+        Flash and run on a device
       
     </span>
   </a>
@@ -962,6 +1062,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#log-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Log files
+      
+    </span>
+  </a>
   
 </li>
       
@@ -1018,7 +1129,7 @@
 <li><strong>PC:</strong> <code>cmake -B build</code> (the configure step) installs the hooks.</li>
 <li><strong>ESP32:</strong> <code>platformio run</code> installs the hooks via <code>scripts/install_hooks.py</code>.</li>
 </ul>
-<p>The pre-commit hook stages any existing <code>build-pc.log</code> and <code>build-esp32.log</code> before each commit, so build logs travel with the code without any extra steps. The build itself is never run by the hook — run it manually first, then commit.</p>
+<p>The pre-commit hook stages any existing build and run logs before each commit, so logs travel with the code automatically. The build itself is never run by the hook — run it manually first, then commit.</p>
 <p>If you need to install the hooks without building (e.g. documentation-only work):</p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>core.hooksPath<span class="w"> </span>.githooks
 </code></pre></div>
@@ -1028,7 +1139,7 @@
 <ul>
 <li>CMake ≥ 3.16</li>
 <li>A C++17-capable compiler (Clang, GCC, or MSVC)</li>
-<li>Git (used by CMake's FetchContent to download <a href="https://github.com/doctest/doctest">doctest</a> at configure time)</li>
+<li>Git (used by CMake to download <a href="https://github.com/doctest/doctest">doctest</a> at configure time)</li>
 </ul>
 <h3 id="esp32-esp32dev">ESP32 (<code>esp32dev</code>)<a class="headerlink" href="#esp32-esp32dev" title="Permanent link">&para;</a></h3>
 <ul>
@@ -1038,50 +1149,98 @@
 <hr />
 <h2 id="pc-build">PC Build<a class="headerlink" href="#pc-build" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release
-cmake<span class="w"> </span>--build<span class="w"> </span>build
-./build/projectMM
+cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-pc.log
+</code></pre></div>
+<h3 id="run-and-capture-output">Run and capture output<a class="headerlink" href="#run-and-capture-output" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>build/projectMM<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/run-pc.log
 </code></pre></div>
 <p>Expected output:</p>
 <div class="highlight"><pre><span></span><code>projectMM hello
+[HelloModule] setup
+[HelloModule] tick 100
+...
+Module                       ticks    avg ms    min ms    max ms       fps
+HelloModule                   1000    0.0000    0.0000    0.0010  ...
+[HelloModule] teardown after 1000 ticks
 </code></pre></div>
-<h3 id="run-tests">Run tests<a class="headerlink" href="#run-tests" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--output-on-failure
+<h3 id="run-tests-and-capture-output">Run tests and capture output<a class="headerlink" href="#run-tests-and-capture-output" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>build/tests/tests<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/run-tests.log
 </code></pre></div>
-<h3 id="capture-build-log-locally">Capture build log locally<a class="headerlink" href="#capture-build-log-locally" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-pc.log
+<p>Expected output:</p>
+<div class="highlight"><pre><span></span><code>[doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+[doctest] assertions: 14 | 14 passed | 0 failed |
+[doctest] Status: SUCCESS!
 </code></pre></div>
 <hr />
 <h2 id="esp32-build">ESP32 Build<a class="headerlink" href="#esp32-build" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run
-</code></pre></div>
-<p>To flash and monitor:</p>
-<div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run<span class="w"> </span>--target<span class="w"> </span>upload
-platformio<span class="w"> </span>device<span class="w"> </span>monitor
-</code></pre></div>
-<p>Expected serial output:</p>
-<div class="highlight"><pre><span></span><code>projectMM hello
-</code></pre></div>
-<h3 id="capture-build-log-and-footprint-locally">Capture build log and footprint locally<a class="headerlink" href="#capture-build-log-and-footprint-locally" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-esp32.log
 grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;^(RAM|Flash):&quot;</span><span class="w"> </span>build-logs/build-esp32.log
 </code></pre></div>
-<p>Expected footprint output (phase 1 baseline):</p>
-<div class="highlight"><pre><span></span><code>RAM:   [          ]   4.2% (used 13724 bytes from 327680 bytes)
-Flash: [=         ]  10.9% (used 142569 bytes from 1310720 bytes)
+<p>These numbers grow as Modules are added. The CI step summary shows them on every run for easy tracking.</p>
+<h3 id="flash-and-run-on-a-device">Flash and run on a device<a class="headerlink" href="#flash-and-run-on-a-device" title="Permanent link">&para;</a></h3>
+<p>Connect your ESP32 via USB, then:</p>
+<div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh<span class="w">          </span><span class="c1"># flash + capture 30 s of serial output</span>
+scripts/flash-and-monitor.sh<span class="w"> </span><span class="m">60</span><span class="w">       </span><span class="c1"># capture for 60 s instead</span>
 </code></pre></div>
-<p>These numbers grow as Modules are added. The CI footprint summary (visible in each GitHub Actions run under the ESP32 job's summary tab) lets you track changes over time without flashing hardware.</p>
+<p>This flashes the firmware and saves the serial output to <code>build-logs/run-esp32.log</code>, which the pre-commit hook will stage automatically on your next commit.</p>
+<p>To flash and monitor interactively (no log capture):</p>
+<div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run<span class="w"> </span>--target<span class="w"> </span>upload
+platformio<span class="w"> </span>device<span class="w"> </span>monitor
+</code></pre></div>
+<hr />
+<h2 id="log-files">Log files<a class="headerlink" href="#log-files" title="Permanent link">&para;</a></h2>
+<p>All logs live in <code>build-logs/</code> and are committed alongside the code so the history of build output and run output is visible in git.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+<th>Captured by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>build-pc.log</code></td>
+<td>CMake build output</td>
+<td><code>cmake --build ... \| tee</code></td>
+</tr>
+<tr>
+<td><code>build-esp32.log</code></td>
+<td>PlatformIO build + RAM/Flash footprint</td>
+<td><code>platformio run \| tee</code></td>
+</tr>
+<tr>
+<td><code>run-pc.log</code></td>
+<td>PC runtime output (timing table)</td>
+<td><code>build/projectMM \| tee</code></td>
+</tr>
+<tr>
+<td><code>run-tests.log</code></td>
+<td>doctest results (all test cases + assertions)</td>
+<td><code>build/tests/tests \| tee</code></td>
+</tr>
+<tr>
+<td><code>run-esp32.log</code></td>
+<td>ESP32 serial output</td>
+<td><code>scripts/flash-and-monitor.sh</code></td>
+</tr>
+</tbody>
+</table>
+<p>The pre-commit hook stages whichever of these exist before each commit.</p>
 <hr />
 <h2 id="project-layout">Project layout<a class="headerlink" href="#project-layout" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>src/
   main.cpp          Entry point (PC and ESP32, #ifdef ARDUINO)
-  core/             Module runtime — scheduler, registry (phase 2+)
-  modules/          Module implementations (phase 3+)
+  core/             Module base class, Scheduler, Timing harness
+  modules/          Module implementations
   frontend/         Static HTML/CSS/JS frontend (phase 4+)
 tests/
   test_phase1.cpp   Phase 1 doctest sanity check
-  test_phase2.cpp   Module lifecycle tests (phase 2+)
+  test_phase2.cpp   Module lifecycle and Scheduler tests
 docs/
   modules/          Per-module documentation pages
+build-logs/         Build and run logs (committed)
+scripts/            Helper scripts (hook install, flash-and-monitor)
 </code></pre></div>
 <hr />
 <h2 id="ci">CI<a class="headerlink" href="#ci" title="Permanent link">&para;</a></h2>
@@ -1098,15 +1257,16 @@ docs/
 <tr>
 <td>PC (macOS)</td>
 <td><code>macos-latest</code></td>
-<td>CMake build + doctest suite; full build log in step summary and as artifact</td>
+<td>CMake build → run binary → run tests; all logs in step summary and uploaded as artifact</td>
 </tr>
 <tr>
 <td>ESP32 (<code>esp32dev</code>)</td>
 <td><code>ubuntu-latest</code></td>
-<td>PlatformIO compile; full build log in step summary and as artifact (diff between runs shows new source files and footprint changes)</td>
+<td>PlatformIO compile; build log in step summary and as artifact</td>
 </tr>
 </tbody>
 </table>
+<p>ESP32 hardware flashing is not in CI (no device available). Run <code>scripts/flash-and-monitor.sh</code> locally to test on real hardware.</p>
 <p>See <a href="https://github.com/ewowi/projectMM/blob/main/.github/workflows/ci.yml"><code>.github/workflows/ci.yml</code></a>.</p>
 
 

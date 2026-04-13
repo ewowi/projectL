@@ -18,7 +18,7 @@
         <link rel="prev" href="../standards-and-guidelines/">
       
       
-        <link rel="next" href="../iterations/">
+        <link rel="next" href="hello-module/">
       
       
         
@@ -29,7 +29,7 @@
     
     
       
-        <title>Modules - projectMM</title>
+        <title>Overview - projectMM</title>
       
     
     
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Modules
+              Overview
             
           </span>
         </div>
@@ -342,17 +342,18 @@
     
   
   
-    <li class="md-tabs__item md-tabs__item--active">
-      <a href="./" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
   
   Modules
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -590,6 +591,63 @@
   
   
   
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
     <li class="md-nav__item md-nav__item--active">
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
@@ -605,7 +663,7 @@
   <span class="md-ellipsis">
     
   
-    Modules
+    Overview
   
 
     
@@ -623,7 +681,7 @@
   <span class="md-ellipsis">
     
   
-    Modules
+    Overview
   
 
     
@@ -649,10 +707,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#phase-1" class="md-nav__link">
+  <a href="#phase-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 1
+        Phase 2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-3-upcoming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 (upcoming)
       
     </span>
   </a>
@@ -673,6 +742,42 @@
     </ul>
   
 </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="hello-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
       
     </li>
   
@@ -732,10 +837,21 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#phase-1" class="md-nav__link">
+  <a href="#phase-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 1
+        Phase 2
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#phase-3-upcoming" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 (upcoming)
       
     </span>
   </a>
@@ -778,8 +894,12 @@
 <p>This section documents each Module: what it does, its controls, and any platform constraints. The module system is described in <a href="../architecture/">architecture.md</a>; the Module lifecycle in <a href="../design/#module-lifecycle">design.md</a>.</p>
 </blockquote>
 <hr />
-<h2 id="phase-1">Phase 1<a class="headerlink" href="#phase-1" title="Permanent link">&para;</a></h2>
-<p>No Modules yet. The walking skeleton (phase 3) introduces the first two:</p>
+<h2 id="phase-2">Phase 2<a class="headerlink" href="#phase-2" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="hello-module/">HelloModule</a></strong> — counts ticks and logs every N iterations. Baseline fixture for lifecycle and timing tests.</li>
+</ul>
+<h2 id="phase-3-upcoming">Phase 3 (upcoming)<a class="headerlink" href="#phase-3-upcoming" title="Permanent link">&para;</a></h2>
+<p>The walking skeleton introduces the first two production Modules:</p>
 <ul>
 <li><strong>SineEffectModule</strong> — a 2D sine effect that writes RGB values into its channels array. Controls: <code>frequency</code>, <code>amplitude</code>.</li>
 <li><strong>PreviewModule</strong> — reads from the channels array and streams it to the WebGL previewer in the served frontend. Controls: <code>zoom</code>.</li>
