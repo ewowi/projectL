@@ -4,6 +4,35 @@
 
 ---
 
+## Project Kick-off
+
+*The original brief that started projectMM, rephrased for clarity.*
+
+Build a new open-source software product from scratch. The process is iterative: each cycle takes ideas from any level of abstraction — vision down to implementation detail — and refines them into decisions captured across four living documents: architecture, design, implementation, and standards & guidelines. Each iteration closes with a *Questions and Suggestions* section that seeds the next cycle.
+
+**Platform and runtime requirements from day one:**
+
+- Multi-platform: PC, Raspberry Pi, and MCU (ESP32) as peer targets.
+- Minimal code footprint — the base system must run on small, resource-constrained devices.
+- A hot path: a deterministic, high-frequency execution loop at the core of the runtime.
+- Modular, composable units of functionality (originally described as "nodes and noodles").
+- Support for process flows: modules connected into pipelines.
+- External libraries sourced from GitHub where they earn their place.
+
+**Engineering practices from day one:**
+
+- Automated testing and CI/CD across all target platforms.
+- AI agents as first-class participants in the development workflow.
+- Code written to be understandable by humans (not just executable by machines).
+- Integrated documentation (MkDocs) living alongside the code.
+
+**Interface targets:**
+
+- Backend and frontend, both desktop and mobile.
+- Open source, hosted on GitHub (or equivalent).
+
+---
+
 ## Style
 
 This document uses **we** throughout (not "I"). projectMM is intended as a community project from day one, and the voice should reflect that. Personal anecdotes and single-maintainer history belong in the Background section of the home page, framed as *learnings*, not as authorship.
@@ -29,20 +58,6 @@ A dedicated Standards and Guidelines document will be added in a future iteratio
 - **CI/CD.** Automated build, test, and (where possible) deploy across PC, rPi, and ESP32.
 - **Automated testing.** Unit, integration, and hardware-in-the-loop. Coverage is part of the definition of done.
 - **AI in the workflow.** Code generation and review are AI-assisted. We stay tool-agnostic: currently Claude Code for generation and CodeRabbit for PR review, with active experiments on others (e.g. Mistral Devstral).
-
----
-
-## Parking Lot
-
-Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.
-
-- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. *See [architecture.md](architecture.md).*
-- **Installer / updater.** Easy first install and in-place upgrade across platforms. *See [implementation.md](implementation.md).*
-- **REST and MQTT endpoints.** External control surface. *See [architecture.md](architecture.md).*
-- **Hardware-in-the-loop testing.** Automated deployment to real devices and observation of their output. *See [implementation.md](implementation.md).*
-- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. *See [implementation.md](implementation.md).*
-- **Domain / site hosting.** `moonmodules.org/projectMM` as an initial home, with a possible rename later.
-- **Final project name.** projectMM is a working title.
 
 ---
 
@@ -102,3 +117,17 @@ Items raised but deferred to a later cycle. They are noted here so they are not 
 ### Implementation
 13. **Primary dev platform for iteration 1.** Given the preference for fast iteration, should iteration 1 target the PC build first and bring ESP32 online in iteration 2 or 3?
 14. **ESP-IDF vs Arduino decision criterion.** What concretely decides this? FastLED compatibility is one factor; are there others (RTOS features, build system, community)?
+
+---
+
+## Parking Lot
+
+Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.
+
+- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. *See [architecture.md](architecture.md).*
+- **Installer / updater.** Easy first install and in-place upgrade across platforms. *See [implementation.md](implementation.md).*
+- **REST and MQTT endpoints.** External control surface. *See [architecture.md](architecture.md).*
+- **Hardware-in-the-loop testing.** Automated deployment to real devices and observation of their output. *See [implementation.md](implementation.md).*
+- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. *See [implementation.md](implementation.md).*
+- **Domain / site hosting.** `moonmodules.org/projectMM` as an initial home, with a possible rename later.
+- **Final project name.** projectMM is a working title.
