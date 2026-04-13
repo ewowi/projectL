@@ -595,6 +595,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#first-time-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First-time setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -656,6 +667,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#capture-build-log-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture build log locally
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -669,6 +691,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Build">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#capture-build-log-and-footprint-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture build log and footprint locally
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -810,6 +849,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#first-time-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First-time setup
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#requirements" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -871,6 +921,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#capture-build-log-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture build log locally
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -884,6 +945,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Build">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#capture-build-log-and-footprint-locally" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capture build log and footprint locally
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -934,6 +1012,17 @@
 <p>How to build and run projectMM from source. Architecture is in <a href="../architecture/">architecture.md</a>; the phased implementation plan is in <a href="../iterations/#iteration-5--phased-plan">iterations.md</a>.</p>
 </blockquote>
 <hr />
+<h2 id="first-time-setup">First-time setup<a class="headerlink" href="#first-time-setup" title="Permanent link">&para;</a></h2>
+<p>Git hooks are installed automatically:</p>
+<ul>
+<li><strong>PC:</strong> <code>cmake -B build</code> (the configure step) installs the hooks.</li>
+<li><strong>ESP32:</strong> <code>platformio run</code> installs the hooks via <code>scripts/install_hooks.py</code>.</li>
+</ul>
+<p>The pre-commit hook stages any existing <code>build-pc.log</code> and <code>build-esp32.log</code> before each commit, so build logs travel with the code without any extra steps. The build itself is never run by the hook — run it manually first, then commit.</p>
+<p>If you need to install the hooks without building (e.g. documentation-only work):</p>
+<div class="highlight"><pre><span></span><code>git<span class="w"> </span>config<span class="w"> </span>core.hooksPath<span class="w"> </span>.githooks
+</code></pre></div>
+<hr />
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
 <h3 id="pc-macos-linux-windows">PC (macOS / Linux / Windows)<a class="headerlink" href="#pc-macos-linux-windows" title="Permanent link">&para;</a></h3>
 <ul>
@@ -958,6 +1047,9 @@ cmake<span class="w"> </span>--build<span class="w"> </span>build
 <h3 id="run-tests">Run tests<a class="headerlink" href="#run-tests" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ctest<span class="w"> </span>--output-on-failure
 </code></pre></div>
+<h3 id="capture-build-log-locally">Capture build log locally<a class="headerlink" href="#capture-build-log-locally" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-pc.log
+</code></pre></div>
 <hr />
 <h2 id="esp32-build">ESP32 Build<a class="headerlink" href="#esp32-build" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run
@@ -969,6 +1061,15 @@ platformio<span class="w"> </span>device<span class="w"> </span>monitor
 <p>Expected serial output:</p>
 <div class="highlight"><pre><span></span><code>projectMM hello
 </code></pre></div>
+<h3 id="capture-build-log-and-footprint-locally">Capture build log and footprint locally<a class="headerlink" href="#capture-build-log-and-footprint-locally" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-esp32.log
+grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;^(RAM|Flash):&quot;</span><span class="w"> </span>build-logs/build-esp32.log
+</code></pre></div>
+<p>Expected footprint output (phase 1 baseline):</p>
+<div class="highlight"><pre><span></span><code>RAM:   [          ]   4.2% (used 13724 bytes from 327680 bytes)
+Flash: [=         ]  10.9% (used 142569 bytes from 1310720 bytes)
+</code></pre></div>
+<p>These numbers grow as Modules are added. The CI footprint summary (visible in each GitHub Actions run under the ESP32 job's summary tab) lets you track changes over time without flashing hardware.</p>
 <hr />
 <h2 id="project-layout">Project layout<a class="headerlink" href="#project-layout" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>src/
@@ -997,12 +1098,12 @@ docs/
 <tr>
 <td>PC (macOS)</td>
 <td><code>macos-latest</code></td>
-<td>CMake build + doctest suite</td>
+<td>CMake build + doctest suite; full build log in step summary and as artifact</td>
 </tr>
 <tr>
 <td>ESP32 (<code>esp32dev</code>)</td>
 <td><code>ubuntu-latest</code></td>
-<td>PlatformIO compile</td>
+<td>PlatformIO compile; full build log in step summary and as artifact (diff between runs shows new source files and footprint changes)</td>
 </tr>
 </tbody>
 </table>
