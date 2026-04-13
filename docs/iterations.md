@@ -41,19 +41,14 @@ This document uses **we** throughout (not "I"). projectMM is intended as a commu
 
 ## Standards and Guidelines
 
-A dedicated Standards and Guidelines document will be added in a future iteration. It will cover:
-
-- Coding standards for C/C++ and JS
-- Review criteria and the anti-debt checklist
-- AI usage rules (see [MoonLight's AI guidelines](https://moonmodules.org/MoonLight/develop/standardsguidelines/#artificial-intelligence) as a starting point)
-- Contribution workflow
+The dedicated [Standards and Guidelines](standards-and-guidelines.md) document was added in iteration 3. It covers coding standards for C/C++ and JS, the anti-debt checklist, the human/AI readability rule, non-trivial testing, AI workflow rules, and the contribution workflow.
 
 ---
 
 ## Development Process
 
 - **Iterative cycles.** Each cycle begins by reviewing the previous cycle's *Questions and Suggestions* section and closes by writing a new one.
-  - **Processing a Q&S cycle:** Answers are written directly into the relevant Q&S section of this document. Once complete, prompt with: *"Answers to Questions and Suggestions of iteration X have been added in their section in iterations.md. Please review the answers, move each one to the appropriate document (architecture, design, or implementation) or to the Parking Lot, compact the Q&S section into a reference map with links following the pattern of Questions and Suggestions 1, and add a new Questions and Suggestions section for the next iteration."*
+  - **Processing a Q&S cycle:** Answers are written directly into the relevant Q&S section of this document. Once complete, prompt with: *"Answers to Questions and Suggestions of iteration X have been added in their section in iterations.md. Please review the answers, move each one to the appropriate document (architecture, design, implementation, or standards and guidelines) or to the Parking Lot, compact the Q&S section into a reference map with links following the pattern of Questions and Suggestions 1, and add a new Questions and Suggestions section for the next iteration."*
 - **Top-down refinement.** Ideas flow from vision → architecture → design → implementation, with each layer free to push back on the one above.
 - **Version control.** GitHub is the primary host. The repository is [ewowi/projectMM](https://github.com/ewowi/projectMM) (will be moved/renamed to projectMM under MoonModules when appropriate).
 - **CI/CD.** Automated build, test, and (where possible) deploy across PC, rPi, and ESP32.
@@ -64,16 +59,26 @@ A dedicated Standards and Guidelines document will be added in a future iteratio
 
 ## Parking Lot
 
-Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.
+Items raised but deferred to a later cycle. Each entry notes **when** it should be picked up, so a parked item is not the same as a forgotten one.
 
-- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. *See [architecture.md](architecture.md).*
-- **Installer / updater.** Easy first install and in-place upgrade across platforms. *See [implementation.md](implementation.md).*
-- **REST and MQTT endpoints.** External control surface. *See [architecture.md](architecture.md).*
-- **Hardware-in-the-loop testing.** Automated deployment to real devices and observation of their output. *See [implementation.md](implementation.md).*
-- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. *See [implementation.md](implementation.md).*
+- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. See [architecture.md](architecture.md#inter-instance-synchronization-supersync).
+  *Pick up when:* a single-instance runtime is stable on all three platforms and real users start running more than one device together.
+- **Installer / updater.** Easy first install and in-place upgrade across platforms. See [implementation.md](implementation.md#installer--updater).
+  *Pick up when:* the first demo runs end-to-end and we want external contributors to try it without a build toolchain.
+- **REST and MQTT endpoints.** External control surface. See [architecture.md](architecture.md#control-interfaces) and [integration table](architecture.md#integration-with-home-automation-ecosystems).
+  *Pick up when:* the first Module publishes stable JSON state; REST is the first transport, MQTT follows once Home Assistant integration is on the table.
+- **Hardware-in-the-loop testing.** Automated deployment to real devices and observation of their output. See [implementation.md](implementation.md#testing).
+  *Pick up when:* PC native tests and a simulator (Wokwi or WASM) have stopped catching regressions that hardware does.
+- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](implementation.md#esp-idf-vs-arduino-framework).
+  *Pick up when:* the first ESP32 build is needed for the walking skeleton — the answer gates the light driver story.
+- **State pub/sub implementation.** Lightweight publish/subscribe mechanism to replace ESP32-sveltekit's StatefulService. Three candidates on the table: callback list, observer pattern, event queue (or a hybrid). See [architecture.md](architecture.md#state-persistence).
+  *Pick up when:* the first Module needs to react to state changes from a second source (UI plus REST, or UI plus another Module). Until then, direct reads are enough.
 - **Domain / site hosting.** `moonmodules.org/projectMM` as an initial home, with a possible rename later.
+  *Pick up when:* the project name is final and we are ready to publish the docs under MoonModules.
 - **Final project name.** projectMM is a working title.
-- **Repository move.** Transfer from `ewowi/projectMM` to `MoonModules/projectMM`. Deferred until the project name is final and a proof of concept runs on all platforms with CI/CD in place.
+  *Pick up when:* a proof of concept runs on all three platforms — naming after something real is easier than naming a promise.
+- **Repository move.** Transfer from `ewowi/projectMM` to `MoonModules/projectMM`. See [architecture.md](architecture.md#platform-targets).
+  *Pick up when:* the project name is final **and** a proof of concept runs on all platforms with CI/CD in place.
 
 ---
 
@@ -81,7 +86,7 @@ Items raised but deferred to a later cycle. They are noted here so they are not 
 
 *These questions drove iteration 1. Each answer has been folded into the relevant documents; this list is now a reference map.*
 
-1. **Project name** — Renamed to **projectMM** (MoonModules); temporary. → *Parking Lot*
+1. **Project name** — Renamed to **projectMM** (MoonModules); temporary. → *[Parking Lot](https://ewowi.github.io/projectMM/iterations/#parking-lot)*
 2. **Unit of modularity** — Dropped "nodes and noodles" as a name. The unit is a modular piece of functionality with a setup/loop lifecycle, generic enough to cover LED effects, audio processing, sensor pipelines, and other repeating processes. Currently called **Module**. → *[Architecture](architecture.md), [Design](design.md)*
 3. **Hot path** — Defined as running all active Module loops and driving their output (e.g. LEDs) as fast as possible. → *[Architecture](architecture.md)*
 4. **Platform priority** — ESP32 for historical reasons, but slow to iterate on due to flashing; PC is strongly desirable for fast iteration; rPi is a middle-ground candidate when ESP32 CPU is insufficient. All three are peer targets. → *[Architecture](architecture.md)*
@@ -96,10 +101,10 @@ Items raised but deferred to a later cycle. They are noted here so they are not 
 
 - Test and simulation tooling (Wokwi, WASM, native tests) → *[Implementation](implementation.md)*
 - Candidate libraries (FastLED, ArduinoJson, ESPAsyncWebServer) → *[Implementation](implementation.md)*
-- ESP-IDF vs Arduino framework → *[Implementation](implementation.md), Parking Lot*
-- Installer → *Parking Lot*
-- REST/MQTT endpoints → *Parking Lot*
-- Supersync (multi-instance synchronization) → *Parking Lot*
+- ESP-IDF vs Arduino framework → *[Implementation](implementation.md), [Parking Lot](https://ewowi.github.io/projectMM/iterations/#parking-lot)*
+- Installer → *[Parking Lot](https://ewowi.github.io/projectMM/iterations/#parking-lot)*
+- REST/MQTT endpoints → *[Parking Lot](https://ewowi.github.io/projectMM/iterations/#parking-lot)*
+- Supersync (multi-instance synchronization) → *[Parking Lot](https://ewowi.github.io/projectMM/iterations/#parking-lot)*
 - Why we are starting from scratch → *[Home](index.md)*
 - Avoiding technical debt → *[Home](index.md)*
 - MCU flash/heap constraints → *[Home](index.md), [Design](design.md)*
@@ -138,18 +143,49 @@ Items raised but deferred to a later cycle. They are noted here so they are not 
 
 ## Questions and Suggestions 3
 
+*Answered in iteration 3. Each answer has been folded into the relevant documents; this list is now a reference map.*
+
+### Architecture
+1. **Platform abstraction layer design** — Two decoupled axes (ESP-IDF/Arduino on ESP32; ESP32/rPi/PC across platforms). Starting reference: MoonLight's `pal.h` / `pal_espidf.cpp`. Hot-path overhead kept in check with `inline` wrappers on ESP32. PAL doubles as a testing seam, enabling non-trivial tests on PC without hardware. → *[Implementation: Platform Abstraction Layer](implementation.md#platform-abstraction-layer)*
+2. **Inter-module communication** — **Channels array** on producers and consumers with a blending step, carried forward from MoonLight, for hot-path bulk data. Generic typed values go through a shared-data mechanism; MoonLight's SharedData is the reference, a cleaner replacement is still open. → *[Architecture: Inter-module Communication](architecture.md#inter-module-communication)*
+3. **State pub/sub implementation** — Parked. Three candidates documented (callback list, observer pattern, event queue). → *[Parking Lot](https://ewowi.github.io/projectMM/iterations/#parking-lot)*
+4. **Module ordering and connections** — Sequential ordered list (reorderable from UI), optionally refined by small successors/predecessors tables on each Module. → *[Architecture: Module Ordering and Connections](architecture.md#module-ordering-and-connections)*
+5. **Hot path budget and measurement** — Default policy: run as fast as possible. Soft target 20 ms/50 Hz (MoonLight experience). Per-Module timings published to the frontend. Enforcement (skip, soft cap, hard cap) deferred; log-only for now. → *[Architecture: Tick rate and budget](architecture.md#tick-rate-and-budget)*
+6. **Double-buffer layout** — Dynamically sized at startup to keep heap free on small devices. See also the channels array model. → *[Architecture: Inter-module Communication](architecture.md#inter-module-communication)*
+
+### Implementation
+7. **Minimal first-demo scope** — Confirmed: scheduler + one effect Module + one output driver + web UI serving JSON controls. → *[Implementation: First Demo Scope](implementation.md#first-demo-scope)*
+
+### Process
+8. **Standards and Guidelines document** — Written now. → *[Standards and Guidelines](standards-and-guidelines.md)*
+
+**Additional items raised in this cycle** (folded in or parked):
+
+- Electron as a PC runtime or companion target → *[Implementation: Desktop Packaging: Electron](implementation.md#desktop-packaging-electron)*
+- Parking Lot entries now have links and a "pick up when" advice → *[Parking Lot](#parking-lot)*
+- Comparison with Tasmota, WLED, MoonLight, ESPHome → *[Architecture: Related Projects](architecture.md#related-projects)*
+- Integration with Home Assistant / Matter / Zigbee → *[Architecture: Integration with Home Automation Ecosystems](architecture.md#integration-with-home-automation-ecosystems)*
+
+---
+
+## Questions and Suggestions 4
+
 *Open questions for the next iteration.*
 
 ### Architecture
-1. **Platform abstraction layer design.** What is the minimal API surface for the platform abstraction layer? Which primitives does it need to cover (GPIO, timers, filesystem, network, thread/task creation)? How does it handle the ESP-IDF/Arduino axis on ESP32 independently from the ESP32/rPi/PC axis?
-2. **Inter-module communication mechanism.** Shared typed buffers, message bus, or pull-based dependency graph? The producer/consumer double-buffer covers pixel data — what covers everything else (control values, sensor readings, events)? Must be fast and small.
-3. **State pub/sub implementation.** What is the lightest correct publish/subscribe mechanism for Module state? Candidates: callback list, observer pattern, event queue. Must fit within ESP32 classic flash/heap constraints.
-4. **Module ordering and connections.** How do Modules declare execution dependencies? Ordered registration, explicit dependency graph, or implicit ordering by shared buffer ownership?
+1. **Generic shared-data replacement.** What is a clean replacement for MoonLight's ad-hoc SharedData for generic typed values between Modules? Fast, small, hot-path compatible. Is a typed key/value table with fixed-size slots enough, or do we need something richer?
+2. **Supersync discovery and clock sync.** At least for the "mirror" and "control" levels: mDNS, MQTT, or explicit config for discovery? What is the cheapest clock-sync scheme that keeps two LED strips visibly in phase?
+3. **Walking skeleton data flow.** Pin down exactly what the first effect Module produces, what the first driver Module consumes, and how the double buffer is shaped for that pair. Concrete over abstract.
+
+### Design
+4. **JSON schema v0.1.** Freeze the minimum viable schema for the first demo: control types (slider, color, select), state channel, per-Module timing fields. Version the schema from day one.
+5. **Module manifest.** How does a Module declare its identity, capabilities, platform constraints, and dependencies to the runtime? One JSON blob, C++ struct, or both?
 
 ### Implementation
-5. **Hot path budget and measurement.** What is the target tick rate and time budget per Module on each platform? How is it measured, exposed to the frontend, and enforced? What happens when a Module exceeds its budget?
-6. **Minimal first-demo scope.** What is the smallest set of Modules for a first runnable demo on PC? Proposed: scheduler + one effect Module + one output driver + web UI serving JSON controls. Does this scope work?
-7. **Double-buffer layout.** What does the shared buffer between producers and consumers contain? Fixed-size pixel array, generic typed buffer, or something else? How is buffer size determined — at compile time, startup, or dynamically?
+6. **PC output driver for the first demo.** What does the first PC-native "visualizer" Module look like — terminal, window, WebGL in the served frontend? The cheapest option that lets us see effect output without hardware.
+7. **CI matrix for iteration 4.** What is the minimum CI matrix that gives us signal without becoming a maintenance burden: PC (Linux) native tests only, or PC (Linux/macOS/Windows) + one ESP32 build?
+8. **Measurement harness.** How do we measure hot-path timings consistently across PC and ESP32 so the numbers are comparable? A shared timing abstraction in the PAL, or separate harnesses per platform?
 
 ### Process
-8. **Standards and Guidelines document.** When do we write it? What is the minimum viable content for iteration 3 versus later: coding standards, anti-debt checklist, AI usage rules, contribution workflow?
+9. **Definition of done for a Module.** Tests, doc page, JSON schema, footprint budget — what is the full checklist that turns a draft Module into a merged one? Belongs in [standards-and-guidelines.md](standards-and-guidelines.md).
+10. **Footprint budgeting.** How do we track the ESP32 classic flash/heap budget across PRs so we notice a regression before it matters? Automated report in CI, or periodic manual check?

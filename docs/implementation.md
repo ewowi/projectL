@@ -17,6 +17,21 @@ projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry 
 
 **Iteration 1 targets PC first.** ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.
 
+### First Demo Scope
+
+The smallest runnable demo on PC is:
+
+- **Scheduler** running the hot path.
+- **One effect Module** producing pixel output.
+- **One output driver Module** consuming it (a simple PC-native visualizer is sufficient).
+- **Web UI** served by the runtime, rendering the effect Module's JSON controls.
+
+This is the agreed scope for the first end-to-end walking skeleton. Anything beyond it (multiple Modules, persistence, real hardware) is deferred until the skeleton works.
+
+### Desktop Packaging: Electron
+
+[ESP32Devices](https://github.com/ewowi/ESP32Devices) is an Electron + Node.js app that discovers MoonLight devices on the network via UDP. It was quick to set up and is a candidate pattern for a projectMM desktop companion — a host that runs the runtime (or connects to remote instances) and presents the frontend in a native window. Whether Electron is the right choice for the primary PC *runtime* target (as opposed to a companion app) is open: its footprint is much larger than a plain binary, but it gives us cross-OS packaging for free. Evaluated alongside other options in a later cycle.
+
 ---
 
 ## ESP-IDF vs Arduino Framework
@@ -38,6 +53,34 @@ projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry 
 **Criterion:** the decision rests primarily on whether the light driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive lights cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.
 
 **Action for a later cycle:** prototype the minimum viable light output driver under pure ESP-IDF and measure.
+
+---
+
+## Platform Abstraction Layer
+
+The platform abstraction layer (PAL) mediates two independent axes:
+
+- **Framework axis (ESP32 only):** ESP-IDF vs Arduino-on-ESP-IDF.
+- **Platform axis:** ESP32 vs Raspberry Pi vs PC.
+
+These are kept decoupled so that swapping the ESP32 framework does not touch rPi or PC code, and vice versa.
+
+**Starting reference:** MoonLight's in-progress [`pal.h` / `pal_espidf.cpp`](https://github.com/MoonModules/MoonLight/tree/main/src/MoonBase/utilities). It is a work in progress and needs to be thought through further before it graduates into projectMM.
+
+**Minimal API surface (provisional):**
+
+- GPIO read/write
+- High-resolution timers
+- Filesystem (read/write/list, LittleFS on ESP32, POSIX elsewhere)
+- Network sockets and discovery
+- Thread/task creation and pinning
+- Light output drivers (GPIO-based and network: Art-NET, DDP, E1.31)
+
+**Hot-path constraint.** The PAL sits on the hot path. It must not add measurable overhead. On ESP32, small wrappers are marked `inline` (or `static inline` in headers) so the compiler eliminates the call; on PC/rPi the cost is negligible and overhead is not a concern. Whether `inline` alone is sufficient on ESP32 is a question for measurement once the first real Module is running on hardware.
+
+**Testing benefit.** The PAL doubles as a testing seam. Platform-specific calls buried inside Module code are hard to test, which in practice tends to produce trivial tests that only check compilation. If those calls go through the PAL, a test implementation of the PAL lets non-trivial tests run on PC without hardware — and tests for the PAL itself can target each platform separately. See [standards-and-guidelines.md](standards-and-guidelines.md#testing) for the non-trivial-test rule.
+
+**Open:** the full PAL API surface, and a clean pattern for declaring platform-specific implementations without leaking `#ifdef` into Modules.
 
 ---
 
