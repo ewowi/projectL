@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/iterations/">
       
       
-        <link rel="prev" href="../modules/hello-module/">
+        <link rel="prev" href="../modules/preview-module/">
       
       
       
@@ -676,6 +676,62 @@
     
   
     HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
   
 
     
@@ -1705,6 +1761,8 @@
 <li>Doc pages for both Modules.</li>
 </ul>
 <p><strong>Done when:</strong> producer and consumer run in parallel and the consumer's checksum matches the producer's frame.</p>
+<p><strong>Result:</strong> 7 doctest cases, 23 assertions, all passing (<a href="../build-logs/run-tests.log">build-logs/run-tests.log</a>). PC: SineEffectModule ~203 K fps, PreviewModule ~6.5 M fps (<a href="../build-logs/run-pc.log">build-logs/run-pc.log</a>). ESP32: SineEffectModule ~257 fps (3.9 ms, FPU sine over 16×16), PreviewModule ~48 K fps; RAM 4.2%, Flash 11.4% (<a href="../build-logs/run-esp32.log">build-logs/run-esp32.log</a>). HelloModule kept alongside the new modules.</p>
+<p><strong>Note:</strong> initial goals passed, but follow-up commits are expected that only became apparent once multiple modules were running together.</p>
 <h3 id="phase-4-json-schema-and-the-served-frontend">Phase 4 — JSON schema and the served frontend<a class="headerlink" href="#phase-4-json-schema-and-the-served-frontend" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> a human-visible walking skeleton.</p>
 <ul>

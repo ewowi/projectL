@@ -888,6 +888,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1179,8 +1235,9 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;^(R
 <p>These numbers grow as Modules are added. The CI step summary shows them on every run for easy tracking.</p>
 <h3 id="flash-and-run-on-a-device">Flash and run on a device<a class="headerlink" href="#flash-and-run-on-a-device" title="Permanent link">&para;</a></h3>
 <p>Connect your ESP32 via USB, then:</p>
-<div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh<span class="w">          </span><span class="c1"># flash + capture 30 s of serial output</span>
-scripts/flash-and-monitor.sh<span class="w"> </span><span class="m">60</span><span class="w">       </span><span class="c1"># capture for 60 s instead</span>
+<div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh<span class="w">                               </span><span class="c1"># auto-detect port, capture 200 lines</span>
+scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-20210<span class="w">       </span><span class="c1"># specify port, capture 200 lines</span>
+scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-20210<span class="w"> </span><span class="m">300</span><span class="w">   </span><span class="c1"># specify port and line count</span>
 </code></pre></div>
 <p>This flashes the firmware and saves the serial output to <code>build-logs/run-esp32.log</code>, which the pre-commit hook will stage automatically on your next commit.</p>
 <p>To flash and monitor interactively (no log capture):</p>

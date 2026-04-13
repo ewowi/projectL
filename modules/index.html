@@ -718,10 +718,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-3-upcoming" class="md-nav__link">
+  <a href="#phase-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 3 (upcoming)
+        Phase 3
       
     </span>
   </a>
@@ -763,6 +763,62 @@
     
   
     HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
   
 
     
@@ -848,10 +904,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#phase-3-upcoming" class="md-nav__link">
+  <a href="#phase-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 3 (upcoming)
+        Phase 3
       
     </span>
   </a>
@@ -898,11 +954,10 @@
 <ul>
 <li><strong><a href="hello-module/">HelloModule</a></strong> — counts ticks and logs every N iterations. Baseline fixture for lifecycle and timing tests.</li>
 </ul>
-<h2 id="phase-3-upcoming">Phase 3 (upcoming)<a class="headerlink" href="#phase-3-upcoming" title="Permanent link">&para;</a></h2>
-<p>The walking skeleton introduces the first two production Modules:</p>
+<h2 id="phase-3">Phase 3<a class="headerlink" href="#phase-3" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>SineEffectModule</strong> — a 2D sine effect that writes RGB values into its channels array. Controls: <code>frequency</code>, <code>amplitude</code>.</li>
-<li><strong>PreviewModule</strong> — reads from the channels array and streams it to the WebGL previewer in the served frontend. Controls: <code>zoom</code>.</li>
+<li><strong><a href="sine-effect-module/">SineEffectModule</a></strong> — a 2D sine effect that writes greyscale RGB values into a double-buffered channels array. Controls: <code>frequency</code>, <code>amplitude</code>.</li>
+<li><strong><a href="preview-module/">PreviewModule</a></strong> — reads from the producer's ready channel and logs a frame checksum. WebGL previewer added in phase 4. Controls: <code>zoom</code> (phase 4).</li>
 </ul>
 <hr />
 <h2 id="adding-a-module">Adding a Module<a class="headerlink" href="#adding-a-module" title="Permanent link">&para;</a></h2>

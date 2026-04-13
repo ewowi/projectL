@@ -865,6 +865,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1084,7 +1140,7 @@
 <li><strong>Naming:</strong> <code>CamelCase</code> for classes, <code>camelCase</code> for methods and variables, <code>UPPER_SNAKE</code> for constants and macros.</li>
 <li><strong>Headers:</strong> one public class per header where reasonable. Keep headers free of heavy includes — forward declare when possible.</li>
 <li><strong>Memory:</strong> no raw <code>new</code>/<code>delete</code> in Module code. Acquire in <code>setup()</code>, release in <code>teardown()</code>. A Module that leaks on teardown is a bug.</li>
-<li><strong>Hot path discipline:</strong> no allocations, no blocking calls, no logging at info level or above in <code>loop()</code> on the hot path. Measure, don't guess.</li>
+<li><strong>Hot path discipline:</strong> no allocations, no blocking calls, no logging at info level or above in <code>loop()</code> on the hot path. Measure, don't guess. Blocking I/O (e.g. <code>printf</code> to a saturated UART TX buffer) inflates the measured loop time of the module that triggered it — if a module's timing looks unexpectedly high, check whether it is logging faster than the output channel can drain.</li>
 <li><strong>Platform-specific code:</strong> goes behind the platform abstraction layer. Modules do not <code>#ifdef ESP32</code> — if they need to, the abstraction is missing something.</li>
 <li><strong>Comments:</strong> document classes, non-trivial functions, and any variable whose purpose is not obvious from its name. Comments explain <em>why</em>, not <em>what</em>.</li>
 </ul>
