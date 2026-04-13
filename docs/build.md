@@ -4,6 +4,23 @@
 
 ---
 
+## First-time setup
+
+Git hooks are installed automatically:
+
+- **PC:** `cmake -B build` (the configure step) installs the hooks.
+- **ESP32:** `platformio run` installs the hooks via `scripts/install_hooks.py`.
+
+The pre-commit hook stages any existing `build-pc.log` and `build-esp32.log` before each commit, so build logs travel with the code without any extra steps. The build itself is never run by the hook — run it manually first, then commit.
+
+If you need to install the hooks without building (e.g. documentation-only work):
+
+```sh
+git config core.hooksPath .githooks
+```
+
+---
+
 ## Requirements
 
 ### PC (macOS / Linux / Windows)
@@ -39,6 +56,12 @@ projectMM hello
 cd build && ctest --output-on-failure
 ```
 
+### Capture build log locally
+
+```sh
+cmake --build build 2>&1 | tee build-logs/build-pc.log
+```
+
 ---
 
 ## ESP32 Build
@@ -59,6 +82,22 @@ Expected serial output:
 ```
 projectMM hello
 ```
+
+### Capture build log and footprint locally
+
+```sh
+platformio run 2>&1 | tee build-logs/build-esp32.log
+grep -E "^(RAM|Flash):" build-logs/build-esp32.log
+```
+
+Expected footprint output (phase 1 baseline):
+
+```
+RAM:   [          ]   4.2% (used 13724 bytes from 327680 bytes)
+Flash: [=         ]  10.9% (used 142569 bytes from 1310720 bytes)
+```
+
+These numbers grow as Modules are added. The CI footprint summary (visible in each GitHub Actions run under the ESP32 job's summary tab) lets you track changes over time without flashing hardware.
 
 ---
 
@@ -85,7 +124,7 @@ GitHub Actions runs on every push to `main` and every pull request:
 
 | Job | Runner | What it does |
 |---|---|---|
-| PC (macOS) | `macos-latest` | CMake build + doctest suite |
-| ESP32 (`esp32dev`) | `ubuntu-latest` | PlatformIO compile |
+| PC (macOS) | `macos-latest` | CMake build + doctest suite; full build log in step summary and as artifact |
+| ESP32 (`esp32dev`) | `ubuntu-latest` | PlatformIO compile; full build log in step summary and as artifact (diff between runs shows new source files and footprint changes) |
 
 See [`.github/workflows/ci.yml`](https://github.com/ewowi/projectMM/blob/main/.github/workflows/ci.yml).

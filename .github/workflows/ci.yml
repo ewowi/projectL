@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+# Opt into Node.js 24 for all actions to silence the Node.js 20 deprecation warning.
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build-pc:
     name: PC (macOS)
@@ -17,10 +21,25 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build
+        run: cmake --build build 2>&1 | tee build-logs/build-pc.log
 
       - name: Run tests
         run: cd build && ctest --output-on-failure
+
+      - name: Build log summary
+        if: always()
+        run: |
+          echo "## PC Build Log" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat build-logs/build-pc.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pc-build-log
+          path: build-logs/build-pc.log
 
   build-esp32:
     name: ESP32 (esp32dev)
@@ -36,4 +55,19 @@ jobs:
         run: pip install platformio
 
       - name: Build
-        run: platformio run
+        run: platformio run 2>&1 | tee build-logs/build-esp32.log
+
+      - name: Build log summary
+        if: always()
+        run: |
+          echo "## ESP32 Build Log" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat build-logs/build-esp32.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-build-log
+          path: build-logs/build-esp32.log
