@@ -31,9 +31,9 @@ projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry 
 | Footprint | Smaller baseline | Larger baseline |
 | Learning curve | Steeper for new contributors | Familiar to most MCU developers |
 
-**Criterion:** the decision rests primarily on whether the LED driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive LEDs cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.
+**Criterion:** the decision rests primarily on whether the light driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive lights cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.
 
-**Action for a later cycle:** prototype the minimum viable LED driver under pure ESP-IDF and measure.
+**Action for a later cycle:** prototype the minimum viable light output driver under pure ESP-IDF and measure.
 
 ---
 
@@ -43,7 +43,7 @@ Libraries currently in use across MoonLight that we may adopt, replace, or drop:
 
 | Library | Used for | Notes |
 |---|---|---|
-| [FastLED](https://github.com/FastLED/FastLED) | LED driving | Arduino-oriented; see ESP-IDF question above |
+| [FastLED](https://github.com/FastLED/FastLED) | LED / light driving | Arduino-oriented; see ESP-IDF question above |
 | [ArduinoJson](https://github.com/bblanchon/ArduinoJson) | JSON parsing and serialization | Works across Arduino and ESP-IDF; low footprint |
 | [ESPAsyncWebServer](https://github.com/me-no-dev/ESPAsyncWebServer) | HTTP/WebSocket server on ESP32 | Well-known but has a history of fragility; alternatives worth evaluating |
 
@@ -116,7 +116,7 @@ Details deferred to a later cycle. Tracked in the process.md parking lot.
 ## Open Implementation Questions
 
 - **ESP-IDF vs Arduino** — see above.
-- **LED driver under ESP-IDF** — feasibility of FastLED alternative or port.
+- **Light output driver under ESP-IDF** — feasibility of FastLED alternative or port.
 - **Simulator coverage** — how far can Wokwi/WASM take us?
 - **Hardware-in-the-loop** — what does an affordable, reliable setup look like?
 - **Installer strategy per platform** — deferred.

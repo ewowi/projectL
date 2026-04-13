@@ -96,7 +96,7 @@ A dedicated Standards and Guidelines document will be added in a future iteratio
 
 ### Naming and scope
 1. **Module vs alternative term.** Is "Module" the right name for the unit of work? Alternatives: *Process* (clashes with OS processes), *Task* (clashes with FreeRTOS tasks), *Node* (previous MoonLight term), *Block*, *Unit*. Or do we want a domain-neutral invented term?
-2. **Entry domain framing.** How explicitly should LED animation be called out as the entry domain in the vision, versus kept deliberately generic? The risk of generic framing is that nobody knows what the project *does*; the risk of LED framing is that audio/sensor contributors feel excluded.
+2. **Entry domain framing.** How explicitly should light control (LEDs and other lights via GPIO or network) be called out as the entry domain in the vision, versus kept deliberately generic? The risk of generic framing is that nobody knows what the project *does*; the risk of lighting framing is that audio/sensor contributors feel excluded.
 
 ### Runtime and architecture
 3. **Single-threaded hot path or multi-threaded?** On PC/rPi a multi-core scheduler is attractive; on classic ESP32 we are effectively single-core for the hot path. Do Modules get any concurrency primitives, or is the contract strictly "one loop at a time"?

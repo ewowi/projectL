@@ -34,7 +34,7 @@ projectMM is a module runtime. Its job is to schedule small units of work (Modul
                              |
 +----------------------------v---------------------------------+
 |                    Platform Abstraction                      |
-|        GPIO  |  Net  |  FS  |  Audio  |  LED drivers         |
+|  GPIO  |  Net (Art-NET / DDP / E1.31)  |  FS  |  Audio  |  Light drivers  |
 +----+-----------------------+-----------------------+---------+
      |                       |                       |
 +----v------+         +------v-----+         +-------v------+
@@ -61,20 +61,20 @@ A Module is the unit of extensibility. Each Module:
 - Publishes a JSON description of its controls and state.
 - May declare inputs and outputs that connect it to other Modules (mechanism TBD — see [design.md](design.md)).
 
-LED effects, LED layouts and drivers, audio processors, sensor readers, and network bridges are all Modules. The runtime treats them identically.
+Light effects, light layouts and drivers (GPIO-based and network), audio processors, sensor readers, and network bridges are all Modules. The runtime treats them identically.
 
 ### Hot Path
 
 The hot path is the sequence executed every scheduler tick:
 
 1. Run `loop()` for each active Module, in a defined order.
-2. Flush output drivers (e.g. push pixel buffers to LED strips, write audio frames to an audio device).
+2. Flush output drivers (e.g. push pixel buffers to LED strips or network light controllers (Art-NET, DDP, E1.31), write audio frames to an audio device).
 
 The hot path is **measured and budgeted**. A Module that blows its budget is a bug, not a feature request. Timings are exposed to the frontend so regressions are visible.
 
 ### Platform Abstraction
 
-A thin layer that exposes GPIO, networking, filesystem, audio I/O, and LED drivers with the same API across platforms where possible. Modules depend on this layer, not on the raw platform.
+A thin layer that exposes GPIO, networking, filesystem, audio I/O, and light output drivers (GPIO-based and network) with the same API across platforms where possible. Modules depend on this layer, not on the raw platform.
 
 ### Control Interfaces
 
