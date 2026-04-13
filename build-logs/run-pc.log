@@ -1,0 +1,16 @@
+projectMM hello
+[HelloModule] setup
+[HelloModule] tick 100
+[HelloModule] tick 200
+[HelloModule] tick 300
+[HelloModule] tick 400
+[HelloModule] tick 500
+[HelloModule] tick 600
+[HelloModule] tick 700
+[HelloModule] tick 800
+[HelloModule] tick 900
+[HelloModule] tick 1000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                   1000    0.0000    0.0000    0.0010  45454544.0
+[HelloModule] teardown after 1000 ticks

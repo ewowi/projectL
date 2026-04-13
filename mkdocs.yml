@@ -39,7 +39,9 @@ nav:
   - Implementation: implementation.md
   - Build: build.md
   - Standards and Guidelines: standards-and-guidelines.md
-  - Modules: modules/index.md
+  - Modules:
+    - Overview: modules/index.md
+    - HelloModule: modules/hello-module.md
   - Iterations: iterations.md
 
 markdown_extensions:

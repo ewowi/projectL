@@ -11,7 +11,7 @@ Git hooks are installed automatically:
 - **PC:** `cmake -B build` (the configure step) installs the hooks.
 - **ESP32:** `platformio run` installs the hooks via `scripts/install_hooks.py`.
 
-The pre-commit hook stages any existing `build-pc.log` and `build-esp32.log` before each commit, so build logs travel with the code without any extra steps. The build itself is never run by the hook — run it manually first, then commit.
+The pre-commit hook stages any existing build and run logs before each commit, so logs travel with the code automatically. The build itself is never run by the hook — run it manually first, then commit.
 
 If you need to install the hooks without building (e.g. documentation-only work):
 
@@ -27,7 +27,7 @@ git config core.hooksPath .githooks
 
 - CMake ≥ 3.16
 - A C++17-capable compiler (Clang, GCC, or MSVC)
-- Git (used by CMake's FetchContent to download [doctest](https://github.com/doctest/doctest) at configure time)
+- Git (used by CMake to download [doctest](https://github.com/doctest/doctest) at configure time)
 
 ### ESP32 (`esp32dev`)
 
@@ -40,26 +40,39 @@ git config core.hooksPath .githooks
 
 ```sh
 cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build
-./build/projectMM
+cmake --build build 2>&1 | tee build-logs/build-pc.log
+```
+
+### Run and capture output
+
+```sh
+build/projectMM 2>&1 | tee build-logs/run-pc.log
 ```
 
 Expected output:
 
 ```
 projectMM hello
+[HelloModule] setup
+[HelloModule] tick 100
+...
+Module                       ticks    avg ms    min ms    max ms       fps
+HelloModule                   1000    0.0000    0.0000    0.0010  ...
+[HelloModule] teardown after 1000 ticks
 ```
 
-### Run tests
+### Run tests and capture output
 
 ```sh
-cd build && ctest --output-on-failure
+build/tests/tests 2>&1 | tee build-logs/run-tests.log
 ```
 
-### Capture build log locally
+Expected output:
 
-```sh
-cmake --build build 2>&1 | tee build-logs/build-pc.log
+```
+[doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
+[doctest] assertions: 14 | 14 passed | 0 failed |
+[doctest] Status: SUCCESS!
 ```
 
 ---
@@ -67,37 +80,45 @@ cmake --build build 2>&1 | tee build-logs/build-pc.log
 ## ESP32 Build
 
 ```sh
-platformio run
+platformio run 2>&1 | tee build-logs/build-esp32.log
+grep -E "^(RAM|Flash):" build-logs/build-esp32.log
 ```
 
-To flash and monitor:
+These numbers grow as Modules are added. The CI step summary shows them on every run for easy tracking.
+
+### Flash and run on a device
+
+Connect your ESP32 via USB, then:
+
+```sh
+scripts/flash-and-monitor.sh          # flash + capture 30 s of serial output
+scripts/flash-and-monitor.sh 60       # capture for 60 s instead
+```
+
+This flashes the firmware and saves the serial output to `build-logs/run-esp32.log`, which the pre-commit hook will stage automatically on your next commit.
+
+To flash and monitor interactively (no log capture):
 
 ```sh
 platformio run --target upload
 platformio device monitor
 ```
 
-Expected serial output:
+---
 
-```
-projectMM hello
-```
+## Log files
 
-### Capture build log and footprint locally
+All logs live in `build-logs/` and are committed alongside the code so the history of build output and run output is visible in git.
 
-```sh
-platformio run 2>&1 | tee build-logs/build-esp32.log
-grep -E "^(RAM|Flash):" build-logs/build-esp32.log
-```
+| File | Contents | Captured by |
+|---|---|---|
+| `build-pc.log` | CMake build output | `cmake --build ... \| tee` |
+| `build-esp32.log` | PlatformIO build + RAM/Flash footprint | `platformio run \| tee` |
+| `run-pc.log` | PC runtime output (timing table) | `build/projectMM \| tee` |
+| `run-tests.log` | doctest results (all test cases + assertions) | `build/tests/tests \| tee` |
+| `run-esp32.log` | ESP32 serial output | `scripts/flash-and-monitor.sh` |
 
-Expected footprint output (phase 1 baseline):
-
-```
-RAM:   [          ]   4.2% (used 13724 bytes from 327680 bytes)
-Flash: [=         ]  10.9% (used 142569 bytes from 1310720 bytes)
-```
-
-These numbers grow as Modules are added. The CI footprint summary (visible in each GitHub Actions run under the ESP32 job's summary tab) lets you track changes over time without flashing hardware.
+The pre-commit hook stages whichever of these exist before each commit.
 
 ---
 
@@ -106,14 +127,16 @@ These numbers grow as Modules are added. The CI footprint summary (visible in ea
 ```
 src/
   main.cpp          Entry point (PC and ESP32, #ifdef ARDUINO)
-  core/             Module runtime — scheduler, registry (phase 2+)
-  modules/          Module implementations (phase 3+)
+  core/             Module base class, Scheduler, Timing harness
+  modules/          Module implementations
   frontend/         Static HTML/CSS/JS frontend (phase 4+)
 tests/
   test_phase1.cpp   Phase 1 doctest sanity check
-  test_phase2.cpp   Module lifecycle tests (phase 2+)
+  test_phase2.cpp   Module lifecycle and Scheduler tests
 docs/
   modules/          Per-module documentation pages
+build-logs/         Build and run logs (committed)
+scripts/            Helper scripts (hook install, flash-and-monitor)
 ```
 
 ---
@@ -124,7 +147,9 @@ GitHub Actions runs on every push to `main` and every pull request:
 
 | Job | Runner | What it does |
 |---|---|---|
-| PC (macOS) | `macos-latest` | CMake build + doctest suite; full build log in step summary and as artifact |
-| ESP32 (`esp32dev`) | `ubuntu-latest` | PlatformIO compile; full build log in step summary and as artifact (diff between runs shows new source files and footprint changes) |
+| PC (macOS) | `macos-latest` | CMake build → run binary → run tests; all logs in step summary and uploaded as artifact |
+| ESP32 (`esp32dev`) | `ubuntu-latest` | PlatformIO compile; build log in step summary and as artifact |
+
+ESP32 hardware flashing is not in CI (no device available). Run `scripts/flash-and-monitor.sh` locally to test on real hardware.
 
 See [`.github/workflows/ci.yml`](https://github.com/ewowi/projectMM/blob/main/.github/workflows/ci.yml).

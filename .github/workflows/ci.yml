@@ -23,23 +23,37 @@ jobs:
       - name: Build
         run: cmake --build build 2>&1 | tee build-logs/build-pc.log
 
-      - name: Run tests
-        run: cd build && ctest --output-on-failure
+      - name: Run
+        run: build/projectMM 2>&1 | tee build-logs/run-pc.log
 
-      - name: Build log summary
+      - name: Test
+        shell: bash
+        run: |
+          set -o pipefail
+          build/tests/tests 2>&1 | tee build-logs/run-tests.log
+
+      - name: Log summary
         if: always()
         run: |
-          echo "## PC Build Log" >> $GITHUB_STEP_SUMMARY
+          echo "## PC Build" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           cat build-logs/build-pc.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "## PC Run" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat build-logs/run-pc.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          echo "## Tests" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          cat build-logs/run-tests.log >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
 
-      - name: Upload build log
+      - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pc-build-log
-          path: build-logs/build-pc.log
+          name: pc-logs
+          path: build-logs/
 
   build-esp32:
     name: ESP32 (esp32dev)

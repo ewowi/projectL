@@ -200,7 +200,7 @@ Items raised but deferred to a later cycle. Each entry notes **when** it should 
 
 Iteration 4's answers describe a complete walking skeleton. That is more than one iteration's worth of work, so iteration 5 executes it in phases, simple to complex. **Every phase ends with tested and documented code** — no phase merges without doctest cases and a doc page. doctest runs in CI on the iteration-4 matrix (macOS native + `esp32dev`) from phase 1 onward.
 
-### Phase 1 — Hello, scheduler
+### Phase 1 — Hello, scheduler ✅
 
 **Goal:** the smallest thing that proves the toolchain works end to end.
 
@@ -214,7 +214,9 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 
 **Done when:** a green CI run on a fresh clone, no Modules yet.
 
-### Phase 2 — The Module lifecycle
+**Result (commit `4d853d9`):** CI green. Build logs: [build-logs/build-pc.log](../build-logs/build-pc.log), [build-logs/build-esp32.log](../build-logs/build-esp32.log). Git hooks auto-installed via CMake (PC) and PlatformIO `extra_scripts` (ESP32).
+
+### Phase 2 — The Module lifecycle ✅
 
 **Goal:** one Module the scheduler can call.
 
@@ -226,6 +228,8 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 - Doc page for HelloModule.
 
 **Done when:** HelloModule runs on both targets and timings are printed.
+
+**Result:** 4 doctest cases, 14 assertions, all passing ([build-logs/run-tests.log](../build-logs/run-tests.log)). PC timing table in [build-logs/run-pc.log](../build-logs/run-pc.log). ESP32: 52 000 fps, RAM 4.2%, Flash 11.0% ([build-logs/run-esp32.log](../build-logs/run-esp32.log), [build-logs/build-esp32.log](../build-logs/build-esp32.log)). HelloModule doc: [docs/modules/hello-module.md](modules/hello-module.md).
 
 ### Phase 3 — Channels array and the first effect
 

@@ -1,16 +1,29 @@
 // projectMM — entry point
-// Phase 1: proves the toolchain works end-to-end on PC and ESP32.
-// No Modules yet. See docs/iterations.md for the phased plan.
+// Phase 2: Module lifecycle, Scheduler, and timing harness.
+// See docs/iterations.md for the phased plan.
+
+#include "core/Scheduler.h"
+#include "modules/HelloModule.h"
 
 #ifdef ARDUINO
 #include <Arduino.h>
 
+HelloModule helloModule(100);
+Scheduler   scheduler;
+uint32_t    tick = 0;
+
 void setup() {
     Serial.begin(115200);
-    Serial.println("projectMM hello");
+    printf("projectMM hello\n");
+    scheduler.add(&helloModule);
+    scheduler.setup();
 }
 
-void loop() {}
+void loop() {
+    scheduler.loop();
+    if (++tick % 1000 == 0)
+        scheduler.printTimings();
+}
 
 #else
 
@@ -18,6 +31,17 @@ void loop() {}
 
 int main() {
     printf("projectMM hello\n");
+
+    HelloModule helloModule(100);
+    Scheduler   scheduler;
+    scheduler.add(&helloModule);
+    scheduler.setup();
+
+    for (int i = 0; i < 1000; ++i)
+        scheduler.loop();
+
+    scheduler.printTimings();
+    scheduler.teardown();
     return 0;
 }
 

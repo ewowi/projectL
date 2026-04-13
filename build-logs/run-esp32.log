@@ -1,0 +1,200 @@
+------                       -----    ------    ------    ------       ---
+HelloModule                  15000    0.0189    0.0000    1.9440   52951.9
+[HelloModule] tick 15100
+[HelloModule] tick 15200
+[HelloModule] tick 15300
+[HelloModule] tick 15400
+[HelloModule] tick 15500
+[HelloModule] tick 15600
+[HelloModule] tick 15700
+[HelloModule] tick 15800
+[HelloModule] tick 15900
+[HelloModule] tick 16000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  16000    0.0190    0.0000    1.9440   52745.7
+[HelloModule] tick 16100
+[HelloModule] tick 16200
+[HelloModule] tick 16300
+[HelloModule] tick 16400
+[HelloModule] tick 16500
+[HelloModule] tick 16600
+[HelloModule] tick 16700
+[HelloModule] tick 16800
+[HelloModule] tick 16900
+[HelloModule] tick 17000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  17000    0.0190    0.0000    1.9440   52565.7
+[HelloModule] tick 17100
+[HelloModule] tick 17200
+[HelloModule] tick 17300
+[HelloModule] tick 17400
+[HelloModule] tick 17500
+[HelloModule] tick 17600
+[HelloModule] tick 17700
+[HelloModule] tick 17800
+[HelloModule] tick 17900
+[HelloModule] tick 18000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  18000    0.0191    0.0000    1.9440   52405.1
+[HelloModule] tick 18100
+[HelloModule] tick 18200
+[HelloModule] tick 18300
+[HelloModule] tick 18400
+[HelloModule] tick 18500
+[HelloModule] tick 18600
+[HelloModule] tick 18700
+[HelloModule] tick 18800
+[HelloModule] tick 18900
+[HelloModule] tick 19000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  19000    0.0191    0.0000    1.9440   52264.3
+[HelloModule] tick 19100
+[HelloModule] tick 19200
+[HelloModule] tick 19300
+[HelloModule] tick 19400
+[HelloModule] tick 19500
+[HelloModule] tick 19600
+[HelloModule] tick 19700
+[HelloModule] tick 19800
+[HelloModule] tick 19900
+[HelloModule] tick 20000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  20000    0.0192    0.0000    1.9440   52138.9
+[HelloModule] tick 20100
+[HelloModule] tick 20200
+[HelloModule] tick 20300
+[HelloModule] tick 20400
+[HelloModule] tick 20500
+[HelloModule] tick 20600
+[HelloModule] tick 20700
+[HelloModule] tick 20800
+[HelloModule] tick 20900
+[HelloModule] tick 21000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  21000    0.0192    0.0000    1.9440   52026.3
+[HelloModule] tick 21100
+[HelloModule] tick 21200
+[HelloModule] tick 21300
+[HelloModule] tick 21400
+[HelloModule] tick 21500
+[HelloModule] tick 21600
+[HelloModule] tick 21700
+[HelloModule] tick 21800
+[HelloModule] tick 21900
+[HelloModule] tick 22000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  22000    0.0193    0.0000    1.9440   51921.7
+[HelloModule] tick 22100
+[HelloModule] tick 22200
+[HelloModule] tick 22300
+[HelloModule] tick 22400
+[HelloModule] tick 22500
+[HelloModule] tick 22600
+[HelloModule] tick 22700
+[HelloModule] tick 22800
+[HelloModule] tick 22900
+[HelloModule] tick 23000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  23000    0.0193    0.0000    1.9440   51828.9
+[HelloModule] tick 23100
+[HelloModule] tick 23200
+[HelloModule] tick 23300
+[HelloModule] tick 23400
+[HelloModule] tick 23500
+[HelloModule] tick 23600
+[HelloModule] tick 23700
+[HelloModule] tick 23800
+[HelloModule] tick 23900
+[HelloModule] tick 24000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  24000    0.0193    0.0000    1.9440   51743.1
+[HelloModule] tick 24100
+[HelloModule] tick 24200
+[HelloModule] tick 24300
+[HelloModule] tick 24400
+[HelloModule] tick 24500
+[HelloModule] tick 24600
+[HelloModule] tick 24700
+[HelloModule] tick 24800
+[HelloModule] tick 24900
+[HelloModule] tick 25000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  25000    0.0194    0.0000    1.9440   51665.6
+[HelloModule] tick 25100
+[HelloModule] tick 25200
+[HelloModule] tick 25300
+[HelloModule] tick 25400
+[HelloModule] tick 25500
+[HelloModule] tick 25600
+[HelloModule] tick 25700
+[HelloModule] tick 25800
+[HelloModule] tick 25900
+[HelloModule] tick 26000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  26000    0.0194    0.0000    1.9440   51592.4
+[HelloModule] tick 26100
+[HelloModule] tick 26200
+[HelloModule] tick 26300
+[HelloModule] tick 26400
+[HelloModule] tick 26500
+[HelloModule] tick 26600
+[HelloModule] tick 26700
+[HelloModule] tick 26800
+[HelloModule] tick 26900
+[HelloModule] tick 27000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  27000    0.0194    0.0000    1.9440   51524.4
+[HelloModule] tick 27100
+[HelloModule] tick 27200
+[HelloModule] tick 27300
+[HelloModule] tick 27400
+[HelloModule] tick 27500
+[HelloModule] tick 27600
+[HelloModule] tick 27700
+[HelloModule] tick 27800
+[HelloModule] tick 27900
+[HelloModule] tick 28000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  28000    0.0194    0.0000    1.9440   51463.4
+[HelloModule] tick 28100
+[HelloModule] tick 28200
+[HelloModule] tick 28300
+[HelloModule] tick 28400
+[HelloModule] tick 28500
+[HelloModule] tick 28600
+[HelloModule] tick 28700
+[HelloModule] tick 28800
+[HelloModule] tick 28900
+[HelloModule] tick 29000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  29000    0.0195    0.0000    1.9440   51405.5
+[HelloModule] tick 29100
+[HelloModule] tick 29200
+[HelloModule] tick 29300
+[HelloModule] tick 29400
+[HelloModule] tick 29500
+[HelloModule] tick 29600
+[HelloModule] tick 29700
+[HelloModule] tick 29800
+[HelloModule] tick 29900
+[HelloModule] tick 30000
+Module                       ticks    avg ms    min ms    max ms       fps
+------                       -----    ------    ------    ------       ---
+HelloModule                  30000    0.0195    0.0000    1.9440   51352.5
+[HelloModule] tick 30100
+[HelloModule] tick 30200
+[HelloModule] tick 30300

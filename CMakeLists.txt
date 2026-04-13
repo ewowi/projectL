@@ -17,8 +17,16 @@ if(GIT_FOUND)
   endif()
 endif()
 
+# Core library — Scheduler and supporting classes.
+# src/ is PUBLIC so any target linking core can include "core/Foo.h" directly.
+add_library(core STATIC
+    src/core/Scheduler.cpp
+)
+target_include_directories(core PUBLIC src)
+
 # Main binary
 add_executable(projectMM src/main.cpp)
+target_link_libraries(projectMM PRIVATE core)
 
 # Tests
 enable_testing()

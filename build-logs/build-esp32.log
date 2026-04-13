@@ -53,19 +53,18 @@ Found 31 compatible libraries
 Scanning dependencies...
 No dependencies
 Building in release mode
+Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
 Compiling .pio/build/esp32dev/src/main.cpp.o
 Building .pio/build/esp32dev/bootloader.bin
 Generating partitions .pio/build/esp32dev/partitions.bin
-/Users/ewoud/.platformio/packages/tool-esptoolpy/esptool/cmds.py:153: SyntaxWarning: 'return' in a 'finally' block
-  return inst
 Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
 esptool.py v4.6.2
 Creating esp32 image...
 Merged 1 ELF section
 Successfully created esp32 image.
+Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/IPv6Address.cpp.o
@@ -114,11 +113,11 @@ Linking .pio/build/esp32dev/firmware.elf
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [          ]   4.2% (used 13724 bytes from 327680 bytes)
-Flash: [=         ]  10.9% (used 142569 bytes from 1310720 bytes)
+RAM:   [          ]   4.2% (used 13764 bytes from 327680 bytes)
+Flash: [=         ]  11.0% (used 144241 bytes from 1310720 bytes)
 Building .pio/build/esp32dev/firmware.bin
 esptool.py v4.6.2
 Creating esp32 image...
 Merged 2 ELF sections
 Successfully created esp32 image.
-========================= [SUCCESS] Took 4.22 seconds =========================
+========================= [SUCCESS] Took 4.44 seconds =========================

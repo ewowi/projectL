@@ -1,9 +1,14 @@
 #!/bin/sh
-# Pre-commit hook: stage build logs if they exist.
-# The build is NOT run here (too slow) — run it manually before committing.
+# Pre-commit hook: stage build and run logs if they exist.
+# The build/run is NOT performed here (too slow) — run manually first, then commit.
 # Activate once per clone: git config core.hooksPath .githooks
 
-for log in build-logs/build-pc.log build-logs/build-esp32.log; do
+for log in \
+    build-logs/build-pc.log \
+    build-logs/build-esp32.log \
+    build-logs/run-pc.log \
+    build-logs/run-tests.log \
+    build-logs/run-esp32.log; do
     if [ -f "$log" ]; then
         git add "$log"
         echo "pre-commit: staged $log"

@@ -4,9 +4,13 @@
 
 ---
 
-## Phase 1
+## Phase 2
 
-No Modules yet. The walking skeleton (phase 3) introduces the first two:
+- **[HelloModule](hello-module.md)** — counts ticks and logs every N iterations. Baseline fixture for lifecycle and timing tests.
+
+## Phase 3 (upcoming)
+
+The walking skeleton introduces the first two production Modules:
 
 - **SineEffectModule** — a 2D sine effect that writes RGB values into its channels array. Controls: `frequency`, `amplitude`.
 - **PreviewModule** — reads from the channels array and streams it to the WebGL previewer in the served frontend. Controls: `zoom`.
