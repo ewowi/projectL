@@ -6,7 +6,7 @@ A cross-platform, open-source runtime for **modular, loop-driven processes**. Sm
 
 The entry domain is LED animation. The runtime is shaped to fit audio processing, sensor pipelines, and other repeating-process domains without modification.
 
-**Full docs:** [moonmodules.org/projectMM](https://moonmodules.org/projectMM)
+**Full docs:** [projectMM](https://ewowi.github.io/projectMM)
 
 ---
 
@@ -65,7 +65,7 @@ The people starting projectMM maintain two existing repositories under [MoonModu
 - **Dependency on an upstream UI framework we do not control.** MoonLight's dependency on ESP32-sveltekit tied its flash/heap budget to decisions made elsewhere and made classic ESP32 devices painful.
 - **Implicit conventions and undocumented design decisions.** MoonLight has strong opinions that live in one maintainer's head, which is a known barrier to contribution.
 - **Monolithic frontend builds** that consume a large share of an ESP32's flash before the application gets its first byte.
-- **"Nodes and noodles" as a user-facing metaphor.** The runtime concept is valuable, but the graphical-noodles presentation was never delivered and the name constrains the mental model. We use a more generic term (see [Design](https://moonmodules.org/projectMM/design/)).
+- **"Nodes and noodles" as a user-facing metaphor.** The runtime concept is valuable, but the graphical-noodles presentation was never delivered and the name constrains the mental model. We use a more generic term (see [Design](https://ewowi.github.io/projectMM/design/)).
 
 ---
 

@@ -50,7 +50,7 @@ Each Module publishes a JSON document describing its controls. The frontend rend
 
 **What we learned from MoonLight:**
 
-MoonLight already does this (a JSON schema interpreted by `Module.svelte`). The approach works. What did not work was the dependency on an upstream Svelte-based frontend that consumed most of the classic ESP32's flash before projectMM-style features got a byte.
+MoonLight already does this (a JSON schema interpreted by `Module.svelte`). The approach works. What did not work was the dependency on the full ESP32-sveltekit system — the entire framework stack (SvelteKit build output, bundled assets, runtime overhead) consumed most of the classic ESP32's flash and a significant share of heap before projectMM-style features got a byte.
 
 ### Schema Sketch (illustrative)
 
@@ -77,7 +77,7 @@ The real schema will grow (groups, conditional visibility, validation, live stat
 **Rationale:**
 
 - Frameworks (React, Svelte, Vue) solve the problem of synchronizing state with a hand-written DOM. If the DOM is *generated* from JSON, most of that problem evaporates.
-- MoonLight's experience: Svelte was pleasant to write but the build output consumed most of a classic ESP32's flash.
+- MoonLight's experience: the ESP32-sveltekit dependency — not Svelte itself — consumed most of a classic ESP32's flash and a significant share of heap. The framework stack as a whole was the problem, not the reactive model.
 - A framework-free frontend is easier to serve from an MCU, easier to bundle into an installer on PC, and easier for a contributor to modify without learning a build toolchain.
 - We keep the door open to adopting a small reactive library later if we identify specific UI patterns that hand-rolled JS handles poorly.
 
