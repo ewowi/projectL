@@ -1,0 +1,17 @@
+# Download doctest single header into the build directory.
+# This avoids pulling in doctest's CMakeLists.txt (which has a cmake_minimum_required
+# version incompatible with CMake 3.30+).
+set(DOCTEST_HEADER "${CMAKE_CURRENT_BINARY_DIR}/doctest/doctest.h")
+if(NOT EXISTS "${DOCTEST_HEADER}")
+  message(STATUS "Downloading doctest header...")
+  file(DOWNLOAD
+    "https://raw.githubusercontent.com/doctest/doctest/v2.4.11/doctest/doctest.h"
+    "${DOCTEST_HEADER}"
+    TLS_VERIFY ON
+  )
+endif()
+
+add_executable(tests test_phase1.cpp)
+target_include_directories(tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+add_test(NAME phase1 COMMAND tests)

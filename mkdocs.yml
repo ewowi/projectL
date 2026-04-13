@@ -37,7 +37,9 @@ nav:
   - Architecture: architecture.md
   - Design: design.md
   - Implementation: implementation.md
+  - Build: build.md
   - Standards and Guidelines: standards-and-guidelines.md
+  - Modules: modules/index.md
   - Iterations: iterations.md
 
 markdown_extensions:
