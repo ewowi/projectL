@@ -573,6 +573,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#concurrency-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State Persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#open-architectural-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -815,6 +837,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#concurrency-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concurrency Model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State Persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#open-architectural-questions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -965,12 +1009,27 @@
 <li>Security: authentication between instances.</li>
 </ul>
 <hr />
+<h2 id="concurrency-model">Concurrency Model<a class="headerlink" href="#concurrency-model" title="Permanent link">&para;</a></h2>
+<p>projectMM adopts a <strong>producer/consumer</strong> model for the hot path:</p>
+<ul>
+<li><strong>Producers</strong> (effect Modules) run their <code>loop()</code> on one core/thread and write into a shared output buffer.</li>
+<li><strong>Consumers</strong> (driver Modules) flush that buffer to real-world I/O on another core/thread.</li>
+<li>A <strong>double buffer</strong> between producers and consumers lets both sides run in parallel without blocking each other.</li>
+</ul>
+<p>On ESP32 (dual-core), producers are pinned to one FreeRTOS core and consumers to the other. On PC and rPi, they run on separate threads. This model was proven in MoonLight (see <a href="https://moonmodules.org/MoonLight/develop/architecture/">MoonLight architecture</a>) and is carried forward.</p>
+<hr />
+<h2 id="state-persistence">State Persistence<a class="headerlink" href="#state-persistence" title="Permanent link">&para;</a></h2>
+<p>Module state (settings, presets) must survive restarts on all platforms.</p>
+<ul>
+<li><strong>Filesystem:</strong> LittleFS on ESP32; standard filesystem paths on rPi and PC.</li>
+<li><strong>State change notification:</strong> a lightweight publish/subscribe mechanism propagates changes from any source (UI, REST, MQTT, another Module) to all subscribers. The prior implementation in MoonLight relied on ESP32-sveltekit's StatefulService (see <a href="https://moonmodules.org/MoonLight/statefulservice/#stateful-service">MoonLight StatefulService</a>), which was correct but resource-heavy. A lighter-weight replacement is an open design task.</li>
+</ul>
+<hr />
 <h2 id="open-architectural-questions">Open Architectural Questions<a class="headerlink" href="#open-architectural-questions" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Inter-module communication.</strong> Shared buffers, typed message bus, or pull-based dependency graph? This is the single biggest architectural decision still open.</li>
-<li><strong>Concurrency model.</strong> Single-threaded hot path (ESP32 classic) vs multi-threaded (PC/rPi). What does the Module contract promise?</li>
-<li><strong>Hot-reload of Modules.</strong> Allowed? Forbidden? Allowed only on non-MCU platforms?</li>
-<li><strong>State persistence layout.</strong> Shared across platforms or platform-specific?</li>
+<li><strong>Inter-module communication.</strong> Shared buffers, typed message bus, or pull-based dependency graph? Constraint: fast and small, hot-path compatible. This is the single biggest architectural decision still open.</li>
+<li><strong>Module ordering and connections.</strong> How do Modules declare execution dependencies — ordered list, graph, or implicit data flow?</li>
+<li><strong>State pub/sub implementation.</strong> What is the lightest correct publish/subscribe mechanism that fits within ESP32 flash/heap constraints?</li>
 </ul>
 
 

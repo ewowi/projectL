@@ -580,6 +580,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parking-lot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parking Lot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#questions-and-suggestions-1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -663,13 +674,52 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#parking-lot" class="md-nav__link">
+  <a href="#questions-and-suggestions-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parking Lot
+        Questions and Suggestions 3
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Questions and Suggestions 3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implementation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implementation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -752,6 +802,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#parking-lot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parking Lot
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#questions-and-suggestions-1" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -835,13 +896,52 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#parking-lot" class="md-nav__link">
+  <a href="#questions-and-suggestions-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Parking Lot
+        Questions and Suggestions 3
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Questions and Suggestions 3">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#implementation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Implementation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Process
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -910,11 +1010,25 @@
 <h2 id="development-process">Development Process<a class="headerlink" href="#development-process" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Iterative cycles.</strong> Each cycle begins by reviewing the previous cycle's <em>Questions and Suggestions</em> section and closes by writing a new one.</li>
+<li><strong>Processing a Q&amp;S cycle:</strong> Answers are written directly into the relevant Q&amp;S section of this document. Once complete, prompt with: <em>"Answers to Questions and Suggestions of iteration X have been added in their section in iterations.md. Please review the answers, move each one to the appropriate document (architecture, design, or implementation) or to the Parking Lot, compact the Q&amp;S section into a reference map with links following the pattern of Questions and Suggestions 1, and add a new Questions and Suggestions section for the next iteration."</em></li>
 <li><strong>Top-down refinement.</strong> Ideas flow from vision → architecture → design → implementation, with each layer free to push back on the one above.</li>
 <li><strong>Version control.</strong> GitHub is the primary host. The repository is <a href="https://github.com/ewowi/projectMM">ewowi/projectMM</a> (will be moved/renamed to projectMM under MoonModules when appropriate).</li>
 <li><strong>CI/CD.</strong> Automated build, test, and (where possible) deploy across PC, rPi, and ESP32.</li>
 <li><strong>Automated testing.</strong> Unit, integration, and hardware-in-the-loop. Coverage is part of the definition of done.</li>
 <li><strong>AI in the workflow.</strong> Code generation and review are AI-assisted. We stay tool-agnostic: currently Claude Code for generation and CodeRabbit for PR review, with active experiments on others (e.g. Mistral Devstral).</li>
+</ul>
+<hr />
+<h2 id="parking-lot">Parking Lot<a class="headerlink" href="#parking-lot" title="Permanent link">&para;</a></h2>
+<p>Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.</p>
+<ul>
+<li><strong>Supersync.</strong> Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
+<li><strong>Installer / updater.</strong> Easy first install and in-place upgrade across platforms. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
+<li><strong>REST and MQTT endpoints.</strong> External control surface. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
+<li><strong>Hardware-in-the-loop testing.</strong> Automated deployment to real devices and observation of their output. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
+<li><strong>ESP-IDF vs Arduino framework.</strong> Affects FastLED compatibility. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
+<li><strong>Domain / site hosting.</strong> <code>moonmodules.org/projectMM</code> as an initial home, with a possible rename later.</li>
+<li><strong>Final project name.</strong> projectMM is a working title.</li>
+<li><strong>Repository move.</strong> Transfer from <code>ewowi/projectMM</code> to <code>MoonModules/projectMM</code>. Deferred until the project name is final and a proof of concept runs on all platforms with CI/CD in place.</li>
 </ul>
 <hr />
 <h2 id="questions-and-suggestions-1">Questions and Suggestions 1<a class="headerlink" href="#questions-and-suggestions-1" title="Permanent link">&para;</a></h2>
@@ -945,48 +1059,56 @@
 </ul>
 <hr />
 <h2 id="questions-and-suggestions-2">Questions and Suggestions 2<a class="headerlink" href="#questions-and-suggestions-2" title="Permanent link">&para;</a></h2>
-<p><em>Open questions for the next iteration.</em></p>
+<p><em>Answered in iteration 2. Each answer has been folded into the relevant documents; this list is now a reference map.</em></p>
 <h3 id="naming-and-scope">Naming and scope<a class="headerlink" href="#naming-and-scope" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Module vs alternative term.</strong> Is "Module" the right name for the unit of work? Alternatives: <em>Process</em> (clashes with OS processes), <em>Task</em> (clashes with FreeRTOS tasks), <em>Node</em> (previous MoonLight term), <em>Block</em>, <em>Unit</em>. Or do we want a domain-neutral invented term?</li>
-<li><strong>Entry domain framing.</strong> How explicitly should light control (LEDs and other lights via GPIO or network) be called out as the entry domain in the vision, versus kept deliberately generic? The risk of generic framing is that nobody knows what the project <em>does</em>; the risk of lighting framing is that audio/sensor contributors feel excluded.</li>
+<li><strong>Module naming</strong> — <strong>Module</strong> confirmed as the single concept. MoonLight's Module/Node duality is unified: everything is a Module; hot-path vs background is a scheduling property. Modules can declare ordering dependencies. → <em><a href="../design/#naming-the-unit-module">Design: Naming the Unit</a></em></li>
+<li><strong>Entry domain framing</strong> — Light control (LEDs and other lights, GPIO or network) kept as entry domain. Light-specific and light-independent code kept strictly separated. → <em><a href="../">Home</a>, <a href="../architecture/">Architecture</a></em></li>
 </ol>
 <h3 id="runtime-and-architecture">Runtime and architecture<a class="headerlink" href="#runtime-and-architecture" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Single-threaded hot path or multi-threaded?</strong> On PC/rPi a multi-core scheduler is attractive; on classic ESP32 we are effectively single-core for the hot path. Do Modules get any concurrency primitives, or is the contract strictly "one loop at a time"?</li>
-<li><strong>Inter-module communication.</strong> How do Modules pass data to each other? Shared buffers? A typed message bus? A pull-based "this module depends on that module's output" graph? This is the core architectural decision and should be made early.</li>
-<li><strong>State persistence.</strong> How is Module state (settings, saved presets) stored and restored across restarts? Filesystem layout differs significantly across ESP32, rPi, and PC.</li>
-<li><strong>Hot-reload of Modules.</strong> Do we want the ability to load/unload Modules without restarting the runtime? If yes, it constrains memory management significantly on ESP32.</li>
+<li><strong>Concurrency model</strong> — Producer/consumer model adopted: effects on one core/thread, drivers on another; double-buffered. Proven in MoonLight. → <em><a href="../architecture/#concurrency-model">Architecture: Concurrency Model</a></em></li>
+<li><strong>Inter-module communication</strong> — Still open. Constraint: fast and small, hot-path compatible. → <em><a href="../architecture/#open-architectural-questions">Architecture: Open Questions</a></em></li>
+<li><strong>State persistence</strong> — LittleFS on ESP32 confirmed. Lightweight publish/subscribe needed to replace ESP32-sveltekit's StatefulService. → <em><a href="../architecture/#state-persistence">Architecture: State Persistence</a></em></li>
+<li><strong>Hot-reload</strong> — Confirmed. Class-based: memory claimed in <code>setup()</code>, freed in <code>teardown()</code>. Only active Modules consume memory. → <em><a href="../design/#module-lifecycle">Design: Module Lifecycle</a></em></li>
 </ol>
 <h3 id="frontend">Frontend<a class="headerlink" href="#frontend" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>JSON UI description — schema first or code first?</strong> Do we design the JSON schema up front (and validate it) or let it emerge from early Modules and formalize later?</li>
-<li><strong>Frontend served from MCU vs separate.</strong> Is the frontend always served by the runtime instance, or can a separate host (e.g. a desktop app) talk to multiple instances over REST/MQTT? This affects Supersync too.</li>
-<li><strong>Mobile story.</strong> "Mobile" was mentioned as a frontend target. Does that mean a responsive web UI, or a native app? The former is much cheaper.</li>
+<li><strong>JSON schema</strong> — Schema-first confirmed. Generic interpreter code renders it from the start. → <em><a href="../design/#ui-description--json-from-the-backend">Design: UI Description</a></em></li>
+<li><strong>Frontend serving</strong> — Runtime always serves the frontend. External hosts can also connect. All state changes handled by the state model. → <em><a href="../design/#frontend-approach">Design: Frontend Approach</a></em></li>
+<li><strong>Mobile</strong> — Responsive web UI; mobile detection gives a simplified interface. Native apps use REST/MQTT. → <em><a href="../design/#frontend-approach">Design: Frontend Approach</a></em></li>
 </ol>
 <h3 id="process-and-community">Process and community<a class="headerlink" href="#process-and-community" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>What does a "first meaningful contribution" look like?</strong> Concretely: what is the smallest Module a new contributor could add in their first hour? If we can answer this, we can design the onboarding around it.</li>
-<li><strong>AI-contributor vs human-contributor balance.</strong> If the code is optimized for AI readability, are there concrete practices that <em>also</em> make it more readable for humans, or do we expect divergence?</li>
-<li><strong>Repository move.</strong> Do we move the repository from <code>ewowi/projectMM</code> to <code>MoonModules/projectMM</code> now, or wait until the name is final?</li>
+<li><strong>First contribution</strong> — Effect module (lights), GPIO blink (general node), ethernet/file manager (general module). → <em><a href="../architecture/#modules">Architecture: Modules</a></em></li>
+<li><strong>AI vs human readability</strong> — No divergence: human readability first (document classes, variables, functions inline). AI follows from that. → <em>Standards and Guidelines</em></li>
+<li><strong>Repository move</strong> — Deferred until a proof of concept runs on all platforms with automated testing and CI/CD. → <em>Parking Lot</em></li>
 </ol>
 <h3 id="implementation">Implementation<a class="headerlink" href="#implementation" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Primary dev platform for iteration 1.</strong> Given the preference for fast iteration, should iteration 1 target the PC build first and bring ESP32 online in iteration 2 or 3?</li>
-<li><strong>ESP-IDF vs Arduino decision criterion.</strong> What concretely decides this? FastLED compatibility is one factor; are there others (RTOS features, build system, community)?</li>
+<li><strong>Primary dev platform</strong> — PC first for iteration 1; ESP32 online in iteration 2. → <em><a href="../implementation/#build-and-cross-compilation">Implementation: Build</a></em></li>
+<li><strong>ESP-IDF vs Arduino</strong> — Favor ESP-IDF (especially for ESP32-P4). Platform abstraction layer bridges ESP-IDF/Arduino on ESP32 and ESP32/rPi/PC. → <em><a href="../implementation/#esp-idf-vs-arduino-framework">Implementation: ESP-IDF</a></em></li>
 </ol>
 <hr />
-<h2 id="parking-lot">Parking Lot<a class="headerlink" href="#parking-lot" title="Permanent link">&para;</a></h2>
-<p>Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.</p>
-<ul>
-<li><strong>Supersync.</strong> Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
-<li><strong>Installer / updater.</strong> Easy first install and in-place upgrade across platforms. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
-<li><strong>REST and MQTT endpoints.</strong> External control surface. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
-<li><strong>Hardware-in-the-loop testing.</strong> Automated deployment to real devices and observation of their output. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
-<li><strong>ESP-IDF vs Arduino framework.</strong> Affects FastLED compatibility. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
-<li><strong>Domain / site hosting.</strong> <code>moonmodules.org/projectMM</code> as an initial home, with a possible rename later.</li>
-<li><strong>Final project name.</strong> projectMM is a working title.</li>
-</ul>
+<h2 id="questions-and-suggestions-3">Questions and Suggestions 3<a class="headerlink" href="#questions-and-suggestions-3" title="Permanent link">&para;</a></h2>
+<p><em>Open questions for the next iteration.</em></p>
+<h3 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Platform abstraction layer design.</strong> What is the minimal API surface for the platform abstraction layer? Which primitives does it need to cover (GPIO, timers, filesystem, network, thread/task creation)? How does it handle the ESP-IDF/Arduino axis on ESP32 independently from the ESP32/rPi/PC axis?</li>
+<li><strong>Inter-module communication mechanism.</strong> Shared typed buffers, message bus, or pull-based dependency graph? The producer/consumer double-buffer covers pixel data — what covers everything else (control values, sensor readings, events)? Must be fast and small.</li>
+<li><strong>State pub/sub implementation.</strong> What is the lightest correct publish/subscribe mechanism for Module state? Candidates: callback list, observer pattern, event queue. Must fit within ESP32 classic flash/heap constraints.</li>
+<li><strong>Module ordering and connections.</strong> How do Modules declare execution dependencies? Ordered registration, explicit dependency graph, or implicit ordering by shared buffer ownership?</li>
+</ol>
+<h3 id="implementation_1">Implementation<a class="headerlink" href="#implementation_1" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Hot path budget and measurement.</strong> What is the target tick rate and time budget per Module on each platform? How is it measured, exposed to the frontend, and enforced? What happens when a Module exceeds its budget?</li>
+<li><strong>Minimal first-demo scope.</strong> What is the smallest set of Modules for a first runnable demo on PC? Proposed: scheduler + one effect Module + one output driver + web UI serving JSON controls. Does this scope work?</li>
+<li><strong>Double-buffer layout.</strong> What does the shared buffer between producers and consumers contain? Fixed-size pixel array, generic typed buffer, or something else? How is buffer size determined — at compile time, startup, or dynamically?</li>
+</ol>
+<h3 id="process">Process<a class="headerlink" href="#process" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Standards and Guidelines document.</strong> When do we write it? What is the minimum viable content for iteration 3 versus later: coding standards, anti-debt checklist, AI usage rules, contribution workflow?</li>
+</ol>
 
 
 

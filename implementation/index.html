@@ -859,6 +859,7 @@
 <li>ESP32 builds via either ESP-IDF or PlatformIO — see the open decision below.</li>
 <li>The core runtime compiles and runs on PC without hardware present, so most development and debugging happens on PC.</li>
 </ul>
+<p><strong>Iteration 1 targets PC first.</strong> ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.</p>
 <hr />
 <h2 id="esp-idf-vs-arduino-framework">ESP-IDF vs Arduino Framework<a class="headerlink" href="#esp-idf-vs-arduino-framework" title="Permanent link">&para;</a></h2>
 <p><strong>Status:</strong> open.</p>
@@ -899,6 +900,7 @@
 </tr>
 </tbody>
 </table>
+<p><strong>Direction:</strong> favor ESP-IDF, particularly for newer boards (ESP32-P4) where ESP-IDF exposes hardware capabilities not available through the Arduino layer. The key enabler is a <strong>platform abstraction layer</strong> that mediates between Arduino-style calls and ESP-IDF calls on ESP32, and between ESP32, rPi, and PC on the other axis. This keeps Modules portable and lets the underlying framework change without rewriting Module code.</p>
 <p><strong>Criterion:</strong> the decision rests primarily on whether the light driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive lights cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.</p>
 <p><strong>Action for a later cycle:</strong> prototype the minimum viable light output driver under pure ESP-IDF and measure.</p>
 <hr />
@@ -971,7 +973,7 @@
 <li><strong>Raspberry Pi:</strong> a prebuilt package or an install script.</li>
 <li><strong>PC:</strong> a standalone binary per OS, optionally bundled with the frontend.</li>
 </ul>
-<p>Details deferred to a later cycle. Tracked in the process.md parking lot.</p>
+<p>Details deferred to a later cycle. Tracked in the <a href="../iterations/#parking-lot">Parking Lot</a>.</p>
 <hr />
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
 <p><strong>Tool:</strong> MkDocs (provisional), aligned with current MoonModules practice.</p>
