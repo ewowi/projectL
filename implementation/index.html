@@ -542,10 +542,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#first-demo-scope" class="md-nav__link">
+  <a href="#first-demo-scope-walking-skeleton" class="md-nav__link">
     <span class="md-ellipsis">
       
-        First Demo Scope
+        First Demo Scope — Walking Skeleton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hot-path-measurement-harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot-path Measurement Harness
       
     </span>
   </a>
@@ -618,6 +640,17 @@
     <span class="md-ellipsis">
       
         Levels
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Framework
       
     </span>
   </a>
@@ -796,10 +829,32 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#first-demo-scope" class="md-nav__link">
+  <a href="#first-demo-scope-walking-skeleton" class="md-nav__link">
     <span class="md-ellipsis">
       
-        First Demo Scope
+        First Demo Scope — Walking Skeleton
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ci-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        CI Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hot-path-measurement-harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hot-path Measurement Harness
       
     </span>
   </a>
@@ -872,6 +927,17 @@
     <span class="md-ellipsis">
       
         Levels
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-framework" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Framework
       
     </span>
   </a>
@@ -984,15 +1050,33 @@
 <li>The core runtime compiles and runs on PC without hardware present, so most development and debugging happens on PC.</li>
 </ul>
 <p><strong>Iteration 1 targets PC first.</strong> ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.</p>
-<h3 id="first-demo-scope">First Demo Scope<a class="headerlink" href="#first-demo-scope" title="Permanent link">&para;</a></h3>
+<h3 id="first-demo-scope-walking-skeleton">First Demo Scope — Walking Skeleton<a class="headerlink" href="#first-demo-scope-walking-skeleton" title="Permanent link">&para;</a></h3>
 <p>The smallest runnable demo on PC is:</p>
 <ul>
 <li><strong>Scheduler</strong> running the hot path.</li>
-<li><strong>One effect Module</strong> producing pixel output.</li>
-<li><strong>One output driver Module</strong> consuming it (a simple PC-native visualizer is sufficient).</li>
-<li><strong>Web UI</strong> served by the runtime, rendering the effect Module's JSON controls.</li>
+<li><strong>One effect Module</strong> (the producer) — a 2D sine effect that writes RGB values into its channels array each <code>loop()</code>. No external library (no FastLED yet); a plain RGB struct analogous to FastLED's <code>CRGB</code>.</li>
+<li><strong>One previewer Module</strong> (the consumer) — reads from the channels array and exposes it to the served frontend, where a <strong>WebGL previewer</strong> in the browser renders the RGB grid live.</li>
+<li><strong>Web UI</strong> served by the runtime, rendering each Module's name and JSON controls:</li>
+<li>Effect Module controls: <code>frequency</code> slider, <code>amplitude</code> slider.</li>
+<li>Previewer Module controls: <code>zoom</code> slider.</li>
+<li><strong>Hand-off:</strong> the producer's channels array pointer is handed to the consumer, so both sides run in parallel on separate cores/threads with a double buffer between them.</li>
 </ul>
-<p>This is the agreed scope for the first end-to-end walking skeleton. Anything beyond it (multiple Modules, persistence, real hardware) is deferred until the skeleton works.</p>
+<p><strong>Effect/layer metadata.</strong> Effects run in layers. Each layer carries its size as metadata — for the walking skeleton, a simple struct with <code>width</code> and <code>height</code> for a 2D effect. 3D effects and layouts are a confirmed future target but 2D is enough for the skeleton.</p>
+<p><strong>Out of scope for the skeleton:</strong> FastLED, persistence, multiple Modules per side, real LED hardware, 3D layouts, rich module manifests. Anything beyond the skeleton is deferred until the skeleton works.</p>
+<h3 id="ci-matrix">CI Matrix<a class="headerlink" href="#ci-matrix" title="Permanent link">&para;</a></h3>
+<p>The iteration-4 CI matrix is deliberately small:</p>
+<ul>
+<li><strong>PC — macOS</strong> (native, for contributor ergonomics)</li>
+<li><strong>ESP32 — <code>esp32dev</code></strong> build (referred to locally as ESP32-D0)</li>
+</ul>
+<p>Linux and Windows PC builds, additional ESP32 variants, and rPi are added later when they start catching regressions the current matrix does not.</p>
+<h3 id="hot-path-measurement-harness">Hot-path Measurement Harness<a class="headerlink" href="#hot-path-measurement-harness" title="Permanent link">&para;</a></h3>
+<p>Per-Module timings are measured with the cheapest native mechanism on each platform, then converted to the same unit (milliseconds and derived FPS) so the numbers are comparable across platforms:</p>
+<ul>
+<li><strong>ESP32:</strong> cycle counter before and after <code>loop()</code>, divided by <code>ESP.getCpuFreqMHz() * 1e6</code> (or the ESP-IDF equivalent) to get seconds.</li>
+<li><strong>PC / rPi:</strong> <code>std::chrono::steady_clock</code> around <code>loop()</code>.</li>
+</ul>
+<p>The conversion lives in the platform abstraction layer so Modules never see platform-specific timing code. Results are published as part of each Module's state JSON — see <a href="../architecture/#tick-rate-and-budget">Tick rate and budget</a>.</p>
 <h3 id="desktop-packaging-electron">Desktop Packaging: Electron<a class="headerlink" href="#desktop-packaging-electron" title="Permanent link">&para;</a></h3>
 <p><a href="https://github.com/ewowi/ESP32Devices">ESP32Devices</a> is an Electron + Node.js app that discovers MoonLight devices on the network via UDP. It was quick to set up and is a candidate pattern for a projectMM desktop companion — a host that runs the runtime (or connects to remote instances) and presents the frontend in a native window. Whether Electron is the right choice for the primary PC <em>runtime</em> target (as opposed to a companion app) is open: its footprint is much larger than a plain binary, but it gives us cross-OS packaging for free. Evaluated alongside other options in a later cycle.</p>
 <hr />
@@ -1098,6 +1182,8 @@
 <li><strong>Platform tests</strong> — build and smoke-test on each target platform.</li>
 <li><strong>Hardware-in-the-loop</strong> — deploy to a real ESP32/rPi and observe behavior.</li>
 </ol>
+<h3 id="test-framework">Test Framework<a class="headerlink" href="#test-framework" title="Permanent link">&para;</a></h3>
+<p><strong><a href="https://github.com/doctest/doctest">doctest</a></strong> is the unit/integration test framework. It is a single-header C++ library, compiles on PC, rPi, and ESP32, and is already in use in MoonLight — a known-good fit for our platforms. Tests live next to the code under test and run in CI on every PR (see <a href="#ci-matrix">CI Matrix</a>).</p>
 <h3 id="tooling-to-evaluate">Tooling to Evaluate<a class="headerlink" href="#tooling-to-evaluate" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong><a href="https://wokwi.com/">Wokwi</a></strong> — browser-based ESP32 simulator. Potentially valuable for CI because it runs without physical hardware. Needs investigation: does it simulate enough of the peripherals we care about (RMT for LED driving, WiFi, PSRAM)?</li>
@@ -1121,6 +1207,7 @@
 <li>Hardware-in-the-loop runs on a schedule or on opt-in PRs, not every push.</li>
 </ul>
 <p><strong>Platform:</strong> GitHub Actions initially. The repository already lives on GitHub.</p>
+<p><strong>Footprint report.</strong> Every PR produces an automated report of the ESP32 classic flash and heap footprint, so a regression is visible before it matters. Threshold and exact output format are decided in iteration 5 when the first real binary exists.</p>
 <hr />
 <h2 id="installer-updater">Installer / Updater<a class="headerlink" href="#installer-updater" title="Permanent link">&para;</a></h2>
 <p><strong>Goal:</strong> a user can install projectMM on their target (PC or MCU) without reading a build guide, and upgrade in place.</p>

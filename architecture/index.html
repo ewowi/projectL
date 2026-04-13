@@ -1131,7 +1131,7 @@
 <p>Modules exchange two kinds of data:</p>
 <ul>
 <li><strong>Hot-path bulk data</strong> (pixel buffers, audio frames, sensor windows) — passed through a <strong>channels array</strong> on each producer and consumer, with a blending step that combines multiple producer layers into a single consumer input. This is the model proven in MoonLight and is carried forward.</li>
-<li><strong>Generic typed values</strong> (control parameters, shared scalars, small structs) — passed through a shared data mechanism. MoonLight's <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175">SharedData</a> is the starting reference; a cleaner replacement is an open design task.</li>
+<li><strong>Generic typed values</strong> (control parameters, shared scalars, small structs) — passed through a <strong>typed key/value table</strong> with fixed-size slots. This is the minimum viable replacement for MoonLight's ad-hoc <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175">SharedData</a>: rich enough to cover known cases, small and predictable enough for the hot path. A richer mechanism is only added if a real Module proves it is needed.</li>
 </ul>
 <p><strong>Constraint:</strong> fast and small, hot-path compatible. No dynamic allocation on the hot path itself; allocation happens in <code>setup()</code>.</p>
 <p><strong>Double-buffer layout.</strong> The buffer shared between producers and consumers is <strong>dynamically sized at startup</strong>, based on the active configuration (e.g. the declared pixel count). Dynamic sizing lets small devices with few LEDs keep as much heap free as possible, while larger installations scale up without recompilation.</p>
@@ -1309,7 +1309,6 @@
 <hr />
 <h2 id="open-architectural-questions">Open Architectural Questions<a class="headerlink" href="#open-architectural-questions" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Generic shared-data mechanism.</strong> The channels array handles hot-path bulk data well. A cleaner replacement for MoonLight's ad-hoc SharedData is still needed for generic typed values — fast, small, hot-path compatible.</li>
 <li><strong>Richer module dependency graph.</strong> The successors/predecessors table covers the minimum viable case. Whether we need a full dependency graph with implicit data-flow ordering is an open question, to be answered by real workloads.</li>
 <li><strong>Hot path budget enforcement.</strong> Log-only is the default. Whether to add skip-on-overrun, soft caps, or hard caps depends on whether real workloads produce misbehaving Modules we cannot fix at the source.</li>
 <li><strong>State pub/sub implementation.</strong> Parked until we hit real constraints — see <a href="../iterations/#parking-lot">Parking Lot</a>.</li>

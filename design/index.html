@@ -547,6 +547,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#schema-v01-walking-skeleton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema v0.1 (walking skeleton)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -767,6 +778,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#schema-v01-walking-skeleton" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Schema v0.1 (walking skeleton)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -922,6 +944,15 @@
 </code></pre></div>
 <p>The real schema will grow (groups, conditional visibility, validation, live state) but we keep the surface small until a Module needs more.</p>
 <p><strong>Schema-first confirmed.</strong> The JSON schema is designed up front and generic interpreter code renders it. We do not start ad-hoc and formalize later.</p>
+<h3 id="schema-v01-walking-skeleton">Schema v0.1 (walking skeleton)<a class="headerlink" href="#schema-v01-walking-skeleton" title="Permanent link">&para;</a></h3>
+<p>For the first demo the schema surface is intentionally tiny:</p>
+<ul>
+<li><strong>Module identity:</strong> <code>id</code>, <code>name</code>. That is the whole module manifest for v0.1 — MoonLight's class methods returning name (and later tags) is the template, but projectMM starts with <strong>name only</strong>. Capabilities, platform constraints, and dependencies are added when the first Module actually needs them.</li>
+<li><strong>Control types:</strong> <code>slider</code> (min/max/default), <code>color</code>, <code>select</code>. No conditional visibility, no groups, no validation.</li>
+<li><strong>State channel:</strong> every Module publishes a live state JSON object over the WebSocket; the frontend re-renders on each push.</li>
+<li><strong>Per-Module timing:</strong> <code>timing.min</code>, <code>timing.max</code>, <code>timing.avg</code> in milliseconds, populated by the scheduler. See <a href="../architecture/#tick-rate-and-budget">Hot path budget</a>.</li>
+</ul>
+<p>The schema is <strong>versioned from day one</strong> (<code>schema: "0.1"</code>) so future changes are explicit. Renaming a control is a breaking change (see <a href="../standards-and-guidelines/#json-schemas">Standards and Guidelines</a>).</p>
 <hr />
 <h2 id="frontend-approach">Frontend Approach<a class="headerlink" href="#frontend-approach" title="Permanent link">&para;</a></h2>
 <p><strong>Decision (provisional):</strong> start with <strong>pure HTML/CSS/JS</strong>, no framework, driven by the JSON UI description. Reactivity is added only if measurement shows it is needed.</p>

@@ -830,6 +830,89 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#iteration-5-phased-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Iteration 5 — Phased Plan
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iteration 5 — Phased Plan">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-1-hello-scheduler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Hello, scheduler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-the-module-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — The Module lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-channels-array-and-the-first-effect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Channels array and the first effect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-json-schema-and-the-served-frontend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — JSON schema and the served frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-keyvalue-shared-data-and-a-second-effect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Key/value shared data and a second effect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deferred-to-iteration-6-or-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deferred to Iteration 6 or later
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1113,6 +1196,89 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#iteration-5-phased-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Iteration 5 — Phased Plan
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Iteration 5 — Phased Plan">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-1-hello-scheduler" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 1 — Hello, scheduler
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-the-module-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — The Module lifecycle
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-channels-array-and-the-first-effect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — Channels array and the first effect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-json-schema-and-the-served-frontend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — JSON schema and the served frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-keyvalue-shared-data-and-a-second-effect" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Key/value shared data and a second effect
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deferred-to-iteration-6-or-later" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deferred to Iteration 6 or later
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1183,7 +1349,7 @@
 <h2 id="parking-lot">Parking Lot<a class="headerlink" href="#parking-lot" title="Permanent link">&para;</a></h2>
 <p>Items raised but deferred to a later cycle. Each entry notes <strong>when</strong> it should be picked up, so a parked item is not the same as a forgotten one.</p>
 <ul>
-<li><strong>Supersync.</strong> Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. See <a href="../architecture/#inter-instance-synchronization-supersync">architecture.md</a>.
+<li><strong>Supersync.</strong> Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. Includes discovery (mDNS / MQTT / explicit config) and clock sync scheme — both deferred: not needed for the first walking skeleton. See <a href="../architecture/#inter-instance-synchronization-supersync">architecture.md</a>.
   <em>Pick up when:</em> a single-instance runtime is stable on all three platforms and real users start running more than one device together.</li>
 <li><strong>Installer / updater.</strong> Easy first install and in-place upgrade across platforms. See <a href="../implementation/#installer--updater">implementation.md</a>.
   <em>Pick up when:</em> the first demo runs end-to-end and we want external contributors to try it without a build toolchain.</li>
@@ -1290,29 +1456,103 @@
 </ul>
 <hr />
 <h2 id="questions-and-suggestions-4">Questions and Suggestions 4<a class="headerlink" href="#questions-and-suggestions-4" title="Permanent link">&para;</a></h2>
-<p><em>Open questions for the next iteration.</em></p>
+<p><em>Answered in iteration 4. Each answer has been folded into the relevant documents; this list is now a reference map. The combined scope is larger than a single iteration, so iteration 5 splits it into phases — see <a href="#iteration-5--phased-plan">Iteration 5 — Phased Plan</a>.</em></p>
 <h3 id="architecture_1">Architecture<a class="headerlink" href="#architecture_1" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Generic shared-data replacement.</strong> What is a clean replacement for MoonLight's ad-hoc SharedData for generic typed values between Modules? Fast, small, hot-path compatible. Is a typed key/value table with fixed-size slots enough, or do we need something richer?</li>
-<li><strong>Supersync discovery and clock sync.</strong> At least for the "mirror" and "control" levels: mDNS, MQTT, or explicit config for discovery? What is the cheapest clock-sync scheme that keeps two LED strips visibly in phase?</li>
-<li><strong>Walking skeleton data flow.</strong> Pin down exactly what the first effect Module produces, what the first driver Module consumes, and how the double buffer is shaped for that pair. Concrete over abstract.</li>
+<li><strong>Generic shared-data replacement</strong> — Typed <strong>key/value table</strong> with fixed-size slots. Best compromise between richness and hot-path speed. → <em><a href="../architecture/#inter-module-communication">Architecture: Inter-module Communication</a></em></li>
+<li><strong>Supersync discovery and clock sync</strong> — Not needed for the first implementation. Parked together with the rest of Supersync. → <em><a href="#parking-lot">Parking Lot</a></em></li>
+<li><strong>Walking skeleton data flow</strong> — 2D sine effect Module (producer) writes into a channels array of plain RGB structs; previewer Module (consumer) reads the same array and streams it to a WebGL previewer in the served frontend. Pointer hand-off, parallel execution via double buffer. Library-free for now (no FastLED yet). 3D and FastLED are later. → <em><a href="../implementation/#first-demo-scope--walking-skeleton">Implementation: First Demo Scope — Walking Skeleton</a></em></li>
 </ol>
 <h3 id="design">Design<a class="headerlink" href="#design" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>JSON schema v0.1.</strong> Freeze the minimum viable schema for the first demo: control types (slider, color, select), state channel, per-Module timing fields. Version the schema from day one.</li>
-<li><strong>Module manifest.</strong> How does a Module declare its identity, capabilities, platform constraints, and dependencies to the runtime? One JSON blob, C++ struct, or both?</li>
+<li><strong>JSON schema v0.1</strong> — Control types slider/color/select, versioned from day one. Walking skeleton controls: effect <code>frequency</code> + <code>amplitude</code> sliders, previewer <code>zoom</code> slider. Per-Module timing fields added to the state channel. → <em><a href="../design/#schema-v01-walking-skeleton">Design: Schema v0.1</a></em></li>
+<li><strong>Module manifest</strong> — Start with <strong>name only</strong>. Tags, capabilities, platform constraints, dependencies are added when the first Module needs them. → <em><a href="../design/#schema-v01-walking-skeleton">Design: Schema v0.1</a></em></li>
 </ol>
 <h3 id="implementation_2">Implementation<a class="headerlink" href="#implementation_2" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>PC output driver for the first demo.</strong> What does the first PC-native "visualizer" Module look like — terminal, window, WebGL in the served frontend? The cheapest option that lets us see effect output without hardware.</li>
-<li><strong>CI matrix for iteration 4.</strong> What is the minimum CI matrix that gives us signal without becoming a maintenance burden: PC (Linux) native tests only, or PC (Linux/macOS/Windows) + one ESP32 build?</li>
-<li><strong>Measurement harness.</strong> How do we measure hot-path timings consistently across PC and ESP32 so the numbers are comparable? A shared timing abstraction in the PAL, or separate harnesses per platform?</li>
+<li><strong>PC output driver for the first demo</strong> — WebGL previewer in the served frontend, driven by the previewer Module. Both Modules render their name and JSON controls. → <em><a href="../implementation/#first-demo-scope--walking-skeleton">Implementation: Walking Skeleton</a></em></li>
+<li><strong>CI matrix for iteration 4</strong> — PC macOS native + one ESP32 build (<code>esp32dev</code> / ESP32-D0). → <em><a href="../implementation/#ci-matrix">Implementation: CI Matrix</a></em></li>
+<li><strong>Measurement harness</strong> — ESP32 cycle counter converted via CPU frequency; <code>std::chrono::steady_clock</code> on PC/rPi. Conversion lives in the PAL so Modules see the same unit everywhere. → <em><a href="../implementation/#hot-path-measurement-harness">Implementation: Hot-path Measurement Harness</a></em></li>
 </ol>
 <h3 id="process_1">Process<a class="headerlink" href="#process_1" title="Permanent link">&para;</a></h3>
 <ol>
-<li><strong>Definition of done for a Module.</strong> Tests, doc page, JSON schema, footprint budget — what is the full checklist that turns a draft Module into a merged one? Belongs in <a href="../standards-and-guidelines/">standards-and-guidelines.md</a>.</li>
-<li><strong>Footprint budgeting.</strong> How do we track the ESP32 classic flash/heap budget across PRs so we notice a regression before it matters? Automated report in CI, or periodic manual check?</li>
+<li><strong>Definition of done for a Module</strong> — Tests, doc page, JSON schema, footprint. → <em><a href="../standards-and-guidelines/#definition-of-done-for-a-module">Standards and Guidelines: Definition of Done</a></em></li>
+<li><strong>Footprint budgeting</strong> — Automated CI report with delta-vs-main on every PR. → <em><a href="../standards-and-guidelines/#footprint-budgeting">Standards and Guidelines: Footprint Budgeting</a>, <a href="../implementation/#ci--cd">Implementation: CI/CD</a></em></li>
 </ol>
+<p><strong>Additional items raised in this cycle</strong> (folded in):</p>
+<ul>
+<li><strong>doctest</strong> as the unit/integration test framework, running in CI — single-header, supports PC/rPi/ESP32, already proven in MoonLight. → <em><a href="../implementation/#test-framework">Implementation: Test Framework</a></em></li>
+</ul>
+<hr />
+<h2 id="iteration-5-phased-plan">Iteration 5 — Phased Plan<a class="headerlink" href="#iteration-5-phased-plan" title="Permanent link">&para;</a></h2>
+<p>Iteration 4's answers describe a complete walking skeleton. That is more than one iteration's worth of work, so iteration 5 executes it in phases, simple to complex. <strong>Every phase ends with tested and documented code</strong> — no phase merges without doctest cases and a doc page. doctest runs in CI on the iteration-4 matrix (macOS native + <code>esp32dev</code>) from phase 1 onward.</p>
+<h3 id="phase-1-hello-scheduler">Phase 1 — Hello, scheduler<a class="headerlink" href="#phase-1-hello-scheduler" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> the smallest thing that proves the toolchain works end to end.</p>
+<ul>
+<li>A <code>main</code> entry point on PC that prints <code>"projectMM hello"</code> and exits.</li>
+<li>Project layout frozen: <code>src/core/</code>, <code>src/modules/</code>, <code>src/frontend/</code>, <code>tests/</code>, <code>docs/modules/</code>.</li>
+<li>CMake build for PC (macOS).</li>
+<li>PlatformIO or ESP-IDF build for <code>esp32dev</code>, producing a binary that boots and logs <code>"projectMM hello"</code> over UART.</li>
+<li>doctest wired in; one trivial test runs and passes in CI on both targets.</li>
+<li>GitHub Actions workflow building both targets and running the PC test suite.</li>
+<li>Doc page: <code>docs/modules/index.md</code> placeholder + a short "how to build" page.</li>
+</ul>
+<p><strong>Done when:</strong> a green CI run on a fresh clone, no Modules yet.</p>
+<h3 id="phase-2-the-module-lifecycle">Phase 2 — The Module lifecycle<a class="headerlink" href="#phase-2-the-module-lifecycle" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> one Module the scheduler can call.</p>
+<ul>
+<li><code>Module</code> base class with <code>setup()</code>, <code>loop()</code>, <code>teardown()</code>.</li>
+<li>Scheduler that registers Modules, calls <code>setup()</code> once, <code>loop()</code> in a tight cycle, <code>teardown()</code> on shutdown.</li>
+<li>A single <strong>HelloModule</strong> that increments a counter in <code>loop()</code> and logs every N ticks.</li>
+<li>Hot-path measurement harness (cycle counter on ESP32, <code>steady_clock</code> on PC) reporting per-Module ms and FPS to the log.</li>
+<li>doctest: create/setup/loop-N/teardown cycle asserts zero residue.</li>
+<li>Doc page for HelloModule.</li>
+</ul>
+<p><strong>Done when:</strong> HelloModule runs on both targets and timings are printed.</p>
+<h3 id="phase-3-channels-array-and-the-first-effect">Phase 3 — Channels array and the first effect<a class="headerlink" href="#phase-3-channels-array-and-the-first-effect" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> producer/consumer hand-off with real pixel data.</p>
+<ul>
+<li>Plain <code>RGB</code> struct (no FastLED yet).</li>
+<li>Channels array type, allocated in <code>setup()</code>, freed in <code>teardown()</code>, dynamically sized.</li>
+<li>Layer metadata struct with <code>width</code> and <code>height</code> (2D only; 3D later).</li>
+<li><strong>SineEffectModule</strong> (producer) — writes a 2D sine pattern into its channels array using two internal parameters: <code>frequency</code> and <code>amplitude</code>.</li>
+<li><strong>PreviewModule</strong> (consumer) — reads from the producer's channels array via a pointer hand-off. No UI yet; just logs a checksum of the frame.</li>
+<li>Double-buffer wiring so producer and consumer can run on separate threads/cores.</li>
+<li>doctest: sine output is deterministic for fixed inputs; consumer sees the buffer the producer wrote.</li>
+<li>Doc pages for both Modules.</li>
+</ul>
+<p><strong>Done when:</strong> producer and consumer run in parallel and the consumer's checksum matches the producer's frame.</p>
+<h3 id="phase-4-json-schema-and-the-served-frontend">Phase 4 — JSON schema and the served frontend<a class="headerlink" href="#phase-4-json-schema-and-the-served-frontend" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> a human-visible walking skeleton.</p>
+<ul>
+<li>JSON schema v0.1 as described in <a href="../design/#schema-v01-walking-skeleton">design.md</a>: <code>id</code>, <code>name</code>, controls (slider/color/select), state channel, timing fields. Versioned (<code>"schema": "0.1"</code>).</li>
+<li>HTTP server in the runtime serving a static HTML/CSS/JS frontend.</li>
+<li>Frontend fetches each active Module's JSON, renders its name and controls generically.</li>
+<li>SineEffectModule exposes <code>frequency</code> and <code>amplitude</code> sliders; PreviewModule exposes a <code>zoom</code> slider.</li>
+<li>WebSocket pushes live state (including per-Module timings) to the frontend.</li>
+<li><strong>WebGL previewer</strong> in the frontend renders the PreviewModule's RGB grid.</li>
+<li>doctest: schema serialization round-trips; state updates propagate.</li>
+<li>Doc pages updated with screenshots of the served UI.</li>
+</ul>
+<p><strong>Done when:</strong> opening the PC binary's served URL shows a live 2D sine effect with working sliders and a live FPS readout.</p>
+<h3 id="phase-5-keyvalue-shared-data-and-a-second-effect">Phase 5 — Key/value shared data and a second effect<a class="headerlink" href="#phase-5-keyvalue-shared-data-and-a-second-effect" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> exercise the inter-module communication layer beyond the channels array.</p>
+<ul>
+<li>Typed key/value table with fixed-size slots.</li>
+<li>A second effect Module that reads a value from the key/value table and writes its own channels array (e.g. brightness modulation driven by a shared scalar).</li>
+<li>Footprint CI report goes live: delta-vs-main on <code>esp32dev</code> flash and heap, posted to the PR.</li>
+<li>doctest: key/value table get/set semantics, overflow behavior.</li>
+<li>Doc page for the second effect and a short key/value usage note.</li>
+</ul>
+<p><strong>Done when:</strong> two effect Modules share a value through the key/value table, and the footprint report comments on a test PR.</p>
+<h3 id="deferred-to-iteration-6-or-later">Deferred to Iteration 6 or later<a class="headerlink" href="#deferred-to-iteration-6-or-later" title="Permanent link">&para;</a></h3>
+<ul>
+<li>FastLED integration and a real LED driver Module.</li>
+<li>rPi and Linux/Windows PC builds added to CI.</li>
+<li>3D layouts and effects.</li>
+<li>Richer module manifest (tags, capabilities, platform constraints).</li>
+<li>Anything on the <a href="#parking-lot">Parking Lot</a> that is not explicitly pulled into phase 5.</li>
+</ul>
 
 
 
