@@ -71,6 +71,17 @@ The real schema will grow (groups, conditional visibility, validation, live stat
 
 **Schema-first confirmed.** The JSON schema is designed up front and generic interpreter code renders it. We do not start ad-hoc and formalize later.
 
+### Schema v0.1 (walking skeleton)
+
+For the first demo the schema surface is intentionally tiny:
+
+- **Module identity:** `id`, `name`. That is the whole module manifest for v0.1 — MoonLight's class methods returning name (and later tags) is the template, but projectMM starts with **name only**. Capabilities, platform constraints, and dependencies are added when the first Module actually needs them.
+- **Control types:** `slider` (min/max/default), `color`, `select`. No conditional visibility, no groups, no validation.
+- **State channel:** every Module publishes a live state JSON object over the WebSocket; the frontend re-renders on each push.
+- **Per-Module timing:** `timing.min`, `timing.max`, `timing.avg` in milliseconds, populated by the scheduler. See [Hot path budget](architecture.md#tick-rate-and-budget).
+
+The schema is **versioned from day one** (`schema: "0.1"`) so future changes are explicit. Renaming a control is a breaking change (see [Standards and Guidelines](standards-and-guidelines.md#json-schemas)).
+
 ---
 
 ## Frontend Approach

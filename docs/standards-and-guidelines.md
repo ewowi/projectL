@@ -60,7 +60,28 @@ The goal is **non-trivial tests.** A test that only verifies "the code compiles 
 
 **Platform abstraction and testability.** The platform abstraction layer is also a testing seam. Code that calls the abstraction can be tested on PC with a test implementation of the abstraction, independent of ESP32/rPi hardware. When a call is hard to test only because it touches a platform, that is a signal the abstraction is in the wrong place — move the call behind the abstraction and test against a fake.
 
-See [implementation.md](implementation.md#testing) for test levels (unit, integration, platform, hardware-in-the-loop) and tooling.
+See [implementation.md](implementation.md#testing) for test levels (unit, integration, platform, hardware-in-the-loop) and tooling. The unit/integration framework is [doctest](https://github.com/doctest/doctest) — single-header C++, runs on PC, rPi, and ESP32, already proven in MoonLight.
+
+---
+
+## Definition of Done for a Module
+
+A Module is not merged until all of these are in place:
+
+- [ ] **Tests** — non-trivial doctest cases covering the Module's real behavior (state transitions, output, boundary conditions). A compile-only test does not count.
+- [ ] **Doc page** — a short page under `docs/` describing what the Module does, its controls, and any platform constraints. Partly auto-generated from the JSON UI description where possible.
+- [ ] **JSON schema** — control definitions and state fields, versioned.
+- [ ] **Footprint** — the Module's contribution to flash and heap is reported by CI and does not push the ESP32 classic build over budget.
+
+This list is deliberately short for iteration 5 and will grow as we learn what is actually missing in practice.
+
+---
+
+## Footprint Budgeting
+
+The ESP32 classic flash/heap budget is enforced by an **automated CI report** on every PR. The report shows the delta versus `main` so a regression is visible before it is merged. The numeric thresholds and the exact format of the report are set in iteration 5 when the first real binary exists; until then the CI step is scaffolding.
+
+Rule of thumb: if a change to one Module makes another Module too large to fit, the change is the problem, not the victim.
 
 ---
 

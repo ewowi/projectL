@@ -17,16 +17,39 @@ projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry 
 
 **Iteration 1 targets PC first.** ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.
 
-### First Demo Scope
+### First Demo Scope — Walking Skeleton
 
 The smallest runnable demo on PC is:
 
 - **Scheduler** running the hot path.
-- **One effect Module** producing pixel output.
-- **One output driver Module** consuming it (a simple PC-native visualizer is sufficient).
-- **Web UI** served by the runtime, rendering the effect Module's JSON controls.
+- **One effect Module** (the producer) — a 2D sine effect that writes RGB values into its channels array each `loop()`. No external library (no FastLED yet); a plain RGB struct analogous to FastLED's `CRGB`.
+- **One previewer Module** (the consumer) — reads from the channels array and exposes it to the served frontend, where a **WebGL previewer** in the browser renders the RGB grid live.
+- **Web UI** served by the runtime, rendering each Module's name and JSON controls:
+  - Effect Module controls: `frequency` slider, `amplitude` slider.
+  - Previewer Module controls: `zoom` slider.
+- **Hand-off:** the producer's channels array pointer is handed to the consumer, so both sides run in parallel on separate cores/threads with a double buffer between them.
 
-This is the agreed scope for the first end-to-end walking skeleton. Anything beyond it (multiple Modules, persistence, real hardware) is deferred until the skeleton works.
+**Effect/layer metadata.** Effects run in layers. Each layer carries its size as metadata — for the walking skeleton, a simple struct with `width` and `height` for a 2D effect. 3D effects and layouts are a confirmed future target but 2D is enough for the skeleton.
+
+**Out of scope for the skeleton:** FastLED, persistence, multiple Modules per side, real LED hardware, 3D layouts, rich module manifests. Anything beyond the skeleton is deferred until the skeleton works.
+
+### CI Matrix
+
+The iteration-4 CI matrix is deliberately small:
+
+- **PC — macOS** (native, for contributor ergonomics)
+- **ESP32 — `esp32dev`** build (referred to locally as ESP32-D0)
+
+Linux and Windows PC builds, additional ESP32 variants, and rPi are added later when they start catching regressions the current matrix does not.
+
+### Hot-path Measurement Harness
+
+Per-Module timings are measured with the cheapest native mechanism on each platform, then converted to the same unit (milliseconds and derived FPS) so the numbers are comparable across platforms:
+
+- **ESP32:** cycle counter before and after `loop()`, divided by `ESP.getCpuFreqMHz() * 1e6` (or the ESP-IDF equivalent) to get seconds.
+- **PC / rPi:** `std::chrono::steady_clock` around `loop()`.
+
+The conversion lives in the platform abstraction layer so Modules never see platform-specific timing code. Results are published as part of each Module's state JSON — see [Tick rate and budget](architecture.md#tick-rate-and-budget).
 
 ### Desktop Packaging: Electron
 
@@ -107,6 +130,10 @@ Libraries currently in use across MoonLight that we may adopt, replace, or drop:
 3. **Platform tests** — build and smoke-test on each target platform.
 4. **Hardware-in-the-loop** — deploy to a real ESP32/rPi and observe behavior.
 
+### Test Framework
+
+**[doctest](https://github.com/doctest/doctest)** is the unit/integration test framework. It is a single-header C++ library, compiles on PC, rPi, and ESP32, and is already in use in MoonLight — a known-good fit for our platforms. Tests live next to the code under test and run in CI on every PR (see [CI Matrix](#ci-matrix)).
+
 ### Tooling to Evaluate
 
 - **[Wokwi](https://wokwi.com/)** — browser-based ESP32 simulator. Potentially valuable for CI because it runs without physical hardware. Needs investigation: does it simulate enough of the peripherals we care about (RMT for LED driving, WiFi, PSRAM)?
@@ -132,6 +159,8 @@ Libraries currently in use across MoonLight that we may adopt, replace, or drop:
 - Hardware-in-the-loop runs on a schedule or on opt-in PRs, not every push.
 
 **Platform:** GitHub Actions initially. The repository already lives on GitHub.
+
+**Footprint report.** Every PR produces an automated report of the ESP32 classic flash and heap footprint, so a regression is visible before it matters. Threshold and exact output format are decided in iteration 5 when the first real binary exists.
 
 ---
 

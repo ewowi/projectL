@@ -61,7 +61,7 @@ The dedicated [Standards and Guidelines](standards-and-guidelines.md) document w
 
 Items raised but deferred to a later cycle. Each entry notes **when** it should be picked up, so a parked item is not the same as a forgotten one.
 
-- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. See [architecture.md](architecture.md#inter-instance-synchronization-supersync).
+- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. Includes discovery (mDNS / MQTT / explicit config) and clock sync scheme — both deferred: not needed for the first walking skeleton. See [architecture.md](architecture.md#inter-instance-synchronization-supersync).
   *Pick up when:* a single-instance runtime is stable on all three platforms and real users start running more than one device together.
 - **Installer / updater.** Easy first install and in-place upgrade across platforms. See [implementation.md](implementation.md#installer--updater).
   *Pick up when:* the first demo runs end-to-end and we want external contributors to try it without a build toolchain.
@@ -170,22 +170,109 @@ Items raised but deferred to a later cycle. Each entry notes **when** it should 
 
 ## Questions and Suggestions 4
 
-*Open questions for the next iteration.*
+*Answered in iteration 4. Each answer has been folded into the relevant documents; this list is now a reference map. The combined scope is larger than a single iteration, so iteration 5 splits it into phases — see [Iteration 5 — Phased Plan](#iteration-5--phased-plan).*
 
 ### Architecture
-1. **Generic shared-data replacement.** What is a clean replacement for MoonLight's ad-hoc SharedData for generic typed values between Modules? Fast, small, hot-path compatible. Is a typed key/value table with fixed-size slots enough, or do we need something richer?
-2. **Supersync discovery and clock sync.** At least for the "mirror" and "control" levels: mDNS, MQTT, or explicit config for discovery? What is the cheapest clock-sync scheme that keeps two LED strips visibly in phase?
-3. **Walking skeleton data flow.** Pin down exactly what the first effect Module produces, what the first driver Module consumes, and how the double buffer is shaped for that pair. Concrete over abstract.
+1. **Generic shared-data replacement** — Typed **key/value table** with fixed-size slots. Best compromise between richness and hot-path speed. → *[Architecture: Inter-module Communication](architecture.md#inter-module-communication)*
+2. **Supersync discovery and clock sync** — Not needed for the first implementation. Parked together with the rest of Supersync. → *[Parking Lot](#parking-lot)*
+3. **Walking skeleton data flow** — 2D sine effect Module (producer) writes into a channels array of plain RGB structs; previewer Module (consumer) reads the same array and streams it to a WebGL previewer in the served frontend. Pointer hand-off, parallel execution via double buffer. Library-free for now (no FastLED yet). 3D and FastLED are later. → *[Implementation: First Demo Scope — Walking Skeleton](implementation.md#first-demo-scope--walking-skeleton)*
 
 ### Design
-4. **JSON schema v0.1.** Freeze the minimum viable schema for the first demo: control types (slider, color, select), state channel, per-Module timing fields. Version the schema from day one.
-5. **Module manifest.** How does a Module declare its identity, capabilities, platform constraints, and dependencies to the runtime? One JSON blob, C++ struct, or both?
+4. **JSON schema v0.1** — Control types slider/color/select, versioned from day one. Walking skeleton controls: effect `frequency` + `amplitude` sliders, previewer `zoom` slider. Per-Module timing fields added to the state channel. → *[Design: Schema v0.1](design.md#schema-v01-walking-skeleton)*
+5. **Module manifest** — Start with **name only**. Tags, capabilities, platform constraints, dependencies are added when the first Module needs them. → *[Design: Schema v0.1](design.md#schema-v01-walking-skeleton)*
 
 ### Implementation
-6. **PC output driver for the first demo.** What does the first PC-native "visualizer" Module look like — terminal, window, WebGL in the served frontend? The cheapest option that lets us see effect output without hardware.
-7. **CI matrix for iteration 4.** What is the minimum CI matrix that gives us signal without becoming a maintenance burden: PC (Linux) native tests only, or PC (Linux/macOS/Windows) + one ESP32 build?
-8. **Measurement harness.** How do we measure hot-path timings consistently across PC and ESP32 so the numbers are comparable? A shared timing abstraction in the PAL, or separate harnesses per platform?
+6. **PC output driver for the first demo** — WebGL previewer in the served frontend, driven by the previewer Module. Both Modules render their name and JSON controls. → *[Implementation: Walking Skeleton](implementation.md#first-demo-scope--walking-skeleton)*
+7. **CI matrix for iteration 4** — PC macOS native + one ESP32 build (`esp32dev` / ESP32-D0). → *[Implementation: CI Matrix](implementation.md#ci-matrix)*
+8. **Measurement harness** — ESP32 cycle counter converted via CPU frequency; `std::chrono::steady_clock` on PC/rPi. Conversion lives in the PAL so Modules see the same unit everywhere. → *[Implementation: Hot-path Measurement Harness](implementation.md#hot-path-measurement-harness)*
 
 ### Process
-9. **Definition of done for a Module.** Tests, doc page, JSON schema, footprint budget — what is the full checklist that turns a draft Module into a merged one? Belongs in [standards-and-guidelines.md](standards-and-guidelines.md).
-10. **Footprint budgeting.** How do we track the ESP32 classic flash/heap budget across PRs so we notice a regression before it matters? Automated report in CI, or periodic manual check?
+9. **Definition of done for a Module** — Tests, doc page, JSON schema, footprint. → *[Standards and Guidelines: Definition of Done](standards-and-guidelines.md#definition-of-done-for-a-module)*
+10. **Footprint budgeting** — Automated CI report with delta-vs-main on every PR. → *[Standards and Guidelines: Footprint Budgeting](standards-and-guidelines.md#footprint-budgeting), [Implementation: CI/CD](implementation.md#ci--cd)*
+
+**Additional items raised in this cycle** (folded in):
+
+- **doctest** as the unit/integration test framework, running in CI — single-header, supports PC/rPi/ESP32, already proven in MoonLight. → *[Implementation: Test Framework](implementation.md#test-framework)*
+
+---
+
+## Iteration 5 — Phased Plan
+
+Iteration 4's answers describe a complete walking skeleton. That is more than one iteration's worth of work, so iteration 5 executes it in phases, simple to complex. **Every phase ends with tested and documented code** — no phase merges without doctest cases and a doc page. doctest runs in CI on the iteration-4 matrix (macOS native + `esp32dev`) from phase 1 onward.
+
+### Phase 1 — Hello, scheduler
+
+**Goal:** the smallest thing that proves the toolchain works end to end.
+
+- A `main` entry point on PC that prints `"projectMM hello"` and exits.
+- Project layout frozen: `src/core/`, `src/modules/`, `src/frontend/`, `tests/`, `docs/modules/`.
+- CMake build for PC (macOS).
+- PlatformIO or ESP-IDF build for `esp32dev`, producing a binary that boots and logs `"projectMM hello"` over UART.
+- doctest wired in; one trivial test runs and passes in CI on both targets.
+- GitHub Actions workflow building both targets and running the PC test suite.
+- Doc page: `docs/modules/index.md` placeholder + a short "how to build" page.
+
+**Done when:** a green CI run on a fresh clone, no Modules yet.
+
+### Phase 2 — The Module lifecycle
+
+**Goal:** one Module the scheduler can call.
+
+- `Module` base class with `setup()`, `loop()`, `teardown()`.
+- Scheduler that registers Modules, calls `setup()` once, `loop()` in a tight cycle, `teardown()` on shutdown.
+- A single **HelloModule** that increments a counter in `loop()` and logs every N ticks.
+- Hot-path measurement harness (cycle counter on ESP32, `steady_clock` on PC) reporting per-Module ms and FPS to the log.
+- doctest: create/setup/loop-N/teardown cycle asserts zero residue.
+- Doc page for HelloModule.
+
+**Done when:** HelloModule runs on both targets and timings are printed.
+
+### Phase 3 — Channels array and the first effect
+
+**Goal:** producer/consumer hand-off with real pixel data.
+
+- Plain `RGB` struct (no FastLED yet).
+- Channels array type, allocated in `setup()`, freed in `teardown()`, dynamically sized.
+- Layer metadata struct with `width` and `height` (2D only; 3D later).
+- **SineEffectModule** (producer) — writes a 2D sine pattern into its channels array using two internal parameters: `frequency` and `amplitude`.
+- **PreviewModule** (consumer) — reads from the producer's channels array via a pointer hand-off. No UI yet; just logs a checksum of the frame.
+- Double-buffer wiring so producer and consumer can run on separate threads/cores.
+- doctest: sine output is deterministic for fixed inputs; consumer sees the buffer the producer wrote.
+- Doc pages for both Modules.
+
+**Done when:** producer and consumer run in parallel and the consumer's checksum matches the producer's frame.
+
+### Phase 4 — JSON schema and the served frontend
+
+**Goal:** a human-visible walking skeleton.
+
+- JSON schema v0.1 as described in [design.md](design.md#schema-v01-walking-skeleton): `id`, `name`, controls (slider/color/select), state channel, timing fields. Versioned (`"schema": "0.1"`).
+- HTTP server in the runtime serving a static HTML/CSS/JS frontend.
+- Frontend fetches each active Module's JSON, renders its name and controls generically.
+- SineEffectModule exposes `frequency` and `amplitude` sliders; PreviewModule exposes a `zoom` slider.
+- WebSocket pushes live state (including per-Module timings) to the frontend.
+- **WebGL previewer** in the frontend renders the PreviewModule's RGB grid.
+- doctest: schema serialization round-trips; state updates propagate.
+- Doc pages updated with screenshots of the served UI.
+
+**Done when:** opening the PC binary's served URL shows a live 2D sine effect with working sliders and a live FPS readout.
+
+### Phase 5 — Key/value shared data and a second effect
+
+**Goal:** exercise the inter-module communication layer beyond the channels array.
+
+- Typed key/value table with fixed-size slots.
+- A second effect Module that reads a value from the key/value table and writes its own channels array (e.g. brightness modulation driven by a shared scalar).
+- Footprint CI report goes live: delta-vs-main on `esp32dev` flash and heap, posted to the PR.
+- doctest: key/value table get/set semantics, overflow behavior.
+- Doc page for the second effect and a short key/value usage note.
+
+**Done when:** two effect Modules share a value through the key/value table, and the footprint report comments on a test PR.
+
+### Deferred to Iteration 6 or later
+
+- FastLED integration and a real LED driver Module.
+- rPi and Linux/Windows PC builds added to CI.
+- 3D layouts and effects.
+- Richer module manifest (tags, capabilities, platform constraints).
+- Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into phase 5.

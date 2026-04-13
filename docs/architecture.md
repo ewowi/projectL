@@ -95,7 +95,7 @@ This is a minimum viable ordering mechanism. A richer dependency-graph model is 
 Modules exchange two kinds of data:
 
 - **Hot-path bulk data** (pixel buffers, audio frames, sensor windows) — passed through a **channels array** on each producer and consumer, with a blending step that combines multiple producer layers into a single consumer input. This is the model proven in MoonLight and is carried forward.
-- **Generic typed values** (control parameters, shared scalars, small structs) — passed through a shared data mechanism. MoonLight's [SharedData](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175) is the starting reference; a cleaner replacement is an open design task.
+- **Generic typed values** (control parameters, shared scalars, small structs) — passed through a **typed key/value table** with fixed-size slots. This is the minimum viable replacement for MoonLight's ad-hoc [SharedData](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175): rich enough to cover known cases, small and predictable enough for the hot path. A richer mechanism is only added if a real Module proves it is needed.
 
 **Constraint:** fast and small, hot-path compatible. No dynamic allocation on the hot path itself; allocation happens in `setup()`.
 
@@ -206,7 +206,6 @@ projectMM is a runtime, not a home-automation hub. Integration with the wider Io
 
 ## Open Architectural Questions
 
-- **Generic shared-data mechanism.** The channels array handles hot-path bulk data well. A cleaner replacement for MoonLight's ad-hoc SharedData is still needed for generic typed values — fast, small, hot-path compatible.
 - **Richer module dependency graph.** The successors/predecessors table covers the minimum viable case. Whether we need a full dependency graph with implicit data-flow ordering is an open question, to be answered by real workloads.
 - **Hot path budget enforcement.** Log-only is the default. Whether to add skip-on-overrun, soft caps, or hard caps depends on whether real workloads produce misbehaving Modules we cannot fix at the source.
 - **State pub/sub implementation.** Parked until we hit real constraints — see [Parking Lot](iterations.md#parking-lot).
