@@ -26,7 +26,7 @@ Runs on PC and ESP32 without modification. Uses `printf`, which on ESP32 Arduino
 
 ---
 
-## Footprint (phase 2 baseline, `esp32dev`)
+## Footprint (`esp32dev`, phase 2 baseline)
 
 | | Used | Available |
 |---|---|---|
@@ -83,6 +83,8 @@ HelloModule                  15000    0.0189    0.0000    1.9440   52951.9
 ```
 
 HelloModule runs at ~52 000 fps on the ESP32 (0.019 ms per loop). The timing table is printed every 1000 ticks.
+
+> **Note — UART saturation inflates measured loop time.** At 52 K fps with `logEveryN=100`, HelloModule was printing ~520 lines/second. A 115200 baud UART can only drain ~460 lines/second, so the TX buffer filled up and `printf` blocked — and that blocking time was measured as part of `loop()`. In phase 3, the tick rate drops to ~314 fps (dominated by SineEffectModule), so only ~3 lines/second are printed and `printf` returns instantly. HelloModule's true code cost is ~1–2 µs; the 19 µs phase 2 average was serial back-pressure, not slow logic. See also [Standards and Guidelines — hot path discipline](../standards-and-guidelines.md#cc).
 
 ---
 

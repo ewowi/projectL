@@ -91,8 +91,9 @@ These numbers grow as Modules are added. The CI step summary shows them on every
 Connect your ESP32 via USB, then:
 
 ```sh
-scripts/flash-and-monitor.sh          # flash + capture 30 s of serial output
-scripts/flash-and-monitor.sh 60       # capture for 60 s instead
+scripts/flash-and-monitor.sh                               # auto-detect port, capture 200 lines
+scripts/flash-and-monitor.sh /dev/cu.usbserial-20210       # specify port, capture 200 lines
+scripts/flash-and-monitor.sh /dev/cu.usbserial-20210 300   # specify port and line count
 ```
 
 This flashes the firmware and saves the serial output to `build-logs/run-esp32.log`, which the pre-commit hook will stage automatically on your next commit.

@@ -12,7 +12,7 @@
 - **Naming:** `CamelCase` for classes, `camelCase` for methods and variables, `UPPER_SNAKE` for constants and macros.
 - **Headers:** one public class per header where reasonable. Keep headers free of heavy includes — forward declare when possible.
 - **Memory:** no raw `new`/`delete` in Module code. Acquire in `setup()`, release in `teardown()`. A Module that leaks on teardown is a bug.
-- **Hot path discipline:** no allocations, no blocking calls, no logging at info level or above in `loop()` on the hot path. Measure, don't guess.
+- **Hot path discipline:** no allocations, no blocking calls, no logging at info level or above in `loop()` on the hot path. Measure, don't guess. Blocking I/O (e.g. `printf` to a saturated UART TX buffer) inflates the measured loop time of the module that triggered it — if a module's timing looks unexpectedly high, check whether it is logging faster than the output channel can drain.
 - **Platform-specific code:** goes behind the platform abstraction layer. Modules do not `#ifdef ESP32` — if they need to, the abstraction is missing something.
 - **Comments:** document classes, non-trivial functions, and any variable whose purpose is not obvious from its name. Comments explain *why*, not *what*.
 

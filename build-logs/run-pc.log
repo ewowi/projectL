@@ -1,16 +1,33 @@
 projectMM hello
 [HelloModule] setup
+[SineEffectModule] setup 16x16
+[PreviewModule] setup
 [HelloModule] tick 100
+[PreviewModule] tick 100 checksum 98844
 [HelloModule] tick 200
+[PreviewModule] tick 200 checksum 98166
 [HelloModule] tick 300
+[PreviewModule] tick 300 checksum 97233
 [HelloModule] tick 400
+[PreviewModule] tick 400 checksum 96456
 [HelloModule] tick 500
+[PreviewModule] tick 500 checksum 95979
 [HelloModule] tick 600
+[PreviewModule] tick 600 checksum 95928
 [HelloModule] tick 700
+[PreviewModule] tick 700 checksum 96351
 [HelloModule] tick 800
+[PreviewModule] tick 800 checksum 97008
 [HelloModule] tick 900
+[PreviewModule] tick 900 checksum 97935
 [HelloModule] tick 1000
-Module                       ticks    avg ms    min ms    max ms       fps
-------                       -----    ------    ------    ------       ---
-HelloModule                   1000    0.0000    0.0000    0.0010  45454544.0
+[PreviewModule] tick 1000 checksum 98616
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+HelloModule                   1000    0.0001    0.0000    0.0030  17857142.0
+SineEffectModule              1000    0.0061    0.0040    0.2800  162760.4
+PreviewModule                 1000    0.0003    0.0000    0.1120  3289473.8
+--- tick ---                  1000    0.0065                      153751.5
 [HelloModule] teardown after 1000 ticks
+[SineEffectModule] teardown
+[PreviewModule] teardown after 1000 ticks

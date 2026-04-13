@@ -8,7 +8,17 @@
 [HelloModule] teardown after 5 ticks
 [HelloModule] setup
 [HelloModule] teardown after 100 ticks
+[SineEffectModule] setup 4x4
+[SineEffectModule] teardown
+[SineEffectModule] setup 4x4
+[SineEffectModule] teardown
+[SineEffectModule] setup 8x8
+[SineEffectModule] teardown
+[SineEffectModule] setup 8x8
+[PreviewModule] setup
+[SineEffectModule] teardown
+[PreviewModule] teardown after 1 ticks
 ===============================================================================
-[doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
-[doctest] assertions: 14 | 14 passed | 0 failed |
+[doctest] test cases:  7 |  7 passed | 0 failed | 0 skipped
+[doctest] assertions: 23 | 23 passed | 0 failed |
 [doctest] Status: SUCCESS!

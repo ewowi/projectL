@@ -42,6 +42,8 @@ nav:
   - Modules:
     - Overview: modules/index.md
     - HelloModule: modules/hello-module.md
+    - SineEffectModule: modules/sine-effect-module.md
+    - PreviewModule: modules/preview-module.md
   - Iterations: iterations.md
 
 markdown_extensions:

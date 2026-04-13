@@ -28,7 +28,7 @@ projectMM is a deliberate restart from scratch — not a fork, not an extension,
 - **Technical debt compounds.** Every system we have shipped or contributed to eventually hit a wall where the cost of adding features exceeded the value delivered. Rather than paying that tax again on an inherited codebase, we want to start clean with explicit anti-debt practices baked into the process.
 - **Contribution friction is real.** Past projects have been effectively single-maintainer despite being open source. We want to design the system — its code, its documentation, its module boundaries — so that a new contributor (human or AI) can make a meaningful change on day one.
 - **Cross-platform from the start.** Previous projects started MCU-first and bolted on desktop support later, which never felt native. projectMM treats PC, Raspberry Pi, and ESP32 as peer targets from commit #1.
-- **A generic runtime beats a domain-specific one.** Light control (LEDs and other lights, via GPIO or network) is our entry domain, but the same runtime shape (modules with a setup/loop lifecycle, a hot path, JSON-driven UI) fits audio processing, sensor pipelines, and other repeating-process domains. Designing generically costs little extra now and buys optionality later.
+- **The runtime shape is domain-agnostic by design.** Light control (LEDs and other lights, via GPIO or network) is our entry domain, but the same module shape (setup/loop lifecycle, hot path, JSON-driven UI) fits audio processing, sensor pipelines, and other repeating-process domains. Designing generically costs little extra now and buys optionality later.
 
 ---
 

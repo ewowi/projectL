@@ -8,12 +8,10 @@
 
 - **[HelloModule](hello-module.md)** — counts ticks and logs every N iterations. Baseline fixture for lifecycle and timing tests.
 
-## Phase 3 (upcoming)
+## Phase 3
 
-The walking skeleton introduces the first two production Modules:
-
-- **SineEffectModule** — a 2D sine effect that writes RGB values into its channels array. Controls: `frequency`, `amplitude`.
-- **PreviewModule** — reads from the channels array and streams it to the WebGL previewer in the served frontend. Controls: `zoom`.
+- **[SineEffectModule](sine-effect-module.md)** — a 2D sine effect that writes greyscale RGB values into a double-buffered channels array. Controls: `frequency`, `amplitude`.
+- **[PreviewModule](preview-module.md)** — reads from the producer's ready channel and logs a frame checksum. WebGL previewer added in phase 4. Controls: `zoom` (phase 4).
 
 ---
 

@@ -246,6 +246,10 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 
 **Done when:** producer and consumer run in parallel and the consumer's checksum matches the producer's frame.
 
+**Result:** 7 doctest cases, 23 assertions, all passing ([build-logs/run-tests.log](../build-logs/run-tests.log)). PC: SineEffectModule ~203 K fps, PreviewModule ~6.5 M fps ([build-logs/run-pc.log](../build-logs/run-pc.log)). ESP32: SineEffectModule ~257 fps (3.9 ms, FPU sine over 16×16), PreviewModule ~48 K fps; RAM 4.2%, Flash 11.4% ([build-logs/run-esp32.log](../build-logs/run-esp32.log)). HelloModule kept alongside the new modules.
+
+**Note:** initial goals passed, but follow-up commits are expected that only became apparent once multiple modules were running together.
+
 ### Phase 4 — JSON schema and the served frontend
 
 **Goal:** a human-visible walking skeleton.

@@ -1,3 +1,7 @@
-[ 28%] Built target core
-[ 57%] Built target projectMM
+[ 25%] Built target core
+[ 37%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 50%] Linking CXX executable projectMM
+[ 50%] Built target projectMM
+[ 62%] Building CXX object tests/CMakeFiles/tests.dir/test_phase3.cpp.o
+[ 75%] Linking CXX executable tests
 [100%] Built target tests
