@@ -536,6 +536,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#project-kick-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project Kick-off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#style" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -562,17 +573,6 @@
     <span class="md-ellipsis">
       
         Development Process
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#parking-lot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parking Lot
       
     </span>
   </a>
@@ -659,6 +659,17 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#parking-lot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parking Lot
+      
+    </span>
+  </a>
   
 </li>
       
@@ -697,6 +708,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#project-kick-off" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project Kick-off
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#style" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -723,17 +745,6 @@
     <span class="md-ellipsis">
       
         Development Process
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#parking-lot" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Parking Lot
       
     </span>
   </a>
@@ -823,6 +834,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#parking-lot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Parking Lot
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -848,6 +870,31 @@
 <p>This document is the project log. It records how we work, what has been deferred, and the history of open questions and their answers across iteration cycles. Vision, principles, and system overview live in the <a href="../">home page</a>; architecture, design, and implementation details live in their respective documents.</p>
 </blockquote>
 <hr />
+<h2 id="project-kick-off">Project Kick-off<a class="headerlink" href="#project-kick-off" title="Permanent link">&para;</a></h2>
+<p><em>The original brief that started projectMM, rephrased for clarity.</em></p>
+<p>Build a new open-source software product from scratch. The process is iterative: each cycle takes ideas from any level of abstraction — vision down to implementation detail — and refines them into decisions captured across four living documents: architecture, design, implementation, and standards &amp; guidelines. Each iteration closes with a <em>Questions and Suggestions</em> section that seeds the next cycle.</p>
+<p><strong>Platform and runtime requirements from day one:</strong></p>
+<ul>
+<li>Multi-platform: PC, Raspberry Pi, and MCU (ESP32) as peer targets.</li>
+<li>Minimal code footprint — the base system must run on small, resource-constrained devices.</li>
+<li>A hot path: a deterministic, high-frequency execution loop at the core of the runtime.</li>
+<li>Modular, composable units of functionality (originally described as "nodes and noodles").</li>
+<li>Support for process flows: modules connected into pipelines.</li>
+<li>External libraries sourced from GitHub where they earn their place.</li>
+</ul>
+<p><strong>Engineering practices from day one:</strong></p>
+<ul>
+<li>Automated testing and CI/CD across all target platforms.</li>
+<li>AI agents as first-class participants in the development workflow.</li>
+<li>Code written to be understandable by humans (not just executable by machines).</li>
+<li>Integrated documentation (MkDocs) living alongside the code.</li>
+</ul>
+<p><strong>Interface targets:</strong></p>
+<ul>
+<li>Backend and frontend, both desktop and mobile.</li>
+<li>Open source, hosted on GitHub (or equivalent).</li>
+</ul>
+<hr />
 <h2 id="style">Style<a class="headerlink" href="#style" title="Permanent link">&para;</a></h2>
 <p>This document uses <strong>we</strong> throughout (not "I"). projectMM is intended as a community project from day one, and the voice should reflect that. Personal anecdotes and single-maintainer history belong in the Background section of the home page, framed as <em>learnings</em>, not as authorship.</p>
 <hr />
@@ -868,18 +915,6 @@
 <li><strong>CI/CD.</strong> Automated build, test, and (where possible) deploy across PC, rPi, and ESP32.</li>
 <li><strong>Automated testing.</strong> Unit, integration, and hardware-in-the-loop. Coverage is part of the definition of done.</li>
 <li><strong>AI in the workflow.</strong> Code generation and review are AI-assisted. We stay tool-agnostic: currently Claude Code for generation and CodeRabbit for PR review, with active experiments on others (e.g. Mistral Devstral).</li>
-</ul>
-<hr />
-<h2 id="parking-lot">Parking Lot<a class="headerlink" href="#parking-lot" title="Permanent link">&para;</a></h2>
-<p>Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.</p>
-<ul>
-<li><strong>Supersync.</strong> Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
-<li><strong>Installer / updater.</strong> Easy first install and in-place upgrade across platforms. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
-<li><strong>REST and MQTT endpoints.</strong> External control surface. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
-<li><strong>Hardware-in-the-loop testing.</strong> Automated deployment to real devices and observation of their output. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
-<li><strong>ESP-IDF vs Arduino framework.</strong> Affects FastLED compatibility. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
-<li><strong>Domain / site hosting.</strong> <code>moonmodules.org/projectMM</code> as an initial home, with a possible rename later.</li>
-<li><strong>Final project name.</strong> projectMM is a working title.</li>
 </ul>
 <hr />
 <h2 id="questions-and-suggestions-1">Questions and Suggestions 1<a class="headerlink" href="#questions-and-suggestions-1" title="Permanent link">&para;</a></h2>
@@ -940,6 +975,18 @@
 <li><strong>Primary dev platform for iteration 1.</strong> Given the preference for fast iteration, should iteration 1 target the PC build first and bring ESP32 online in iteration 2 or 3?</li>
 <li><strong>ESP-IDF vs Arduino decision criterion.</strong> What concretely decides this? FastLED compatibility is one factor; are there others (RTOS features, build system, community)?</li>
 </ol>
+<hr />
+<h2 id="parking-lot">Parking Lot<a class="headerlink" href="#parking-lot" title="Permanent link">&para;</a></h2>
+<p>Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.</p>
+<ul>
+<li><strong>Supersync.</strong> Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
+<li><strong>Installer / updater.</strong> Easy first install and in-place upgrade across platforms. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
+<li><strong>REST and MQTT endpoints.</strong> External control surface. <em>See <a href="../architecture/">architecture.md</a>.</em></li>
+<li><strong>Hardware-in-the-loop testing.</strong> Automated deployment to real devices and observation of their output. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
+<li><strong>ESP-IDF vs Arduino framework.</strong> Affects FastLED compatibility. <em>See <a href="../implementation/">implementation.md</a>.</em></li>
+<li><strong>Domain / site hosting.</strong> <code>moonmodules.org/projectMM</code> as an initial home, with a possible rename later.</li>
+<li><strong>Final project name.</strong> projectMM is a working title.</li>
+</ul>
 
 
 
