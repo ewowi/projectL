@@ -1,0 +1,132 @@
+# projectMM — Design
+
+> This document captures the *how and why* of specific design decisions. The structural view is in [architecture.md](architecture.md); build and toolchain decisions are in [implementation.md](implementation.md).
+
+---
+
+## Module Lifecycle
+
+We adopt the Arduino-style lifecycle because it is simple, widely understood, and maps cleanly to both MCU and desktop runtimes.
+
+| Phase | Called | Purpose |
+|---|---|---|
+| `setup()` | Once, when the Module is loaded | Allocate buffers, register UI description, subscribe to inputs, acquire resources |
+| `loop()` | Repeatedly, as long as the Module is active | Do the work — produce output, read sensors, drive pixels |
+| `teardown()` | Once, when the Module is unloaded | Release every resource acquired during `setup()` |
+
+**Invariant:** after `teardown()`, the Module has zero live allocations and zero registered callbacks. A Module that leaks on teardown is a bug, not a trade-off.
+
+**Rationale:**
+
+- `setup()` / `loop()` is a mental model our target audience already knows (Arduino, PlatformIO, ESP-IDF's `app_main` pattern).
+- Explicit `teardown()` is the lesson learned from WLED-MM and MoonLight, where dynamic module removal was painful because cleanup was an afterthought.
+- A uniform lifecycle means the scheduler is trivially testable: create, setup, loop-N-times, teardown, assert no residue.
+
+---
+
+## Naming the Unit: "Module"
+
+This document uses **Module**. It is the clearest term given our history (WLED usermods, MoonLight Nodes) and avoids collisions with "Process" (OS process) and "Task" (FreeRTOS task).
+
+Caveats acknowledged:
+
+- C++20 has a language feature also called "module." This has not caused confusion in practice for projects that use both terms, but we note it.
+- "Node" has historical weight from MoonLight but is also overloaded (Node.js, graph nodes).
+
+This decision is revisited in Questions and Suggestions 2 of [process.md](process.md).
+
+---
+
+## UI Description — JSON from the Backend
+
+Each Module publishes a JSON document describing its controls. The frontend renders that document into a UI. No Module ships hand-written HTML.
+
+**Why JSON-driven:**
+
+- **One frontend, many Modules.** Adding a Module does not require frontend code.
+- **Same frontend, many clients.** The same JSON can drive a web UI, a mobile UI, or a CLI.
+- **Platform independence.** A Module's UI works the same whether the runtime is on ESP32, rPi, or PC.
+- **Small footprint.** One generic interpreter beats N hand-coded forms for flash usage on MCU.
+
+**What we learned from MoonLight:**
+
+MoonLight already does this (a JSON schema interpreted by `Module.svelte`). The approach works. What did not work was the dependency on an upstream Svelte-based frontend that consumed most of the classic ESP32's flash before projectMM-style features got a byte.
+
+### Schema Sketch (illustrative)
+
+```json
+{
+  "id": "effect.rainbow",
+  "name": "Rainbow",
+  "controls": [
+    { "type": "slider", "id": "speed", "label": "Speed", "min": 0, "max": 255, "default": 128 },
+    { "type": "color",  "id": "base",  "label": "Base color", "default": "#ff0000" },
+    { "type": "select", "id": "mode",  "label": "Mode", "options": ["wide", "narrow"] }
+  ]
+}
+```
+
+The real schema will grow (groups, conditional visibility, validation, live state) but we keep the surface small until a Module needs more.
+
+---
+
+## Frontend Approach
+
+**Decision (provisional):** start with **pure HTML/CSS/JS**, no framework, driven by the JSON UI description. Reactivity is added only if measurement shows it is needed.
+
+**Rationale:**
+
+- Frameworks (React, Svelte, Vue) solve the problem of synchronizing state with a hand-written DOM. If the DOM is *generated* from JSON, most of that problem evaporates.
+- MoonLight's experience: Svelte was pleasant to write but the build output consumed most of a classic ESP32's flash.
+- A framework-free frontend is easier to serve from an MCU, easier to bundle into an installer on PC, and easier for a contributor to modify without learning a build toolchain.
+- We keep the door open to adopting a small reactive library later if we identify specific UI patterns that hand-rolled JS handles poorly.
+
+**What we borrow from Svelte/React without adopting them:**
+
+- A declarative "here is the state, render it" model — implemented as a re-render when the WebSocket pushes new state.
+- Component composition — implemented as JSON arrays of controls, rendered by a dispatch function.
+
+**Open design question:** is there a cross-platform frontend library small enough to beat pure HTML/JS on footprint *and* developer ergonomics? Candidates and measurements will be evaluated in a later cycle.
+
+---
+
+## Backend Language
+
+**Decision:** C/C++ for the backend.
+
+**Rationale:**
+
+- ESP32 is a first-class target. C/C++ is the path of least resistance for FreeRTOS, ESP-IDF, and the existing ecosystem (FastLED, ArduinoJson, etc.).
+- C/C++ code can compile unchanged for PC and rPi, subject to the platform abstraction layer.
+- The team has deep C/C++ experience.
+
+**Open to alternatives in future cycles.** Rust has been suggested elsewhere in the community; we do not rule it out for individual components if it proves superior, but the core runtime is C/C++ for now.
+
+---
+
+## Control Surface
+
+Modules do not talk to REST or MQTT directly. They publish JSON state and accept JSON control messages through the runtime. The runtime exposes those over whichever transport is enabled. This keeps transport and business logic separable and lets us add transports (e.g. gRPC) without touching Modules.
+
+---
+
+## Anti-Debt as a Design Constraint
+
+Design decisions are evaluated not only on what they enable but on what they prevent. Specifically:
+
+- **No implicit conventions.** If a contributor needs to know something, it is in a document or in a comment on the thing itself.
+- **No dead code paths.** Features that "might be useful later" are not added until needed.
+- **No frameworks we do not control the budget of.** A dependency that dictates our flash/heap ceiling is rejected unless we have an exit strategy.
+- **No monolithic internals.** Each component is replaceable in isolation.
+
+These rules will move into the Standards and Guidelines document once that document exists.
+
+---
+
+## Open Design Questions
+
+Tracked in [process.md](process.md) under *Questions and Suggestions 2*. The ones that most affect design:
+
+- Inter-module communication mechanism
+- Schema-first vs code-first for the JSON UI description
+- Mobile story: responsive web or native app
