@@ -33,7 +33,7 @@ Caveats acknowledged:
 - C++20 has a language feature also called "module." This has not caused confusion in practice for projects that use both terms, but we note it.
 - "Node" has historical weight from MoonLight but is also overloaded (Node.js, graph nodes).
 
-This decision is revisited in Questions and Suggestions 2 of [process.md](process.md).
+This decision is revisited in Questions and Suggestions 2 of [iterations.md](iterations.md).
 
 ---
 

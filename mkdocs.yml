@@ -34,10 +34,10 @@ theme:
 
 nav:
   - Home: index.md
-  - Process: process.md
   - Architecture: architecture.md
   - Design: design.md
   - Implementation: implementation.md
+  - Iterations: iterations.md
 
 markdown_extensions:
   - admonition
