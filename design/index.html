@@ -12,7 +12,7 @@
         <meta name="author" content="MoonModules">
       
       
-        <link rel="canonical" href="https://moonmodules.org/projectMM/design/">
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/design/">
       
       
         <link rel="prev" href="../architecture/">
@@ -861,7 +861,7 @@
 <li><strong>Small footprint.</strong> One generic interpreter beats N hand-coded forms for flash usage on MCU.</li>
 </ul>
 <p><strong>What we learned from MoonLight:</strong></p>
-<p>MoonLight already does this (a JSON schema interpreted by <code>Module.svelte</code>). The approach works. What did not work was the dependency on an upstream Svelte-based frontend that consumed most of the classic ESP32's flash before projectMM-style features got a byte.</p>
+<p>MoonLight already does this (a JSON schema interpreted by <code>Module.svelte</code>). The approach works. What did not work was the dependency on the full ESP32-sveltekit system — the entire framework stack (SvelteKit build output, bundled assets, runtime overhead) consumed most of the classic ESP32's flash and a significant share of heap before projectMM-style features got a byte.</p>
 <h3 id="schema-sketch-illustrative">Schema Sketch (illustrative)<a class="headerlink" href="#schema-sketch-illustrative" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;effect.rainbow&quot;</span><span class="p">,</span>
@@ -880,7 +880,7 @@
 <p><strong>Rationale:</strong></p>
 <ul>
 <li>Frameworks (React, Svelte, Vue) solve the problem of synchronizing state with a hand-written DOM. If the DOM is <em>generated</em> from JSON, most of that problem evaporates.</li>
-<li>MoonLight's experience: Svelte was pleasant to write but the build output consumed most of a classic ESP32's flash.</li>
+<li>MoonLight's experience: the ESP32-sveltekit dependency — not Svelte itself — consumed most of a classic ESP32's flash and a significant share of heap. The framework stack as a whole was the problem, not the reactive model.</li>
 <li>A framework-free frontend is easier to serve from an MCU, easier to bundle into an installer on PC, and easier for a contributor to modify without learning a build toolchain.</li>
 <li>We keep the door open to adopting a small reactive library later if we identify specific UI patterns that hand-rolled JS handles poorly.</li>
 </ul>

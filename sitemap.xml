@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://moonmodules.org/projectMM/</loc>
+         <loc>https://ewowi.github.io/projectMM/</loc>
          <lastmod>2026-04-13</lastmod>
     </url>
     <url>
-         <loc>https://moonmodules.org/projectMM/architecture/</loc>
+         <loc>https://ewowi.github.io/projectMM/architecture/</loc>
          <lastmod>2026-04-13</lastmod>
     </url>
     <url>
-         <loc>https://moonmodules.org/projectMM/design/</loc>
+         <loc>https://ewowi.github.io/projectMM/design/</loc>
          <lastmod>2026-04-13</lastmod>
     </url>
     <url>
-         <loc>https://moonmodules.org/projectMM/implementation/</loc>
+         <loc>https://ewowi.github.io/projectMM/implementation/</loc>
          <lastmod>2026-04-13</lastmod>
     </url>
     <url>
-         <loc>https://moonmodules.org/projectMM/iterations/</loc>
+         <loc>https://ewowi.github.io/projectMM/iterations/</loc>
          <lastmod>2026-04-13</lastmod>
     </url>
 </urlset>
