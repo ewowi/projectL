@@ -124,9 +124,29 @@ Open questions:
 
 ---
 
+## Concurrency Model
+
+projectMM adopts a **producer/consumer** model for the hot path:
+
+- **Producers** (effect Modules) run their `loop()` on one core/thread and write into a shared output buffer.
+- **Consumers** (driver Modules) flush that buffer to real-world I/O on another core/thread.
+- A **double buffer** between producers and consumers lets both sides run in parallel without blocking each other.
+
+On ESP32 (dual-core), producers are pinned to one FreeRTOS core and consumers to the other. On PC and rPi, they run on separate threads. This model was proven in MoonLight (see [MoonLight architecture](https://moonmodules.org/MoonLight/develop/architecture/)) and is carried forward.
+
+---
+
+## State Persistence
+
+Module state (settings, presets) must survive restarts on all platforms.
+
+- **Filesystem:** LittleFS on ESP32; standard filesystem paths on rPi and PC.
+- **State change notification:** a lightweight publish/subscribe mechanism propagates changes from any source (UI, REST, MQTT, another Module) to all subscribers. The prior implementation in MoonLight relied on ESP32-sveltekit's StatefulService (see [MoonLight StatefulService](https://moonmodules.org/MoonLight/statefulservice/#stateful-service)), which was correct but resource-heavy. A lighter-weight replacement is an open design task.
+
+---
+
 ## Open Architectural Questions
 
-- **Inter-module communication.** Shared buffers, typed message bus, or pull-based dependency graph? This is the single biggest architectural decision still open.
-- **Concurrency model.** Single-threaded hot path (ESP32 classic) vs multi-threaded (PC/rPi). What does the Module contract promise?
-- **Hot-reload of Modules.** Allowed? Forbidden? Allowed only on non-MCU platforms?
-- **State persistence layout.** Shared across platforms or platform-specific?
+- **Inter-module communication.** Shared buffers, typed message bus, or pull-based dependency graph? Constraint: fast and small, hot-path compatible. This is the single biggest architectural decision still open.
+- **Module ordering and connections.** How do Modules declare execution dependencies — ordered list, graph, or implicit data flow?
+- **State pub/sub implementation.** What is the lightest correct publish/subscribe mechanism that fits within ESP32 flash/heap constraints?

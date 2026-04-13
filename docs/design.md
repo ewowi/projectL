@@ -21,6 +21,7 @@ We adopt the Arduino-style lifecycle because it is simple, widely understood, an
 - `setup()` / `loop()` is a mental model our target audience already knows (Arduino, PlatformIO, ESP-IDF's `app_main` pattern).
 - Explicit `teardown()` is the lesson learned from WLED-MM and MoonLight, where dynamic module removal was painful because cleanup was an afterthought.
 - A uniform lifecycle means the scheduler is trivially testable: create, setup, loop-N-times, teardown, assert no residue.
+- **Hot-reload confirmed:** Modules are loaded and unloaded at runtime without restarting. Memory is claimed in `setup()` and freed in `teardown()`, meaning only active Modules consume memory — a significant advantage on constrained devices.
 
 ---
 
@@ -28,12 +29,12 @@ We adopt the Arduino-style lifecycle because it is simple, widely understood, an
 
 This document uses **Module**. It is the clearest term given our history (WLED usermods, MoonLight Nodes) and avoids collisions with "Process" (OS process) and "Task" (FreeRTOS task).
 
-Caveats acknowledged:
+**Confirmed in iteration 2: everything is a Module.** MoonLight had two distinct concepts — Modules (menu-accessible functionality: effects, drivers, files, network, system) and Nodes (composable units executed on the hot path). projectMM unifies them under a single concept. The distinction between hot-path Modules and background Modules is a scheduling property, not a naming difference. Modules can declare ordering dependencies to control execution sequencing.
+
+Caveats:
 
 - C++20 has a language feature also called "module." This has not caused confusion in practice for projects that use both terms, but we note it.
 - "Node" has historical weight from MoonLight but is also overloaded (Node.js, graph nodes).
-
-This decision is revisited in Questions and Suggestions 2 of [iterations.md](iterations.md).
 
 ---
 
@@ -68,6 +69,8 @@ MoonLight already does this (a JSON schema interpreted by `Module.svelte`). The 
 
 The real schema will grow (groups, conditional visibility, validation, live state) but we keep the surface small until a Module needs more.
 
+**Schema-first confirmed.** The JSON schema is designed up front and generic interpreter code renders it. We do not start ad-hoc and formalize later.
+
 ---
 
 ## Frontend Approach
@@ -85,6 +88,10 @@ The real schema will grow (groups, conditional visibility, validation, live stat
 
 - A declarative "here is the state, render it" model — implemented as a re-render when the WebSocket pushes new state.
 - Component composition — implemented as JSON arrays of controls, rendered by a dispatch function.
+
+**Serving model:** the runtime always serves the frontend — a request to the root URL returns the UI; REST API paths return JSON. External hosts (desktop companion, mobile app) can also connect to one or more instances. All state changes — whether from the UI, REST, MQTT, or another Module — are handled through the state model (see [State Persistence](architecture.md#state-persistence)).
+
+**Mobile:** a responsive web UI with mobile detection that presents a simplified interface on small screens. Native apps communicate with the runtime over REST or MQTT.
 
 **Open design question:** is there a cross-platform frontend library small enough to beat pure HTML/JS on footprint *and* developer ergonomics? Candidates and measurements will be evaluated in a later cycle.
 
@@ -125,8 +132,6 @@ These rules will move into the Standards and Guidelines document once that docum
 
 ## Open Design Questions
 
-Tracked in [process.md](process.md) under *Questions and Suggestions 2*. The ones that most affect design:
+Tracked in [iterations.md](iterations.md). The one that most affects design:
 
-- Inter-module communication mechanism
-- Schema-first vs code-first for the JSON UI description
-- Mobile story: responsive web or native app
+- Inter-module communication mechanism — see [Open Architectural Questions](architecture.md#open-architectural-questions)

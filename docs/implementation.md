@@ -15,6 +15,8 @@ projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry 
 - ESP32 builds via either ESP-IDF or PlatformIO — see the open decision below.
 - The core runtime compiles and runs on PC without hardware present, so most development and debugging happens on PC.
 
+**Iteration 1 targets PC first.** ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.
+
 ---
 
 ## ESP-IDF vs Arduino Framework
@@ -30,6 +32,8 @@ projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry 
 | Build complexity | Higher | Lower |
 | Footprint | Smaller baseline | Larger baseline |
 | Learning curve | Steeper for new contributors | Familiar to most MCU developers |
+
+**Direction:** favor ESP-IDF, particularly for newer boards (ESP32-P4) where ESP-IDF exposes hardware capabilities not available through the Arduino layer. The key enabler is a **platform abstraction layer** that mediates between Arduino-style calls and ESP-IDF calls on ESP32, and between ESP32, rPi, and PC on the other axis. This keeps Modules portable and lets the underlying framework change without rewriting Module code.
 
 **Criterion:** the decision rests primarily on whether the light driver story works without the Arduino framework. FastLED compatibility is the single biggest question. If we can drive lights cleanly from ESP-IDF (either via a FastLED port, a different library, or our own driver), we prefer ESP-IDF only for footprint and control. Otherwise we accept the Arduino layer.
 
@@ -96,7 +100,7 @@ Libraries currently in use across MoonLight that we may adopt, replace, or drop:
 - **Raspberry Pi:** a prebuilt package or an install script.
 - **PC:** a standalone binary per OS, optionally bundled with the frontend.
 
-Details deferred to a later cycle. Tracked in the process.md parking lot.
+Details deferred to a later cycle. Tracked in the [Parking Lot](iterations.md#parking-lot).
 
 ---
 

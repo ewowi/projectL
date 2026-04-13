@@ -53,11 +53,27 @@ A dedicated Standards and Guidelines document will be added in a future iteratio
 ## Development Process
 
 - **Iterative cycles.** Each cycle begins by reviewing the previous cycle's *Questions and Suggestions* section and closes by writing a new one.
+  - **Processing a Q&S cycle:** Answers are written directly into the relevant Q&S section of this document. Once complete, prompt with: *"Answers to Questions and Suggestions of iteration X have been added in their section in iterations.md. Please review the answers, move each one to the appropriate document (architecture, design, or implementation) or to the Parking Lot, compact the Q&S section into a reference map with links following the pattern of Questions and Suggestions 1, and add a new Questions and Suggestions section for the next iteration."*
 - **Top-down refinement.** Ideas flow from vision → architecture → design → implementation, with each layer free to push back on the one above.
 - **Version control.** GitHub is the primary host. The repository is [ewowi/projectMM](https://github.com/ewowi/projectMM) (will be moved/renamed to projectMM under MoonModules when appropriate).
 - **CI/CD.** Automated build, test, and (where possible) deploy across PC, rPi, and ESP32.
 - **Automated testing.** Unit, integration, and hardware-in-the-loop. Coverage is part of the definition of done.
 - **AI in the workflow.** Code generation and review are AI-assisted. We stay tool-agnostic: currently Claude Code for generation and CodeRabbit for PR review, with active experiments on others (e.g. Mistral Devstral).
+
+---
+
+## Parking Lot
+
+Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.
+
+- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. *See [architecture.md](architecture.md).*
+- **Installer / updater.** Easy first install and in-place upgrade across platforms. *See [implementation.md](implementation.md).*
+- **REST and MQTT endpoints.** External control surface. *See [architecture.md](architecture.md).*
+- **Hardware-in-the-loop testing.** Automated deployment to real devices and observation of their output. *See [implementation.md](implementation.md).*
+- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. *See [implementation.md](implementation.md).*
+- **Domain / site hosting.** `moonmodules.org/projectMM` as an initial home, with a possible rename later.
+- **Final project name.** projectMM is a working title.
+- **Repository move.** Transfer from `ewowi/projectMM` to `MoonModules/projectMM`. Deferred until the project name is final and a proof of concept runs on all platforms with CI/CD in place.
 
 ---
 
@@ -92,42 +108,48 @@ A dedicated Standards and Guidelines document will be added in a future iteratio
 
 ## Questions and Suggestions 2
 
-*Open questions for the next iteration.*
+*Answered in iteration 2. Each answer has been folded into the relevant documents; this list is now a reference map.*
 
 ### Naming and scope
-1. **Module vs alternative term.** Is "Module" the right name for the unit of work? Alternatives: *Process* (clashes with OS processes), *Task* (clashes with FreeRTOS tasks), *Node* (previous MoonLight term), *Block*, *Unit*. Or do we want a domain-neutral invented term?
-2. **Entry domain framing.** How explicitly should light control (LEDs and other lights via GPIO or network) be called out as the entry domain in the vision, versus kept deliberately generic? The risk of generic framing is that nobody knows what the project *does*; the risk of lighting framing is that audio/sensor contributors feel excluded.
+1. **Module naming** — **Module** confirmed as the single concept. MoonLight's Module/Node duality is unified: everything is a Module; hot-path vs background is a scheduling property. Modules can declare ordering dependencies. → *[Design: Naming the Unit](design.md#naming-the-unit-module)*
+2. **Entry domain framing** — Light control (LEDs and other lights, GPIO or network) kept as entry domain. Light-specific and light-independent code kept strictly separated. → *[Home](index.md), [Architecture](architecture.md)*
 
 ### Runtime and architecture
-3. **Single-threaded hot path or multi-threaded?** On PC/rPi a multi-core scheduler is attractive; on classic ESP32 we are effectively single-core for the hot path. Do Modules get any concurrency primitives, or is the contract strictly "one loop at a time"?
-4. **Inter-module communication.** How do Modules pass data to each other? Shared buffers? A typed message bus? A pull-based "this module depends on that module's output" graph? This is the core architectural decision and should be made early.
-5. **State persistence.** How is Module state (settings, saved presets) stored and restored across restarts? Filesystem layout differs significantly across ESP32, rPi, and PC.
-6. **Hot-reload of Modules.** Do we want the ability to load/unload Modules without restarting the runtime? If yes, it constrains memory management significantly on ESP32.
+3. **Concurrency model** — Producer/consumer model adopted: effects on one core/thread, drivers on another; double-buffered. Proven in MoonLight. → *[Architecture: Concurrency Model](architecture.md#concurrency-model)*
+4. **Inter-module communication** — Still open. Constraint: fast and small, hot-path compatible. → *[Architecture: Open Questions](architecture.md#open-architectural-questions)*
+5. **State persistence** — LittleFS on ESP32 confirmed. Lightweight publish/subscribe needed to replace ESP32-sveltekit's StatefulService. → *[Architecture: State Persistence](architecture.md#state-persistence)*
+6. **Hot-reload** — Confirmed. Class-based: memory claimed in `setup()`, freed in `teardown()`. Only active Modules consume memory. → *[Design: Module Lifecycle](design.md#module-lifecycle)*
 
 ### Frontend
-7. **JSON UI description — schema first or code first?** Do we design the JSON schema up front (and validate it) or let it emerge from early Modules and formalize later?
-8. **Frontend served from MCU vs separate.** Is the frontend always served by the runtime instance, or can a separate host (e.g. a desktop app) talk to multiple instances over REST/MQTT? This affects Supersync too.
-9. **Mobile story.** "Mobile" was mentioned as a frontend target. Does that mean a responsive web UI, or a native app? The former is much cheaper.
+7. **JSON schema** — Schema-first confirmed. Generic interpreter code renders it from the start. → *[Design: UI Description](design.md#ui-description--json-from-the-backend)*
+8. **Frontend serving** — Runtime always serves the frontend. External hosts can also connect. All state changes handled by the state model. → *[Design: Frontend Approach](design.md#frontend-approach)*
+9. **Mobile** — Responsive web UI; mobile detection gives a simplified interface. Native apps use REST/MQTT. → *[Design: Frontend Approach](design.md#frontend-approach)*
 
 ### Process and community
-10. **What does a "first meaningful contribution" look like?** Concretely: what is the smallest Module a new contributor could add in their first hour? If we can answer this, we can design the onboarding around it.
-11. **AI-contributor vs human-contributor balance.** If the code is optimized for AI readability, are there concrete practices that *also* make it more readable for humans, or do we expect divergence?
-12. **Repository move.** Do we move the repository from `ewowi/projectMM` to `MoonModules/projectMM` now, or wait until the name is final?
+10. **First contribution** — Effect module (lights), GPIO blink (general node), ethernet/file manager (general module). → *[Architecture: Modules](architecture.md#modules)*
+11. **AI vs human readability** — No divergence: human readability first (document classes, variables, functions inline). AI follows from that. → *Standards and Guidelines*
+12. **Repository move** — Deferred until a proof of concept runs on all platforms with automated testing and CI/CD. → *Parking Lot*
 
 ### Implementation
-13. **Primary dev platform for iteration 1.** Given the preference for fast iteration, should iteration 1 target the PC build first and bring ESP32 online in iteration 2 or 3?
-14. **ESP-IDF vs Arduino decision criterion.** What concretely decides this? FastLED compatibility is one factor; are there others (RTOS features, build system, community)?
+13. **Primary dev platform** — PC first for iteration 1; ESP32 online in iteration 2. → *[Implementation: Build](implementation.md#build-and-cross-compilation)*
+14. **ESP-IDF vs Arduino** — Favor ESP-IDF (especially for ESP32-P4). Platform abstraction layer bridges ESP-IDF/Arduino on ESP32 and ESP32/rPi/PC. → *[Implementation: ESP-IDF](implementation.md#esp-idf-vs-arduino-framework)*
 
 ---
 
-## Parking Lot
+## Questions and Suggestions 3
 
-Items raised but deferred to a later cycle. They are noted here so they are not lost; most also appear as placeholders in the architecture, design, or implementation documents.
+*Open questions for the next iteration.*
 
-- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. *See [architecture.md](architecture.md).*
-- **Installer / updater.** Easy first install and in-place upgrade across platforms. *See [implementation.md](implementation.md).*
-- **REST and MQTT endpoints.** External control surface. *See [architecture.md](architecture.md).*
-- **Hardware-in-the-loop testing.** Automated deployment to real devices and observation of their output. *See [implementation.md](implementation.md).*
-- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. *See [implementation.md](implementation.md).*
-- **Domain / site hosting.** `moonmodules.org/projectMM` as an initial home, with a possible rename later.
-- **Final project name.** projectMM is a working title.
+### Architecture
+1. **Platform abstraction layer design.** What is the minimal API surface for the platform abstraction layer? Which primitives does it need to cover (GPIO, timers, filesystem, network, thread/task creation)? How does it handle the ESP-IDF/Arduino axis on ESP32 independently from the ESP32/rPi/PC axis?
+2. **Inter-module communication mechanism.** Shared typed buffers, message bus, or pull-based dependency graph? The producer/consumer double-buffer covers pixel data — what covers everything else (control values, sensor readings, events)? Must be fast and small.
+3. **State pub/sub implementation.** What is the lightest correct publish/subscribe mechanism for Module state? Candidates: callback list, observer pattern, event queue. Must fit within ESP32 classic flash/heap constraints.
+4. **Module ordering and connections.** How do Modules declare execution dependencies? Ordered registration, explicit dependency graph, or implicit ordering by shared buffer ownership?
+
+### Implementation
+5. **Hot path budget and measurement.** What is the target tick rate and time budget per Module on each platform? How is it measured, exposed to the frontend, and enforced? What happens when a Module exceeds its budget?
+6. **Minimal first-demo scope.** What is the smallest set of Modules for a first runnable demo on PC? Proposed: scheduler + one effect Module + one output driver + web UI serving JSON controls. Does this scope work?
+7. **Double-buffer layout.** What does the shared buffer between producers and consumers contain? Fixed-size pixel array, generic typed buffer, or something else? How is buffer size determined — at compile time, startup, or dynamically?
+
+### Process
+8. **Standards and Guidelines document.** When do we write it? What is the minimum viable content for iteration 3 versus later: coding standards, anti-debt checklist, AI usage rules, contribution workflow?

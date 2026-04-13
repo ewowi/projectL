@@ -8,6 +8,15 @@ The entry domain is light control — LEDs and other light sources, driven direc
 
 **Full docs:** [projectMM](https://ewowi.github.io/projectMM)
 
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Components, boundaries, concurrency model, state persistence, platform targets |
+| [docs/design.md](docs/design.md) | Module lifecycle, naming, JSON UI description, frontend approach, backend language |
+| [docs/implementation.md](docs/implementation.md) | Build system, ESP-IDF vs Arduino, third-party libraries, testing, CI/CD |
+| [docs/iterations.md](docs/iterations.md) | Project log: kick-off, development process, parking lot, Q&S history |
+
 ---
 
 ## Why We Are Building This
