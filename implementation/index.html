@@ -569,6 +569,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#project-layout-and-domain-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project layout and domain types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#build-and-cross-compilation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1054,6 +1065,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#project-layout-and-domain-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Project layout and domain types
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#build-and-cross-compilation" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1276,6 +1298,18 @@
 <blockquote>
 <p>This document covers how we <em>build, test, ship, and run</em> projectMM. Architectural structure is in <a href="../architecture/">architecture.md</a>; design rationale is in <a href="../design/">design.md</a>.</p>
 </blockquote>
+<hr />
+<h2 id="project-layout-and-domain-types">Project layout and domain types<a class="headerlink" href="#project-layout-and-domain-types" title="Permanent link">&para;</a></h2>
+<p>The source tree separates the domain-agnostic runtime from domain-specific Modules:</p>
+<div class="highlight"><pre><span></span><code>src/
+  core/        # Scheduler, Module base class, platform-agnostic runtime only
+  modules/     # All Modules — both system and application
+    layer/     # Lights-domain: ProducerLayer, ConsumerLayer, RGB, Channel
+    ...        # effects, drivers, previewers, future audio/sensor domains
+  platform/    # Platform abstraction layer (PAL)
+</code></pre></div>
+<p><strong>Strict rule: <code>src/core/</code> knows nothing about lights.</strong> Types like <code>RGB</code> and <code>Channel</code> are lights-domain and live with the Layer module, not in core. In iteration 5 phase 3 these types were placed in <code>src/core/</code> as the shortest path to a working double buffer; iteration 7 phase 4 moves them into <code>src/modules/layer/</code> as part of the Layer refactor. See <a href="../iterations/#iteration-6--analysis-follow-up-to-phase-3">iterations.md — Iteration 6</a> for the rationale and <a href="../architecture/#layers--producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer</a> for the structural view.</p>
+<p>A future audio or sensor domain adds its own subdirectory under <code>src/modules/</code> (e.g. <code>src/modules/audio/</code> with an <code>AudioLayer</code> and a sample buffer type). The runtime in <code>src/core/</code> does not change.</p>
 <hr />
 <h2 id="build-and-cross-compilation">Build and Cross-compilation<a class="headerlink" href="#build-and-cross-compilation" title="Permanent link">&para;</a></h2>
 <p>projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry Pi, and ESP32 (classic, S3, P4).</p>

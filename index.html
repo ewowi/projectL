@@ -1086,7 +1086,7 @@
 <blockquote>
 <p><strong>Working name:</strong> projectMM (MM = MoonModules). Temporary name — may change before first release.</p>
 </blockquote>
-<p>A cross-platform, open-source runtime for <strong>modular, loop-driven processes</strong>. Small units of work (<code>Modules</code>) with a <code>setup()</code>/<code>loop()</code> lifecycle, scheduled as fast as possible across ESP32, Raspberry Pi, and PC.</p>
+<p>A cross-platform, open-source runtime for <strong>modular, loop-driven processes</strong>. Small units of work (<code>Modules</code>) with a <code>setup()</code>/<code>loop()</code>/<code>teardown()</code> lifecycle, scheduled as fast as possible across ESP32, Raspberry Pi, and PC.</p>
 <p>The entry domain is light control — LEDs and other light sources, driven directly via GPIO or over a network (Art-NET, DDP, E1.31). The runtime is shaped to fit audio processing, sensor pipelines, and other repeating-process domains without modification.</p>
 <p><strong>Full docs:</strong> <a href="https://ewowi.github.io/projectMM">projectMM</a></p>
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
@@ -1128,11 +1128,11 @@
 <li><strong>Technical debt compounds.</strong> Every system we have shipped or contributed to eventually hit a wall where the cost of adding features exceeded the value delivered. Rather than paying that tax again on an inherited codebase, we want to start clean with explicit anti-debt practices baked into the process.</li>
 <li><strong>Contribution friction is real.</strong> Past projects have been effectively single-maintainer despite being open source. We want to design the system — its code, its documentation, its module boundaries — so that a new contributor (human or AI) can make a meaningful change on day one.</li>
 <li><strong>Cross-platform from the start.</strong> Previous projects started MCU-first and bolted on desktop support later, which never felt native. projectMM treats PC, Raspberry Pi, and ESP32 as peer targets from commit #1.</li>
-<li><strong>The runtime shape is domain-agnostic by design.</strong> Light control (LEDs and other lights, via GPIO or network) is our entry domain, but the same module shape (setup/loop lifecycle, hot path, JSON-driven UI) fits audio processing, sensor pipelines, and other repeating-process domains. Designing generically costs little extra now and buys optionality later.</li>
+<li><strong>The runtime shape is domain-agnostic by design.</strong> Light control (LEDs and other lights, via GPIO or network) is our entry domain, but the same module shape (setup/loop/teardown lifecycle, hot path, JSON-driven UI) fits audio processing, sensor pipelines, and other repeating-process domains.</li>
 </ul>
 <hr />
 <h2 id="vision">Vision<a class="headerlink" href="#vision" title="Permanent link">&para;</a></h2>
-<p>Build a cross-platform, open-source runtime for <strong>modular, loop-driven processes</strong> — small units of work with a setup/loop lifecycle that the runtime schedules as fast as possible. The first domain is light control — LEDs and other light sources driven via GPIO or network protocols (Art-NET, DDP, E1.31); the runtime is designed so that audio processing, sensor pipelines, and other repeating-process domains fit the same shape.</p>
+<p>Build a cross-platform, open-source runtime for <strong>modular, loop-driven processes</strong> — small units of work with a setup/loop/teardown lifecycle that the runtime schedules as fast as possible. The first domain is light control — LEDs and other light sources driven via GPIO or network protocols (Art-NET, DDP, E1.31); the runtime is designed so that audio processing, sensor pipelines, and other repeating-process domains fit the same shape.</p>
 <hr />
 <h2 id="core-principles">Core Principles<a class="headerlink" href="#core-principles" title="Permanent link">&para;</a></h2>
 <ul>
@@ -1142,11 +1142,11 @@
 <li><strong>Cross-platform from commit #1.</strong> PC, Raspberry Pi, and ESP32 are peer targets.</li>
 <li><strong>Open community contributions.</strong> The project is designed to lower the barrier to a first meaningful contribution.</li>
 <li><strong>Iterative development.</strong> Requirements and design evolve cycle by cycle, driven by questions and discoveries from the previous iteration.</li>
-<li><strong>Generic runtime, specialized modules.</strong> The runtime does not know about LEDs. LED support is a set of modules, alongside (future) audio, sensor, and other modules.</li>
+<li><strong>Generic runtime, specialized modules.</strong> The runtime does not know about lights. Light support is a set of modules, alongside (future) audio, sensor, and other modules.</li>
 </ul>
 <hr />
 <h2 id="the-system-in-one-paragraph">The System in One Paragraph<a class="headerlink" href="#the-system-in-one-paragraph" title="Permanent link">&para;</a></h2>
-<p>projectMM is a <strong>module runtime</strong>. A Module is a unit of work with a <code>setup()</code> phase (allocate, register UI, subscribe to inputs) and a <code>loop()</code> phase (do work, repeatedly, as fast as the runtime allows). Modules register themselves with a scheduler that runs their loops on a hot path. Each Module also publishes a JSON description of its controls, which any frontend can render into a UI. Modules can be added and removed at runtime; removal cleans up everything the Module created. The same runtime binary shape runs on ESP32, Raspberry Pi, and PC, with platform-specific modules providing I/O (GPIO, audio devices, network sockets, LED drivers, etc.).</p>
+<p>projectMM is a <strong>module runtime</strong>. A Module is a unit of work with a <code>setup()</code> phase (allocate, register UI, subscribe to inputs), a <code>loop()</code> phase (do work, repeatedly, as fast as the runtime allows) and a <code>teardown()</code> phase (closing down). Modules register themselves with a scheduler that runs their loops on a hot path. Each Module also publishes a JSON description of its controls, which any frontend can render into a UI. Modules maintain (persistant) state and can be added and removed at runtime. The same runtime binary shape runs on ESP32, Raspberry Pi, and PC, with platform-specific modules providing I/O (GPIO, audio devices, network sockets, LED drivers, etc.).</p>
 <hr />
 <h2 id="background">Background<a class="headerlink" href="#background" title="Permanent link">&para;</a></h2>
 <p>The people starting projectMM maintain two existing repositories under <a href="https://github.com/MoonModules">MoonModules</a>:</p>
@@ -1157,7 +1157,7 @@
 <h3 id="what-we-keep">What We Keep<a class="headerlink" href="#what-we-keep" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The <strong>setup/loop lifecycle</strong> per module, directly inspired by Arduino's <code>setup()</code> / <code>loop()</code> — it is simple, everyone understands it, and it maps cleanly to both MCU and desktop runtimes.</li>
-<li>The <strong>modular functionality</strong> idea, originally from WLED usermods, then refined into MoonLight Nodes.</li>
+<li>The <strong>modular functionality</strong> idea, originally from WLED usermods, then refined into MoonLight Nodes and called Modules here.</li>
 <li>The idea of a <strong>JSON-defined UI per module</strong>, where the backend describes its controls and the frontend renders them.</li>
 <li><strong>Clean teardown:</strong> a module that is removed cleans up everything it created.</li>
 </ul>
@@ -1165,8 +1165,8 @@
 <ul>
 <li><strong>Dependency on an upstream UI framework we do not control.</strong> MoonLight's dependency on ESP32-sveltekit tied its flash/heap budget to decisions made elsewhere and made classic ESP32 devices painful.</li>
 <li><strong>Implicit conventions and undocumented design decisions.</strong> MoonLight has strong opinions that live in one maintainer's head, which is a known barrier to contribution.</li>
-<li><strong>Monolithic frontend builds</strong> that consume a large share of an ESP32's flash before the application gets its first byte.</li>
-<li><strong>"Nodes and noodles" as a user-facing metaphor.</strong> The runtime concept is valuable, but the graphical-noodles presentation was never delivered and the name constrains the mental model. We use a more generic term (see <a href="https://ewowi.github.io/projectMM/design/">Design</a>).</li>
+<li><strong>Monolithic frontend and backend builds</strong> that consume a large share of an ESP32's flash and memory before the application gets its first byte.</li>
+<li><strong>"Nodes and noodles" as a user-facing metaphor.</strong> The runtime concept is valuable, but the graphical-noodles presentation was never delivered and the name constrains the mental model. We use the more generic term Module.</li>
 </ul>
 <hr />
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>

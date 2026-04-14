@@ -553,6 +553,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#module-controls-and-data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Controls and Data Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#naming-the-unit-module" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -982,6 +993,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#module-controls-and-data-flow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Controls and Data Flow
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#naming-the-unit-module" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1123,6 +1145,21 @@
 </thead>
 <tbody>
 <tr>
+<td><em>construction</em></td>
+<td>Once, by the <a href="../architecture/#module-kinds-and-the-modulemanager">ModuleManager</a> via a type registry</td>
+<td>Default-constructible only — no parameters</td>
+</tr>
+<tr>
+<td><em>control injection</em></td>
+<td>Once, after construction, before <code>setup()</code></td>
+<td>ModuleManager loads persisted control values (or defaults) into the Module</td>
+</tr>
+<tr>
+<td><em>wiring</em></td>
+<td>Once, after control injection, before <code>setup()</code></td>
+<td>ModuleManager wires data-flow inputs (Layer references, etc.)</td>
+</tr>
+<tr>
 <td><code>setup()</code></td>
 <td>Once, when the Module is loaded</td>
 <td>Allocate buffers, register UI description, subscribe to inputs, acquire resources</td>
@@ -1146,7 +1183,19 @@
 <li>Explicit <code>teardown()</code> is the lesson learned from WLED-MM and MoonLight, where dynamic module removal was painful because cleanup was an afterthought.</li>
 <li>A uniform lifecycle means the scheduler is trivially testable: create, setup, loop-N-times, teardown, assert no residue.</li>
 <li><strong>Hot-reload confirmed:</strong> Modules are loaded and unloaded at runtime without restarting. Memory is claimed in <code>setup()</code> and freed in <code>teardown()</code>, meaning only active Modules consume memory — a significant advantage on constrained devices.</li>
+<li><strong>Default-constructible</strong> is a hard rule: constructor arguments cannot be the source of runtime-configurable values, because at runtime those values come from a JSON config file and the UI, not source code. See <a href="#module-controls-and-data-flow">Module Controls and Data Flow</a>.</li>
 </ul>
+<hr />
+<h2 id="module-controls-and-data-flow">Module Controls and Data Flow<a class="headerlink" href="#module-controls-and-data-flow" title="Permanent link">&para;</a></h2>
+<p>A Module's runtime-configurable state has two sources, and they are kept distinct:</p>
+<ul>
+<li><strong>Controls</strong> are values a <em>user</em> can change — through the UI, REST, MQTT, or any other control surface. They have defaults, are persisted by the <a href="../architecture/#module-kinds-and-the-modulemanager">ModuleManager</a>, survive restarts, and are described in the Module's JSON schema so the frontend can render them. Examples: <code>frequency</code> and <code>amplitude</code> on a sine effect, <code>zoom</code> on a previewer.</li>
+<li><strong>Data-flow inputs</strong> are values a <em>Module</em> receives from another Module — typically through a <a href="../architecture/#layers--producerlayer-and-consumerlayer">Layer</a>. They are not user-editable; they are wired at load time. Examples: an effect's <code>width</code> and <code>height</code> come from the ProducerLayer it writes into; a driver's pixel buffer comes from the ConsumerLayer it reads from.</li>
+</ul>
+<p><strong>Why the split matters.</strong> Mixing the two leads to the constructor-argument trap: "just pass it in." Constructor arguments cannot be the source of either kind of value, because at boot the runtime does not yet know which Modules will exist, let alone what to pass them. Both controls and data-flow inputs must be settable on an already-constructed object. That is why Modules are <a href="#module-lifecycle">default-constructible</a>.</p>
+<p><strong>Lifecycle.</strong> The <a href="../architecture/#module-kinds-and-the-modulemanager">ModuleManager</a> constructs each Module, then injects controls (from the persisted config or defaults), then wires data-flow inputs (resolving Layer references), then calls <code>setup()</code>. By the time <code>setup()</code> runs, every input the Module declared is in place — <code>setup()</code> never has to ask "do I have my config yet?"</p>
+<p><strong>Declaration.</strong> Each Module declares its controls (id, type, default, range) and its data-flow inputs (which Layer types it writes into or reads from) as part of its definition. The control declarations double as the JSON schema served to the frontend. The exact declaration mechanism — static table, virtual method, registration macro — is decided when iteration 7 phase 5 implements the ModuleManager.</p>
+<p><strong>Access.</strong> Inside <code>loop()</code>, controls are read through accessors (e.g. <code>frequency()</code>), not through constructor-stored fields. This keeps the path from "user changes a slider" to "next loop sees the new value" trivial: the ModuleManager updates the backing field, the accessor returns it, no notification dance required.</p>
 <hr />
 <h2 id="naming-the-unit-module">Naming the Unit: "Module"<a class="headerlink" href="#naming-the-unit-module" title="Permanent link">&para;</a></h2>
 <p>This document uses <strong>Module</strong>. It is the clearest term given our history (WLED usermods, MoonLight Nodes) and avoids collisions with "Process" (OS process) and "Task" (FreeRTOS task).</p>

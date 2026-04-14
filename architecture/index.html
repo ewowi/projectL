@@ -560,6 +560,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#module-kinds-and-the-modulemanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module kinds and the ModuleManager
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hot-path" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -606,6 +617,34 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Inter-module Communication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#layers-producerlayer-and-consumerlayer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers — ProducerLayer and ConsumerLayer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#double-buffer-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Double-buffer layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -1110,6 +1149,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#module-kinds-and-the-modulemanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module kinds and the ModuleManager
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hot-path" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1156,6 +1206,34 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Inter-module Communication">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#layers-producerlayer-and-consumerlayer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Layers — ProducerLayer and ConsumerLayer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#double-buffer-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Double-buffer layout
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -1334,20 +1412,29 @@
 <h3 id="module-runtime-core">Module Runtime (Core)<a class="headerlink" href="#module-runtime-core" title="Permanent link">&para;</a></h3>
 <p>The core is small, portable C/C++. It owns:</p>
 <ul>
-<li>The <strong>Module registry</strong> — which Modules are loaded, their IDs, metadata, and lifecycle state.</li>
-<li>The <strong>scheduler</strong> — calls <code>setup()</code> once on load, <code>loop()</code> repeatedly while active, and <code>teardown()</code> on unload.</li>
+<li>The <strong>Scheduler</strong> — walks a registered list of Modules each tick, calls <code>setup()</code> once on load, <code>loop()</code> repeatedly while active, and <code>teardown()</code> on unload. Records per-Module timings. Knows nothing about JSON, persistence, or module kinds — configuration is handled by the <a href="#module-kinds-and-the-modulemanager">ModuleManager</a>, which is itself a Module that uses the Scheduler's public API.</li>
 <li>The <strong>hot path</strong> — the deterministic sequence that runs every tick.</li>
 <li>The <strong>UI description store</strong> — collects and serves the JSON UI descriptions that Modules publish.</li>
 </ul>
-<p>The core knows nothing about LEDs, audio, or sensors. Domain knowledge lives in Modules.</p>
+<p><strong>Strict domain-agnostic rule.</strong> The core knows nothing about LEDs, audio, or sensors. Domain knowledge — including types like <code>RGB</code> and <code>Channel</code> — lives in domain-specific Modules (for lights, in <a href="#layers--producerlayer-and-consumerlayer">Layer</a> modules), not in <code>src/core/</code>.</p>
 <h3 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h3>
 <p>A Module is the unit of extensibility. Each Module:</p>
 <ul>
 <li>Implements <code>setup()</code>, <code>loop()</code>, and <code>teardown()</code>.</li>
+<li>Is <strong>default-constructible</strong> — configuration is injected via <a href="../design/#module-controls-and-data-flow">controls and data-flow inputs</a> before <code>setup()</code>, never via constructor arguments.</li>
 <li>Publishes a JSON description of its controls and state.</li>
-<li>May declare inputs and outputs that connect it to other Modules (mechanism TBD — see <a href="../design/">design.md</a>).</li>
+<li>May declare inputs and outputs that connect it to other Modules (see <a href="#inter-module-communication">Inter-module Communication</a> below).</li>
+<li><strong>Owns its state.</strong> Each Module has a JSON-serializable state blob — controls plus any runtime fields the Module chooses to expose. The runtime persists this blob to the filesystem on change and restores it on load, and propagates changes to subscribers (the frontend, other Modules, external transports) through a lightweight <a href="#state-persistence">publish/subscribe mechanism</a>. Modules do not read or write the filesystem directly for their own state, and do not call subscribers directly — they mutate their state field and the runtime does the rest.</li>
 </ul>
 <p>Light effects, light layouts and drivers (GPIO-based and network), audio processors, sensor readers, and network bridges are all Modules. The runtime treats them identically.</p>
+<h3 id="module-kinds-and-the-modulemanager">Module kinds and the ModuleManager<a class="headerlink" href="#module-kinds-and-the-modulemanager" title="Permanent link">&para;</a></h3>
+<p>Modules come in two lifecycle kinds. The distinction is a <strong>scheduling and configuration property</strong>, not a subclass — both kinds implement the same <code>Module</code> interface.</p>
+<ul>
+<li><strong>System modules</strong> are loaded automatically after initial flash, regardless of user configuration. Examples: AP/WiFi bring-up, system status, firmware update, and the <code>ModuleManager</code> itself. These are always present, and a freshly-flashed device must be usable with only system modules running.</li>
+<li><strong>Application modules</strong> are the user-configurable set: light effects, Layers, drivers, sensors. Their presence and ordering is controlled by a persistent configuration document, not by source code.</li>
+</ul>
+<p>The <strong>ModuleManager</strong> is a system module that owns the persistent application configuration (JSON document on the filesystem), instantiates application modules from it via a type registry, injects their controls from storage, wires their data-flow inputs (see <a href="#inter-module-communication">Inter-module Communication</a>), and calls <code>scheduler.add()</code> on each during its own <code>setup()</code>. Runtime add/remove is a later concern; initial scope is boot-time configuration.</p>
+<p><strong>ModuleManager and Scheduler are kept separate.</strong> The <a href="#module-runtime-core">Scheduler</a> stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public <code>add()</code> / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See <a href="../iterations/#iteration-6--analysis-follow-up-to-phase-3">iterations.md — Iteration 6</a>.</p>
 <h3 id="hot-path">Hot Path<a class="headerlink" href="#hot-path" title="Permanent link">&para;</a></h3>
 <p>The hot path is the sequence executed every scheduler tick:</p>
 <ol>
@@ -1367,11 +1454,23 @@
 <h3 id="inter-module-communication">Inter-module Communication<a class="headerlink" href="#inter-module-communication" title="Permanent link">&para;</a></h3>
 <p>Modules exchange two kinds of data:</p>
 <ul>
-<li><strong>Hot-path bulk data</strong> (pixel buffers, audio frames, sensor windows) — passed through a <strong>channels array</strong> on each producer and consumer, with a blending step that combines multiple producer layers into a single consumer input. This is the model proven in MoonLight and is carried forward.</li>
+<li><strong>Hot-path bulk data</strong> (pixel buffers, audio frames, sensor windows) — passed through <strong>Layer modules</strong> (see below). A Layer owns a channels array and is itself a Module. Producers write into a ProducerLayer; consumers read from a ConsumerLayer, which blends all ProducerLayers during its own <code>loop()</code>. This replaces the earlier "every module owns a channels array" sketch and is the model carried forward from MoonLight in refined form.</li>
 <li><strong>Generic typed values</strong> (control parameters, shared scalars, small structs) — passed through a <strong>typed key/value table</strong> with fixed-size slots. This is the minimum viable replacement for MoonLight's ad-hoc <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175">SharedData</a>: rich enough to cover known cases, small and predictable enough for the hot path. A richer mechanism is only added if a real Module proves it is needed.</li>
 </ul>
 <p><strong>Constraint:</strong> fast and small, hot-path compatible. No dynamic allocation on the hot path itself; allocation happens in <code>setup()</code>.</p>
-<p><strong>Double-buffer layout.</strong> The buffer shared between producers and consumers is <strong>dynamically sized at startup</strong>, based on the active configuration (e.g. the declared pixel count). Dynamic sizing lets small devices with few LEDs keep as much heap free as possible, while larger installations scale up without recompilation.</p>
+<h4 id="layers-producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer<a class="headerlink" href="#layers-producerlayer-and-consumerlayer" title="Permanent link">&para;</a></h4>
+<p>A <strong>Layer</strong> is a Module whose job is to own a channels array and mediate bulk data between other Modules. Effects never hold pointers to each other and never allocate their own pixel buffers; they write into, or read from, a Layer. The Layer concept replaces the phase 3 design where every effect module owned its own double buffer and consumers held pointers to specific producers.</p>
+<p>Two concrete subtypes (working names, subject to rename):</p>
+<ul>
+<li><strong>ProducerLayer</strong> — the destination for an effect's output. An effect declares which ProducerLayer it writes into; the ProducerLayer owns the pixel buffer. Multiple ProducerLayers can coexist — e.g. one per effect, or one per functional group of effects.</li>
+<li><strong>ConsumerLayer</strong> — the source for a driver or preview module. A ConsumerLayer owns its own channels array and, during its <code>loop()</code>, blends the channels of all active ProducerLayers into it. Drivers and preview modules read from a ConsumerLayer. Multiple ConsumerLayers can coexist — for example one for RGB output and one for RGBW, if the same effect set needs to be rendered into different output formats.</li>
+</ul>
+<p><strong>Why blending lives on the ConsumerLayer.</strong> It keeps the Scheduler agnostic (no special "blend step" phase) and co-locates the blending logic with the layer that owns the output buffer. The alternative — a dedicated Blender module — is kept as an option if blending ever needs cross-layer awareness.</p>
+<p><strong>Domain scope.</strong> Layers are a lights-domain concept. <code>RGB</code> and <code>Channel</code> live in the Layer module's files, not in <code>src/core/</code>. A future audio or sensor domain introduces its own equivalent (e.g. <code>AudioLayer</code> with a sample buffer) — the runtime stays domain-agnostic.</p>
+<p><strong>Hierarchy (parked).</strong> Whether a Layer can contain other Modules — an effect-tree rather than a flat list — is tracked as a future question. Not needed for the minimum viable set.</p>
+<h4 id="double-buffer-layout">Double-buffer layout<a class="headerlink" href="#double-buffer-layout" title="Permanent link">&para;</a></h4>
+<p>The buffer shared between producers and consumers is <strong>dynamically sized at startup</strong>, based on the active configuration (e.g. the declared pixel count). Dynamic sizing lets small devices with few LEDs keep as much heap free as possible, while larger installations scale up without recompilation.</p>
+<p>The producer/consumer double-buffer (see <a href="#concurrency-model">Concurrency Model</a>) is owned by the Layer, not by individual effects or drivers.</p>
 <h3 id="platform-abstraction">Platform Abstraction<a class="headerlink" href="#platform-abstraction" title="Permanent link">&para;</a></h3>
 <p>A thin layer that exposes GPIO, networking, filesystem, audio I/O, and light output drivers (GPIO-based and network) with the same API across platforms where possible. Modules depend on this layer, not on the raw platform.</p>
 <h3 id="control-interfaces">Control Interfaces<a class="headerlink" href="#control-interfaces" title="Permanent link">&para;</a></h3>
@@ -1441,10 +1540,12 @@
 <p>On ESP32 (dual-core), producers are pinned to one FreeRTOS core and consumers to the other. On PC and rPi, they run on separate threads. This model was proven in MoonLight (see <a href="https://moonmodules.org/MoonLight/develop/architecture/">MoonLight architecture</a>) and is carried forward.</p>
 <hr />
 <h2 id="state-persistence">State Persistence<a class="headerlink" href="#state-persistence" title="Permanent link">&para;</a></h2>
-<p>Module state (settings, presets) must survive restarts on all platforms.</p>
+<p>Module state (settings, presets, runtime values a Module chooses to expose) must survive restarts on all platforms and must be observable by other parts of the system as it changes.</p>
 <ul>
-<li><strong>Filesystem:</strong> LittleFS on ESP32; standard filesystem paths on rPi and PC.</li>
-<li><strong>State change notification:</strong> a lightweight publish/subscribe mechanism propagates changes from any source (UI, REST, MQTT, another Module) to all subscribers. The prior implementation in MoonLight relied on ESP32-sveltekit's StatefulService (see <a href="https://moonmodules.org/MoonLight/statefulservice/#stateful-service">MoonLight StatefulService</a>), which was correct but resource-heavy. A lighter-weight replacement is an open design task.</li>
+<li><strong>Filesystem:</strong> LittleFS on ESP32; standard filesystem paths on rPi and PC. One JSON document per Module (or a consolidated document owned by the ModuleManager — decided in implementation).</li>
+<li><strong>Ownership.</strong> Each Module owns its state blob. The runtime (via the <a href="#module-kinds-and-the-modulemanager">ModuleManager</a>) is responsible for loading the blob before <code>setup()</code>, persisting changes to disk, and notifying subscribers. Modules never touch the filesystem directly for their own state.</li>
+<li><strong>State change notification:</strong> a lightweight publish/subscribe mechanism propagates changes from any source (UI, REST, MQTT, another Module, the Module itself) to all subscribers. Subscribers include the frontend (via WebSocket), other Modules that depend on the value, and external transports. The prior implementation in MoonLight relied on ESP32-sveltekit's StatefulService (see <a href="https://moonmodules.org/MoonLight/statefulservice/#stateful-service">MoonLight StatefulService</a>), which was correct but resource-heavy. A lighter-weight replacement is an open design task.</li>
+<li><strong>Write coalescing.</strong> Rapid mutations (e.g. a slider drag) must not produce one filesystem write per tick. The runtime batches writes with a short debounce; the exact policy is decided alongside the first real UI-driven change in iteration 7 phase 6.</li>
 </ul>
 <hr />
 <h2 id="related-projects">Related Projects<a class="headerlink" href="#related-projects" title="Permanent link">&para;</a></h2>
