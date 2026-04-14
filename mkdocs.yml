@@ -41,7 +41,10 @@ nav:
   - Standards and Guidelines: standards-and-guidelines.md
   - Modules:
     - Overview: modules/index.md
+    - Build and Runtime Results: modules/build-and-runtime.md
     - HelloModule: modules/hello-module.md
+    - ProducerLayer: modules/producer-layer.md
+    - ConsumerLayer: modules/consumer-layer.md
     - SineEffectModule: modules/sine-effect-module.md
     - PreviewModule: modules/preview-module.md
   - Iterations: iterations.md
