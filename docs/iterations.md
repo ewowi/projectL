@@ -231,7 +231,7 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 
 **Result:** 4 doctest cases, 14 assertions, all passing ([build-logs/run-tests.log](../build-logs/run-tests.log)). PC timing table in [build-logs/run-pc.log](../build-logs/run-pc.log). ESP32: 52 000 fps, RAM 4.2%, Flash 11.0% ([build-logs/run-esp32.log](../build-logs/run-esp32.log), [build-logs/build-esp32.log](../build-logs/build-esp32.log)). HelloModule doc: [docs/modules/hello-module.md](modules/hello-module.md).
 
-### Phase 3 — Channels array and the first effect
+### Phase 3 — Channels array and the first effect ✅
 
 **Goal:** producer/consumer hand-off with real pixel data.
 
@@ -302,9 +302,9 @@ These names are working names and may be renamed later. They were chosen over Mo
 
 ---
 
-## Iteration 7 — Phased Plan (reworked)
+## Iteration 7 — Phased Plan (Layer Refactor and Runtime Introspection)
 
-Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The former phase 4 scope (JSON schema and served frontend) moves to phase 6, and the former phase 5 scope (key/value table) moves to phase 7. The new phases 4 and 5 land the architectural decisions from iteration 6.
+Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 is the Layer refactor (complete ✅). Phases 5–6 address runtime introspection and testing (memory logging, health checks). The original phases 5–7 move to Iteration 8.
 
 ### Phase 4 — Layer refactor ✅
 
@@ -322,7 +322,46 @@ Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The
 
 **Results:** 13 test cases, 86 assertions, all passing. PC tick rate ~434 K fps (5 modules). `RGB` and `Channel` live in `src/modules/layer/`; `src/core/` contains no domain types. Logs: [build-logs/run-pc.log](../build-logs/run-pc.log), [build-logs/run-tests.log](../build-logs/run-tests.log).
 
-### Phase 5 — ModuleManager and persistent configuration
+**Follow-up (now phases 5–6):** Two feature requests emerged during phase 4:
+- Memory introspection logging — extend scheduler to report total/used/free memory (split by type: RAM, PSRAM on ESP32, filesystem space) alongside the existing timing metrics. (Phase 5)
+- Automated health checks — extend per-module state reporting for automated testing (e.g. every 10 seconds for the first minute), to prove end-to-end correctness (effect writes pixels, previewer receives blended pixels). (Phase 6)
+
+### Phase 5 — Runtime Introspection (Memory and Filesystem Logging) ✅
+
+**Goal:** extend the runtime's observability beyond timing — add memory and filesystem metrics to every logging event.
+
+- Scheduler collects memory stats each tick: total/used/free for RAM, plus PSRAM on ESP32 (via `ESP.getFreePsram()` etc.; on PC a stub that reports total heap via standard allocator).
+- Filesystem stats: total/used/free capacity (via LittleFS on ESP32, `statvfs` on PC/rPi).
+- Metrics published alongside per-Module timings in the state JSON or as separate logging lines.
+- Platform abstraction layer provides a unified API; platform-specific implementations handle ESP32 vs PC differences.
+- doctest: memory reporting on PC and ESP32 (or simulated); zero-residue on teardown (memory must return to baseline after a module is unloaded).
+- Update doc pages with example output.
+
+**Done when:** `scheduler.printTimings()` output includes a memory summary line; memory stats are recorded in [build-logs/run-pc.log](../build-logs/run-pc.log) and [build-logs/run-esp32.log](../build-logs/run-esp32.log).
+
+**Results:** 3 new doctest cases cover MemoryStats functionality. PC output now shows filesystem usage in `printTimings()`. Full phase details: [Phase 5 — Runtime Introspection](phases/phase5-runtime-introspection.md).
+
+### Phase 6 — Automated Health Checks (Module State Reporting for Testing)
+
+**Goal:** provide a testable view of module state so automated suites can prove end-to-end correctness without GUI interaction.
+
+- Each Module can declare a **health check** — a lightweight snapshot of state that is logged periodically (default: every 10 seconds for the first 60 seconds after boot).
+- Example: `SineEffectModule` health check reports the frame checksum and tick count; `PreviewModule` reports the checksum of the last blended frame it saw.
+- Health check snapshots are written to the same log file or a dedicated test log, in a machine-readable format (JSON or colon-delimited key=value).
+- A simple validator can then check: "did SineEffect produce frames?" "did PreviewModule receive them?" "do checksums match?" proving the pipeline works.
+- Configurable: health check interval and duration via command-line flags or config.
+- doctest: health check serialization, interval timing, zero-residue on teardown.
+- Doc: example health check output and a guide to writing health checks for new Modules.
+
+**Done when:** running the test suite produces a machine-readable log that proves frame data flows from SineEffect → ConsumerLayer → PreviewModule; a validator script reads this log and confirms success.
+
+---
+
+## Iteration 8 — Phased Plan (ModuleManager, JSON UI, and Key/Value)
+
+Iteration 7 established the Layer architecture and runtime introspection. Iteration 8 implements configuration management, the user-facing UI, and inter-module communication beyond layers.
+
+### Phase 7 — ModuleManager and persistent configuration
 
 **Goal:** remove the hardcoded module list from `main.cpp`.
 
@@ -337,9 +376,9 @@ Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The
 
 **Done when:** editing the JSON config to remove `SineEffectModule` removes it from the running system on the next start, and mutating `frequency` through the ModuleManager API survives a restart — both with no code changes.
 
-### Phase 6 — JSON UI schema and the served frontend
+### Phase 8 — JSON UI schema and the served frontend
 
-**Goal:** a human-visible walking skeleton. This is the former phase 4, slimmed down because controls are already declarative after phase 5.
+**Goal:** a human-visible walking skeleton. This is the former phase 4, slimmed down because controls are already declarative after phase 7.
 
 - JSON schema v0.1 as described in [design.md](design.md#schema-v01-walking-skeleton): `id`, `name`, controls (slider / color / select), state channel, timing fields. Versioned (`"schema": "0.1"`).
 - HTTP server in the runtime serving a static HTML/CSS/JS frontend.
@@ -353,7 +392,7 @@ Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The
 
 **Done when:** opening the served URL shows the sine effect, sliders mutate the live output, and changes survive a restart.
 
-### Phase 7 — Key/value shared data and a second effect
+### Phase 9 — Key/value shared data and a second effect
 
 **Goal:** exercise inter-module communication beyond Layers. This is the former phase 5, unchanged in intent.
 
@@ -365,14 +404,14 @@ Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The
 
 **Done when:** two effect Modules share a value through the key/value table, and the footprint report posts on a test PR.
 
-### Deferred to Iteration 8 or later
+### Deferred to later iterations
 
 - FastLED integration and a real LED driver Module.
 - rPi and Linux/Windows PC builds added to CI.
 - 3D layouts and effects.
 - Richer module manifest (tags, capabilities, platform constraints).
-- **Runtime add/remove** of modules from the UI (phase 5 only handles startup-time config).
+- **Runtime add/remove** of modules from the UI (phase 7 only handles startup-time config).
 - **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
 - **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
 - **Layer hierarchy** — layers containing other modules.
-- Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into phase 7.
+- Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into iteration 8.

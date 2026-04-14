@@ -26,12 +26,15 @@ projectMM hello
 [PreviewModule] tick 1000 checksum 98616
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   1000    0.0000    0.0000    0.0010  40000000.0
-ProducerLayer                 1000    0.0000    0.0000    0.0010  45454544.0
-SineEffectModule              1000    0.0011    0.0010    0.0020  931098.7
-ConsumerLayer                 1000    0.0007    0.0000    0.0010  1512859.2
-PreviewModule                 1000    0.0000    0.0000    0.0010  22727272.0
---- tick ---                  1000    0.0018                      547645.1
+HelloModule                   1000    0.0000    0.0000    0.0010  100000000.0
+ProducerLayer                 1000    0.0000    0.0000    0.0010  55555556.0
+SineEffectModule              1000    0.0008    0.0000    0.0020  1270648.0
+ConsumerLayer                 1000    0.0004    0.0000    0.0010  2325581.5
+PreviewModule                 1000    0.0000    0.0000    0.0010  34482760.0
+--- tick ---                  1000    0.0013                      784929.4
+
+Memory and Filesystem:
+  FS:    378348941312 / 494384795648 B ( 76.5% used)
 [HelloModule] teardown after 1000 ticks
 [ProducerLayer] teardown
 [SineEffectModule] teardown

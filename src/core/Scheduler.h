@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <vector>
 #include "Module.h"
+#include "MemoryStats.h"
 
 // Per-Module timing accumulated over all loop() calls since setup().
 struct ModuleTiming {
@@ -41,4 +42,5 @@ public:
 private:
     std::vector<Module*>       modules_;
     std::vector<ModuleTiming>  timings_;
+    MemoryStats               memStats_;
 };

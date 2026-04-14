@@ -1,6 +1,8 @@
 #include "Scheduler.h"
 #include "Timing.h"
+#include "MemoryStats.h"
 #include <cstdio>
+#include <cstring>
 
 void Scheduler::add(Module* module) {
     modules_.push_back(module);
@@ -24,6 +26,8 @@ void Scheduler::loop() {
         t.totalUs += elapsed;
         ++t.count;
     }
+    // Collect memory stats snapshot on each tick.
+    memStats_ = getMemoryStats();
 }
 
 void Scheduler::teardown() {
@@ -31,6 +35,26 @@ void Scheduler::teardown() {
         m->teardown();
     modules_.clear();
     timings_.clear();
+}
+
+// Format bytes as human-readable string with appropriate unit (B, KB, MB, GB)
+static void formatBytes(char* buf, size_t bufsize, uint64_t bytes) {
+    const char* units[] = {"B", "KB", "MB", "GB"};
+    double value = (double)bytes;
+    int unitIdx = 0;
+
+    while (value >= 1024.0 && unitIdx < 3) {
+        value /= 1024.0;
+        ++unitIdx;
+    }
+
+    if (unitIdx == 0) {
+        // For bytes, show as integer
+        snprintf(buf, bufsize, "%lu%s", (unsigned long)bytes, units[unitIdx]);
+    } else {
+        // For other units, show one decimal place
+        snprintf(buf, bufsize, "%.1f%s", value, units[unitIdx]);
+    }
 }
 
 void Scheduler::printTimings() const {
@@ -58,4 +82,31 @@ void Scheduler::printTimings() const {
            "--- tick ---", ticks,
            ticks > 0 ? (float)totalTickUs / (ticks * 1000.0f) : 0.0f,
            "", "", tickFps);
+
+    // Memory and filesystem stats snapshot
+    printf("\nMemory and Filesystem:\n");
+    if (memStats_.ram_total > 0) {
+        char buf_used[20], buf_total[20];
+        formatBytes(buf_used, sizeof(buf_used), memStats_.ram_used);
+        formatBytes(buf_total, sizeof(buf_total), memStats_.ram_total);
+        printf("  RAM:   %8s / %8s (%5.1f%% used)\n",
+               buf_used, buf_total,
+               100.0 * memStats_.ram_used / memStats_.ram_total);
+    }
+    if (memStats_.psram_total > 0) {
+        char buf_used[20], buf_total[20];
+        formatBytes(buf_used, sizeof(buf_used), memStats_.psram_used);
+        formatBytes(buf_total, sizeof(buf_total), memStats_.psram_total);
+        printf("  PSRAM: %8s / %8s (%5.1f%% used)\n",
+               buf_used, buf_total,
+               100.0 * memStats_.psram_used / memStats_.psram_total);
+    }
+    if (memStats_.fs_total > 0) {
+        char buf_used[20], buf_total[20];
+        formatBytes(buf_used, sizeof(buf_used), memStats_.fs_used);
+        formatBytes(buf_total, sizeof(buf_total), memStats_.fs_total);
+        printf("  FS:    %8s / %8s (%5.1f%% used)\n",
+               buf_used, buf_total,
+               100.0 * memStats_.fs_used / memStats_.fs_total);
+    }
 }

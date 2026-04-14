@@ -51,27 +51,23 @@ LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
 LDF Modes: Finder ~ chain, Compatibility ~ soft
 Found 31 compatible libraries
 Scanning dependencies...
-No dependencies
+Dependency Graph
+|-- LittleFS @ 2.0.0
 Building in release mode
 Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
 Compiling .pio/build/esp32dev/src/main.cpp.o
-Building .pio/build/esp32dev/bootloader.bin
-Generating partitions .pio/build/esp32dev/partitions.bin
-Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
-esptool.py v4.6.2
-Creating esp32 image...
-Merged 1 ELF section
-Successfully created esp32 image.
-Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/IPv6Address.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/MD5Builder.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/Print.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/Stream.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/StreamString.cpp.o
+In file included from src/core/MemoryStats.h:32,
+                 from src/core/Scheduler.h:6,
+                 from src/main.cpp:6:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp_spiram.h:1:2: warning: #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead [-Wcpp]
+ #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead
+  ^~~~~~~
+In file included from src/core/MemoryStats.h:32,
+                 from src/core/Scheduler.h:6,
+                 from src/core/Scheduler.cpp:1:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp_spiram.h:1:2: warning: #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead [-Wcpp]
+ #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead
+  ^~~~~~~
 Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
@@ -113,11 +109,11 @@ Linking .pio/build/esp32dev/firmware.elf
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [          ]   4.2% (used 13892 bytes from 327680 bytes)
-Flash: [=         ]  11.4% (used 150041 bytes from 1310720 bytes)
+RAM:   [          ]   4.3% (used 13996 bytes from 327680 bytes)
+Flash: [=         ]  12.2% (used 159737 bytes from 1310720 bytes)
 Building .pio/build/esp32dev/firmware.bin
 esptool.py v4.6.2
 Creating esp32 image...
 Merged 2 ELF sections
 Successfully created esp32 image.
-========================= [SUCCESS] Took 4.40 seconds =========================
+========================= [SUCCESS] Took 4.93 seconds =========================

@@ -63,6 +63,6 @@
 [SineEffectModule] teardown
 [ProducerLayer] teardown
 ===============================================================================
-[doctest] test cases: 13 | 13 passed | 0 failed | 0 skipped
-[doctest] assertions: 86 | 86 passed | 0 failed |
+[doctest] test cases: 16 | 16 passed | 0 failed | 0 skipped
+[doctest] assertions: 91 | 91 passed | 0 failed |
 [doctest] Status: SUCCESS!
