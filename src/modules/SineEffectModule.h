@@ -41,7 +41,8 @@ public:
         state["amplitude"] = amplitude_;
     }
 
-    const char* name() const override { return "SineEffectModule"; }
+    const char* name()     const override { return "SineEffectModule"; }
+    const char* category() const override { return "effect"; }
 
     void setup() override {
         clearControls();

@@ -5,6 +5,12 @@
 #include <ArduinoJson.h>
 #include <cstdio>
 
+#ifdef ARDUINO
+#  include <Arduino.h>   // millis()
+#else
+#  include <chrono>
+#endif
+
 ModuleManager::ModuleManager(Scheduler& scheduler, const char* configPath)
     : scheduler_(scheduler), configPath_(configPath) {}
 
@@ -124,4 +130,41 @@ StatefulModule* ModuleManager::findById(const std::string& id) const {
     for (const auto& entry : owned_)
         if (entry.id == id) return entry.module.get();
     return nullptr;
+}
+
+// ---- REST API ----------------------------------------------------------------
+
+void ModuleManager::getModulesJson(JsonArray out) const {
+    for (const auto& entry : owned_) {
+        JsonObject obj = out.add<JsonObject>();
+        obj["id"] = entry.id;
+        entry.module->getSchema(obj);
+    }
+}
+
+bool ModuleManager::setModuleControl(const char* id, const char* key,
+                                     JsonVariantConst value) {
+    StatefulModule* m = findById(id);
+    if (!m) return false;
+    if (!m->setControl(key, value)) return false;
+    dirty_     = true;
+    dirtyAtMs_ = nowMs();
+    return true;
+}
+
+void ModuleManager::flushIfDirty() {
+    if (!dirty_) return;
+    if (nowMs() - dirtyAtMs_ < kDebounceMs) return;
+    saveAllState();
+    dirty_ = false;
+}
+
+uint32_t ModuleManager::nowMs() {
+#ifdef ARDUINO
+    return millis();
+#else
+    using namespace std::chrono;
+    return (uint32_t)duration_cast<milliseconds>(
+        steady_clock::now().time_since_epoch()).count();
+#endif
 }

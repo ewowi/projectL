@@ -99,35 +99,46 @@ public:
     // Write a control value through the stored pointer (JSON variant path — used
     // by the REST/WebSocket handler in phase 10+).
     // Calls onUpdate(key) after the field is written.
-    void setControl(const char* key, JsonVariantConst value) {
+    // Returns true if the key was found; false if unknown.
+    bool setControl(const char* key, JsonVariantConst value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
             writeThrough(controls_[i], value.as<float>());
             onUpdate(key);
-            return;
+            return true;
         }
+        return false;
     }
 
     // Convenience overload for float values — avoids constructing a JsonDocument
     // at the call site (used in tests and by ModuleManager internally).
-    void setControl(const char* key, float value) {
+    // Returns true if the key was found; false if unknown.
+    bool setControl(const char* key, float value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
             writeThrough(controls_[i], value);
             onUpdate(key);
-            return;
+            return true;
         }
+        return false;
     }
 
     // Called by setControl() after the backing field is updated.
     // Override to recompute derived values (e.g. a lookup table after frequency changes).
     virtual void onUpdate(const char* /*key*/) {}
 
-    // Populate 'out' with the module's JSON schema: name, schema version, and a
-    // controls array. The caller adds the "id" field (only ModuleManager knows it).
+    // Module category — used by the frontend for grouping and labelling.
+    // Override in each leaf class. Valid values: "effect", "modifier",
+    // "layout", "driver", "system". Default: "system".
+    virtual const char* category() const { return "system"; }
+
+    // Populate 'out' with the module's JSON schema: name, category, schema
+    // version, and a controls array. The caller adds the "id" field
+    // (only ModuleManager knows the id).
     void getSchema(JsonObject out) const {
-        out["name"]   = name();
-        out["schema"] = "0.1";
+        out["name"]     = name();
+        out["category"] = category();
+        out["schema"]   = "0.1";
         JsonArray arr = out["controls"].to<JsonArray>();
         for (uint8_t i = 0; i < controlCount_; ++i) {
             const ControlDescriptor& d = controls_[i];

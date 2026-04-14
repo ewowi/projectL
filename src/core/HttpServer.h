@@ -1,0 +1,145 @@
+#pragma once
+// HttpServer — thin platform abstraction over the HTTP server.
+//
+// On ESP32 (ARDUINO): wraps ESPAsyncWebServer.
+//   - Non-blocking; callbacks run on the WiFi task.
+//   - begin() starts the server; no blocking listen() needed.
+//
+// On PC / rPi: wraps cpp-httplib.
+//   - listen() blocks; run it in a std::thread (started by begin()).
+//   - Callbacks run on cpp-httplib's internal thread pool.
+//
+// Usage (both platforms):
+//   HttpServer server(80);
+//   server.onGet ("/path",   [](const std::string& body) -> HttpResponse { ... });
+//   server.onPost("/path",   [](const std::string& body) -> HttpResponse { ... });
+//   server.begin();
+//
+// HttpResponse carries status code, content-type, and body string.
+// The same lambda signature works identically on both platforms.
+
+#include <functional>
+#include <string>
+
+struct HttpResponse {
+    HttpResponse() : status(200), contentType("application/json") {}
+    HttpResponse(int s, std::string ct, std::string b)
+        : status(s), contentType(std::move(ct)), body(std::move(b)) {}
+
+    int         status;
+    std::string contentType;
+    std::string body;
+};
+
+using HttpHandler = std::function<HttpResponse(const std::string& body)>;
+
+// ---- Platform implementations ------------------------------------------------
+
+#ifdef ARDUINO
+
+#include <map>
+#include <vector>
+#include <ESPAsyncWebServer.h>
+
+class HttpServer {
+public:
+    explicit HttpServer(uint16_t port) : server_(port) {}
+
+    void onGet(const char* path, HttpHandler handler) {
+        server_.on(path, HTTP_GET, [handler](AsyncWebServerRequest* req) {
+            auto resp = handler("");
+            req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+        });
+    }
+
+    // onPost with a body: ESPAsyncWebServer needs a body handler.
+    // The path is stored; the body handler matches it.
+    void onPost(const char* path, HttpHandler handler) {
+        // Store path+handler so the body-complete callback can find it.
+        postHandlers_.push_back({std::string(path), handler});
+
+        server_.on(path, HTTP_POST,
+            // Request-complete callback (fired after body is assembled).
+            [this](AsyncWebServerRequest* req) {
+                const std::string p = req->url().c_str();
+                std::string body;
+                // Body was collected in the body-bytes callback below.
+                if (bodyBuf_.count(req)) {
+                    body = bodyBuf_[req];
+                    bodyBuf_.erase(req);
+                }
+                for (auto& ph : postHandlers_) {
+                    if (ph.path == p) {
+                        auto resp = ph.handler(body);
+                        req->send(resp.status, resp.contentType.c_str(),
+                                  resp.body.c_str());
+                        return;
+                    }
+                }
+                req->send(404);
+            },
+            nullptr,  // upload handler (unused)
+            // Body bytes callback.
+            [this](AsyncWebServerRequest* req, uint8_t* data,
+                   size_t len, size_t, size_t) {
+                bodyBuf_[req] += std::string((char*)data, len);
+            }
+        );
+    }
+
+    void begin() { server_.begin(); }
+
+private:
+    AsyncWebServer server_;
+    struct PostEntry { std::string path; HttpHandler handler; };
+    std::vector<PostEntry> postHandlers_;
+    std::map<AsyncWebServerRequest*, std::string> bodyBuf_;
+};
+
+#else  // PC / rPi
+
+// Disable SSL and macOS keychain cert loading — plain HTTP only.
+#undef  CPPHTTPLIB_OPENSSL_SUPPORT
+#undef  CPPHTTPLIB_USE_CERTS_FROM_MACOSX_KEYCHAIN
+#include <httplib.h>
+#include <thread>
+
+class HttpServer {
+public:
+    explicit HttpServer(uint16_t port) : port_(port) {}
+
+    void onGet(const char* path, HttpHandler handler) {
+        server_.Get(path, [handler](const httplib::Request& /*req*/,
+                                    httplib::Response& res) {
+            auto resp = handler("");
+            res.status = resp.status;
+            res.set_content(resp.body, resp.contentType.c_str());
+        });
+    }
+
+    void onPost(const char* path, HttpHandler handler) {
+        server_.Post(path, [handler](const httplib::Request& req,
+                                     httplib::Response& res) {
+            auto resp = handler(req.body);
+            res.status = resp.status;
+            res.set_content(resp.body, resp.contentType.c_str());
+        });
+    }
+
+    // Starts listening in a background thread; returns immediately.
+    void begin() {
+        server_.bind_to_port("0.0.0.0", port_);
+        thread_ = std::thread([this]() { server_.listen_after_bind(); });
+        thread_.detach();
+        printf("[HttpServer] listening on http://0.0.0.0:%u\n", port_);
+    }
+
+    ~HttpServer() { server_.stop(); }
+
+private:
+    httplib::Server server_;
+    uint16_t        port_;
+    std::thread     thread_;
+};
+
+#endif  // ARDUINO

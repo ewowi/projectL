@@ -1,0 +1,8 @@
+// WiFi credentials for ESP32.
+// Copy this file to src/wifi_config.h and fill in your SSID and password.
+// src/wifi_config.h is in .gitignore — never commit the real credentials.
+
+#pragma once
+
+#define WIFI_SSID     "your-network-name"
+#define WIFI_PASSWORD "your-network-password"

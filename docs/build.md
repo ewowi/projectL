@@ -31,7 +31,7 @@ git config core.hooksPath .githooks
 
 ### ESP32 (`esp32dev`)
 
-- [PlatformIO Core CLI](https://docs.platformio.org/en/latest/core/installation/) or PlatformIO IDE
+- [PlatformIO Core CLI](https://docs.platformio.org/en/latest/core/installation/) or PlatformIO IDE — requires Python 3.10–3.13 (see [PlatformIO Python version](#platformio-python-version) below)
 - USB cable to flash
 
 ---
@@ -45,13 +45,25 @@ cmake --build build 2>&1 | tee build-logs/build-pc.log
 
 ### Run and capture output
 
-The binary reads `modules.json` from its working directory. Run it from the build directory so it finds the file that `configure_file` placed there:
+The binary reads `modules.json` from its working directory. Run it from the project root (CMake copies `data/modules.json` and `data/state/` there via `configure_file`):
 
 ```sh
-cd build && ./projectMM 2>&1 | tee ../build-logs/run-pc.log
+build/projectMM 2>&1 | tee build-logs/run-pc.log
 ```
 
-Expected output:
+By default the binary runs quietly (no per-tick logging). Pass `--verbose` (or `-v`) to enable setup messages, health reports, and the timing table printed after every 1 000 ticks:
+
+```sh
+build/projectMM --verbose 2>&1 | tee build-logs/run-pc.log
+```
+
+Pass `--count N` to stop after exactly N ticks (calls teardown and saves state cleanly):
+
+```sh
+build/projectMM --verbose --count 1000 2>&1 | tee build-logs/run-pc.log
+```
+
+Expected verbose output:
 
 ```
 projectMM hello
@@ -61,11 +73,13 @@ projectMM hello
 [PreviewModule] setup
 HEALTH module=SineEffectModule tick=1 checksum=98628
 HEALTH module=PreviewModule tick=1 checksum=98628
-...
+
 Module                       ticks    avg ms    min ms    max ms   own fps
 ...
---- tick ---                  1000    ~0.0016                    ~634 000
+--- tick ---                  1000    ~0.0035                    ~282 000
 ```
+
+The HTTP server starts on port 80 (PC: `http://0.0.0.0:80`). Open it in a browser to see the module control UI.
 
 ### Run tests and capture output
 
@@ -76,14 +90,28 @@ build/tests/tests 2>&1 | tee build-logs/run-tests.log
 Expected output:
 
 ```
-[doctest] test cases: 25 | 25 passed | 0 failed | 0 skipped
-[doctest] assertions: 111 | 111 passed | 0 failed |
+[doctest] test cases: 70 | 70 passed | 0 failed | 0 skipped
+[doctest] assertions: 241 | 241 passed | 0 failed |
 [doctest] Status: SUCCESS!
 ```
 
 ---
 
 ## ESP32 Build
+
+### WiFi credentials
+
+The firmware connects to WiFi. Credentials are kept out of the repo:
+
+1. Copy the example file:
+   ```sh
+   cp src/wifi_config.h.example src/wifi_config.h
+   ```
+2. Edit `src/wifi_config.h` and fill in your SSID and password.
+
+`src/wifi_config.h` is in `.gitignore` and will never be committed. The build falls back to a `"(no wifi_config.h)"` placeholder if the file is absent, so the firmware compiles in CI without credentials.
+
+### Build
 
 ```sh
 platformio run 2>&1 | tee build-logs/build-esp32.log
@@ -109,6 +137,28 @@ To flash and monitor interactively (no log capture):
 ```sh
 platformio run --target upload
 platformio device monitor
+```
+
+### PlatformIO Python version
+
+PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), `pio` will fail to install or run.
+
+**Permanent fix — install PlatformIO via `pipx` with a pinned Python version:**
+
+```sh
+# Install pipx if needed
+brew install pipx
+pipx ensurepath
+
+# Install PlatformIO using Python 3.12 (adjust path to match your install)
+pipx install platformio --python $(which python3.12)
+```
+
+This puts `pio` back in your `PATH` in an isolated environment that will not be broken by future Homebrew Python upgrades. Verify with `pio --version`.
+
+If you do not have Python 3.12 installed:
+```sh
+brew install python@3.12
 ```
 
 ---
@@ -145,6 +195,13 @@ tests/
   test_phase5.cpp             Memory/filesystem introspection tests
   test_phase6.cpp             Health check tests
   test_phase7.cpp             ModuleManager and StatefulModule tests
+  test_phase8.cpp             Control schema + KvStore tests
+  test_phase9.cpp             BrightnessModModule + multi-producer blending tests
+  test_phase10.cpp            HTTP server REST API + schema category tests
+src/
+  frontend/
+    index.html                Generic schema-driven control UI (single HTML file)
+    frontend_bundle.h         Auto-generated C++ string literal (do not edit)
 docs/
   modules/                    Per-module documentation pages
 build-logs/                   Build and run logs (committed)

@@ -1,13 +1,16 @@
-[ 23%] Built target core
-[ 29%] Building CXX object CMakeFiles/projectMM.dir/src/modules/ModuleRegistrations.cpp.o
-[ 35%] Linking CXX executable projectMM
-[ 41%] Built target projectMM
+[ 21%] Built target core
+[ 26%] Built target frontend_bundle
+[ 31%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 36%] Building CXX object CMakeFiles/projectMM.dir/src/modules/ModuleRegistrations.cpp.o
+[ 42%] Linking CXX executable projectMM
+[ 42%] Built target projectMM
 [ 47%] Building CXX object tests/CMakeFiles/tests.dir/test_phase3.cpp.o
 [ 52%] Building CXX object tests/CMakeFiles/tests.dir/test_phase4.cpp.o
-[ 58%] Building CXX object tests/CMakeFiles/tests.dir/test_phase6.cpp.o
-[ 64%] Building CXX object tests/CMakeFiles/tests.dir/test_phase7.cpp.o
-[ 70%] Building CXX object tests/CMakeFiles/tests.dir/test_phase8.cpp.o
-[ 76%] Building CXX object tests/CMakeFiles/tests.dir/test_phase9.cpp.o
-[ 82%] Building CXX object tests/CMakeFiles/tests.dir/__/src/modules/ModuleRegistrations.cpp.o
-[ 88%] Linking CXX executable tests
+[ 57%] Building CXX object tests/CMakeFiles/tests.dir/test_phase6.cpp.o
+[ 63%] Building CXX object tests/CMakeFiles/tests.dir/test_phase7.cpp.o
+[ 68%] Building CXX object tests/CMakeFiles/tests.dir/test_phase8.cpp.o
+[ 73%] Building CXX object tests/CMakeFiles/tests.dir/test_phase9.cpp.o
+[ 78%] Building CXX object tests/CMakeFiles/tests.dir/test_phase10.cpp.o
+[ 84%] Building CXX object tests/CMakeFiles/tests.dir/__/src/modules/ModuleRegistrations.cpp.o
+[ 89%] Linking CXX executable tests
 [100%] Built target tests

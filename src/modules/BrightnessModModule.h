@@ -39,7 +39,8 @@ public:
         state["frequency"] = frequency_;
     }
 
-    const char* name() const override { return "BrightnessModModule"; }
+    const char* name()     const override { return "BrightnessModModule"; }
+    const char* category() const override { return "effect"; }
 
     void setup() override {
         clearControls();

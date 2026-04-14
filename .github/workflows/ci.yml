@@ -24,7 +24,7 @@ jobs:
         run: cmake --build build 2>&1 | tee build-logs/build-pc.log
 
       - name: Run
-        run: build/projectMM 2>&1 | tee build-logs/run-pc.log
+        run: build/projectMM --verbose --count 1000 2>&1 | tee build-logs/run-pc.log
 
       - name: Test
         shell: bash

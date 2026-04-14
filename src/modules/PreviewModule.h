@@ -36,7 +36,8 @@ public:
         state["logEveryN"] = logEveryN_;
     }
 
-    const char* name() const override { return "PreviewModule"; }
+    const char* name()     const override { return "PreviewModule"; }
+    const char* category() const override { return "driver"; }
 
     void setup() override {
         clearControls();
@@ -46,12 +47,16 @@ public:
         printf("[%s] setup\n", name());
     }
 
+    // Suppress per-tick logging without touching the persisted logEveryN field.
+    // Called from main() in quiet mode; not wired to the control/state system.
+    void setLogging(bool enabled) { loggingEnabled_ = enabled; }
+
     void loop() override {
         Channel* ch = source_->readyChannel();
         if (!ch) return;
         lastChecksum_ = ch->checksum();
         ++counter_;
-        if (counter_ % logEveryN_ == 0)
+        if (loggingEnabled_ && logEveryN_ > 0 && counter_ % logEveryN_ == 0)
             printf("[%s] tick %u checksum %u\n", name(), counter_, lastChecksum_);
     }
 
@@ -76,5 +81,6 @@ private:
     uint32_t       logEveryN_;
     uint32_t       counter_      = 0;
     uint32_t       lastChecksum_ = 0;
-    mutable char   healthBuf_[64] = {};
+    bool           loggingEnabled_ = true;
+    mutable char   healthBuf_[64]  = {};
 };

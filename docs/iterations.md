@@ -468,7 +468,7 @@ Iteration 8 sketched phases 8 and 9 as two coarse units covering the control sch
 
 Q&S 11 settled the frontend technology (plain HTML/CSS/JS), navigation model (flat list), and schema additions (`category` field) needed before the first browser client can be built. Phases 10–12 deliver the first visible UI, live WebSocket state push, and automated footprint reporting in CI — each a stable checkpoint that does not depend on the next.
 
-### Phase 10 — HTTP server, embedded plain HTML frontend, and live control mutation
+### Phase 10 — HTTP server, embedded plain HTML frontend, and live control mutation ✅
 
 **Goal:** the first human-visible interaction — open a URL, see module controls, change a slider, have it persist.
 
@@ -482,6 +482,13 @@ Q&S 11 settled the frontend technology (plain HTML/CSS/JS), navigation model (fl
 - doctest: schema serialization round-trips including `category` field; `setControl` update propagates to running module and survives a restart.
 
 **Done when:** opening the served URL shows SineEffectModule and BrightnessModModule each with their controls and category label; moving a slider mutates the live output and the value persists across a restart.
+
+**Results:** 
+| Tests (new / total) | PC tick fps | ESP32 tick fps | ESP32 RAM (static) | ESP32 RAM (runtime) | ESP32 Flash | Module sizeof (ESP32) |
+|---|---|---|---|---|---|---|
+| 11 / 70 | ~282 K | ~134 | 36 716 B (11.2%) | 98.3 KB / 315 KB (31.2%) | 651 313 B (49.7%) | 1 736 B |
+
+Flash jumped +447 KB from phase 9 (203 973 B → 651 313 B). Component breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). PC and ESP32 tick rates are unchanged from phase 9 — the HTTP server runs on a separate thread/task and does not touch the scheduler hot path. See [build-and-runtime.md — Phase 10](modules/build-and-runtime.md#phase-10--http-server-embedded-frontend-and-live-control-mutation).
 
 ### Phase 11 — WebSocket live state push and WebGL pixel previewer
 

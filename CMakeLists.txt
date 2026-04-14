@@ -29,6 +29,36 @@ set(ARDUINOJSON_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ARDUINOJSON_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(ArduinoJson)
 
+# cpp-httplib (header-only, PC HTTP server)
+FetchContent_Declare(
+    httplib
+    GIT_REPOSITORY https://github.com/yhirose/cpp-httplib.git
+    GIT_TAG        v0.18.5
+    GIT_SHALLOW    TRUE
+)
+set(HTTPLIB_COMPILE OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(httplib)
+
+# Frontend bundle — regenerate frontend_bundle.h when index.html changes.
+# Requires Python3; if not found, the committed header is used as-is.
+find_package(Python3 QUIET)
+if(Python3_FOUND)
+    add_custom_command(
+        OUTPUT  ${CMAKE_SOURCE_DIR}/src/frontend/frontend_bundle.h
+        COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_SOURCE_DIR}/scripts/gen_frontend_bundle.py
+        DEPENDS ${CMAKE_SOURCE_DIR}/src/frontend/index.html
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        COMMENT "Regenerating frontend_bundle.h"
+    )
+    add_custom_target(frontend_bundle
+        DEPENDS ${CMAKE_SOURCE_DIR}/src/frontend/frontend_bundle.h
+    )
+else()
+    # Python3 not found — use the committed frontend_bundle.h without regenerating.
+    add_custom_target(frontend_bundle)
+endif()
+
 # Core library — Scheduler, ModuleManager, TypeRegistry and supporting classes.
 # src/ is PUBLIC so any target linking core can include "core/Foo.h" directly.
 add_library(core STATIC
@@ -45,7 +75,8 @@ add_executable(projectMM
     src/main.cpp
     src/modules/ModuleRegistrations.cpp
 )
-target_link_libraries(projectMM PRIVATE core)
+target_link_libraries(projectMM PRIVATE core httplib)
+add_dependencies(projectMM frontend_bundle)
 
 # Copy modules.json to build directory so the binary finds it at runtime.
 configure_file(data/modules.json ${CMAKE_BINARY_DIR}/modules.json COPYONLY)

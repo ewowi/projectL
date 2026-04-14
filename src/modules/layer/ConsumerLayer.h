@@ -37,7 +37,8 @@ public:
             addSource(static_cast<ProducerLayer*>(source));
     }
 
-    const char* name() const override { return "ConsumerLayer"; }
+    const char* name()     const override { return "ConsumerLayer"; }
+    const char* category() const override { return "layer"; }
 
     // Wiring call — must be made before setup().
     // Cleared on teardown() so the module can be re-wired and re-setup.

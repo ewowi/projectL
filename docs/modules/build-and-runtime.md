@@ -19,6 +19,7 @@ Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 | 7 | ModuleManager + LittleFS state persistence | 7 / 24 | ~175 K | ~248 | 14 024 B (4.3%) | 200 069 B (15.3%) |
 | 8 | Control schema + KvStore | 26 / 51 | ~658 K | ~305 | 14 024 B (4.3%) | 202 853 B (15.5%) |
 | 9 | BrightnessModModule + multi-producer blending | 8 / 59 | ~282 K | ~146 | 14 280 B (4.4%) | 203 973 B (15.6%) |
+| 10 | HTTP server + embedded HTML frontend + live control mutation | 11 / 70 | ~282 K | ~134 | 36 716 B (11.2%) | 651 313 B (49.7%) |
 
 > PC fps varies with OS scheduling on short 1 000-tick runs — use it as an order-of-magnitude guide, not an absolute. ESP32 fps is stable across longer runs.
 
@@ -564,6 +565,95 @@ Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/
 Covers: `BrightnessModModule` control schema (frequency); `setControl` updates live frequency; `loop()` output scales with KvStore `"brightness"` value; default 1.0 used when key absent; `ConsumerLayer.setInput` accepts `"source2"` and registers a second producer; two-producer pixel-wise average blend; `SineEffectModule.loop()` publishes amplitude as `"brightness"`; full pipeline (SineEffect → KvStore → BrightnessMod → ConsumerLayer).
 
 Doc page: [docs/modules/brightness-mod-module.md](brightness-mod-module.md).
+
+---
+
+## Phase 10 — HTTP server, embedded frontend, and live control mutation
+
+### PC Timings
+
+Platform: macOS (Apple Silicon), `std::chrono::steady_clock`, release build, 1 000 ticks. Run with `--verbose --count 1000`.
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0000    0.0000    0.0010  38461540.0
+SineEffectModule              1000    0.0012    0.0010    0.0030   856898.0
+ProducerLayer                 1000    0.0000    0.0000    0.0010  35714284.0
+BrightnessModModule           1000    0.0012    0.0010    0.0030   822368.4
+ConsumerLayer                 1000    0.0011    0.0000    0.0020   946073.8
+PreviewModule                 1000    0.0001    0.0000    0.0010  18181818.0
+--- tick ---                  1000    0.0035                       281769.5
+
+Module Sizes (static footprint):
+  ProducerLayer              448 B
+  SineEffectModule           488 B
+  ProducerLayer              448 B
+  BrightnessModModule        480 B
+  ConsumerLayer              488 B
+  PreviewModule              488 B
+  --- total ---             2840 B
+```
+
+Tick rate ~282 K fps — identical to phase 9. The HTTP server (cpp-httplib) listens on a background thread and does not touch the scheduler hot path.
+
+### ESP32 Timings
+
+Platform: ESP32-D0WDQ5-V3, 240 MHz, Arduino framework.
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0007    0.0000    0.0080  1522070.0
+SineEffectModule              1000    3.1789    0.3340    3.9440     314.6
+ProducerLayer                 1000    0.0007    0.0000    0.0080  1522070.0
+BrightnessModModule           1000    3.5267    0.3340    3.9450     283.6
+ConsumerLayer                 1000    0.0796    0.0780    0.1020   12570.9
+PreviewModule                 1000    0.0292    0.0240    0.1430   34301.8
+--- tick ---                  1000    ~7.46                          ~134
+
+Memory and Filesystem:
+  RAM:     98.3KB /  315.0KB ( 31.2% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static footprint):
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+```
+
+Tick rate ~134 fps — slightly slower than phase 9 (~146 fps) due to WiFi task contention. Runtime RAM jumps to 98.3 KB (from 35.4 KB in phase 9) because the WiFi stack and LwIP allocate their buffers at runtime.
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 36 716 B (11.2%) | 651 313 B (49.7%) | +22 436 B | +447 340 B |
+
+The +447 KB flash increase is the single largest jump in this project. Breakdown by component:
+
+| Component | Approx. Flash cost |
+|---|---|
+| WiFi stack + LwIP (TCP/IP) | ~250 KB |
+| ESPAsyncWebServer | ~120 KB |
+| AsyncTCP | ~60 KB |
+| Embedded HTML bundle + HTTP routing code | ~17 KB |
+
+WiFi and the TCP stack alone account for more than half the total firmware size. This is a one-time cost — adding more modules or frontend features will grow flash at a much slower rate.
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 11 | 42 | 70 cases / 241 assertions | ✅ pass |
+
+Covers: `category` field present in module schema; `setControl` returns `true` on known key and `false` on unknown key; `getModulesJson` returns valid JSON array with correct module count; `setModuleControl` valid key updates live field; `setModuleControl` with unknown module ID returns `false`; `setModuleControl` with unknown key returns `false`; `flushIfDirty` triggers after a control mutation; schema round-trip including `category` field for `SineEffectModule` and `BrightnessModModule`.
+
+Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
 
 ---
 

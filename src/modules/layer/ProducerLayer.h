@@ -25,7 +25,8 @@ public:
         if (props["height"].is<uint16_t>()) height_ = props["height"];
     }
 
-    const char* name() const override { return "ProducerLayer"; }
+    const char* name()     const override { return "ProducerLayer"; }
+    const char* category() const override { return "layer"; }
 
     void setup() override {
         for (int i = 0; i < 2; ++i) {

@@ -20,19 +20,16 @@ PORT=${1:-/dev/cu.usbserial-20210}
 LINES=${2:-200}
 LOG=build-logs/run-esp32.log
 
-# Flash — redirect to stderr so log stays clean.
-if [ -n "$PORT" ]; then
-    echo "Flashing firmware to $PORT..." >&2
-    pio run --target upload --upload-port "$PORT" >&2 || { echo "Flash failed" >&2; exit 1; }
-else
-    echo "Flashing firmware (auto-detect port)..." >&2
-    pio run --target upload >&2 || { echo "Flash failed" >&2; exit 1; }
-fi
+# Build + flash — redirect to build-esp32.log.
+echo "Building and flashing to $PORT..." >&2
+pio run 2>&1 | tee build-logs/build-esp32.log >&2
+pio run --target upload --upload-port "$PORT" 2>&1 | tee -a build-logs/build-esp32.log >&2 \
+    || { echo "Flash failed" >&2; exit 1; }
 
 # Monitor — start immediately after esptool releases the port.
 # The 1.5 s firmware delay ensures setup() output is not printed until we are
 # already reading. ROM bootloader lines are filtered by printable-ratio check.
-echo "Capturing ${LINES} lines from boot${PORT:+ on $PORT} -> ${LOG}" >&2
+echo "Capturing ${LINES} lines from boot on $PORT -> ${LOG}" >&2
 python3 - "$PORT" "$LINES" <<'PYEOF' | tee "$LOG"
 import serial, sys, time
 
