@@ -4,6 +4,8 @@ projectMM hello
 [SineEffectModule] setup freq=1.00 amp=1.00
 [ConsumerLayer] setup 16x16 with 1 source(s)
 [PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=PreviewModule tick=1 checksum=98628
 [HelloModule] tick 100
 [PreviewModule] tick 100 checksum 98844
 [HelloModule] tick 200
@@ -26,15 +28,25 @@ projectMM hello
 [PreviewModule] tick 1000 checksum 98616
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   1000    0.0000    0.0000    0.0010  100000000.0
-ProducerLayer                 1000    0.0000    0.0000    0.0010  55555556.0
-SineEffectModule              1000    0.0008    0.0000    0.0020  1270648.0
-ConsumerLayer                 1000    0.0004    0.0000    0.0010  2325581.5
-PreviewModule                 1000    0.0000    0.0000    0.0010  34482760.0
---- tick ---                  1000    0.0013                      784929.4
+HelloModule                   1000    0.0000    0.0000    0.0040  26315790.0
+ProducerLayer                 1000    0.0000    0.0000    0.0010  27777778.0
+SineEffectModule              1000    0.0041    0.0020    0.0140  246852.6
+ConsumerLayer                 1000    0.0028    0.0010    0.0320  360230.6
+PreviewModule                 1000    0.0001    0.0000    0.0010  7092198.5
+--- tick ---                  1000    0.0070                      142005.1
 
 Memory and Filesystem:
-  FS:    378348941312 / 494384795648 B ( 76.5% used)
+  FS:     352.5GB /  460.4GB ( 76.6% used)
+
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 16 B
+  ProducerLayer               64 B
+  SineEffectModule            96 B
+  ConsumerLayer              104 B
+  PreviewModule               96 B
+  --- total ---              376 B
 [HelloModule] teardown after 1000 ticks
 [ProducerLayer] teardown
 [SineEffectModule] teardown

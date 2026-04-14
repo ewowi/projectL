@@ -75,6 +75,7 @@ public:
 
     // Returns the latest blended frame, or nullptr before the first loop().
     Channel* readyChannel() const { return ready_.load(); }
+    size_t   classSize()    const override { return sizeof(*this); }
 
 private:
     uint16_t width_;

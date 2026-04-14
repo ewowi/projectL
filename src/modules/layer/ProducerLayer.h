@@ -56,8 +56,9 @@ public:
     // Returns the latest completed frame, or nullptr before the first publish().
     Channel* readyChannel() const { return ready_.load(); }
 
-    uint16_t width()  const { return width_; }
-    uint16_t height() const { return height_; }
+    uint16_t width()     const { return width_; }
+    uint16_t height()    const { return height_; }
+    size_t   classSize() const override { return sizeof(*this); }
 
 private:
     uint16_t width_;

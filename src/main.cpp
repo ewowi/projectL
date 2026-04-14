@@ -35,8 +35,10 @@ void setup() {
 
 void loop() {
     scheduler.loop();
-    if (++tick % 1000 == 0)
+    if (++tick % 1000 == 0) {
         scheduler.printTimings();
+        scheduler.printSizes();
+    }
 }
 
 #else
@@ -68,6 +70,7 @@ int main() {
         scheduler.loop();
 
     scheduler.printTimings();
+    scheduler.printSizes();
     scheduler.teardown();
     return 0;
 }

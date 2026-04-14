@@ -9,7 +9,14 @@ void Scheduler::add(Module* module) {
     timings_.emplace_back();
 }
 
+void Scheduler::setHealthInterval(int64_t intervalUs, int64_t durationUs) {
+    healthIntervalUs_ = intervalUs;
+    healthDurationUs_ = durationUs;
+}
+
 void Scheduler::setup() {
+    setupUs_          = timeMicros();
+    healthChecksDone_ = 0;
     for (auto* m : modules_)
         m->setup();
 }
@@ -28,6 +35,16 @@ void Scheduler::loop() {
     }
     // Collect memory stats snapshot on each tick.
     memStats_ = getMemoryStats();
+
+    // Periodic health checks: every healthIntervalUs_ for the first healthDurationUs_.
+    int64_t elapsed = timeMicros() - setupUs_;
+    if (elapsed < healthDurationUs_) {
+        int64_t dueChecks = elapsed / healthIntervalUs_ + 1;
+        if ((int64_t)healthChecksDone_ < dueChecks) {
+            printHealthReports();
+            healthChecksDone_ = (uint32_t)dueChecks;
+        }
+    }
 }
 
 void Scheduler::teardown() {
@@ -109,4 +126,30 @@ void Scheduler::printTimings() const {
                buf_used, buf_total,
                100.0 * memStats_.fs_used / memStats_.fs_total);
     }
+}
+
+void Scheduler::printHealthReports() const {
+    for (size_t i = 0; i < modules_.size(); ++i) {
+        const char* report = modules_[i]->healthReport();
+        if (report)
+            printf("HEALTH module=%s %s\n", modules_[i]->name(), report);
+    }
+}
+
+void Scheduler::printSizes() const {
+    printf("\nModule Sizes (static footprint):\n");
+    printf("  %-24s  %s\n", "Module", "sizeof");
+    printf("  %-24s  %s\n", "------", "------");
+    size_t total = 0;
+    for (size_t i = 0; i < modules_.size(); ++i) {
+        size_t sz = modules_[i]->classSize();
+        if (sz > 0) {
+            printf("  %-24s  %4lu B\n", modules_[i]->name(), (unsigned long)sz);
+            total += sz;
+        } else {
+            printf("  %-24s  (unknown)\n", modules_[i]->name());
+        }
+    }
+    if (total > 0)
+        printf("  %-24s  %4lu B\n", "--- total ---", (unsigned long)total);
 }

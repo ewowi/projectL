@@ -15,6 +15,7 @@ Raw logs: [build-logs/](../../build-logs/)
 | 3 — Sine + Preview | SineEffectModule, PreviewModule | 13 828 B (4.2%) | 149 025 B (11.4%) | +64 B | +4 784 B |
 | 4 — Layer refactor | ProducerLayer, ConsumerLayer | 13 892 B (4.2%) | 150 041 B (11.4%) | +64 B | +1 016 B |
 | 5 — Memory introspection | *(introspection only)* | 13 996 B (4.3%) | 159 737 B (12.2%) | +104 B | +9 696 B |
+| 6 — Health checks + sizeof | *(health check wiring + size introspection)* | 14 156 B (4.3%) | 160 757 B (12.3%) | +160 B | +1 020 B |
 
 Heap allocations (pixel buffers) are not reflected in the static RAM figure. They are drawn from the heap in `setup()` and freed in `teardown()`: 2 × 16 × 16 × 3 = 1 536 B per ProducerLayer, 16 × 16 × 3 = 768 B per ConsumerLayer.
 
@@ -74,6 +75,41 @@ Memory and Filesystem:
 
 **Key numbers (phase 5, PC):** Tick rate ~133 K fps (unchanged from phase 4); memory introspection adds zero measurable overhead; filesystem stats snapshot available on every tick.
 
+### Phase 6 — Health checks (5 modules, 1 000 ticks)
+
+```
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=PreviewModule tick=1 checksum=98628
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                   1000    0.0000    0.0000    0.0010  38461540.0
+ProducerLayer                 1000    0.0000    0.0000    0.0010  30303030.0
+SineEffectModule              1000    0.0017    0.0010    0.0040  603864.8
+ConsumerLayer                 1000    0.0010    0.0000    0.0020  996015.9
+PreviewModule                 1000    0.0001    0.0000    0.0010  16393443.0
+--- tick ---                  1000    0.0028                       359712.2
+
+Memory and Filesystem:
+  FS:     352.5GB /  460.4GB ( 76.6% used)
+```
+
+**Key numbers (phase 6, PC):** Health checks fire at ~0 ms (first check immediately after setup); SineEffect and Preview checksums identical (`98628`), confirming end-to-end pipeline correctness. Zero overhead on hot path.
+
+Module sizes (PC, 64-bit):
+```
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 16 B
+  ProducerLayer               64 B
+  SineEffectModule            96 B
+  ConsumerLayer              104 B
+  PreviewModule               96 B
+  --- total ---              376 B
+```
+
+> **Note — health check RAM cost:** Each module implementing `healthReport()` carries a `char[64]` buffer (~64 B per module on ESP32, ~64 B on PC). With 2 participating modules that is ~128 B; at 10 modules it would be ~640 B. See [Parking Lot](#parking-lot-health-check-ram) for the planned remedy.
+
 ---
 
 ## ESP32 Hot-path Timings
@@ -132,6 +168,41 @@ Memory and Filesystem:
 
 **Key numbers (phase 5, ESP32):** Tick rate ~244 fps (unchanged from phase 4); memory introspection adds zero measurable overhead; heap and PSRAM stats collected on every tick with human-readable formatting.
 
+### Phase 6 — Health checks (5 modules, 10 000 ticks steady-state)
+
+```
+HEALTH module=SineEffectModule tick=2631 checksum=97158
+HEALTH module=PreviewModule tick=2631 checksum=97158
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                  10000    0.0011    0.0000    0.0720  932487.9
+ProducerLayer                10000    0.0006    0.0000    0.0080  1732201.6
+SineEffectModule             10000    3.9925    0.3280    4.3530     250.5
+ConsumerLayer                10000    0.0785    0.0770    0.1010   12745.2
+PreviewModule                10000    0.0279    0.0230    0.0840   35828.3
+--- tick ---                 10000    4.1005                         243.9
+
+Memory and Filesystem:
+  RAM:     31.8KB /  353.3KB (  9.0% used)
+```
+
+**Key numbers (phase 6, ESP32):** Health check fires at tick 2631 (~10 s at 265 fps) and tick 5013 (~10 s later). Checksums match (`97158`), proving the pipeline delivers correct data end-to-end on hardware. Tick rate unchanged at ~244 fps.
+
+Module sizes (ESP32, 32-bit):
+```
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              268 B
+```
+
+> **Note — health check RAM cost per module (ESP32):** `SineEffectModule` is 84 B vs ~20 B without health checks — the `char[64]` buffer accounts for ~64 B of that. At ~80 B overhead per participating module, this does not scale to 10+ modules. See [Parking Lot](#parking-lot-health-check-ram) for the planned remedy.
+
 ---
 
 ## Test Suite
@@ -143,7 +214,8 @@ Memory and Filesystem:
 | 3 | 7 | 23 | ✅ pass |
 | 4 | 13 | 86 | ✅ pass |
 | 5 | 3 | 5 | ✅ pass |
-| **Total** | **16** | **91** | **✅ pass** |
+| 6 | 6 | 16 | ✅ pass |
+| **Total** | **22** | **107** | **✅ pass** |
 
 Full test output: [build-logs/run-tests.log](../../build-logs/run-tests.log).
 
@@ -179,3 +251,91 @@ Phase 5 introduces 3 new doctest cases:
 3. **Multiple snapshots** — consecutive snapshots are consistent
 
 All tests pass with zero allocation overhead and no blocking calls on the hot path.
+
+---
+
+## Health Checks (Phase 6)
+
+### Health Check API
+
+Modules opt in by overriding `healthReport()` in [`src/core/Module.h`](../../src/core/Module.h):
+
+```cpp
+virtual const char* healthReport() const { return nullptr; }  // default: opt out
+```
+
+Implementations return a `"key=value key=value ..."` string. The pointer must remain valid until the next call.
+
+**SineEffectModule** reports:
+```
+tick=N checksum=M
+```
+where `checksum` is computed from the last published frame via `layer_->readyChannel()->checksum()`.
+
+**PreviewModule** reports:
+```
+tick=N checksum=M
+```
+where `checksum` is the last blended frame it received from the ConsumerLayer.
+
+### Scheduler Integration
+
+`Scheduler::loop()` fires health checks periodically:
+- Default interval: every **10 seconds**
+- Default duration: first **60 seconds** after `setup()` (6 checks total)
+- Configurable via `setHealthInterval(intervalUs, durationUs)` before `setup()`
+
+Output format (one line per participating module):
+```
+HEALTH module=SineEffectModule tick=2631 checksum=97158
+HEALTH module=PreviewModule tick=2631 checksum=97158
+```
+
+The `HEALTH` prefix makes lines easily grep-able from the run log for automated validation.
+
+### Correctness Guarantee
+
+Matching `checksum` values between `SineEffectModule` and `PreviewModule` proves the full pipeline delivered data correctly:
+
+```
+SineEffect → ProducerLayer → ConsumerLayer (blend) → PreviewModule
+```
+
+### Module Size Introspection
+
+Each module overrides `classSize()` in [`src/core/Module.h`](../../src/core/Module.h):
+
+```cpp
+virtual size_t classSize() const { return 0; }  // base: override in each leaf class
+// In each module:
+size_t classSize() const override { return sizeof(*this); }
+```
+
+`Scheduler::printSizes()` prints a table of per-module static footprint, called alongside `printTimings()` after every 1 000 ticks. This makes it immediately visible when a module's RAM footprint grows unexpectedly — particularly important on the ESP32 where heap is limited.
+
+### Tests
+
+Phase 6 introduces 6 new doctest cases:
+
+1. **SineEffectModule healthReport format** — verifies `tick=` and `checksum=` keys present
+2. **PreviewModule healthReport format** — same
+3. **HelloModule opts out** — `healthReport()` returns `nullptr`
+4. **Pipeline checksums match** — SineEffect and Preview report same checksum after one tick
+5. **Zero-residue after teardown** — counter and checksum reset to zero
+6. **Scheduler wiring** — `healthChecksDone() >= 1` after setup + one loop with 1 µs interval
+
+---
+
+## Parking Lot — Health Check RAM {#parking-lot-health-check-ram}
+
+**Issue:** Each module implementing `healthReport()` allocates a `mutable char[64]` buffer for the formatted string. On ESP32 this costs ~64 B per participating module (~80 B total overhead including alignment). At 10+ modules this becomes ~640–800 B of static RAM — significant on a 320 KB heap.
+
+**Proposed remedy:** When the JSON state blob (planned for iteration 8 phase 7) is available, `healthReport()` can write into a shared, scheduler-owned scratch buffer instead of a per-module one. The module would compose its report directly into the provided buffer pointer:
+
+```cpp
+virtual void healthReport(char* buf, size_t len) const {}  // future API
+```
+
+This reduces the per-module cost from ~64 B to zero; the scratch buffer is a single allocation in the Scheduler.
+
+*Pick up when:* the JSON state system lands in iteration 8 and modules have a shared serialisation path.

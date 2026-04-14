@@ -14,14 +14,23 @@
 [PreviewModule] tick 1000 checksum 98616
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   1000    0.0013    0.0000    0.0680  760456.2
-ProducerLayer                 1000    0.0006    0.0000    0.0080  1600000.0
-SineEffectModule              1000    3.1696    0.3280    3.9370     315.5
-ConsumerLayer                 1000    0.0787    0.0770    0.1020   12698.7
-PreviewModule                 1000    0.0229    0.0190    0.1070   43692.9
---- tick ---                  1000    3.2732                         305.5
+HelloModule                   1000    0.0012    0.0000    0.0560  829187.4
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1584786.0
+SineEffectModule              1000    3.1656    0.3260    3.9340     315.9
+ConsumerLayer                 1000    0.0785    0.0770    0.0980   12733.3
+PreviewModule                 1000    0.0208    0.0200    0.0860   48169.6
+--- tick ---                  1000    3.2667                         306.1
 Memory and Filesystem:
-  RAM:     31.7KB /  353.4KB (  9.0% used)
+  RAM:     31.7KB /  353.3KB (  9.0% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              268 B
 [HelloModule] tick 1100
 [PreviewModule] tick 1100 checksum 99075
 [HelloModule] tick 1200
@@ -44,14 +53,23 @@ Memory and Filesystem:
 [PreviewModule] tick 2000 checksum 97128
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   2000    0.0013    0.0000    0.0760  747943.2
-ProducerLayer                 2000    0.0006    0.0000    0.0080  1713796.0
-SineEffectModule              2000    3.5397    0.3280    3.9820     282.5
-ConsumerLayer                 2000    0.0786    0.0770    0.1020   12725.4
-PreviewModule                 2000    0.0238    0.0190    0.1070   41965.7
---- tick ---                  2000    3.6440                         274.4
+HelloModule                   2000    0.0012    0.0000    0.0770  822706.7
+ProducerLayer                 2000    0.0006    0.0000    0.0080  1643385.4
+SineEffectModule              2000    3.5346    0.3260    3.9630     282.9
+ConsumerLayer                 2000    0.0785    0.0770    0.0980   12746.2
+PreviewModule                 2000    0.0208    0.0200    0.0860   48189.3
+--- tick ---                  2000    3.6356                         275.1
 Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
+  RAM:     31.7KB /  353.3KB (  9.0% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              268 B
 [HelloModule] tick 2100
 [PreviewModule] tick 2100 checksum 97983
 [HelloModule] tick 2200
@@ -64,6 +82,8 @@ Memory and Filesystem:
 [PreviewModule] tick 2500 checksum 98640
 [HelloModule] tick 2600
 [PreviewModule] tick 2600 checksum 97872
+HEALTH module=SineEffectModule tick=2618 checksum=96477
+HEALTH module=PreviewModule tick=2618 checksum=96477
 [HelloModule] tick 2700
 [PreviewModule] tick 2700 checksum 97014
 [HelloModule] tick 2800
@@ -74,14 +94,23 @@ Memory and Filesystem:
 [PreviewModule] tick 3000 checksum 96033
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   3000    0.0013    0.0000    0.0770  748129.7
-ProducerLayer                 3000    0.0006    0.0000    0.0080  1723147.6
-SineEffectModule              3000    3.6836    0.3280    4.0470     271.5
-ConsumerLayer                 3000    0.0785    0.0770    0.1020   12732.6
-PreviewModule                 3000    0.0242    0.0190    0.1080   41393.0
---- tick ---                  3000    3.7882                         264.0
+HelloModule                   3000    0.0012    0.0000    0.0770  823045.2
+ProducerLayer                 3000    0.0006    0.0000    0.0080  1664816.9
+SineEffectModule              3000    3.6781    0.3260    4.0400     271.9
+ConsumerLayer                 3000    0.0784    0.0770    0.0980   12753.8
+PreviewModule                 3000    0.0208    0.0200    0.0880   48151.8
+--- tick ---                  3000    3.7791                         264.6
 Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
+  RAM:     31.7KB /  353.3KB (  9.0% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              268 B
 [HelloModule] tick 3100
 [PreviewModule] tick 3100 checksum 96501
 [HelloModule] tick 3200
@@ -104,313 +133,142 @@ Memory and Filesystem:
 [PreviewModule] tick 4000 checksum 96192
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   4000    0.0013    0.0000    0.0770  751738.4
-ProducerLayer                 4000    0.0006    0.0000    0.0080  1712328.8
-SineEffectModule              4000    3.7561    0.3280    4.0500     266.2
-ConsumerLayer                 4000    0.0785    0.0770    0.1020   12735.7
-PreviewModule                 4000    0.0243    0.0190    0.1080   41100.3
---- tick ---                  4000    3.8609                         259.0
+HelloModule                   4000    0.0012    0.0000    0.0770  824572.2
+ProducerLayer                 4000    0.0006    0.0000    0.0080  1681378.8
+SineEffectModule              4000    3.7504    0.3260    4.0400     266.6
+ConsumerLayer                 4000    0.0784    0.0770    0.0980   12754.1
+PreviewModule                 4000    0.0208    0.0200    0.0880   48102.9
+--- tick ---                  4000    3.8514                         259.6
 Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 4100
-[PreviewModule] tick 4100 checksum 95850
-[HelloModule] tick 4200
-[PreviewModule] tick 4200 checksum 96066
-[HelloModule] tick 4300
-[PreviewModule] tick 4300 checksum 96684
-[HelloModule] tick 4400
-[PreviewModule] tick 4400 checksum 97494
-[HelloModule] tick 4500
-[PreviewModule] tick 4500 checksum 98265
-[HelloModule] tick 4600
-[PreviewModule] tick 4600 checksum 98970
-[HelloModule] tick 4700
-[PreviewModule] tick 4700 checksum 99183
-[HelloModule] tick 4800
-[PreviewModule] tick 4800 checksum 98922
-[HelloModule] tick 4900
-[PreviewModule] tick 4900 checksum 98388
-[HelloModule] tick 5000
-[PreviewModule] tick 5000 checksum 97593
+  RAM:     31.8KB /  353.3KB (  9.0% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+     32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              268 B
+[HelloModule] tick 1100
+[PreviewModule] tick 1100 checksum 99075
+[HelloModule] tick 1200
+[PreviewModule] tick 1200 checksum 99054
+[HelloModule] tick 1300
+[PreviewModule] tick 1300 checksum 98721
+[HelloModule] tick 1400
+[PreviewModule] tick 1400 checksum 97917
+[HelloModule] tick 1500
+[PreviewModule] tick 1500 checksum 97116
+[HelloModule] tick 1600
+[PreviewModule] tick 1600 checksum 96405
+[HelloModule] tick 1700
+[PreviewModule] tick 1700 checksum 95967
+[HelloModule] tick 1800
+[PreviewModule] tick 1800 checksum 95961
+[HelloModule] tick 1900
+[PreviewModule] tick 1900 checksum 96375
+[HelloModule] tick 2000
+[PreviewModule] tick 2000 checksum 97128
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   5000    0.0013    0.0000    0.0820  749288.2
-ProducerLayer                 5000    0.0006    0.0000    0.0080  1722356.1
-SineEffectModule              5000    3.8205    0.3280    4.1410     261.7
-ConsumerLayer                 5000    0.0785    0.0770    0.1020   12738.9
-PreviewModule                 5000    0.0244    0.0190    0.1080   40930.9
---- tick ---                  5000    3.9253                         254.8
+HelloModule                   2000    0.0012    0.0000    0.0770  822706.7
+ProducerLayer                 2000    0.0006    0.0000    0.0080  1643385.4
+SineEffectModule              2000    3.5346    0.3260    3.9630     282.9
+ConsumerLayer                 2000    0.0785    0.0770    0.0980   12746.2
+PreviewModule                 2000    0.0208    0.0200    0.0860   48189.3
+--- tick ---                  2000    3.6356                         275.1
 Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 5100
-[PreviewModule] tick 5100 checksum 96798
-[HelloModule] tick 5200
-[PreviewModule] tick 5200 checksum 96108
-[HelloModule] tick 5300
-[PreviewModule] tick 5300 checksum 95976
-[HelloModule] tick 5400
-[PreviewModule] tick 5400 checksum 96201
-[HelloModule] tick 5500
-[PreviewModule] tick 5500 checksum 96744
-[HelloModule] tick 5600
-[PreviewModule] tick 5600 checksum 97617
-[HelloModule] tick 5700
-[PreviewModule] tick 5700 checksum 98355
-[HelloModule] tick 5800
-[PreviewModule] tick 5800 checksum 98997
-[HelloModule] tick 5900
-[PreviewModule] tick 5900 checksum 99123
-[HelloModule] tick 6000
-[PreviewModule] tick 6000 checksum 98886
+  RAM:     31.7KB /  353.3KB (  9.0% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              268 B
+[HelloModule] tick 2100
+[PreviewModule] tick 2100 checksum 97983
+[HelloModule] tick 2200
+[PreviewModule] tick 2200 checksum 98697
+[HelloModule] tick 2300
+[PreviewModule] tick 2300 checksum 99138
+[HelloModule] tick 2400
+[PreviewModule] tick 2400 checksum 99069
+[HelloModule] tick 2500
+[PreviewModule] tick 2500 checksum 98640
+[HelloModule] tick 2600
+[PreviewModule] tick 2600 checksum 97872
+HEALTH module=SineEffectModule tick=2618 checksum=96477
+HEALTH module=PreviewModule tick=2618 checksum=96477
+[HelloModule] tick 2700
+[PreviewModule] tick 2700 checksum 97014
+[HelloModule] tick 2800
+[PreviewModule] tick 2800 checksum 96348
+[HelloModule] tick 2900
+[PreviewModule] tick 2900 checksum 95898
+[HelloModule] tick 3000
+[PreviewModule] tick 3000 checksum 96033
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   6000    0.0013    0.0000    0.0820  749625.2
-ProducerLayer                 6000    0.0006    0.0000    0.0080  1730103.8
-SineEffectModule              6000    3.8636    0.3280    4.1500     258.8
-ConsumerLayer                 6000    0.0785    0.0770    0.1020   12736.7
-PreviewModule                 6000    0.0245    0.0190    0.1080   40833.8
---- tick ---                  6000    3.9685                         252.0
+HelloModule                   3000    0.0012    0.0000    0.0770  823045.2
+ProducerLayer                 3000    0.0006    0.0000    0.0080  1664816.9
+SineEffectModule              3000    3.6781    0.3260    4.0400     271.9
+ConsumerLayer                 3000    0.0784    0.0770    0.0980   12753.8
+PreviewModule                 3000    0.0208    0.0200    0.0880   48151.8
+--- tick ---                  3000    3.7791                         264.6
 Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 6100
-[PreviewModule] tick 6100 checksum 98367
-[HelloModule] tick 6200
-[PreviewModule] tick 6200 checksum 97395
-[HelloModule] tick 6300
-[PreviewModule] tick 6300 checksum 96702
-[HelloModule] tick 6400
-[PreviewModule] tick 6400 checksum 96009
-[HelloModule] tick 6500
-[PreviewModule] tick 6500 checksum 95949
-[HelloModule] tick 6600
-[PreviewModule] tick 6600 checksum 96153
-[HelloModule] tick 6700
-[PreviewModule] tick 6700 checksum 96846
-[HelloModule] tick 6800
-[PreviewModule] tick 6800 checksum 97749
-[HelloModule] tick 6900
-[PreviewModule] tick 6900 checksum 98499
-[HelloModule] tick 7000
-[PreviewModule] tick 7000 checksum 99048
+  RAM:     31.7KB /  353.3KB (  9.0% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              268 B
+[HelloModule] tick 3100
+[PreviewModule] tick 3100 checksum 96501
+[HelloModule] tick 3200
+[PreviewModule] tick 3200 checksum 97290
+[HelloModule] tick 3300
+[PreviewModule] tick 3300 checksum 98124
+[HelloModule] tick 3400
+[PreviewModule] tick 3400 checksum 98850
+[HelloModule] tick 3500
+[PreviewModule] tick 3500 checksum 99207
+[HelloModule] tick 3600
+[PreviewModule] tick 3600 checksum 99048
+[HelloModule] tick 3700
+[PreviewModule] tick 3700 checksum 98511
+[HelloModule] tick 3800
+[PreviewModule] tick 3800 checksum 97725
+[HelloModule] tick 3900
+[PreviewModule] tick 3900 checksum 96831
+[HelloModule] tick 4000
+[PreviewModule] tick 4000 checksum 96192
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   7000    0.0013    0.0000    0.0820  750348.4
-ProducerLayer                 7000    0.0006    0.0000    0.0080  1731815.9
-SineEffectModule              7000    3.8941    0.3280    4.1660     256.8
-ConsumerLayer                 7000    0.0785    0.0770    0.1020   12739.0
-PreviewModule                 7000    0.0245    0.0190    0.1080   40743.6
---- tick ---                  7000    3.9991                         250.1
+HelloModule                   4000    0.0012    0.0000    0.0770  824572.2
+ProducerLayer                 4000    0.0006    0.0000    0.0080  1681378.8
+SineEffectModule              4000    3.7504    0.3260    4.0400     266.6
+ConsumerLayer                 4000    0.0784    0.0770    0.0980   12754.1
+PreviewModule                 4000    0.0208    0.0200    0.0880   48102.9
+--- tick ---                  4000    3.8514                         259.6
 Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 7100
-[PreviewModule] tick 7100 checksum 99135
-[HelloModule] tick 7200
-[PreviewModule] tick 7200 checksum 98865
-[HelloModule] tick 7300
-[PreviewModule] tick 7300 checksum 98148
-[HelloModule] tick 7400
-[PreviewModule] tick 7400 checksum 97251
-[HelloModule] tick 7500
-[PreviewModule] tick 7500 checksum 96426
-[HelloModule] tick 7600
-[PreviewModule] tick 7600 checksum 95934
-[HelloModule] tick 7700
-[PreviewModule] tick 7700 checksum 95955
-[HelloModule] tick 7800
-[PreviewModule] tick 7800 checksum 96270
-[HelloModule] tick 7900
-[PreviewModule] tick 7900 checksum 97035
-[HelloModule] tick 8000
-[PreviewModule] tick 8000 checksum 97953
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-HelloModule                   8000    0.0013    0.0000    0.0820  751173.7
-ProducerLayer                 8000    0.0006    0.0000    0.0080  1733853.5
-SineEffectModule              8000    3.9172    0.3280    4.1660     255.3
-ConsumerLayer                 8000    0.0785    0.0770    0.1020   12739.5
-PreviewModule                 8000    0.0246    0.0190    0.1080   40690.9
---- tick ---                  8000    4.0222                         248.6
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 8100
-[PreviewModule] tick 8100 checksum 98613
-[HelloModule] tick 8200
-[PreviewModule] tick 8200 checksum 98997
-[HelloModule] tick 8300
-[PreviewModule] tick 8300 checksum 99033
-[HelloModule] tick 8400
-[PreviewModule] tick 8400 checksum 98757
-[HelloModule] tick 8500
-[PreviewModule] tick 8500 checksum 97941
-[HelloModule] tick 8600
-[PreviewModule] tick 8600 checksum 97125
-[HelloModule] tick 8700
-[PreviewModule] tick 8700 checksum 96435
-[HelloModule] tick 8800
-[PreviewModule] tick 8800 checksum 95943
-[HelloModule] tick 8900
-[PreviewModule] tick 8900 checksum 95964
-[HelloModule] tick 9000
-[PreviewModule] tick 9000 checksum 96369
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-HelloModule                   9000    0.0013    0.0000    0.0820  751816.9
-ProducerLayer                 9000    0.0006    0.0000    0.0080  1731435.1
-SineEffectModule              9000    3.9536    0.3280    4.3500     252.9
-ConsumerLayer                 9000    0.0785    0.0770    0.1020   12742.4
-PreviewModule                 9000    0.0246    0.0190    0.1080   40643.1
---- tick ---                  9000    4.0586                         246.4
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 9100
-[PreviewModule] tick 9100 checksum 97179
-[HelloModule] tick 9200
-[PreviewModule] tick 9200 checksum 98046
-[HelloModule] tick 9300
-[PreviewModule] tick 9300 checksum 98622
-[HelloModule] tick 9400
-[PreviewModule] tick 9400 checksum 99108
-[HelloModule] tick 9500
-[PreviewModule] tick 9500 checksum 98994
-[HelloModule] tick 9600
-[PreviewModule] tick 9600 checksum 98685
-[HelloModule] tick 9700
-[PreviewModule] tick 9700 checksum 97863
-[HelloModule] tick 9800
-[PreviewModule] tick 9800 checksum 97053
-[HelloModule] tick 9900
-[PreviewModule] tick 9900 checksum 96360
-[HelloModule] tick 10000
-[PreviewModule] tick 10000 checksum 95847
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-HelloModule                  10000    0.0013    0.0000    0.0820  752049.3
-ProducerLayer                10000    0.0006    0.0000    0.0080  1736412.6
-SineEffectModule             10000    3.9860    0.3280    4.3500     250.9
-ConsumerLayer                10000    0.0785    0.0770    0.1020   12744.0
-PreviewModule                10000    0.0246    0.0190    0.1080   40608.1
---- tick ---                 10000    4.0910                         244.4
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 10100
-[PreviewModule] tick 10100 checksum 96015
-[HelloModule] tick 10200
-[PreviewModule] tick 10200 checksum 96471
-[HelloModule] tick 10300
-[PreviewModule] tick 10300 checksum 97329
-elloModule] tick 6700
-[PreviewModule] tick 6700 checksum 96846
-[HelloModule] tick 6800
-[PreviewModule] tick 6800 checksum 97749
-[HelloModule] tick 6900
-[PreviewModule] tick 6900 checksum 98499
-[HelloModule] tick 7000
-[PreviewModule] tick 7000 checksum 99048
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-HelloModule                   7000    0.0013    0.0000    0.0820  750348.4
-ProducerLayer                 7000    0.0006    0.0000    0.0080  1731815.9
-SineEffectModule              7000    3.8941    0.3280    4.1660     256.8
-ConsumerLayer                 7000    0.0785    0.0770    0.1020   12739.0
-PreviewModule                 7000    0.0245    0.0190    0.1080   40743.6
---- tick ---                  7000    3.9991                         250.1
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 7100
-[PreviewModule] tick 7100 checksum 99135
-[HelloModule] tick 7200
-[PreviewModule] tick 7200 checksum 98865
-[HelloModule] tick 7300
-[PreviewModule] tick 7300 checksum 98148
-[HelloModule] tick 7400
-[PreviewModule] tick 7400 checksum 97251
-[HelloModule] tick 7500
-[PreviewModule] tick 7500 checksum 96426
-[HelloModule] tick 7600
-[PreviewModule] tick 7600 checksum 95934
-[HelloModule] tick 7700
-[PreviewModule] tick 7700 checksum 95955
-[HelloModule] tick 7800
-[PreviewModule] tick 7800 checksum 96270
-[HelloModule] tick 7900
-[PreviewModule] tick 7900 checksum 97035
-[HelloModule] tick 8000
-[PreviewModule] tick 8000 checksum 97953
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-HelloModule                   8000    0.0013    0.0000    0.0820  751173.7
-ProducerLayer                 8000    0.0006    0.0000    0.0080  1733853.5
-SineEffectModule              8000    3.9172    0.3280    4.1660     255.3
-ConsumerLayer                 8000    0.0785    0.0770    0.1020   12739.5
-PreviewModule                 8000    0.0246    0.0190    0.1080   40690.9
---- tick ---                  8000    4.0222                         248.6
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 8100
-[PreviewModule] tick 8100 checksum 98613
-[HelloModule] tick 8200
-[PreviewModule] tick 8200 checksum 98997
-[HelloModule] tick 8300
-[PreviewModule] tick 8300 checksum 99033
-[HelloModule] tick 8400
-[PreviewModule] tick 8400 checksum 98757
-[HelloModule] tick 8500
-[PreviewModule] tick 8500 checksum 97941
-[HelloModule] tick 8600
-[PreviewModule] tick 8600 checksum 97125
-[HelloModule] tick 8700
-[PreviewModule] tick 8700 checksum 96435
-[HelloModule] tick 8800
-[PreviewModule] tick 8800 checksum 95943
-[HelloModule] tick 8900
-[PreviewModule] tick 8900 checksum 95964
-[HelloModule] tick 9000
-[PreviewModule] tick 9000 checksum 96369
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-HelloModule                   9000    0.0013    0.0000    0.0820  751816.9
-ProducerLayer                 9000    0.0006    0.0000    0.0080  1731435.1
-SineEffectModule              9000    3.9536    0.3280    4.3500     252.9
-ConsumerLayer                 9000    0.0785    0.0770    0.1020   12742.4
-PreviewModule                 9000    0.0246    0.0190    0.1080   40643.1
---- tick ---                  9000    4.0586                         246.4
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 9100
-[PreviewModule] tick 9100 checksum 97179
-[HelloModule] tick 9200
-[PreviewModule] tick 9200 checksum 98046
-[HelloModule] tick 9300
-[PreviewModule] tick 9300 checksum 98622
-[HelloModule] tick 9400
-[PreviewModule] tick 9400 checksum 99108
-[HelloModule] tick 9500
-[PreviewModule] tick 9500 checksum 98994
-[HelloModule] tick 9600
-[PreviewModule] tick 9600 checksum 98685
-[HelloModule] tick 9700
-[PreviewModule] tick 9700 checksum 97863
-[HelloModule] tick 9800
-[PreviewModule] tick 9800 checksum 97053
-[HelloModule] tick 9900
-[PreviewModule] tick 9900 checksum 96360
-[HelloModule] tick 10000
-[PreviewModule] tick 10000 checksum 95847
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-HelloModule                  10000    0.0013    0.0000    0.0820  752049.3
-ProducerLayer                10000    0.0006    0.0000    0.0080  1736412.6
-SineEffectModule             10000    3.9860    0.3280    4.3500     250.9
-ConsumerLayer                10000    0.0785    0.0770    0.1020   12744.0
-PreviewModule                10000    0.0246    0.0190    0.1080   40608.1
---- tick ---                 10000    4.0910                         244.4
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-[HelloModule] tick 10100
-[PreviewModule] tick 10100 checksum 96015
-[HelloModule] tick 10200
-[PreviewModule] tick 10200 checksum 96471
-[HelloModule] tick 10300
-[PreviewModule] tick 10300 checksum 97329
+  RAM:     31.8KB /  353.3KB (  9.0% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  HelloModule                 12 B
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
 
 Done. Output saved to build-logs/run-esp32.log

@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include "core/Module.h"
 #include "modules/layer/ProducerLayer.h"
 
@@ -42,12 +43,21 @@ public:
         printf("[%s] teardown\n", name());
     }
 
-    float frequency() const { return frequency_; }
-    float amplitude() const { return amplitude_; }
+    float  frequency()   const { return frequency_; }
+    float  amplitude()   const { return amplitude_; }
+    size_t classSize()   const override { return sizeof(*this); }
+
+    const char* healthReport() const override {
+        Channel* ch = layer_->readyChannel();
+        snprintf(healthBuf_, sizeof(healthBuf_),
+                 "tick=%u checksum=%u", tick_, ch ? ch->checksum() : 0u);
+        return healthBuf_;
+    }
 
 private:
-    ProducerLayer* layer_;
-    float          frequency_;
-    float          amplitude_;
-    uint32_t       tick_ = 0;
+    ProducerLayer*    layer_;
+    float             frequency_;
+    float             amplitude_;
+    uint32_t          tick_ = 0;
+    mutable char      healthBuf_[64] = {};
 };

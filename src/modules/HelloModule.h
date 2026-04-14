@@ -30,7 +30,8 @@ public:
         counter_ = 0;  // zero residue invariant
     }
 
-    uint32_t counter() const { return counter_; }
+    uint32_t counter()   const { return counter_; }
+    size_t   classSize() const override { return sizeof(*this); }
 
 private:
     uint32_t counter_    = 0;

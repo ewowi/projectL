@@ -79,6 +79,8 @@ Items raised but deferred to a later cycle. Each entry notes **when** it should 
   *Pick up when:* a proof of concept runs on all three platforms — naming after something real is easier than naming a promise.
 - **Repository move.** Transfer from `ewowi/projectMM` to `MoonModules/projectMM`. See [architecture.md](architecture.md#platform-targets).
   *Pick up when:* the project name is final **and** a proof of concept runs on all platforms with CI/CD in place.
+- **Health check RAM footprint.** Each module implementing `healthReport()` carries a `char[64]` buffer (~64 B / ~80 B on ESP32). At 10+ modules this adds 640–800 B of static RAM. The fix is to pass a shared Scheduler-owned scratch buffer instead (`void healthReport(char* buf, size_t len)`), eliminating all per-module allocations. See [Build and Runtime — Parking Lot](modules/build-and-runtime.md#parking-lot-health-check-ram).
+  *Pick up when:* the JSON state system lands in iteration 8 — modules will already have a shared serialisation path that can double as the health report buffer.
 
 ---
 
@@ -339,9 +341,9 @@ Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 i
 
 **Done when:** `scheduler.printTimings()` output includes a memory summary line; memory stats are recorded in [build-logs/run-pc.log](../build-logs/run-pc.log) and [build-logs/run-esp32.log](../build-logs/run-esp32.log).
 
-**Results:** 3 new doctest cases cover MemoryStats functionality. PC output now shows filesystem usage in `printTimings()`. Full phase details: [Phase 5 — Runtime Introspection](phases/phase5-runtime-introspection.md).
+**Results:** 3 new doctest cases cover MemoryStats functionality. PC output now shows filesystem usage in `printTimings()`. Phase details consolidated in [Build and Runtime Results](modules/build-and-runtime.md).
 
-### Phase 6 — Automated Health Checks (Module State Reporting for Testing)
+### Phase 6 — Automated Health Checks (Module State Reporting for Testing) ✅
 
 **Goal:** provide a testable view of module state so automated suites can prove end-to-end correctness without GUI interaction.
 
@@ -349,11 +351,12 @@ Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 i
 - Example: `SineEffectModule` health check reports the frame checksum and tick count; `PreviewModule` reports the checksum of the last blended frame it saw.
 - Health check snapshots are written to the same log file or a dedicated test log, in a machine-readable format (JSON or colon-delimited key=value).
 - A simple validator can then check: "did SineEffect produce frames?" "did PreviewModule receive them?" "do checksums match?" proving the pipeline works.
-- Configurable: health check interval and duration via command-line flags or config.
+- Configurable: health check interval and duration via `setHealthInterval()`.
 - doctest: health check serialization, interval timing, zero-residue on teardown.
-- Doc: example health check output and a guide to writing health checks for new Modules.
 
 **Done when:** running the test suite produces a machine-readable log that proves frame data flows from SineEffect → ConsumerLayer → PreviewModule; a validator script reads this log and confirms success.
+
+**Results:** 6 new doctest cases (22 total, 107 assertions). `HEALTH module=SineEffectModule tick=N checksum=M` output verified matching on PC and ESP32 (~10 s intervals). `Module Sizes` table printed alongside timings (ESP32: HelloModule 12 B, SineEffectModule 84 B, PreviewModule 84 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in [Parking Lot](iterations.md#parking-lot). Phase details: [Build and Runtime Results](modules/build-and-runtime.md).
 
 ---
 

@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdio>
+#include <cstring>
 #include "core/Module.h"
 #include "modules/layer/ConsumerLayer.h"
 
@@ -38,10 +39,18 @@ public:
 
     uint32_t lastChecksum() const { return lastChecksum_; }
     uint32_t counter()      const { return counter_; }
+    size_t   classSize()    const override { return sizeof(*this); }
+
+    const char* healthReport() const override {
+        snprintf(healthBuf_, sizeof(healthBuf_),
+                 "tick=%u checksum=%u", counter_, lastChecksum_);
+        return healthBuf_;
+    }
 
 private:
     ConsumerLayer* source_;
     uint32_t       logEveryN_;
     uint32_t       counter_      = 0;
     uint32_t       lastChecksum_ = 0;
+    mutable char   healthBuf_[64] = {};
 };

@@ -34,13 +34,26 @@ public:
     void loop();
     void teardown();
 
-    void printTimings() const;
+    void printTimings()       const;
+    void printHealthReports() const;
+    void printSizes()         const;
 
-    size_t             moduleCount()          const { return modules_.size(); }
-    const ModuleTiming& timingFor(size_t idx) const { return timings_[idx]; }
+    // Configure health check interval and total duration.
+    // Must be called before setup(). Defaults: 10 s interval, 60 s duration.
+    void setHealthInterval(int64_t intervalUs, int64_t durationUs);
+
+    size_t             moduleCount()           const { return modules_.size(); }
+    const ModuleTiming& timingFor(size_t idx)  const { return timings_[idx]; }
+    uint32_t           healthChecksDone()       const { return healthChecksDone_; }
 
 private:
     std::vector<Module*>       modules_;
     std::vector<ModuleTiming>  timings_;
-    MemoryStats               memStats_;
+    MemoryStats                memStats_;
+
+    // Health check state
+    int64_t  setupUs_          = 0;
+    uint32_t healthChecksDone_ = 0;
+    int64_t  healthIntervalUs_ = 10000000LL;  // 10 s
+    int64_t  healthDurationUs_ = 60000000LL;  // 60 s
 };

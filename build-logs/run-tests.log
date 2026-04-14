@@ -62,7 +62,49 @@
 [ConsumerLayer] teardown
 [SineEffectModule] teardown
 [ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[HelloModule] setup
+[HelloModule] teardown after 1 ticks
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 5 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[HelloModule] setup
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=25041
+HEALTH module=PreviewModule tick=1 checksum=25041
+[HelloModule] teardown after 1 ticks
+[ProducerLayer] teardown
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 1 ticks
 ===============================================================================
-[doctest] test cases: 16 | 16 passed | 0 failed | 0 skipped
-[doctest] assertions: 91 | 91 passed | 0 failed |
+[doctest] test cases:  22 |  22 passed | 0 failed | 0 skipped
+[doctest] assertions: 107 | 107 passed | 0 failed |
 [doctest] Status: SUCCESS!

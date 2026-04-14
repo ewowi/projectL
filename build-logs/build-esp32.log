@@ -54,66 +54,9 @@ Scanning dependencies...
 Dependency Graph
 |-- LittleFS @ 2.0.0
 Building in release mode
-Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
-Compiling .pio/build/esp32dev/src/main.cpp.o
-In file included from src/core/MemoryStats.h:32,
-                 from src/core/Scheduler.h:6,
-                 from src/main.cpp:6:
-/Users/ewoud/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp_spiram.h:1:2: warning: #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead [-Wcpp]
- #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead
-  ^~~~~~~
-In file included from src/core/MemoryStats.h:32,
-                 from src/core/Scheduler.h:6,
-                 from src/core/Scheduler.cpp:1:
-/Users/ewoud/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp_spiram.h:1:2: warning: #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead [-Wcpp]
- #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead
-  ^~~~~~~
-Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
-Archiving .pio/build/esp32dev/libFrameworkArduino.a
-Indexing .pio/build/esp32dev/libFrameworkArduino.a
-Linking .pio/build/esp32dev/firmware.elf
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [          ]   4.3% (used 13996 bytes from 327680 bytes)
-Flash: [=         ]  12.2% (used 159737 bytes from 1310720 bytes)
-Building .pio/build/esp32dev/firmware.bin
-esptool.py v4.6.2
-Creating esp32 image...
-Merged 2 ELF sections
-Successfully created esp32 image.
-========================= [SUCCESS] Took 4.93 seconds =========================
+RAM:   [          ]   4.3% (used 14156 bytes from 327680 bytes)
+Flash: [=         ]  12.3% (used 160757 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 1.34 seconds =========================
