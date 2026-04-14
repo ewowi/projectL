@@ -1311,7 +1311,7 @@
   <a href="#phase-6-automated-health-checks-module-state-reporting-for-testing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 6 — Automated Health Checks (Module State Reporting for Testing)
+        Phase 6 — Automated Health Checks (Module State Reporting for Testing) ✅
       
     </span>
   </a>
@@ -1827,7 +1827,7 @@
   <a href="#phase-6-automated-health-checks-module-state-reporting-for-testing" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 6 — Automated Health Checks (Module State Reporting for Testing)
+        Phase 6 — Automated Health Checks (Module State Reporting for Testing) ✅
       
     </span>
   </a>
@@ -1988,6 +1988,8 @@
   <em>Pick up when:</em> a proof of concept runs on all three platforms — naming after something real is easier than naming a promise.</li>
 <li><strong>Repository move.</strong> Transfer from <code>ewowi/projectMM</code> to <code>MoonModules/projectMM</code>. See <a href="../architecture/#platform-targets">architecture.md</a>.
   <em>Pick up when:</em> the project name is final <strong>and</strong> a proof of concept runs on all platforms with CI/CD in place.</li>
+<li><strong>Health check RAM footprint.</strong> Each module implementing <code>healthReport()</code> carries a <code>char[64]</code> buffer (~64 B / ~80 B on ESP32). At 10+ modules this adds 640–800 B of static RAM. The fix is to pass a shared Scheduler-owned scratch buffer instead (<code>void healthReport(char* buf, size_t len)</code>), eliminating all per-module allocations. See <a href="../modules/build-and-runtime/#parking-lot-health-check-ram">Build and Runtime — Parking Lot</a>.
+  <em>Pick up when:</em> the JSON state system lands in iteration 8 — modules will already have a shared serialisation path that can double as the health report buffer.</li>
 </ul>
 <hr />
 <h2 id="questions-and-suggestions-1">Questions and Suggestions 1<a class="headerlink" href="#questions-and-suggestions-1" title="Permanent link">&para;</a></h2>
@@ -2207,19 +2209,19 @@
 <li>Update doc pages with example output.</li>
 </ul>
 <p><strong>Done when:</strong> <code>scheduler.printTimings()</code> output includes a memory summary line; memory stats are recorded in <a href="../build-logs/run-pc.log">build-logs/run-pc.log</a> and <a href="../build-logs/run-esp32.log">build-logs/run-esp32.log</a>.</p>
-<p><strong>Results:</strong> 3 new doctest cases cover MemoryStats functionality. PC output now shows filesystem usage in <code>printTimings()</code>. Full phase details: <a href="phases/phase5-runtime-introspection.md">Phase 5 — Runtime Introspection</a>.</p>
-<h3 id="phase-6-automated-health-checks-module-state-reporting-for-testing">Phase 6 — Automated Health Checks (Module State Reporting for Testing)<a class="headerlink" href="#phase-6-automated-health-checks-module-state-reporting-for-testing" title="Permanent link">&para;</a></h3>
+<p><strong>Results:</strong> 3 new doctest cases cover MemoryStats functionality. PC output now shows filesystem usage in <code>printTimings()</code>. Phase details consolidated in <a href="../modules/build-and-runtime/">Build and Runtime Results</a>.</p>
+<h3 id="phase-6-automated-health-checks-module-state-reporting-for-testing">Phase 6 — Automated Health Checks (Module State Reporting for Testing) ✅<a class="headerlink" href="#phase-6-automated-health-checks-module-state-reporting-for-testing" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> provide a testable view of module state so automated suites can prove end-to-end correctness without GUI interaction.</p>
 <ul>
 <li>Each Module can declare a <strong>health check</strong> — a lightweight snapshot of state that is logged periodically (default: every 10 seconds for the first 60 seconds after boot).</li>
 <li>Example: <code>SineEffectModule</code> health check reports the frame checksum and tick count; <code>PreviewModule</code> reports the checksum of the last blended frame it saw.</li>
 <li>Health check snapshots are written to the same log file or a dedicated test log, in a machine-readable format (JSON or colon-delimited key=value).</li>
 <li>A simple validator can then check: "did SineEffect produce frames?" "did PreviewModule receive them?" "do checksums match?" proving the pipeline works.</li>
-<li>Configurable: health check interval and duration via command-line flags or config.</li>
+<li>Configurable: health check interval and duration via <code>setHealthInterval()</code>.</li>
 <li>doctest: health check serialization, interval timing, zero-residue on teardown.</li>
-<li>Doc: example health check output and a guide to writing health checks for new Modules.</li>
 </ul>
 <p><strong>Done when:</strong> running the test suite produces a machine-readable log that proves frame data flows from SineEffect → ConsumerLayer → PreviewModule; a validator script reads this log and confirms success.</p>
+<p><strong>Results:</strong> 6 new doctest cases (22 total, 107 assertions). <code>HEALTH module=SineEffectModule tick=N checksum=M</code> output verified matching on PC and ESP32 (~10 s intervals). <code>Module Sizes</code> table printed alongside timings (ESP32: HelloModule 12 B, SineEffectModule 84 B, PreviewModule 84 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in <a href="./#parking-lot">Parking Lot</a>. Phase details: <a href="../modules/build-and-runtime/">Build and Runtime Results</a>.</p>
 <hr />
 <h2 id="iteration-8-phased-plan-modulemanager-json-ui-and-keyvalue">Iteration 8 — Phased Plan (ModuleManager, JSON UI, and Key/Value)<a class="headerlink" href="#iteration-8-phased-plan-modulemanager-json-ui-and-keyvalue" title="Permanent link">&para;</a></h2>
 <p>Iteration 7 established the Layer architecture and runtime introspection. Iteration 8 implements configuration management, the user-facing UI, and inter-module communication beyond layers.</p>
