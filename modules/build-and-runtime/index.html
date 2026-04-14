@@ -1312,6 +1312,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#phase-11-websocket-live-state-push-and-webgl-pixel-previewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 11 — WebSocket live state push and WebGL pixel previewer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 11 — WebSocket live state push and WebGL pixel previewer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-timings_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Timings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-timings_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Timings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build-footprint_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build Footprint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sizeof-growth-cause-and-cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2148,6 +2209,67 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#phase-11-websocket-live-state-push-and-webgl-pixel-previewer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 11 — WebSocket live state push and WebGL pixel previewer
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 11 — WebSocket live state push and WebGL pixel previewer">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-timings_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Timings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-timings_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Timings
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build-footprint_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build Footprint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sizeof-growth-cause-and-cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2298,6 +2420,15 @@
 <td>~134</td>
 <td>36 716 B (11.2%)</td>
 <td>651 313 B (49.7%)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>WebSocket live state push + WebGL pixel previewer</td>
+<td>15 / 85</td>
+<td>~304 K</td>
+<td>~145</td>
+<td>36 984 B (11.3%)</td>
+<td>677 325 B (51.7%)</td>
 </tr>
 </tbody>
 </table>
@@ -3219,6 +3350,117 @@ Module Sizes (static footprint):
 </tbody>
 </table>
 <p>Covers: <code>category</code> field present in module schema; <code>setControl</code> returns <code>true</code> on known key and <code>false</code> on unknown key; <code>getModulesJson</code> returns valid JSON array with correct module count; <code>setModuleControl</code> valid key updates live field; <code>setModuleControl</code> with unknown module ID returns <code>false</code>; <code>setModuleControl</code> with unknown key returns <code>false</code>; <code>flushIfDirty</code> triggers after a control mutation; schema round-trip including <code>category</code> field for <code>SineEffectModule</code> and <code>BrightnessModModule</code>.</p>
+<p>Full test output: <a href="https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log">build-logs/run-tests.log</a>.</p>
+<hr />
+<h2 id="phase-11-websocket-live-state-push-and-webgl-pixel-previewer">Phase 11 — WebSocket live state push and WebGL pixel previewer<a class="headerlink" href="#phase-11-websocket-live-state-push-and-webgl-pixel-previewer" title="Permanent link">&para;</a></h2>
+<h3 id="pc-timings_8">PC Timings<a class="headerlink" href="#pc-timings_8" title="Permanent link">&para;</a></h3>
+<p>Platform: macOS (Apple Silicon), <code>std::chrono::steady_clock</code>, release build, 1 000 ticks. Run with <code>--verbose --count 1000</code>.</p>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0000    0.0000    0.0010  32258064.0
+SineEffectModule              1000    0.0011    0.0000    0.0100   923361.1
+ProducerLayer                 1000    0.0000    0.0000    0.0010  62500000.0
+BrightnessModModule           1000    0.0011    0.0010    0.0020   877193.0
+ConsumerLayer                 1000    0.0010    0.0000    0.0020  1023541.4
+PreviewModule                 1000    0.0000    0.0000    0.0010  25641026.0
+--- tick ---                  1000    0.0033                      304321.4
+
+Module Sizes (static footprint):
+  ProducerLayer              448 B
+  SineEffectModule           488 B
+  ProducerLayer              448 B
+  BrightnessModModule        480 B
+  ConsumerLayer              488 B
+  PreviewModule              488 B
+  --- total ---             2840 B
+</code></pre></div>
+<p>Tick rate ~304 K fps — unchanged from phase 10. WsServer runs on background threads (accept loop + per-connection handshake); the scheduler hot path is not affected.</p>
+<h3 id="esp32-timings_8">ESP32 Timings<a class="headerlink" href="#esp32-timings_8" title="Permanent link">&para;</a></h3>
+<p>Platform: ESP32-D0WDQ5-V3, 240 MHz, Arduino framework. First 1 000-tick window.</p>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1543209.9
+SineEffectModule              1000    3.2295    0.3410    4.0810     309.6
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1650165.0
+BrightnessModModule           1000    3.5282    0.3310    4.0060     283.4
+ConsumerLayer                 1000    0.1168    0.1150    0.1430    8562.3
+PreviewModule                 1000    0.0213    0.0200    0.1360   46935.1
+--- tick ---                  1000    6.8971                         145.0
+
+Memory and Filesystem:
+  RAM:     98.7KB /  314.7KB ( 31.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static footprint):
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+</code></pre></div>
+<p>Tick rate ~145 fps at first 1 000 ticks, settling to ~126–133 fps as WiFi and WebSocket broadcast activity increases under browser load. Module sizeof unchanged (the <code>snapshot()</code> virtual is zero-cost when ConsumerLayer is not a WebSocket client target). Runtime RAM 98.7 KB — consistent with phase 10 (~98.3 KB); the WebSocket server adds negligible dynamic allocation on the ESP32 path (AsyncWebSocket is already part of AsyncTCP/ESPAsyncWebServer which was pulled in phase 10).</p>
+<p>Live browser control confirmed during the run: slider changes pushed <code>frequency</code> to 3.425 and <code>logEveryN</code> to 395 mid-run; state files saved immediately. Binary pixel frames (16×16 RGB = 773 bytes per frame) broadcast at up to 50 Hz.</p>
+<h3 id="esp32-build-footprint_9">ESP32 Build Footprint<a class="headerlink" href="#esp32-build-footprint_9" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>RAM</th>
+<th>Flash</th>
+<th>RAM Δ</th>
+<th>Flash Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>36 984 B (11.3%)</td>
+<td>677 325 B (51.7%)</td>
+<td>+268 B</td>
+<td>+26 012 B</td>
+</tr>
+</tbody>
+</table>
+<p>The +26 KB flash increase versus phase 10:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Approx. Flash cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WsServer — PC path (SHA1 + base64 + raw POSIX TCP, RFC 6455 framing)</td>
+<td>~13 KB</td>
+</tr>
+<tr>
+<td>Frontend additions (WebGL canvas, WebSocket JS, timing panel)</td>
+<td>~13 KB</td>
+</tr>
+</tbody>
+</table>
+<p>The PC WsServer code is compiled into the ESP32 binary only at the <code>#ifdef</code> boundary, so the hardware actually benefits mainly from the AsyncWebSocket additions and the updated frontend bundle.</p>
+<h3 id="tests_9">Tests<a class="headerlink" href="#tests_9" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Cases (phase)</th>
+<th>Assertions (phase)</th>
+<th>Cumulative</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15</td>
+<td>43</td>
+<td>85 cases / 284 assertions</td>
+<td>✅ pass</td>
+</tr>
+</tbody>
+</table>
+<p>Covers: <code>getControlValues</code> returns live field values and reflects <code>setControl</code> mutations; <code>ConsumerLayer::snapshot</code> returns <code>false</code> before <code>loop()</code> and correct 5-byte header + RGB payload after; <code>getStateJson</code> emits one entry per module with <code>id</code>, <code>controls</code>, and <code>timing</code> fields; timing fps positive after one tick; <code>pixelSnapshot</code> returns <code>true</code> for <code>consumer1</code> (post-tick) and <code>false</code> for unknown id.</p>
 <p>Full test output: <a href="https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log">build-logs/run-tests.log</a>.</p>
 <hr />
 <h2 id="sizeof-growth-cause-and-cost">sizeof growth — cause and cost<a class="headerlink" href="#sizeof-growth-cause-and-cost" title="Permanent link">&para;</a></h2>

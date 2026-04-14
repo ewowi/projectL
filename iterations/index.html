@@ -1467,7 +1467,7 @@
   <a href="#phase-11-websocket-live-state-push-and-webgl-pixel-previewer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 11 — WebSocket live state push and WebGL pixel previewer
+        Phase 11 — WebSocket live state push and WebGL pixel previewer ✅
       
     </span>
   </a>
@@ -2072,7 +2072,7 @@
   <a href="#phase-11-websocket-live-state-push-and-webgl-pixel-previewer" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Phase 11 — WebSocket live state push and WebGL pixel previewer
+        Phase 11 — WebSocket live state push and WebGL pixel previewer ✅
       
     </span>
   </a>
@@ -2549,7 +2549,7 @@
 |---|---|---|---|---|---|---|
 | 11 / 70 | ~282 K | ~134 | 36 716 B (11.2%) | 98.3 KB / 315 KB (31.2%) | 651 313 B (49.7%) | 1 736 B |</p>
 <p>Flash jumped +447 KB from phase 9 (203 973 B → 651 313 B). Component breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). PC and ESP32 tick rates are unchanged from phase 9 — the HTTP server runs on a separate thread/task and does not touch the scheduler hot path. See <a href="../modules/build-and-runtime/#phase-10--http-server-embedded-frontend-and-live-control-mutation">build-and-runtime.md — Phase 10</a>.</p>
-<h3 id="phase-11-websocket-live-state-push-and-webgl-pixel-previewer">Phase 11 — WebSocket live state push and WebGL pixel previewer<a class="headerlink" href="#phase-11-websocket-live-state-push-and-webgl-pixel-previewer" title="Permanent link">&para;</a></h3>
+<h3 id="phase-11-websocket-live-state-push-and-webgl-pixel-previewer">Phase 11 — WebSocket live state push and WebGL pixel previewer ✅<a class="headerlink" href="#phase-11-websocket-live-state-push-and-webgl-pixel-previewer" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> the frontend becomes live — state updates push to the browser without polling, and the pixel output renders in WebGL.</p>
 <ul>
 <li><strong>WebSocket endpoint</strong> on the same server (<code>/ws</code>). On connect, the server sends the current full state of all modules. On each scheduler tick (debounced to ~20 ms) the server pushes a state update JSON: per-module timings (<code>min</code>, <code>max</code>, <code>avg</code> ms) and current control values.</li>
@@ -2560,6 +2560,7 @@
 <li>doctest: WebSocket state JSON structure; binary frame header correctness; pixel data matches ConsumerLayer checksum.</li>
 </ul>
 <p><strong>Done when:</strong> the browser shows the sine wave rendering live in a WebGL canvas alongside timing figures, updating at ~50 Hz without polling.</p>
+<p><strong>Results:</strong> Phase 11 complete. 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged from phase 10 — WsServer runs on background threads, hot path untouched). ESP32 tick rate ~145 fps at 1 000 ticks, stabilising at ~126–133 fps under WiFi + WebSocket broadcast load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from phase 10: +268 B RAM, +26 012 B Flash. Flash delta breakdown: WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL canvas + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: WebSocket state updates pushed to browser; slider changes (<code>frequency=3.425</code>, <code>logEveryN=395</code>) persisted in state files mid-run. See <a href="../modules/build-and-runtime/#phase-11--websocket-live-state-push-and-webgl-pixel-previewer">build-and-runtime.md — Phase 11</a>.</p>
 <h3 id="phase-12-automated-footprint-ci-report">Phase 12 — Automated footprint CI report<a class="headerlink" href="#phase-12-automated-footprint-ci-report" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> every PR reports the ESP32 flash and heap delta versus <code>main</code> so regressions are visible before they land.</p>
 <ul>
