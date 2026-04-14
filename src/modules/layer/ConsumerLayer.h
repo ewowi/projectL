@@ -1,7 +1,8 @@
 #pragma once
 #include <atomic>
 #include <cstdio>
-#include "core/Module.h"
+#include <cstring>
+#include "core/StatefulModule.h"
 #include "ProducerLayer.h"
 
 // ConsumerLayer — blends all registered ProducerLayers into its own buffer
@@ -14,10 +15,25 @@
 
 static constexpr uint8_t kMaxConsumerSources = 8;
 
-class ConsumerLayer : public Module {
+class ConsumerLayer : public StatefulModule {
 public:
+    // Default constructor for ModuleManager (width/height set via setProps).
+    ConsumerLayer() = default;
+
+    // Direct constructor — kept for backward-compatible use in tests and main.cpp.
     ConsumerLayer(uint16_t width, uint16_t height)
         : width_(width), height_(height) {}
+
+    // StatefulModule interface ------------------------------------------------
+    void setProps(JsonObjectConst props) override {
+        if (props["width"].is<uint16_t>())  width_  = props["width"];
+        if (props["height"].is<uint16_t>()) height_ = props["height"];
+    }
+
+    void setInput(const char* key, Module* source) override {
+        if (strcmp(key, "source") == 0)
+            addSource(static_cast<ProducerLayer*>(source));
+    }
 
     const char* name() const override { return "ConsumerLayer"; }
 

@@ -1,6 +1,6 @@
 # PreviewModule
 
-> A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. A WebGL previewer is added in phase 6.
+> A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. Phase 7 adds ModuleManager wiring and state persistence.
 
 ---
 
@@ -12,12 +12,12 @@ On each `loop()` call, `PreviewModule` reads the latest blended `Channel*` from 
 
 ## Controls
 
-| Parameter | Type | Default | Description |
+| Parameter | Source | Default | Description |
 |---|---|---|---|
-| `source` | constructor arg (wiring) | — | `ConsumerLayer*` to read from |
-| `logEveryN` | constructor arg | 100 | Log a checksum line every this many ticks |
+| `source` | `setInput("source", ...)` | — | `ConsumerLayer*` to read from |
+| `logEveryN` | `setProps` / `loadState` | 100 | Log a checksum line every this many ticks |
 
-`source` is a data-flow input (wired before `setup()`). JSON schema controls (including a `zoom` slider for the WebGL previewer) are added in phase 6.
+`source` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` entry in `modules.json`. `logEveryN` is a persisted control: set by `setProps()` and/or `loadState()`, saved by `saveState()` to `state/<id>.json`.
 
 ---
 
@@ -37,7 +37,8 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 
 ## Source
 
-- [src/modules/PreviewModule.h](../../src/modules/PreviewModule.h)
-- [src/modules/layer/ConsumerLayer.h](../../src/modules/layer/ConsumerLayer.h)
-- [tests/test_phase3.cpp](../../tests/test_phase3.cpp)
-- [tests/test_phase4.cpp](../../tests/test_phase4.cpp)
+- [src/modules/PreviewModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/PreviewModule.h)
+- [src/modules/layer/ConsumerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h)
+- [tests/test_phase3.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp)
+- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
+- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)

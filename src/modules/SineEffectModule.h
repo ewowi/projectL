@@ -2,19 +2,43 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include "core/Module.h"
+#include "core/StatefulModule.h"
 #include "modules/layer/ProducerLayer.h"
 
 // SineEffectModule — writes a 2D sine pattern into a ProducerLayer each loop().
 // The module owns no pixel buffers; the ProducerLayer it is wired to owns them.
-// Wiring: set via constructor before setup(). In phase 5 this will be injected
-// by the ModuleManager rather than passed as a constructor argument.
+// Wiring: injected by ModuleManager via setInput("layer", ...) before setup().
 // See docs/modules/sine-effect-module.md.
-class SineEffectModule : public Module {
+class SineEffectModule : public StatefulModule {
 public:
+    // Default constructor for ModuleManager (wiring via setProps/setInput).
+    SineEffectModule() : layer_(nullptr), frequency_(1.0f), amplitude_(1.0f) {}
+
+    // Direct constructor — kept for backward-compatible use in tests and main.cpp.
     SineEffectModule(ProducerLayer* layer,
                      float frequency = 1.0f, float amplitude = 1.0f)
         : layer_(layer), frequency_(frequency), amplitude_(amplitude) {}
+
+    // StatefulModule interface ------------------------------------------------
+    void setProps(JsonObjectConst props) override {
+        if (props["frequency"].is<float>()) frequency_ = props["frequency"];
+        if (props["amplitude"].is<float>()) amplitude_ = props["amplitude"];
+    }
+
+    void setInput(const char* key, Module* source) override {
+        if (strcmp(key, "layer") == 0)
+            layer_ = static_cast<ProducerLayer*>(source);
+    }
+
+    void loadState(JsonObjectConst state) override {
+        if (state["frequency"].is<float>()) frequency_ = state["frequency"];
+        if (state["amplitude"].is<float>()) amplitude_ = state["amplitude"];
+    }
+
+    void saveState(JsonObject state) const override {
+        state["frequency"] = frequency_;
+        state["amplitude"] = amplitude_;
+    }
 
     const char* name() const override { return "SineEffectModule"; }
 

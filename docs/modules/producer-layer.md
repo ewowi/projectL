@@ -1,6 +1,6 @@
 # ProducerLayer
 
-> Owns a double-buffered pixel array that an effect writes into. Introduced in phase 4 as part of the Layer refactor — effects no longer manage their own buffers, and consumers never hold pointers to specific effect types.
+> Owns a double-buffered pixel array that an effect writes into. Introduced in phase 4 as part of the Layer refactor — effects no longer manage their own buffers, and consumers never hold pointers to specific effect types. Phase 7 adds ModuleManager wiring via `setProps`.
 
 ---
 
@@ -31,11 +31,23 @@ Returns the latest completed frame, or `nullptr` before the first `publish()`.
 
 ---
 
+## Props (phase 7)
+
+| Parameter | Source | Default | Description |
+|---|---|---|---|
+| `width` | `setProps` | 0 | Buffer width in pixels; must be set before `setup()` |
+| `height` | `setProps` | 0 | Buffer height in pixels; must be set before `setup()` |
+
+Props are injected by the ModuleManager from the `modules.json "props"` object. `ProducerLayer` has no persisted state (`saveState` / `loadState` are not overridden).
+
+---
+
 ## Lifecycle
 
 | Phase | Action |
 |---|---|
-| construction | Stores `width` and `height`; no allocation |
+| construction | No allocation; `width` and `height` default to 0 |
+| `setProps()` | Sets `width` and `height` from `modules.json "props"` |
 | `setup()` | Allocates both pixel buffers (`new RGB[width * height]` × 2) |
 | `loop()` | No-op |
 | `teardown()` | Deletes both pixel buffers; clears `readyChannel()` to `nullptr` |
@@ -60,7 +72,8 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 
 ## Source
 
-- [src/modules/layer/ProducerLayer.h](../../src/modules/layer/ProducerLayer.h)
-- [src/modules/layer/Channel.h](../../src/modules/layer/Channel.h)
-- [src/modules/layer/RGB.h](../../src/modules/layer/RGB.h)
-- [tests/test_phase4.cpp](../../tests/test_phase4.cpp)
+- [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
+- [src/modules/layer/Channel.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h)
+- [src/modules/layer/RGB.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h)
+- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
+- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)

@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdio>
 #include <cstring>
-#include "core/Module.h"
+#include "core/StatefulModule.h"
 #include "modules/layer/ConsumerLayer.h"
 
 // PreviewModule — consumer.
@@ -9,10 +9,32 @@
 // of the frame. Knows nothing about specific effect modules — the ConsumerLayer
 // is the only dependency.
 // See docs/modules/preview-module.md.
-class PreviewModule : public Module {
+class PreviewModule : public StatefulModule {
 public:
+    // Default constructor for ModuleManager (wiring via setInput).
+    PreviewModule() : source_(nullptr), logEveryN_(100) {}
+
+    // Direct constructor — kept for backward-compatible use in tests and main.cpp.
     explicit PreviewModule(ConsumerLayer* source, uint32_t logEveryN = 100)
         : source_(source), logEveryN_(logEveryN) {}
+
+    // StatefulModule interface ------------------------------------------------
+    void setProps(JsonObjectConst props) override {
+        if (props["logEveryN"].is<uint32_t>()) logEveryN_ = props["logEveryN"];
+    }
+
+    void setInput(const char* key, Module* source) override {
+        if (strcmp(key, "source") == 0)
+            source_ = static_cast<ConsumerLayer*>(source);
+    }
+
+    void loadState(JsonObjectConst state) override {
+        if (state["logEveryN"].is<uint32_t>()) logEveryN_ = state["logEveryN"];
+    }
+
+    void saveState(JsonObject state) const override {
+        state["logEveryN"] = logEveryN_;
+    }
 
     const char* name() const override { return "PreviewModule"; }
 

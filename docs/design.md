@@ -40,7 +40,16 @@ A Module's runtime-configurable state has two sources, and they are kept distinc
 
 **Lifecycle.** The [ModuleManager](architecture.md#module-kinds-and-the-modulemanager) constructs each Module, then injects controls (from the persisted config or defaults), then wires data-flow inputs (resolving Layer references), then calls `setup()`. By the time `setup()` runs, every input the Module declared is in place — `setup()` never has to ask "do I have my config yet?"
 
-**Declaration.** Each Module declares its controls (id, type, default, range) and its data-flow inputs (which Layer types it writes into or reads from) as part of its definition. The control declarations double as the JSON schema served to the frontend. The exact declaration mechanism — static table, virtual method, registration macro — is decided when iteration 7 phase 5 implements the ModuleManager.
+**Declaration.** Each Module declares its controls and data-flow inputs by overriding methods on `StatefulModule` ([`src/core/StatefulModule.h`](https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h)), which extends `Module` with four virtual methods (all default to no-ops):
+
+| Method | Called by | Purpose |
+|---|---|---|
+| `setProps(JsonObjectConst)` | ModuleManager, before `setup()` | Inject construction-time parameters from `modules.json "props"` |
+| `setInput(key, Module*)` | ModuleManager, before `setup()` | Wire a named data-flow input (e.g. `"layer"` → `ProducerLayer*`) |
+| `loadState(JsonObjectConst)` | ModuleManager, before `setup()` | Restore persisted controls from `state/<id>.json` |
+| `saveState(JsonObject)` | ModuleManager, on `teardown()` | Serialise current controls to `state/<id>.json` |
+
+`setProps` and `setInput` correspond to the controls / data-flow split above. `loadState` / `saveState` are the persistence hooks; the runtime (not the Module) owns reading and writing the file.
 
 **Access.** Inside `loop()`, controls are read through accessors (e.g. `frequency()`), not through constructor-stored fields. This keeps the path from "user changes a slider" to "next loop sees the new value" trivial: the ModuleManager updates the backing field, the accessor returns it, no notification dance required.
 
@@ -59,7 +68,7 @@ Caveats:
 
 ---
 
-## UI Description — JSON from the Backend
+## UI Description — JSON from the Backend {#ui-description--json-from-the-backend}
 
 Each Module publishes a JSON document describing its controls. The frontend renders that document into a UI. No Module ships hand-written HTML.
 

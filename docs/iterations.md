@@ -80,7 +80,10 @@ Items raised but deferred to a later cycle. Each entry notes **when** it should 
 - **Repository move.** Transfer from `ewowi/projectMM` to `MoonModules/projectMM`. See [architecture.md](architecture.md#platform-targets).
   *Pick up when:* the project name is final **and** a proof of concept runs on all platforms with CI/CD in place.
 - **Health check RAM footprint.** Each module implementing `healthReport()` carries a `char[64]` buffer (~64 B / ~80 B on ESP32). At 10+ modules this adds 640–800 B of static RAM. The fix is to pass a shared Scheduler-owned scratch buffer instead (`void healthReport(char* buf, size_t len)`), eliminating all per-module allocations. See [Build and Runtime — Parking Lot](modules/build-and-runtime.md#parking-lot-health-check-ram).
-  *Pick up when:* the JSON state system lands in iteration 8 — modules will already have a shared serialisation path that can double as the health report buffer.
+  *Pick up when:* Phase 7 (`StatefulModule` serialisation) is now complete — the prerequisite is met. Address in the next iteration.
+- **Graceful shutdown / forced teardown on ESP32.** `teardown()` is never called during normal Arduino operation — the device loops forever. `saveAllState()` is therefore called at the end of `setup()` to persist initial props on first boot. This covers the startup case but not runtime control changes: if a user changes a slider mid-session and the device power-cycles, the change is lost.
+  *Easy fix in place:* `mm.saveAllState()` at end of `setup()` — initial state always persisted.
+  *Pick up when:* Phase 8 adds live control mutation. At that point, wire a **dirty-flag + debounce timer** (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress. Also call `saveAllState()` inside a REST `/restart` handler before `ESP.restart()`.
 
 ---
 
@@ -156,7 +159,7 @@ Items raised but deferred to a later cycle. Each entry notes **when** it should 
 6. **Double-buffer layout** — Dynamically sized at startup to keep heap free on small devices. See also the channels array model. → *[Architecture: Inter-module Communication](architecture.md#inter-module-communication)*
 
 ### Implementation
-7. **Minimal first-demo scope** — Confirmed: scheduler + one effect Module + one output driver + web UI serving JSON controls. → *[Implementation: First Demo Scope](implementation.md#first-demo-scope)*
+7. **Minimal first-demo scope** — Confirmed: scheduler + one effect Module + one output driver + web UI serving JSON controls. → *[Implementation: First Demo Scope](implementation.md#first-demo-scope--walking-skeleton)*
 
 ### Process
 8. **Standards and Guidelines document** — Written now. → *[Standards and Guidelines](standards-and-guidelines.md)*
@@ -198,7 +201,7 @@ Items raised but deferred to a later cycle. Each entry notes **when** it should 
 
 ---
 
-## Iteration 5 — Phased Plan
+## Iteration 5 — Phased Plan {#iteration-5--phased-plan}
 
 Iteration 4's answers describe a complete walking skeleton. That is more than one iteration's worth of work, so iteration 5 executes it in phases, simple to complex. **Every phase ends with tested and documented code** — no phase merges without doctest cases and a doc page. doctest runs in CI on the iteration-4 matrix (macOS native + `esp32dev`) from phase 1 onward.
 
@@ -216,7 +219,7 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 
 **Done when:** a green CI run on a fresh clone, no Modules yet.
 
-**Result (commit `4d853d9`):** CI green. Build logs: [build-logs/build-pc.log](../build-logs/build-pc.log), [build-logs/build-esp32.log](../build-logs/build-esp32.log). Git hooks auto-installed via CMake (PC) and PlatformIO `extra_scripts` (ESP32).
+**Result (commit `4d853d9`):** CI green. Build logs: [build-logs/build-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-pc.log), [build-logs/build-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-esp32.log). Git hooks auto-installed via CMake (PC) and PlatformIO `extra_scripts` (ESP32).
 
 ### Phase 2 — The Module lifecycle ✅
 
@@ -231,7 +234,7 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 
 **Done when:** HelloModule runs on both targets and timings are printed.
 
-**Result:** 4 doctest cases, 14 assertions, all passing ([build-logs/run-tests.log](../build-logs/run-tests.log)). PC timing table in [build-logs/run-pc.log](../build-logs/run-pc.log). ESP32: 52 000 fps, RAM 4.2%, Flash 11.0% ([build-logs/run-esp32.log](../build-logs/run-esp32.log), [build-logs/build-esp32.log](../build-logs/build-esp32.log)). HelloModule doc: [docs/modules/hello-module.md](modules/hello-module.md).
+**Result:** 4 doctest cases, 14 assertions, all passing ([build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC timing table in [build-logs/run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log). ESP32: 52 000 fps, RAM 4.2%, Flash 11.0% ([build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log), [build-logs/build-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-esp32.log)).
 
 ### Phase 3 — Channels array and the first effect ✅
 
@@ -248,13 +251,13 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 
 **Done when:** producer and consumer run in parallel and the consumer's checksum matches the producer's frame.
 
-**Result:** 7 doctest cases, 23 assertions, all passing ([build-logs/run-tests.log](../build-logs/run-tests.log)). PC: SineEffectModule ~203 K fps, PreviewModule ~6.5 M fps ([build-logs/run-pc.log](../build-logs/run-pc.log)). ESP32: SineEffectModule ~257 fps (3.9 ms, FPU sine over 16×16), PreviewModule ~48 K fps; RAM 4.2%, Flash 11.4% ([build-logs/run-esp32.log](../build-logs/run-esp32.log)). HelloModule kept alongside the new modules.
+**Result:** 7 doctest cases, 23 assertions, all passing ([build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC: SineEffectModule ~203 K fps, PreviewModule ~6.5 M fps ([build-logs/run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log)). ESP32: SineEffectModule ~257 fps (3.9 ms, FPU sine over 16×16), PreviewModule ~48 K fps; RAM 4.2%, Flash 11.4% ([build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log)).
 
-**Note:** initial goals passed. Follow-up analysis in [Iteration 6](#iteration-6--analysis-follow-up-to-phase-3); the reworked plan that consumes it is in [Iteration 7](#iteration-7--phased-plan-reworked).
+**Note:** initial goals passed. Follow-up analysis in [Iteration 6](#iteration-6--analysis-follow-up-to-phase-3); the reworked plan that consumes it is in [Iteration 7](#iteration-7--phased-plan-layer-refactor-and-runtime-introspection).
 
 ---
 
-## Iteration 6 — Analysis (follow-up to phase 3)
+## Iteration 6 — Analysis (follow-up to phase 3) {#iteration-6--analysis-follow-up-to-phase-3}
 
 Running three modules together in phase 3 surfaced four architectural questions that the walking-skeleton spec did not answer. Iteration 6 is a **docs-only** iteration: each topic gets a one-paragraph summary below and a pointer to the architecture, design, or implementation document where the decision is written down in full. Iteration 7 then reworks the phased plan to execute on those decisions.
 
@@ -304,7 +307,7 @@ These names are working names and may be renamed later. They were chosen over Mo
 
 ---
 
-## Iteration 7 — Phased Plan (Layer Refactor and Runtime Introspection)
+## Iteration 7 — Phased Plan (Layer Refactor and Runtime Introspection) {#iteration-7--phased-plan-layer-refactor-and-runtime-introspection}
 
 Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 is the Layer refactor (complete ✅). Phases 5–6 address runtime introspection and testing (memory logging, health checks). The original phases 5–7 move to Iteration 8.
 
@@ -322,7 +325,7 @@ Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 i
 
 **Done when:** the phase 3 demo still runs end-to-end, but routed through layers, and no module holds a pointer to a concrete sibling module type.
 
-**Results:** 13 test cases, 86 assertions, all passing. PC tick rate ~434 K fps (5 modules). `RGB` and `Channel` live in `src/modules/layer/`; `src/core/` contains no domain types. Logs: [build-logs/run-pc.log](../build-logs/run-pc.log), [build-logs/run-tests.log](../build-logs/run-tests.log).
+**Results:** 13 test cases, 86 assertions, all passing. PC tick rate ~434 K fps (5 modules). `RGB` and `Channel` live in `src/modules/layer/`; `src/core/` contains no domain types. Logs: [build-logs/run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log), [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
 
 **Follow-up (now phases 5–6):** Two feature requests emerged during phase 4:
 - Memory introspection logging — extend scheduler to report total/used/free memory (split by type: RAM, PSRAM on ESP32, filesystem space) alongside the existing timing metrics. (Phase 5)
@@ -339,7 +342,7 @@ Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 i
 - doctest: memory reporting on PC and ESP32 (or simulated); zero-residue on teardown (memory must return to baseline after a module is unloaded).
 - Update doc pages with example output.
 
-**Done when:** `scheduler.printTimings()` output includes a memory summary line; memory stats are recorded in [build-logs/run-pc.log](../build-logs/run-pc.log) and [build-logs/run-esp32.log](../build-logs/run-esp32.log).
+**Done when:** `scheduler.printTimings()` output includes a memory summary line; memory stats are recorded in [build-logs/run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log) and [build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log).
 
 **Results:** 3 new doctest cases cover MemoryStats functionality. PC output now shows filesystem usage in `printTimings()`. Phase details consolidated in [Build and Runtime Results](modules/build-and-runtime.md).
 
@@ -356,7 +359,7 @@ Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 i
 
 **Done when:** running the test suite produces a machine-readable log that proves frame data flows from SineEffect → ConsumerLayer → PreviewModule; a validator script reads this log and confirms success.
 
-**Results:** 6 new doctest cases (22 total, 107 assertions). `HEALTH module=SineEffectModule tick=N checksum=M` output verified matching on PC and ESP32 (~10 s intervals). `Module Sizes` table printed alongside timings (ESP32: HelloModule 12 B, SineEffectModule 84 B, PreviewModule 84 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in [Parking Lot](iterations.md#parking-lot). Phase details: [Build and Runtime Results](modules/build-and-runtime.md).
+**Results:** 5 new doctest cases (21 total, 102 assertions). `HEALTH module=SineEffectModule tick=N checksum=M` output verified matching on PC and ESP32 (~10 s intervals). `Module Sizes` table printed alongside timings (ESP32: SineEffectModule 84 B, PreviewModule 84 B, ProducerLayer 32 B, ConsumerLayer 56 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in [Parking Lot](iterations.md#parking-lot). Phase details: [Build and Runtime Results](modules/build-and-runtime.md).
 
 ---
 
@@ -364,7 +367,7 @@ Iteration 6's decisions reshape iteration 7 into three phases (4–6). Phase 4 i
 
 Iteration 7 established the Layer architecture and runtime introspection. Iteration 8 implements configuration management, the user-facing UI, and inter-module communication beyond layers.
 
-### Phase 7 — ModuleManager and persistent configuration
+### Phase 7 — ModuleManager and persistent configuration ✅
 
 **Goal:** remove the hardcoded module list from `main.cpp`.
 
@@ -372,12 +375,16 @@ Iteration 7 established the Layer architecture and runtime introspection. Iterat
 - Type registry: a small factory keyed by module type name, populated at link time (one `static` registration line per module type).
 - System vs application module separation — a minimum subset of system modules (just `ModuleManager` itself for now).
 - `main.cpp` reduces to: create `Scheduler`, create `ModuleManager`, add it, run.
-- Initial JSON config ships `HelloModule` + `SineEffectModule` + `ProducerLayer` + `ConsumerLayer` + `PreviewModule`.
-- **Per-Module state persistence.** Each Module exposes a JSON state blob; `ModuleManager` loads it before `setup()` and writes it back whenever a control is mutated through its API. No pub/sub yet — phase 5 is write-on-change to disk only, with the ModuleManager's API as the single mutation path.
-- doctest: config load / reload / zero-residue; unknown-type rejection; missing-field defaults; mutating a control persists and survives a restart.
-- Doc page for `ModuleManager` and a short JSON config reference.
+- Initial JSON config ships `SineEffectModule` + `ProducerLayer` + `ConsumerLayer` + `PreviewModule`.
+- **Per-Module state persistence.** Each Module exposes a JSON state blob; `ModuleManager` loads it before `setup()` and writes it back on teardown. No pub/sub yet — write-on-teardown only; live mutation API is Phase 8.
+- doctest: TypeRegistry create/unknown-type; `setProps` correctness; `loadState`/`saveState` round-trip; ModuleManager loads config and wires pipeline.
+- Architecture: [architecture.md — Module kinds and the ModuleManager](architecture.md#module-kinds-and-the-modulemanager). Design: [design.md — Module Controls and Data Flow](design.md#module-controls-and-data-flow).
 
-**Done when:** editing the JSON config to remove `SineEffectModule` removes it from the running system on the next start, and mutating `frequency` through the ModuleManager API survives a restart — both with no code changes.
+**Done when:** editing the JSON config to remove `SineEffectModule` removes it from the running system on the next start ✅ (verified).
+
+**Results:** 7 new doctest cases (25 total, 111 assertions, all passing — [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC: modules loaded from `modules.json`, tick rate ~175 K fps, state persisted to `state/sine1.json` and `state/preview1.json` ([build-logs/run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log)). ESP32: modules loaded from LittleFS, tick rate ~248 fps, RAM 34.2 KB (9.7%), Flash 200 KB (15.3%), FS 12 KB (0.9%) ([build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log), [build-logs/build-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-esp32.log)).
+
+**Note:** `mutating frequency through the ModuleManager API` is Phase 8 (requires the live mutation + pub/sub path). What's in place is load-on-startup / save-on-teardown — enough to prove the persistence plumbing works.
 
 ### Phase 8 — JSON UI schema and the served frontend
 

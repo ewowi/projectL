@@ -1,6 +1,6 @@
 # ConsumerLayer
 
-> Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects.
+> Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects. Phase 7 adds ModuleManager wiring via `setProps` and `setInput`.
 
 ---
 
@@ -17,7 +17,17 @@ If no source has published a frame yet, pixels are written as black (0, 0, 0). T
 
 ---
 
-## Wiring
+## Props and wiring (phase 7)
+
+| Parameter | Source | Default | Description |
+|---|---|---|---|
+| `width` | `setProps` | 0 | Buffer width in pixels; must be set before `setup()` |
+| `height` | `setProps` | 0 | Buffer height in pixels; must be set before `setup()` |
+| `source` | `setInput("source", ...)` | — | Registers a `ProducerLayer*` as a blend source |
+
+The ModuleManager calls `setProps()` first, then `setInput()` for each `"inputs"` entry. Multiple sources can be registered by providing multiple `"source"` entries (or by calling `addSource()` directly in tests). `ConsumerLayer` has no persisted state.
+
+## Direct wiring (tests / manual use)
 
 ```cpp
 void addSource(ProducerLayer* src);
@@ -41,8 +51,9 @@ Returns the latest blended frame, or `nullptr` before the first `loop()`.
 
 | Phase | Action |
 |---|---|
-| construction | Stores `width` and `height`; no allocation |
-| wiring | `addSource()` calls populate the source list |
+| construction | No allocation; `width` and `height` default to 0 |
+| `setProps()` | Sets `width` and `height` from `modules.json "props"` |
+| `setInput()` | Calls `addSource()` for each `"source"` input entry |
 | `setup()` | Allocates the output pixel buffer |
 | `loop()` | Blends all sources into the buffer and publishes |
 | `teardown()` | Deletes the pixel buffer, clears `readyChannel()` to `nullptr`, resets source list |
@@ -67,6 +78,7 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 
 ## Source
 
-- [src/modules/layer/ConsumerLayer.h](../../src/modules/layer/ConsumerLayer.h)
-- [src/modules/layer/ProducerLayer.h](../../src/modules/layer/ProducerLayer.h)
-- [tests/test_phase4.cpp](../../tests/test_phase4.cpp)
+- [src/modules/layer/ConsumerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h)
+- [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
+- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
+- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)

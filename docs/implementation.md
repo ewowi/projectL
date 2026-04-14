@@ -36,7 +36,7 @@ projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry 
 
 **Iteration 1 targets PC first.** ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.
 
-### First Demo Scope — Walking Skeleton
+### First Demo Scope — Walking Skeleton {#first-demo-scope--walking-skeleton}
 
 The smallest runnable demo on PC is:
 
@@ -167,7 +167,7 @@ Libraries currently in use across MoonLight that we may adopt, replace, or drop:
 
 ---
 
-## CI / CD
+## CI / CD {#ci--cd}
 
 **Goals:**
 
@@ -183,7 +183,7 @@ Libraries currently in use across MoonLight that we may adopt, replace, or drop:
 
 ---
 
-## Installer / Updater
+## Installer / Updater {#installer--updater}
 
 **Goal:** a user can install projectMM on their target (PC or MCU) without reading a build guide, and upgrade in place.
 

@@ -73,6 +73,31 @@ Modules come in two lifecycle kinds. The distinction is a **scheduling and confi
 
 The **ModuleManager** is a system module that owns the persistent application configuration (JSON document on the filesystem), instantiates application modules from it via a type registry, injects their controls from storage, wires their data-flow inputs (see [Inter-module Communication](#inter-module-communication)), and calls `scheduler.add()` on each during its own `setup()`. Runtime add/remove is a later concern; initial scope is boot-time configuration.
 
+**Implemented in Phase 7.** [`src/core/ModuleManager.h`](https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h) drives a three-pass `setup()`:
+
+1. **Create** — parse `modules.json`; for each entry call `TypeRegistry::create(type)` then `setProps(props)`.
+2. **Wire** — resolve `"inputs"` references by id; call `setInput(key, sourceModule)` for each connection.
+3. **State + register** — load `state/<id>.json` if present (calls `loadState()`), then `scheduler.add()`.
+
+`teardown()` serialises each module's state to `state/<id>.json` (via `saveState()`), then keeps the `owned_` unique_ptr list alive until the Scheduler finishes calling teardown on each module. `owned_.clear()` happens at the start of the next `setup()`.
+
+**TypeRegistry** ([`src/core/TypeRegistry.h`](https://github.com/ewowi/projectMM/blob/main/src/core/TypeRegistry.h)) maps type-name strings to zero-argument factory functions. Modules self-register via the `REGISTER_MODULE(TypeName)` macro in [`src/modules/ModuleRegistrations.cpp`](https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp), which is compiled directly into each executable (not into the `core` static library) to prevent the linker from dead-stripping the static initializers.
+
+**Config file format** (`data/modules.json`): a JSON array where each object has `"id"`, `"type"`, optional `"props"` (construction-time parameters), and optional `"inputs"` (data-flow wiring by module id). Array order is the scheduler execution order.
+
+```json
+[
+  {"id": "producer1", "type": "ProducerLayer", "props": {"width": 16, "height": 16}},
+  {"id": "sine1", "type": "SineEffectModule",
+   "props": {"frequency": 1.0}, "inputs": {"layer": "producer1"}},
+  {"id": "consumer1", "type": "ConsumerLayer",
+   "props": {"width": 16, "height": 16}, "inputs": {"source": "producer1"}},
+  {"id": "preview1", "type": "PreviewModule", "inputs": {"source": "consumer1"}}
+]
+```
+
+**State files** live at `state/<id>.json` alongside the running binary (or in LittleFS root on ESP32). The `state/` directory is created automatically on first write.
+
 **ModuleManager and Scheduler are kept separate.** The [Scheduler](#module-runtime-core) stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public `add()` / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See [iterations.md — Iteration 6](iterations.md#iteration-6--analysis-follow-up-to-phase-3).
 
 ### Hot Path
@@ -111,7 +136,7 @@ Modules exchange two kinds of data:
 
 **Constraint:** fast and small, hot-path compatible. No dynamic allocation on the hot path itself; allocation happens in `setup()`.
 
-#### Layers — ProducerLayer and ConsumerLayer
+#### Layers — ProducerLayer and ConsumerLayer {#layers--producerlayer-and-consumerlayer}
 
 A **Layer** is a Module whose job is to own a channels array and mediate bulk data between other Modules. Effects never hold pointers to each other and never allocate their own pixel buffers; they write into, or read from, a Layer. The Layer concept replaces the phase 3 design where every effect module owned its own double buffer and consumers held pointers to specific producers.
 

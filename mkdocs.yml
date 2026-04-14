@@ -42,7 +42,8 @@ nav:
   - Modules:
     - Overview: modules/index.md
     - Build and Runtime Results: modules/build-and-runtime.md
-    - HelloModule: modules/hello-module.md
+    - StatefulModule: modules/stateful-module.md
+    - ModuleManager: modules/module-manager.md
     - ProducerLayer: modules/producer-layer.md
     - ConsumerLayer: modules/consumer-layer.md
     - SineEffectModule: modules/sine-effect-module.md
@@ -51,6 +52,7 @@ nav:
 
 markdown_extensions:
   - admonition
+  - attr_list
   - pymdownx.details
   - pymdownx.superfences
   - pymdownx.tabbed:

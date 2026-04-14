@@ -17,8 +17,9 @@ void Scheduler::setHealthInterval(int64_t intervalUs, int64_t durationUs) {
 void Scheduler::setup() {
     setupUs_          = timeMicros();
     healthChecksDone_ = 0;
-    for (auto* m : modules_)
-        m->setup();
+    size_t n = modules_.size();  // snapshot: only call setup() on pre-existing modules
+    for (size_t i = 0; i < n; ++i)
+        modules_[i]->setup();
 }
 
 void Scheduler::loop() {

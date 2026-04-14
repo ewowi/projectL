@@ -4,10 +4,10 @@
 #   port   Serial port, e.g. /dev/cu.usbserial-20210 (default: auto-detect)
 #   lines  Number of clean output lines to capture (default: 200)
 #
-# The ESP32 is reset via RTS when the serial port opens, so capture starts
-# from boot. ROM bootloader lines (garbled at 115200 baud) are filtered out.
-# Flash output goes to stderr (terminal only). Serial output goes to
-# build-logs/run-esp32.log and to the terminal.
+# The firmware inserts a 1.5 s delay at the start of setup() so the serial
+# monitor (started here right after esptool releases the port) has time to
+# connect before any application output is printed.
+# ROM bootloader lines (garbled at 74880 baud) are filtered by printable-ratio.
 #
 # Requires: pio (PlatformIO CLI), python3 with pyserial
 #
@@ -20,7 +20,7 @@ PORT=${1:-}
 LINES=${2:-200}
 LOG=build-logs/run-esp32.log
 
-# Flash — redirect to stderr so log stays clean
+# Flash — redirect to stderr so log stays clean.
 if [ -n "$PORT" ]; then
     echo "Flashing firmware to $PORT..." >&2
     pio run --target upload --upload-port "$PORT" >&2 || { echo "Flash failed" >&2; exit 1; }
@@ -29,7 +29,9 @@ else
     pio run --target upload >&2 || { echo "Flash failed" >&2; exit 1; }
 fi
 
-# Monitor via pyserial — output goes to both terminal and log
+# Monitor — start immediately after esptool releases the port.
+# The 1.5 s firmware delay ensures setup() output is not printed until we are
+# already reading. ROM bootloader lines are filtered by printable-ratio check.
 echo "Capturing ${LINES} lines from boot${PORT:+ on $PORT} -> ${LOG}" >&2
 python3 - "$PORT" "$LINES" <<'PYEOF' | tee "$LOG"
 import serial, sys, time
@@ -47,16 +49,10 @@ if not port:
     print(f"Auto-detected port: {port}", file=sys.stderr)
 
 s = serial.Serial(port, 115200, timeout=1)
-
-# Reset the ESP32 by toggling RTS (connected to EN on most dev boards).
-# This gives us a clean boot capture without re-flashing.
-s.setRTS(True)
-time.sleep(0.1)
-s.setRTS(False)
-print("ESP32 reset, capturing from boot...", file=sys.stderr)
+print("Serial open, waiting for output...", file=sys.stderr)
 
 count = 0
-deadline = time.time() + 60  # safety: stop after 60s regardless
+deadline = time.time() + 60  # safety stop after 60 s
 
 while count < limit and time.time() < deadline:
     line = s.readline()
@@ -65,10 +61,6 @@ while count < limit and time.time() < deadline:
     decoded = line.decode("utf-8", errors="replace").rstrip()
     if not decoded:
         continue
-    # Skip ROM bootloader lines and partial lines caught mid-transmission.
-    # Two checks:
-    #   1. Overall printable ratio < 0.7 → ROM garbage at 74880 baud.
-    #   2. First character not printable → we connected mid-line (partial line).
     printable_ratio = sum(1 for c in decoded if c.isprintable()) / len(decoded)
     if printable_ratio < 0.7 or not decoded[0].isprintable():
         continue

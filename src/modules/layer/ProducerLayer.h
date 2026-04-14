@@ -1,7 +1,7 @@
 #pragma once
 #include <atomic>
 #include <cstdio>
-#include "core/Module.h"
+#include "core/StatefulModule.h"
 #include "Channel.h"
 
 // ProducerLayer — owns a double-buffered channels array that an effect writes into.
@@ -10,10 +10,20 @@
 // The ready pointer is published atomically so a consumer on a separate
 // thread or core can read it without a lock.
 // See docs/architecture.md#layers--producerlayer-and-consumerlayer.
-class ProducerLayer : public Module {
+class ProducerLayer : public StatefulModule {
 public:
+    // Default constructor for ModuleManager (width/height set via setProps).
+    ProducerLayer() = default;
+
+    // Direct constructor — kept for backward-compatible use in tests and main.cpp.
     ProducerLayer(uint16_t width, uint16_t height)
         : width_(width), height_(height) {}
+
+    // StatefulModule interface ------------------------------------------------
+    void setProps(JsonObjectConst props) override {
+        if (props["width"].is<uint16_t>())  width_  = props["width"];
+        if (props["height"].is<uint16_t>()) height_ = props["height"];
+    }
 
     const char* name() const override { return "ProducerLayer"; }
 
@@ -61,8 +71,8 @@ public:
     size_t   classSize() const override { return sizeof(*this); }
 
 private:
-    uint16_t width_;
-    uint16_t height_;
+    uint16_t width_  = 0;
+    uint16_t height_ = 0;
 
     Channel  buffers_[2];
     int      writeIdx_ = 0;

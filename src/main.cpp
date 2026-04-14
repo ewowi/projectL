@@ -1,36 +1,31 @@
 // projectMM — entry point
-// Phase 4: Layer refactor. ProducerLayer and ConsumerLayer mediate all
-// pixel data; no module holds a pointer to a concrete sibling module type.
+// Phase 7: ModuleManager and persistent configuration.
+// Modules are described in data/modules.json; the ModuleManager creates,
+// wires, and registers them with the Scheduler at runtime.
 // See docs/iterations.md for the phased plan.
 
 #include "core/Scheduler.h"
-#include "modules/HelloModule.h"
-#include "modules/layer/ProducerLayer.h"
-#include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffectModule.h"
-#include "modules/PreviewModule.h"
+#include "core/ModuleManager.h"
 
 #ifdef ARDUINO
 #include <Arduino.h>
+#include <LittleFS.h>
 
-HelloModule      helloModule(100);
-ProducerLayer    producerLayer(16, 16);
-ConsumerLayer    consumerLayer(16, 16);
-SineEffectModule sineModule(&producerLayer, 1.0f, 1.0f);
-PreviewModule    previewModule(&consumerLayer, 100);
-Scheduler        scheduler;
-uint32_t         tick = 0;
+Scheduler     scheduler;
+ModuleManager mm(scheduler, "/modules.json");
+uint32_t      tick = 0;
 
 void setup() {
     Serial.begin(115200);
+    delay(1500);  // let the serial monitor connect before printing setup output
     printf("projectMM hello\n");
-    consumerLayer.addSource(&producerLayer);
-    scheduler.add(&helloModule);
-    scheduler.add(&producerLayer);
-    scheduler.add(&sineModule);
-    scheduler.add(&consumerLayer);
-    scheduler.add(&previewModule);
+    LittleFS.begin();
+    mm.setup();
     scheduler.setup();
+    // teardown() is never called on Arduino (the device loops forever), so save
+    // state explicitly here. On first boot this persists initial props from
+    // modules.json; on subsequent boots it re-saves whatever was last loaded.
+    mm.saveAllState();
 }
 
 void loop() {
@@ -48,22 +43,10 @@ void loop() {
 int main() {
     printf("projectMM hello\n");
 
-    HelloModule      helloModule(100);
-    ProducerLayer    producerLayer(16, 16);
-    ConsumerLayer    consumerLayer(16, 16);
-    SineEffectModule sineModule(&producerLayer, 1.0f, 1.0f);
-    PreviewModule    previewModule(&consumerLayer, 100);
+    Scheduler     scheduler;
+    ModuleManager mm(scheduler, "modules.json");
 
-    consumerLayer.addSource(&producerLayer);
-
-    Scheduler scheduler;
-    // Order matters: producerLayer must run before sineModule writes into it,
-    // sineModule before consumerLayer blends, consumerLayer before previewModule reads.
-    scheduler.add(&helloModule);
-    scheduler.add(&producerLayer);
-    scheduler.add(&sineModule);
-    scheduler.add(&consumerLayer);
-    scheduler.add(&previewModule);
+    mm.setup();
     scheduler.setup();
 
     for (int i = 0; i < 1000; ++i)
@@ -71,7 +54,9 @@ int main() {
 
     scheduler.printTimings();
     scheduler.printSizes();
+
     scheduler.teardown();
+    mm.teardown();
     return 0;
 }
 

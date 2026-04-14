@@ -12,11 +12,11 @@ The entry domain is light control — LEDs and other light sources, driven direc
 
 | Document | What it covers |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | Components, boundaries, concurrency model, state persistence, platform targets |
-| [docs/design.md](docs/design.md) | Module lifecycle, naming, JSON UI description, frontend approach, backend language |
-| [docs/implementation.md](docs/implementation.md) | Build system, platform abstraction layer, ESP-IDF vs Arduino, third-party libraries, testing, CI/CD |
-| [docs/standards-and-guidelines.md](docs/standards-and-guidelines.md) | Coding standards, anti-debt checklist, testing rules, AI workflow, contribution workflow |
-| [docs/iterations.md](docs/iterations.md) | Project log: kick-off, development process, parking lot, Q&S history |
+| [architecture.md](architecture.md) | Components, boundaries, concurrency model, state persistence, platform targets |
+| [design.md](design.md) | Module lifecycle, naming, JSON UI description, frontend approach, backend language |
+| [implementation.md](implementation.md) | Build system, platform abstraction layer, ESP-IDF vs Arduino, third-party libraries, testing, CI/CD |
+| [standards-and-guidelines.md](standards-and-guidelines.md) | Coding standards, anti-debt checklist, testing rules, AI workflow, contribution workflow |
+| [iterations.md](iterations.md) | Project log: kick-off, development process, parking lot, Q&S history |
 
 ---
 

@@ -1,54 +1,44 @@
 projectMM hello
-[HelloModule] setup
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":1}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
 [ProducerLayer] setup 16x16
 [SineEffectModule] setup freq=1.00 amp=1.00
 [ConsumerLayer] setup 16x16 with 1 source(s)
 [PreviewModule] setup
 HEALTH module=SineEffectModule tick=1 checksum=98628
 HEALTH module=PreviewModule tick=1 checksum=98628
-[HelloModule] tick 100
 [PreviewModule] tick 100 checksum 98844
-[HelloModule] tick 200
 [PreviewModule] tick 200 checksum 98166
-[HelloModule] tick 300
 [PreviewModule] tick 300 checksum 97233
-[HelloModule] tick 400
 [PreviewModule] tick 400 checksum 96456
-[HelloModule] tick 500
 [PreviewModule] tick 500 checksum 95979
-[HelloModule] tick 600
 [PreviewModule] tick 600 checksum 95928
-[HelloModule] tick 700
 [PreviewModule] tick 700 checksum 96351
-[HelloModule] tick 800
 [PreviewModule] tick 800 checksum 97008
-[HelloModule] tick 900
 [PreviewModule] tick 900 checksum 97935
-[HelloModule] tick 1000
 [PreviewModule] tick 1000 checksum 98616
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   1000    0.0000    0.0000    0.0040  26315790.0
-ProducerLayer                 1000    0.0000    0.0000    0.0010  27777778.0
-SineEffectModule              1000    0.0041    0.0020    0.0140  246852.6
-ConsumerLayer                 1000    0.0028    0.0010    0.0320  360230.6
-PreviewModule                 1000    0.0001    0.0000    0.0010  7092198.5
---- tick ---                  1000    0.0070                      142005.1
+ProducerLayer                 1000    0.0000    0.0000    0.0010  43478260.0
+SineEffectModule              1000    0.0010    0.0000    0.0120  1052631.6
+ConsumerLayer                 1000    0.0006    0.0000    0.0320  1582278.5
+PreviewModule                 1000    0.0000    0.0000    0.0010  25000000.0
+--- tick ---                  1000    0.0016                      607902.8
 
 Memory and Filesystem:
-  FS:     352.5GB /  460.4GB ( 76.6% used)
+  FS:     352.2GB /  460.4GB ( 76.5% used)
 
 Module Sizes (static footprint):
   Module                    sizeof
   ------                    ------
-  HelloModule                 16 B
   ProducerLayer               64 B
   SineEffectModule            96 B
   ConsumerLayer              104 B
   PreviewModule               96 B
-  --- total ---              376 B
-[HelloModule] teardown after 1000 ticks
+  --- total ---              360 B
 [ProducerLayer] teardown
 [SineEffectModule] teardown
 [ConsumerLayer] teardown
 [PreviewModule] teardown after 1000 ticks
+[ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}

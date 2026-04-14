@@ -1,0 +1,25 @@
+[
+  {
+    "id": "producer1",
+    "type": "ProducerLayer",
+    "props": { "width": 16, "height": 16 }
+  },
+  {
+    "id": "sine1",
+    "type": "SineEffectModule",
+    "props": { "frequency": 1.0, "amplitude": 1.0 },
+    "inputs": { "layer": "producer1" }
+  },
+  {
+    "id": "consumer1",
+    "type": "ConsumerLayer",
+    "props": { "width": 16, "height": 16 },
+    "inputs": { "source": "producer1" }
+  },
+  {
+    "id": "preview1",
+    "type": "PreviewModule",
+    "props": { "logEveryN": 100 },
+    "inputs": { "source": "consumer1" }
+  }
+]

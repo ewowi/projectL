@@ -3,7 +3,6 @@
 #include <doctest/doctest.h>
 #include <cstring>
 #include "core/Scheduler.h"
-#include "modules/HelloModule.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
 #include "modules/SineEffectModule.h"
@@ -47,14 +46,6 @@ TEST_CASE("PreviewModule - healthReport format after one tick") {
     CHECK(strstr(report, "checksum=")  != nullptr);
 
     preview.teardown(); consumer.teardown(); effect.teardown(); producer.teardown();
-}
-
-TEST_CASE("HelloModule - no health report (opts out)") {
-    HelloModule hello(9999);
-    hello.setup();
-    hello.loop();
-    CHECK(hello.healthReport() == nullptr);
-    hello.teardown();
 }
 
 // ---- pipeline correctness ---------------------------------------------------
@@ -124,12 +115,10 @@ TEST_CASE("Scheduler - printHealthReports fires for participating modules") {
     ConsumerLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1.0f, 1.0f);
     PreviewModule    preview(&consumer, 9999);
-    HelloModule      hello(9999);
 
     consumer.addSource(&producer);
 
     Scheduler scheduler;
-    scheduler.add(&hello);
     scheduler.add(&producer);
     scheduler.add(&effect);
     scheduler.add(&consumer);

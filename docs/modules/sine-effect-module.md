@@ -1,6 +1,6 @@
 # SineEffectModule
 
-> A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers.
+> A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers. Phase 7 adds ModuleManager wiring and state persistence.
 
 ---
 
@@ -19,13 +19,15 @@ pixel = RGB{ v→[0,255], same, same }
 
 ## Controls
 
-| Parameter | Type | Default | Description |
+| Parameter | Source | Default | Description |
 |---|---|---|---|
-| `layer` | constructor arg (wiring) | — | `ProducerLayer*` to write into; width/height come from the layer |
-| `frequency` | constructor arg (control) | 1.0 | Spatial + temporal frequency of the sine wave |
-| `amplitude` | constructor arg (control) | 1.0 | Amplitude (1.0 = full range 0–255) |
+| `layer` | `setInput("layer", ...)` | — | `ProducerLayer*` to write into; width/height come from the layer |
+| `frequency` | `setProps` / `loadState` | 1.0 | Spatial + temporal frequency of the sine wave |
+| `amplitude` | `setProps` / `loadState` | 1.0 | Amplitude (1.0 = full range 0–255) |
 
-`layer` is a data-flow input (wired before `setup()`). `frequency` and `amplitude` are controls (will be JSON-schema-described and persisted in phase 5). Constructor args are a phase 4 shortcut; phase 5 replaces them with ModuleManager injection.
+`layer` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` entry in `modules.json`. `frequency` and `amplitude` are controls set by `setProps()` (from `modules.json "props"`) and/or `loadState()` (from `state/sine1.json`). `loadState` wins over `setProps` when a persisted value exists.
+
+Both are persisted: `saveState()` writes `{"frequency": ..., "amplitude": ...}` to `state/<id>.json`.
 
 ---
 
@@ -56,9 +58,10 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 
 ## Source
 
-- [src/modules/SineEffectModule.h](../../src/modules/SineEffectModule.h)
-- [src/modules/layer/ProducerLayer.h](../../src/modules/layer/ProducerLayer.h)
-- [src/modules/layer/Channel.h](../../src/modules/layer/Channel.h)
-- [src/modules/layer/RGB.h](../../src/modules/layer/RGB.h)
-- [tests/test_phase3.cpp](../../tests/test_phase3.cpp)
-- [tests/test_phase4.cpp](../../tests/test_phase4.cpp)
+- [src/modules/SineEffectModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/SineEffectModule.h)
+- [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
+- [src/modules/layer/Channel.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h)
+- [src/modules/layer/RGB.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h)
+- [tests/test_phase3.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp)
+- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
+- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)

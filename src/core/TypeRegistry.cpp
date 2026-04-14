@@ -1,0 +1,24 @@
+#include "TypeRegistry.h"
+#include <cstdio>
+
+TypeRegistry& TypeRegistry::instance() {
+    static TypeRegistry inst;
+    return inst;
+}
+
+void TypeRegistry::registerType(const char* typeName, ModuleFactory factory) {
+    factories_[typeName] = std::move(factory);
+}
+
+StatefulModule* TypeRegistry::create(const char* typeName) const {
+    auto it = factories_.find(typeName);
+    if (it == factories_.end()) {
+        printf("[TypeRegistry] unknown type: %s\n", typeName);
+        return nullptr;
+    }
+    return it->second();
+}
+
+bool TypeRegistry::hasType(const char* typeName) const {
+    return factories_.count(typeName) > 0;
+}

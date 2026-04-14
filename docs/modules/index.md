@@ -6,12 +6,18 @@
 
 ## Phase 2
 
-- **[HelloModule](hello-module.md)** — counts ticks and logs every N iterations. Baseline fixture for lifecycle and timing tests.
+- **[SineEffectModule](sine-effect-module.md)** — a 2D sine effect that writes greyscale RGB values into a ProducerLayer. Controls: `frequency`, `amplitude`.
+- **[PreviewModule](preview-module.md)** — reads the blended output from a ConsumerLayer and logs a frame checksum.
 
 ## Phase 3
 
-- **[SineEffectModule](sine-effect-module.md)** — a 2D sine effect that writes greyscale RGB values into a double-buffered channels array. Controls: `frequency`, `amplitude`.
-- **[PreviewModule](preview-module.md)** — reads from the producer's ready channel and logs a frame checksum. WebGL previewer added in phase 4. Controls: `zoom` (phase 4).
+- **[ProducerLayer](producer-layer.md)** — owns a double-buffered channels array that effects write into.
+- **[ConsumerLayer](consumer-layer.md)** — blends all registered ProducerLayers into its own buffer.
+
+## Phase 7
+
+- **[StatefulModule](stateful-module.md)** — base class for all modules. Defines the `setProps` / `setInput` / `loadState` / `saveState` contract. All four modules above were migrated to this base in phase 7.
+- **[ModuleManager](module-manager.md)** — runtime orchestrator. Reads `modules.json`, instantiates modules via the TypeRegistry, wires data-flow inputs, restores and persists state, and registers modules with the Scheduler.
 
 ---
 

@@ -45,20 +45,26 @@ cmake --build build 2>&1 | tee build-logs/build-pc.log
 
 ### Run and capture output
 
+The binary reads `modules.json` from its working directory. Run it from the build directory so it finds the file that `configure_file` placed there:
+
 ```sh
-build/projectMM 2>&1 | tee build-logs/run-pc.log
+cd build && ./projectMM 2>&1 | tee ../build-logs/run-pc.log
 ```
 
 Expected output:
 
 ```
 projectMM hello
-[HelloModule] setup
-[HelloModule] tick 100
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 16x16 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=PreviewModule tick=1 checksum=98628
 ...
-Module                       ticks    avg ms    min ms    max ms       fps
-HelloModule                   1000    0.0000    0.0000    0.0010  ...
-[HelloModule] teardown after 1000 ticks
+Module                       ticks    avg ms    min ms    max ms   own fps
+...
+--- tick ---                  1000    ~0.0016                    ~634 000
 ```
 
 ### Run tests and capture output
@@ -70,8 +76,8 @@ build/tests/tests 2>&1 | tee build-logs/run-tests.log
 Expected output:
 
 ```
-[doctest] test cases:  4 |  4 passed | 0 failed | 0 skipped
-[doctest] assertions: 14 | 14 passed | 0 failed |
+[doctest] test cases: 25 | 25 passed | 0 failed | 0 skipped
+[doctest] assertions: 111 | 111 passed | 0 failed |
 [doctest] Status: SUCCESS!
 ```
 
@@ -127,17 +133,22 @@ The pre-commit hook stages whichever of these exist before each commit.
 
 ```
 src/
-  main.cpp          Entry point (PC and ESP32, #ifdef ARDUINO)
-  core/             Module base class, Scheduler, Timing harness
-  modules/          Module implementations
-  frontend/         Static HTML/CSS/JS frontend (phase 4+)
+  main.cpp                    Entry point (PC and ESP32, #ifdef ARDUINO)
+  core/                       Module, StatefulModule, Scheduler, ModuleManager, TypeRegistry
+  modules/                    Module implementations + ModuleRegistrations.cpp
+data/
+  modules.json                Runtime pipeline config (copied to build dir by CMake)
 tests/
-  test_phase1.cpp   Phase 1 doctest sanity check
-  test_phase2.cpp   Module lifecycle and Scheduler tests
+  test_phase1.cpp             Phase 1 doctest sanity check
+  test_phase3.cpp             Channels array and first effect tests
+  test_phase4.cpp             Layer and blending tests
+  test_phase5.cpp             Memory/filesystem introspection tests
+  test_phase6.cpp             Health check tests
+  test_phase7.cpp             ModuleManager and StatefulModule tests
 docs/
-  modules/          Per-module documentation pages
-build-logs/         Build and run logs (committed)
-scripts/            Helper scripts (hook install, flash-and-monitor)
+  modules/                    Per-module documentation pages
+build-logs/                   Build and run logs (committed)
+scripts/                      Helper scripts (hook install, flash-and-monitor)
 ```
 
 ---

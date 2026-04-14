@@ -1,14 +1,7 @@
--- Git hooks configured: .githooks
--- Configuring done (0.2s)
--- Generating done (0.0s)
--- Build files have been written to: /Users/ewoud/Developer/GitHub/ewowi/projectMM/build-pc
-[  9%] Building CXX object CMakeFiles/core.dir/src/core/Scheduler.cpp.o
-[ 18%] Linking CXX static library libcore.a
-[ 18%] Built target core
-[ 27%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
-[ 36%] Linking CXX executable projectMM
-[ 36%] Built target projectMM
-[ 45%] Building CXX object tests/CMakeFiles/tests.dir/test_phase2.cpp.o
-[ 54%] Building CXX object tests/CMakeFiles/tests.dir/test_phase6.cpp.o
-[ 63%] Linking CXX executable tests
+[  6%] Building CXX object CMakeFiles/core.dir/src/core/ModuleManager.cpp.o
+[ 13%] Linking CXX static library libcore.a
+[ 26%] Built target core
+[ 33%] Linking CXX executable projectMM
+[ 40%] Linking CXX executable tests
+[ 80%] Built target projectMM
 [100%] Built target tests
