@@ -51,7 +51,25 @@ A Module's runtime-configurable state has two sources, and they are kept distinc
 
 `setProps` and `setInput` correspond to the controls / data-flow split above. `loadState` / `saveState` are the persistence hooks; the runtime (not the Module) owns reading and writing the file.
 
-**Access.** Inside `loop()`, controls are read through accessors (e.g. `frequency()`), not through constructor-stored fields. This keeps the path from "user changes a slider" to "next loop sees the new value" trivial: the ModuleManager updates the backing field, the accessor returns it, no notification dance required.
+**Access.** Inside `loop()`, controls are read through plain class fields (e.g. `frequency_`), not through JSON lookups. This keeps the hot path free of allocation and map traversal: the ModuleManager writes the value through a stored pointer, the field holds the new value, the next `loop()` call reads it directly.
+
+### Control Declaration and Direct-pointer Access {#control-declaration-and-direct-pointer-access}
+
+Adapted from MoonLight's `addControl` / `updateControl` pattern ([Nodes.h](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L77), [PureFunctions.h](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/utilities/PureFunctions.h#L183)), projectMM uses **direct-pointer binding** to eliminate per-tick JSON lookups on the hot path:
+
+- **`addControl(variable, name, type, min, max)`** — called in `setup()`. Registers the control in the module's JSON schema *and* stores the memory address of the class variable as an opaque pointer alongside the control descriptor.
+- **`setControl(key, value)`** — called by the ModuleManager when a control change arrives (from UI, REST, or MQTT). Looks up the stored pointer by key, type-dispatches, and writes the new value directly into the class field. Optionally calls `onUpdate(key)`.
+- **`virtual onUpdate(const char* key)`** — override to react when a specific control changes (e.g. recompute a derived lookup table after `frequency` is updated). Default is a no-op.
+
+**Why direct-pointer binding:**
+- `loop()` reads a plain `float frequency_` — zero JSON overhead per tick, no map lookup.
+- Control metadata (label, min, max, type) lives only in the schema; it is not duplicated alongside the field.
+- `saveState` / `loadState` iterate the registered control descriptors automatically, so modules do not manage serialisation by hand.
+- The pattern is proven at scale in MoonLight and fits within the ESP32 heap budget.
+
+**`setControl` placement:** `setControl` and `addControl` live on `StatefulModule`. Each module owns its control bindings; `StatefulModule` is the natural home because it already owns `loadState` / `saveState`.
+
+**Debounce and write coalescing.** Slider drags produce many rapid `setControl` calls. Writing a JSON file per call would wear flash and block the hot path. The debounce timer lives in **ModuleManager** — the orchestrating layer that owns all filesystem interaction. After each `setControl` the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call. Individual modules are unaware of the debounce. See also [State Persistence](architecture.md#state-persistence).
 
 ---
 

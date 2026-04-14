@@ -175,6 +175,21 @@ A static HTML/CSS/JS bundle served by the runtime. It fetches each active Module
 
 The frontend can also be hosted externally (e.g. a desktop companion that talks to one or more projectMM instances over REST/MQTT). This is a design-time option, not a runtime mode.
 
+### Pixel Data Transport {#pixel-data-transport}
+
+For bulk pixel data (ConsumerLayer → frontend WebGL previewer), the runtime sends **binary WebSocket frames** — raw RGB bytes with a small fixed header:
+
+| Offset | Size | Content |
+|---|---|---|
+| 0 | 1 byte | Frame type (0x01 = pixel frame) |
+| 1 | 2 bytes | Width (little-endian uint16) |
+| 3 | 2 bytes | Height (little-endian uint16) |
+| 5 | width × height × 3 bytes | RGB pixels, row-major |
+
+At 16×16 = 256 pixels the frame is 773 bytes. At 128×128 = 16 384 pixels it is 49 157 bytes — well within a single WebSocket frame and fast enough to sustain 50 Hz on both ESP32 (ESPAsyncWebServer) and PC (cpp-httplib).
+
+**Rationale:** JSON encoding of the same data is 3–5× larger on the wire and requires parsing before upload to a WebGL texture. A typed binary frame maps directly to a `Uint8Array` → `gl.texImage2D` call in JS with no intermediate conversion. This scales to future resolutions (e.g. 512×512) without a protocol change — only the frame payload grows.
+
 ---
 
 ## Platform Targets

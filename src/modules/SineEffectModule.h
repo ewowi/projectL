@@ -43,6 +43,9 @@ public:
     const char* name() const override { return "SineEffectModule"; }
 
     void setup() override {
+        clearControls();
+        addControl(frequency_, "frequency", "slider", 0.0f, 5.0f);
+        addControl(amplitude_, "amplitude", "slider", 0.0f, 1.0f);
         tick_ = 0;
         printf("[%s] setup freq=%.2f amp=%.2f\n", name(), frequency_, amplitude_);
     }

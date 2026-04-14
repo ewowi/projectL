@@ -376,7 +376,7 @@ Iteration 7 established the Layer architecture and runtime introspection. Iterat
 - System vs application module separation — a minimum subset of system modules (just `ModuleManager` itself for now).
 - `main.cpp` reduces to: create `Scheduler`, create `ModuleManager`, add it, run.
 - Initial JSON config ships `SineEffectModule` + `ProducerLayer` + `ConsumerLayer` + `PreviewModule`.
-- **Per-Module state persistence.** Each Module exposes a JSON state blob; `ModuleManager` loads it before `setup()` and writes it back on teardown. No pub/sub yet — write-on-teardown only; live mutation API is Phase 8.
+- **Per-Module state persistence.** Each Module exposes a JSON state blob; `ModuleManager` loads it before `setup()` and writes it back on teardown. No pub/sub yet — write-on-teardown only; live mutation API comes in a later phase.
 - doctest: TypeRegistry create/unknown-type; `setProps` correctness; `loadState`/`saveState` round-trip; ModuleManager loads config and wires pipeline.
 - Architecture: [architecture.md — Module kinds and the ModuleManager](architecture.md#module-kinds-and-the-modulemanager). Design: [design.md — Module Controls and Data Flow](design.md#module-controls-and-data-flow).
 
@@ -384,37 +384,98 @@ Iteration 7 established the Layer architecture and runtime introspection. Iterat
 
 **Results:** 7 new doctest cases (25 total, 111 assertions, all passing — [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC: modules loaded from `modules.json`, tick rate ~175 K fps, state persisted to `state/sine1.json` and `state/preview1.json` ([build-logs/run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log)). ESP32: modules loaded from LittleFS, tick rate ~248 fps, RAM 34.2 KB (9.7%), Flash 200 KB (15.3%), FS 12 KB (0.9%) ([build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log), [build-logs/build-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-esp32.log)).
 
-**Note:** `mutating frequency through the ModuleManager API` is Phase 8 (requires the live mutation + pub/sub path). What's in place is load-on-startup / save-on-teardown — enough to prove the persistence plumbing works.
+**Note:** live control mutation (through the ModuleManager API) requires the pub/sub + debounce path and is addressed in Iteration 10 phase 10. What is in place here is load-on-startup / save-on-teardown — enough to prove the persistence plumbing works.
 
-### Phase 8 — JSON UI schema and the served frontend
+---
 
-**Goal:** a human-visible walking skeleton. This is the former phase 4, slimmed down because controls are already declarative after phase 7.
+## Questions and Suggestions 9
 
-- JSON schema v0.1 as described in [design.md](design.md#schema-v01-walking-skeleton): `id`, `name`, controls (slider / color / select), state channel, timing fields. Versioned (`"schema": "0.1"`).
-- HTTP server in the runtime serving a static HTML/CSS/JS frontend.
-- Frontend fetches each active Module's JSON, renders its name and controls generically.
-- `SineEffectModule` exposes `frequency` and `amplitude` sliders; slider changes go through `ModuleManager` and are persisted.
-- **State publish/subscribe.** A minimum-viable pub/sub mechanism: subscribers register a callback against a Module's state key, and the runtime fires callbacks after a mutation is persisted. First subscriber is the WebSocket bridge that pushes live state (including per-Module timings) to the frontend. Write coalescing lands here (short debounce) so slider drags do not produce one FS write per tick.
-- WebSocket pushes live state (including per-Module timings) to the frontend.
-- **WebGL previewer** in the frontend renders the active ConsumerLayer's RGB grid.
-- doctest: schema serialization round-trips; control updates propagate through `ModuleManager` to the running module; changes survive a restart.
-- Doc pages updated with screenshots of the served UI.
+*These questions drove the design decisions for Iteration 10 (phases 8–12). Each answer has been folded into the relevant documents; this list is now a reference map.*
 
-**Done when:** opening the served URL shows the sine effect, sliders mutate the live output, and changes survive a restart.
+1. **HTTP server library** — ESP32: ESPAsyncWebServer confirmed (callback-based, proven in the MoonLight ecosystem). PC/rPi: cpp-httplib chosen over Crow — single-header, no build dependencies, WebSocket built-in since v0.14, and the closest callback style to ESPAsyncWebServer. → *[Implementation: HTTP Server and WebSocket](implementation.md#http-server-and-websocket)*
 
-### Phase 9 — Key/value shared data and a second effect
+2. **addControl pattern from MoonLight** — projectMM adopts MoonLight's direct-pointer binding model: `addControl(variable, name, type, min, max)` stores the variable's address alongside the schema descriptor; `setControl` writes through that pointer without JSON overhead per tick; `onUpdate(key)` is a virtual hook for modules that must react to a change. → *[Design: Control Declaration and Direct-pointer Access](design.md#control-declaration-and-direct-pointer-access)*
 
-**Goal:** exercise inter-module communication beyond Layers. This is the former phase 5, unchanged in intent.
+3. **setControl and debounce placement** — `setControl` and `addControl` live on `StatefulModule` (per-module binding). The debounce timer for write coalescing lives in `ModuleManager` — it is the orchestrating layer that owns all filesystem interaction, and modules should remain unaware of flush timing. → *[Design: Control Declaration and Direct-pointer Access](design.md#control-declaration-and-direct-pointer-access), [Architecture: State Persistence](architecture.md#state-persistence)*
 
-- Typed key/value table with fixed-size slots.
-- A second effect Module that reads a value from the key/value table and writes into a ProducerLayer (e.g. brightness modulation driven by a shared scalar).
-- Footprint CI report goes live: delta-vs-main on `esp32dev` flash and heap, posted to the PR.
-- doctest: key/value table get/set semantics, overflow behavior.
-- Doc page for the second effect and a short key/value usage note.
+4. **Frontend serving — embedded vs filesystem** — Frontend HTML/CSS/JS is compiled into the binary on all platforms via a build-step generated header (`frontend_bundle.h`). ESP32 uses PROGMEM, PC/rPi use a string literal. The approach matches established MoonLight practice, keeps the binary self-contained, and eliminates filesystem path dependencies at runtime. → *[Implementation: Frontend Serving](implementation.md#frontend-serving)*
 
-**Done when:** two effect Modules share a value through the key/value table, and the footprint report posts on a test PR.
+5. **Pixel data transport** — Binary WebSocket frames with a 5-byte header (frame type, width, height) followed by raw RGB bytes. Scales from 16×16 (773 B) to 128×128 (49 157 B) and beyond without a protocol change. Maps directly to a JS `Uint8Array` → `gl.texImage2D` call with no intermediate parsing. → *[Architecture: Pixel Data Transport](architecture.md#pixel-data-transport)*
 
-### Deferred to later iterations
+---
+
+## Iteration 10 — Phased Plan (Control Schema, Key/Value, HTTP, WebSocket, and Footprint CI)
+
+Iteration 8 sketched phases 8 and 9 as two coarse units covering the full UI, pub/sub, and key/value story. Q&S 9 surfaced enough design decisions (HTTP library, addControl pattern, frontend serving, binary pixel transport) to justify splitting the work into five independently verifiable phases ordered from easy to difficult. Each phase is a stable checkpoint: the system runs correctly at the end of every phase without depending on the next one.
+
+### Phase 8 — Control schema declaration and key/value store ✅
+
+**Goal:** two foundational data structures with no networking — pure C++ additions that the remaining phases build on.
+
+- **addControl pattern on `StatefulModule`:** `addControl(variable, name, type, min, max)` stores the variable's address and schema descriptor. `setControl(key, value)` writes through the stored pointer. `virtual onUpdate(const char* key)` is a no-op hook for modules that need to react. See [design.md — Control Declaration and Direct-pointer Access](design.md#control-declaration-and-direct-pointer-access).
+- **JSON schema generation:** `getSchema(JsonObject)` iterates the registered control descriptors and populates a schema JSON object (`id`, `name`, controls array with type/min/max/default). Versioned (`"schema": "0.1"`). `SineEffectModule` and `PreviewModule` adopt `addControl` and expose their controls via `getSchema`.
+- **Key/value store:** fixed-capacity table in `src/core/` with typed slots (`float`, `uint8_t`, `bool`). Capacity compile-time constant; no heap allocations after `setup()`. API: `kvSet<T>(key, value)`, `kvGet<T>(key, T default)`, `kvExists(key)`. Keys hashed for fast lookup without `strcmp` on every access. Thread/core reads are lock-free; writes acquire a lightweight spinlock.
+- doctest: schema round-trip for SineEffectModule and PreviewModule; `addControl` / `setControl` writes through to the class field; KV get/set for each type; unknown key returns default; table-full condition; zero-residue after teardown.
+- Doc pages: update SineEffectModule and PreviewModule pages; add `docs/modules/key-value.md`.
+
+**Done when:** schema JSON is generated correctly for existing modules, `setControl` updates live fields, and the KV table passes its doctest suite — all without a running HTTP server.
+
+**Results:** 26 new doctest cases (51 total, 172 assertions, all passing — [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). `addControl` / `setControl` / `getSchema` added to `StatefulModule`; `SineEffectModule` exposes `frequency` and `amplitude` sliders; `PreviewModule` exposes `logEveryN`. `KvStore` singleton added to `src/core/`; all type round-trips, default-return, table-full, and zero-residue conditions verified. Doc page: [docs/modules/key-value.md](modules/key-value.md). ESP32: tick rate ~282 fps (SineEffectModule), RAM 35.3 KB (10.0%), Flash 202 KB (15.5%) ([build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log), [build-logs/build-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-esp32.log)). **Note:** `sizeof` per module grew from ~84 B to ~312 B due to the embedded `controls_[8]` array (8 × `ControlDescriptor` ≈ 224 B). At 4 modules this is ~900 B extra static RAM — acceptable now, worth revisiting if module count grows significantly.
+
+### Phase 9 — Second effect Module using the key/value store
+
+**Goal:** prove inter-module KV communication with two concurrent effects blending into a single ConsumerLayer — no UI required.
+
+- A second effect Module (**BrightnessModModule**) reads a `float` brightness scalar from the KV store each `loop()` and applies it to a sine wave written into a second `ProducerLayer`.
+- `SineEffectModule` publishes the scalar to the KV store each tick, demonstrating producer/consumer independence.
+- Both ProducerLayers blend into `ConsumerLayer`; `PreviewModule` logs the combined checksum.
+- `REGISTER_MODULE(BrightnessModModule)` in `ModuleRegistrations.cpp`; wired in `modules.json`.
+- doctest: two modules share a KV value; changing the value changes the blended output; zero-residue on teardown.
+- Doc page for `BrightnessModModule`.
+
+**Done when:** the walking skeleton runs with two effects and the KV handoff is verified in CI — no HTTP server needed.
+
+### Phase 10 — HTTP server, embedded frontend, and live control mutation
+
+**Goal:** the first human-visible interaction — open a URL, see module controls, change a slider, have it persist.
+
+- **HTTP server bootstrap:** ESPAsyncWebServer on ESP32; cpp-httplib on PC/rPi. Both added as library dependencies; server started in `main.cpp` / `setup()` after the Scheduler. See [implementation.md — HTTP Server and WebSocket](implementation.md#http-server-and-websocket).
+- **Embedded frontend:** build step generates `src/frontend/frontend_bundle.h` from `src/frontend/index.html`, `app.js`, `style.css`. HTTP handler serves the bundle from memory on `GET /`. See [implementation.md — Frontend Serving](implementation.md#frontend-serving).
+- **REST endpoints:** `GET /api/modules` returns the schema array (one entry per active module, from `getSchema`). `POST /api/modules/{id}/controls/{key}` body `{"value": ...}` calls `setControl`, triggers debounce, and returns updated state.
+- **Debounce + write coalescing:** ModuleManager tracks a dirty flag and a timer per module; filesystem flush fires after a short idle window (e.g. 500 ms). Slider drags produce one FS write, not one per tick. See [design.md — Control Declaration and Direct-pointer Access](design.md#control-declaration-and-direct-pointer-access).
+- **Frontend control rendering:** generic JS reads the schema JSON and renders slider / color / select controls for each module. Slider changes POST to the REST endpoint.
+- doctest: schema serialization round-trips; `setControl` update propagates to running module and survives a restart.
+
+**Done when:** opening the served URL shows SineEffectModule with `frequency` and `amplitude` sliders; moving a slider mutates the live output and the value persists across a restart.
+
+### Phase 11 — WebSocket live state push and WebGL pixel previewer
+
+**Goal:** the frontend becomes live — state updates push to the browser without polling, and the pixel output renders in WebGL.
+
+- **WebSocket endpoint** on the same server (`/ws`). On connect, the server sends the current full state of all modules. On each scheduler tick (debounced to ~20 ms) the server pushes a state update JSON: per-module timings (`min`, `max`, `avg` ms) and current control values.
+- **Pub/sub wiring:** ModuleManager registers a callback with the Scheduler tick; the callback serialises state and broadcasts over WebSocket. Modules remain unaware of the WebSocket — they only expose `getSchema` and their control fields.
+- **Binary pixel frame:** ConsumerLayer exposes a snapshot method. After each tick the server sends a binary WebSocket frame: 5-byte header (frame type `0x01`, width uint16-LE, height uint16-LE) followed by raw RGB bytes row-major. See [architecture.md — Pixel Data Transport](architecture.md#pixel-data-transport).
+- **Frontend WebGL canvas:** JS allocates a `Uint8Array`, receives binary frames, uploads via `gl.texImage2D`, and renders a textured quad. Scales from 16×16 to 128×128 and beyond without JS changes.
+- **Frontend timing display:** state update JSON drives a per-module timing panel alongside the controls.
+- doctest: WebSocket state JSON structure; binary frame header correctness; pixel data matches ConsumerLayer checksum.
+
+**Done when:** the browser shows the sine wave rendering live in a WebGL canvas alongside timing figures, updating at ~50 Hz without polling.
+
+### Phase 12 — Automated footprint CI report
+
+**Goal:** every PR reports the ESP32 flash and heap delta versus `main` so regressions are visible before they land.
+
+- GitHub Actions step builds the `esp32dev` target and extracts flash (`.text` + `.rodata` + `.data`) and heap (`.bss` + `.data`) from the ELF/map file.
+- Delta is computed against the last `main` build (cached artifact between runs).
+- Result posted as a PR check annotation — green if within budget, yellow if within 5%, red if over.
+- Budget baseline established from the phase 12 `main` build; thresholds documented in [Standards and Guidelines](standards-and-guidelines.md).
+- No new source code changes beyond the CI workflow file and a small helper script.
+
+**Done when:** a test PR against `main` shows the footprint annotation with correct delta figures.
+
+---
+
+## Deferred to later iterations
 
 - FastLED integration and a real LED driver Module.
 - rPi and Linux/Windows PC builds added to CI.
@@ -424,4 +485,4 @@ Iteration 7 established the Layer architecture and runtime introspection. Iterat
 - **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
 - **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
 - **Layer hierarchy** — layers containing other modules.
-- Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into iteration 8.
+- Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into an iteration.

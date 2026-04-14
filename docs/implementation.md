@@ -140,6 +140,45 @@ Libraries currently in use across MoonLight that we may adopt, replace, or drop:
 
 ---
 
+## HTTP Server and WebSocket {#http-server-and-websocket}
+
+The runtime serves the frontend over HTTP and pushes live state (module timings, control values, pixel data) over WebSocket. Library choice is per-platform:
+
+**ESP32:** [ESPAsyncWebServer](https://github.com/me-no-dev/ESPAsyncWebServer) — the de facto standard for ESP32 HTTP + WebSocket serving; callback-based, handles concurrent connections without blocking the hot path, and well-proven in the MoonLight ecosystem.
+
+**PC / rPi:** [cpp-httplib](https://github.com/yhirose/cpp-httplib) — a single-header C++ HTTP/WebSocket library with no build dependencies. Chosen over Crow for these reasons:
+
+| Criterion | cpp-httplib | Crow |
+|---|---|---|
+| Distribution | Single header — drop in alongside ArduinoJson | Multi-file source tree, separate build integration |
+| WebSocket | Built-in since v0.14 | Requires a separate library or Boost |
+| Callback style | Callback-based — close to ESPAsyncWebServer's model | Macro-based routing, different mental model |
+| Build deps | None | Boost (optional but common) |
+| Complexity | Small API surface, easy to audit | Richer, heavier |
+
+**Principle:** matching callback styles across platforms means HTTP handler code is portable — only the server bootstrap (which library starts the listener) differs behind the PAL. cpp-httplib is fetched via CMake FetchContent; ESPAsyncWebServer is declared in `platformio.ini`.
+
+---
+
+## Frontend Serving {#frontend-serving}
+
+The frontend (HTML/CSS/JS) is **compiled into the binary** on all platforms rather than served from the filesystem. A build step converts `src/frontend/` into a C++ header (`src/frontend/frontend_bundle.h`) containing the content as a string literal or PROGMEM array. The HTTP server handler returns this in-memory bundle on requests to `/`.
+
+**Why embedded, not filesystem:**
+- On ESP32 the LittleFS partition has limited space and may be absent on some variants; flash (PROGMEM) is the natural home for static assets of this kind and the established pattern in the MoonLight ecosystem.
+- On PC/rPi, embedding avoids a runtime file path dependency and makes the binary self-contained — no "file not found" failure mode for end users or CI.
+- One consistent approach across all platforms minimises PAL surface.
+
+**Tradeoff:** the binary must be rebuilt to update the frontend. This is acceptable while backend and frontend are tightly versioned and the project has no separate release cadence for the UI.
+
+**Structure:**
+- Sources: `src/frontend/index.html`, `src/frontend/app.js`, `src/frontend/style.css`
+- Generated: `src/frontend/frontend_bundle.h` (produced by the build step; not committed to git)
+- CMake: a custom command regenerates the header when any source file changes
+- PlatformIO: an `extra_script` runs the same generator before each build
+
+---
+
 ## Testing
 
 ### Levels

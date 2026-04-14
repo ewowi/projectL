@@ -1,0 +1,135 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Development Document
+
+[docs/iterations.md](docs/iterations.md) is the primary living development document. It contains:
+
+- **Questions and Suggestions** — each iteration closes with a Q&S section that seeds the next cycle. Answered Q&S sections are compacted into reference maps with links to the documents where decisions were recorded (architecture, design, implementation, standards-and-guidelines).
+- **Iterations and phases** — each iteration is broken into numbered phases, simple to complex. Every phase ends with tested and documented code. Phases record their goals, "done when" criteria, and results (test counts, timings, footprint). Currently: phase 8 is complete ✅, phase 9 is next.
+- **Parking Lot** — items raised but explicitly deferred. Each entry notes *when* it should be picked up; a parked item is not a forgotten one.
+
+Read the current Q&S section and the Parking Lot before starting any new work — they capture what is intentionally deferred and what the next cycle is expected to address.
+
+---
+
+## What This Project Is
+
+A cross-platform module runtime for loop-driven processes (targeting ~20ms frame time). Modules run through a `setup()` / `loop()` / `teardown()` lifecycle. The primary domain is light control (LEDs via GPIO, Art-NET, DDP, E1.31), but the runtime is domain-agnostic. Targets: ESP32 (classic), Raspberry Pi, and PC (macOS/Linux/Windows) as peer builds from day one.
+
+## Build Commands
+
+**PC (CMake):**
+```sh
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build 2>&1 | tee build-logs/build-pc.log
+cd build && ./projectMM 2>&1 | tee ../build-logs/run-pc.log
+```
+
+**Tests:**
+```sh
+build/tests/tests 2>&1 | tee build-logs/run-tests.log
+```
+
+**ESP32 (PlatformIO):**
+```sh
+platformio run 2>&1 | tee build-logs/build-esp32.log
+scripts/flash-and-monitor.sh   # auto-detects port
+```
+
+CI runs on every push/PR (`.github/workflows/ci.yml`): PC CMake build + tests, ESP32 PlatformIO compile (no hardware flash in CI).
+
+## Architecture
+
+```
+Frontend (HTML/CSS/JS)
+  ↓ HTTP/WebSocket
+Control Interfaces (REST, MQTT, WebSocket)
+  ↓
+Module Runtime (Core)
+  ├─ Scheduler        — hot path: calls loop() on each module in sequence
+  ├─ ModuleManager    — reads modules.json, instantiates/wires/owns all modules
+  ├─ TypeRegistry     — factory registry (type-name string → factory lambda)
+  └─ StatefulModule   — base class with setProps/setInput/loadState/saveState
+  ↓
+Platform Abstraction (GPIO, network, filesystem)
+  ↓
+Hardware
+```
+
+**Data flow for lights:**
+```
+SineEffectModule → ProducerLayer (pixel buffer) → ConsumerLayer (blends) → PreviewModule / driver
+```
+
+**Key files:**
+- `src/core/` — Scheduler, ModuleManager, TypeRegistry, Module, StatefulModule, Timing, MemoryStats, FileSystem
+- `src/modules/` — Module implementations; `ModuleRegistrations.cpp` contains all `REGISTER_MODULE()` calls
+- `src/modules/layer/` — ProducerLayer, ConsumerLayer, RGB, Channel
+- `tests/test_phase*.cpp` — doctest cases, one file per implementation phase
+- `data/modules.json` — runtime config: which modules to instantiate, props, input wiring
+- `data/state/<id>.json` — persisted controls per module (auto-created on first run)
+- `docs/` — architecture.md, design.md, standards-and-guidelines.md, build.md, implementation.md
+
+## Module Development
+
+**Required for every new Module:**
+1. Subclass `StatefulModule`, implement `setup()` / `loop()` / `teardown()`
+2. Default constructor only — no constructor arguments; config is injected before `setup()`
+3. Override `setProps()`, `setInput()`, `loadState()`, `saveState()` as needed
+4. Add `REGISTER_MODULE(TypeName)` in `src/modules/ModuleRegistrations.cpp`
+5. Wire in `data/modules.json` under the `"modules"` array
+6. Write tests in `tests/`
+7. Add a doc page in `docs/modules/`
+
+**Module registration macro** (must be in executable, not static lib):
+```cpp
+REGISTER_MODULE(MyModule)  // in ModuleRegistrations.cpp
+```
+
+**modules.json wiring pattern:**
+```json
+{
+  "id": "sine1",
+  "type": "SineEffectModule",
+  "props": { "speed": 1.5 },
+  "inputs": { "layer": "producer1" }
+}
+```
+
+## Critical Constraints
+
+- **No allocations in `loop()`** — allocate in `setup()`, free in `teardown()`
+- **No blocking calls or info-level logging in `loop()`** — inflates measured frame timing
+- **`teardown()` must be complete** — leaks break hot-reload; missing teardown is a bug
+- **`healthReport()` required** — returns a string snapshot of module state; enables automated testing
+- **Platform `#ifdef` belongs in platform abstraction layer**, not inside Module code
+
+## Testing
+
+Framework: doctest (single-header, C++17). Tests live in `tests/test_phase*.cpp`.
+
+Run all tests: `build/tests/tests`
+
+Test rules from `standards-and-guidelines.md`:
+- Non-trivial tests only — not compile-only; cover actual behavior (state transitions, output correctness, boundary conditions)
+- Every Module change needs a test
+
+## Coding Standards
+
+- **C++17** on all platforms (ESP-IDF compatible)
+- **Naming:** `CamelCase` (classes), `camelCase` (methods/vars), `UPPER_SNAKE` (constants/macros)
+- **Comments:** explain *why*, not *what*; document classes and non-trivial functions
+- **JSON schema keys are a public API** — renaming is a breaking change
+
+**Definition of done for a Module:** tests pass + doc page + JSON schema documented + footprint impact measured (`classSize()`)
+
+## Key Design Decisions
+
+See `docs/design.md` for rationale. Highlights:
+- Modules are **default-constructible only** — dependency injection is data-driven via `setInput()`, not constructors
+- `ModuleManager` owns all modules (`unique_ptr`); `Scheduler` only executes them
+- `TypeRegistry` enables hot-reload and runtime instantiation without source modification
+- `ProducerLayer` / `ConsumerLayer` decouple effects from output drivers via double-buffered pixel buffers
+- The frontend is a generic JSON schema interpreter — no framework, no per-module HTML

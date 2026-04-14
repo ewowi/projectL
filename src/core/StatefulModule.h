@@ -1,20 +1,45 @@
 #pragma once
 #include "Module.h"
 #include <ArduinoJson.h>
+#include <cstring>
 
-// StatefulModule — extends Module with JSON-driven configuration and persistence.
+// ControlDescriptor — one registered control entry (registered via addControl).
+// Stores a typed pointer to the backing class field so setControl() can write
+// through it without per-tick JSON overhead.
+// See docs/design.md#control-declaration-and-direct-pointer-access.
+enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool };
+
+struct ControlDescriptor {
+    const char* key;     // JSON key used by REST / WebSocket and as UI label
+    const char* uiType;  // "slider", "color", "select"
+    CtrlType    type;
+    uintptr_t   ptr;     // raw address of the backing field (must outlive descriptor)
+    float       minVal;
+    float       maxVal;
+    float       defVal;  // snapshot of value at addControl() time
+};
+
+// StatefulModule — extends Module with JSON-driven configuration, persistence,
+// and runtime control mutation.
 //
-// setProps()    called with construction-time props from modules.json "props" object,
-//               before setup(). Modules set their initial parameters here.
-// setInput()    called to wire a named data-flow input to another module,
-//               before setup(). 'key' matches an entry in modules.json "inputs".
-// loadState()   called with saved controls from state/<id>.json, before setup().
+// --- Lifecycle hooks (called by ModuleManager before setup()) ---
+// setProps()    inject construction-time props from modules.json "props" object.
+// setInput()    wire a named data-flow input to another module.
+// loadState()   restore persisted controls from state/<id>.json.
 // saveState()   called by ModuleManager on teardown to persist controls.
 //
-// All four have default no-op implementations; modules opt in selectively.
-// See docs/design.md#module-lifecycle for rationale.
+// --- Control schema and live mutation (call addControl() in setup()) ---
+// addControl()  register a control in the JSON schema and bind it to a backing field.
+// setControl()  write a new value through the stored pointer; calls onUpdate().
+// onUpdate()    virtual hook called after setControl() updates the field.
+// getSchema()   populate a JsonObject with name, schema version, and controls array.
+//
+// All four StatefulModule virtuals have default no-op implementations; modules
+// opt in selectively. See docs/design.md#module-lifecycle for rationale.
 class StatefulModule : public Module {
 public:
+    // --- Lifecycle hooks --------------------------------------------------------
+
     // Called with construction-time props (from modules.json "props" object).
     virtual void setProps(JsonObjectConst /*props*/) {}
 
@@ -27,4 +52,127 @@ public:
 
     // Save current controls to persistent state.
     virtual void saveState(JsonObject /*state*/) const {}
+
+    // --- Control schema and live mutation ---------------------------------------
+
+    // Register a float control. Call in setup() before the first getSchema() call.
+    // Stores the address of 'variable' so setControl() can write through it.
+    void addControl(float& variable, const char* key, const char* uiType,
+                    float minVal = 0.0f, float maxVal = 1.0f) {
+        if (controlCount_ >= MaxControls) return;
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::Float,
+            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable
+        };
+    }
+
+    // Register a uint8_t control. Call in setup().
+    void addControl(uint8_t& variable, const char* key, const char* uiType,
+                    float minVal = 0.0f, float maxVal = 255.0f) {
+        if (controlCount_ >= MaxControls) return;
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::Uint8,
+            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, (float)variable
+        };
+    }
+
+    // Register a uint32_t control. Call in setup().
+    void addControl(uint32_t& variable, const char* key, const char* uiType,
+                    float minVal = 0.0f, float maxVal = 65535.0f) {
+        if (controlCount_ >= MaxControls) return;
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::Uint32,
+            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, (float)variable
+        };
+    }
+
+    // Register a bool control. Call in setup().
+    void addControl(bool& variable, const char* key, const char* uiType,
+                    float minVal = 0.0f, float maxVal = 1.0f) {
+        if (controlCount_ >= MaxControls) return;
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::Bool,
+            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable ? 1.0f : 0.0f
+        };
+    }
+
+    // Write a control value through the stored pointer (JSON variant path — used
+    // by the REST/WebSocket handler in phase 10+).
+    // Calls onUpdate(key) after the field is written.
+    void setControl(const char* key, JsonVariantConst value) {
+        for (uint8_t i = 0; i < controlCount_; ++i) {
+            if (strcmp(controls_[i].key, key) != 0) continue;
+            writeThrough(controls_[i], value.as<float>());
+            onUpdate(key);
+            return;
+        }
+    }
+
+    // Convenience overload for float values — avoids constructing a JsonDocument
+    // at the call site (used in tests and by ModuleManager internally).
+    void setControl(const char* key, float value) {
+        for (uint8_t i = 0; i < controlCount_; ++i) {
+            if (strcmp(controls_[i].key, key) != 0) continue;
+            writeThrough(controls_[i], value);
+            onUpdate(key);
+            return;
+        }
+    }
+
+    // Called by setControl() after the backing field is updated.
+    // Override to recompute derived values (e.g. a lookup table after frequency changes).
+    virtual void onUpdate(const char* /*key*/) {}
+
+    // Populate 'out' with the module's JSON schema: name, schema version, and a
+    // controls array. The caller adds the "id" field (only ModuleManager knows it).
+    void getSchema(JsonObject out) const {
+        out["name"]   = name();
+        out["schema"] = "0.1";
+        JsonArray arr = out["controls"].to<JsonArray>();
+        for (uint8_t i = 0; i < controlCount_; ++i) {
+            const ControlDescriptor& d = controls_[i];
+            JsonObject c = arr.add<JsonObject>();
+            c["key"]     = d.key;
+            c["type"]    = d.uiType;
+            c["min"]     = d.minVal;
+            c["max"]     = d.maxVal;
+            c["default"] = d.defVal;
+            switch (d.type) {
+                case CtrlType::Float:
+                    c["value"] = *reinterpret_cast<const float*>(d.ptr); break;
+                case CtrlType::Uint8:
+                    c["value"] = *reinterpret_cast<const uint8_t*>(d.ptr); break;
+                case CtrlType::Uint32:
+                    c["value"] = *reinterpret_cast<const uint32_t*>(d.ptr); break;
+                case CtrlType::Bool:
+                    c["value"] = *reinterpret_cast<const bool*>(d.ptr); break;
+            }
+        }
+    }
+
+    // Clear all registered controls. Call at the start of setup() when the same
+    // instance may be set up more than once (hot-reload scenario).
+    void clearControls() { controlCount_ = 0; }
+
+    uint8_t controlCount() const { return controlCount_; }
+
+protected:
+    static constexpr uint8_t MaxControls = 8;
+    ControlDescriptor controls_[MaxControls] = {};
+    uint8_t           controlCount_          = 0;
+
+private:
+    // Write a float through a typed stored pointer.
+    static void writeThrough(const ControlDescriptor& d, float value) {
+        switch (d.type) {
+            case CtrlType::Float:
+                *reinterpret_cast<float*>(d.ptr) = value; break;
+            case CtrlType::Uint8:
+                *reinterpret_cast<uint8_t*>(d.ptr) = (uint8_t)value; break;
+            case CtrlType::Uint32:
+                *reinterpret_cast<uint32_t*>(d.ptr) = (uint32_t)value; break;
+            case CtrlType::Bool:
+                *reinterpret_cast<bool*>(d.ptr) = (value != 0.0f); break;
+        }
+    }
 };

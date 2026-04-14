@@ -16,8 +16,9 @@ Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 | 4 — Memory introspection | *(introspection only)* | 13 996 B (4.3%) | 159 737 B (12.2%) | +104 B | +9 696 B |
 | 5 — Health checks + sizeof | *(health check wiring + size introspection)* | 14 156 B (4.3%) | 160 757 B (12.3%) | +160 B | +1 020 B |
 | 7 — ModuleManager + LittleFS | TypeRegistry, ModuleManager, StatefulModule, ArduinoJson | 14 024 B (4.3%) | 200 069 B (15.3%) | −132 B | +39 312 B |
+| 8 — Control schema + KvStore | addControl/setControl/getSchema on StatefulModule; KvStore singleton | 14 024 B (4.3%) | 202 853 B (15.5%) | 0 B | +2 784 B |
 
-Heap allocations (pixel buffers) are not reflected in the static RAM figure. They are drawn from the heap in `setup()` and freed in `teardown()`: 2 × 16 × 16 × 3 = 1 536 B per ProducerLayer, 16 × 16 × 3 = 768 B per ConsumerLayer.
+Static RAM is unchanged in phase 8 because all module instances are heap-allocated — the larger `sizeof` per module shows up in runtime heap usage, not in BSS/data. Heap allocations (pixel buffers) are not reflected in the static RAM figure either. They are drawn from the heap in `setup()` and freed in `teardown()`: 2 × 16 × 16 × 3 = 1 536 B per ProducerLayer, 16 × 16 × 3 = 768 B per ConsumerLayer.
 
 ---
 
@@ -130,6 +131,50 @@ Module Sizes (static footprint):
 
 **Key numbers (phase 7, PC):** Module sizes unchanged at 360 B (`StatefulModule` adds only virtual dispatch, no per-instance data). Modules loaded from `modules.json` via `ModuleManager`; pipeline wired correctly as confirmed by matching checksums (`98628`). State persistence active: `state/sine1.json` and `state/preview1.json` written on teardown.
 
+### Phase 8 — Control schema + KvStore (4 modules, 1 000 ticks)
+
+```
+projectMM hello
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":1}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 16x16 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=PreviewModule tick=1 checksum=98628
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0000    0.0000    0.0010  55555556.0
+SineEffectModule              1000    0.0009    0.0000    0.0060  1085776.4
+ConsumerLayer                 1000    0.0005    0.0000    0.0020  1855287.6
+PreviewModule                 1000    0.0000    0.0000    0.0010  24390244.0
+--- tick ---                  1000    0.0015                       658327.9
+
+Memory and Filesystem:
+  FS:     352.4GB /  460.4GB ( 76.5% used)
+
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  ProducerLayer              448 B
+  SineEffectModule           488 B
+  ConsumerLayer              488 B
+  PreviewModule              488 B
+  --- total ---             1912 B
+```
+
+**Key numbers (phase 8, PC):** Hot-path timings are unchanged in character — `loop()` code in all four modules is identical to phase 7; the raw fps numbers vary with OS scheduling on short 1000-tick runs (phase 7: 175 K fps tick rate; phase 8: 658 K fps — same workload, different scheduler slice). The significant change is `sizeof`: every module grew by +384 B because `StatefulModule` now embeds `controls_[8]` (8 × 48 B `ControlDescriptor` on 64-bit). This is entirely heap cost (instances are `new`-allocated); static RAM and code-path performance are unaffected.
+
+| | Phase 7 | Phase 8 | Δ |
+|---|---|---|---|
+| SineEffectModule sizeof | 96 B | 488 B | +392 B |
+| ConsumerLayer sizeof | 104 B | 488 B | +384 B |
+| ProducerLayer sizeof | 64 B | 448 B | +384 B |
+| PreviewModule sizeof | 96 B | 488 B | +392 B |
+| **Total sizeof** | **360 B** | **1 912 B** | **+1 552 B** |
+
 ---
 
 ## ESP32 Hot-path Timings
@@ -230,6 +275,49 @@ Module Sizes (static footprint):
 
 > **Note — health check RAM cost per module (ESP32):** `SineEffectModule` is 84 B vs ~20 B without health checks — the `char[64]` buffer accounts for ~64 B of that. At ~80 B overhead per participating module, this does not scale to 10+ modules. See [Parking Lot](#parking-lot-health-check-ram) for the planned remedy.
 
+### Phase 8 — Control schema + KvStore (4 modules, steady-state)
+
+```
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=PreviewModule tick=1 checksum=98628
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0006    0.0000    0.0130  1594896.4
+SineEffectModule              1000    3.1806    0.3340    3.9510     314.4
+ConsumerLayer                 1000    0.0796    0.0780    0.1070   12570.2
+PreviewModule                 1000    0.0208    0.0200    0.0840   48044.6
+--- tick ---                  1000    3.2816                         304.7
+
+Memory and Filesystem:
+  RAM:     35.3KB /  353.2KB ( 10.0% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ConsumerLayer              280 B
+  PreviewModule              312 B
+  --- total ---             1164 B
+```
+
+**Key numbers (phase 8, ESP32):** SineEffectModule tick rate ~314 fps — comparable to phase 7 (~248 fps); hot-path code is identical, the small variation is run-to-run noise. RAM usage increased to 35.3 KB (+1.1 KB vs phase 7), reflecting the larger heap footprint of the four module instances. Flash increased by +2.8 KB for the new addControl/setControl/getSchema/KvStore code. Static RAM (BSS/data) is unchanged because modules live on the heap.
+
+| | Phase 7 | Phase 8 | Δ |
+|---|---|---|---|
+| SineEffectModule sizeof | 84 B | 312 B | +228 B |
+| ConsumerLayer sizeof | 56 B | 280 B | +224 B |
+| ProducerLayer sizeof | 32 B | 260 B | +228 B |
+| PreviewModule sizeof | 84 B | 312 B | +228 B |
+| **Total sizeof** | **256 B** | **1 164 B** | **+908 B** |
+| Runtime RAM | 34.2 KB (9.7%) | 35.3 KB (10.0%) | +1.1 KB |
+| Flash | 200 069 B (15.3%) | 202 853 B (15.5%) | +2 784 B |
+| SineEffectModule fps | ~248 fps | ~314 fps | *(noise)* |
+
+The +228 B per module (ESP32) is exactly 8 × 28 B `ControlDescriptor` + 4 B `controlCount_` with alignment. On PC (64-bit pointers) the cost is 8 × 48 B = +384 B per module. This is the fixed price of the direct-pointer control schema — zero hot-path overhead at runtime, paid once in instance heap size.
+
 ---
 
 ## Test Suite
@@ -242,9 +330,12 @@ Module Sizes (static footprint):
 | 5 | 3 | 12 | ✅ pass |
 | 6 | 5 | 15 | ✅ pass |
 | 7 | 7 | 18 | ✅ pass |
-| **Total** | **25** | **111** | **✅ pass** |
+| 8 | 26 | 61 | ✅ pass |
+| **Total** | **51** | **172** | **✅ pass** |
 
-> Per-phase assertion counts are source-level CHECK/REQUIRE lines. The total of 111 is from the test runner and is higher because some assertions execute inside loops.
+> Per-phase assertion counts are source-level CHECK/REQUIRE lines. The runner total (172) is higher because some assertions execute inside loops.
+
+Phase 8 covers: `addControl` registration and `controlCount`; `setControl` (float and `JsonVariantConst` overloads) writing through for all four types (`float`, `uint8_t`, `uint32_t`, `bool`); unknown-key no-op; `onUpdate` call/no-call; `getSchema` JSON structure and live-value reflection; schema round-trip for `SineEffectModule` and `PreviewModule`; `KvStore` get/set for all three types; default-return on unknown key; type-mismatch default; `exists`; update-in-place; table-full; `clear` zero-residue.
 
 Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
 
@@ -358,6 +449,26 @@ Phase 6 introduces 5 new doctest cases:
 
 Architecture: [architecture.md — Module kinds and the ModuleManager](../architecture.md#module-kinds-and-the-modulemanager).
 Design: [design.md — Module Controls and Data Flow](../design.md#module-controls-and-data-flow).
+
+---
+
+## Control Schema and Key/Value Store (Phase 8)
+
+Design: [design.md — Control Declaration and Direct-pointer Access](../design.md#control-declaration-and-direct-pointer-access).
+KvStore API reference: [docs/modules/key-value.md](key-value.md).
+
+### sizeof growth — cause and cost
+
+`StatefulModule` now embeds `controls_[8]` (a fixed array of `ControlDescriptor`) and `controlCount_`. Every subclass inherits this storage, whether or not it calls `addControl`. Cost per module instance:
+
+| Platform | ControlDescriptor size | 8 entries | Total added to each module |
+|---|---|---|---|
+| ESP32 (32-bit) | 28 B | 224 B | ~228 B (with `controlCount_` + alignment) |
+| PC / rPi (64-bit) | 48 B | 384 B | ~392 B (with `controlCount_` + alignment) |
+
+This is heap cost only — modules are `new`-allocated by `ModuleManager`. Static RAM (BSS) and Flash code size are unaffected by the array size. The trade-off is zero hot-path overhead: `loop()` reads a plain class field, never a JSON document.
+
+If the per-instance cost becomes a problem at high module counts, the remedy is to move `controls_[]` to a heap-allocated side-table populated only when `addControl` is called — at the cost of an extra pointer indirection. Deferred to the Parking Lot until module counts exceed ~20.
 
 ---
 

@@ -39,6 +39,8 @@ public:
     const char* name() const override { return "PreviewModule"; }
 
     void setup() override {
+        clearControls();
+        addControl(logEveryN_, "logEveryN", "slider", 1.0f, 1000.0f);
         counter_      = 0;
         lastChecksum_ = 0;
         printf("[%s] setup\n", name());

@@ -93,6 +93,8 @@ HEALTH module=PreviewModule tick=1 checksum=25041
 [ConsumerLayer] teardown
 [PreviewModule] teardown after 1 ticks
 [TypeRegistry] unknown type: BogusModule
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
 [ProducerLayer] setup 4x4
 [SineEffectModule] setup freq=2.00 amp=0.50
 [ConsumerLayer] setup 4x4 with 1 source(s)
@@ -103,8 +105,10 @@ HEALTH module=PreviewModule tick=1 checksum=6051
 [SineEffectModule] teardown
 [ConsumerLayer] teardown
 [PreviewModule] teardown after 1 ticks
-[ModuleManager] could not write state: state/s1.json
-[ModuleManager] could not write state: state/pv1.json
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
 [ProducerLayer] setup 4x4
 [SineEffectModule] setup freq=2.00 amp=0.50
 [ConsumerLayer] setup 4x4 with 1 source(s)
@@ -115,9 +119,23 @@ HEALTH module=PreviewModule tick=1 checksum=6051
 [SineEffectModule] teardown
 [ConsumerLayer] teardown
 [PreviewModule] teardown after 10 ticks
-[ModuleManager] could not write state: state/s1.json
-[ModuleManager] could not write state: state/pv1.json
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 0 ticks
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
 ===============================================================================
-[doctest] test cases:  25 |  25 passed | 0 failed | 0 skipped
-[doctest] assertions: 111 | 111 passed | 0 failed |
+[doctest] test cases:  51 |  51 passed | 0 failed | 0 skipped
+[doctest] assertions: 172 | 172 passed | 0 failed |
 [doctest] Status: SUCCESS!
