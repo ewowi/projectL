@@ -1,15 +1,16 @@
 #pragma once
 #include <cstdio>
 #include "core/Module.h"
-#include "modules/SineEffectModule.h"
+#include "modules/layer/ConsumerLayer.h"
 
 // PreviewModule — consumer.
-// Reads from a SineEffectModule's ready channel each loop() and logs a
-// checksum of the frame. No UI yet; the checksum confirms the consumer sees
-// the buffer the producer wrote.
+// Reads the blended output from a ConsumerLayer each loop() and logs a checksum
+// of the frame. Knows nothing about specific effect modules — the ConsumerLayer
+// is the only dependency.
+// See docs/modules/preview-module.md.
 class PreviewModule : public Module {
 public:
-    explicit PreviewModule(SineEffectModule* source, uint32_t logEveryN = 100)
+    explicit PreviewModule(ConsumerLayer* source, uint32_t logEveryN = 100)
         : source_(source), logEveryN_(logEveryN) {}
 
     const char* name() const override { return "PreviewModule"; }
@@ -39,8 +40,8 @@ public:
     uint32_t counter()      const { return counter_; }
 
 private:
-    SineEffectModule* source_;
-    uint32_t          logEveryN_;
-    uint32_t          counter_      = 0;
-    uint32_t          lastChecksum_ = 0;
+    ConsumerLayer* source_;
+    uint32_t       logEveryN_;
+    uint32_t       counter_      = 0;
+    uint32_t       lastChecksum_ = 0;
 };

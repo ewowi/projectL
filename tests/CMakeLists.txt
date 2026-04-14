@@ -15,6 +15,7 @@ add_executable(tests
     test_phase1.cpp
     test_phase2.cpp
     test_phase3.cpp
+    test_phase4.cpp
 )
 target_include_directories(tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(tests PRIVATE core)

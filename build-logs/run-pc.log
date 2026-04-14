@@ -1,6 +1,8 @@
 projectMM hello
 [HelloModule] setup
-[SineEffectModule] setup 16x16
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 16x16 with 1 source(s)
 [PreviewModule] setup
 [HelloModule] tick 100
 [PreviewModule] tick 100 checksum 98844
@@ -24,10 +26,14 @@ projectMM hello
 [PreviewModule] tick 1000 checksum 98616
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-HelloModule                   1000    0.0001    0.0000    0.0030  17857142.0
-SineEffectModule              1000    0.0061    0.0040    0.2800  162760.4
-PreviewModule                 1000    0.0003    0.0000    0.1120  3289473.8
---- tick ---                  1000    0.0065                      153751.5
+HelloModule                   1000    0.0000    0.0000    0.0010  40000000.0
+ProducerLayer                 1000    0.0000    0.0000    0.0010  45454544.0
+SineEffectModule              1000    0.0011    0.0010    0.0020  931098.7
+ConsumerLayer                 1000    0.0007    0.0000    0.0010  1512859.2
+PreviewModule                 1000    0.0000    0.0000    0.0010  22727272.0
+--- tick ---                  1000    0.0018                      547645.1
 [HelloModule] teardown after 1000 ticks
+[ProducerLayer] teardown
 [SineEffectModule] teardown
+[ConsumerLayer] teardown
 [PreviewModule] teardown after 1000 ticks

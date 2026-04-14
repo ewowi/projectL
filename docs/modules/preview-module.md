@@ -1,12 +1,12 @@
 # PreviewModule
 
-> A consumer Module that reads from a producer's ready channel each loop() and logs a checksum of the frame. No UI in phase 3 — the checksum confirms the consumer sees the buffer the producer wrote. A WebGL previewer is added in phase 4.
+> A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. A WebGL previewer is added in phase 6.
 
 ---
 
 ## What it does
 
-On each `loop()` call, `PreviewModule` reads the latest `Channel*` from a `SineEffectModule` (via the atomic `readyChannel()` pointer), computes a byte-sum checksum over all pixels, and logs it every N ticks. The varying checksum value confirms that the producer is writing new frames and the consumer is reading them.
+On each `loop()` call, `PreviewModule` reads the latest blended `Channel*` from a `ConsumerLayer` (via the atomic `readyChannel()` pointer), computes a byte-sum checksum over all pixels, and logs it every N ticks. The varying checksum confirms that the producer pipeline is writing new frames and the blend is reaching the preview. The module knows nothing about specific effects — the ConsumerLayer is its only dependency.
 
 ---
 
@@ -14,10 +14,10 @@ On each `loop()` call, `PreviewModule` reads the latest `Channel*` from a `SineE
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `source` | constructor arg | — | Pointer to the `SineEffectModule` to read from |
+| `source` | constructor arg (wiring) | — | `ConsumerLayer*` to read from |
 | `logEveryN` | constructor arg | 100 | Log a checksum line every this many ticks |
 
-JSON schema controls (including a `zoom` slider for the WebGL previewer) are added in phase 4.
+`source` is a data-flow input (wired before `setup()`). JSON schema controls (including a `zoom` slider for the WebGL previewer) are added in phase 6.
 
 ---
 
@@ -27,32 +27,17 @@ Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels 
 
 ---
 
-## Build and run results (phase 3)
+## Build and run results
 
-### PC
+See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
 
-```
-PreviewModule                 1000    0.0002    0.0000    0.0010  6451613.0
-[PreviewModule] tick 100 checksum 98844
-[PreviewModule] tick 200 checksum 98166
-...
-```
-
-### ESP32
-
-```
-PreviewModule                 1000    0.0206    0.0190    0.0690   48555.5
-[PreviewModule] tick 100 checksum 98844
-[PreviewModule] tick 200 checksum 98166
-...
-```
-
-The checksum oscillates as the sine wave animates — confirming producer frames are reaching the consumer. Full logs: [build-logs/run-pc.log](../../build-logs/run-pc.log), [build-logs/run-esp32.log](../../build-logs/run-esp32.log).
+**Phase 3 summary — PC:** ~6.5 M fps own (sub-microsecond). **ESP32:** ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. **Phase 4 summary — ESP32:** ~47.7 K fps (unchanged; ConsumerLayer, not PreviewModule, owns the blend cost).
 
 ---
 
 ## Source
 
 - [src/modules/PreviewModule.h](../../src/modules/PreviewModule.h)
-- [src/modules/SineEffectModule.h](../../src/modules/SineEffectModule.h)
+- [src/modules/layer/ConsumerLayer.h](../../src/modules/layer/ConsumerLayer.h)
 - [tests/test_phase3.cpp](../../tests/test_phase3.cpp)
+- [tests/test_phase4.cpp](../../tests/test_phase4.cpp)

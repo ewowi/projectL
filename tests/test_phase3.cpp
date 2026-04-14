@@ -1,56 +1,77 @@
-// Phase 3 tests — Channels array, SineEffectModule, PreviewModule.
+// Phase 3 tests — updated for phase 4 layer API.
+// SineEffectModule now writes into a ProducerLayer; PreviewModule reads from a ConsumerLayer.
+// The same behaviors are verified: determinism, zero residue, producer→consumer checksum.
 
 #include <doctest/doctest.h>
-#include "core/Channel.h"
+#include "modules/layer/ProducerLayer.h"
+#include "modules/layer/ConsumerLayer.h"
 #include "modules/SineEffectModule.h"
 #include "modules/PreviewModule.h"
 
 TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude") {
-    SineEffectModule m(4, 4, 1.0f, 1.0f);
+    ProducerLayer    layer(4, 4);
+    SineEffectModule m(&layer, 1.0f, 1.0f);
 
+    layer.setup();
     m.setup();
-    m.loop();  // tick 0
-    Channel* ch = m.readyChannel();
+    m.loop();
+    Channel* ch = layer.readyChannel();
     REQUIRE(ch != nullptr);
     uint32_t cs1 = ch->checksum();
 
     // Tear down and repeat: tick 0 must produce the identical checksum.
     m.teardown();
-    CHECK(m.readyChannel() == nullptr);
+    layer.teardown();
+    CHECK(layer.readyChannel() == nullptr);
 
+    layer.setup();
     m.setup();
     m.loop();
-    ch = m.readyChannel();
+    ch = layer.readyChannel();
     REQUIRE(ch != nullptr);
     CHECK(ch->checksum() == cs1);
+
     m.teardown();
+    layer.teardown();
 }
 
 TEST_CASE("SineEffectModule - zero residue after teardown") {
-    SineEffectModule m(8, 8);
+    ProducerLayer    layer(8, 8);
+    SineEffectModule m(&layer, 1.0f, 1.0f);
+
+    layer.setup();
     m.setup();
     for (int i = 0; i < 5; ++i) m.loop();
     m.teardown();
-    CHECK(m.readyChannel() == nullptr);
+    layer.teardown();
+    CHECK(layer.readyChannel() == nullptr);
 }
 
-TEST_CASE("PreviewModule - consumer sees producer's frame checksum") {
-    SineEffectModule producer(8, 8, 1.0f, 1.0f);
-    PreviewModule    consumer(&producer, 9999);  // suppress logging
+TEST_CASE("PreviewModule - consumer sees producer frame checksum via layers") {
+    ProducerLayer    producer(8, 8);
+    ConsumerLayer    consumer(8, 8);
+    SineEffectModule effect(&producer, 1.0f, 1.0f);
+    PreviewModule    preview(&consumer, 9999);  // suppress logging
 
+    consumer.addSource(&producer);
     producer.setup();
+    effect.setup();
     consumer.setup();
+    preview.setup();
 
-    producer.loop();
-    Channel* ch = producer.readyChannel();
+    effect.loop();   // writes into producer
+    consumer.loop(); // blends producer into consumer
+    Channel* ch = consumer.readyChannel();
     REQUIRE(ch != nullptr);
     uint32_t expected = ch->checksum();
 
-    consumer.loop();
-    CHECK(consumer.lastChecksum() == expected);
+    preview.loop();
+    CHECK(preview.lastChecksum() == expected);
 
-    producer.teardown();
+    preview.teardown();
     consumer.teardown();
-    CHECK(consumer.lastChecksum() == 0);
-    CHECK(consumer.counter() == 0);
+    effect.teardown();
+    producer.teardown();
+    CHECK(preview.lastChecksum() == 0);
+    CHECK(preview.counter() == 0);
 }

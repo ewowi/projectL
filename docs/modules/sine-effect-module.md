@@ -1,6 +1,6 @@
 # SineEffectModule
 
-> A 2D sine-wave effect producer. Writes greyscale RGB values into a double-buffered channels array each loop(). Used as the first production-style Module and as the producer half of the phase 3 walking skeleton.
+> A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers.
 
 ---
 
@@ -13,7 +13,7 @@ v = amplitude × sin(frequency × (x + y + tick))
 pixel = RGB{ v→[0,255], same, same }
 ```
 
-`tick` increments every loop, so the pattern animates smoothly. The completed frame is published atomically via a `Channel*` pointer so a consumer running on a separate thread or core can read it without a lock (double-buffer pattern).
+`tick` increments every loop, so the pattern animates smoothly. The module writes directly into the `ProducerLayer` it was wired to — it calls `acquireWriteBuffer()`, fills the pixels, then calls `publish()`. The ProducerLayer owns the double buffer and the atomic hand-off; `SineEffectModule` owns no pixel memory.
 
 ---
 
@@ -21,28 +21,17 @@ pixel = RGB{ v→[0,255], same, same }
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `width` | constructor arg | — | Grid width in pixels |
-| `height` | constructor arg | — | Grid height in pixels |
-| `frequency` | constructor arg | 1.0 | Spatial + temporal frequency of the sine wave |
-| `amplitude` | constructor arg | 1.0 | Amplitude (1.0 = full range 0–255) |
+| `layer` | constructor arg (wiring) | — | `ProducerLayer*` to write into; width/height come from the layer |
+| `frequency` | constructor arg (control) | 1.0 | Spatial + temporal frequency of the sine wave |
+| `amplitude` | constructor arg (control) | 1.0 | Amplitude (1.0 = full range 0–255) |
 
-JSON schema controls are added in phase 4.
-
----
-
-## Consumer interface
-
-```cpp
-Channel* readyChannel() const;  // atomic read — safe to call from any thread
-```
-
-Returns a pointer to the latest completed frame, or `nullptr` before the first `loop()`.
+`layer` is a data-flow input (wired before `setup()`). `frequency` and `amplitude` are controls (will be JSON-schema-described and persisted in phase 5). Constructor args are a phase 4 shortcut; phase 5 replaces them with ModuleManager injection.
 
 ---
 
 ## Platform notes
 
-Uses `sinf()` and `new`/`delete`. On ESP32, `sinf` uses the hardware FPU but the 16×16 grid still takes ~3.9 ms/frame (~257 fps). On PC the same grid takes ~0.005 ms/frame (~203 K fps) — Clang vectorises the inner loop automatically.
+Uses `sinf()`. The module owns no pixel memory — allocation is in `ProducerLayer`. On ESP32, `sinf` uses the hardware FPU; a 16×16 grid takes ~3.9 ms/frame (~316 fps including layer write). On PC the same grid takes ~0.0014 ms/frame (~714 K fps) — Clang vectorises the inner loop automatically.
 
 ---
 
@@ -57,27 +46,19 @@ The heap allocation for the two pixel buffers (2 × 16 × 16 × 3 = 1 536 bytes)
 
 ---
 
-## Build and run results (phase 3)
+## Build and run results
 
-### PC
+See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
 
-```
-SineEffectModule              1000    0.0049    0.0040    0.0350  203045.7
-```
-
-### ESP32
-
-```
-SineEffectModule              1000    3.1610    0.3220    3.9300     316.4
-```
-
-Full logs: [build-logs/build-esp32.log](../../build-logs/build-esp32.log), [build-logs/run-esp32.log](../../build-logs/run-esp32.log), [build-logs/run-pc.log](../../build-logs/run-pc.log).
+**Phase 3 summary — PC:** ~203 K fps own (0.005 ms avg). **ESP32:** ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). **Phase 4 summary — PC:** ~734 K fps own (0.0014 ms avg). **ESP32:** ~251 fps own (3.98 ms avg).
 
 ---
 
 ## Source
 
 - [src/modules/SineEffectModule.h](../../src/modules/SineEffectModule.h)
-- [src/core/Channel.h](../../src/core/Channel.h)
-- [src/core/RGB.h](../../src/core/RGB.h)
+- [src/modules/layer/ProducerLayer.h](../../src/modules/layer/ProducerLayer.h)
+- [src/modules/layer/Channel.h](../../src/modules/layer/Channel.h)
+- [src/modules/layer/RGB.h](../../src/modules/layer/RGB.h)
 - [tests/test_phase3.cpp](../../tests/test_phase3.cpp)
+- [tests/test_phase4.cpp](../../tests/test_phase4.cpp)

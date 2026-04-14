@@ -306,7 +306,7 @@ These names are working names and may be renamed later. They were chosen over Mo
 
 Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The former phase 4 scope (JSON schema and served frontend) moves to phase 6, and the former phase 5 scope (key/value table) moves to phase 7. The new phases 4 and 5 land the architectural decisions from iteration 6.
 
-### Phase 4 — Layer refactor
+### Phase 4 — Layer refactor ✅
 
 **Goal:** remove domain-specific types from `src/core/` and replace direct module references with Layer references.
 
@@ -319,6 +319,8 @@ Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The
 - Doc pages for `ProducerLayer` and `ConsumerLayer`. Update `SineEffectModule` and `PreviewModule` pages.
 
 **Done when:** the phase 3 demo still runs end-to-end, but routed through layers, and no module holds a pointer to a concrete sibling module type.
+
+**Results:** 13 test cases, 86 assertions, all passing. PC tick rate ~434 K fps (5 modules). `RGB` and `Channel` live in `src/modules/layer/`; `src/core/` contains no domain types. Logs: [build-logs/run-pc.log](../build-logs/run-pc.log), [build-logs/run-tests.log](../build-logs/run-tests.log).
 
 ### Phase 5 — ModuleManager and persistent configuration
 

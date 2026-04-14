@@ -2,12 +2,13 @@
 #include <cstdint>
 #include "RGB.h"
 
-// A channel is a 2D array of RGB pixels with width/height metadata.
-// The pixels array is owned by the Module that allocates it (setup/teardown).
+// A 2D array of RGB pixels with width/height metadata.
+// Owned by a ProducerLayer or ConsumerLayer, never by an effect module.
+// See docs/architecture.md#layers--producerlayer-and-consumerlayer.
 struct Channel {
     uint16_t width  = 0;
     uint16_t height = 0;
-    RGB*     pixels = nullptr;  // width * height elements
+    RGB*     pixels = nullptr;  // width * height elements, owned by the Layer
 
     uint32_t size() const { return (uint32_t)width * height; }
 
