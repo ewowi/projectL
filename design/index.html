@@ -561,6 +561,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Module Controls and Data Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#control-declaration-and-direct-pointer-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Control Declaration and Direct-pointer Access
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -575,7 +592,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ui-description-json-from-the-backend" class="md-nav__link">
+  <a href="#ui-description--json-from-the-backend" class="md-nav__link">
     <span class="md-ellipsis">
       
         UI Description — JSON from the Backend
@@ -872,14 +889,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/hello-module/" class="md-nav__link">
+      <a href="../modules/stateful-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    HelloModule
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
   
 
     
@@ -1085,6 +1130,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Module Controls and Data Flow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#control-declaration-and-direct-pointer-access" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Control Declaration and Direct-pointer Access
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1099,7 +1161,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ui-description-json-from-the-backend" class="md-nav__link">
+  <a href="#ui-description--json-from-the-backend" class="md-nav__link">
     <span class="md-ellipsis">
       
         UI Description — JSON from the Backend
@@ -1278,8 +1340,54 @@
 </ul>
 <p><strong>Why the split matters.</strong> Mixing the two leads to the constructor-argument trap: "just pass it in." Constructor arguments cannot be the source of either kind of value, because at boot the runtime does not yet know which Modules will exist, let alone what to pass them. Both controls and data-flow inputs must be settable on an already-constructed object. That is why Modules are <a href="#module-lifecycle">default-constructible</a>.</p>
 <p><strong>Lifecycle.</strong> The <a href="../architecture/#module-kinds-and-the-modulemanager">ModuleManager</a> constructs each Module, then injects controls (from the persisted config or defaults), then wires data-flow inputs (resolving Layer references), then calls <code>setup()</code>. By the time <code>setup()</code> runs, every input the Module declared is in place — <code>setup()</code> never has to ask "do I have my config yet?"</p>
-<p><strong>Declaration.</strong> Each Module declares its controls (id, type, default, range) and its data-flow inputs (which Layer types it writes into or reads from) as part of its definition. The control declarations double as the JSON schema served to the frontend. The exact declaration mechanism — static table, virtual method, registration macro — is decided when iteration 7 phase 5 implements the ModuleManager.</p>
-<p><strong>Access.</strong> Inside <code>loop()</code>, controls are read through accessors (e.g. <code>frequency()</code>), not through constructor-stored fields. This keeps the path from "user changes a slider" to "next loop sees the new value" trivial: the ModuleManager updates the backing field, the accessor returns it, no notification dance required.</p>
+<p><strong>Declaration.</strong> Each Module declares its controls and data-flow inputs by overriding methods on <code>StatefulModule</code> (<a href="https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h"><code>src/core/StatefulModule.h</code></a>), which extends <code>Module</code> with four virtual methods (all default to no-ops):</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Called by</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setProps(JsonObjectConst)</code></td>
+<td>ModuleManager, before <code>setup()</code></td>
+<td>Inject construction-time parameters from <code>modules.json "props"</code></td>
+</tr>
+<tr>
+<td><code>setInput(key, Module*)</code></td>
+<td>ModuleManager, before <code>setup()</code></td>
+<td>Wire a named data-flow input (e.g. <code>"layer"</code> → <code>ProducerLayer*</code>)</td>
+</tr>
+<tr>
+<td><code>loadState(JsonObjectConst)</code></td>
+<td>ModuleManager, before <code>setup()</code></td>
+<td>Restore persisted controls from <code>state/&lt;id&gt;.json</code></td>
+</tr>
+<tr>
+<td><code>saveState(JsonObject)</code></td>
+<td>ModuleManager, on <code>teardown()</code></td>
+<td>Serialise current controls to <code>state/&lt;id&gt;.json</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>setProps</code> and <code>setInput</code> correspond to the controls / data-flow split above. <code>loadState</code> / <code>saveState</code> are the persistence hooks; the runtime (not the Module) owns reading and writing the file.</p>
+<p><strong>Access.</strong> Inside <code>loop()</code>, controls are read through plain class fields (e.g. <code>frequency_</code>), not through JSON lookups. This keeps the hot path free of allocation and map traversal: the ModuleManager writes the value through a stored pointer, the field holds the new value, the next <code>loop()</code> call reads it directly.</p>
+<h3 id="control-declaration-and-direct-pointer-access">Control Declaration and Direct-pointer Access<a class="headerlink" href="#control-declaration-and-direct-pointer-access" title="Permanent link">&para;</a></h3>
+<p>Adapted from MoonLight's <code>addControl</code> / <code>updateControl</code> pattern (<a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L77">Nodes.h</a>, <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/utilities/PureFunctions.h#L183">PureFunctions.h</a>), projectMM uses <strong>direct-pointer binding</strong> to eliminate per-tick JSON lookups on the hot path:</p>
+<ul>
+<li><strong><code>addControl(variable, name, type, min, max)</code></strong> — called in <code>setup()</code>. Registers the control in the module's JSON schema <em>and</em> stores the memory address of the class variable as an opaque pointer alongside the control descriptor.</li>
+<li><strong><code>setControl(key, value)</code></strong> — called by the ModuleManager when a control change arrives (from UI, REST, or MQTT). Looks up the stored pointer by key, type-dispatches, and writes the new value directly into the class field. Optionally calls <code>onUpdate(key)</code>.</li>
+<li><strong><code>virtual onUpdate(const char* key)</code></strong> — override to react when a specific control changes (e.g. recompute a derived lookup table after <code>frequency</code> is updated). Default is a no-op.</li>
+</ul>
+<p><strong>Why direct-pointer binding:</strong>
+- <code>loop()</code> reads a plain <code>float frequency_</code> — zero JSON overhead per tick, no map lookup.
+- Control metadata (label, min, max, type) lives only in the schema; it is not duplicated alongside the field.
+- <code>saveState</code> / <code>loadState</code> iterate the registered control descriptors automatically, so modules do not manage serialisation by hand.
+- The pattern is proven at scale in MoonLight and fits within the ESP32 heap budget.</p>
+<p><strong><code>setControl</code> placement:</strong> <code>setControl</code> and <code>addControl</code> live on <code>StatefulModule</code>. Each module owns its control bindings; <code>StatefulModule</code> is the natural home because it already owns <code>loadState</code> / <code>saveState</code>.</p>
+<p><strong>Debounce and write coalescing.</strong> Slider drags produce many rapid <code>setControl</code> calls. Writing a JSON file per call would wear flash and block the hot path. The debounce timer lives in <strong>ModuleManager</strong> — the orchestrating layer that owns all filesystem interaction. After each <code>setControl</code> the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call. Individual modules are unaware of the debounce. See also <a href="../architecture/#state-persistence">State Persistence</a>.</p>
 <hr />
 <h2 id="naming-the-unit-module">Naming the Unit: "Module"<a class="headerlink" href="#naming-the-unit-module" title="Permanent link">&para;</a></h2>
 <p>This document uses <strong>Module</strong>. It is the clearest term given our history (WLED usermods, MoonLight Nodes) and avoids collisions with "Process" (OS process) and "Task" (FreeRTOS task).</p>
@@ -1290,7 +1398,7 @@
 <li>"Node" has historical weight from MoonLight but is also overloaded (Node.js, graph nodes).</li>
 </ul>
 <hr />
-<h2 id="ui-description-json-from-the-backend">UI Description — JSON from the Backend<a class="headerlink" href="#ui-description-json-from-the-backend" title="Permanent link">&para;</a></h2>
+<h2 id="ui-description--json-from-the-backend">UI Description — JSON from the Backend<a class="headerlink" href="#ui-description--json-from-the-backend" title="Permanent link">&para;</a></h2>
 <p>Each Module publishes a JSON document describing its controls. The frontend renders that document into a UI. No Module ships hand-written HTML.</p>
 <p><strong>Why JSON-driven:</strong></p>
 <ul>

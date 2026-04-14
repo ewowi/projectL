@@ -703,14 +703,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../hello-module/" class="md-nav__link">
+      <a href="../stateful-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    HelloModule
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
   
 
     
@@ -1075,7 +1103,7 @@
 
 <h1 id="previewmodule">PreviewModule<a class="headerlink" href="#previewmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. A WebGL previewer is added in phase 6.</p>
+<p>A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. Phase 7 adds ModuleManager wiring and state persistence.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1086,7 +1114,7 @@
 <thead>
 <tr>
 <th>Parameter</th>
-<th>Type</th>
+<th>Source</th>
 <th>Default</th>
 <th>Description</th>
 </tr>
@@ -1094,19 +1122,19 @@
 <tbody>
 <tr>
 <td><code>source</code></td>
-<td>constructor arg (wiring)</td>
+<td><code>setInput("source", ...)</code></td>
 <td>—</td>
 <td><code>ConsumerLayer*</code> to read from</td>
 </tr>
 <tr>
 <td><code>logEveryN</code></td>
-<td>constructor arg</td>
+<td><code>setProps</code> / <code>loadState</code></td>
 <td>100</td>
 <td>Log a checksum line every this many ticks</td>
 </tr>
 </tbody>
 </table>
-<p><code>source</code> is a data-flow input (wired before <code>setup()</code>). JSON schema controls (including a <code>zoom</code> slider for the WebGL previewer) are added in phase 6.</p>
+<p><code>source</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> entry in <code>modules.json</code>. <code>logEveryN</code> is a persisted control: set by <code>setProps()</code> and/or <code>loadState()</code>, saved by <code>saveState()</code> to <code>state/&lt;id&gt;.json</code>.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
 <p>Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels takes ~0.02 ms on ESP32 (~48 K fps) and is sub-microsecond on PC.</p>
@@ -1117,10 +1145,11 @@
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../src/modules/PreviewModule.h">src/modules/PreviewModule.h</a></li>
-<li><a href="../../src/modules/layer/ConsumerLayer.h">src/modules/layer/ConsumerLayer.h</a></li>
-<li><a href="../../tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
-<li><a href="../../tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/PreviewModule.h">src/modules/PreviewModule.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h">src/modules/layer/ConsumerLayer.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
 </ul>
 
 

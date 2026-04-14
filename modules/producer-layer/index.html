@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/modules/producer-layer/">
       
       
-        <link rel="prev" href="../hello-module/">
+        <link rel="prev" href="../module-manager/">
       
       
         <link rel="next" href="../consumer-layer/">
@@ -703,14 +703,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../hello-module/" class="md-nav__link">
+      <a href="../stateful-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    HelloModule
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
   
 
     
@@ -817,6 +845,17 @@
     <span class="md-ellipsis">
       
         Consumer interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#props-phase-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Props (phase 7)
       
     </span>
   </a>
@@ -1054,6 +1093,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#props-phase-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Props (phase 7)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lifecycle" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1119,7 +1169,7 @@
 
 <h1 id="producerlayer">ProducerLayer<a class="headerlink" href="#producerlayer" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>Owns a double-buffered pixel array that an effect writes into. Introduced in phase 4 as part of the Layer refactor — effects no longer manage their own buffers, and consumers never hold pointers to specific effect types.</p>
+<p>Owns a double-buffered pixel array that an effect writes into. Introduced in phase 4 as part of the Layer refactor — effects no longer manage their own buffers, and consumers never hold pointers to specific effect types. Phase 7 adds ModuleManager wiring via <code>setProps</code>.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1136,6 +1186,33 @@
 </code></pre></div>
 <p>Returns the latest completed frame, or <code>nullptr</code> before the first <code>publish()</code>.</p>
 <hr />
+<h2 id="props-phase-7">Props (phase 7)<a class="headerlink" href="#props-phase-7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Source</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code></td>
+<td><code>setProps</code></td>
+<td>0</td>
+<td>Buffer width in pixels; must be set before <code>setup()</code></td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td><code>setProps</code></td>
+<td>0</td>
+<td>Buffer height in pixels; must be set before <code>setup()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Props are injected by the ModuleManager from the <code>modules.json "props"</code> object. <code>ProducerLayer</code> has no persisted state (<code>saveState</code> / <code>loadState</code> are not overridden).</p>
+<hr />
 <h2 id="lifecycle">Lifecycle<a class="headerlink" href="#lifecycle" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1147,7 +1224,11 @@
 <tbody>
 <tr>
 <td>construction</td>
-<td>Stores <code>width</code> and <code>height</code>; no allocation</td>
+<td>No allocation; <code>width</code> and <code>height</code> default to 0</td>
+</tr>
+<tr>
+<td><code>setProps()</code></td>
+<td>Sets <code>width</code> and <code>height</code> from <code>modules.json "props"</code></td>
 </tr>
 <tr>
 <td><code>setup()</code></td>
@@ -1177,10 +1258,11 @@
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
-<li><a href="../../src/modules/layer/Channel.h">src/modules/layer/Channel.h</a></li>
-<li><a href="../../src/modules/layer/RGB.h">src/modules/layer/RGB.h</a></li>
-<li><a href="../../tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h">src/modules/layer/Channel.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h">src/modules/layer/RGB.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
 </ul>
 
 

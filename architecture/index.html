@@ -622,7 +622,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#layers-producerlayer-and-consumerlayer" class="md-nav__link">
+  <a href="#layers--producerlayer-and-consumerlayer" class="md-nav__link">
     <span class="md-ellipsis">
       
         Layers — ProducerLayer and ConsumerLayer
@@ -675,6 +675,17 @@
     <span class="md-ellipsis">
       
         Frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pixel-data-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pixel Data Transport
       
     </span>
   </a>
@@ -994,14 +1005,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/hello-module/" class="md-nav__link">
+      <a href="../modules/stateful-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    HelloModule
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
   
 
     
@@ -1295,7 +1334,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#layers-producerlayer-and-consumerlayer" class="md-nav__link">
+  <a href="#layers--producerlayer-and-consumerlayer" class="md-nav__link">
     <span class="md-ellipsis">
       
         Layers — ProducerLayer and ConsumerLayer
@@ -1348,6 +1387,17 @@
     <span class="md-ellipsis">
       
         Frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pixel-data-transport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pixel Data Transport
       
     </span>
   </a>
@@ -1518,6 +1568,25 @@
 <li><strong>Application modules</strong> are the user-configurable set: light effects, Layers, drivers, sensors. Their presence and ordering is controlled by a persistent configuration document, not by source code.</li>
 </ul>
 <p>The <strong>ModuleManager</strong> is a system module that owns the persistent application configuration (JSON document on the filesystem), instantiates application modules from it via a type registry, injects their controls from storage, wires their data-flow inputs (see <a href="#inter-module-communication">Inter-module Communication</a>), and calls <code>scheduler.add()</code> on each during its own <code>setup()</code>. Runtime add/remove is a later concern; initial scope is boot-time configuration.</p>
+<p><strong>Implemented in Phase 7.</strong> <a href="https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h"><code>src/core/ModuleManager.h</code></a> drives a three-pass <code>setup()</code>:</p>
+<ol>
+<li><strong>Create</strong> — parse <code>modules.json</code>; for each entry call <code>TypeRegistry::create(type)</code> then <code>setProps(props)</code>.</li>
+<li><strong>Wire</strong> — resolve <code>"inputs"</code> references by id; call <code>setInput(key, sourceModule)</code> for each connection.</li>
+<li><strong>State + register</strong> — load <code>state/&lt;id&gt;.json</code> if present (calls <code>loadState()</code>), then <code>scheduler.add()</code>.</li>
+</ol>
+<p><code>teardown()</code> serialises each module's state to <code>state/&lt;id&gt;.json</code> (via <code>saveState()</code>), then keeps the <code>owned_</code> unique_ptr list alive until the Scheduler finishes calling teardown on each module. <code>owned_.clear()</code> happens at the start of the next <code>setup()</code>.</p>
+<p><strong>TypeRegistry</strong> (<a href="https://github.com/ewowi/projectMM/blob/main/src/core/TypeRegistry.h"><code>src/core/TypeRegistry.h</code></a>) maps type-name strings to zero-argument factory functions. Modules self-register via the <code>REGISTER_MODULE(TypeName)</code> macro in <a href="https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp"><code>src/modules/ModuleRegistrations.cpp</code></a>, which is compiled directly into each executable (not into the <code>core</code> static library) to prevent the linker from dead-stripping the static initializers.</p>
+<p><strong>Config file format</strong> (<code>data/modules.json</code>): a JSON array where each object has <code>"id"</code>, <code>"type"</code>, optional <code>"props"</code> (construction-time parameters), and optional <code>"inputs"</code> (data-flow wiring by module id). Array order is the scheduler execution order.</p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ProducerLayer&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">}},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sine1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SineEffectModule&quot;</span><span class="p">,</span>
+<span class="w">   </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;frequency&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">}},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ConsumerLayer&quot;</span><span class="p">,</span>
+<span class="w">   </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">}},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;preview1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PreviewModule&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="p">}}</span>
+<span class="p">]</span>
+</code></pre></div>
+<p><strong>State files</strong> live at <code>state/&lt;id&gt;.json</code> alongside the running binary (or in LittleFS root on ESP32). The <code>state/</code> directory is created automatically on first write.</p>
 <p><strong>ModuleManager and Scheduler are kept separate.</strong> The <a href="#module-runtime-core">Scheduler</a> stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public <code>add()</code> / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See <a href="../iterations/#iteration-6--analysis-follow-up-to-phase-3">iterations.md — Iteration 6</a>.</p>
 <h3 id="hot-path">Hot Path<a class="headerlink" href="#hot-path" title="Permanent link">&para;</a></h3>
 <p>The hot path is the sequence executed every scheduler tick:</p>
@@ -1542,7 +1611,7 @@
 <li><strong>Generic typed values</strong> (control parameters, shared scalars, small structs) — passed through a <strong>typed key/value table</strong> with fixed-size slots. This is the minimum viable replacement for MoonLight's ad-hoc <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175">SharedData</a>: rich enough to cover known cases, small and predictable enough for the hot path. A richer mechanism is only added if a real Module proves it is needed.</li>
 </ul>
 <p><strong>Constraint:</strong> fast and small, hot-path compatible. No dynamic allocation on the hot path itself; allocation happens in <code>setup()</code>.</p>
-<h4 id="layers-producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer<a class="headerlink" href="#layers-producerlayer-and-consumerlayer" title="Permanent link">&para;</a></h4>
+<h4 id="layers--producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer<a class="headerlink" href="#layers--producerlayer-and-consumerlayer" title="Permanent link">&para;</a></h4>
 <p>A <strong>Layer</strong> is a Module whose job is to own a channels array and mediate bulk data between other Modules. Effects never hold pointers to each other and never allocate their own pixel buffers; they write into, or read from, a Layer. The Layer concept replaces the phase 3 design where every effect module owned its own double buffer and consumers held pointers to specific producers.</p>
 <p>Two concrete subtypes (working names, subject to rename):</p>
 <ul>
@@ -1567,6 +1636,41 @@
 <h3 id="frontend">Frontend<a class="headerlink" href="#frontend" title="Permanent link">&para;</a></h3>
 <p>A static HTML/CSS/JS bundle served by the runtime. It fetches each active Module's JSON UI description and renders controls from it. The frontend is not per-Module code — it is a generic interpreter. See <a href="../design/">design.md</a> for the rationale.</p>
 <p>The frontend can also be hosted externally (e.g. a desktop companion that talks to one or more projectMM instances over REST/MQTT). This is a design-time option, not a runtime mode.</p>
+<h3 id="pixel-data-transport">Pixel Data Transport<a class="headerlink" href="#pixel-data-transport" title="Permanent link">&para;</a></h3>
+<p>For bulk pixel data (ConsumerLayer → frontend WebGL previewer), the runtime sends <strong>binary WebSocket frames</strong> — raw RGB bytes with a small fixed header:</p>
+<table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1 byte</td>
+<td>Frame type (0x01 = pixel frame)</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2 bytes</td>
+<td>Width (little-endian uint16)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2 bytes</td>
+<td>Height (little-endian uint16)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>width × height × 3 bytes</td>
+<td>RGB pixels, row-major</td>
+</tr>
+</tbody>
+</table>
+<p>At 16×16 = 256 pixels the frame is 773 bytes. At 128×128 = 16 384 pixels it is 49 157 bytes — well within a single WebSocket frame and fast enough to sustain 50 Hz on both ESP32 (ESPAsyncWebServer) and PC (cpp-httplib).</p>
+<p><strong>Rationale:</strong> JSON encoding of the same data is 3–5× larger on the wire and requires parsing before upload to a WebGL texture. A typed binary frame maps directly to a <code>Uint8Array</code> → <code>gl.texImage2D</code> call in JS with no intermediate conversion. This scales to future resolutions (e.g. 512×512) without a protocol change — only the frame payload grows.</p>
 <hr />
 <h2 id="platform-targets">Platform Targets<a class="headerlink" href="#platform-targets" title="Permanent link">&para;</a></h2>
 <table>

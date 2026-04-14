@@ -703,14 +703,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../hello-module/" class="md-nav__link">
+      <a href="../stateful-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    HelloModule
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
   
 
     
@@ -830,10 +858,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#wiring" class="md-nav__link">
+  <a href="#props-and-wiring-phase-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Wiring
+        Props and wiring (phase 7)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-wiring-tests-manual-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Direct wiring (tests / manual use)
       
     </span>
   </a>
@@ -1032,10 +1071,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#wiring" class="md-nav__link">
+  <a href="#props-and-wiring-phase-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Wiring
+        Props and wiring (phase 7)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-wiring-tests-manual-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Direct wiring (tests / manual use)
       
     </span>
   </a>
@@ -1119,7 +1169,7 @@
 
 <h1 id="consumerlayer">ConsumerLayer<a class="headerlink" href="#consumerlayer" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects.</p>
+<p>Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects. Phase 7 adds ModuleManager wiring via <code>setProps</code> and <code>setInput</code>.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1129,7 +1179,39 @@
 </code></pre></div>
 <p>If no source has published a frame yet, pixels are written as black (0, 0, 0). The result is published via an atomic pointer, making it safe for a consumer on a separate thread or core.</p>
 <hr />
-<h2 id="wiring">Wiring<a class="headerlink" href="#wiring" title="Permanent link">&para;</a></h2>
+<h2 id="props-and-wiring-phase-7">Props and wiring (phase 7)<a class="headerlink" href="#props-and-wiring-phase-7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Source</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code></td>
+<td><code>setProps</code></td>
+<td>0</td>
+<td>Buffer width in pixels; must be set before <code>setup()</code></td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td><code>setProps</code></td>
+<td>0</td>
+<td>Buffer height in pixels; must be set before <code>setup()</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td><code>setInput("source", ...)</code></td>
+<td>—</td>
+<td>Registers a <code>ProducerLayer*</code> as a blend source</td>
+</tr>
+</tbody>
+</table>
+<p>The ModuleManager calls <code>setProps()</code> first, then <code>setInput()</code> for each <code>"inputs"</code> entry. Multiple sources can be registered by providing multiple <code>"source"</code> entries (or by calling <code>addSource()</code> directly in tests). <code>ConsumerLayer</code> has no persisted state.</p>
+<h2 id="direct-wiring-tests-manual-use">Direct wiring (tests / manual use)<a class="headerlink" href="#direct-wiring-tests-manual-use" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">addSource</span><span class="p">(</span><span class="n">ProducerLayer</span><span class="o">*</span><span class="w"> </span><span class="n">src</span><span class="p">);</span>
 </code></pre></div>
 <p>Called before <code>setup()</code>. Up to <code>kMaxConsumerSources</code> (8) sources can be registered. On <code>teardown()</code> the source list is cleared, so <code>addSource()</code> must be called again before the next <code>setup()</code>.</p>
@@ -1150,11 +1232,15 @@
 <tbody>
 <tr>
 <td>construction</td>
-<td>Stores <code>width</code> and <code>height</code>; no allocation</td>
+<td>No allocation; <code>width</code> and <code>height</code> default to 0</td>
 </tr>
 <tr>
-<td>wiring</td>
-<td><code>addSource()</code> calls populate the source list</td>
+<td><code>setProps()</code></td>
+<td>Sets <code>width</code> and <code>height</code> from <code>modules.json "props"</code></td>
+</tr>
+<tr>
+<td><code>setInput()</code></td>
+<td>Calls <code>addSource()</code> for each <code>"source"</code> input entry</td>
 </tr>
 <tr>
 <td><code>setup()</code></td>
@@ -1184,9 +1270,10 @@
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../src/modules/layer/ConsumerLayer.h">src/modules/layer/ConsumerLayer.h</a></li>
-<li><a href="../../src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
-<li><a href="../../tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h">src/modules/layer/ConsumerLayer.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
 </ul>
 
 

@@ -592,7 +592,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#first-demo-scope-walking-skeleton" class="md-nav__link">
+  <a href="#first-demo-scope--walking-skeleton" class="md-nav__link">
     <span class="md-ellipsis">
       
         First Demo Scope — Walking Skeleton
@@ -674,6 +674,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#http-server-and-websocket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTP Server and WebSocket
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frontend-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend Serving
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#testing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -735,7 +757,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ci-cd" class="md-nav__link">
+  <a href="#ci--cd" class="md-nav__link">
     <span class="md-ellipsis">
       
         CI / CD
@@ -746,7 +768,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#installer-updater" class="md-nav__link">
+  <a href="#installer--updater" class="md-nav__link">
     <span class="md-ellipsis">
       
         Installer / Updater
@@ -955,14 +977,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/hello-module/" class="md-nav__link">
+      <a href="../modules/stateful-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    HelloModule
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
   
 
     
@@ -1172,7 +1222,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#first-demo-scope-walking-skeleton" class="md-nav__link">
+  <a href="#first-demo-scope--walking-skeleton" class="md-nav__link">
     <span class="md-ellipsis">
       
         First Demo Scope — Walking Skeleton
@@ -1254,6 +1304,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#http-server-and-websocket" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTP Server and WebSocket
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#frontend-serving" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Frontend Serving
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#testing" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1315,7 +1387,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#ci-cd" class="md-nav__link">
+  <a href="#ci--cd" class="md-nav__link">
     <span class="md-ellipsis">
       
         CI / CD
@@ -1326,7 +1398,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#installer-updater" class="md-nav__link">
+  <a href="#installer--updater" class="md-nav__link">
     <span class="md-ellipsis">
       
         Installer / Updater
@@ -1405,7 +1477,7 @@
 <li>The core runtime compiles and runs on PC without hardware present, so most development and debugging happens on PC.</li>
 </ul>
 <p><strong>Iteration 1 targets PC first.</strong> ESP32 is brought online in iteration 2. PC builds eliminate the flash/reflash cycle and maximize iteration speed during early architecture work.</p>
-<h3 id="first-demo-scope-walking-skeleton">First Demo Scope — Walking Skeleton<a class="headerlink" href="#first-demo-scope-walking-skeleton" title="Permanent link">&para;</a></h3>
+<h3 id="first-demo-scope--walking-skeleton">First Demo Scope — Walking Skeleton<a class="headerlink" href="#first-demo-scope--walking-skeleton" title="Permanent link">&para;</a></h3>
 <p>The smallest runnable demo on PC is:</p>
 <ul>
 <li><strong>Scheduler</strong> running the hot path.</li>
@@ -1529,6 +1601,61 @@
 </table>
 <p><strong>Principle:</strong> any library that pulls a large flash or heap cost must earn its place by measurement, not by familiarity.</p>
 <hr />
+<h2 id="http-server-and-websocket">HTTP Server and WebSocket<a class="headerlink" href="#http-server-and-websocket" title="Permanent link">&para;</a></h2>
+<p>The runtime serves the frontend over HTTP and pushes live state (module timings, control values, pixel data) over WebSocket. Library choice is per-platform:</p>
+<p><strong>ESP32:</strong> <a href="https://github.com/me-no-dev/ESPAsyncWebServer">ESPAsyncWebServer</a> — the de facto standard for ESP32 HTTP + WebSocket serving; callback-based, handles concurrent connections without blocking the hot path, and well-proven in the MoonLight ecosystem.</p>
+<p><strong>PC / rPi:</strong> <a href="https://github.com/yhirose/cpp-httplib">cpp-httplib</a> — a single-header C++ HTTP/WebSocket library with no build dependencies. Chosen over Crow for these reasons:</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>cpp-httplib</th>
+<th>Crow</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Distribution</td>
+<td>Single header — drop in alongside ArduinoJson</td>
+<td>Multi-file source tree, separate build integration</td>
+</tr>
+<tr>
+<td>WebSocket</td>
+<td>Built-in since v0.14</td>
+<td>Requires a separate library or Boost</td>
+</tr>
+<tr>
+<td>Callback style</td>
+<td>Callback-based — close to ESPAsyncWebServer's model</td>
+<td>Macro-based routing, different mental model</td>
+</tr>
+<tr>
+<td>Build deps</td>
+<td>None</td>
+<td>Boost (optional but common)</td>
+</tr>
+<tr>
+<td>Complexity</td>
+<td>Small API surface, easy to audit</td>
+<td>Richer, heavier</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Principle:</strong> matching callback styles across platforms means HTTP handler code is portable — only the server bootstrap (which library starts the listener) differs behind the PAL. cpp-httplib is fetched via CMake FetchContent; ESPAsyncWebServer is declared in <code>platformio.ini</code>.</p>
+<hr />
+<h2 id="frontend-serving">Frontend Serving<a class="headerlink" href="#frontend-serving" title="Permanent link">&para;</a></h2>
+<p>The frontend (HTML/CSS/JS) is <strong>compiled into the binary</strong> on all platforms rather than served from the filesystem. A build step converts <code>src/frontend/</code> into a C++ header (<code>src/frontend/frontend_bundle.h</code>) containing the content as a string literal or PROGMEM array. The HTTP server handler returns this in-memory bundle on requests to <code>/</code>.</p>
+<p><strong>Why embedded, not filesystem:</strong>
+- On ESP32 the LittleFS partition has limited space and may be absent on some variants; flash (PROGMEM) is the natural home for static assets of this kind and the established pattern in the MoonLight ecosystem.
+- On PC/rPi, embedding avoids a runtime file path dependency and makes the binary self-contained — no "file not found" failure mode for end users or CI.
+- One consistent approach across all platforms minimises PAL surface.</p>
+<p><strong>Tradeoff:</strong> the binary must be rebuilt to update the frontend. This is acceptable while backend and frontend are tightly versioned and the project has no separate release cadence for the UI.</p>
+<p><strong>Structure:</strong>
+- Sources: <code>src/frontend/index.html</code>, <code>src/frontend/app.js</code>, <code>src/frontend/style.css</code>
+- Generated: <code>src/frontend/frontend_bundle.h</code> (produced by the build step; not committed to git)
+- CMake: a custom command regenerates the header when any source file changes
+- PlatformIO: an <code>extra_script</code> runs the same generator before each build</p>
+<hr />
 <h2 id="testing">Testing<a class="headerlink" href="#testing" title="Permanent link">&para;</a></h2>
 <h3 id="levels">Levels<a class="headerlink" href="#levels" title="Permanent link">&para;</a></h3>
 <ol>
@@ -1552,7 +1679,7 @@
 <li>Does Wokwi cover RMT-based LED output well enough to be part of CI?</li>
 </ul>
 <hr />
-<h2 id="ci-cd">CI / CD<a class="headerlink" href="#ci-cd" title="Permanent link">&para;</a></h2>
+<h2 id="ci--cd">CI / CD<a class="headerlink" href="#ci--cd" title="Permanent link">&para;</a></h2>
 <p><strong>Goals:</strong></p>
 <ul>
 <li>Every PR builds for PC, rPi, and at least one ESP32 variant.</li>
@@ -1564,7 +1691,7 @@
 <p><strong>Platform:</strong> GitHub Actions initially. The repository already lives on GitHub.</p>
 <p><strong>Footprint report.</strong> Every PR produces an automated report of the ESP32 classic flash and heap footprint, so a regression is visible before it matters. Threshold and exact output format are decided in iteration 5 when the first real binary exists.</p>
 <hr />
-<h2 id="installer-updater">Installer / Updater<a class="headerlink" href="#installer-updater" title="Permanent link">&para;</a></h2>
+<h2 id="installer--updater">Installer / Updater<a class="headerlink" href="#installer--updater" title="Permanent link">&para;</a></h2>
 <p><strong>Goal:</strong> a user can install projectMM on their target (PC or MCU) without reading a build guide, and upgrade in place.</p>
 <ul>
 <li><strong>ESP32:</strong> web-based flasher (similar to <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>) and OTA updates from a running instance.</li>

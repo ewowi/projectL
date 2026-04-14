@@ -12,10 +12,10 @@
         <meta name="author" content="MoonModules">
       
       
-        <link rel="canonical" href="https://ewowi.github.io/projectMM/modules/hello-module/">
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/modules/module-manager/">
       
       
-        <link rel="prev" href="../build-and-runtime/">
+        <link rel="prev" href="../stateful-module/">
       
       
         <link rel="next" href="../producer-layer/">
@@ -29,7 +29,7 @@
     
     
       
-        <title>HelloModule - projectMM</title>
+        <title>ModuleManager - projectMM</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#hellomodule" class="md-skip">
+        <a href="#modulemanager" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              HelloModule
+              ModuleManager
             
           </span>
         </div>
@@ -700,6 +700,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../stateful-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -719,7 +747,7 @@
   <span class="md-ellipsis">
     
   
-    HelloModule
+    ModuleManager
   
 
     
@@ -737,7 +765,7 @@
   <span class="md-ellipsis">
     
   
-    HelloModule
+    ModuleManager
   
 
     
@@ -774,10 +802,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#controls" class="md-nav__link">
+  <a href="#config-file-format" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Controls
+        Config file format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typeregistry-and-register_module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TypeRegistry and REGISTER_MODULE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
       
     </span>
   </a>
@@ -789,28 +850,6 @@
     <span class="md-ellipsis">
       
         Platform notes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#footprint-esp32dev-phase-2-baseline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Footprint (esp32dev, phase 2 baseline)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-and-run-results" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build and run results
       
     </span>
   </a>
@@ -1021,10 +1060,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#controls" class="md-nav__link">
+  <a href="#config-file-format" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Controls
+        Config file format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State persistence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#typeregistry-and-register_module" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        TypeRegistry and REGISTER_MODULE
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API
       
     </span>
   </a>
@@ -1036,28 +1108,6 @@
     <span class="md-ellipsis">
       
         Platform notes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#footprint-esp32dev-phase-2-baseline" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Footprint (esp32dev, phase 2 baseline)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-and-run-results" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build and run results
       
     </span>
   </a>
@@ -1095,72 +1145,115 @@
   
 
 
-<h1 id="hellomodule">HelloModule<a class="headerlink" href="#hellomodule" title="Permanent link">&para;</a></h1>
+<h1 id="modulemanager">ModuleManager<a class="headerlink" href="#modulemanager" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A minimal Module that counts ticks and logs periodically. Used to verify the Module lifecycle, the Scheduler, and the hot-path timing harness. Not a production Module.</p>
+<p>Owns, wires, and drives the lifecycle of all application modules. Reads <code>modules.json</code> to instantiate modules via the TypeRegistry, configure them with props, wire data-flow inputs, restore persistent state, and register them with the Scheduler. Introduced in phase 7.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p><code>HelloModule</code> increments a counter on every <code>loop()</code> call and prints a log line every N ticks (default 100). On <code>teardown()</code> it resets the counter to zero, demonstrating the zero-residue invariant all Modules must satisfy.</p>
-<hr />
-<h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
+<p><code>ModuleManager</code> bridges the JSON config file and the runtime. On <code>setup()</code> it runs three passes:</p>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Type</th>
-<th>Default</th>
-<th>Description</th>
+<th>Pass</th>
+<th>Action</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>logEveryN</code></td>
-<td>constructor arg</td>
-<td>100</td>
-<td>Print a log line every this many ticks</td>
+<td>1 — create</td>
+<td>Instantiate each module by type name via the TypeRegistry; call <code>setProps()</code> with the <code>"props"</code> object from <code>modules.json</code></td>
+</tr>
+<tr>
+<td>2 — wire</td>
+<td>Resolve <code>"inputs"</code> entries by module id; call <code>setInput()</code> on each target module</td>
+</tr>
+<tr>
+<td>3 — restore + register</td>
+<td>Load <code>state/&lt;id&gt;.json</code> if it exists and call <code>loadState()</code>; then register the module with the Scheduler</td>
 </tr>
 </tbody>
 </table>
-<p>JSON schema controls are added in phase 4. HelloModule has no hot-path output and no runtime-configurable controls for now.</p>
+<p>After pass 3, <code>saveAllState()</code> is called immediately to persist the initial state (important on platforms like Arduino where <code>teardown()</code> is never reached).</p>
+<p>On <code>teardown()</code> it calls <code>saveAllState()</code> and keeps modules alive — the Scheduler still holds raw pointers and will call <code>teardown()</code> on each module in order. <code>owned_</code> is cleared at the start of the <em>next</em> <code>setup()</code> call.</p>
+<hr />
+<h2 id="config-file-format">Config file format<a class="headerlink" href="#config-file-format" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ProducerLayer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sine1&quot;</span><span class="p">,</span><span class="w">     </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SineEffectModule&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;frequency&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;amplitude&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                        </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ConsumerLayer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="p">},</span>
+<span class="w">                        </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;preview1&quot;</span><span class="p">,</span><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PreviewModule&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
+<ul>
+<li>Array order = Scheduler execution order.</li>
+<li><code>"id"</code> — unique string; used as the state file name (<code>state/&lt;id&gt;.json</code>) and as the target of <code>"inputs"</code> wiring.</li>
+<li><code>"type"</code> — must match a type name registered with <code>REGISTER_MODULE(TypeName)</code>.</li>
+<li><code>"props"</code> — construction-time parameters (optional). Passed to <code>setProps()</code>.</li>
+<li><code>"inputs"</code> — data-flow wiring (optional). Each key/value pair calls <code>setInput(key, resolvedModule)</code>.</li>
+</ul>
+<hr />
+<h2 id="state-persistence">State persistence<a class="headerlink" href="#state-persistence" title="Permanent link">&para;</a></h2>
+<p>State files live at <code>state/&lt;id&gt;.json</code> relative to the working directory (PC/rPi) or in the LittleFS root (ESP32). Only modules that override <code>saveState()</code> produce a state file.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setup()</code> pass 3</td>
+<td>Load <code>state/&lt;id&gt;.json</code> → <code>loadState()</code> if the file exists</td>
+</tr>
+<tr>
+<td><code>setup()</code> end</td>
+<td><code>saveAllState()</code> — persists initial props on first boot</td>
+</tr>
+<tr>
+<td><code>teardown()</code></td>
+<td><code>saveAllState()</code> — persists last-known state on clean shutdown</td>
+</tr>
+</tbody>
+</table>
+<p>Log convention: <code>state/sine1.json -&gt; {...}</code> means loaded; <code>state/sine1.json &lt;- {...}</code> means written.</p>
+<hr />
+<h2 id="typeregistry-and-register_module">TypeRegistry and REGISTER_MODULE<a class="headerlink" href="#typeregistry-and-register_module" title="Permanent link">&para;</a></h2>
+<p><code>ModuleManager</code> creates modules by type name. Each module type must register itself:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// src/modules/ModuleRegistrations.cpp</span>
+<span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">ProducerLayer</span><span class="p">)</span>
+<span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">SineEffectModule</span><span class="p">)</span>
+<span class="c1">// etc.</span>
+</code></pre></div>
+<p><code>REGISTER_MODULE(T)</code> expands to a static bool initializer that calls <code>TypeRegistry::instance().registerType("T", []{ return new T; })</code>. This file must be compiled directly into the executable (not into a static library) to prevent the linker dead-stripping the registrations.</p>
+<hr />
+<h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="n">ModuleManager</span><span class="p">(</span><span class="n">Scheduler</span><span class="o">&amp;</span><span class="w"> </span><span class="n">scheduler</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">configPath</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;modules.json&quot;</span><span class="p">);</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">();</span><span class="w">         </span><span class="c1">// three-pass: create, wire, restore+register; then saveAllState()</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">saveAllState</span><span class="p">();</span><span class="w">  </span><span class="c1">// write state/&lt;id&gt;.json for all modules with non-empty saveState()</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">teardown</span><span class="p">();</span><span class="w">      </span><span class="c1">// calls saveAllState(); keeps owned_ alive for Scheduler teardown</span>
+</code></pre></div>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p>Runs on PC and ESP32 without modification. Uses <code>printf</code>, which on ESP32 Arduino outputs to the USB serial port after <code>Serial.begin()</code>.</p>
-<hr />
-<h2 id="footprint-esp32dev-phase-2-baseline">Footprint (<code>esp32dev</code>, phase 2 baseline)<a class="headerlink" href="#footprint-esp32dev-phase-2-baseline" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Used</th>
-<th>Available</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RAM</td>
-<td>13 764 bytes (4.2%)</td>
-<td>327 680 bytes</td>
-</tr>
-<tr>
-<td>Flash</td>
-<td>144 241 bytes (11.0%)</td>
-<td>1 310 720 bytes</td>
-</tr>
-</tbody>
-</table>
-<p>Delta vs phase 1: +40 bytes RAM, +1 672 bytes Flash (Scheduler + HelloModule).</p>
-<hr />
-<h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
-<p>See <a href="../build-and-runtime/">build-and-runtime.md</a> for consolidated timings across all phases.</p>
-<p><strong>Phase 2 summary — PC:</strong> ~45 M fps (timing resolution limit; sub-microsecond true cost). <strong>ESP32:</strong> ~53 K fps reported, but inflated by UART back-pressure — true cost ~1–2 µs. See the UART saturation note in <a href="../build-and-runtime/#phase-2--hellomodule-only-1">build-and-runtime.md — Phase 2 ESP32</a>.</p>
+<ul>
+<li><strong>PC / rPi:</strong> paths are relative to the working directory. Run the binary from the directory containing <code>modules.json</code> and the <code>state/</code> subdirectory.</li>
+<li><strong>ESP32 / LittleFS:</strong> paths are normalised to have a leading <code>/</code> by <code>FileSystem.h</code>. <code>LittleFS.begin()</code> must be called before <code>mm.setup()</code>. State files are written at the end of <code>setup()</code> on first boot; they survive firmware updates (LittleFS is a separate flash partition).</li>
+</ul>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../src/modules/HelloModule.h">src/modules/HelloModule.h</a></li>
-<li><a href="../../src/core/Module.h">src/core/Module.h</a></li>
-<li><a href="../../src/core/Scheduler.h">src/core/Scheduler.h</a></li>
-<li><a href="../../tests/test_phase2.cpp">tests/test_phase2.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h">src/core/ModuleManager.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.cpp">src/core/ModuleManager.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/core/TypeRegistry.h">src/core/TypeRegistry.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/core/TypeRegistry.cpp">src/core/TypeRegistry.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/core/FileSystem.h">src/core/FileSystem.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp">src/modules/ModuleRegistrations.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/data/modules.json">data/modules.json</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
 </ul>
 
 

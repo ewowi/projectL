@@ -41,7 +41,11 @@
          <lastmod>2026-04-14</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/modules/hello-module/</loc>
+         <loc>https://ewowi.github.io/projectMM/modules/key-value/</loc>
+         <lastmod>2026-04-14</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/modules/module-manager/</loc>
          <lastmod>2026-04-14</lastmod>
     </url>
     <url>
@@ -54,6 +58,10 @@
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/sine-effect-module/</loc>
+         <lastmod>2026-04-14</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/modules/stateful-module/</loc>
          <lastmod>2026-04-14</lastmod>
     </url>
 </urlset>

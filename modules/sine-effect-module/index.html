@@ -703,14 +703,42 @@
   
   
     <li class="md-nav__item">
-      <a href="../hello-module/" class="md-nav__link">
+      <a href="../stateful-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    HelloModule
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
   
 
     
@@ -1097,7 +1125,7 @@
 
 <h1 id="sineeffectmodule">SineEffectModule<a class="headerlink" href="#sineeffectmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers.</p>
+<p>A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers. Phase 7 adds ModuleManager wiring and state persistence.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1112,7 +1140,7 @@ pixel = RGB{ v→[0,255], same, same }
 <thead>
 <tr>
 <th>Parameter</th>
-<th>Type</th>
+<th>Source</th>
 <th>Default</th>
 <th>Description</th>
 </tr>
@@ -1120,25 +1148,26 @@ pixel = RGB{ v→[0,255], same, same }
 <tbody>
 <tr>
 <td><code>layer</code></td>
-<td>constructor arg (wiring)</td>
+<td><code>setInput("layer", ...)</code></td>
 <td>—</td>
 <td><code>ProducerLayer*</code> to write into; width/height come from the layer</td>
 </tr>
 <tr>
 <td><code>frequency</code></td>
-<td>constructor arg (control)</td>
+<td><code>setProps</code> / <code>loadState</code></td>
 <td>1.0</td>
 <td>Spatial + temporal frequency of the sine wave</td>
 </tr>
 <tr>
 <td><code>amplitude</code></td>
-<td>constructor arg (control)</td>
+<td><code>setProps</code> / <code>loadState</code></td>
 <td>1.0</td>
 <td>Amplitude (1.0 = full range 0–255)</td>
 </tr>
 </tbody>
 </table>
-<p><code>layer</code> is a data-flow input (wired before <code>setup()</code>). <code>frequency</code> and <code>amplitude</code> are controls (will be JSON-schema-described and persisted in phase 5). Constructor args are a phase 4 shortcut; phase 5 replaces them with ModuleManager injection.</p>
+<p><code>layer</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> entry in <code>modules.json</code>. <code>frequency</code> and <code>amplitude</code> are controls set by <code>setProps()</code> (from <code>modules.json "props"</code>) and/or <code>loadState()</code> (from <code>state/sine1.json</code>). <code>loadState</code> wins over <code>setProps</code> when a persisted value exists.</p>
+<p>Both are persisted: <code>saveState()</code> writes <code>{"frequency": ..., "amplitude": ...}</code> to <code>state/&lt;id&gt;.json</code>.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
 <p>Uses <code>sinf()</code>. The module owns no pixel memory — allocation is in <code>ProducerLayer</code>. On ESP32, <code>sinf</code> uses the hardware FPU; a 16×16 grid takes ~3.9 ms/frame (~316 fps including layer write). On PC the same grid takes ~0.0014 ms/frame (~714 K fps) — Clang vectorises the inner loop automatically.</p>
@@ -1176,12 +1205,13 @@ pixel = RGB{ v→[0,255], same, same }
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../../src/modules/SineEffectModule.h">src/modules/SineEffectModule.h</a></li>
-<li><a href="../../src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
-<li><a href="../../src/modules/layer/Channel.h">src/modules/layer/Channel.h</a></li>
-<li><a href="../../src/modules/layer/RGB.h">src/modules/layer/RGB.h</a></li>
-<li><a href="../../tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
-<li><a href="../../tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/SineEffectModule.h">src/modules/SineEffectModule.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h">src/modules/layer/Channel.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h">src/modules/layer/RGB.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
 </ul>
 
 
