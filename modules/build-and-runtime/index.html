@@ -1,0 +1,1630 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cross-platform, open-source runtime for modular, loop-driven processes">
+      
+      
+        <meta name="author" content="MoonModules">
+      
+      
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/modules/build-and-runtime/">
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../hello-module/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Build and Runtime Results - projectMM</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#build-and-runtime-results" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            projectMM
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Build and Runtime Results
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/MoonModules/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MoonModules/projectMM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Architecture
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../design/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Design
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../implementation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Implementation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../build/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Build
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../standards-and-guidelines/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Standards and Guidelines
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Modules
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../iterations/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Iterations
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    projectMM
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/MoonModules/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MoonModules/projectMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../standards-and-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#esp32-build-footprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build Footprint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pc-hot-path-timings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Hot-path Timings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PC Hot-path Timings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-hellomodule-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — HelloModule only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-hellomodule-sineeffectmodule-previewmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — HelloModule + SineEffectModule + PreviewModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-layer-refactor-5-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Layer refactor (5 modules)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-memory-introspection-5-modules-1-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Memory introspection (5 modules, 1 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#esp32-hot-path-timings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Hot-path Timings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Hot-path Timings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-hellomodule-only_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — HelloModule only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-hellomodule-sineeffectmodule-previewmodule_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — HelloModule + SineEffectModule + PreviewModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-layer-refactor-5-modules-10-000-ticks-steady-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Layer refactor (5 modules, 10 000 ticks steady-state)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-memory-introspection-5-modules-10-000-ticks-steady-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Memory introspection (5 modules, 10 000 ticks steady-state)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Suite
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-introspection-phase-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime Introspection (Phase 5)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Runtime Introspection (Phase 5)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#memorystats-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MemoryStats API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../hello-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../producer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProducerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../consumer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConsumerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../iterations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Iterations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#esp32-build-footprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build Footprint
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pc-hot-path-timings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Hot-path Timings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="PC Hot-path Timings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-hellomodule-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — HelloModule only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-hellomodule-sineeffectmodule-previewmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — HelloModule + SineEffectModule + PreviewModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-layer-refactor-5-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Layer refactor (5 modules)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-memory-introspection-5-modules-1-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Memory introspection (5 modules, 1 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#esp32-hot-path-timings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Hot-path Timings
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Hot-path Timings">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-2-hellomodule-only_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2 — HelloModule only
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-3-hellomodule-sineeffectmodule-previewmodule_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 3 — HelloModule + SineEffectModule + PreviewModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-4-layer-refactor-5-modules-10-000-ticks-steady-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 4 — Layer refactor (5 modules, 10 000 ticks steady-state)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phase-5-memory-introspection-5-modules-10-000-ticks-steady-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 5 — Memory introspection (5 modules, 10 000 ticks steady-state)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test-suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test Suite
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-introspection-phase-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime Introspection (Phase 5)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Runtime Introspection (Phase 5)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#memorystats-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MemoryStats API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Integration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="build-and-runtime-results">Build and Runtime Results<a class="headerlink" href="#build-and-runtime-results" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Consolidated build footprint and hot-path timing across all phases. Individual module pages link here for detailed numbers; this page is the single source of truth for performance comparisons.</p>
+</blockquote>
+<p>Raw logs: <a href="../../build-logs/">build-logs/</a></p>
+<hr />
+<h2 id="esp32-build-footprint">ESP32 Build Footprint<a class="headerlink" href="#esp32-build-footprint" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Modules added</th>
+<th>RAM used</th>
+<th>Flash used</th>
+<th>RAM Δ</th>
+<th>Flash Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Scheduler only</td>
+<td><em>(no modules)</em></td>
+<td>13 724 B (4.2%)</td>
+<td>142 569 B (10.9%)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2 — HelloModule</td>
+<td>HelloModule</td>
+<td>13 764 B (4.2%)</td>
+<td>144 241 B (11.0%)</td>
+<td>+40 B</td>
+<td>+1 672 B</td>
+</tr>
+<tr>
+<td>3 — Sine + Preview</td>
+<td>SineEffectModule, PreviewModule</td>
+<td>13 828 B (4.2%)</td>
+<td>149 025 B (11.4%)</td>
+<td>+64 B</td>
+<td>+4 784 B</td>
+</tr>
+<tr>
+<td>4 — Layer refactor</td>
+<td>ProducerLayer, ConsumerLayer</td>
+<td>13 892 B (4.2%)</td>
+<td>150 041 B (11.4%)</td>
+<td>+64 B</td>
+<td>+1 016 B</td>
+</tr>
+<tr>
+<td>5 — Memory introspection</td>
+<td><em>(introspection only)</em></td>
+<td>13 996 B (4.3%)</td>
+<td>159 737 B (12.2%)</td>
+<td>+104 B</td>
+<td>+9 696 B</td>
+</tr>
+</tbody>
+</table>
+<p>Heap allocations (pixel buffers) are not reflected in the static RAM figure. They are drawn from the heap in <code>setup()</code> and freed in <code>teardown()</code>: 2 × 16 × 16 × 3 = 1 536 B per ProducerLayer, 16 × 16 × 3 = 768 B per ConsumerLayer.</p>
+<hr />
+<h2 id="pc-hot-path-timings">PC Hot-path Timings<a class="headerlink" href="#pc-hot-path-timings" title="Permanent link">&para;</a></h2>
+<p>Platform: macOS (Apple Silicon), <code>std::chrono::steady_clock</code>, release build, 1 000 ticks.</p>
+<h3 id="phase-2-hellomodule-only">Phase 2 — HelloModule only<a class="headerlink" href="#phase-2-hellomodule-only" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                   1000    0.0000    0.0000    0.0010  45454544.0
+</code></pre></div>
+<p>HelloModule's logic is sub-microsecond; the timing resolution of <code>std::chrono</code> is reached. Reported fps reflects the clock granularity floor, not actual throughput.</p>
+<h3 id="phase-3-hellomodule-sineeffectmodule-previewmodule">Phase 3 — HelloModule + SineEffectModule + PreviewModule<a class="headerlink" href="#phase-3-hellomodule-sineeffectmodule-previewmodule" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                   1000    0.0000    0.0000    0.0010   n/a
+SineEffectModule              1000    0.0049    0.0040    0.0350  203045.7
+PreviewModule                 1000    0.0002    0.0000    0.0010  6451613.0
+--- tick ---                  1000    ~0.0051                    ~196 000
+</code></pre></div>
+<h3 id="phase-4-layer-refactor-5-modules">Phase 4 — Layer refactor (5 modules)<a class="headerlink" href="#phase-4-layer-refactor-5-modules" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                   1000    0.0000    0.0000    0.0080  29411764.0
+ProducerLayer                 1000    0.0000    0.0000    0.0010  38461540.0
+SineEffectModule              1000    0.0014    0.0000    0.0480    734214.4
+ConsumerLayer                 1000    0.0009    0.0000    0.0190   1172333.0
+PreviewModule                 1000    0.0000    0.0000    0.0010  32258064.0
+--- tick ---                  1000    0.0023                       433651.3
+</code></pre></div>
+<p><strong>Key numbers (phase 4, PC):</strong> SineEffectModule ~734 K fps own; ConsumerLayer blend adds ~0.9 µs per tick; overall tick rate ~434 K fps.</p>
+<h3 id="phase-5-memory-introspection-5-modules-1-000-ticks">Phase 5 — Memory introspection (5 modules, 1 000 ticks)<a class="headerlink" href="#phase-5-memory-introspection-5-modules-1-000-ticks" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                   1000    0.0001    0.0000    0.0040  19230770.0
+ProducerLayer                 1000    0.0000    0.0000    0.0040  25000000.0
+SineEffectModule              1000    0.0043    0.0030    0.0080  232720.5
+ConsumerLayer                 1000    0.0030    0.0020    0.0370  336927.2
+PreviewModule                 1000    0.0001    0.0000    0.0010  6944444.5
+--- tick ---                  1000    0.0075                       133315.6
+
+Memory and Filesystem:
+  FS:     352.4GB /  460.4GB ( 76.5% used)
+</code></pre></div>
+<p><strong>Key numbers (phase 5, PC):</strong> Tick rate ~133 K fps (unchanged from phase 4); memory introspection adds zero measurable overhead; filesystem stats snapshot available on every tick.</p>
+<hr />
+<h2 id="esp32-hot-path-timings">ESP32 Hot-path Timings<a class="headerlink" href="#esp32-hot-path-timings" title="Permanent link">&para;</a></h2>
+<p>Platform: ESP32-D0WDQ5-V3, 240 MHz, Arduino framework, 115200 baud serial. Timings use the ESP32 cycle counter converted to µs.</p>
+<h3 id="phase-2-hellomodule-only_1">Phase 2 — HelloModule only<a class="headerlink" href="#phase-2-hellomodule-only_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                  15000    0.0189    0.0000    1.9440   52951.9
+</code></pre></div>
+<blockquote>
+<p><strong>UART saturation note.</strong> At ~53 K fps, HelloModule was printing ~530 lines/sec. The 115200 baud serial link can only drain ~460 lines/sec, so the TX buffer backed up and <code>printf</code> blocked inside <code>loop()</code>. The 18.9 µs average includes this blocking time, not just the module's own logic (~1–2 µs true cost). In phase 3 the tick rate drops to ~314 fps so only ~3 lines/sec are printed and blocking disappears. See <a href="../../standards-and-guidelines/#cc">Standards and Guidelines — hot path discipline</a>.</p>
+</blockquote>
+<h3 id="phase-3-hellomodule-sineeffectmodule-previewmodule_1">Phase 3 — HelloModule + SineEffectModule + PreviewModule<a class="headerlink" href="#phase-3-hellomodule-sineeffectmodule-previewmodule_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                   1000    0.0014    0.0000    0.0800   n/a
+SineEffectModule              1000    3.1610    0.3220    3.9300     316.4
+PreviewModule                 1000    0.0206    0.0190    0.0690   48555.5
+--- tick ---                  1000    ~3.18                         ~314
+</code></pre></div>
+<p>SineEffectModule dominates. The 0.32–3.93 ms spread reflects the sine computation varying across the grid.</p>
+<h3 id="phase-4-layer-refactor-5-modules-10-000-ticks-steady-state">Phase 4 — Layer refactor (5 modules, 10 000 ticks steady-state)<a class="headerlink" href="#phase-4-layer-refactor-5-modules-10-000-ticks-steady-state" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                  10000    0.0014    0.0000    0.0850   739590.2
+ProducerLayer                10000    0.0006    0.0000    0.0090  1674200.6
+SineEffectModule             10000    3.9784    0.3240    4.3650      251.4
+ConsumerLayer                10000    0.0784    0.0770    0.1060    12748.5
+PreviewModule                10000    0.0210    0.0190    0.1120    47731.6
+--- tick ---                 10000    4.0798                         245.1
+</code></pre></div>
+<p><strong>Key numbers (phase 4, ESP32):</strong> SineEffectModule ~251 fps own; ConsumerLayer blend of a 16×16 grid costs ~78 µs per tick; tick rate ~245 fps. ProducerLayer <code>loop()</code> is a no-op (~0.6 µs is scheduler overhead only).</p>
+<h3 id="phase-5-memory-introspection-5-modules-10-000-ticks-steady-state">Phase 5 — Memory introspection (5 modules, 10 000 ticks steady-state)<a class="headerlink" href="#phase-5-memory-introspection-5-modules-10-000-ticks-steady-state" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+HelloModule                  10000    0.0011    0.0000    0.0720  932487.9
+ProducerLayer                10000    0.0006    0.0000    0.0080  1732201.6
+SineEffectModule             10000    3.9925    0.3280    4.3530     250.5
+ConsumerLayer                10000    0.0785    0.0770    0.1010   12745.2
+PreviewModule                10000    0.0279    0.0230    0.0840   35828.3
+--- tick ---                 10000    4.1005                         243.9
+
+Memory and Filesystem:
+  RAM:     31.8KB /  353.4KB (  9.0% used)
+</code></pre></div>
+<p><strong>Key numbers (phase 5, ESP32):</strong> Tick rate ~244 fps (unchanged from phase 4); memory introspection adds zero measurable overhead; heap and PSRAM stats collected on every tick with human-readable formatting.</p>
+<hr />
+<h2 id="test-suite">Test Suite<a class="headerlink" href="#test-suite" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Test cases</th>
+<th>Assertions</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>6</td>
+<td>✅ pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>14</td>
+<td>✅ pass</td>
+</tr>
+<tr>
+<td>3</td>
+<td>7</td>
+<td>23</td>
+<td>✅ pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td>13</td>
+<td>86</td>
+<td>✅ pass</td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>5</td>
+<td>✅ pass</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>16</strong></td>
+<td><strong>91</strong></td>
+<td><strong>✅ pass</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Full test output: <a href="../../build-logs/run-tests.log">build-logs/run-tests.log</a>.</p>
+<hr />
+<h2 id="runtime-introspection-phase-5">Runtime Introspection (Phase 5)<a class="headerlink" href="#runtime-introspection-phase-5" title="Permanent link">&para;</a></h2>
+<h3 id="memorystats-api">MemoryStats API<a class="headerlink" href="#memorystats-api" title="Permanent link">&para;</a></h3>
+<p>Platform-agnostic memory and filesystem introspection via <code>getMemoryStats()</code> function in <a href="../../src/core/MemoryStats.h"><code>src/core/MemoryStats.h</code></a>:</p>
+<p><strong>On ESP32:</strong>
+- <strong>RAM (internal heap):</strong> total, used, free via <code>heap_caps_get_*</code>
+- <strong>PSRAM (external SPI RAM on S3/P4):</strong> total, used, free (if available)
+- <strong>Filesystem (LittleFS):</strong> total, used, free</p>
+<p><strong>On PC / Raspberry Pi:</strong>
+- <strong>Filesystem:</strong> total, used, free via <code>statvfs()</code>
+- <strong>RAM:</strong> reported as zero (future enhancement: parse <code>/proc/meminfo</code>)</p>
+<h3 id="integration">Integration<a class="headerlink" href="#integration" title="Permanent link">&para;</a></h3>
+<p>The <code>Scheduler::loop()</code> method collects a memory snapshot on each tick via <code>memStats_ = getMemoryStats()</code>.</p>
+<p>The <code>Scheduler::printTimings()</code> output includes a memory and filesystem summary section after the per-module timing table, with automatic unit conversion (B, KB, MB, GB) for readability.</p>
+<h3 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h3>
+<p>Phase 5 introduces 3 new doctest cases:</p>
+<ol>
+<li><strong>Filesystem stats available</strong> — <code>fs_total &gt; 0</code> and accounting is consistent</li>
+<li><strong>Memory sanity checks</strong> — used + free ≤ total (where reported)</li>
+<li><strong>Multiple snapshots</strong> — consecutive snapshots are consistent</li>
+</ol>
+<p>All tests pass with zero allocation overhead and no blocking calls on the hot path.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

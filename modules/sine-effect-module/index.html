@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/modules/sine-effect-module/">
       
       
-        <link rel="prev" href="../hello-module/">
+        <link rel="prev" href="../consumer-layer/">
       
       
         <link rel="next" href="../preview-module/">
@@ -675,6 +675,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../build-and-runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../hello-module/" class="md-nav__link">
         
   
@@ -683,6 +711,62 @@
     
   
     HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../producer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProducerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../consumer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConsumerLayer
   
 
     
@@ -785,17 +869,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#consumer-interface" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Consumer interface
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#platform-notes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -818,41 +891,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-and-run-results-phase-3" class="md-nav__link">
+  <a href="#build-and-run-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and run results (phase 3)
+        Build and run results
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Build and run results (phase 3)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#esp32" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESP32
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -987,17 +1032,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#consumer-interface" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Consumer interface
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#platform-notes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1020,41 +1054,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-and-run-results-phase-3" class="md-nav__link">
+  <a href="#build-and-run-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and run results (phase 3)
+        Build and run results
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Build and run results (phase 3)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#esp32" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESP32
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1091,7 +1097,7 @@
 
 <h1 id="sineeffectmodule">SineEffectModule<a class="headerlink" href="#sineeffectmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A 2D sine-wave effect producer. Writes greyscale RGB values into a double-buffered channels array each loop(). Used as the first production-style Module and as the producer half of the phase 3 walking skeleton.</p>
+<p>A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1099,7 +1105,7 @@
 <div class="highlight"><pre><span></span><code>v = amplitude × sin(frequency × (x + y + tick))
 pixel = RGB{ v→[0,255], same, same }
 </code></pre></div>
-<p><code>tick</code> increments every loop, so the pattern animates smoothly. The completed frame is published atomically via a <code>Channel*</code> pointer so a consumer running on a separate thread or core can read it without a lock (double-buffer pattern).</p>
+<p><code>tick</code> increments every loop, so the pattern animates smoothly. The module writes directly into the <code>ProducerLayer</code> it was wired to — it calls <code>acquireWriteBuffer()</code>, fills the pixels, then calls <code>publish()</code>. The ProducerLayer owns the double buffer and the atomic hand-off; <code>SineEffectModule</code> owns no pixel memory.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
@@ -1113,40 +1119,29 @@ pixel = RGB{ v→[0,255], same, same }
 </thead>
 <tbody>
 <tr>
-<td><code>width</code></td>
-<td>constructor arg</td>
+<td><code>layer</code></td>
+<td>constructor arg (wiring)</td>
 <td>—</td>
-<td>Grid width in pixels</td>
-</tr>
-<tr>
-<td><code>height</code></td>
-<td>constructor arg</td>
-<td>—</td>
-<td>Grid height in pixels</td>
+<td><code>ProducerLayer*</code> to write into; width/height come from the layer</td>
 </tr>
 <tr>
 <td><code>frequency</code></td>
-<td>constructor arg</td>
+<td>constructor arg (control)</td>
 <td>1.0</td>
 <td>Spatial + temporal frequency of the sine wave</td>
 </tr>
 <tr>
 <td><code>amplitude</code></td>
-<td>constructor arg</td>
+<td>constructor arg (control)</td>
 <td>1.0</td>
 <td>Amplitude (1.0 = full range 0–255)</td>
 </tr>
 </tbody>
 </table>
-<p>JSON schema controls are added in phase 4.</p>
-<hr />
-<h2 id="consumer-interface">Consumer interface<a class="headerlink" href="#consumer-interface" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><span class="n">Channel</span><span class="o">*</span><span class="w"> </span><span class="nf">readyChannel</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span><span class="w">  </span><span class="c1">// atomic read — safe to call from any thread</span>
-</code></pre></div>
-<p>Returns a pointer to the latest completed frame, or <code>nullptr</code> before the first <code>loop()</code>.</p>
+<p><code>layer</code> is a data-flow input (wired before <code>setup()</code>). <code>frequency</code> and <code>amplitude</code> are controls (will be JSON-schema-described and persisted in phase 5). Constructor args are a phase 4 shortcut; phase 5 replaces them with ModuleManager injection.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p>Uses <code>sinf()</code> and <code>new</code>/<code>delete</code>. On ESP32, <code>sinf</code> uses the hardware FPU but the 16×16 grid still takes ~3.9 ms/frame (~257 fps). On PC the same grid takes ~0.005 ms/frame (~203 K fps) — Clang vectorises the inner loop automatically.</p>
+<p>Uses <code>sinf()</code>. The module owns no pixel memory — allocation is in <code>ProducerLayer</code>. On ESP32, <code>sinf</code> uses the hardware FPU; a 16×16 grid takes ~3.9 ms/frame (~316 fps including layer write). On PC the same grid takes ~0.0014 ms/frame (~714 K fps) — Clang vectorises the inner loop automatically.</p>
 <hr />
 <h2 id="footprint-delta-phase-3-esp32dev-1616">Footprint delta (phase 3, <code>esp32dev</code>, 16×16)<a class="headerlink" href="#footprint-delta-phase-3-esp32dev-1616" title="Permanent link">&para;</a></h2>
 <table>
@@ -1175,21 +1170,18 @@ pixel = RGB{ v→[0,255], same, same }
 </table>
 <p>The heap allocation for the two pixel buffers (2 × 16 × 16 × 3 = 1 536 bytes) is not reflected in the static RAM figure — it is drawn from the heap at <code>setup()</code> and freed at <code>teardown()</code>.</p>
 <hr />
-<h2 id="build-and-run-results-phase-3">Build and run results (phase 3)<a class="headerlink" href="#build-and-run-results-phase-3" title="Permanent link">&para;</a></h2>
-<h3 id="pc">PC<a class="headerlink" href="#pc" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>SineEffectModule              1000    0.0049    0.0040    0.0350  203045.7
-</code></pre></div>
-<h3 id="esp32">ESP32<a class="headerlink" href="#esp32" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>SineEffectModule              1000    3.1610    0.3220    3.9300     316.4
-</code></pre></div>
-<p>Full logs: <a href="../../build-logs/build-esp32.log">build-logs/build-esp32.log</a>, <a href="../../build-logs/run-esp32.log">build-logs/run-esp32.log</a>, <a href="../../build-logs/run-pc.log">build-logs/run-pc.log</a>.</p>
+<h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
+<p>See <a href="../build-and-runtime/">build-and-runtime.md</a> for consolidated timings across all phases.</p>
+<p><strong>Phase 3 summary — PC:</strong> ~203 K fps own (0.005 ms avg). <strong>ESP32:</strong> ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). <strong>Phase 4 summary — PC:</strong> ~734 K fps own (0.0014 ms avg). <strong>ESP32:</strong> ~251 fps own (3.98 ms avg).</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../src/modules/SineEffectModule.h">src/modules/SineEffectModule.h</a></li>
-<li><a href="../../src/core/Channel.h">src/core/Channel.h</a></li>
-<li><a href="../../src/core/RGB.h">src/core/RGB.h</a></li>
+<li><a href="../../src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
+<li><a href="../../src/modules/layer/Channel.h">src/modules/layer/Channel.h</a></li>
+<li><a href="../../src/modules/layer/RGB.h">src/modules/layer/RGB.h</a></li>
 <li><a href="../../tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
+<li><a href="../../tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
 </ul>
 
 

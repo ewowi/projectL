@@ -675,6 +675,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../build-and-runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../hello-module/" class="md-nav__link">
         
   
@@ -683,6 +711,62 @@
     
   
     HelloModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../producer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProducerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../consumer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConsumerLayer
   
 
     
@@ -824,41 +908,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-and-run-results-phase-3" class="md-nav__link">
+  <a href="#build-and-run-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and run results (phase 3)
+        Build and run results
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Build and run results (phase 3)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#esp32" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESP32
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -976,41 +1032,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-and-run-results-phase-3" class="md-nav__link">
+  <a href="#build-and-run-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and run results (phase 3)
+        Build and run results
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Build and run results (phase 3)">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pc" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#esp32" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        ESP32
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1047,11 +1075,11 @@
 
 <h1 id="previewmodule">PreviewModule<a class="headerlink" href="#previewmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A consumer Module that reads from a producer's ready channel each loop() and logs a checksum of the frame. No UI in phase 3 — the checksum confirms the consumer sees the buffer the producer wrote. A WebGL previewer is added in phase 4.</p>
+<p>A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. A WebGL previewer is added in phase 6.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p>On each <code>loop()</code> call, <code>PreviewModule</code> reads the latest <code>Channel*</code> from a <code>SineEffectModule</code> (via the atomic <code>readyChannel()</code> pointer), computes a byte-sum checksum over all pixels, and logs it every N ticks. The varying checksum value confirms that the producer is writing new frames and the consumer is reading them.</p>
+<p>On each <code>loop()</code> call, <code>PreviewModule</code> reads the latest blended <code>Channel*</code> from a <code>ConsumerLayer</code> (via the atomic <code>readyChannel()</code> pointer), computes a byte-sum checksum over all pixels, and logs it every N ticks. The varying checksum confirms that the producer pipeline is writing new frames and the blend is reaching the preview. The module knows nothing about specific effects — the ConsumerLayer is its only dependency.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
@@ -1066,9 +1094,9 @@
 <tbody>
 <tr>
 <td><code>source</code></td>
-<td>constructor arg</td>
+<td>constructor arg (wiring)</td>
 <td>—</td>
-<td>Pointer to the <code>SineEffectModule</code> to read from</td>
+<td><code>ConsumerLayer*</code> to read from</td>
 </tr>
 <tr>
 <td><code>logEveryN</code></td>
@@ -1078,31 +1106,21 @@
 </tr>
 </tbody>
 </table>
-<p>JSON schema controls (including a <code>zoom</code> slider for the WebGL previewer) are added in phase 4.</p>
+<p><code>source</code> is a data-flow input (wired before <code>setup()</code>). JSON schema controls (including a <code>zoom</code> slider for the WebGL previewer) are added in phase 6.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
 <p>Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels takes ~0.02 ms on ESP32 (~48 K fps) and is sub-microsecond on PC.</p>
 <hr />
-<h2 id="build-and-run-results-phase-3">Build and run results (phase 3)<a class="headerlink" href="#build-and-run-results-phase-3" title="Permanent link">&para;</a></h2>
-<h3 id="pc">PC<a class="headerlink" href="#pc" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>PreviewModule                 1000    0.0002    0.0000    0.0010  6451613.0
-[PreviewModule] tick 100 checksum 98844
-[PreviewModule] tick 200 checksum 98166
-...
-</code></pre></div>
-<h3 id="esp32">ESP32<a class="headerlink" href="#esp32" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>PreviewModule                 1000    0.0206    0.0190    0.0690   48555.5
-[PreviewModule] tick 100 checksum 98844
-[PreviewModule] tick 200 checksum 98166
-...
-</code></pre></div>
-<p>The checksum oscillates as the sine wave animates — confirming producer frames are reaching the consumer. Full logs: <a href="../../build-logs/run-pc.log">build-logs/run-pc.log</a>, <a href="../../build-logs/run-esp32.log">build-logs/run-esp32.log</a>.</p>
+<h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
+<p>See <a href="../build-and-runtime/">build-and-runtime.md</a> for consolidated timings across all phases.</p>
+<p><strong>Phase 3 summary — PC:</strong> ~6.5 M fps own (sub-microsecond). <strong>ESP32:</strong> ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. <strong>Phase 4 summary — ESP32:</strong> ~47.7 K fps (unchanged; ConsumerLayer, not PreviewModule, owns the blend cost).</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../../src/modules/PreviewModule.h">src/modules/PreviewModule.h</a></li>
-<li><a href="../../src/modules/SineEffectModule.h">src/modules/SineEffectModule.h</a></li>
+<li><a href="../../src/modules/layer/ConsumerLayer.h">src/modules/layer/ConsumerLayer.h</a></li>
 <li><a href="../../tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
+<li><a href="../../tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
 </ul>
 
 
