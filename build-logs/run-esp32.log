@@ -1,20 +1,258 @@
-[PreviewModule] tick 11700 checksum 98028
-[PreviewModule] tick 11800 checksum 98154
-[PreviewModule] tick 11900 checksum 98118
-[PreviewModule] tick 12000 checksum 97779
+projectMM hello
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[WiFi] connecting.
+[WiFi] connected: 192.168.1.234
+[WsServer] listening on ws://0.0.0.0:81
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97809
+[PreviewModule] tick 100 checksum 98001
+[PreviewModule] tick 200 checksum 97791
+[PreviewModule] tick 300 checksum 97242
+[PreviewModule] tick 400 checksum 96723
+[PreviewModule] tick 500 checksum 96579
+HEALTH module=SineEffectModule tick=584 checksum=98955
+HEALTH module=BrightnessModModule tick=584 brightness=1.00 checksum=97527
+HEALTH module=PreviewModule tick=584 checksum=98019
+[PreviewModule] tick 600 checksum 96585
+[PreviewModule] tick 700 checksum 96744
+[PreviewModule] tick 800 checksum 97131
+[PreviewModule] tick 900 checksum 97668
+[PreviewModule] tick 1000 checksum 97881
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                12000    0.0007    0.0000    0.0130  1510574.0
-SineEffectModule             12000    4.0600    0.3260    4.4530     246.3
-ProducerLayer                12000    0.0006    0.0000    0.0080  1615074.0
-BrightnessModModule          12000    4.2740    0.3310    4.7340     234.0
-ConsumerLayer                12000    0.1169    0.1150    0.1700    8551.3
-PreviewModule                12000    0.0217    0.0200    0.2360   46165.0
---- tick ---                 12000    8.4739                         118.0
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1543209.9
+SineEffectModule              1000    3.2295    0.3410    4.0810     309.6
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1650165.0
+BrightnessModModule           1000    3.5282    0.3310    4.0060     283.4
+ConsumerLayer                 1000    0.1168    0.1150    0.1430    8562.3
+PreviewModule                 1000    0.0213    0.0200    0.1360   46935.1
+--- tick ---                  1000    6.8971                         145.0
 Memory and Filesystem:
-  RAM:     98.5KB /  315.0KB ( 31.3% used)
+  RAM:     98.7KB /  314.7KB ( 31.4% used)
   FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static footprint):
   Module                    sizeof
   ------                    ------
   ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+[PreviewModule] tick 1100 checksum 98073
+HEALTH module=SineEffectModule tick=1142 checksum=97335
+HEALTH module=BrightnessModModule tick=1142 brightness=1.00 checksum=97554
+HEALTH module=PreviewModule tick=1142 checksum=97335
+[PreviewModule] tick 1200 checksum 98178
+[PreviewModule] tick 1300 checksum 97920
+[PreviewModule] tick 1400 checksum 97518
+[PreviewModule] tick 1500 checksum 97236
+[PreviewModule] tick 1600 checksum 96852
+[PreviewModule] tick 1700 checksum 96519
+HEALTH module=SineEffectModule tick=1701 checksum=97044
+HEALTH module=BrightnessModModule tick=1701 brightness=1.00 checksum=97521
+HEALTH module=PreviewModule tick=1701 checksum=97056
+[PreviewModule] tick 1800 checksum 96603
+[PreviewModule] tick 1900 checksum 96864
+[PreviewModule] tick 2000 checksum 97329
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 2000    0.0006    0.0000    0.0240  1555210.0
+SineEffectModule              2000    3.6157    0.3410   11.0610     276.6
+ProducerLayer                 2000    0.0006    0.0000    0.0240  1578532.0
+BrightnessModModule           2000    3.7451    0.3310    8.5920     267.0
+ConsumerLayer                 2000    0.1169    0.1150    0.1510    8557.5
+PreviewModule                 2000    0.0215    0.0200    0.4030   46426.3
+--- tick ---                  2000    7.5005                         133.3
+Memory and Filesystem:
+  RAM:     99.2KB /  314.7KB ( 31.5% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+[ModuleManager] state state/sine1.json <- {"frequency":3.425,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[PreviewModule] tick 2100 checksum 97431
+[PreviewModule] tick 2200 checksum 97242
+HEALTH module=SineEffectModule tick=2229 checksum=97293
+HEALTH module=BrightnessModModule tick=2229 brightness=1.00 checksum=97521
+HEALTH module=PreviewModule tick=2229 checksum=97230
+[PreviewModule] tick 2300 checksum 97467
+[ModuleManager] state state/sine1.json <- {"frequency":3.425,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[PreviewModule] tick 2400 checksum 97077
+[ModuleManager] state state/sine1.json <- {"frequency":3.425,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":395}
+HEALTH module=SineEffectModule tick=2747 checksum=97527
+HEALTH module=BrightnessModModule tick=2747 brightness=1.00 checksum=97767
+HEALTH module=PreviewModule tick=2747 checksum=97461
+[PreviewModule] tick 2765 checksum 97278
+[ModuleManager] state state/sine1.json <- {"frequency":1.625,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":395}
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 3000    0.0006    0.0000    0.0240  1556824.1
+SineEffectModule              3000    3.9029    0.3410   11.0610     256.2
+ProducerLayer                 3000    0.0006    0.0000    0.0240  1587301.6
+BrightnessModModule           3000    3.8912    0.3310    8.5920     257.0
+ConsumerLayer                 3000    0.1169    0.1150    0.1820    8555.1
+PreviewModule                 3000    0.0214    0.0200    0.4440   46652.7
+--- tick ---                  3000    7.9337                         126.0
+Memory and Filesystem:
+  RAM:     99.2KB /  314.7KB ( 31.5% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+[ModuleManager] state state/sine1.json <- {"frequency":1.625,"amplitude":0.115}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":395}
+[PreviewModule] tick 3160 checksum 53997
+ule tick=584 checksum=98019
+[PreviewModule] tick 600 checksum 96585
+[PreviewModule] tick 700 checksum 96744
+[PreviewModule] tick 800 checksum 97131
+[PreviewModule] tick 900 checksum 97668
+[PreviewModule] tick 1000 checksum 97881
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1543209.9
+SineEffectModule              1000    3.2295    0.3410    4.0810     309.6
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1650165.0
+BrightnessModModule           1000    3.5282    0.3310    4.0060     283.4
+ConsumerLayer                 1000    0.1168    0.1150    0.1430    8562.3
+PreviewModule                 1000    0.0213    0.0200    0.1360   46935.1
+--- tick ---                  1000    6.8971                         145.0
+Memory and Filesystem:
+  RAM:     98.7KB /  314.7KB ( 31.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+[PreviewModule] tick 1100 checksum 98073
+HEALTH module=SineEffectModule tick=1142 checksum=97335
+HEALTH module=BrightnessModModule tick=1142 brightness=1.00 checksum=97554
+HEALTH module=PreviewModule tick=1142 checksum=97335
+[PreviewModule] tick 1200 checksum 98178
+[PreviewModule] tick 1300 checksum 97920
+[PreviewModule] tick 1400 checksum 97518
+[PreviewModule] tick 1500 checksum 97236
+[PreviewModule] tick 1600 checksum 96852
+[PreviewModule] tick 1700 checksum 96519
+HEALTH module=SineEffectModule tick=1701 checksum=97044
+HEALTH module=BrightnessModModule tick=1701 brightness=1.00 checksum=97521
+HEALTH module=PreviewModule tick=1701 checksum=97056
+[PreviewModule] tick 1800 checksum 96603
+[PreviewModule] tick 1900 checksum 96864
+[PreviewModule] tick 2000 checksum 97329
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 2000    0.0006    0.0000    0.0240  1555210.0
+SineEffectModule              2000    3.6157    0.3410   11.0610     276.6
+ProducerLayer                 2000    0.0006    0.0000    0.0240  1578532.0
+BrightnessModModule           2000    3.7451    0.3310    8.5920     267.0
+ConsumerLayer                 2000    0.1169    0.1150    0.1510    8557.5
+PreviewModule                 2000    0.0215    0.0200    0.4030   46426.3
+--- tick ---                  2000    7.5005                         133.3
+Memory and Filesystem:
+  RAM:     99.2KB /  314.7KB ( 31.5% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+[ModuleManager] state state/sine1.json <- {"frequency":3.425,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[PreviewModule] tick 2100 checksum 97431
+[PreviewModule] tick 2200 checksum 97242
+HEALTH module=SineEffectModule tick=2229 checksum=97293
+HEALTH module=BrightnessModModule tick=2229 brightness=1.00 checksum=97521
+HEALTH module=PreviewModule tick=2229 checksum=97230
+[PreviewModule] tick 2300 checksum 97467
+[ModuleManager] state state/sine1.json <- {"frequency":3.425,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[PreviewModule] tick 2400 checksum 97077
+[ModuleManager] state state/sine1.json <- {"frequency":3.425,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":395}
+HEALTH module=SineEffectModule tick=2747 checksum=97527
+HEALTH module=BrightnessModModule tick=2747 brightness=1.00 checksum=97767
+HEALTH module=PreviewModule tick=2747 checksum=97461
+[PreviewModule] tick 2765 checksum 97278
+[ModuleManager] state state/sine1.json <- {"frequency":1.625,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":395}
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 3000    0.0006    0.0000    0.0240  1556824.1
+SineEffectModule              3000    3.9029    0.3410   11.0610     256.2
+ProducerLayer                 3000    0.0006    0.0000    0.0240  1587301.6
+BrightnessModModule           3000    3.8912    0.3310    8.5920     257.0
+ConsumerLayer                 3000    0.1169    0.1150    0.1820    8555.1
+PreviewModule                 3000    0.0214    0.0200    0.4440   46652.7
+--- tick ---                  3000    7.9337                         126.0
+Memory and Filesystem:
+  RAM:     99.2KB /  314.7KB ( 31.5% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+Module Sizes (static footprint):
+  Module                    sizeof
+  ------                    ------
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+[ModuleManager] state state/sine1.json <- {"frequency":1.625,"amplitude":0.115}
+[ModuleManager] state state/brightness1.json <- {"frequency":3.25}
+[ModuleManager] state state/preview1.json <- {"logEveryN":395}
+[PreviewModule] tick 3160 checksum 53997
+
+Done. Output saved to build-logs/run-esp32.log

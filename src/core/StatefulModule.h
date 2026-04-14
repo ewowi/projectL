@@ -2,6 +2,8 @@
 #include "Module.h"
 #include <ArduinoJson.h>
 #include <cstring>
+#include <string>
+#include <vector>
 
 // ControlDescriptor — one registered control entry (registered via addControl).
 // Stores a typed pointer to the backing class field so setControl() can write
@@ -160,6 +162,30 @@ public:
             }
         }
     }
+
+    // Write live control values as a flat JSON object {key: value, ...}.
+    // Lighter alternative to getSchema() for frequent WebSocket state broadcasts.
+    void getControlValues(JsonObject out) const {
+        for (uint8_t i = 0; i < controlCount_; ++i) {
+            const ControlDescriptor& d = controls_[i];
+            switch (d.type) {
+                case CtrlType::Float:
+                    out[d.key] = *reinterpret_cast<const float*>(d.ptr); break;
+                case CtrlType::Uint8:
+                    out[d.key] = *reinterpret_cast<const uint8_t*>(d.ptr); break;
+                case CtrlType::Uint32:
+                    out[d.key] = *reinterpret_cast<const uint32_t*>(d.ptr); break;
+                case CtrlType::Bool:
+                    out[d.key] = *reinterpret_cast<const bool*>(d.ptr); break;
+            }
+        }
+    }
+
+    // Pack current pixel output into a binary frame buffer.
+    // Returns true and fills buf with [0x01][width LE 2B][height LE 2B][R G B ...]
+    // Default: returns false (module has no pixel output).
+    // ConsumerLayer overrides this to expose the blended pixel buffer.
+    virtual bool snapshot(std::vector<uint8_t>& /*buf*/) const { return false; }
 
     // Clear all registered controls. Call at the start of setup() when the same
     // instance may be set up more than once (hot-reload scenario).

@@ -2,6 +2,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <vector>
 #include "core/StatefulModule.h"
 #include "ProducerLayer.h"
 
@@ -95,6 +96,27 @@ public:
     // Returns the latest blended frame, or nullptr before the first loop().
     Channel* readyChannel() const { return ready_.load(); }
     size_t   classSize()    const override { return sizeof(*this); }
+
+    // Pack the blended pixel buffer into a binary frame (5-byte header + RGB).
+    // Header: [0x01][width lo][width hi][height lo][height hi] (width/height uint16-LE)
+    // Returns false (and clears buf) if no frame has been published yet.
+    bool snapshot(std::vector<uint8_t>& buf) const override {
+        Channel* ch = ready_.load();
+        if (!ch || !ch->pixels) { buf.clear(); return false; }
+        const uint32_t npix = (uint32_t)width_ * height_;
+        buf.resize(5 + npix * 3);
+        buf[0] = 0x01;
+        buf[1] = (uint8_t)(width_  & 0xFF);
+        buf[2] = (uint8_t)(width_  >> 8);
+        buf[3] = (uint8_t)(height_ & 0xFF);
+        buf[4] = (uint8_t)(height_ >> 8);
+        for (uint32_t i = 0; i < npix; ++i) {
+            buf[5 + i*3 + 0] = ch->pixels[i].r;
+            buf[5 + i*3 + 1] = ch->pixels[i].g;
+            buf[5 + i*3 + 2] = ch->pixels[i].b;
+        }
+        return true;
+    }
 
 private:
     uint16_t width_;

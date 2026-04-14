@@ -490,7 +490,7 @@ Q&S 11 settled the frontend technology (plain HTML/CSS/JS), navigation model (fl
 
 Flash jumped +447 KB from phase 9 (203 973 B → 651 313 B). Component breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). PC and ESP32 tick rates are unchanged from phase 9 — the HTTP server runs on a separate thread/task and does not touch the scheduler hot path. See [build-and-runtime.md — Phase 10](modules/build-and-runtime.md#phase-10--http-server-embedded-frontend-and-live-control-mutation).
 
-### Phase 11 — WebSocket live state push and WebGL pixel previewer
+### Phase 11 — WebSocket live state push and WebGL pixel previewer ✅
 
 **Goal:** the frontend becomes live — state updates push to the browser without polling, and the pixel output renders in WebGL.
 
@@ -502,6 +502,8 @@ Flash jumped +447 KB from phase 9 (203 973 B → 651 313 B). Component breakdown
 - doctest: WebSocket state JSON structure; binary frame header correctness; pixel data matches ConsumerLayer checksum.
 
 **Done when:** the browser shows the sine wave rendering live in a WebGL canvas alongside timing figures, updating at ~50 Hz without polling.
+
+**Results:** Phase 11 complete. 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged from phase 10 — WsServer runs on background threads, hot path untouched). ESP32 tick rate ~145 fps at 1 000 ticks, stabilising at ~126–133 fps under WiFi + WebSocket broadcast load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from phase 10: +268 B RAM, +26 012 B Flash. Flash delta breakdown: WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL canvas + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: WebSocket state updates pushed to browser; slider changes (`frequency=3.425`, `logEveryN=395`) persisted in state files mid-run. See [build-and-runtime.md — Phase 11](modules/build-and-runtime.md#phase-11--websocket-live-state-push-and-webgl-pixel-previewer).
 
 ### Phase 12 — Automated footprint CI report
 

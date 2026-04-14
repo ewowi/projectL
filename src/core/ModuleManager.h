@@ -48,6 +48,15 @@ public:
     // Thread-safe: reads only immutable schema data and live field values.
     void getModulesJson(JsonArray out) const;
 
+    // Serialise live state (control values + scheduler timings) for all modules.
+    // Used by the WebSocket broadcast path after each scheduler tick.
+    // Each entry: { "id", "controls": {key:value,...}, "timing": {avgMs,minMs,maxMs,fps} }
+    void getStateJson(JsonArray out) const;
+
+    // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
+    // Returns false if the module is not found or has no pixel output.
+    bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
+
     // Apply a control update received via REST POST. Marks the module dirty so
     // the next flushIfDirty() call persists the change to state/<id>.json.
     // Returns true if the module id and key were both found.

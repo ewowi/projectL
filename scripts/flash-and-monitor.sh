@@ -20,10 +20,17 @@ PORT=${1:-/dev/cu.usbserial-20210}
 LINES=${2:-200}
 LOG=build-logs/run-esp32.log
 
+# Prefer the pipx-installed pio (Python 3.12) over the system pio which may use
+# an incompatible Python version (PlatformIO requires 3.10–3.13).
+PIO="${HOME}/.local/bin/pio"
+if ! command -v "$PIO" > /dev/null 2>&1; then
+    PIO=pio
+fi
+
 # Build + flash — redirect to build-esp32.log.
-echo "Building and flashing to $PORT..." >&2
-pio run 2>&1 | tee build-logs/build-esp32.log >&2
-pio run --target upload --upload-port "$PORT" 2>&1 | tee -a build-logs/build-esp32.log >&2 \
+echo "Building and flashing to $PORT (using $PIO)..." >&2
+"$PIO" run 2>&1 | tee build-logs/build-esp32.log >&2
+"$PIO" run --target upload --upload-port "$PORT" 2>&1 | tee -a build-logs/build-esp32.log >&2 \
     || { echo "Flash failed" >&2; exit 1; }
 
 # Monitor — start immediately after esptool releases the port.

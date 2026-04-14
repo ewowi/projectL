@@ -134,6 +134,28 @@ StatefulModule* ModuleManager::findById(const std::string& id) const {
 
 // ---- REST API ----------------------------------------------------------------
 
+void ModuleManager::getStateJson(JsonArray out) const {
+    for (size_t i = 0; i < owned_.size(); ++i) {
+        const auto& entry = owned_[i];
+        JsonObject obj = out.add<JsonObject>();
+        obj["id"] = entry.id;
+        entry.module->getControlValues(obj["controls"].to<JsonObject>());
+        if (i < scheduler_.moduleCount()) {
+            const ModuleTiming& t = scheduler_.timingFor(i);
+            JsonObject tim = obj["timing"].to<JsonObject>();
+            tim["avgMs"] = t.avgMs();
+            tim["minMs"] = t.minMs();
+            tim["maxMs"] = t.maxMs();
+            tim["fps"]   = t.fps();
+        }
+    }
+}
+
+bool ModuleManager::pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const {
+    StatefulModule* m = findById(id);
+    return m && m->snapshot(buf);
+}
+
 void ModuleManager::getModulesJson(JsonArray out) const {
     for (const auto& entry : owned_) {
         JsonObject obj = out.add<JsonObject>();

@@ -45,22 +45,22 @@ cmake --build build 2>&1 | tee build-logs/build-pc.log
 
 ### Run and capture output
 
-The binary reads `modules.json` from its working directory. Run it from the project root (CMake copies `data/modules.json` and `data/state/` there via `configure_file`):
+The binary reads `modules.json` from its working directory. CMake copies `data/modules.json` to `build/modules.json`, so always run the binary **from the `build/` directory**:
 
 ```sh
-build/projectMM 2>&1 | tee build-logs/run-pc.log
+cd build && ./projectMM 2>&1 | tee ../build-logs/run-pc.log
 ```
 
 By default the binary runs quietly (no per-tick logging). Pass `--verbose` (or `-v`) to enable setup messages, health reports, and the timing table printed after every 1 000 ticks:
 
 ```sh
-build/projectMM --verbose 2>&1 | tee build-logs/run-pc.log
+cd build && ./projectMM --verbose 2>&1 | tee ../build-logs/run-pc.log
 ```
 
 Pass `--count N` to stop after exactly N ticks (calls teardown and saves state cleanly):
 
 ```sh
-build/projectMM --verbose --count 1000 2>&1 | tee build-logs/run-pc.log
+cd build && ./projectMM --verbose --count 1000 2>&1 | tee ../build-logs/run-pc.log
 ```
 
 Expected verbose output:

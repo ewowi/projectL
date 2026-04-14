@@ -20,6 +20,7 @@ Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 | 8 | Control schema + KvStore | 26 / 51 | ~658 K | ~305 | 14 024 B (4.3%) | 202 853 B (15.5%) |
 | 9 | BrightnessModModule + multi-producer blending | 8 / 59 | ~282 K | ~146 | 14 280 B (4.4%) | 203 973 B (15.6%) |
 | 10 | HTTP server + embedded HTML frontend + live control mutation | 11 / 70 | ~282 K | ~134 | 36 716 B (11.2%) | 651 313 B (49.7%) |
+| 11 | WebSocket live state push + WebGL pixel previewer | 15 / 85 | ~304 K | ~145 | 36 984 B (11.3%) | 677 325 B (51.7%) |
 
 > PC fps varies with OS scheduling on short 1 000-tick runs — use it as an order-of-magnitude guide, not an absolute. ESP32 fps is stable across longer runs.
 
@@ -652,6 +653,95 @@ WiFi and the TCP stack alone account for more than half the total firmware size.
 | 11 | 42 | 70 cases / 241 assertions | ✅ pass |
 
 Covers: `category` field present in module schema; `setControl` returns `true` on known key and `false` on unknown key; `getModulesJson` returns valid JSON array with correct module count; `setModuleControl` valid key updates live field; `setModuleControl` with unknown module ID returns `false`; `setModuleControl` with unknown key returns `false`; `flushIfDirty` triggers after a control mutation; schema round-trip including `category` field for `SineEffectModule` and `BrightnessModModule`.
+
+Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
+
+---
+
+## Phase 11 — WebSocket live state push and WebGL pixel previewer
+
+### PC Timings
+
+Platform: macOS (Apple Silicon), `std::chrono::steady_clock`, release build, 1 000 ticks. Run with `--verbose --count 1000`.
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0000    0.0000    0.0010  32258064.0
+SineEffectModule              1000    0.0011    0.0000    0.0100   923361.1
+ProducerLayer                 1000    0.0000    0.0000    0.0010  62500000.0
+BrightnessModModule           1000    0.0011    0.0010    0.0020   877193.0
+ConsumerLayer                 1000    0.0010    0.0000    0.0020  1023541.4
+PreviewModule                 1000    0.0000    0.0000    0.0010  25641026.0
+--- tick ---                  1000    0.0033                      304321.4
+
+Module Sizes (static footprint):
+  ProducerLayer              448 B
+  SineEffectModule           488 B
+  ProducerLayer              448 B
+  BrightnessModModule        480 B
+  ConsumerLayer              488 B
+  PreviewModule              488 B
+  --- total ---             2840 B
+```
+
+Tick rate ~304 K fps — unchanged from phase 10. WsServer runs on background threads (accept loop + per-connection handshake); the scheduler hot path is not affected.
+
+### ESP32 Timings
+
+Platform: ESP32-D0WDQ5-V3, 240 MHz, Arduino framework. First 1 000-tick window.
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1543209.9
+SineEffectModule              1000    3.2295    0.3410    4.0810     309.6
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1650165.0
+BrightnessModModule           1000    3.5282    0.3310    4.0060     283.4
+ConsumerLayer                 1000    0.1168    0.1150    0.1430    8562.3
+PreviewModule                 1000    0.0213    0.0200    0.1360   46935.1
+--- tick ---                  1000    6.8971                         145.0
+
+Memory and Filesystem:
+  RAM:     98.7KB /  314.7KB ( 31.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static footprint):
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              316 B
+  --- total ---             1736 B
+```
+
+Tick rate ~145 fps at first 1 000 ticks, settling to ~126–133 fps as WiFi and WebSocket broadcast activity increases under browser load. Module sizeof unchanged (the `snapshot()` virtual is zero-cost when ConsumerLayer is not a WebSocket client target). Runtime RAM 98.7 KB — consistent with phase 10 (~98.3 KB); the WebSocket server adds negligible dynamic allocation on the ESP32 path (AsyncWebSocket is already part of AsyncTCP/ESPAsyncWebServer which was pulled in phase 10).
+
+Live browser control confirmed during the run: slider changes pushed `frequency` to 3.425 and `logEveryN` to 395 mid-run; state files saved immediately. Binary pixel frames (16×16 RGB = 773 bytes per frame) broadcast at up to 50 Hz.
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 36 984 B (11.3%) | 677 325 B (51.7%) | +268 B | +26 012 B |
+
+The +26 KB flash increase versus phase 10:
+
+| Component | Approx. Flash cost |
+|---|---|
+| WsServer — PC path (SHA1 + base64 + raw POSIX TCP, RFC 6455 framing) | ~13 KB |
+| Frontend additions (WebGL canvas, WebSocket JS, timing panel) | ~13 KB |
+
+The PC WsServer code is compiled into the ESP32 binary only at the `#ifdef` boundary, so the hardware actually benefits mainly from the AsyncWebSocket additions and the updated frontend bundle.
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 15 | 43 | 85 cases / 284 assertions | ✅ pass |
+
+Covers: `getControlValues` returns live field values and reflects `setControl` mutations; `ConsumerLayer::snapshot` returns `false` before `loop()` and correct 5-byte header + RGB payload after; `getStateJson` emits one entry per module with `id`, `controls`, and `timing` fields; timing fps positive after one tick; `pixelSnapshot` returns `true` for `consumer1` (post-tick) and `false` for unknown id.
 
 Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
 

@@ -1,12 +1,13 @@
 // projectMM — entry point
-// Phase 10: HTTP server + embedded plain HTML frontend + live control mutation.
-// The HTTP server serves the bundled frontend at GET / and exposes two REST
-// endpoints: GET /api/modules (schema) and POST /api/control (value update).
+// Phase 11: WebSocket live state push + WebGL pixel previewer.
+// HTTP server (port 80): REST endpoints + embedded frontend (Phase 10).
+// WsServer (port 81): JSON state push + binary pixel frames after each tick.
 // See docs/iterations.md for the phased plan.
 
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"
 #include "core/HttpServer.h"
+#include "core/WsServer.h"
 #include "modules/PreviewModule.h"
 #include "frontend/frontend_bundle.h"
 #include <ArduinoJson.h>
@@ -28,7 +29,9 @@
 Scheduler     scheduler;
 ModuleManager mm(scheduler, "/modules.json");
 HttpServer    server(80);
+WsServer      ws;
 uint32_t      tick = 0;
+uint32_t      lastWsMs = 0;
 
 static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     server.onGet("/", [](const std::string&) {
@@ -77,6 +80,7 @@ void setup() {
         printf("\n[WiFi] connected: %s\n", WiFi.localIP().toString().c_str());
         registerRoutes(mm, server);
         server.begin();
+        ws.begin();
     } else {
         printf("\n[WiFi] failed — HTTP server not started\n");
     }
@@ -85,6 +89,24 @@ void setup() {
 void loop() {
     scheduler.loop();
     mm.flushIfDirty();
+    ws.tick();
+
+    // Broadcast state + pixels to WebSocket clients at most every 20 ms (~50 Hz).
+    uint32_t now = millis();
+    if (ws.hasClients() && now - lastWsMs >= 20) {
+        lastWsMs = now;
+
+        JsonDocument doc;
+        mm.getStateJson(doc.to<JsonArray>());
+        std::string stateMsg;
+        serializeJson(doc, stateMsg);
+        ws.broadcastText(stateMsg);
+
+        static std::vector<uint8_t> pixBuf;
+        if (mm.pixelSnapshot("consumer1", pixBuf))
+            ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+    }
+
     if (++tick % 1000 == 0) {
         scheduler.printTimings();
         scheduler.printSizes();
@@ -94,6 +116,14 @@ void loop() {
 #else  // PC / rPi
 
 #include <cstdio>
+#include <chrono>
+#include <cstring>
+
+static uint32_t nowMs() {
+    using namespace std::chrono;
+    return (uint32_t)duration_cast<milliseconds>(
+        steady_clock::now().time_since_epoch()).count();
+}
 
 static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     server.onGet("/", [](const std::string&) {
@@ -138,6 +168,7 @@ int main(int argc, char* argv[]) {
     Scheduler     scheduler;
     ModuleManager mm(scheduler, "modules.json");
     HttpServer    server(80);
+    WsServer      ws;
 
     if (!verbose) scheduler.setHealthInterval(10000000LL, 0);  // disable health checks
 
@@ -153,17 +184,37 @@ int main(int argc, char* argv[]) {
 
     registerRoutes(mm, server);
     server.begin();
+    ws.begin();
 
-    printf("[main] running — open http://localhost:80 in your browser\n");
-    uint32_t tick = 0;
+    printf("[main] HTTP on http://localhost:80  WS on ws://localhost:81\n");
+
+    uint32_t tick       = 0;
+    uint32_t lastWsMs   = 0;
+
     while (count == 0 || tick < count) {
         scheduler.loop();
         mm.flushIfDirty();
-        if (verbose && ++tick % 1000 == 0) {
+
+        // Broadcast WebSocket state at most every 20 ms (~50 Hz).
+        uint32_t now = nowMs();
+        if (ws.hasClients() && now - lastWsMs >= 20) {
+            lastWsMs = now;
+
+            JsonDocument doc;
+            mm.getStateJson(doc.to<JsonArray>());
+            std::string stateMsg;
+            serializeJson(doc, stateMsg);
+            ws.broadcastText(stateMsg);
+
+            static std::vector<uint8_t> pixBuf;
+            if (mm.pixelSnapshot("consumer1", pixBuf))
+                ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+        }
+
+        ++tick;
+        if (verbose && tick % 1000 == 0) {
             scheduler.printTimings();
             scheduler.printSizes();
-        } else {
-            ++tick;
         }
     }
 

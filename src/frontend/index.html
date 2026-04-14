@@ -15,9 +15,38 @@ body {
 h1 {
     font-size: 1.4rem;
     color: #a78bfa;
-    margin-bottom: 1.5rem;
+    margin-bottom: 0.5rem;
     letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 }
+.ws-dot {
+    font-size: 0.9rem;
+    transition: color 0.3s;
+}
+.ws-dot.connected    { color: #22c55e; }
+.ws-dot.disconnected { color: #4b5563; }
+#status {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-bottom: 1.25rem;
+}
+/* ---- Preview canvas ---- */
+#preview-section {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+#preview {
+    width: 256px;
+    height: 256px;
+    image-rendering: pixelated;
+    border: 1px solid #2a2a4a;
+    border-radius: 4px;
+    background: #000;
+}
+/* ---- Module cards ---- */
 #modules {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -29,9 +58,7 @@ h1 {
     border-radius: 8px;
     padding: 1rem;
 }
-.module-header {
-    margin-bottom: 0.75rem;
-}
+.module-header { margin-bottom: 0.75rem; }
 .module-name {
     font-size: 1rem;
     font-weight: 600;
@@ -71,18 +98,167 @@ h1 {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
-#status {
-    font-size: 0.75rem;
-    color: #6b7280;
-    margin-bottom: 1rem;
+.timing-row {
+    font-size: 0.7rem;
+    color: #4b5563;
+    margin-top: 0.6rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid #1e2a3a;
+    font-variant-numeric: tabular-nums;
 }
 </style>
 </head>
 <body>
-<h1>projectMM</h1>
+<h1>projectMM <span id="ws-dot" class="ws-dot disconnected">●</span></h1>
 <p id="status">Loading…</p>
+
+<section id="preview-section">
+  <canvas id="preview" width="16" height="16"></canvas>
+</section>
+
 <div id="modules"></div>
+
 <script>
+/* ============================================================
+   WebGL pixel previewer
+   ============================================================ */
+let gl = null, glTex = null;
+
+function initGL() {
+    const canvas = document.getElementById('preview');
+    gl = canvas.getContext('webgl');
+    if (!gl) { console.warn('WebGL not available'); return; }
+
+    const vsSource = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main(){
+            vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
+            gl_Position = vec4(aPos, 0.0, 1.0);
+        }`;
+    const fsSource = `
+        precision mediump float;
+        uniform sampler2D uTex;
+        varying vec2 vUv;
+        void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
+
+    function mkShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src); gl.compileShader(sh);
+        return sh;
+    }
+    const prog = gl.createProgram();
+    gl.attachShader(prog, mkShader(gl.VERTEX_SHADER,   vsSource));
+    gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(prog); gl.useProgram(prog);
+
+    // Full-screen quad (2 triangles covering clip space)
+    const verts = new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    // Texture (NEAREST = crisp pixel upscaling for the LED preview)
+    glTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, glTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S,     gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T,     gl.CLAMP_TO_EDGE);
+
+    // Black 1×1 placeholder until first frame arrives
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB,
+                  gl.UNSIGNED_BYTE, new Uint8Array([0,0,0]));
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+function renderPixelFrame(buf) {
+    if (!gl) return;
+    const view = new DataView(buf);
+    if (view.byteLength < 5) return;
+    if (view.getUint8(0) !== 0x01) return;
+    const w = view.getUint16(1, true);   // width, little-endian
+    const h = view.getUint16(3, true);   // height, little-endian
+    const pixels = new Uint8Array(buf, 5);
+    if (pixels.length !== w * h * 3) return;
+
+    // Resize canvas to match pixel grid (CSS keeps it at 256×256, NEAREST upscales)
+    const canvas = gl.canvas;
+    if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+    }
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, w, h, 0, gl.RGB,
+                  gl.UNSIGNED_BYTE, pixels);
+    gl.viewport(0, 0, w, h);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+}
+
+/* ============================================================
+   WebSocket — live state push from server
+   ============================================================ */
+let wsConn = null;
+
+function connectWs() {
+    const url = 'ws://' + location.hostname + ':81';
+    wsConn = new WebSocket(url);
+    wsConn.binaryType = 'arraybuffer';
+
+    wsConn.onopen = () => {
+        setWsDot(true);
+    };
+    wsConn.onclose = () => {
+        setWsDot(false);
+        setTimeout(connectWs, 2000);  // auto-reconnect
+    };
+    wsConn.onerror = () => { wsConn.close(); };
+    wsConn.onmessage = (evt) => {
+        if (evt.data instanceof ArrayBuffer) {
+            renderPixelFrame(evt.data);
+        } else {
+            try { handleStateUpdate(JSON.parse(evt.data)); } catch (_) {}
+        }
+    };
+}
+
+function setWsDot(connected) {
+    const dot = document.getElementById('ws-dot');
+    dot.className = 'ws-dot ' + (connected ? 'connected' : 'disconnected');
+}
+
+function handleStateUpdate(state) {
+    for (const entry of state) {
+        // Update timing display
+        const timEl = document.getElementById('timing-' + entry.id);
+        if (timEl && entry.timing) {
+            const t = entry.timing;
+            const fps = t.fps >= 1e6 ? (t.fps / 1e6).toFixed(1) + 'M fps'
+                      : t.fps >= 1e3 ? (t.fps / 1e3).toFixed(1) + 'K fps'
+                      : t.fps.toFixed(0) + ' fps';
+            timEl.textContent = 'avg ' + t.avgMs.toFixed(3) + 'ms  ' + fps;
+        }
+        // Update slider values from live state
+        // (skip the active slider so the user's drag isn't interrupted)
+        if (entry.controls) {
+            for (const [key, value] of Object.entries(entry.controls)) {
+                const input = document.querySelector(
+                    'input[data-mid="' + esc(entry.id) + '"][data-key="' + esc(key) + '"]');
+                if (input && document.activeElement !== input) {
+                    input.value = value;
+                    const disp = input.nextElementSibling;
+                    if (disp) disp.textContent = fmt(value);
+                }
+            }
+        }
+    }
+}
+
+/* ============================================================
+   REST API — schema load + control mutation
+   ============================================================ */
 async function loadModules() {
     try {
         const res = await fetch('/api/modules');
@@ -90,7 +266,7 @@ async function loadModules() {
         const modules = await res.json();
         render(modules);
         document.getElementById('status').textContent =
-            modules.length + ' module(s) loaded';
+            modules.length + ' module(s) — WS on port 81';
     } catch (e) {
         document.getElementById('status').textContent = 'Error: ' + e.message;
     }
@@ -99,9 +275,7 @@ async function loadModules() {
 function render(modules) {
     const container = document.getElementById('modules');
     container.innerHTML = '';
-    for (const mod of modules) {
-        container.appendChild(buildCard(mod));
-    }
+    for (const mod of modules) container.appendChild(buildCard(mod));
 }
 
 function buildCard(mod) {
@@ -123,10 +297,16 @@ function buildCard(mod) {
         none.textContent = 'no controls';
         card.appendChild(none);
     } else {
-        for (const ctrl of controls) {
-            card.appendChild(buildControl(mod.id, ctrl));
-        }
+        for (const ctrl of controls) card.appendChild(buildControl(mod.id, ctrl));
     }
+
+    // Timing row — updated by WebSocket state messages
+    const tim = document.createElement('div');
+    tim.className = 'timing-row';
+    tim.id = 'timing-' + mod.id;
+    tim.textContent = '—';
+    card.appendChild(tim);
+
     return card;
 }
 
@@ -149,6 +329,8 @@ function buildControl(moduleId, ctrl) {
         input.max   = ctrl.max;
         input.step  = step;
         input.value = ctrl.value;
+        input.dataset.mid = moduleId;
+        input.dataset.key = ctrl.key;
 
         const display = document.createElement('span');
         display.className = 'value-display';
@@ -158,7 +340,8 @@ function buildControl(moduleId, ctrl) {
         input.addEventListener('input', () => {
             display.textContent = fmt(input.value);
             clearTimeout(timer);
-            timer = setTimeout(() => postControl(moduleId, ctrl.key, parseFloat(input.value)), 150);
+            timer = setTimeout(
+                () => postControl(moduleId, ctrl.key, parseFloat(input.value)), 150);
         });
 
         row.appendChild(input);
@@ -172,11 +355,14 @@ async function postControl(moduleId, key, value) {
         await fetch('/api/control', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: moduleId, key: key, value: value })
+            body: JSON.stringify({ id: moduleId, key, value })
         });
     } catch (_) { /* best-effort */ }
 }
 
+/* ============================================================
+   Helpers
+   ============================================================ */
 function fmt(v) { return Number(v).toFixed(2); }
 function esc(s) {
     return String(s)
@@ -184,7 +370,14 @@ function esc(s) {
         .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-document.addEventListener('DOMContentLoaded', loadModules);
+/* ============================================================
+   Init
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+    initGL();
+    loadModules();
+    connectWs();
+});
 </script>
 </body>
 </html>

@@ -1,10 +1,134 @@
 Processing esp32dev (platform: espressif32; board: esp32dev; framework: arduino)
 --------------------------------------------------------------------------------
-ERROR: Python version must be between 3.10 and 3.13.
-Current Python version: 3.14.3
-Supported versions: 3.10, 3.11, 3.12, 3.13
+Verbose mode can be enabled via `-v, --verbose` option
+Git hooks configured: .githooks
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (2023.6.2) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 2.0.9 
+ - tool-esptoolpy @ 1.40602.0 (4.6.2) 
+ - tool-mklittlefs @ 1.203.210628 (2.3) 
+ - tool-mkspiffs @ 2.230.0 (2.30) 
+ - toolchain-xtensa-esp32 @ 8.4.0+2021r2-patch5
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 35 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- ArduinoJson @ 7.4.3
+|-- ESPAsyncWebServer @ 3.6.0+sha.ad3741d
+|-- AsyncTCP @ 3.3.2+sha.ef448a8
+|-- LittleFS @ 2.0.0
+|-- WiFi @ 2.0.0
+Building in release mode
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  11.3% (used 36984 bytes from 327680 bytes)
+Flash: [=====     ]  51.7% (used 677325 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 1.82 seconds =========================
 Processing esp32dev (platform: espressif32; board: esp32dev; framework: arduino)
 --------------------------------------------------------------------------------
-ERROR: Python version must be between 3.10 and 3.13.
-Current Python version: 3.14.3
-Supported versions: 3.10, 3.11, 3.12, 3.13
+Verbose mode can be enabled via `-v, --verbose` option
+Git hooks configured: .githooks
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (2023.6.2) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 2.0.9 
+ - tool-esptoolpy @ 1.40602.0 (4.6.2) 
+ - tool-mkfatfs @ 2.0.1 
+ - tool-mklittlefs @ 1.203.210628 (2.3) 
+ - tool-mkspiffs @ 2.230.0 (2.30) 
+ - toolchain-xtensa-esp32 @ 8.4.0+2021r2-patch5
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 35 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- ArduinoJson @ 7.4.3
+|-- ESPAsyncWebServer @ 3.6.0+sha.ad3741d
+|-- AsyncTCP @ 3.3.2+sha.ef448a8
+|-- LittleFS @ 2.0.0
+|-- WiFi @ 2.0.0
+Building in release mode
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  11.3% (used 36984 bytes from 327680 bytes)
+Flash: [=====     ]  51.7% (used 677325 bytes from 1310720 bytes)
+Configuring upload protocol...
+AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Using manually specified: /dev/cu.usbserial-20210
+Uploading .pio/build/esp32dev/firmware.bin
+esptool.py v4.6.2
+Serial port /dev/cu.usbserial-20210
+Connecting......
+Chip is ESP32-D0WDQ5-V3 (revision v3.1)
+Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
+Crystal is 40MHz
+MAC: 24:dc:c3:a0:c1:bc
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00001000 to 0x00004fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Flash will be erased from 0x0000e000 to 0x0000ffff...
+Flash will be erased from 0x00010000 to 0x000b6fff...
+Compressed 15856 bytes to 11148...
+Writing at 0x00001000... (100 %)
+Wrote 15856 bytes (11148 compressed) at 0x00001000 in 0.4 seconds (effective 346.9 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 146...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (effective 1073.2 kbit/s)...
+Hash of data verified.
+Compressed 8192 bytes to 47...
+Writing at 0x0000e000... (100 %)
+Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.0 seconds (effective 1703.1 kbit/s)...
+Hash of data verified.
+Compressed 683040 bytes to 479641...
+Writing at 0x00010000... (3 %)
+Writing at 0x00018baf... (6 %)
+Writing at 0x0002384d... (10 %)
+Writing at 0x00028cd6... (13 %)
+Writing at 0x0002e1a4... (16 %)
+Writing at 0x000336d6... (20 %)
+Writing at 0x00038e11... (23 %)
+Writing at 0x0003e06e... (26 %)
+Writing at 0x00043322... (30 %)
+Writing at 0x00048801... (33 %)
+Writing at 0x0004dc06... (36 %)
+Writing at 0x00052e40... (40 %)
+Writing at 0x00057f0a... (43 %)
+Writing at 0x0005d15a... (46 %)
+Writing at 0x0006286b... (50 %)
+Writing at 0x0006835d... (53 %)
+Writing at 0x0006d810... (56 %)
+Writing at 0x00072a8a... (60 %)
+Writing at 0x00077e99... (63 %)
+Writing at 0x0007d426... (66 %)
+Writing at 0x00082a4f... (70 %)
+Writing at 0x0008826a... (73 %)
+Writing at 0x0008e065... (76 %)
+Writing at 0x00093ba9... (80 %)
+Writing at 0x00098ec2... (83 %)
+Writing at 0x0009e9d5... (86 %)
+Writing at 0x000a3d3c... (90 %)
+Writing at 0x000a9d05... (93 %)
+Writing at 0x000af857... (96 %)
+Writing at 0x000b51eb... (100 %)
+Wrote 683040 bytes (479641 compressed) at 0x00010000 in 11.9 seconds (effective 460.1 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...
+========================= [SUCCESS] Took 17.07 seconds =========================
