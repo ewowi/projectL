@@ -135,7 +135,47 @@ HEALTH module=PreviewModule tick=1 checksum=6051
 [PreviewModule] teardown after 0 ticks
 [ConsumerLayer] teardown
 [ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=2.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=2.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=0.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=0.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ProducerLayer] setup 4x4
+[ConsumerLayer] setup 4x4 with 2 source(s)
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[BrightnessModModule] setup freq=0.00
+[ConsumerLayer] setup 4x4 with 2 source(s)
+[BrightnessModModule] teardown
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] teardown
 ===============================================================================
-[doctest] test cases:  51 |  51 passed | 0 failed | 0 skipped
-[doctest] assertions: 172 | 172 passed | 0 failed |
+[doctest] test cases:  59 |  59 passed | 0 failed | 0 skipped
+[doctest] assertions: 199 | 199 passed | 0 failed |
 [doctest] Status: SUCCESS!

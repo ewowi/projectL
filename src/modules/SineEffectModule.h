@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstring>
 #include "core/StatefulModule.h"
+#include "core/KvStore.h"
 #include "modules/layer/ProducerLayer.h"
 
 // SineEffectModule — writes a 2D sine pattern into a ProducerLayer each loop().
@@ -62,6 +63,8 @@ public:
             }
         }
         layer_->publish();
+        // Publish amplitude as a brightness scalar for downstream modules (e.g. BrightnessModModule).
+        KvStore::instance().setFloat("brightness", amplitude_);
         ++tick_;
     }
 

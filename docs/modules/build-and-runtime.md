@@ -1,32 +1,50 @@
 # Build and Runtime Results
 
-> Consolidated build footprint and hot-path timing across all phases. Individual module pages link here for detailed numbers; this page is the single source of truth for performance comparisons.
+> Consolidated build footprint, timing, and test results across all phases. Individual module pages link here for detailed numbers; this page is the single source of truth for performance comparisons.
 
 Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 
 ---
 
-## ESP32 Build Footprint
+## Summary
 
-| Phase | Modules added | RAM used | Flash used | RAM Δ | Flash Δ |
-|---|---|---|---|---|---|
-| 1 — Scheduler only | *(no modules)* | 13 724 B (4.2%) | 142 569 B (10.9%) | — | — |
-| 2 — Sine + Preview | SineEffectModule, PreviewModule | 13 828 B (4.2%) | 149 025 B (11.4%) | +104 B | +6 456 B |
-| 3 — Layer refactor | ProducerLayer, ConsumerLayer | 13 892 B (4.2%) | 150 041 B (11.4%) | +64 B | +1 016 B |
-| 4 — Memory introspection | *(introspection only)* | 13 996 B (4.3%) | 159 737 B (12.2%) | +104 B | +9 696 B |
-| 5 — Health checks + sizeof | *(health check wiring + size introspection)* | 14 156 B (4.3%) | 160 757 B (12.3%) | +160 B | +1 020 B |
-| 7 — ModuleManager + LittleFS | TypeRegistry, ModuleManager, StatefulModule, ArduinoJson | 14 024 B (4.3%) | 200 069 B (15.3%) | −132 B | +39 312 B |
-| 8 — Control schema + KvStore | addControl/setControl/getSchema on StatefulModule; KvStore singleton | 14 024 B (4.3%) | 202 853 B (15.5%) | 0 B | +2 784 B |
+| Phase | Description | Tests (new/total) | PC tick fps | ESP32 tick fps | ESP32 RAM | ESP32 Flash |
+|---|---|---|---|---|---|---|
+| 1 | Scheduler only | 1 / 1 | — | — | 13 724 B (4.2%) | 142 569 B (10.9%) |
+| 2 | SineEffectModule + PreviewModule | — | ~196 K | ~314 | 13 828 B (4.2%) | 149 025 B (11.4%) |
+| 3 | Layer refactor (ProducerLayer, ConsumerLayer) | 3 / 3 | ~434 K | ~245 | 13 892 B (4.2%) | 150 041 B (11.4%) |
+| 4 | Memory introspection | 6 / 9 | ~133 K | ~244 | 13 996 B (4.3%) | 159 737 B (12.2%) |
+| 5 | Runtime introspection (MemoryStats) | 3 / 12 | ~360 K | ~244 | 14 156 B (4.3%) | 160 757 B (12.3%) |
+| 6 | Health checks + module size introspection | 5 / 17 | — | — | *(unchanged)* | *(unchanged)* |
+| 7 | ModuleManager + LittleFS state persistence | 7 / 24 | ~175 K | ~248 | 14 024 B (4.3%) | 200 069 B (15.3%) |
+| 8 | Control schema + KvStore | 26 / 51 | ~658 K | ~305 | 14 024 B (4.3%) | 202 853 B (15.5%) |
+| 9 | BrightnessModModule + multi-producer blending | 8 / 59 | ~282 K | ~146 | 14 280 B (4.4%) | 203 973 B (15.6%) |
 
-Static RAM is unchanged in phase 8 because all module instances are heap-allocated — the larger `sizeof` per module shows up in runtime heap usage, not in BSS/data. Heap allocations (pixel buffers) are not reflected in the static RAM figure either. They are drawn from the heap in `setup()` and freed in `teardown()`: 2 × 16 × 16 × 3 = 1 536 B per ProducerLayer, 16 × 16 × 3 = 768 B per ConsumerLayer.
+> PC fps varies with OS scheduling on short 1 000-tick runs — use it as an order-of-magnitude guide, not an absolute. ESP32 fps is stable across longer runs.
 
 ---
 
-## PC Hot-path Timings
+## Phase 1 — Scheduler only
+
+### Tests
+
+| Cases | Assertions | Status |
+|---|---|---|
+| 1 | 1 | ✅ pass |
+
+### ESP32 Build Footprint
+
+| RAM | Flash |
+|---|---|
+| 13 724 B (4.2%) | 142 569 B (10.9%) |
+
+---
+
+## Phase 2 — SineEffectModule + PreviewModule
+
+### PC Timings
 
 Platform: macOS (Apple Silicon), `std::chrono::steady_clock`, release build, 1 000 ticks.
-
-### Phase 2 — SineEffectModule + PreviewModule {#phase-2--sineeffectmodule-previewmodule}
 
 ```
 Module                       ticks    avg ms    min ms    max ms   own fps
@@ -35,7 +53,30 @@ PreviewModule                 1000    0.0002    0.0000    0.0010  6451613.0
 --- tick ---                  1000    ~0.0051                    ~196 000
 ```
 
-### Phase 3 — Layer refactor (4 modules)
+### ESP32 Timings
+
+Platform: ESP32-D0WDQ5-V3, 240 MHz, Arduino framework. Timings use the ESP32 cycle counter converted to µs.
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+SineEffectModule              1000    3.1610    0.3220    3.9300     316.4
+PreviewModule                 1000    0.0206    0.0190    0.0690   48555.5
+--- tick ---                  1000    ~3.18                         ~314
+```
+
+SineEffectModule dominates. The 0.32–3.93 ms spread reflects the sine computation varying across the grid.
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 13 828 B (4.2%) | 149 025 B (11.4%) | +104 B | +6 456 B |
+
+---
+
+## Phase 3 — Layer refactor
+
+### PC Timings
 
 ```
 Module                       ticks    avg ms    min ms    max ms   own fps
@@ -46,9 +87,38 @@ PreviewModule                 1000    0.0000    0.0000    0.0010  32258064.0
 --- tick ---                  1000    0.0023                       433651.3
 ```
 
-**Key numbers (phase 3, PC):** SineEffectModule ~734 K fps own; ConsumerLayer blend adds ~0.9 µs per tick; overall tick rate ~434 K fps.
+SineEffectModule ~734 K fps own; ConsumerLayer blend adds ~0.9 µs per tick; overall tick rate ~434 K fps.
 
-### Phase 4 — Memory introspection (4 modules, 1 000 ticks)
+### ESP32 Timings
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+ProducerLayer                10000    0.0006    0.0000    0.0090  1674200.6
+SineEffectModule             10000    3.9784    0.3240    4.3650      251.4
+ConsumerLayer                10000    0.0784    0.0770    0.1060    12748.5
+PreviewModule                10000    0.0210    0.0190    0.1120    47731.6
+--- tick ---                 10000    4.0798                         245.1
+```
+
+SineEffectModule ~251 fps own; ConsumerLayer blend of a 16×16 grid costs ~78 µs per tick; tick rate ~245 fps. ProducerLayer `loop()` is a no-op (~0.6 µs is scheduler overhead only).
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 13 892 B (4.2%) | 150 041 B (11.4%) | +64 B | +1 016 B |
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 3 | 9 | 3 cases / 9 assertions | ✅ pass |
+
+---
+
+## Phase 4 — Memory introspection
+
+### PC Timings
 
 ```
 Module                       ticks    avg ms    min ms    max ms   own fps
@@ -62,9 +132,43 @@ Memory and Filesystem:
   FS:     352.4GB /  460.4GB ( 76.5% used)
 ```
 
-**Key numbers (phase 4, PC):** Tick rate ~133 K fps (unchanged from phase 3); memory introspection adds zero measurable overhead; filesystem stats snapshot available on every tick.
+Tick rate ~133 K fps (unchanged from phase 3); memory introspection adds zero measurable overhead; filesystem stats snapshot available on every tick.
 
-### Phase 5 — Health checks (4 modules, 1 000 ticks)
+### ESP32 Timings
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+ProducerLayer                10000    0.0006    0.0000    0.0080  1732201.6
+SineEffectModule             10000    3.9925    0.3280    4.3530     250.5
+ConsumerLayer                10000    0.0785    0.0770    0.1010   12745.2
+PreviewModule                10000    0.0279    0.0230    0.0840   35828.3
+--- tick ---                 10000    4.1005                         243.9
+
+Memory and Filesystem:
+  RAM:     31.8KB /  353.4KB (  9.0% used)
+```
+
+Tick rate ~244 fps (unchanged from phase 3); memory introspection adds zero measurable overhead; heap and PSRAM stats collected on every tick.
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 13 996 B (4.3%) | 159 737 B (12.2%) | +104 B | +9 696 B |
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 6 | 18 | 9 cases / 27 assertions | ✅ pass |
+
+Platform-agnostic memory and filesystem introspection via `getMemoryStats()` in [`src/core/MemoryStats.h`](https://github.com/ewowi/projectMM/blob/main/src/core/MemoryStats.h). On ESP32: RAM via `heap_caps_get_*`, LittleFS via `LittleFS.totalBytes()`/`usedBytes()`. On PC: filesystem via `statvfs()`. Covers: `fs_total > 0` and accounting consistency; used + free ≤ total; consecutive snapshots consistent.
+
+---
+
+## Phase 5 — Runtime introspection
+
+### PC Timings
 
 ```
 HEALTH module=SineEffectModule tick=1 checksum=98628
@@ -81,13 +185,51 @@ Memory and Filesystem:
   FS:     352.5GB /  460.4GB ( 76.6% used)
 ```
 
-**Key numbers (phase 6, PC):** Health checks fire at ~0 ms (first check immediately after setup); SineEffect and Preview checksums identical (`98628`), confirming end-to-end pipeline correctness. Zero overhead on hot path.
+Health checks fire at ~0 ms (first check immediately after setup); SineEffect and Preview checksums identical (`98628`), confirming end-to-end pipeline correctness. Zero overhead on hot path.
 
-Module sizes (PC, 64-bit):
+### ESP32 Timings
+
+```
+HEALTH module=SineEffectModule tick=2631 checksum=97158
+HEALTH module=PreviewModule tick=2631 checksum=97158
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+ProducerLayer                10000    0.0006    0.0000    0.0080  1732201.6
+SineEffectModule             10000    3.9925    0.3280    4.3530     250.5
+ConsumerLayer                10000    0.0785    0.0770    0.1010   12745.2
+PreviewModule                10000    0.0279    0.0230    0.0840   35828.3
+--- tick ---                 10000    4.1005                         243.9
+
+Memory and Filesystem:
+  RAM:     31.8KB /  353.3KB (  9.0% used)
+```
+
+Health check fires at tick 2 631 (~10 s at 265 fps). Checksums match (`97158`), proving the pipeline delivers correct data end-to-end on hardware. Tick rate unchanged at ~244 fps.
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 14 156 B (4.3%) | 160 757 B (12.3%) | +160 B | +1 020 B |
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 3 | 12 | 12 cases / 39 assertions | ✅ pass |
+
+Covers: `fs_total > 0` and accounting consistency; used + free ≤ total; consecutive snapshots consistent.
+
+---
+
+## Phase 6 — Health checks + module size introspection
+
+No separate timing run — hot-path cost is zero (health checks fire on a timer, not every tick). Build footprint unchanged from phase 5.
+
+### Module Sizes (PC, 64-bit)
+
 ```
 Module Sizes (static footprint):
-  Module                    sizeof
-  ------                    ------
   ProducerLayer               64 B
   SineEffectModule            96 B
   ConsumerLayer              104 B
@@ -95,9 +237,38 @@ Module Sizes (static footprint):
   --- total ---              360 B
 ```
 
-> **Note — health check RAM cost:** Each module implementing `healthReport()` carries a `char[64]` buffer (~64 B per module on ESP32, ~64 B on PC). With 2 participating modules that is ~128 B; at 10 modules it would be ~640 B. See [Parking Lot](#parking-lot-health-check-ram) for the planned remedy.
+> **Note — health check RAM cost per module (ESP32):** `SineEffectModule` is 84 B vs ~20 B without health checks — the `mutable char[64]` buffer accounts for ~64 B of that. At ~80 B overhead per participating module this does not scale to 10+ modules. See [Parking Lot — Health Check RAM](#parking-lot--health-check-ram).
 
-### Phase 7 — ModuleManager (4 modules, 1 000 ticks)
+### Health Check API
+
+Modules opt in by overriding `healthReport()` in [`src/core/Module.h`](https://github.com/ewowi/projectMM/blob/main/src/core/Module.h):
+
+```cpp
+virtual const char* healthReport() const { return nullptr; }  // default: opt out
+```
+
+`Scheduler::loop()` fires health checks periodically (default: every 10 s for the first 60 s). Output:
+```
+HEALTH module=SineEffectModule tick=2631 checksum=97158
+```
+
+Matching checksums between `SineEffectModule` and `PreviewModule` prove the full pipeline `SineEffect → ProducerLayer → ConsumerLayer → PreviewModule` delivered data correctly.
+
+`Scheduler::printSizes()` prints a per-module sizeof table alongside `printTimings()` after every 1 000 ticks, making unexpected footprint growth immediately visible.
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 5 | 15 | 17 cases / 54 assertions | ✅ pass |
+
+Covers: `SineEffectModule` and `PreviewModule` healthReport format; pipeline checksums match; zero-residue after teardown; Scheduler wiring (`healthChecksDone() >= 1` after setup + one loop with 1 µs interval).
+
+---
+
+## Phase 7 — ModuleManager + state persistence
+
+### PC Timings
 
 ```
 projectMM hello
@@ -120,8 +291,6 @@ Memory and Filesystem:
   FS:     352.2GB /  460.4GB ( 76.5% used)
 
 Module Sizes (static footprint):
-  Module                    sizeof
-  ------                    ------
   ProducerLayer               64 B
   SineEffectModule            96 B
   ConsumerLayer              104 B
@@ -129,9 +298,58 @@ Module Sizes (static footprint):
   --- total ---              360 B
 ```
 
-**Key numbers (phase 7, PC):** Module sizes unchanged at 360 B (`StatefulModule` adds only virtual dispatch, no per-instance data). Modules loaded from `modules.json` via `ModuleManager`; pipeline wired correctly as confirmed by matching checksums (`98628`). State persistence active: `state/sine1.json` and `state/preview1.json` written on teardown.
+Module sizes unchanged at 360 B (`StatefulModule` adds only virtual dispatch, no per-instance data). Pipeline wired correctly from `modules.json`; checksums confirm correctness. State persistence active: `state/sine1.json` and `state/preview1.json` written on teardown.
 
-### Phase 8 — Control schema + KvStore (4 modules, 1 000 ticks)
+### ESP32 Timings
+
+```
+HEALTH module=SineEffectModule tick=1381 checksum=97800
+HEALTH module=PreviewModule tick=1381 checksum=97800
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 7000    0.0046    0.0040    0.0080  218504.2
+SineEffectModule              7000    3.9294    0.3380    4.1850     254.5
+ConsumerLayer                 7000    0.0805    0.0770    0.1090   12416.7
+PreviewModule                 7000    0.0209    0.0200    0.0970   47875.0
+--- tick ---                  7000    4.0354                         247.8
+
+Memory and Filesystem:
+  RAM:     34.2KB /  353.2KB (  9.7% used)
+  FS:      12.0KB /    1.4MB (  0.9% used)
+
+Module Sizes (static footprint):
+  ProducerLayer               32 B
+  SineEffectModule            84 B
+  ConsumerLayer               56 B
+  PreviewModule               84 B
+  --- total ---              256 B
+```
+
+Tick rate ~248 fps — comparable to phase 5 (~244 fps); JSON parsing of `modules.json` happens once in `setup()`, no hot-path cost. Runtime heap increases to ~34 KB due to ArduinoJson allocation during startup. `FS: 12.0 KB` shows LittleFS in use with `modules.json` and state files.
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 14 024 B (4.3%) | 200 069 B (15.3%) | −132 B | +39 312 B |
+
+The +39 KB flash jump is ArduinoJson + LittleFS + ModuleManager + TypeRegistry code. The −132 B static RAM reduction is a side-effect of linker section reordering with the new libraries.
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 7 | 18 | 24 cases / 72 assertions | ✅ pass |
+
+Architecture: [architecture.md — Module kinds and the ModuleManager](../architecture.md#module-kinds-and-the-modulemanager).
+Design: [design.md — Module Controls and Data Flow](../design.md#module-controls-and-data-flow).
+
+---
+
+## Phase 8 — Control schema + KvStore
+
+### PC Timings
 
 ```
 projectMM hello
@@ -156,8 +374,6 @@ Memory and Filesystem:
   FS:     352.4GB /  460.4GB ( 76.5% used)
 
 Module Sizes (static footprint):
-  Module                    sizeof
-  ------                    ------
   ProducerLayer              448 B
   SineEffectModule           488 B
   ConsumerLayer              488 B
@@ -165,117 +381,17 @@ Module Sizes (static footprint):
   --- total ---             1912 B
 ```
 
-**Key numbers (phase 8, PC):** Hot-path timings are unchanged in character — `loop()` code in all four modules is identical to phase 7; the raw fps numbers vary with OS scheduling on short 1000-tick runs (phase 7: 175 K fps tick rate; phase 8: 658 K fps — same workload, different scheduler slice). The significant change is `sizeof`: every module grew by +384 B because `StatefulModule` now embeds `controls_[8]` (8 × 48 B `ControlDescriptor` on 64-bit). This is entirely heap cost (instances are `new`-allocated); static RAM and code-path performance are unaffected.
+Hot-path code is identical to phase 7 — fps variation (~175 K → ~658 K) is OS scheduler noise across short 1 000-tick runs. The significant change is `sizeof`: every module grew by +384 B because `StatefulModule` now embeds `controls_[8]` (8 × 48 B `ControlDescriptor` on 64-bit). This is heap cost only; static RAM and code-path performance are unaffected.
 
 | | Phase 7 | Phase 8 | Δ |
 |---|---|---|---|
+| ProducerLayer sizeof | 64 B | 448 B | +384 B |
 | SineEffectModule sizeof | 96 B | 488 B | +392 B |
 | ConsumerLayer sizeof | 104 B | 488 B | +384 B |
-| ProducerLayer sizeof | 64 B | 448 B | +384 B |
 | PreviewModule sizeof | 96 B | 488 B | +392 B |
 | **Total sizeof** | **360 B** | **1 912 B** | **+1 552 B** |
 
----
-
-## ESP32 Hot-path Timings
-
-Platform: ESP32-D0WDQ5-V3, 240 MHz, Arduino framework, 115200 baud serial. Timings use the ESP32 cycle counter converted to µs.
-
-### Phase 2 — SineEffectModule + PreviewModule {#phase-2--sineeffectmodule-previewmodule-esp32}
-
-```
-Module                       ticks    avg ms    min ms    max ms   own fps
-SineEffectModule              1000    3.1610    0.3220    3.9300     316.4
-PreviewModule                 1000    0.0206    0.0190    0.0690   48555.5
---- tick ---                  1000    ~3.18                         ~314
-```
-
-SineEffectModule dominates. The 0.32–3.93 ms spread reflects the sine computation varying across the grid.
-
-### Phase 3 — Layer refactor (4 modules, 10 000 ticks steady-state)
-
-```
-Module                       ticks    avg ms    min ms    max ms   own fps
-ProducerLayer                10000    0.0006    0.0000    0.0090  1674200.6
-SineEffectModule             10000    3.9784    0.3240    4.3650      251.4
-ConsumerLayer                10000    0.0784    0.0770    0.1060    12748.5
-PreviewModule                10000    0.0210    0.0190    0.1120    47731.6
---- tick ---                 10000    4.0798                         245.1
-```
-
-**Key numbers (phase 3, ESP32):** SineEffectModule ~251 fps own; ConsumerLayer blend of a 16×16 grid costs ~78 µs per tick; tick rate ~245 fps. ProducerLayer `loop()` is a no-op (~0.6 µs is scheduler overhead only).
-
-### Phase 4 — Memory introspection (4 modules, 10 000 ticks steady-state)
-
-```
-Module                       ticks    avg ms    min ms    max ms   own fps
-ProducerLayer                10000    0.0006    0.0000    0.0080  1732201.6
-SineEffectModule             10000    3.9925    0.3280    4.3530     250.5
-ConsumerLayer                10000    0.0785    0.0770    0.1010   12745.2
-PreviewModule                10000    0.0279    0.0230    0.0840   35828.3
---- tick ---                 10000    4.1005                         243.9
-
-Memory and Filesystem:
-  RAM:     31.8KB /  353.4KB (  9.0% used)
-```
-
-**Key numbers (phase 4, ESP32):** Tick rate ~244 fps (unchanged from phase 3); memory introspection adds zero measurable overhead; heap and PSRAM stats collected on every tick with human-readable formatting.
-
-### Phase 5 — Health checks (4 modules, 10 000 ticks steady-state)
-
-```
-HEALTH module=SineEffectModule tick=2631 checksum=97158
-HEALTH module=PreviewModule tick=2631 checksum=97158
-
-Module                       ticks    avg ms    min ms    max ms   own fps
-ProducerLayer                10000    0.0006    0.0000    0.0080  1732201.6
-SineEffectModule             10000    3.9925    0.3280    4.3530     250.5
-ConsumerLayer                10000    0.0785    0.0770    0.1010   12745.2
-PreviewModule                10000    0.0279    0.0230    0.0840   35828.3
---- tick ---                 10000    4.1005                         243.9
-
-Memory and Filesystem:
-  RAM:     31.8KB /  353.3KB (  9.0% used)
-```
-
-**Key numbers (phase 5, ESP32):** Health check fires at tick 2631 (~10 s at 265 fps) and tick 5013 (~10 s later). Checksums match (`97158`), proving the pipeline delivers correct data end-to-end on hardware. Tick rate unchanged at ~244 fps.
-
-### Phase 7 — ModuleManager (4 modules, steady-state)
-
-```
-HEALTH module=SineEffectModule tick=1381 checksum=97800
-HEALTH module=PreviewModule tick=1381 checksum=97800
-
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-ProducerLayer                 7000    0.0046    0.0040    0.0080  218504.2
-SineEffectModule              7000    3.9294    0.3380    4.1850     254.5
-ConsumerLayer                 7000    0.0805    0.0770    0.1090   12416.7
-PreviewModule                 7000    0.0209    0.0200    0.0970   47875.0
---- tick ---                  7000    4.0354                         247.8
-
-Memory and Filesystem:
-  RAM:     34.2KB /  353.2KB (  9.7% used)
-  FS:      12.0KB /    1.4MB (  0.9% used)
-```
-
-**Key numbers (phase 7, ESP32):** Tick rate ~248 fps — comparable to phase 5 (~244 fps); JSON parsing of `modules.json` happens once in `setup()` and has no hot-path cost. Runtime heap usage increases to ~34 KB (vs ~32 KB before) due to ArduinoJson document allocation during startup. `FS: 12.0 KB` shows the LittleFS partition in use with `modules.json` and state files. Health checks fire every ~10 s; checksums confirm end-to-end correctness.
-
-Module sizes (ESP32, 32-bit):
-```
-Module Sizes (static footprint):
-  Module                    sizeof
-  ------                    ------
-  ProducerLayer               32 B
-  SineEffectModule            84 B
-  ConsumerLayer               56 B
-  PreviewModule               84 B
-  --- total ---              256 B
-```
-
-> **Note — health check RAM cost per module (ESP32):** `SineEffectModule` is 84 B vs ~20 B without health checks — the `char[64]` buffer accounts for ~64 B of that. At ~80 B overhead per participating module, this does not scale to 10+ modules. See [Parking Lot](#parking-lot-health-check-ram) for the planned remedy.
-
-### Phase 8 — Control schema + KvStore (4 modules, steady-state)
+### ESP32 Timings
 
 ```
 HEALTH module=SineEffectModule tick=1 checksum=98628
@@ -294,8 +410,6 @@ Memory and Filesystem:
   FS:      20.0KB /    1.4MB (  1.4% used)
 
 Module Sizes (static footprint):
-  Module                    sizeof
-  ------                    ------
   ProducerLayer              260 B
   SineEffectModule           312 B
   ConsumerLayer              280 B
@@ -303,180 +417,176 @@ Module Sizes (static footprint):
   --- total ---             1164 B
 ```
 
-**Key numbers (phase 8, ESP32):** SineEffectModule tick rate ~314 fps — comparable to phase 7 (~248 fps); hot-path code is identical, the small variation is run-to-run noise. RAM usage increased to 35.3 KB (+1.1 KB vs phase 7), reflecting the larger heap footprint of the four module instances. Flash increased by +2.8 KB for the new addControl/setControl/getSchema/KvStore code. Static RAM (BSS/data) is unchanged because modules live on the heap.
+Tick rate ~314 fps — comparable to phase 7 (~248 fps); hot-path code is identical, the variation is run-to-run noise. RAM +1.1 KB (larger heap footprint of module instances). Flash +2.8 KB for addControl/setControl/getSchema/KvStore code.
 
 | | Phase 7 | Phase 8 | Δ |
 |---|---|---|---|
+| ProducerLayer sizeof | 32 B | 260 B | +228 B |
 | SineEffectModule sizeof | 84 B | 312 B | +228 B |
 | ConsumerLayer sizeof | 56 B | 280 B | +224 B |
-| ProducerLayer sizeof | 32 B | 260 B | +228 B |
 | PreviewModule sizeof | 84 B | 312 B | +228 B |
 | **Total sizeof** | **256 B** | **1 164 B** | **+908 B** |
 | Runtime RAM | 34.2 KB (9.7%) | 35.3 KB (10.0%) | +1.1 KB |
 | Flash | 200 069 B (15.3%) | 202 853 B (15.5%) | +2 784 B |
 | SineEffectModule fps | ~248 fps | ~314 fps | *(noise)* |
 
-The +228 B per module (ESP32) is exactly 8 × 28 B `ControlDescriptor` + 4 B `controlCount_` with alignment. On PC (64-bit pointers) the cost is 8 × 48 B = +384 B per module. This is the fixed price of the direct-pointer control schema — zero hot-path overhead at runtime, paid once in instance heap size.
+The +228 B per module (ESP32) is 8 × 28 B `ControlDescriptor` + `controlCount_` with alignment. On PC (64-bit) the cost is 8 × 48 B = +384 B. This is the fixed price of the direct-pointer control schema — zero hot-path overhead, paid once in instance heap size. See [sizeof growth](#sizeof-growth--cause-and-cost).
 
----
+### ESP32 Build Footprint
 
-## Test Suite
-
-| Phase | Test cases | Assertions | Status |
+| RAM | Flash | RAM Δ | Flash Δ |
 |---|---|---|---|
-| 1 | 1 | 1 | ✅ pass |
-| 3 | 3 | 9 | ✅ pass |
-| 4 | 6 | 18 | ✅ pass |
-| 5 | 3 | 12 | ✅ pass |
-| 6 | 5 | 15 | ✅ pass |
-| 7 | 7 | 18 | ✅ pass |
-| 8 | 26 | 61 | ✅ pass |
-| **Total** | **51** | **172** | **✅ pass** |
+| 14 024 B (4.3%) | 202 853 B (15.5%) | 0 B | +2 784 B |
 
-> Per-phase assertion counts are source-level CHECK/REQUIRE lines. The runner total (172) is higher because some assertions execute inside loops.
-
-Phase 8 covers: `addControl` registration and `controlCount`; `setControl` (float and `JsonVariantConst` overloads) writing through for all four types (`float`, `uint8_t`, `uint32_t`, `bool`); unknown-key no-op; `onUpdate` call/no-call; `getSchema` JSON structure and live-value reflection; schema round-trip for `SineEffectModule` and `PreviewModule`; `KvStore` get/set for all three types; default-return on unknown key; type-mismatch default; `exists`; update-in-place; table-full; `clear` zero-residue.
-
-Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
-
----
-
-## Runtime Introspection (Phase 5)
-
-### MemoryStats API
-
-Platform-agnostic memory and filesystem introspection via `getMemoryStats()` function in [`src/core/MemoryStats.h`](https://github.com/ewowi/projectMM/blob/main/src/core/MemoryStats.h):
-
-**On ESP32:**
-- **RAM (internal heap):** total, used, free via `heap_caps_get_*`
-- **PSRAM (external SPI RAM on S3/P4):** total, used, free (if available)
-- **Filesystem (LittleFS):** total, used, free
-
-**On PC / Raspberry Pi:**
-- **Filesystem:** total, used, free via `statvfs()`
-- **RAM:** reported as zero (future enhancement: parse `/proc/meminfo`)
-
-### Integration
-
-The `Scheduler::loop()` method collects a memory snapshot on each tick via `memStats_ = getMemoryStats()`.
-
-The `Scheduler::printTimings()` output includes a memory and filesystem summary section after the per-module timing table, with automatic unit conversion (B, KB, MB, GB) for readability.
+Static RAM is unchanged because all module instances are heap-allocated — the larger `sizeof` shows up in runtime heap usage, not BSS/data. Pixel buffer heap allocations: 2 × 16 × 16 × 3 = 1 536 B per ProducerLayer, 16 × 16 × 3 = 768 B per ConsumerLayer.
 
 ### Tests
 
-Phase 5 introduces 3 new doctest cases:
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 26 | 61 | 51 cases / 172 assertions | ✅ pass |
 
-1. **Filesystem stats available** — `fs_total > 0` and accounting is consistent
-2. **Memory sanity checks** — used + free ≤ total (where reported)
-3. **Multiple snapshots** — consecutive snapshots are consistent
-
-All tests pass with zero allocation overhead and no blocking calls on the hot path.
-
----
-
-## Health Checks (Phase 6)
-
-### Health Check API
-
-Modules opt in by overriding `healthReport()` in [`src/core/Module.h`](https://github.com/ewowi/projectMM/blob/main/src/core/Module.h):
-
-```cpp
-virtual const char* healthReport() const { return nullptr; }  // default: opt out
-```
-
-Implementations return a `"key=value key=value ..."` string. The pointer must remain valid until the next call.
-
-**SineEffectModule** reports:
-```
-tick=N checksum=M
-```
-where `checksum` is computed from the last published frame via `layer_->readyChannel()->checksum()`.
-
-**PreviewModule** reports:
-```
-tick=N checksum=M
-```
-where `checksum` is the last blended frame it received from the ConsumerLayer.
-
-### Scheduler Integration
-
-`Scheduler::loop()` fires health checks periodically:
-- Default interval: every **10 seconds**
-- Default duration: first **60 seconds** after `setup()` (6 checks total)
-- Configurable via `setHealthInterval(intervalUs, durationUs)` before `setup()`
-
-Output format (one line per participating module):
-```
-HEALTH module=SineEffectModule tick=2631 checksum=97158
-HEALTH module=PreviewModule tick=2631 checksum=97158
-```
-
-The `HEALTH` prefix makes lines easily grep-able from the run log for automated validation.
-
-### Correctness Guarantee
-
-Matching `checksum` values between `SineEffectModule` and `PreviewModule` proves the full pipeline delivered data correctly:
-
-```
-SineEffect → ProducerLayer → ConsumerLayer (blend) → PreviewModule
-```
-
-### Module Size Introspection
-
-Each module overrides `classSize()` in [`src/core/Module.h`](https://github.com/ewowi/projectMM/blob/main/src/core/Module.h):
-
-```cpp
-virtual size_t classSize() const { return 0; }  // base: override in each leaf class
-// In each module:
-size_t classSize() const override { return sizeof(*this); }
-```
-
-`Scheduler::printSizes()` prints a table of per-module static footprint, called alongside `printTimings()` after every 1 000 ticks. This makes it immediately visible when a module's RAM footprint grows unexpectedly — particularly important on the ESP32 where heap is limited.
-
-### Tests
-
-Phase 6 introduces 5 new doctest cases:
-
-1. **SineEffectModule healthReport format** — verifies `tick=` and `checksum=` keys present
-2. **PreviewModule healthReport format** — same
-3. **Pipeline checksums match** — SineEffect and Preview report same checksum after one tick
-4. **Zero-residue after teardown** — counter and checksum reset to zero
-5. **Scheduler wiring** — `healthChecksDone() >= 1` after setup + one loop with 1 µs interval
-
----
-
-## ModuleManager and Persistent Configuration (Phase 7)
-
-Architecture: [architecture.md — Module kinds and the ModuleManager](../architecture.md#module-kinds-and-the-modulemanager).
-Design: [design.md — Module Controls and Data Flow](../design.md#module-controls-and-data-flow).
-
----
-
-## Control Schema and Key/Value Store (Phase 8)
+Covers: `addControl` registration and `controlCount`; `setControl` (float and `JsonVariantConst` overloads) writing through for all four types (`float`, `uint8_t`, `uint32_t`, `bool`); unknown-key no-op; `onUpdate` call/no-call; `getSchema` JSON structure and live-value reflection; schema round-trip for `SineEffectModule` and `PreviewModule`; `KvStore` get/set for all three types; default-return on unknown key; type-mismatch default; `exists`; update-in-place; table-full; `clear` zero-residue.
 
 Design: [design.md — Control Declaration and Direct-pointer Access](../design.md#control-declaration-and-direct-pointer-access).
 KvStore API reference: [docs/modules/key-value.md](key-value.md).
 
-### sizeof growth — cause and cost
+---
 
-`StatefulModule` now embeds `controls_[8]` (a fixed array of `ControlDescriptor`) and `controlCount_`. Every subclass inherits this storage, whether or not it calls `addControl`. Cost per module instance:
+## Phase 9 — BrightnessModModule + multi-producer blending
 
-| Platform | ControlDescriptor size | 8 entries | Total added to each module |
+### PC Timings
+
+```
+projectMM hello
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":1}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97809
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0000    0.0000    0.0010  38461540.0
+SineEffectModule              1000    0.0012    0.0010    0.0030   856898.0
+ProducerLayer                 1000    0.0000    0.0000    0.0010  35714284.0
+BrightnessModModule           1000    0.0012    0.0010    0.0030   822368.4
+ConsumerLayer                 1000    0.0011    0.0000    0.0020   946073.8
+PreviewModule                 1000    0.0001    0.0000    0.0010  18181818.0
+--- tick ---                  1000    0.0035                       281769.5
+
+Module Sizes (static footprint):
+  ProducerLayer              448 B
+  SineEffectModule           488 B
+  ProducerLayer              448 B
+  BrightnessModModule        480 B
+  ConsumerLayer              488 B
+  PreviewModule              488 B
+  --- total ---             2840 B
+```
+
+Adding BrightnessModModule (+480 B) and a second ProducerLayer (+448 B) brings the total sizeof to 2 840 B. Tick rate drops from ~658 K fps (phase 8) to ~282 K fps — the two sine calculations are the dominant cost. KvStore pipeline confirmed live (`brightness=1.00`).
+
+| | Phase 8 | Phase 9 | Δ |
+|---|---|---|---|
+| BrightnessModModule sizeof | — | 480 B | new |
+| ProducerLayer × 2 sizeof | 448 B | 896 B | +448 B |
+| **Total sizeof** | **1 912 B** | **2 840 B** | **+928 B** |
+| Tick fps | ~658 K | ~282 K | (2× sine) |
+
+### ESP32 Timings
+
+```
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0007    0.0000    0.0080  1522070.0
+SineEffectModule              1000    3.1789    0.3340    3.9440     314.6
+ProducerLayer                 1000    0.0007    0.0000    0.0080  1522070.0
+BrightnessModModule           1000    3.5267    0.3340    3.9450     283.6
+ConsumerLayer                 1000    0.0796    0.0780    0.1020   12570.9
+PreviewModule                 1000    0.0292    0.0240    0.1430   34301.8
+--- tick ---                  1000    6.8527                         145.9
+
+Memory and Filesystem:
+  RAM:     35.4KB /  352.9KB ( 10.0% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static footprint):
+  ProducerLayer              260 B
+  SineEffectModule           312 B
+  ProducerLayer              260 B
+  BrightnessModModule        308 B
+  ConsumerLayer              280 B
+  PreviewModule              312 B
+  --- total ---             1732 B
+```
+
+BrightnessModModule sizeof is 308 B (4 B smaller than SineEffectModule — one fewer float field). Tick rate drops to ~146 fps (from ~305 fps in phase 8) because two sine calculations now run each tick. Each effect takes ~3.2–3.5 ms on the 240 MHz ESP32 for a 16×16 grid.
+
+| | Phase 8 | Phase 9 | Δ |
+|---|---|---|---|
+| BrightnessModModule sizeof | — | 308 B | new |
+| ProducerLayer × 2 sizeof | 260 B | 520 B | +260 B |
+| **Total sizeof** | **1 164 B** | **1 732 B** | **+568 B** |
+| Runtime RAM | 35.3 KB (10.0%) | 35.4 KB (10.0%) | +0.1 KB |
+| Flash | 202 853 B (15.5%) | 203 973 B (15.6%) | +1 120 B |
+| Tick fps | ~305 fps | ~146 fps | (2× sine) |
+
+### ESP32 Build Footprint
+
+| RAM | Flash | RAM Δ | Flash Δ |
+|---|---|---|---|
+| 14 280 B (4.4%) | 203 973 B (15.6%) | +256 B | +1 120 B |
+
+### Tests
+
+| Cases (phase) | Assertions (phase) | Cumulative | Status |
+|---|---|---|---|
+| 8 | 27 | 59 cases / 199 assertions | ✅ pass |
+
+Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
+
+Covers: `BrightnessModModule` control schema (frequency); `setControl` updates live frequency; `loop()` output scales with KvStore `"brightness"` value; default 1.0 used when key absent; `ConsumerLayer.setInput` accepts `"source2"` and registers a second producer; two-producer pixel-wise average blend; `SineEffectModule.loop()` publishes amplitude as `"brightness"`; full pipeline (SineEffect → KvStore → BrightnessMod → ConsumerLayer).
+
+Doc page: [docs/modules/brightness-mod-module.md](brightness-mod-module.md).
+
+---
+
+## sizeof growth — cause and cost
+
+`StatefulModule` embeds `controls_[8]` (a fixed array of `ControlDescriptor`) and `controlCount_`. Every subclass inherits this storage, whether or not it calls `addControl`. Cost per module instance (added in phase 8):
+
+| Platform | ControlDescriptor size | 8 entries | Total added per module |
 |---|---|---|---|
 | ESP32 (32-bit) | 28 B | 224 B | ~228 B (with `controlCount_` + alignment) |
 | PC / rPi (64-bit) | 48 B | 384 B | ~392 B (with `controlCount_` + alignment) |
 
-This is heap cost only — modules are `new`-allocated by `ModuleManager`. Static RAM (BSS) and Flash code size are unaffected by the array size. The trade-off is zero hot-path overhead: `loop()` reads a plain class field, never a JSON document.
+This is heap cost only — modules are `new`-allocated by `ModuleManager`. Static RAM (BSS) and Flash code size are unaffected. The trade-off is zero hot-path overhead: `loop()` reads a plain class field, never a JSON document.
 
 If the per-instance cost becomes a problem at high module counts, the remedy is to move `controls_[]` to a heap-allocated side-table populated only when `addControl` is called — at the cost of an extra pointer indirection. Deferred to the Parking Lot until module counts exceed ~20.
 
 ---
 
-## Parking Lot — Health Check RAM {#parking-lot-health-check-ram}
+## Parking Lot — Health Check RAM {#parking-lot--health-check-ram}
 
 **Issue:** Each module implementing `healthReport()` allocates a `mutable char[64]` buffer for the formatted string. On ESP32 this costs ~64 B per participating module (~80 B total overhead including alignment). At 10+ modules this becomes ~640–800 B of static RAM — significant on a 320 KB heap.
 
-**Proposed remedy:** Now that `StatefulModule` and the JSON serialisation path (Phase 7) are in place, `healthReport()` can write into a shared, scheduler-owned scratch buffer instead of a per-module one:
+**Proposed remedy:** `healthReport()` can write into a shared, scheduler-owned scratch buffer instead of a per-module one:
 
 ```cpp
 virtual void healthReport(char* buf, size_t len) const {}  // future API

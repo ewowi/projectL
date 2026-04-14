@@ -16,7 +16,7 @@
 #   scripts/flash-and-monitor.sh /dev/cu.usbserial-20210
 #   scripts/flash-and-monitor.sh /dev/cu.usbserial-20210 300
 
-PORT=${1:-}
+PORT=${1:-/dev/cu.usbserial-20210}
 LINES=${2:-200}
 LOG=build-logs/run-esp32.log
 

@@ -9,9 +9,11 @@
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
 #include "modules/SineEffectModule.h"
+#include "modules/BrightnessModModule.h"
 #include "modules/PreviewModule.h"
 
 REGISTER_MODULE(ProducerLayer)
 REGISTER_MODULE(ConsumerLayer)
 REGISTER_MODULE(SineEffectModule)
+REGISTER_MODULE(BrightnessModModule)
 REGISTER_MODULE(PreviewModule)

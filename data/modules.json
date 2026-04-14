@@ -11,10 +11,21 @@
     "inputs": { "layer": "producer1" }
   },
   {
+    "id": "producer2",
+    "type": "ProducerLayer",
+    "props": { "width": 16, "height": 16 }
+  },
+  {
+    "id": "brightness1",
+    "type": "BrightnessModModule",
+    "props": { "frequency": 2.0 },
+    "inputs": { "layer": "producer2" }
+  },
+  {
     "id": "consumer1",
     "type": "ConsumerLayer",
     "props": { "width": 16, "height": 16 },
-    "inputs": { "source": "producer1" }
+    "inputs": { "source": "producer1", "source2": "producer2" }
   },
   {
     "id": "preview1",

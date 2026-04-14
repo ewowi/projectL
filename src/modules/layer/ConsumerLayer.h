@@ -31,7 +31,9 @@ public:
     }
 
     void setInput(const char* key, Module* source) override {
-        if (strcmp(key, "source") == 0)
+        // Accept "source", "source2", "source3", … so modules.json can wire
+        // multiple producers to one consumer using distinct key names.
+        if (strncmp(key, "source", 6) == 0)
             addSource(static_cast<ProducerLayer*>(source));
     }
 

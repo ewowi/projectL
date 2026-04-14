@@ -19,6 +19,7 @@ add_executable(tests
     test_phase6.cpp
     test_phase7.cpp
     test_phase8.cpp
+    test_phase9.cpp
     # ModuleRegistrations.cpp compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/modules/ModuleRegistrations.cpp

@@ -404,9 +404,9 @@ Iteration 7 established the Layer architecture and runtime introspection. Iterat
 
 ---
 
-## Iteration 10 — Phased Plan (Control Schema, Key/Value, HTTP, WebSocket, and Footprint CI)
+## Iteration 10 — Control Schema and Key/Value Store (Phases 8–9)
 
-Iteration 8 sketched phases 8 and 9 as two coarse units covering the full UI, pub/sub, and key/value story. Q&S 9 surfaced enough design decisions (HTTP library, addControl pattern, frontend serving, binary pixel transport) to justify splitting the work into five independently verifiable phases ordered from easy to difficult. Each phase is a stable checkpoint: the system runs correctly at the end of every phase without depending on the next one.
+Iteration 8 sketched phases 8 and 9 as two coarse units covering the control schema, KV store, and a second effect module. Q&S 9 surfaced the remaining design decisions (HTTP library, addControl pattern, frontend serving, binary pixel transport) and revealed that the full UI story warranted its own iteration. Phases 8 and 9 are the stable foundation; phases 10–12 follow in Iteration 11.
 
 ### Phase 8 — Control schema declaration and key/value store ✅
 
@@ -422,7 +422,7 @@ Iteration 8 sketched phases 8 and 9 as two coarse units covering the full UI, pu
 
 **Results:** 26 new doctest cases (51 total, 172 assertions, all passing — [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). `addControl` / `setControl` / `getSchema` added to `StatefulModule`; `SineEffectModule` exposes `frequency` and `amplitude` sliders; `PreviewModule` exposes `logEveryN`. `KvStore` singleton added to `src/core/`; all type round-trips, default-return, table-full, and zero-residue conditions verified. Doc page: [docs/modules/key-value.md](modules/key-value.md). ESP32: tick rate ~282 fps (SineEffectModule), RAM 35.3 KB (10.0%), Flash 202 KB (15.5%) ([build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log), [build-logs/build-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-esp32.log)). **Note:** `sizeof` per module grew from ~84 B to ~312 B due to the embedded `controls_[8]` array (8 × `ControlDescriptor` ≈ 224 B). At 4 modules this is ~900 B extra static RAM — acceptable now, worth revisiting if module count grows significantly.
 
-### Phase 9 — Second effect Module using the key/value store
+### Phase 9 — Second effect Module using the key/value store ✅
 
 **Goal:** prove inter-module KV communication with two concurrent effects blending into a single ConsumerLayer — no UI required.
 
@@ -430,23 +430,58 @@ Iteration 8 sketched phases 8 and 9 as two coarse units covering the full UI, pu
 - `SineEffectModule` publishes the scalar to the KV store each tick, demonstrating producer/consumer independence.
 - Both ProducerLayers blend into `ConsumerLayer`; `PreviewModule` logs the combined checksum.
 - `REGISTER_MODULE(BrightnessModModule)` in `ModuleRegistrations.cpp`; wired in `modules.json`.
+- `ConsumerLayer.setInput` updated to accept any key with prefix `"source"` (e.g. `"source2"`) enabling multi-producer wiring via `modules.json` object keys.
 - doctest: two modules share a KV value; changing the value changes the blended output; zero-residue on teardown.
 - Doc page for `BrightnessModModule`.
 
 **Done when:** the walking skeleton runs with two effects and the KV handoff is verified in CI — no HTTP server needed.
 
-### Phase 10 — HTTP server, embedded frontend, and live control mutation
+**Results:** 8 new doctest cases (59 total, 199 assertions, all passing — [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). `BrightnessModModule` added to `src/modules/`; `ConsumerLayer.setInput` accepts `"source"`, `"source2"`, … keys; `SineEffectModule` publishes `amplitude` as KvStore `"brightness"` each tick. KvStore pipeline confirmed live: `HEALTH module=BrightnessModModule tick=1 brightness=1.00`. Doc page: [docs/modules/brightness-mod-module.md](modules/brightness-mod-module.md). ESP32: tick rate ~146 fps (two sine effects), RAM 35.4 KB (10.0%), Flash 204 KB (15.6%) ([build-logs/run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log)). **Note:** two concurrent sine calculations halve the tick rate vs phase 8 (~305 fps → ~146 fps); detailed timings and sizeof comparison in [build-and-runtime.md](modules/build-and-runtime.md#phase-9--brightnessmodmodule--multi-producer-6-modules-1-000-ticks).
+
+---
+
+## Questions and Suggestions 11
+
+*These questions drove the design decisions for Iteration 11 (phases 10–12). Each answer has been folded into the relevant documents; this list is now a reference map.*
+
+1. **Frontend technology** — Plain HTML/CSS/JS confirmed for Phase 10. Smallest possible flash footprint; no build toolchain dependency; zero DOM framework overhead. Svelte 5 and CDN library alternatives are parked for evaluation in a future cycle with flash cost measurements. → *[design.md — Frontend Approach](design.md#frontend-approach)*, *[Deferred — Alternative frontend technologies](#deferred-to-later-iterations)*
+
+2. **Navigation structure** — Flat list of modules for Phase 10. All modules rendered sequentially; no routing, no tab bar. A richer navigation structure (menu per category, collapsible sections) is deferred until module counts make the flat list impractical. → *[implementation.md — Frontend Serving](implementation.md#frontend-serving)*, *[Deferred — Navigation structure beyond flat list](#deferred-to-later-iterations)*
+
+3. **Schema `category` field** — A `"category"` string is added to the module schema in Phase 10. Categories follow the MoonLight taxonomy: `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"system"`. The flat-list frontend uses it as a visible label; future navigation structures use it for grouping. Adding the field now is a cheap non-breaking addition; retrofitting it after the schema is in production use would be a breaking change. → *[design.md — Schema v0.1](design.md#schema-v01-walking-skeleton)*
+
+4. **Other schema changes before Phase 10** — No other field names or structures are expected to change before the first browser client lands. The `"0.1"` version is retained; a bump to `"0.2"` is the signal if any field is renamed or removed.
+
+5. **Live control values on page load** — Phase 10 shows the last-saved value from `state/<id>.json`, not the live running value. `GET /api/modules` populates the sliders from the schema `value` field, which reflects what was persisted on last `teardown()`. Showing the truly live in-memory value requires the WebSocket push path added in Phase 11. → *[Deferred — Live control values on page load](#deferred-to-later-iterations)*
+
+6. **Multi-browser conflict handling** — Deferred to Phase 11. Phase 10 is last-write-wins; when two browsers POST conflicting values the later one wins with no feedback to the first. Phase 11's WebSocket push resolves this by broadcasting every state change to all connected clients.
+
+7. **Source maps in the frontend bundle** — Source maps embed the original JS source into the bundle and allow browser DevTools to show readable stack traces and breakpoints. They are not included in Phase 10 (unfamiliar territory; they add bundle size). They will be considered when debugging the frontend becomes a recurring friction point — at that point a `DEBUG_FRONTEND` CMake option that enables them is the natural approach. → *[Deferred — CMake auto-rebuild and source maps](#deferred-to-later-iterations)*
+
+8. **CMake auto-rebuild of the frontend** — Acceptable to trigger manually (`cmake --build`) for Phase 10. Wiring the bundle generator as a CMake `DEPENDS` target (so any change to `src/frontend/` triggers a rebuild) is a useful quality-of-life improvement and will be added when the frontend is edited frequently enough to make manual rebuilds a pain. → *[Deferred — CMake auto-rebuild and source maps](#deferred-to-later-iterations)*
+
+9. **Svelte build pipeline** — Parked with the Svelte alternative. If Svelte is adopted in a future cycle, CMake triggering `npm run build` automatically is the goal; a manual pre-step is acceptable during the initial evaluation. → *[Deferred — Alternative frontend technologies](#deferred-to-later-iterations)*
+
+---
+
+## Iteration 11 — HTTP Server, Plain HTML Frontend, WebSocket, and Footprint CI (Phases 10–12)
+
+Q&S 11 settled the frontend technology (plain HTML/CSS/JS), navigation model (flat list), and schema additions (`category` field) needed before the first browser client can be built. Phases 10–12 deliver the first visible UI, live WebSocket state push, and automated footprint reporting in CI — each a stable checkpoint that does not depend on the next.
+
+### Phase 10 — HTTP server, embedded plain HTML frontend, and live control mutation
 
 **Goal:** the first human-visible interaction — open a URL, see module controls, change a slider, have it persist.
 
 - **HTTP server bootstrap:** ESPAsyncWebServer on ESP32; cpp-httplib on PC/rPi. Both added as library dependencies; server started in `main.cpp` / `setup()` after the Scheduler. See [implementation.md — HTTP Server and WebSocket](implementation.md#http-server-and-websocket).
-- **Embedded frontend:** build step generates `src/frontend/frontend_bundle.h` from `src/frontend/index.html`, `app.js`, `style.css`. HTTP handler serves the bundle from memory on `GET /`. See [implementation.md — Frontend Serving](implementation.md#frontend-serving).
+- **Embedded frontend:** plain HTML/CSS/JS — no framework, no build toolchain dependency. Build step generates `src/frontend/frontend_bundle.h` from `src/frontend/index.html`, `app.js`, `style.css`. HTTP handler serves the bundle from memory on `GET /`. See [implementation.md — Frontend Serving](implementation.md#frontend-serving).
 - **REST endpoints:** `GET /api/modules` returns the schema array (one entry per active module, from `getSchema`). `POST /api/modules/{id}/controls/{key}` body `{"value": ...}` calls `setControl`, triggers debounce, and returns updated state.
 - **Debounce + write coalescing:** ModuleManager tracks a dirty flag and a timer per module; filesystem flush fires after a short idle window (e.g. 500 ms). Slider drags produce one FS write, not one per tick. See [design.md — Control Declaration and Direct-pointer Access](design.md#control-declaration-and-direct-pointer-access).
-- **Frontend control rendering:** generic JS reads the schema JSON and renders slider / color / select controls for each module. Slider changes POST to the REST endpoint.
-- doctest: schema serialization round-trips; `setControl` update propagates to running module and survives a restart.
+- **Schema `category` field:** `getSchema` adds a `"category"` string to each module's JSON — one of `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"system"`. Used as a visible label in the flat-list UI and as the grouping key for future navigation. See [design.md — Schema v0.1](design.md#schema-v01-walking-skeleton).
+- **Frontend layout:** flat list — all modules rendered sequentially, one card per module, showing its name, category, and controls. No routing, no tab bar.
+- **Slider initial values:** sliders are populated from the schema `value` field returned by `GET /api/modules` (the last-saved value from `state/<id>.json`). Live in-memory values are not reflected until Phase 11 adds WebSocket push.
+- doctest: schema serialization round-trips including `category` field; `setControl` update propagates to running module and survives a restart.
 
-**Done when:** opening the served URL shows SineEffectModule with `frequency` and `amplitude` sliders; moving a slider mutates the live output and the value persists across a restart.
+**Done when:** opening the served URL shows SineEffectModule and BrightnessModModule each with their controls and category label; moving a slider mutates the live output and the value persists across a restart.
 
 ### Phase 11 — WebSocket live state push and WebGL pixel previewer
 
@@ -485,4 +520,9 @@ Iteration 8 sketched phases 8 and 9 as two coarse units covering the full UI, pu
 - **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
 - **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
 - **Layer hierarchy** — layers containing other modules.
+- **Alternative frontend technologies** — Svelte 5 (compiled, reactive, rich component ecosystem including folder trees and node-graph views; requires Node.js in build pipeline) and CDN-hosted widget libraries (e.g. jqWidgets, Alpine.js; require client internet access, not suitable for standalone ESP32 operation). Evaluate with flash cost measurements when the plain HTML frontend becomes a scaling bottleneck. → *Q&S 11.1*
+- **Navigation structure beyond flat list** — a menu or tab bar grouping modules by `category`, collapsible sections, or a sidebar. Pick up when the module count makes the flat list unwieldy (rule of thumb: >10 active modules on a single page). → *Q&S 11.2*
+- **Live control values on page load** — `GET /api/modules` currently returns the last-saved value from `state/<id>.json`. Returning the truly live in-memory field value requires either a synchronous read from the scheduler hot path (lock concerns) or routing through the WebSocket push path added in Phase 11. Defer to Phase 11. → *Q&S 11.5*
+- **CMake auto-rebuild of the frontend** — wire the `frontend_bundle.h` generator as a CMake `DEPENDS` target so any change to `src/frontend/` triggers a rebuild without a manual step. Low priority while the frontend is small; add when frontend edits are frequent. → *Q&S 11.8*
+- **Frontend source maps** — embed the original JS source in the bundle via a `DEBUG_FRONTEND` CMake option to enable readable DevTools stack traces and breakpoints. Add when debugging the frontend becomes recurring friction. → *Q&S 11.7*
 - Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into an iteration.

@@ -83,11 +83,11 @@ In file included from src/core/MemoryStats.h:32,
 Compiling .pio/build/esp32dev/libbbe/LittleFS/LittleFS.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
 Archiving .pio/build/esp32dev/libbbe/libLittleFS.a
-Archiving .pio/build/esp32dev/libaaa/libFS.a
 Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
+Archiving .pio/build/esp32dev/libaaa/libFS.a
 Indexing .pio/build/esp32dev/libbbe/libLittleFS.a
-Indexing .pio/build/esp32dev/libaaa/libFS.a
 Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
+Indexing .pio/build/esp32dev/libaaa/libFS.a
 Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
@@ -137,11 +137,11 @@ Linking .pio/build/esp32dev/firmware.elf
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [          ]   4.3% (used 14024 bytes from 327680 bytes)
-Flash: [==        ]  15.5% (used 202853 bytes from 1310720 bytes)
+RAM:   [          ]   4.4% (used 14280 bytes from 327680 bytes)
+Flash: [==        ]  15.6% (used 203973 bytes from 1310720 bytes)
 Building .pio/build/esp32dev/firmware.bin
 esptool.py v4.6.2
 Creating esp32 image...
 Merged 2 ELF sections
 Successfully created esp32 image.
-========================= [SUCCESS] Took 5.34 seconds =========================
+========================= [SUCCESS] Took 5.32 seconds =========================
