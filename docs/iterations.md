@@ -248,39 +248,129 @@ Iteration 4's answers describe a complete walking skeleton. That is more than on
 
 **Result:** 7 doctest cases, 23 assertions, all passing ([build-logs/run-tests.log](../build-logs/run-tests.log)). PC: SineEffectModule ~203 K fps, PreviewModule ~6.5 M fps ([build-logs/run-pc.log](../build-logs/run-pc.log)). ESP32: SineEffectModule ~257 fps (3.9 ms, FPU sine over 16×16), PreviewModule ~48 K fps; RAM 4.2%, Flash 11.4% ([build-logs/run-esp32.log](../build-logs/run-esp32.log)). HelloModule kept alongside the new modules.
 
-**Note:** initial goals passed, but follow-up commits are expected that only became apparent once multiple modules were running together.
+**Note:** initial goals passed. Follow-up analysis in [Iteration 6](#iteration-6--analysis-follow-up-to-phase-3); the reworked plan that consumes it is in [Iteration 7](#iteration-7--phased-plan-reworked).
 
-### Phase 4 — JSON schema and the served frontend
+---
 
-**Goal:** a human-visible walking skeleton.
+## Iteration 6 — Analysis (follow-up to phase 3)
 
-- JSON schema v0.1 as described in [design.md](design.md#schema-v01-walking-skeleton): `id`, `name`, controls (slider/color/select), state channel, timing fields. Versioned (`"schema": "0.1"`).
+Running three modules together in phase 3 surfaced four architectural questions that the walking-skeleton spec did not answer. Iteration 6 is a **docs-only** iteration: each topic gets a one-paragraph summary below and a pointer to the architecture, design, or implementation document where the decision is written down in full. Iteration 7 then reworks the phased plan to execute on those decisions.
+
+### 1. Module configuration and lifetime — ModuleManager vs Scheduler
+
+**Problem:** `main.cpp` currently hardcodes the module list via `scheduler.add()` calls. Production users will add, remove, and reorder modules at runtime from the UI, and the list must survive restarts.
+
+**Decision:** introduce a **ModuleManager** module — a Module whose job is to own the persistent module configuration (a JSON document), instantiate concrete modules from it, and call `scheduler.add()` during its own `setup()`. The Scheduler stays a minimal execution engine. Kept separate from the Scheduler on purpose; consolidation is an explicit future option, not a goal. See [architecture.md — Module kinds and the ModuleManager](architecture.md#module-kinds-and-the-modulemanager).
+
+**Module kinds.** The follow-up also introduces a distinction between **system modules** (always loaded: AP/WiFi, status, firmware update, ModuleManager itself) and **application modules** (user-configured: effects, layers, drivers). This is a lifecycle property, not a subclass — both kinds implement the same `Module` interface. Recorded in the same section.
+
+### 2. Module arguments — Controls and data flow
+
+**Problem:** `SineEffectModule` currently takes `width`, `height`, `frequency`, `amplitude` as constructor arguments. Under UI-driven configuration, the constructor cannot be the source of these values.
+
+**Decision:** split a module's parameters into two kinds:
+
+- **Controls** — values with a default, persisted, mutable at runtime from the UI. `frequency`, `amplitude` fall here.
+- **Data-flow inputs** — values provided by another module at runtime via Layers. `width`, `height` fall here — they come from the Layer a module writes into.
+
+Modules are **default-constructible**. Controls are loaded from storage and data-flow inputs are wired by the ModuleManager *before* `setup()` is called. See [design.md — Module Controls and Data Flow](design.md#module-controls-and-data-flow).
+
+### 3. RGB, Channel, and the Layer concept
+
+**Problem:** `src/core/RGB.h` and `src/core/Channel.h` are domain-specific (light). The architecture document already commits "the core knows nothing about LEDs" — these types violate that commitment.
+
+**Decision:** introduce a **Layer** module type that owns a channels array. Effects write into a layer; consumers read from a layer. `RGB` and `Channel` move out of `src/core/` and into the Layer module's files. Two concrete working-name subtypes are expected:
+
+- **ProducerLayer** — what an effect writes into. Multiple instances possible.
+- **ConsumerLayer** — what a preview or driver module reads from. Multiple instances possible (e.g. one for RGB output, one for RGBW).
+
+These names are working names and may be renamed later. They were chosen over MoonLight's "physical layer" / "logical layer" because *physical* implies hardware that is not involved yet, and *producer/consumer* matches the existing [concurrency model](architecture.md#concurrency-model). Whether a Layer can contain other modules (hierarchy) is parked until a concrete use case demands it. See [architecture.md — Inter-module Communication](architecture.md#inter-module-communication) and [implementation.md — Project layout and domain types](implementation.md#project-layout-and-domain-types).
+
+### 4. Dependency wiring — PreviewModule should not hold a SineEffectModule
+
+**Problem:** `PreviewModule` currently holds a `SineEffectModule*`. At runtime, a Sine effect is not a prerequisite for previewing — a preview should show whatever is on the output, which is a blend of however many effects are configured.
+
+**Decision:** introduce a **blend step** that combines all ProducerLayer channels into the active ConsumerLayer(s). `PreviewModule` (and later any driver module) reads from a ConsumerLayer, never from a specific effect. Blending lives on the ConsumerLayer itself — it pulls from all ProducerLayers during its own `loop()`, which keeps the Scheduler agnostic and co-locates blending logic with the layer that owns the output buffer. Revisit if blending ever needs cross-layer awareness. See [architecture.md — Inter-module Communication](architecture.md#inter-module-communication).
+
+### 5. Module state — persistence and change notification
+
+**Problem:** phase 3 modules hold their configurable values as plain fields. There is no mechanism to save them across restarts, and no mechanism for one Module to observe another Module's state changes — or for the frontend to see a control change that originated from MQTT.
+
+**Decision:** each Module owns a JSON-serializable **state blob** (controls plus any runtime fields it chooses to expose). The runtime — not the Module — persists this blob to the filesystem on change and restores it on load, and propagates changes through a lightweight **publish/subscribe mechanism** so any interested party (the frontend, other Modules, external transports) is notified when a value mutates, regardless of whether the mutation originated in the UI, in REST, in MQTT, or in the Module itself. Modules do not read/write the filesystem for their own state and do not call subscribers directly — they mutate their state field and the runtime does the rest. See [architecture.md — State Persistence](architecture.md#state-persistence).
+
+**Phasing.** State persistence is introduced in **iteration 7 phase 5** (the ModuleManager already needs to persist the module list and controls, so extending it to cover arbitrary module state is a small increment). The publish/subscribe side lands in **iteration 7 phase 6**, where the first real subscriber — the WebSocket state stream to the frontend — goes live. Cross-Module subscriptions become useful once phase 7 introduces a second effect; richer semantics (batching, filtering, priority) are deferred to iteration 8 and only tackled if real workloads demand them.
+
+---
+
+## Iteration 7 — Phased Plan (reworked)
+
+Iteration 6's decisions restructure phases 4 and 5 into four phases (4–7). The former phase 4 scope (JSON schema and served frontend) moves to phase 6, and the former phase 5 scope (key/value table) moves to phase 7. The new phases 4 and 5 land the architectural decisions from iteration 6.
+
+### Phase 4 — Layer refactor
+
+**Goal:** remove domain-specific types from `src/core/` and replace direct module references with Layer references.
+
+- Create a Layer module area (working name `src/modules/layer/`). Move `RGB.h` and `Channel.h` there.
+- Introduce `ProducerLayer` and `ConsumerLayer` module types.
+- Refactor `SineEffectModule` to write into a ProducerLayer instead of holding its own buffers.
+- Refactor `PreviewModule` to read from a ConsumerLayer instead of holding a `SineEffectModule*`.
+- `ConsumerLayer::loop()` blends all registered ProducerLayers into its own channels array.
+- doctest: blend math with one and multiple producers; zero-residue on layer teardown; `PreviewModule` sees the blended result.
+- Doc pages for `ProducerLayer` and `ConsumerLayer`. Update `SineEffectModule` and `PreviewModule` pages.
+
+**Done when:** the phase 3 demo still runs end-to-end, but routed through layers, and no module holds a pointer to a concrete sibling module type.
+
+### Phase 5 — ModuleManager and persistent configuration
+
+**Goal:** remove the hardcoded module list from `main.cpp`.
+
+- `ModuleManager` module: reads a JSON config from the filesystem (LittleFS on ESP32, local path on PC), instantiates modules by type name, loads their control defaults, wires their Layer references, and calls `scheduler.add()`.
+- Type registry: a small factory keyed by module type name, populated at link time (one `static` registration line per module type).
+- System vs application module separation — a minimum subset of system modules (just `ModuleManager` itself for now).
+- `main.cpp` reduces to: create `Scheduler`, create `ModuleManager`, add it, run.
+- Initial JSON config ships `HelloModule` + `SineEffectModule` + `ProducerLayer` + `ConsumerLayer` + `PreviewModule`.
+- **Per-Module state persistence.** Each Module exposes a JSON state blob; `ModuleManager` loads it before `setup()` and writes it back whenever a control is mutated through its API. No pub/sub yet — phase 5 is write-on-change to disk only, with the ModuleManager's API as the single mutation path.
+- doctest: config load / reload / zero-residue; unknown-type rejection; missing-field defaults; mutating a control persists and survives a restart.
+- Doc page for `ModuleManager` and a short JSON config reference.
+
+**Done when:** editing the JSON config to remove `SineEffectModule` removes it from the running system on the next start, and mutating `frequency` through the ModuleManager API survives a restart — both with no code changes.
+
+### Phase 6 — JSON UI schema and the served frontend
+
+**Goal:** a human-visible walking skeleton. This is the former phase 4, slimmed down because controls are already declarative after phase 5.
+
+- JSON schema v0.1 as described in [design.md](design.md#schema-v01-walking-skeleton): `id`, `name`, controls (slider / color / select), state channel, timing fields. Versioned (`"schema": "0.1"`).
 - HTTP server in the runtime serving a static HTML/CSS/JS frontend.
 - Frontend fetches each active Module's JSON, renders its name and controls generically.
-- SineEffectModule exposes `frequency` and `amplitude` sliders; PreviewModule exposes a `zoom` slider.
+- `SineEffectModule` exposes `frequency` and `amplitude` sliders; slider changes go through `ModuleManager` and are persisted.
+- **State publish/subscribe.** A minimum-viable pub/sub mechanism: subscribers register a callback against a Module's state key, and the runtime fires callbacks after a mutation is persisted. First subscriber is the WebSocket bridge that pushes live state (including per-Module timings) to the frontend. Write coalescing lands here (short debounce) so slider drags do not produce one FS write per tick.
 - WebSocket pushes live state (including per-Module timings) to the frontend.
-- **WebGL previewer** in the frontend renders the PreviewModule's RGB grid.
-- doctest: schema serialization round-trips; state updates propagate.
+- **WebGL previewer** in the frontend renders the active ConsumerLayer's RGB grid.
+- doctest: schema serialization round-trips; control updates propagate through `ModuleManager` to the running module; changes survive a restart.
 - Doc pages updated with screenshots of the served UI.
 
-**Done when:** opening the PC binary's served URL shows a live 2D sine effect with working sliders and a live FPS readout.
+**Done when:** opening the served URL shows the sine effect, sliders mutate the live output, and changes survive a restart.
 
-### Phase 5 — Key/value shared data and a second effect
+### Phase 7 — Key/value shared data and a second effect
 
-**Goal:** exercise the inter-module communication layer beyond the channels array.
+**Goal:** exercise inter-module communication beyond Layers. This is the former phase 5, unchanged in intent.
 
 - Typed key/value table with fixed-size slots.
-- A second effect Module that reads a value from the key/value table and writes its own channels array (e.g. brightness modulation driven by a shared scalar).
+- A second effect Module that reads a value from the key/value table and writes into a ProducerLayer (e.g. brightness modulation driven by a shared scalar).
 - Footprint CI report goes live: delta-vs-main on `esp32dev` flash and heap, posted to the PR.
 - doctest: key/value table get/set semantics, overflow behavior.
 - Doc page for the second effect and a short key/value usage note.
 
-**Done when:** two effect Modules share a value through the key/value table, and the footprint report comments on a test PR.
+**Done when:** two effect Modules share a value through the key/value table, and the footprint report posts on a test PR.
 
-### Deferred to Iteration 6 or later
+### Deferred to Iteration 8 or later
 
 - FastLED integration and a real LED driver Module.
 - rPi and Linux/Windows PC builds added to CI.
 - 3D layouts and effects.
 - Richer module manifest (tags, capabilities, platform constraints).
-- Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into phase 5.
+- **Runtime add/remove** of modules from the UI (phase 5 only handles startup-time config).
+- **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
+- **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
+- **Layer hierarchy** — layers containing other modules.
+- Anything on the [Parking Lot](#parking-lot) that is not explicitly pulled into phase 7.

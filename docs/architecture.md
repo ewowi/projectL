@@ -46,22 +46,34 @@ projectMM is a module runtime. Its job is to schedule small units of work (Modul
 
 The core is small, portable C/C++. It owns:
 
-- The **Module registry** — which Modules are loaded, their IDs, metadata, and lifecycle state.
-- The **scheduler** — calls `setup()` once on load, `loop()` repeatedly while active, and `teardown()` on unload.
+- The **Scheduler** — walks a registered list of Modules each tick, calls `setup()` once on load, `loop()` repeatedly while active, and `teardown()` on unload. Records per-Module timings. Knows nothing about JSON, persistence, or module kinds — configuration is handled by the [ModuleManager](#module-kinds-and-the-modulemanager), which is itself a Module that uses the Scheduler's public API.
 - The **hot path** — the deterministic sequence that runs every tick.
 - The **UI description store** — collects and serves the JSON UI descriptions that Modules publish.
 
-The core knows nothing about LEDs, audio, or sensors. Domain knowledge lives in Modules.
+**Strict domain-agnostic rule.** The core knows nothing about LEDs, audio, or sensors. Domain knowledge — including types like `RGB` and `Channel` — lives in domain-specific Modules (for lights, in [Layer](#layers--producerlayer-and-consumerlayer) modules), not in `src/core/`.
 
 ### Modules
 
 A Module is the unit of extensibility. Each Module:
 
 - Implements `setup()`, `loop()`, and `teardown()`.
+- Is **default-constructible** — configuration is injected via [controls and data-flow inputs](design.md#module-controls-and-data-flow) before `setup()`, never via constructor arguments.
 - Publishes a JSON description of its controls and state.
-- May declare inputs and outputs that connect it to other Modules (mechanism TBD — see [design.md](design.md)).
+- May declare inputs and outputs that connect it to other Modules (see [Inter-module Communication](#inter-module-communication) below).
+- **Owns its state.** Each Module has a JSON-serializable state blob — controls plus any runtime fields the Module chooses to expose. The runtime persists this blob to the filesystem on change and restores it on load, and propagates changes to subscribers (the frontend, other Modules, external transports) through a lightweight [publish/subscribe mechanism](#state-persistence). Modules do not read or write the filesystem directly for their own state, and do not call subscribers directly — they mutate their state field and the runtime does the rest.
 
 Light effects, light layouts and drivers (GPIO-based and network), audio processors, sensor readers, and network bridges are all Modules. The runtime treats them identically.
+
+### Module kinds and the ModuleManager
+
+Modules come in two lifecycle kinds. The distinction is a **scheduling and configuration property**, not a subclass — both kinds implement the same `Module` interface.
+
+- **System modules** are loaded automatically after initial flash, regardless of user configuration. Examples: AP/WiFi bring-up, system status, firmware update, and the `ModuleManager` itself. These are always present, and a freshly-flashed device must be usable with only system modules running.
+- **Application modules** are the user-configurable set: light effects, Layers, drivers, sensors. Their presence and ordering is controlled by a persistent configuration document, not by source code.
+
+The **ModuleManager** is a system module that owns the persistent application configuration (JSON document on the filesystem), instantiates application modules from it via a type registry, injects their controls from storage, wires their data-flow inputs (see [Inter-module Communication](#inter-module-communication)), and calls `scheduler.add()` on each during its own `setup()`. Runtime add/remove is a later concern; initial scope is boot-time configuration.
+
+**ModuleManager and Scheduler are kept separate.** The [Scheduler](#module-runtime-core) stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public `add()` / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See [iterations.md — Iteration 6](iterations.md#iteration-6--analysis-follow-up-to-phase-3).
 
 ### Hot Path
 
@@ -94,12 +106,31 @@ This is a minimum viable ordering mechanism. A richer dependency-graph model is 
 
 Modules exchange two kinds of data:
 
-- **Hot-path bulk data** (pixel buffers, audio frames, sensor windows) — passed through a **channels array** on each producer and consumer, with a blending step that combines multiple producer layers into a single consumer input. This is the model proven in MoonLight and is carried forward.
+- **Hot-path bulk data** (pixel buffers, audio frames, sensor windows) — passed through **Layer modules** (see below). A Layer owns a channels array and is itself a Module. Producers write into a ProducerLayer; consumers read from a ConsumerLayer, which blends all ProducerLayers during its own `loop()`. This replaces the earlier "every module owns a channels array" sketch and is the model carried forward from MoonLight in refined form.
 - **Generic typed values** (control parameters, shared scalars, small structs) — passed through a **typed key/value table** with fixed-size slots. This is the minimum viable replacement for MoonLight's ad-hoc [SharedData](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175): rich enough to cover known cases, small and predictable enough for the hot path. A richer mechanism is only added if a real Module proves it is needed.
 
 **Constraint:** fast and small, hot-path compatible. No dynamic allocation on the hot path itself; allocation happens in `setup()`.
 
-**Double-buffer layout.** The buffer shared between producers and consumers is **dynamically sized at startup**, based on the active configuration (e.g. the declared pixel count). Dynamic sizing lets small devices with few LEDs keep as much heap free as possible, while larger installations scale up without recompilation.
+#### Layers — ProducerLayer and ConsumerLayer
+
+A **Layer** is a Module whose job is to own a channels array and mediate bulk data between other Modules. Effects never hold pointers to each other and never allocate their own pixel buffers; they write into, or read from, a Layer. The Layer concept replaces the phase 3 design where every effect module owned its own double buffer and consumers held pointers to specific producers.
+
+Two concrete subtypes (working names, subject to rename):
+
+- **ProducerLayer** — the destination for an effect's output. An effect declares which ProducerLayer it writes into; the ProducerLayer owns the pixel buffer. Multiple ProducerLayers can coexist — e.g. one per effect, or one per functional group of effects.
+- **ConsumerLayer** — the source for a driver or preview module. A ConsumerLayer owns its own channels array and, during its `loop()`, blends the channels of all active ProducerLayers into it. Drivers and preview modules read from a ConsumerLayer. Multiple ConsumerLayers can coexist — for example one for RGB output and one for RGBW, if the same effect set needs to be rendered into different output formats.
+
+**Why blending lives on the ConsumerLayer.** It keeps the Scheduler agnostic (no special "blend step" phase) and co-locates the blending logic with the layer that owns the output buffer. The alternative — a dedicated Blender module — is kept as an option if blending ever needs cross-layer awareness.
+
+**Domain scope.** Layers are a lights-domain concept. `RGB` and `Channel` live in the Layer module's files, not in `src/core/`. A future audio or sensor domain introduces its own equivalent (e.g. `AudioLayer` with a sample buffer) — the runtime stays domain-agnostic.
+
+**Hierarchy (parked).** Whether a Layer can contain other Modules — an effect-tree rather than a flat list — is tracked as a future question. Not needed for the minimum viable set.
+
+#### Double-buffer layout
+
+The buffer shared between producers and consumers is **dynamically sized at startup**, based on the active configuration (e.g. the declared pixel count). Dynamic sizing lets small devices with few LEDs keep as much heap free as possible, while larger installations scale up without recompilation.
+
+The producer/consumer double-buffer (see [Concurrency Model](#concurrency-model)) is owned by the Layer, not by individual effects or drivers.
 
 ### Platform Abstraction
 
@@ -167,10 +198,12 @@ On ESP32 (dual-core), producers are pinned to one FreeRTOS core and consumers to
 
 ## State Persistence
 
-Module state (settings, presets) must survive restarts on all platforms.
+Module state (settings, presets, runtime values a Module chooses to expose) must survive restarts on all platforms and must be observable by other parts of the system as it changes.
 
-- **Filesystem:** LittleFS on ESP32; standard filesystem paths on rPi and PC.
-- **State change notification:** a lightweight publish/subscribe mechanism propagates changes from any source (UI, REST, MQTT, another Module) to all subscribers. The prior implementation in MoonLight relied on ESP32-sveltekit's StatefulService (see [MoonLight StatefulService](https://moonmodules.org/MoonLight/statefulservice/#stateful-service)), which was correct but resource-heavy. A lighter-weight replacement is an open design task.
+- **Filesystem:** LittleFS on ESP32; standard filesystem paths on rPi and PC. One JSON document per Module (or a consolidated document owned by the ModuleManager — decided in implementation).
+- **Ownership.** Each Module owns its state blob. The runtime (via the [ModuleManager](#module-kinds-and-the-modulemanager)) is responsible for loading the blob before `setup()`, persisting changes to disk, and notifying subscribers. Modules never touch the filesystem directly for their own state.
+- **State change notification:** a lightweight publish/subscribe mechanism propagates changes from any source (UI, REST, MQTT, another Module, the Module itself) to all subscribers. Subscribers include the frontend (via WebSocket), other Modules that depend on the value, and external transports. The prior implementation in MoonLight relied on ESP32-sveltekit's StatefulService (see [MoonLight StatefulService](https://moonmodules.org/MoonLight/statefulservice/#stateful-service)), which was correct but resource-heavy. A lighter-weight replacement is an open design task.
+- **Write coalescing.** Rapid mutations (e.g. a slider drag) must not produce one filesystem write per tick. The runtime batches writes with a short debounce; the exact policy is decided alongside the first real UI-driven change in iteration 7 phase 6.
 
 ---
 

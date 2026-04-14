@@ -4,6 +4,25 @@
 
 ---
 
+## Project layout and domain types
+
+The source tree separates the domain-agnostic runtime from domain-specific Modules:
+
+```
+src/
+  core/        # Scheduler, Module base class, platform-agnostic runtime only
+  modules/     # All Modules — both system and application
+    layer/     # Lights-domain: ProducerLayer, ConsumerLayer, RGB, Channel
+    ...        # effects, drivers, previewers, future audio/sensor domains
+  platform/    # Platform abstraction layer (PAL)
+```
+
+**Strict rule: `src/core/` knows nothing about lights.** Types like `RGB` and `Channel` are lights-domain and live with the Layer module, not in core. In iteration 5 phase 3 these types were placed in `src/core/` as the shortest path to a working double buffer; iteration 7 phase 4 moves them into `src/modules/layer/` as part of the Layer refactor. See [iterations.md — Iteration 6](iterations.md#iteration-6--analysis-follow-up-to-phase-3) for the rationale and [Layers — ProducerLayer and ConsumerLayer](architecture.md#layers--producerlayer-and-consumerlayer) for the structural view.
+
+A future audio or sensor domain adds its own subdirectory under `src/modules/` (e.g. `src/modules/audio/` with an `AudioLayer` and a sample buffer type). The runtime in `src/core/` does not change.
+
+---
+
 ## Build and Cross-compilation
 
 projectMM targets three platforms as peers: PC (Linux/macOS/Windows), Raspberry Pi, and ESP32 (classic, S3, P4).

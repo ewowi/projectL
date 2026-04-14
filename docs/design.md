@@ -10,6 +10,9 @@ We adopt the Arduino-style lifecycle because it is simple, widely understood, an
 
 | Phase | Called | Purpose |
 |---|---|---|
+| *construction* | Once, by the [ModuleManager](architecture.md#module-kinds-and-the-modulemanager) via a type registry | Default-constructible only — no parameters |
+| *control injection* | Once, after construction, before `setup()` | ModuleManager loads persisted control values (or defaults) into the Module |
+| *wiring* | Once, after control injection, before `setup()` | ModuleManager wires data-flow inputs (Layer references, etc.) |
 | `setup()` | Once, when the Module is loaded | Allocate buffers, register UI description, subscribe to inputs, acquire resources |
 | `loop()` | Repeatedly, as long as the Module is active | Do the work — produce output, read sensors, drive pixels |
 | `teardown()` | Once, when the Module is unloaded | Release every resource acquired during `setup()` |
@@ -22,6 +25,24 @@ We adopt the Arduino-style lifecycle because it is simple, widely understood, an
 - Explicit `teardown()` is the lesson learned from WLED-MM and MoonLight, where dynamic module removal was painful because cleanup was an afterthought.
 - A uniform lifecycle means the scheduler is trivially testable: create, setup, loop-N-times, teardown, assert no residue.
 - **Hot-reload confirmed:** Modules are loaded and unloaded at runtime without restarting. Memory is claimed in `setup()` and freed in `teardown()`, meaning only active Modules consume memory — a significant advantage on constrained devices.
+- **Default-constructible** is a hard rule: constructor arguments cannot be the source of runtime-configurable values, because at runtime those values come from a JSON config file and the UI, not source code. See [Module Controls and Data Flow](#module-controls-and-data-flow).
+
+---
+
+## Module Controls and Data Flow
+
+A Module's runtime-configurable state has two sources, and they are kept distinct:
+
+- **Controls** are values a *user* can change — through the UI, REST, MQTT, or any other control surface. They have defaults, are persisted by the [ModuleManager](architecture.md#module-kinds-and-the-modulemanager), survive restarts, and are described in the Module's JSON schema so the frontend can render them. Examples: `frequency` and `amplitude` on a sine effect, `zoom` on a previewer.
+- **Data-flow inputs** are values a *Module* receives from another Module — typically through a [Layer](architecture.md#layers--producerlayer-and-consumerlayer). They are not user-editable; they are wired at load time. Examples: an effect's `width` and `height` come from the ProducerLayer it writes into; a driver's pixel buffer comes from the ConsumerLayer it reads from.
+
+**Why the split matters.** Mixing the two leads to the constructor-argument trap: "just pass it in." Constructor arguments cannot be the source of either kind of value, because at boot the runtime does not yet know which Modules will exist, let alone what to pass them. Both controls and data-flow inputs must be settable on an already-constructed object. That is why Modules are [default-constructible](#module-lifecycle).
+
+**Lifecycle.** The [ModuleManager](architecture.md#module-kinds-and-the-modulemanager) constructs each Module, then injects controls (from the persisted config or defaults), then wires data-flow inputs (resolving Layer references), then calls `setup()`. By the time `setup()` runs, every input the Module declared is in place — `setup()` never has to ask "do I have my config yet?"
+
+**Declaration.** Each Module declares its controls (id, type, default, range) and its data-flow inputs (which Layer types it writes into or reads from) as part of its definition. The control declarations double as the JSON schema served to the frontend. The exact declaration mechanism — static table, virtual method, registration macro — is decided when iteration 7 phase 5 implements the ModuleManager.
+
+**Access.** Inside `loop()`, controls are read through accessors (e.g. `frequency()`), not through constructor-stored fields. This keeps the path from "user changes a slider" to "next loop sees the new value" trivial: the ModuleManager updates the backing field, the accessor returns it, no notification dance required.
 
 ---
 
