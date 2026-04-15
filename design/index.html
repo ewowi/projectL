@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -1050,6 +1051,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1063,15 +1120,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../iterations/" class="md-nav__link">
+      <a href="../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -1080,6 +1189,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1425,7 +1598,7 @@
 <h3 id="schema-v01-walking-skeleton">Schema v0.1 (walking skeleton)<a class="headerlink" href="#schema-v01-walking-skeleton" title="Permanent link">&para;</a></h3>
 <p>For the first demo the schema surface is intentionally tiny:</p>
 <ul>
-<li><strong>Module identity:</strong> <code>id</code>, <code>name</code>, <code>category</code>. Category follows the MoonLight taxonomy: <code>"effect"</code>, <code>"modifier"</code>, <code>"layout"</code>, <code>"driver"</code>, <code>"system"</code>. Added in Phase 10 as a non-breaking field; future navigation structures group by it. Capabilities, platform constraints, and dependencies are added when the first Module actually needs them.</li>
+<li><strong>Module identity:</strong> <code>id</code>, <code>name</code>, <code>category</code>. Category follows the MoonLight taxonomy: <code>"effect"</code>, <code>"modifier"</code>, <code>"layout"</code>, <code>"driver"</code>, <code>"system"</code>. Added in <a href="../development/release-01/#sprint-9-http-server-and-frontend">Release 1, Sprint 9</a> as a non-breaking field; future navigation structures group by it. Capabilities, platform constraints, and dependencies are added when the first Module actually needs them.</li>
 <li><strong>Control types:</strong> <code>slider</code> (min/max/default), <code>color</code>, <code>select</code>. No conditional visibility, no groups, no validation.</li>
 <li><strong>State channel:</strong> every Module publishes a live state JSON object over the WebSocket; the frontend re-renders on each push.</li>
 <li><strong>Per-Module timing:</strong> <code>timing.min</code>, <code>timing.max</code>, <code>timing.avg</code> in milliseconds, populated by the scheduler. See <a href="../architecture/#tick-rate-and-budget">Hot path budget</a>.</li>
@@ -1433,7 +1606,7 @@
 <p>The schema is <strong>versioned from day one</strong> (<code>schema: "0.1"</code>) so future changes are explicit. Renaming a control is a breaking change; adding a new field is not (see <a href="../standards-and-guidelines/#json-schemas">Standards and Guidelines</a>).</p>
 <hr />
 <h2 id="frontend-approach">Frontend Approach<a class="headerlink" href="#frontend-approach" title="Permanent link">&para;</a></h2>
-<p><strong>Decision (confirmed, Phase 10):</strong> <strong>plain HTML/CSS/JS</strong>, no framework, no build toolchain dependency. Reactivity is added only if measurement shows it is needed. Alternative technologies (Svelte 5, CDN widget libraries) are parked until the plain HTML frontend demonstrably cannot handle the required UI complexity — see <a href="../docs/iterations.md#deferred-to-later-iterations">Deferred — Alternative frontend technologies</a>.</p>
+<p><strong>Decision (confirmed, Release 1, Sprint 9):</strong> <strong>plain HTML/CSS/JS</strong>, no framework, no build toolchain dependency. Reactivity is added only if measurement shows it is needed. Alternative technologies (Svelte 5, CDN widget libraries) are parked until the plain HTML frontend demonstrably cannot handle the required UI complexity — see <a href="../development/#deferred-frontend-improvements">Backlog — Deferred frontend improvements</a>.</p>
 <p><strong>Rationale:</strong></p>
 <ul>
 <li>Frameworks (React, Svelte, Vue) solve the problem of synchronizing state with a hand-written DOM. If the DOM is <em>generated</em> from JSON, most of that problem evaporates.</li>
@@ -1474,7 +1647,7 @@
 <p>These rules will move into the Standards and Guidelines document once that document exists.</p>
 <hr />
 <h2 id="open-design-questions">Open Design Questions<a class="headerlink" href="#open-design-questions" title="Permanent link">&para;</a></h2>
-<p>Tracked in <a href="../iterations/">iterations.md</a>. The one that most affects design:</p>
+<p>Tracked in the <a href="../development/#backlog">Backlog</a>. The one that most affects design:</p>
 <ul>
 <li>Inter-module communication mechanism — see <a href="../architecture/#open-architectural-questions">Open Architectural Questions</a></li>
 </ul>

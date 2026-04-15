@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -1138,6 +1139,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1151,15 +1208,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../iterations/" class="md-nav__link">
+      <a href="../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -1168,6 +1277,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1464,7 +1637,7 @@
     ...        # effects, drivers, previewers, future audio/sensor domains
   platform/    # Platform abstraction layer (PAL)
 </code></pre></div>
-<p><strong>Strict rule: <code>src/core/</code> knows nothing about lights.</strong> Types like <code>RGB</code> and <code>Channel</code> are lights-domain and live with the Layer module, not in core. In iteration 5 phase 3 these types were placed in <code>src/core/</code> as the shortest path to a working double buffer; iteration 7 phase 4 moves them into <code>src/modules/layer/</code> as part of the Layer refactor. See <a href="../iterations/#iteration-6--analysis-follow-up-to-phase-3">iterations.md — Iteration 6</a> for the rationale and <a href="../architecture/#layers--producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer</a> for the structural view.</p>
+<p><strong>Strict rule: <code>src/core/</code> knows nothing about lights.</strong> Types like <code>RGB</code> and <code>Channel</code> are lights-domain and live with the Layer module, not in core. In iteration 5 phase 3 these types were placed in <code>src/core/</code> as the shortest path to a working double buffer; iteration 7 phase 4 moves them into <code>src/modules/layer/</code> as part of the Layer refactor. See <a href="../development/release-01/#sprint-4-pixel-pipeline">Release 1, Sprint 4 — Retrospective</a> for the rationale and <a href="../architecture/#layers--producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer</a> for the structural view.</p>
 <p>A future audio or sensor domain adds its own subdirectory under <code>src/modules/</code> (e.g. <code>src/modules/audio/</code> with an <code>AudioLayer</code> and a sample buffer type). The runtime in <code>src/core/</code> does not change.</p>
 <hr />
 <h2 id="build-and-cross-compilation">Build and Cross-compilation<a class="headerlink" href="#build-and-cross-compilation" title="Permanent link">&para;</a></h2>
@@ -1645,14 +1818,14 @@
 <hr />
 <h2 id="frontend-serving">Frontend Serving<a class="headerlink" href="#frontend-serving" title="Permanent link">&para;</a></h2>
 <p>The frontend (HTML/CSS/JS) is <strong>compiled into the binary</strong> on all platforms rather than served from the filesystem. A build step converts <code>src/frontend/</code> into a C++ header (<code>src/frontend/frontend_bundle.h</code>) containing the content as a string literal or PROGMEM array. The HTTP server handler returns this in-memory bundle on requests to <code>/</code>.</p>
-<p><strong>Technology (Phase 10):</strong> plain HTML/CSS/JS — no framework, no Node.js toolchain, no runtime library in the bundle. The JS reads <code>GET /api/modules</code> on page load and renders a flat list of module cards from the returned schema JSON. Alternative frontend technologies (Svelte 5, CDN widget libraries) are parked — see <a href="../iterations.md#deferred-to-later-iterations">Deferred</a>.</p>
-<p><strong>Layout (Phase 10):</strong> flat list — modules rendered sequentially, one card per module showing its <code>name</code>, <code>category</code>, and controls (sliders, selects). No routing, no tab bar. Richer navigation is deferred until the flat list becomes impractical.</p>
-<p><strong>Slider initial values:</strong> populated from the schema <code>value</code> field in the <code>GET /api/modules</code> response (last-saved value from <code>state/&lt;id&gt;.json</code>). Showing the truly live in-memory value requires the WebSocket push path in Phase 11 and is deferred.</p>
+<p><strong>Technology (Sprint 9):</strong> plain HTML/CSS/JS — no framework, no Node.js toolchain, no runtime library in the bundle. The JS reads <code>GET /api/modules</code> on page load and renders a flat list of module cards from the returned schema JSON. Alternative frontend technologies (Svelte 5, CDN widget libraries) are parked — see <a href="../development/#deferred-frontend-improvements">Backlog — Deferred frontend improvements</a>.</p>
+<p><strong>Layout (Sprint 9):</strong> flat list — modules rendered sequentially, one card per module showing its <code>name</code>, <code>category</code>, and controls (sliders, selects). No routing, no tab bar. Richer navigation is deferred until the flat list becomes impractical.</p>
+<p><strong>Slider initial values:</strong> populated from the schema <code>value</code> field in the <code>GET /api/modules</code> response (last-saved value from <code>state/&lt;id&gt;.json</code>). Showing the truly live in-memory value requires the WebSocket push path in Sprint 10 and is deferred.</p>
 <p><strong>Why embedded, not filesystem:</strong>
 - On ESP32 the LittleFS partition has limited space and may be absent on some variants; flash (PROGMEM) is the natural home for static assets of this kind and the established pattern in the MoonLight ecosystem.
 - On PC/rPi, embedding avoids a runtime file path dependency and makes the binary self-contained — no "file not found" failure mode for end users or CI.
 - One consistent approach across all platforms minimises PAL surface.</p>
-<p><strong>Tradeoff:</strong> the binary must be rebuilt to update the frontend. This is acceptable while backend and frontend are tightly versioned and the project has no separate release cadence for the UI. Auto-rebuild via CMake <code>DEPENDS</code> is deferred — see <a href="../iterations.md#deferred-to-later-iterations">Deferred</a>.</p>
+<p><strong>Tradeoff:</strong> the binary must be rebuilt to update the frontend. This is acceptable while backend and frontend are tightly versioned and the project has no separate release cadence for the UI. Auto-rebuild via CMake <code>DEPENDS</code> is deferred — see <a href="../development/#deferred-frontend-improvements">Backlog — Deferred frontend improvements</a>.</p>
 <p><strong>Structure:</strong>
 - Sources: <code>src/frontend/index.html</code>, <code>src/frontend/app.js</code>, <code>src/frontend/style.css</code>
 - Generated: <code>src/frontend/frontend_bundle.h</code> (produced by the build step; not committed to git)
@@ -1701,7 +1874,7 @@
 <li><strong>Raspberry Pi:</strong> a prebuilt package or an install script.</li>
 <li><strong>PC:</strong> a standalone binary per OS, optionally bundled with the frontend.</li>
 </ul>
-<p>Details deferred to a later cycle. Tracked in the <a href="../iterations/#parking-lot">Parking Lot</a>.</p>
+<p>Details deferred to a later cycle. Tracked in the <a href="../development/#backlog">Backlog</a>.</p>
 <hr />
 <h2 id="documentation">Documentation<a class="headerlink" href="#documentation" title="Permanent link">&para;</a></h2>
 <p><strong>Tool:</strong> MkDocs (provisional), aligned with current MoonModules practice.</p>

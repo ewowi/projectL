@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -1050,6 +1051,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1063,15 +1120,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../iterations/" class="md-nav__link">
+      <a href="../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -1080,6 +1189,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1336,7 +1509,7 @@
 <p>This list is deliberately short for iteration 5 and will grow as we learn what is actually missing in practice.</p>
 <hr />
 <h2 id="footprint-budgeting">Footprint Budgeting<a class="headerlink" href="#footprint-budgeting" title="Permanent link">&para;</a></h2>
-<p>The ESP32 classic flash/heap budget is enforced by an <strong>automated CI report</strong> on every PR (implemented in Phase 12). The report is written to the GitHub Actions step summary and shows the delta versus the last <code>main</code> build so a regression is visible before it is merged.</p>
+<p>The ESP32 classic flash/heap budget is enforced by an <strong>automated CI report</strong> on every PR (implemented in <a href="../development/release-01/#sprint-10-websocket-pixel-preview-and-footprint-ci">Release 1, Sprint 10</a>). The report is written to the GitHub Actions step summary and shows the delta versus the last <code>main</code> build so a regression is visible before it is merged.</p>
 <h3 id="budget-caps-esp32-d0wdq5-v3-125-mib-flash-320-kib-static-ram">Budget caps (ESP32-D0WDQ5-V3, 1.25 MiB flash / 320 KiB static RAM)<a class="headerlink" href="#budget-caps-esp32-d0wdq5-v3-125-mib-flash-320-kib-static-ram" title="Permanent link">&para;</a></h3>
 <table>
 <thead>

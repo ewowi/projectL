@@ -1,0 +1,2076 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cross-platform, open-source runtime for modular, loop-driven processes">
+      
+      
+        <meta name="author" content="MoonModules">
+      
+      
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/release-02/">
+      
+      
+        <link rel="prev" href="../release-01/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Release 2 — Observable, Testable, and Contributor-Ready - projectMM</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#release-2-observable-testable-and-contributor-ready" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            projectMM
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Release 2 — Observable, Testable, and Contributor-Ready
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/MoonModules/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MoonModules/projectMM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Architecture
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../design/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Design
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../implementation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Implementation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../build/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Build
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../standards-and-guidelines/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Standards and Guidelines
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../modules/" class="md-tabs__link">
+          
+  
+  
+  Modules
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    projectMM
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/MoonModules/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MoonModules/projectMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../standards-and-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/build-and-runtime/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/stateful-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/producer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProducerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/consumer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConsumerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#release-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1-runtime-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1 — Runtime Observability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1 — Runtime Observability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2-state-controls-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — State, Controls, and Persistence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — State, Controls, and Persistence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-3-integration-and-runtime-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 3 — Integration and Runtime Testing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 3 — Integration and Runtime Testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-4-multi-core-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 4 — Multi-core Execution
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 4 — Multi-core Execution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-5-developer-onboarding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 5 — Developer Onboarding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 5 — Developer Onboarding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-6-test-visibility-and-website-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 6 — Test Visibility and Website Integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 6 — Test Visibility and Website Integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-2-backlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 2 Backlog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#release-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1-runtime-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1 — Runtime Observability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1 — Runtime Observability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2-state-controls-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — State, Controls, and Persistence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — State, Controls, and Persistence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-3-integration-and-runtime-testing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 3 — Integration and Runtime Testing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 3 — Integration and Runtime Testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-4-multi-core-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 4 — Multi-core Execution
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 4 — Multi-core Execution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-5-developer-onboarding" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 5 — Developer Onboarding
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 5 — Developer Onboarding">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-6-test-visibility-and-website-integration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 6 — Test Visibility and Website Integration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 6 — Test Visibility and Website Integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-2-backlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 2 Backlog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="release-2-observable-testable-and-contributor-ready">Release 2 — Observable, Testable, and Contributor-Ready<a class="headerlink" href="#release-2-observable-testable-and-contributor-ready" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Theme:</strong> Release 1 proved the concept. Release 2 proves it <em>works</em> — at runtime, under load, and in front of new contributors. The driving question for every sprint: <em>can we show, not just claim, that this works?</em></p>
+</blockquote>
+<hr />
+<h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
+<p>Release 1 delivered a cross-platform module runtime with an HTTP/WebSocket frontend and automated CI. What it did not deliver is confidence <em>at runtime</em>: the preview pixel pipeline has not been verified end-to-end, test coverage stops at the boundary of the running process, and the project is not yet navigable by a first-time contributor without a guided tour.</p>
+<p>Release 2 addresses three interconnected gaps:</p>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Addressed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runtime observability: we cannot see inside a running system</td>
+<td>Sprints 1–2</td>
+</tr>
+<tr>
+<td>Integration testing: tests stop at <code>build/tests/tests</code></td>
+<td>Sprints 3–4</td>
+</tr>
+<tr>
+<td>Contributor readiness: onboarding requires tribal knowledge</td>
+<td>Sprints 5–6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Backlog items addressed in this release:</strong>
+- Health check RAM: shared scratch buffer (from <a href="../../modules/build-and-runtime/#backlog--health-check-ram">build-and-runtime.md backlog</a>)
+- Dirty-flag + debounce state save (from <a href="../#backlog">index.md backlog</a>)
+- Live control values on page load (from <a href="../#backlog">index.md backlog</a>)
+- KvStore spinlock for dual-core safety (from <a href="../../modules/key-value/#backlog">key-value.md backlog</a>)</p>
+<hr />
+<h2 id="sprint-1-runtime-observability">Sprint 1 — Runtime Observability<a class="headerlink" href="#sprint-1-runtime-observability" title="Permanent link">&para;</a></h2>
+<h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> make a running system legible — what is it doing, how much of each resource is it using, and does the logged output serve automated testing as well as human reading?</p>
+<p><strong>Part A — SystemInfoModule:</strong></p>
+<p>A new <code>SystemInfoModule</code> registers itself like any other module: listed in <code>modules.json</code>, lifecycle via <code>setup()</code>/<code>loop()</code>/<code>teardown()</code>, state via <code>saveState()</code>/<code>loadState()</code>. On each <code>loop()</code> it samples:</p>
+<ul>
+<li>Heap: free, minimum free since boot, largest free block</li>
+<li>CPU: tick rate (fps), tick time (avg, min, max — from Scheduler)</li>
+<li>Uptime: seconds since boot</li>
+<li>Platform: firmware version string, flash chip size</li>
+</ul>
+<p>Exposes all fields as controls (<code>addControl</code>) so the frontend shows them live. Replaces ad-hoc <code>MemoryStats</code> calls scattered through <code>main.cpp</code>. Acts as the canonical runtime-logging module — other modules can push named string or numeric values into it (via KvStore or a dedicated <code>syslog</code> API).</p>
+<p><strong>Part B — Heap allocation in <code>classSize()</code>:</strong></p>
+<p><code>classSize()</code> currently returns <code>sizeof(*this)</code>, which omits heap-allocated members. <code>ProducerLayer</code> for example allocates two <code>RGB[width*height]</code> arrays in <code>setup()</code> — at 16×16 that is 2 × 256 × 3 B = 1 536 B invisible to the footprint report.</p>
+<p>Extend <code>StatefulModule</code> with a virtual <code>heapSize()</code> method (default 0). Modules that allocate in <code>setup()</code> override it. The Scheduler's <code>printSizes()</code> report shows both <code>sizeof</code> (static) and <code>heapSize()</code> (dynamic) columns. Update <code>ProducerLayer</code>, <code>ConsumerLayer</code>, and any future buffer-owning module.</p>
+<p><strong>Part C — Compact and structured log output:</strong></p>
+<p>The current verbose output mixes setup noise, health lines, timing tables, and module logs in a flat stream. Two problems: hard to read by eye; hard to parse in automated tests.</p>
+<ul>
+<li>Define log <em>levels</em>: <code>SETUP</code>, <code>HEALTH</code>, <code>TIMING</code>, <code>STATE</code>, <code>DEBUG</code>. Each line carries a prefix tag.</li>
+<li>Provide a <code>--log-level</code> flag (PC) and a compile-time filter (ESP32) to suppress levels below a threshold.</li>
+<li>Default for <code>--count N</code> runs (used in test scripts): <code>TIMING</code> + <code>HEALTH</code> only — no setup chatter.</li>
+<li>Health check RAM fix: move <code>char[64]</code> buffer out of each module into a single Scheduler-owned scratch buffer (see <a href="../../modules/build-and-runtime/#backlog--health-check-ram">backlog item</a>).</li>
+</ul>
+<p><strong>Definition of Done:</strong>
+- <code>SystemInfoModule</code> runs on PC and ESP32, shows live heap and fps in the frontend
+- <code>printSizes()</code> shows both static and dynamic columns; <code>ProducerLayer</code> dynamic size is correct
+- <code>./build/projectMM --count 1000</code> produces clean, parseable output with no setup noise
+- All existing 85 tests still pass; new tests cover <code>SystemInfoModule</code> health report and <code>heapSize()</code> accounting</p>
+<h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-2-state-controls-and-persistence">Sprint 2 — State, Controls, and Persistence<a class="headerlink" href="#sprint-2-state-controls-and-persistence" title="Permanent link">&para;</a></h2>
+<h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> make the control layer complete and reliable — live values reach the frontend on page load, state changes survive restarts without hammering flash, and the frontend reflects the true in-memory state of the running system.</p>
+<p><strong>Part A — Live control values on page load:</strong></p>
+<p><code>GET /api/modules</code> currently returns the last-saved value from <code>state/&lt;id&gt;.json</code>, not the live in-memory value. A module that has been running for an hour may have controls that differ from what is on disk.</p>
+<p>Route <code>GET /api/modules</code> through <code>ModuleManager::getModulesJson()</code>, which already serialises controls from the live control array. No scheduler locking needed — reads are already safe on the hot path. Add a test that mutates a control via <code>POST /api/control</code>, then verifies the new value appears in the next <code>GET /api/modules</code> response.</p>
+<p><strong>Part B — Dirty-flag + debounce state save:</strong></p>
+<p><code>saveAllState()</code> currently writes on <code>setup()</code> end and <code>teardown()</code>. A slider moved 20 times in a second writes 20 times to flash on ESP32 (wear + latency).</p>
+<p>Add a <code>dirty_</code> flag to <code>ModuleManager</code>. Set it whenever <code>setModuleControl()</code> succeeds. In the main loop, call <code>mm.flushIfDirty()</code> — which saves only if dirty and at least 2 s have elapsed since the last write. Clears the flag after writing. On ESP32 this keeps flash writes bounded regardless of how fast the UI sends updates.</p>
+<p><strong>Part C — Control schema completeness:</strong></p>
+<p>Audit all modules against the control schema: every exposed parameter must have a declared min/max/step and a human-readable label. Missing declarations are a documentation bug. Add a <code>validateControls()</code> call in the test suite that checks all registered modules against the schema.</p>
+<p><strong>Definition of Done:</strong>
+- <code>GET /api/modules</code> returns live in-memory values, verified by a new integration test
+- Rapid <code>POST /api/control</code> calls result in at most one flash write per 2 s on ESP32
+- All module controls have min/max/step/label; <code>validateControls()</code> test passes</p>
+<h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-3-integration-and-runtime-testing">Sprint 3 — Integration and Runtime Testing<a class="headerlink" href="#sprint-3-integration-and-runtime-testing" title="Permanent link">&para;</a></h2>
+<h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> extend the test suite past the boundary of the running process. Tests must be able to start a binary, send HTTP requests, observe responses, and assert correctness — automating what a developer currently does by hand.</p>
+<p><strong>Part A — REST API test harness:</strong></p>
+<p>A lightweight test helper (<code>tests/helpers/http_client.h</code>) wraps <code>libcurl</code> (PC only) or a raw socket to send HTTP GET and POST requests and return the response body as a string. Used in new doctest test cases that:</p>
+<ol>
+<li>Spawn <code>./build/projectMM --count 0</code> as a subprocess (HTTP server mode, no tick limit)</li>
+<li>Send <code>GET /api/modules</code> and assert the JSON structure matches the expected schema</li>
+<li>Send <code>POST /api/control</code> with a known value, then <code>GET /api/modules</code> and assert the new value appears</li>
+<li>Shut down the subprocess cleanly</li>
+</ol>
+<p>These tests run as a separate target (<code>build/tests/integration_tests</code>) in CI after the unit tests.</p>
+<p><strong>Part B — Preview pipeline verification:</strong></p>
+<p>The WebGL preview is currently unverified — pixel data reaches the browser but no test asserts it is correct. Add a <code>pixelSnapshot()</code> test path:</p>
+<ul>
+<li><code>ConsumerLayer</code> already has a <code>pixelSnapshot()</code> method used by WsServer</li>
+<li>Write a test that runs the full pipeline for N ticks, calls <code>pixelSnapshot()</code>, and asserts: (a) the output is non-zero (pipeline is producing), (b) the checksum matches a known-good value for the default <code>modules.json</code> config</li>
+<li>Run this test on both PC and ESP32 (ESP32 via health-check output from serial; PC directly)</li>
+</ul>
+<p><strong>Part C — Test output structured for CI and the website:</strong></p>
+<p>Extend doctest's reporter to emit a JSON summary (<code>build-logs/test-results.json</code>) alongside the human-readable log. Format: array of <code>{suite, name, passed, duration_ms}</code>. This JSON becomes the source of truth for the test dashboard in Sprint 6.</p>
+<p><strong>Definition of Done:</strong>
+- Integration test target exists and runs in CI; at least one GET and one POST test passes
+- Preview pipeline test asserts non-trivial, reproducible pixel output for the default config
+- <code>build-logs/test-results.json</code> is emitted by <code>build/tests/tests</code> and staged by the pre-commit hook</p>
+<h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-4-multi-core-execution">Sprint 4 — Multi-core Execution<a class="headerlink" href="#sprint-4-multi-core-execution" title="Permanent link">&para;</a></h2>
+<h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> exploit the ESP32's dual Xtensa cores — the module hot path and the network stack currently share one core, leaving half the chip idle. Assign computation-heavy modules to Core 1 and keep Core 0 for WiFi/TCP.</p>
+<p><strong>Part A — Core and task affinity per module:</strong></p>
+<p>Add an optional <code>"core"</code> field to <code>modules.json</code> (0 or 1, default 1 = app core). <code>ModuleManager</code> passes this to the Scheduler. The Scheduler's <code>loop()</code> dispatches modules with <code>core == 1</code> on the Arduino <code>loop()</code> task (Core 1) and modules with <code>core == 0</code> on a pinned FreeRTOS task.</p>
+<p>Start conservatively: <code>ProducerLayer</code> + effects on Core 1, <code>ConsumerLayer</code> + <code>PreviewModule</code> on Core 1 too (no split yet). The goal is the infrastructure, not immediately parallelising the pixel pipeline.</p>
+<p><strong>Part B — Double-buffer concurrency hardening:</strong></p>
+<p><code>ProducerLayer</code>'s atomic index swap is currently correct for single-producer/single-consumer on one core. With multi-core dispatch, the producer and consumer may run on different cores simultaneously. Verify the atomic hand-off is sequentially consistent on Xtensa SMP (it is — <code>std::atomic</code> with <code>memory_order_seq_cst</code> is correct); add a comment to <code>ProducerLayer.h</code> documenting the guarantee.</p>
+<p>KvStore: add the spinlock deferred from <a href="../../modules/key-value/#backlog">key-value.md backlog</a> — a single <code>std::atomic_flag</code> spinlock protecting <code>set*</code> operations. <code>get*</code> remains unsynchronised (safe for single-reader hot path).</p>
+<p><strong>Part C — Multi-core performance measurement:</strong></p>
+<p>After Part A is in place, measure the ESP32 tick rate with and without core pinning, with and without WiFi active. Record in <code>build-logs/run-esp32.log</code> and update <code>build-and-runtime.md</code> with the new numbers.</p>
+<p><strong>Definition of Done:</strong>
+- <code>"core"</code> field respected on ESP32; confirmed via <code>SystemInfoModule</code> showing per-core load
+- <code>ProducerLayer</code> atomic hand-off documented with correctness argument
+- KvStore spinlock in place and tested
+- Tick rate measurement with core pinning recorded</p>
+<h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-5-developer-onboarding">Sprint 5 — Developer Onboarding<a class="headerlink" href="#sprint-5-developer-onboarding" title="Permanent link">&para;</a></h2>
+<h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> a developer who has never seen this codebase should be able to add a working Module — with tests, docs, and a JSON entry — by following a single guide, without asking questions.</p>
+<p><strong>Part A — "How to add a Module" guide:</strong></p>
+<p>A new <code>docs/guides/add-a-module.md</code> walks through every step with a concrete worked example (<code>TemperatureModule</code> — a simple module that reads a float from KvStore and exposes it as a control):</p>
+<ol>
+<li>Create the class (header + source) in <code>src/modules/</code></li>
+<li>Subclass <code>StatefulModule</code>, implement the four lifecycle methods</li>
+<li>Declare controls with <code>addControl()</code></li>
+<li>Override <code>setInput()</code> if wiring is needed</li>
+<li>Register with <code>REGISTER_MODULE()</code> in <code>ModuleRegistrations.cpp</code></li>
+<li>Wire in <code>data/modules.json</code></li>
+<li>Write a test in <code>tests/test_&lt;name&gt;.cpp</code>, add to <code>tests/CMakeLists.txt</code></li>
+<li>Add a doc page in <code>docs/modules/&lt;name&gt;.md</code></li>
+</ol>
+<p>Each step shows the actual code. The guide ends with "run <code>cmake --build build &amp;&amp; build/tests/tests</code> — all tests should pass."</p>
+<p><strong>Part B — Module scaffold script:</strong></p>
+<p><code>scripts/new-module.py &lt;ModuleName&gt;</code> generates the boilerplate: header, source, registration stub, test file skeleton, doc page skeleton, and a <code>modules.json</code> snippet. Reduces time-to-first-compile for a new module from ~30 minutes to ~5 minutes. The generated files are intentionally sparse — enough to compile and register, not enough to hide design decisions.</p>
+<p><strong>Part C — Development process documentation:</strong></p>
+<p>A new <code>docs/guides/development-process.md</code> describes how projectMM is developed — not just the mechanics (sprints, backlog, CI) but the <em>why</em>: why AI-collaborative development, how to work with an AI coding assistant on a non-trivial codebase, how to write prompts that produce useful PRs, and how the Q&amp;S (question-and-solution) cycle works. Written so a new human contributor can participate in the same workflow without feeling like they are interrupting something already in progress.</p>
+<p>Covers:
+- Sprint lifecycle (how a sprint is proposed, agreed, implemented, and closed)
+- Backlog hygiene (how to raise a backlog item, how to pick one up)
+- Definition of done (what makes a PR mergeable)
+- AI workflow rules (from <code>standards-and-guidelines.md</code>) in plain language</p>
+<p><strong>Definition of Done:</strong>
+- <code>docs/guides/add-a-module.md</code> tested: a fresh contributor (or an AI with no prior context) follows it and produces a compiling, tested module
+- <code>scripts/new-module.py</code> generates all files; generated code compiles and tests run
+- <code>docs/guides/development-process.md</code> published and linked from the home page and <code>CONTRIBUTING.md</code></p>
+<h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-6-test-visibility-and-website-integration">Sprint 6 — Test Visibility and Website Integration<a class="headerlink" href="#sprint-6-test-visibility-and-website-integration" title="Permanent link">&para;</a></h2>
+<h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> make the test results visible — to developers reviewing a PR, to contributors evaluating project health, and to end users who want to know whether a feature works on their hardware.</p>
+<p><strong>Part A — Test results in the CI summary and on the website:</strong></p>
+<p>The <code>test-results.json</code> from Sprint 3 is consumed by a new CI step that renders it as a Markdown table in the GitHub Actions job summary — alongside the existing footprint report. Format: one row per test suite with a pass/fail count and total duration.</p>
+<p>On the documentation site (MkDocs), a new <code>docs/test-results.md</code> page embeds the latest test results from <code>build-logs/test-results.json</code> via a MkDocs plugin or a pre-build script that renders the JSON to Markdown. Updated on every push to <code>main</code>.</p>
+<p><strong>Part B — Per-module test status on module doc pages:</strong></p>
+<p>Each module doc page (e.g. <code>docs/modules/sine-effect-module.md</code>) gains a small "Test status" badge section: which test file covers it, how many cases, and whether the last CI run passed. Generated from <code>test-results.json</code> at doc-build time. A new contributor can see at a glance whether a module is tested and whether those tests are green.</p>
+<p><strong>Part C — Frontend test panel:</strong></p>
+<p>A collapsible "Tests" panel in the embedded frontend (the <code>index.html</code> that runs on ESP32 and PC) shows the module health checks live — the same data that <code>HEALTH</code> log lines produce, formatted as a table with green/red indicators. This is the end-user-facing proof: when a user opens the UI, they can see that the pixel pipeline is working, not just that the server is up.</p>
+<p>The panel is driven by the WebSocket state push already in place — no new endpoints needed. <code>SystemInfoModule</code> (Sprint 1) contributes the runtime health row.</p>
+<p><strong>Definition of Done:</strong>
+- CI job summary shows test pass/fail table next to footprint report
+- <code>docs/test-results.md</code> on the docs site shows latest results, updated by CI
+- Module doc pages show per-module test status badge
+- Frontend "Tests" panel shows live health check state for all modules</p>
+<h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="release-2-backlog">Release 2 Backlog<a class="headerlink" href="#release-2-backlog" title="Permanent link">&para;</a></h2>
+<p>Items raised during Release 2 planning that are deferred to a later release:</p>
+<ul>
+<li><strong>FastLED integration and real LED driver Module.</strong> The runtime is now stable enough; this is the first real-world use case. <em>Pick up in Release 3.</em></li>
+<li><strong>rPi and Linux/Windows builds in CI.</strong> PC (macOS) CI is in place; rPi is the next target platform. <em>Pick up when a rPi runner is available.</em></li>
+<li><strong>Hardware-in-the-loop testing.</strong> Integration tests in Sprint 3 run on a simulated process; real device testing requires a CI runner with an attached ESP32. <em>Pick up when a self-hosted runner with hardware is in place.</em></li>
+<li><strong>Runtime add/remove of modules from the UI.</strong> Sprint 2 improves the control layer; full hot-reload is a larger change. <em>Pick up after the multi-core work in Sprint 4 is stable.</em></li>
+<li><strong>KvStore hash table.</strong> Linear scan over ≤ 16 entries is fast enough for now. <em>Pick up when entry count exceeds 16 in practice.</em></li>
+<li><strong>Alternative frontend technologies</strong> (Svelte 5, CDN widgets). The plain HTML frontend will scale to ~20 modules before becoming unwieldy. <em>Pick up when module count makes the flat list a usability problem.</em></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

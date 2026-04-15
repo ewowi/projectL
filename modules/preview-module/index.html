@@ -18,7 +18,7 @@
         <link rel="prev" href="../sine-effect-module/">
       
       
-        <link rel="next" href="../../iterations/">
+        <link rel="next" href="../brightness-mod-module/">
       
       
         
@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -966,6 +967,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -979,15 +1036,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../../iterations/" class="md-nav__link">
+      <a href="../../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -996,6 +1105,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1103,7 +1276,7 @@
 
 <h1 id="previewmodule">PreviewModule<a class="headerlink" href="#previewmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. Phase 7 adds ModuleManager wiring and state persistence.</p>
+<p>A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in <a href="../../development/release-01/#sprint-5-layer-refactor">Release 1, Sprint 5</a> — now reads from a ConsumerLayer instead of a specific SineEffectModule. <a href="../../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a> adds ModuleManager wiring and state persistence.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1141,15 +1314,15 @@
 <hr />
 <h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
 <p>See <a href="../build-and-runtime/">build-and-runtime.md</a> for consolidated timings across all phases.</p>
-<p><strong>Phase 3 summary — PC:</strong> ~6.5 M fps own (sub-microsecond). <strong>ESP32:</strong> ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. <strong>Phase 4 summary — ESP32:</strong> ~47.7 K fps (unchanged; ConsumerLayer, not PreviewModule, owns the blend cost).</p>
+<p><strong>Sprint 4 summary — PC:</strong> ~6.5 M fps own (sub-microsecond). <strong>ESP32:</strong> ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. <strong>Sprint 5 summary — ESP32:</strong> ~47.7 K fps (unchanged; ConsumerLayer, not PreviewModule, owns the blend cost).</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/PreviewModule.h">src/modules/PreviewModule.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h">src/modules/layer/ConsumerLayer.h</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp">tests/test_sine_effect.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp">tests/test_layers.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp">tests/test_module_manager.cpp</a></li>
 </ul>
 
 

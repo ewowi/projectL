@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -858,10 +859,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#props-and-wiring-phase-7" class="md-nav__link">
+  <a href="#props-and-wiring-release-1-sprint-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Props and wiring (phase 7)
+        Props and wiring (Release 1, Sprint 7)
       
     </span>
   </a>
@@ -999,6 +1000,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1012,15 +1069,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../../iterations/" class="md-nav__link">
+      <a href="../../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -1029,6 +1138,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1071,10 +1244,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#props-and-wiring-phase-7" class="md-nav__link">
+  <a href="#props-and-wiring-release-1-sprint-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Props and wiring (phase 7)
+        Props and wiring (Release 1, Sprint 7)
       
     </span>
   </a>
@@ -1169,7 +1342,7 @@
 
 <h1 id="consumerlayer">ConsumerLayer<a class="headerlink" href="#consumerlayer" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects. Phase 7 adds ModuleManager wiring via <code>setProps</code> and <code>setInput</code>.</p>
+<p>Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects. <a href="../../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a> adds ModuleManager wiring via <code>setProps</code> and <code>setInput</code>.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1179,7 +1352,7 @@
 </code></pre></div>
 <p>If no source has published a frame yet, pixels are written as black (0, 0, 0). The result is published via an atomic pointer, making it safe for a consumer on a separate thread or core.</p>
 <hr />
-<h2 id="props-and-wiring-phase-7">Props and wiring (phase 7)<a class="headerlink" href="#props-and-wiring-phase-7" title="Permanent link">&para;</a></h2>
+<h2 id="props-and-wiring-release-1-sprint-7">Props and wiring (Release 1, Sprint 7)<a class="headerlink" href="#props-and-wiring-release-1-sprint-7" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -1266,14 +1439,14 @@
 <hr />
 <h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
 <p>See <a href="../build-and-runtime/">build-and-runtime.md</a> for consolidated timings across all phases.</p>
-<p><strong>Phase 4 summary — PC:</strong> ~1.17 M fps own (0.9 µs blend of 16×16 pixels, 1 source). <strong>ESP32:</strong> ~12.7 K fps own (78 µs blend); the blend loop is O(pixels × sources) and scales linearly.</p>
+<p><strong>Sprint 5 summary — PC:</strong> ~1.17 M fps own (0.9 µs blend of 16×16 pixels, 1 source). <strong>ESP32:</strong> ~12.7 K fps own (78 µs blend); the blend loop is O(pixels × sources) and scales linearly.</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h">src/modules/layer/ConsumerLayer.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp">tests/test_layers.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp">tests/test_module_manager.cpp</a></li>
 </ul>
 
 

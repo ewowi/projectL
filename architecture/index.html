@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -1166,6 +1167,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1179,15 +1236,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../iterations/" class="md-nav__link">
+      <a href="../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -1196,6 +1305,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1568,7 +1741,7 @@
 <li><strong>Application modules</strong> are the user-configurable set: light effects, Layers, drivers, sensors. Their presence and ordering is controlled by a persistent configuration document, not by source code.</li>
 </ul>
 <p>The <strong>ModuleManager</strong> is a system module that owns the persistent application configuration (JSON document on the filesystem), instantiates application modules from it via a type registry, injects their controls from storage, wires their data-flow inputs (see <a href="#inter-module-communication">Inter-module Communication</a>), and calls <code>scheduler.add()</code> on each during its own <code>setup()</code>. Runtime add/remove is a later concern; initial scope is boot-time configuration.</p>
-<p><strong>Implemented in Phase 7.</strong> <a href="https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h"><code>src/core/ModuleManager.h</code></a> drives a three-pass <code>setup()</code>:</p>
+<p><strong>Implemented in <a href="../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a>.</strong> <a href="https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h"><code>src/core/ModuleManager.h</code></a> drives a three-pass <code>setup()</code>:</p>
 <ol>
 <li><strong>Create</strong> — parse <code>modules.json</code>; for each entry call <code>TypeRegistry::create(type)</code> then <code>setProps(props)</code>.</li>
 <li><strong>Wire</strong> — resolve <code>"inputs"</code> references by id; call <code>setInput(key, sourceModule)</code> for each connection.</li>
@@ -1587,7 +1760,7 @@
 <span class="p">]</span>
 </code></pre></div>
 <p><strong>State files</strong> live at <code>state/&lt;id&gt;.json</code> alongside the running binary (or in LittleFS root on ESP32). The <code>state/</code> directory is created automatically on first write.</p>
-<p><strong>ModuleManager and Scheduler are kept separate.</strong> The <a href="#module-runtime-core">Scheduler</a> stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public <code>add()</code> / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See <a href="../iterations/#iteration-6--analysis-follow-up-to-phase-3">iterations.md — Iteration 6</a>.</p>
+<p><strong>ModuleManager and Scheduler are kept separate.</strong> The <a href="#module-runtime-core">Scheduler</a> stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public <code>add()</code> / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See <a href="../development/release-01/#sprint-4-pixel-pipeline">Release 1, Sprint 4 — Retrospective</a>.</p>
 <h3 id="hot-path">Hot Path<a class="headerlink" href="#hot-path" title="Permanent link">&para;</a></h3>
 <p>The hot path is the sequence executed every scheduler tick:</p>
 <ol>
@@ -1837,7 +2010,7 @@
 <ul>
 <li><strong>Richer module dependency graph.</strong> The successors/predecessors table covers the minimum viable case. Whether we need a full dependency graph with implicit data-flow ordering is an open question, to be answered by real workloads.</li>
 <li><strong>Hot path budget enforcement.</strong> Log-only is the default. Whether to add skip-on-overrun, soft caps, or hard caps depends on whether real workloads produce misbehaving Modules we cannot fix at the source.</li>
-<li><strong>State pub/sub implementation.</strong> Parked until we hit real constraints — see <a href="../iterations/#parking-lot">Parking Lot</a>.</li>
+<li><strong>State pub/sub implementation.</strong> Parked until we hit real constraints — see <a href="../development/#backlog">Backlog</a>.</li>
 </ul>
 
 

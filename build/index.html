@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -1111,6 +1112,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1124,15 +1181,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../iterations/" class="md-nav__link">
+      <a href="../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -1141,6 +1250,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1398,7 +1571,7 @@
 
 <h1 id="projectmm-build">projectMM — Build<a class="headerlink" href="#projectmm-build" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>How to build and run projectMM from source. Architecture is in <a href="../architecture/">architecture.md</a>; the phased implementation plan is in <a href="../iterations/#iteration-5--phased-plan">iterations.md</a>.</p>
+<p>How to build and run projectMM from source. Architecture is in <a href="../architecture/">architecture.md</a>; the development history is in <a href="../development/">development/</a>.</p>
 </blockquote>
 <hr />
 <h2 id="first-time-setup">First-time setup<a class="headerlink" href="#first-time-setup" title="Permanent link">&para;</a></h2>
@@ -1489,19 +1662,31 @@ scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-20210<span
 platformio<span class="w"> </span>device<span class="w"> </span>monitor
 </code></pre></div>
 <h3 id="platformio-python-version">PlatformIO Python version<a class="headerlink" href="#platformio-python-version" title="Permanent link">&para;</a></h3>
-<p>PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), <code>pio</code> will fail to install or run.</p>
+<p>PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), the build will fail with:</p>
+<div class="highlight"><pre><span></span><code>ERROR: Python version must be between 3.10 and 3.13.
+Current Python version: 3.14.3
+</code></pre></div>
 <p><strong>Permanent fix — install PlatformIO via <code>pipx</code> with a pinned Python version:</strong></p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Install pipx if needed</span>
 brew<span class="w"> </span>install<span class="w"> </span>pipx
 pipx<span class="w"> </span>ensurepath
 
-<span class="c1"># Install PlatformIO using Python 3.12 (adjust path to match your install)</span>
-pipx<span class="w"> </span>install<span class="w"> </span>platformio<span class="w"> </span>--python<span class="w"> </span><span class="k">$(</span>which<span class="w"> </span>python3.12<span class="k">)</span>
+<span class="c1"># Install Python 3.12 (if not already installed)</span>
+brew<span class="w"> </span>install<span class="w"> </span>python@3.12
+
+<span class="c1"># Install PlatformIO using Python 3.12</span>
+pipx<span class="w"> </span>uninstall<span class="w"> </span>platformio<span class="w"> </span><span class="m">2</span>&gt;/dev/null<span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="nb">true</span>
+pipx<span class="w"> </span>install<span class="w"> </span>--python<span class="w"> </span><span class="k">$(</span>which<span class="w"> </span>python3.12<span class="k">)</span><span class="w"> </span>platformio
 </code></pre></div>
-<p>This puts <code>pio</code> back in your <code>PATH</code> in an isolated environment that will not be broken by future Homebrew Python upgrades. Verify with <code>pio --version</code>.</p>
-<p>If you do not have Python 3.12 installed:
-<div class="highlight"><pre><span></span><code>brew<span class="w"> </span>install<span class="w"> </span>python@3.12
-</code></pre></div></p>
+<p>This creates an isolated environment that uses Python 3.12 and won't be broken by future Homebrew Python upgrades.</p>
+<p><strong>To build and run on ESP32:</strong> Always activate the pipx venv before running platformio commands:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">source</span><span class="w"> </span>/Users/ewoud/.local/pipx/venvs/platformio/bin/activate
+platformio<span class="w"> </span>run<span class="w">  </span><span class="c1"># build</span>
+
+<span class="c1"># Or for flash + monitor:</span>
+scripts/flash-and-monitor.sh
+</code></pre></div>
+<p>Verify with <code>pio --version</code> — it should report Python 3.12.x in the venv.</p>
 <hr />
 <h2 id="log-files">Log files<a class="headerlink" href="#log-files" title="Permanent link">&para;</a></h2>
 <p>All logs live in <code>build-logs/</code> and are committed alongside the code so the history of build output and run output is visible in git.</p>
@@ -1551,15 +1736,16 @@ pipx<span class="w"> </span>install<span class="w"> </span>platformio<span class
 data/
   modules.json                Runtime pipeline config (copied to build dir by CMake)
 tests/
-  test_phase1.cpp             Phase 1 doctest sanity check
-  test_phase3.cpp             Channels array and first effect tests
-  test_phase4.cpp             Layer and blending tests
-  test_phase5.cpp             Memory/filesystem introspection tests
-  test_phase6.cpp             Health check tests
-  test_phase7.cpp             ModuleManager and StatefulModule tests
-  test_phase8.cpp             Control schema + KvStore tests
-  test_phase9.cpp             BrightnessModModule + multi-producer blending tests
-  test_phase10.cpp            HTTP server REST API + schema category tests
+  test_scheduler.cpp          Scheduler, Module lifecycle (Release 1, Sprint 2)
+  test_sine_effect.cpp        SineEffectModule, PreviewModule (Release 1, Sprint 4)
+  test_layers.cpp             ProducerLayer, ConsumerLayer, blending (Release 1, Sprint 5)
+  test_memory_stats.cpp       Memory and filesystem introspection (Release 1, Sprint 6a)
+  test_health_checks.cpp      Health check reporting (Release 1, Sprint 6b)
+  test_module_manager.cpp     ModuleManager, TypeRegistry, StatefulModule (Release 1, Sprint 7)
+  test_controls_and_kv.cpp    Control schema, addControl, setControl, KvStore (Release 1, Sprint 8a)
+  test_brightness_mod.cpp     BrightnessModModule, multi-producer blending (Release 1, Sprint 8b)
+  test_http_server.cpp        HTTP server, REST API, embedded frontend (Release 1, Sprint 9)
+  test_websocket.cpp          WebSocket state push, binary pixel frames (Release 1, Sprint 10)
 src/
   frontend/
     index.html                Generic schema-driven control UI (single HTML file)

@@ -362,17 +362,18 @@
   
   
   
-    <li class="md-tabs__item">
-      <a href="../../iterations/" class="md-tabs__link">
-        
-  
-  
     
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
   
-  Iterations
+  
+  Development
 
-      </a>
-    </li>
+        </a>
+      </li>
+    
   
 
       
@@ -908,10 +909,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#footprint-delta-phase-3-esp32dev-1616" class="md-nav__link">
+  <a href="#footprint-delta-sprint-4-esp32dev-1616" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Footprint delta (phase 3, esp32dev, 16×16)
+        Footprint delta (Sprint 4, esp32dev, 16×16)
       
     </span>
   </a>
@@ -977,6 +978,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -990,15 +1047,67 @@
   
   
   
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
     <li class="md-nav__item">
-      <a href="../../iterations/" class="md-nav__link">
+      <a href="../../development/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Iterations
+    Overview
   
 
     
@@ -1007,6 +1116,70 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -1071,10 +1244,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#footprint-delta-phase-3-esp32dev-1616" class="md-nav__link">
+  <a href="#footprint-delta-sprint-4-esp32dev-1616" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Footprint delta (phase 3, esp32dev, 16×16)
+        Footprint delta (Sprint 4, esp32dev, 16×16)
       
     </span>
   </a>
@@ -1125,7 +1298,7 @@
 
 <h1 id="sineeffectmodule">SineEffectModule<a class="headerlink" href="#sineeffectmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers. Phase 7 adds ModuleManager wiring and state persistence.</p>
+<p>A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in <a href="../../development/release-01/#sprint-4-pixel-pipeline">Release 1, Sprint 4</a>; refactored in <a href="../../development/release-01/#sprint-5-layer-refactor">Release 1, Sprint 5</a> to write through a Layer instead of owning its own buffers. <a href="../../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a> adds ModuleManager wiring and state persistence.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
@@ -1172,13 +1345,13 @@ pixel = RGB{ v→[0,255], same, same }
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
 <p>Uses <code>sinf()</code>. The module owns no pixel memory — allocation is in <code>ProducerLayer</code>. On ESP32, <code>sinf</code> uses the hardware FPU; a 16×16 grid takes ~3.9 ms/frame (~316 fps including layer write). On PC the same grid takes ~0.0014 ms/frame (~714 K fps) — Clang vectorises the inner loop automatically.</p>
 <hr />
-<h2 id="footprint-delta-phase-3-esp32dev-1616">Footprint delta (phase 3, <code>esp32dev</code>, 16×16)<a class="headerlink" href="#footprint-delta-phase-3-esp32dev-1616" title="Permanent link">&para;</a></h2>
+<h2 id="footprint-delta-sprint-4-esp32dev-1616">Footprint delta (Sprint 4, <code>esp32dev</code>, 16×16)<a class="headerlink" href="#footprint-delta-sprint-4-esp32dev-1616" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Phase 2</th>
-<th>Phase 3</th>
+<th>Sprint 3</th>
+<th>Sprint 4</th>
 <th>Delta</th>
 </tr>
 </thead>
@@ -1201,7 +1374,7 @@ pixel = RGB{ v→[0,255], same, same }
 <hr />
 <h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
 <p>See <a href="../build-and-runtime/">build-and-runtime.md</a> for consolidated timings across all phases.</p>
-<p><strong>Phase 3 summary — PC:</strong> ~203 K fps own (0.005 ms avg). <strong>ESP32:</strong> ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). <strong>Phase 4 summary — PC:</strong> ~734 K fps own (0.0014 ms avg). <strong>ESP32:</strong> ~251 fps own (3.98 ms avg).</p>
+<p><strong>Sprint 4 summary — PC:</strong> ~203 K fps own (0.005 ms avg). <strong>ESP32:</strong> ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). <strong>Sprint 5 summary — PC:</strong> ~734 K fps own (0.0014 ms avg). <strong>ESP32:</strong> ~251 fps own (3.98 ms avg).</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
@@ -1209,9 +1382,9 @@ pixel = RGB{ v→[0,255], same, same }
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h">src/modules/layer/Channel.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h">src/modules/layer/RGB.h</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp">tests/test_phase3.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp">tests/test_phase4.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp">tests/test_phase7.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp">tests/test_sine_effect.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp">tests/test_layers.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp">tests/test_module_manager.cpp</a></li>
 </ul>
 
 
