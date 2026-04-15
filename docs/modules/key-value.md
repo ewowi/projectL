@@ -65,7 +65,7 @@ void loop() override {
 }
 ```
 
-## Parking lot
+## Backlog
 
 - Replace linear scan with a hash table once capacity exceeds 16.
 - Add a spinlock (or atomic flag) when dual-core write races are first observed.

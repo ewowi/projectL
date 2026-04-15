@@ -98,4 +98,4 @@ void teardown();      // calls saveAllState(); keeps owned_ alive for Scheduler 
 - [src/core/FileSystem.h](https://github.com/ewowi/projectMM/blob/main/src/core/FileSystem.h)
 - [src/modules/ModuleRegistrations.cpp](https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp)
 - [data/modules.json](https://github.com/ewowi/projectMM/blob/main/data/modules.json)
-- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)
+- [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)

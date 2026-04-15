@@ -1,6 +1,6 @@
 # ProducerLayer
 
-> Owns a double-buffered pixel array that an effect writes into. Introduced in phase 4 as part of the Layer refactor — effects no longer manage their own buffers, and consumers never hold pointers to specific effect types. Phase 7 adds ModuleManager wiring via `setProps`.
+> Owns a double-buffered pixel array that an effect writes into. Introduced in [Release 1, Sprint 5](../development/release-01.md#sprint-5-layer-refactor) as part of the Layer refactor — effects no longer manage their own buffers, and consumers never hold pointers to specific effect types. [Release 1, Sprint 7](../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring via `setProps`.
 
 ---
 
@@ -31,7 +31,7 @@ Returns the latest completed frame, or `nullptr` before the first `publish()`.
 
 ---
 
-## Props (phase 7)
+## Props (Release 1, Sprint 7)
 
 | Parameter | Source | Default | Description |
 |---|---|---|---|
@@ -66,7 +66,7 @@ Props are injected by the ModuleManager from the `modules.json "props"` object. 
 
 See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
 
-**Phase 4 summary — PC:** ~38 M fps own (no-op loop; measured time is scheduler overhead). **ESP32:** ~1.67 M fps own (~0.6 µs, same reason).
+**Sprint 5 summary — PC:** ~38 M fps own (no-op loop; measured time is scheduler overhead). **ESP32:** ~1.67 M fps own (~0.6 µs, same reason).
 
 ---
 
@@ -75,5 +75,5 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 - [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
 - [src/modules/layer/Channel.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h)
 - [src/modules/layer/RGB.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h)
-- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
-- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)
+- [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
+- [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)

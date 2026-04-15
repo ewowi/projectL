@@ -123,7 +123,7 @@ The real schema will grow (groups, conditional visibility, validation, live stat
 
 For the first demo the schema surface is intentionally tiny:
 
-- **Module identity:** `id`, `name`, `category`. Category follows the MoonLight taxonomy: `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"system"`. Added in Phase 10 as a non-breaking field; future navigation structures group by it. Capabilities, platform constraints, and dependencies are added when the first Module actually needs them.
+- **Module identity:** `id`, `name`, `category`. Category follows the MoonLight taxonomy: `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"system"`. Added in [Release 1, Sprint 9](development/release-01.md#sprint-9-http-server-and-frontend) as a non-breaking field; future navigation structures group by it. Capabilities, platform constraints, and dependencies are added when the first Module actually needs them.
 - **Control types:** `slider` (min/max/default), `color`, `select`. No conditional visibility, no groups, no validation.
 - **State channel:** every Module publishes a live state JSON object over the WebSocket; the frontend re-renders on each push.
 - **Per-Module timing:** `timing.min`, `timing.max`, `timing.avg` in milliseconds, populated by the scheduler. See [Hot path budget](architecture.md#tick-rate-and-budget).
@@ -134,7 +134,7 @@ The schema is **versioned from day one** (`schema: "0.1"`) so future changes are
 
 ## Frontend Approach
 
-**Decision (confirmed, Phase 10):** **plain HTML/CSS/JS**, no framework, no build toolchain dependency. Reactivity is added only if measurement shows it is needed. Alternative technologies (Svelte 5, CDN widget libraries) are parked until the plain HTML frontend demonstrably cannot handle the required UI complexity — see [Deferred — Alternative frontend technologies](../docs/iterations.md#deferred-to-later-iterations).
+**Decision (confirmed, Release 1, Sprint 9):** **plain HTML/CSS/JS**, no framework, no build toolchain dependency. Reactivity is added only if measurement shows it is needed. Alternative technologies (Svelte 5, CDN widget libraries) are parked until the plain HTML frontend demonstrably cannot handle the required UI complexity — see [Backlog — Deferred frontend improvements](development/index.md#deferred-frontend-improvements).
 
 **Rationale:**
 
@@ -191,6 +191,6 @@ These rules will move into the Standards and Guidelines document once that docum
 
 ## Open Design Questions
 
-Tracked in [iterations.md](iterations.md). The one that most affects design:
+Tracked in the [Backlog](development/index.md#backlog). The one that most affects design:
 
 - Inter-module communication mechanism — see [Open Architectural Questions](architecture.md#open-architectural-questions)

@@ -240,7 +240,7 @@ Module Sizes (static footprint):
   --- total ---              360 B
 ```
 
-> **Note — health check RAM cost per module (ESP32):** `SineEffectModule` is 84 B vs ~20 B without health checks — the `mutable char[64]` buffer accounts for ~64 B of that. At ~80 B overhead per participating module this does not scale to 10+ modules. See [Parking Lot — Health Check RAM](#parking-lot--health-check-ram).
+> **Note — health check RAM cost per module (ESP32):** `SineEffectModule` is 84 B vs ~20 B without health checks — the `mutable char[64]` buffer accounts for ~64 B of that. At ~80 B overhead per participating module this does not scale to 10+ modules. See [Backlog — Health Check RAM](#backlog--health-check-ram).
 
 ### Health Check API
 
@@ -433,7 +433,7 @@ Tick rate ~314 fps — comparable to phase 7 (~248 fps); hot-path code is identi
 | Flash | 200 069 B (15.3%) | 202 853 B (15.5%) | +2 784 B |
 | SineEffectModule fps | ~248 fps | ~314 fps | *(noise)* |
 
-The +228 B per module (ESP32) is 8 × 28 B `ControlDescriptor` + `controlCount_` with alignment. On PC (64-bit) the cost is 8 × 48 B = +384 B. This is the fixed price of the direct-pointer control schema — zero hot-path overhead, paid once in instance heap size. See [sizeof growth](#sizeof-growth--cause-and-cost).
+The +228 B per module (ESP32) is 8 × 28 B `ControlDescriptor` + `controlCount_` with alignment. On PC (64-bit) the cost is 8 × 48 B = +384 B. This is the fixed price of the direct-pointer control schema — zero hot-path overhead, paid once in instance heap size. See [sizeof growth](#sizeof-growth-cause-and-cost).
 
 ### ESP32 Build Footprint
 
@@ -797,11 +797,11 @@ The cache key includes `github.run_id` so a fresh entry is always written. `rest
 
 This is heap cost only — modules are `new`-allocated by `ModuleManager`. Static RAM (BSS) and Flash code size are unaffected. The trade-off is zero hot-path overhead: `loop()` reads a plain class field, never a JSON document.
 
-If the per-instance cost becomes a problem at high module counts, the remedy is to move `controls_[]` to a heap-allocated side-table populated only when `addControl` is called — at the cost of an extra pointer indirection. Deferred to the Parking Lot until module counts exceed ~20.
+If the per-instance cost becomes a problem at high module counts, the remedy is to move `controls_[]` to a heap-allocated side-table populated only when `addControl` is called — at the cost of an extra pointer indirection. Deferred to the [Backlog](../development/index.md#backlog) until module counts exceed ~20.
 
 ---
 
-## Parking Lot — Health Check RAM {#parking-lot--health-check-ram}
+## Backlog — Health Check RAM {#backlog--health-check-ram}
 
 **Issue:** Each module implementing `healthReport()` allocates a `mutable char[64]` buffer for the formatted string. On ESP32 this costs ~64 B per participating module (~80 B total overhead including alignment). At 10+ modules this becomes ~640–800 B of static RAM — significant on a 320 KB heap.
 

@@ -1,6 +1,98 @@
 [doctest] doctest version is "2.4.11"
 [doctest] run with "--help" for options
 [ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=2.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=2.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=0.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[BrightnessModModule] setup freq=0.00
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ProducerLayer] setup 4x4
+[ConsumerLayer] setup 4x4 with 2 source(s)
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[BrightnessModModule] setup freq=0.00
+[ConsumerLayer] setup 4x4 with 2 source(s)
+[BrightnessModModule] teardown
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 0 ticks
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 5 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=25041
+HEALTH module=PreviewModule tick=1 checksum=25041
+[ProducerLayer] teardown
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[ProducerLayer] setup 4x4
 [SineEffectModule] setup freq=1.00 amp=1.00
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -110,6 +202,89 @@
 [ModuleManager] state state/sine1.json <- {"frequency":0.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ProducerLayer] setup 8x8
+[ProducerLayer] teardown
+[ConsumerLayer] setup 4x4 with 0 source(s)
+[ConsumerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=2.00 amp=0.50
+[ConsumerLayer] setup 4x4 with 2 source(s)
+[SineEffectModule] teardown
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[TypeRegistry] unknown type: BogusModule
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=2.00 amp=0.50
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=6051
+HEALTH module=PreviewModule tick=1 checksum=6051
+[ProducerLayer] teardown
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=2.00 amp=0.50
+[ConsumerLayer] setup 4x4 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=6051
+HEALTH module=PreviewModule tick=1 checksum=6051
+[ProducerLayer] teardown
+[SineEffectModule] teardown
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 10 ticks
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0.5}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 4x4
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[ProducerLayer] setup 8x8
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ConsumerLayer] setup 8x8 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[ConsumerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
 [SineEffectModule] setup freq=1.00 amp=1.00
 [SineEffectModule] teardown
 [SineEffectModule] setup freq=1.00 amp=1.00
@@ -268,181 +443,6 @@ HEALTH module=PreviewModule tick=1 checksum=97569
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 8x8 with 1 source(s)
-[PreviewModule] setup
-[PreviewModule] teardown after 1 ticks
-[ConsumerLayer] teardown
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[ProducerLayer] teardown
-[ConsumerLayer] setup 4x4 with 0 source(s)
-[ConsumerLayer] teardown
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 4x4 with 1 source(s)
-[SineEffectModule] teardown
-[ConsumerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=2.00 amp=0.50
-[ConsumerLayer] setup 4x4 with 2 source(s)
-[SineEffectModule] teardown
-[SineEffectModule] teardown
-[ConsumerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 4x4 with 1 source(s)
-[SineEffectModule] teardown
-[ConsumerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 8x8 with 1 source(s)
-[PreviewModule] setup
-[PreviewModule] teardown after 1 ticks
-[ConsumerLayer] teardown
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 8x8 with 1 source(s)
-[PreviewModule] setup
-[PreviewModule] teardown after 1 ticks
-[ConsumerLayer] teardown
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 8x8 with 1 source(s)
-[PreviewModule] setup
-[PreviewModule] teardown after 1 ticks
-[ConsumerLayer] teardown
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 8x8 with 1 source(s)
-[PreviewModule] setup
-[PreviewModule] teardown after 5 ticks
-[ConsumerLayer] teardown
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 8x8
-[SineEffectModule] setup freq=1.00 amp=1.00
-[ConsumerLayer] setup 8x8 with 1 source(s)
-[PreviewModule] setup
-HEALTH module=SineEffectModule tick=1 checksum=25041
-HEALTH module=PreviewModule tick=1 checksum=25041
-[ProducerLayer] teardown
-[SineEffectModule] teardown
-[ConsumerLayer] teardown
-[PreviewModule] teardown after 1 ticks
-[TypeRegistry] unknown type: BogusModule
-[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0.5}
-[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=2.00 amp=0.50
-[ConsumerLayer] setup 4x4 with 1 source(s)
-[PreviewModule] setup
-HEALTH module=SineEffectModule tick=1 checksum=6051
-HEALTH module=PreviewModule tick=1 checksum=6051
-[ProducerLayer] teardown
-[SineEffectModule] teardown
-[ConsumerLayer] teardown
-[PreviewModule] teardown after 1 ticks
-[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0.5}
-[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
-[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0.5}
-[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=2.00 amp=0.50
-[ConsumerLayer] setup 4x4 with 1 source(s)
-[PreviewModule] setup
-HEALTH module=SineEffectModule tick=1 checksum=6051
-HEALTH module=PreviewModule tick=1 checksum=6051
-[ProducerLayer] teardown
-[SineEffectModule] teardown
-[ConsumerLayer] teardown
-[PreviewModule] teardown after 10 ticks
-[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0.5}
-[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[ConsumerLayer] setup 4x4 with 1 source(s)
-[PreviewModule] setup
-[PreviewModule] teardown after 0 ticks
-[ConsumerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[BrightnessModModule] setup freq=2.00
-[BrightnessModModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[BrightnessModModule] setup freq=2.00
-[BrightnessModModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[BrightnessModModule] setup freq=0.00
-[BrightnessModModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[BrightnessModModule] setup freq=0.00
-[BrightnessModModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[ProducerLayer] setup 4x4
-[ConsumerLayer] setup 4x4 with 2 source(s)
-[ConsumerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[ConsumerLayer] setup 4x4 with 1 source(s)
-[ConsumerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[ProducerLayer] setup 4x4
-[ProducerLayer] setup 4x4
-[SineEffectModule] setup freq=1.00 amp=1.00
-[BrightnessModModule] setup freq=0.00
-[ConsumerLayer] setup 4x4 with 2 source(s)
-[BrightnessModModule] teardown
-[SineEffectModule] teardown
-[ConsumerLayer] teardown
-[ProducerLayer] teardown
-[ProducerLayer] teardown
 ===============================================================================
 [doctest] test cases:  85 |  85 passed | 0 failed | 0 skipped
 [doctest] assertions: 284 | 284 passed | 0 failed |

@@ -1,6 +1,6 @@
 # projectMM — Build
 
-> How to build and run projectMM from source. Architecture is in [architecture.md](architecture.md); the phased implementation plan is in [iterations.md](iterations.md#iteration-5--phased-plan).
+> How to build and run projectMM from source. Architecture is in [architecture.md](architecture.md); the development history is in [development/](development/index.md).
 
 ---
 
@@ -141,7 +141,12 @@ platformio device monitor
 
 ### PlatformIO Python version
 
-PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), `pio` will fail to install or run.
+PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), the build will fail with:
+
+```
+ERROR: Python version must be between 3.10 and 3.13.
+Current Python version: 3.14.3
+```
 
 **Permanent fix — install PlatformIO via `pipx` with a pinned Python version:**
 
@@ -150,16 +155,27 @@ PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Hom
 brew install pipx
 pipx ensurepath
 
-# Install PlatformIO using Python 3.12 (adjust path to match your install)
-pipx install platformio --python $(which python3.12)
-```
-
-This puts `pio` back in your `PATH` in an isolated environment that will not be broken by future Homebrew Python upgrades. Verify with `pio --version`.
-
-If you do not have Python 3.12 installed:
-```sh
+# Install Python 3.12 (if not already installed)
 brew install python@3.12
+
+# Install PlatformIO using Python 3.12
+pipx uninstall platformio 2>/dev/null || true
+pipx install --python $(which python3.12) platformio
 ```
+
+This creates an isolated environment that uses Python 3.12 and won't be broken by future Homebrew Python upgrades.
+
+**To build and run on ESP32:** Always activate the pipx venv before running platformio commands:
+
+```sh
+source /Users/ewoud/.local/pipx/venvs/platformio/bin/activate
+platformio run  # build
+
+# Or for flash + monitor:
+scripts/flash-and-monitor.sh
+```
+
+Verify with `pio --version` — it should report Python 3.12.x in the venv.
 
 ---
 
@@ -189,15 +205,16 @@ src/
 data/
   modules.json                Runtime pipeline config (copied to build dir by CMake)
 tests/
-  test_phase1.cpp             Phase 1 doctest sanity check
-  test_phase3.cpp             Channels array and first effect tests
-  test_phase4.cpp             Layer and blending tests
-  test_phase5.cpp             Memory/filesystem introspection tests
-  test_phase6.cpp             Health check tests
-  test_phase7.cpp             ModuleManager and StatefulModule tests
-  test_phase8.cpp             Control schema + KvStore tests
-  test_phase9.cpp             BrightnessModModule + multi-producer blending tests
-  test_phase10.cpp            HTTP server REST API + schema category tests
+  test_scheduler.cpp          Scheduler, Module lifecycle (Release 1, Sprint 2)
+  test_sine_effect.cpp        SineEffectModule, PreviewModule (Release 1, Sprint 4)
+  test_layers.cpp             ProducerLayer, ConsumerLayer, blending (Release 1, Sprint 5)
+  test_memory_stats.cpp       Memory and filesystem introspection (Release 1, Sprint 6a)
+  test_health_checks.cpp      Health check reporting (Release 1, Sprint 6b)
+  test_module_manager.cpp     ModuleManager, TypeRegistry, StatefulModule (Release 1, Sprint 7)
+  test_controls_and_kv.cpp    Control schema, addControl, setControl, KvStore (Release 1, Sprint 8a)
+  test_brightness_mod.cpp     BrightnessModModule, multi-producer blending (Release 1, Sprint 8b)
+  test_http_server.cpp        HTTP server, REST API, embedded frontend (Release 1, Sprint 9)
+  test_websocket.cpp          WebSocket state push, binary pixel frames (Release 1, Sprint 10)
 src/
   frontend/
     index.html                Generic schema-driven control UI (single HTML file)

@@ -1,6 +1,6 @@
 # SineEffectModule
 
-> A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in phase 3; refactored in phase 4 to write through a Layer instead of owning its own buffers. Phase 7 adds ModuleManager wiring and state persistence.
+> A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in [Release 1, Sprint 4](../development/release-01.md#sprint-4-pixel-pipeline); refactored in [Release 1, Sprint 5](../development/release-01.md#sprint-5-layer-refactor) to write through a Layer instead of owning its own buffers. [Release 1, Sprint 7](../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring and state persistence.
 
 ---
 
@@ -37,9 +37,9 @@ Uses `sinf()`. The module owns no pixel memory — allocation is in `ProducerLay
 
 ---
 
-## Footprint delta (phase 3, `esp32dev`, 16×16)
+## Footprint delta (Sprint 4, `esp32dev`, 16×16)
 
-| | Phase 2 | Phase 3 | Delta |
+| | Sprint 3 | Sprint 4 | Delta |
 |---|---|---|---|
 | RAM | 13 764 B (4.2%) | 13 828 B (4.2%) | +64 B |
 | Flash | 144 241 B (11.0%) | 149 025 B (11.4%) | +4 784 B |
@@ -52,7 +52,7 @@ The heap allocation for the two pixel buffers (2 × 16 × 16 × 3 = 1 536 bytes)
 
 See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
 
-**Phase 3 summary — PC:** ~203 K fps own (0.005 ms avg). **ESP32:** ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). **Phase 4 summary — PC:** ~734 K fps own (0.0014 ms avg). **ESP32:** ~251 fps own (3.98 ms avg).
+**Sprint 4 summary — PC:** ~203 K fps own (0.005 ms avg). **ESP32:** ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). **Sprint 5 summary — PC:** ~734 K fps own (0.0014 ms avg). **ESP32:** ~251 fps own (3.98 ms avg).
 
 ---
 
@@ -62,6 +62,6 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 - [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
 - [src/modules/layer/Channel.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h)
 - [src/modules/layer/RGB.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h)
-- [tests/test_phase3.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp)
-- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
-- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)
+- [tests/test_sine_effect.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp)
+- [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
+- [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)

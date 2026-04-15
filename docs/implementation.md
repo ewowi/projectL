@@ -17,7 +17,7 @@ src/
   platform/    # Platform abstraction layer (PAL)
 ```
 
-**Strict rule: `src/core/` knows nothing about lights.** Types like `RGB` and `Channel` are lights-domain and live with the Layer module, not in core. In iteration 5 phase 3 these types were placed in `src/core/` as the shortest path to a working double buffer; iteration 7 phase 4 moves them into `src/modules/layer/` as part of the Layer refactor. See [iterations.md — Iteration 6](iterations.md#iteration-6--analysis-follow-up-to-phase-3) for the rationale and [Layers — ProducerLayer and ConsumerLayer](architecture.md#layers--producerlayer-and-consumerlayer) for the structural view.
+**Strict rule: `src/core/` knows nothing about lights.** Types like `RGB` and `Channel` are lights-domain and live with the Layer module, not in core. In iteration 5 phase 3 these types were placed in `src/core/` as the shortest path to a working double buffer; iteration 7 phase 4 moves them into `src/modules/layer/` as part of the Layer refactor. See [Release 1, Sprint 4 — Retrospective](development/release-01.md#sprint-4-pixel-pipeline) for the rationale and [Layers — ProducerLayer and ConsumerLayer](architecture.md#layers--producerlayer-and-consumerlayer) for the structural view.
 
 A future audio or sensor domain adds its own subdirectory under `src/modules/` (e.g. `src/modules/audio/` with an `AudioLayer` and a sample buffer type). The runtime in `src/core/` does not change.
 
@@ -164,18 +164,18 @@ The runtime serves the frontend over HTTP and pushes live state (module timings,
 
 The frontend (HTML/CSS/JS) is **compiled into the binary** on all platforms rather than served from the filesystem. A build step converts `src/frontend/` into a C++ header (`src/frontend/frontend_bundle.h`) containing the content as a string literal or PROGMEM array. The HTTP server handler returns this in-memory bundle on requests to `/`.
 
-**Technology (Phase 10):** plain HTML/CSS/JS — no framework, no Node.js toolchain, no runtime library in the bundle. The JS reads `GET /api/modules` on page load and renders a flat list of module cards from the returned schema JSON. Alternative frontend technologies (Svelte 5, CDN widget libraries) are parked — see [Deferred](../iterations.md#deferred-to-later-iterations).
+**Technology (Sprint 9):** plain HTML/CSS/JS — no framework, no Node.js toolchain, no runtime library in the bundle. The JS reads `GET /api/modules` on page load and renders a flat list of module cards from the returned schema JSON. Alternative frontend technologies (Svelte 5, CDN widget libraries) are parked — see [Backlog — Deferred frontend improvements](development/index.md#deferred-frontend-improvements).
 
-**Layout (Phase 10):** flat list — modules rendered sequentially, one card per module showing its `name`, `category`, and controls (sliders, selects). No routing, no tab bar. Richer navigation is deferred until the flat list becomes impractical.
+**Layout (Sprint 9):** flat list — modules rendered sequentially, one card per module showing its `name`, `category`, and controls (sliders, selects). No routing, no tab bar. Richer navigation is deferred until the flat list becomes impractical.
 
-**Slider initial values:** populated from the schema `value` field in the `GET /api/modules` response (last-saved value from `state/<id>.json`). Showing the truly live in-memory value requires the WebSocket push path in Phase 11 and is deferred.
+**Slider initial values:** populated from the schema `value` field in the `GET /api/modules` response (last-saved value from `state/<id>.json`). Showing the truly live in-memory value requires the WebSocket push path in Sprint 10 and is deferred.
 
 **Why embedded, not filesystem:**
 - On ESP32 the LittleFS partition has limited space and may be absent on some variants; flash (PROGMEM) is the natural home for static assets of this kind and the established pattern in the MoonLight ecosystem.
 - On PC/rPi, embedding avoids a runtime file path dependency and makes the binary self-contained — no "file not found" failure mode for end users or CI.
 - One consistent approach across all platforms minimises PAL surface.
 
-**Tradeoff:** the binary must be rebuilt to update the frontend. This is acceptable while backend and frontend are tightly versioned and the project has no separate release cadence for the UI. Auto-rebuild via CMake `DEPENDS` is deferred — see [Deferred](../iterations.md#deferred-to-later-iterations).
+**Tradeoff:** the binary must be rebuilt to update the frontend. This is acceptable while backend and frontend are tightly versioned and the project has no separate release cadence for the UI. Auto-rebuild via CMake `DEPENDS` is deferred — see [Backlog — Deferred frontend improvements](development/index.md#deferred-frontend-improvements).
 
 **Structure:**
 - Sources: `src/frontend/index.html`, `src/frontend/app.js`, `src/frontend/style.css`
@@ -236,7 +236,7 @@ The frontend (HTML/CSS/JS) is **compiled into the binary** on all platforms rath
 - **Raspberry Pi:** a prebuilt package or an install script.
 - **PC:** a standalone binary per OS, optionally bundled with the frontend.
 
-Details deferred to a later cycle. Tracked in the [Parking Lot](iterations.md#parking-lot).
+Details deferred to a later cycle. Tracked in the [Backlog](development/index.md#backlog).
 
 ---
 

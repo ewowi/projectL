@@ -2,7 +2,7 @@
 // Phase 11: WebSocket live state push + WebGL pixel previewer.
 // HTTP server (port 80): REST endpoints + embedded frontend (Phase 10).
 // WsServer (port 81): JSON state push + binary pixel frames after each tick.
-// See docs/iterations.md for the phased plan.
+// See docs/development/release-01.md for the development history.
 
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"

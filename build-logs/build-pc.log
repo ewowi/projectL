@@ -1,6 +1,4 @@
 [ 20%] Built target core
 [ 25%] Built target frontend_bundle
 [ 40%] Built target projectMM
-[ 45%] Building CXX object tests/CMakeFiles/tests.dir/test_phase11.cpp.o
-[ 50%] Linking CXX executable tests
 [100%] Built target tests

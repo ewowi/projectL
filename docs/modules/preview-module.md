@@ -1,6 +1,6 @@
 # PreviewModule
 
-> A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in phase 4 — now reads from a ConsumerLayer instead of a specific SineEffectModule. Phase 7 adds ModuleManager wiring and state persistence.
+> A consumer Module that reads the blended output from a ConsumerLayer each loop() and logs a checksum of the frame. Refactored in [Release 1, Sprint 5](../development/release-01.md#sprint-5-layer-refactor) — now reads from a ConsumerLayer instead of a specific SineEffectModule. [Release 1, Sprint 7](../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring and state persistence.
 
 ---
 
@@ -31,7 +31,7 @@ Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels 
 
 See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
 
-**Phase 3 summary — PC:** ~6.5 M fps own (sub-microsecond). **ESP32:** ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. **Phase 4 summary — ESP32:** ~47.7 K fps (unchanged; ConsumerLayer, not PreviewModule, owns the blend cost).
+**Sprint 4 summary — PC:** ~6.5 M fps own (sub-microsecond). **ESP32:** ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. **Sprint 5 summary — ESP32:** ~47.7 K fps (unchanged; ConsumerLayer, not PreviewModule, owns the blend cost).
 
 ---
 
@@ -39,6 +39,6 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 
 - [src/modules/PreviewModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/PreviewModule.h)
 - [src/modules/layer/ConsumerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h)
-- [tests/test_phase3.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase3.cpp)
-- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
-- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)
+- [tests/test_sine_effect.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp)
+- [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
+- [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)

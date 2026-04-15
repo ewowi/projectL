@@ -2,15 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Development Document
+## Development History
 
-[docs/iterations.md](docs/iterations.md) is the primary living development document. It contains:
+The project follows an Agile (Scrum-inspired) process adapted for AI-collaborative development. Development is organized into **Releases** (major milestones) containing **Sprints** (scope-boxed work cycles).
 
-- **Questions and Suggestions** — each iteration closes with a Q&S section that seeds the next cycle. Answered Q&S sections are compacted into reference maps with links to the documents where decisions were recorded (architecture, design, implementation, standards-and-guidelines).
-- **Iterations and phases** — each iteration is broken into numbered phases, simple to complex. Every phase ends with tested and documented code. Phases record their goals, "done when" criteria, and results (test counts, timings, footprint). Currently: phase 8 is complete ✅, phase 9 is next.
-- **Parking Lot** — items raised but explicitly deferred. Each entry notes *when* it should be picked up; a parked item is not a forgotten one.
+[docs/development/](docs/development/) is the development history section:
 
-Read the current Q&S section and the Parking Lot before starting any new work — they capture what is intentionally deferred and what the next cycle is expected to address.
+- [docs/development/index.md](docs/development/index.md) — development process, style, and the **Backlog** (items raised but explicitly deferred; each entry notes *when* it should be picked up).
+- [docs/development/release-01.md](docs/development/release-01.md) — **Release 1: Proof of Concept** (complete). 10 sprints covering toolchain, module runtime, pixel pipeline, JSON UI, HTTP/WebSocket, and CI.
+
+Each sprint has a **Scope** (goal + definition of done), a **Result** (test counts, timings, footprint), and a **Retrospective** (what was learned, what seeds the next sprint).
+
+Read the latest release's final retrospective and the Backlog before starting any new work — they capture what is intentionally deferred and what the next cycle is expected to address.
 
 ---
 
@@ -71,6 +74,7 @@ SineEffectModule → ProducerLayer (pixel buffer) → ConsumerLayer (blends) →
 - `data/modules.json` — runtime config: which modules to instantiate, props, input wiring
 - `data/state/<id>.json` — persisted controls per module (auto-created on first run)
 - `docs/` — architecture.md, design.md, standards-and-guidelines.md, build.md, implementation.md
+- `docs/development/` — development history: process, backlog, release documents (release-01.md, ...)
 
 ## Module Development
 

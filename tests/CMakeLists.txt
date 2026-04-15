@@ -12,16 +12,16 @@ if(NOT EXISTS "${DOCTEST_HEADER}")
 endif()
 
 add_executable(tests
-    test_phase1.cpp
-    test_phase3.cpp
-    test_phase4.cpp
-    test_phase5.cpp
-    test_phase6.cpp
-    test_phase7.cpp
-    test_phase8.cpp
-    test_phase9.cpp
-    test_phase10.cpp
-    test_phase11.cpp
+    test_scheduler.cpp
+    test_sine_effect.cpp
+    test_layers.cpp
+    test_memory_stats.cpp
+    test_health_checks.cpp
+    test_module_manager.cpp
+    test_controls_and_kv.cpp
+    test_brightness_mod.cpp
+    test_http_server.cpp
+    test_websocket.cpp
     # ModuleRegistrations.cpp compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/modules/ModuleRegistrations.cpp
@@ -29,4 +29,4 @@ add_executable(tests
 target_include_directories(tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(tests PRIVATE core)
 
-add_test(NAME phase1 COMMAND tests)
+add_test(NAME tests COMMAND tests)

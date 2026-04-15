@@ -48,7 +48,12 @@ nav:
     - ConsumerLayer: modules/consumer-layer.md
     - SineEffectModule: modules/sine-effect-module.md
     - PreviewModule: modules/preview-module.md
-  - Iterations: iterations.md
+    - BrightnessModModule: modules/brightness-mod-module.md
+    - Key-Value Store: modules/key-value.md
+  - Development:
+    - Overview: development/index.md
+    - Release 1 — Proof of Concept: development/release-01.md
+    - Release 2 — Observable, Testable, and Contributor-Ready: development/release-02.md
 
 markdown_extensions:
   - admonition

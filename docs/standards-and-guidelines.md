@@ -79,7 +79,7 @@ This list is deliberately short for iteration 5 and will grow as we learn what i
 
 ## Footprint Budgeting
 
-The ESP32 classic flash/heap budget is enforced by an **automated CI report** on every PR (implemented in Phase 12). The report is written to the GitHub Actions step summary and shows the delta versus the last `main` build so a regression is visible before it is merged.
+The ESP32 classic flash/heap budget is enforced by an **automated CI report** on every PR (implemented in [Release 1, Sprint 10](development/release-01.md#sprint-10-websocket-pixel-preview-and-footprint-ci)). The report is written to the GitHub Actions step summary and shows the delta versus the last `main` build so a regression is visible before it is merged.
 
 ### Budget caps (ESP32-D0WDQ5-V3, 1.25 MiB flash / 320 KiB static RAM)
 

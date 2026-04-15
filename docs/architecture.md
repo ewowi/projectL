@@ -73,7 +73,7 @@ Modules come in two lifecycle kinds. The distinction is a **scheduling and confi
 
 The **ModuleManager** is a system module that owns the persistent application configuration (JSON document on the filesystem), instantiates application modules from it via a type registry, injects their controls from storage, wires their data-flow inputs (see [Inter-module Communication](#inter-module-communication)), and calls `scheduler.add()` on each during its own `setup()`. Runtime add/remove is a later concern; initial scope is boot-time configuration.
 
-**Implemented in Phase 7.** [`src/core/ModuleManager.h`](https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h) drives a three-pass `setup()`:
+**Implemented in [Release 1, Sprint 7](development/release-01.md#sprint-7-modulemanager-and-persistence).** [`src/core/ModuleManager.h`](https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h) drives a three-pass `setup()`:
 
 1. **Create** — parse `modules.json`; for each entry call `TypeRegistry::create(type)` then `setProps(props)`.
 2. **Wire** — resolve `"inputs"` references by id; call `setInput(key, sourceModule)` for each connection.
@@ -98,7 +98,7 @@ The **ModuleManager** is a system module that owns the persistent application co
 
 **State files** live at `state/<id>.json` alongside the running binary (or in LittleFS root on ESP32). The `state/` directory is created automatically on first write.
 
-**ModuleManager and Scheduler are kept separate.** The [Scheduler](#module-runtime-core) stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public `add()` / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See [iterations.md — Iteration 6](iterations.md#iteration-6--analysis-follow-up-to-phase-3).
+**ModuleManager and Scheduler are kept separate.** The [Scheduler](#module-runtime-core) stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public `add()` / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See [Release 1, Sprint 4 — Retrospective](development/release-01.md#sprint-4-pixel-pipeline).
 
 ### Hot Path
 
@@ -281,4 +281,4 @@ projectMM is a runtime, not a home-automation hub. Integration with the wider Io
 
 - **Richer module dependency graph.** The successors/predecessors table covers the minimum viable case. Whether we need a full dependency graph with implicit data-flow ordering is an open question, to be answered by real workloads.
 - **Hot path budget enforcement.** Log-only is the default. Whether to add skip-on-overrun, soft caps, or hard caps depends on whether real workloads produce misbehaving Modules we cannot fix at the source.
-- **State pub/sub implementation.** Parked until we hit real constraints — see [Parking Lot](iterations.md#parking-lot).
+- **State pub/sub implementation.** Parked until we hit real constraints — see [Backlog](development/index.md#backlog).

@@ -1,6 +1,6 @@
 # ConsumerLayer
 
-> Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects. Phase 7 adds ModuleManager wiring via `setProps` and `setInput`.
+> Blends all registered ProducerLayers into its own pixel buffer each loop(). Drivers and preview modules read from this layer; they never hold pointers to specific effects. [Release 1, Sprint 7](../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring via `setProps` and `setInput`.
 
 ---
 
@@ -17,7 +17,7 @@ If no source has published a frame yet, pixels are written as black (0, 0, 0). T
 
 ---
 
-## Props and wiring (phase 7)
+## Props and wiring (Release 1, Sprint 7)
 
 | Parameter | Source | Default | Description |
 |---|---|---|---|
@@ -72,7 +72,7 @@ Returns the latest blended frame, or `nullptr` before the first `loop()`.
 
 See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
 
-**Phase 4 summary — PC:** ~1.17 M fps own (0.9 µs blend of 16×16 pixels, 1 source). **ESP32:** ~12.7 K fps own (78 µs blend); the blend loop is O(pixels × sources) and scales linearly.
+**Sprint 5 summary — PC:** ~1.17 M fps own (0.9 µs blend of 16×16 pixels, 1 source). **ESP32:** ~12.7 K fps own (78 µs blend); the blend loop is O(pixels × sources) and scales linearly.
 
 ---
 
@@ -80,5 +80,5 @@ See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across
 
 - [src/modules/layer/ConsumerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ConsumerLayer.h)
 - [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
-- [tests/test_phase4.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase4.cpp)
-- [tests/test_phase7.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_phase7.cpp)
+- [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
+- [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)
