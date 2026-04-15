@@ -1,8 +1,25 @@
+[  4%] Building CXX object CMakeFiles/core.dir/src/core/Scheduler.cpp.o
+[  8%] Building CXX object CMakeFiles/core.dir/src/core/ModuleManager.cpp.o
+[ 12%] Linking CXX static library libcore.a
 [ 20%] Built target core
 [ 25%] Built target frontend_bundle
 [ 29%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
-[ 33%] Linking CXX executable projectMM
+[ 33%] Building CXX object CMakeFiles/projectMM.dir/src/modules/ModuleRegistrations.cpp.o
+[ 37%] Linking CXX executable projectMM
 [ 37%] Built target projectMM
-[ 41%] Building CXX object tests/CMakeFiles/tests.dir/test_integration.cpp.o
-[ 45%] Linking CXX executable tests
+[ 41%] Building CXX object tests/CMakeFiles/tests.dir/doctest_main.cpp.o
+[ 45%] Building CXX object tests/CMakeFiles/tests.dir/test_scheduler.cpp.o
+[ 50%] Building CXX object tests/CMakeFiles/tests.dir/test_sine_effect.cpp.o
+[ 54%] Building CXX object tests/CMakeFiles/tests.dir/test_layers.cpp.o
+[ 58%] Building CXX object tests/CMakeFiles/tests.dir/test_memory_stats.cpp.o
+[ 62%] Building CXX object tests/CMakeFiles/tests.dir/test_health_checks.cpp.o
+[ 66%] Building CXX object tests/CMakeFiles/tests.dir/test_module_manager.cpp.o
+[ 70%] Building CXX object tests/CMakeFiles/tests.dir/test_controls_and_kv.cpp.o
+[ 75%] Building CXX object tests/CMakeFiles/tests.dir/test_brightness_mod.cpp.o
+[ 79%] Building CXX object tests/CMakeFiles/tests.dir/test_http_server.cpp.o
+[ 83%] Building CXX object tests/CMakeFiles/tests.dir/test_websocket.cpp.o
+[ 87%] Building CXX object tests/CMakeFiles/tests.dir/test_system_info.cpp.o
+[ 91%] Building CXX object tests/CMakeFiles/tests.dir/test_integration.cpp.o
+[ 95%] Building CXX object tests/CMakeFiles/tests.dir/__/src/modules/ModuleRegistrations.cpp.o
+[100%] Linking CXX executable tests
 [100%] Built target tests

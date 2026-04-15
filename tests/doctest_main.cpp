@@ -76,6 +76,16 @@ struct JsonReporter : doctest::IReporter {
         printf("[JsonReporter] wrote build-logs/test-results.json"
                " (%u total, %u passed, %u failed)\n",
                s.numTestCasesPassingFilters, passed, s.numTestCasesFailed);
+
+        // Print a doctest-style summary so it always appears in captured logs
+        // (the console reporter goes silent when stdout is not a TTY).
+        unsigned assertsPassed = s.numAsserts - s.numAssertsFailed;
+        printf("[doctest] test cases:  %u | %u passed | %u failed | 0 skipped\n",
+               s.numTestCasesPassingFilters, passed, s.numTestCasesFailed);
+        printf("[doctest] assertions: %u | %u passed | %u failed |\n",
+               s.numAsserts, assertsPassed, s.numAssertsFailed);
+        printf("[doctest] Status: %s\n",
+               s.numTestCasesFailed == 0 ? "SUCCESS!" : "FAILURE!");
     }
 
     void test_case_start(const doctest::TestCaseData& tc) override {
@@ -131,10 +141,11 @@ int main(int argc, char** argv) {
     doctest::Context ctx;
     ctx.applyCommandLine(argc, argv);
 
-    // Activate the JSON reporter in addition to the default console reporter.
-    // Users can override with --reporters= on the command line.
-    ctx.addFilter("reporters", "console");
-    ctx.addFilter("reporters", "json");
+    // Activate both the console and JSON reporters.
+    // addFilter("reporters", ...) replaces rather than appends; pass a
+    // comma-separated list so both run together.
+    // Users can still override with --reporters= on the command line.
+    ctx.addFilter("reporters", "console,json");
 
     return ctx.run();
 }

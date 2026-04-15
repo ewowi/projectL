@@ -6,3 +6,4 @@ build/
 
 # WiFi credentials — copy src/wifi_config.h.example to src/wifi_config.h and fill in.
 src/wifi_config.h
+.claude/esp32_port

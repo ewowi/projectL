@@ -2,25 +2,25 @@ projectMM hello
 [HttpServer] listening on http://0.0.0.0:80
 [WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-HEALTH module=SineEffectModule tick=1 checksum=97725
-HEALTH module=BrightnessModModule tick=1 brightness=0.53 checksum=51456
-HEALTH module=PreviewModule tick=1 checksum=74400
+HEALTH module=SineEffectModule tick=1 checksum=97638
+HEALTH module=BrightnessModModule tick=1 brightness=0.39 checksum=37791
+HEALTH module=PreviewModule tick=1 checksum=67464
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
-[PreviewModule] tick 1000 checksum 74418
-[PreviewModule] tick 2000 checksum 74406
-[PreviewModule] tick 3000 checksum 73908
-[PreviewModule] tick 4000 checksum 74025
-[PreviewModule] tick 5000 checksum 74106
+[PreviewModule] tick 1000 checksum 67485
+[PreviewModule] tick 2000 checksum 67599
+[PreviewModule] tick 3000 checksum 67386
+[PreviewModule] tick 4000 checksum 67521
+[PreviewModule] tick 5000 checksum 67263
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 5000    0.0000    0.0000    0.0010  39370080.0
-SineEffectModule              5000    0.0011    0.0000    0.0700  871687.6
-ProducerLayer                 5000    0.0000    0.0000    0.0010  42372880.0
-BrightnessModModule           5000    0.0012    0.0010    0.0280  826993.1
-ConsumerLayer                 5000    0.0010    0.0000    0.0130  1020824.8
-PreviewModule                 5000    0.0000    0.0000    0.0010  21834062.0
-SystemInfoModule              5000    0.0000    0.0000    0.0010  20080322.0
---- tick ---                  5000    0.0035                      287306.8
+ProducerLayer                 5000    0.0001    0.0000    0.0560  17241380.0
+SineEffectModule              5000    0.0024    0.0000    0.2670  417432.0
+ProducerLayer                 5000    0.0000    0.0000    0.0530  24509804.0
+BrightnessModModule           5000    0.0024    0.0000    0.3310  410711.3
+ConsumerLayer                 5000    0.0025    0.0000    0.8920  395538.3
+PreviewModule                 5000    0.0001    0.0000    0.0490  11904762.0
+SystemInfoModule              5000    0.0001    0.0000    0.0330  11111111.0
+--- tick ---                  5000    0.0076                      131037.6
 
 Memory and Filesystem:
   FS:     356.7GB /  460.4GB ( 77.5% used)
@@ -34,5 +34,5 @@ Module Sizes (static + dynamic footprint):
   BrightnessModModule           40 B
   ConsumerLayer                112 B     768 B
   PreviewModule                 48 B
-  SystemInfoModule             232 B
-  --- total ---                624 B    3840 B
+  SystemInfoModule             280 B
+  --- total ---                672 B    3840 B

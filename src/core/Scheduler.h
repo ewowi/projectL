@@ -28,7 +28,10 @@ struct ModuleTiming {
 // the Scheduler holds no references.
 class Scheduler {
 public:
-    void add(Module* module);
+    // Register a module. core is the CPU affinity (0 = WiFi/Net core, 1 = App core).
+    // Currently stored but not acted on (FreeRTOS dispatch is deferred to a later sprint).
+    // On PC the field is silently ignored; all modules run on the main thread.
+    void add(Module* module, uint8_t core = 1);
 
     void setup();
     void loop();
@@ -49,6 +52,7 @@ public:
 private:
     std::vector<Module*>       modules_;
     std::vector<ModuleTiming>  timings_;
+    std::vector<uint8_t>       cores_;    // per-module core affinity; parallel to modules_
     MemoryStats                memStats_;
 
     // Health check state

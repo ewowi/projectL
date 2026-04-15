@@ -74,11 +74,40 @@ public:
                     deadline - std::chrono::steady_clock::now()).count());
             if (rem <= 0) return {};
 
-            // Try to read one frame; pass remaining seconds as the per-call timeout.
             auto [opcode, payload] = readFrame(rem + 1);
-            if (opcode < 0) return {};          // error / timeout
+            if (opcode < 0) return {};
             if (opcode == 0x01) return payload; // text frame — done
-            // Anything else (binary, ping, pong, etc.): skip and try again.
+            // Binary, ping, pong, etc.: skip and try again.
+        }
+    }
+
+    // Read the next binary (opcode 0x02) frame, skipping text and control frames.
+    // Returns the raw payload bytes, or empty on timeout or error.
+    //
+    // Implementation note: remaining time is tracked in milliseconds and converted
+    // to seconds with ceiling division before passing to readFrame/waitReadable.
+    // Plain seconds truncation (floor) would drop to 0 after the very first frame
+    // skip (~20 ms) and return empty before the binary frame arrives.
+    std::vector<uint8_t> readBinary(int timeoutSec = 5) {
+        auto deadline = std::chrono::steady_clock::now()
+                      + std::chrono::seconds(timeoutSec);
+        while (true) {
+            int remMs = static_cast<int>(
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    deadline - std::chrono::steady_clock::now()).count());
+            if (remMs <= 0) return {};
+            // Ceiling: always pass ≥1 s to readFrame so sub-second remainders
+            // still get a full waitReadable call.
+            int remSec = (remMs + 999) / 1000;
+
+            auto [opcode, payload] = readFrame(remSec);
+            if (opcode < 0) return {};
+            if (opcode == 0x02) {
+                return std::vector<uint8_t>(
+                    reinterpret_cast<const uint8_t*>(payload.data()),
+                    reinterpret_cast<const uint8_t*>(payload.data()) + payload.size());
+            }
+            // Text, ping, pong, etc.: skip and try again.
         }
     }
 

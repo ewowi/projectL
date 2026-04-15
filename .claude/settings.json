@@ -41,6 +41,11 @@
       "Bash(head *)",
       "Bash(tail *)",
 
+      // Shell utility — timing, piping, background job sync
+      "Bash(sleep *)",
+      "Bash(xargs *)",
+      "Bash(wait *)",
+
       // Read-only git
       "Bash(git diff*)",
       "Bash(git log*)",

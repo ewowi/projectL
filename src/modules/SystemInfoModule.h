@@ -64,6 +64,7 @@ public:
         addControl(firmwareDate_,    "firmware_date",    "display");
         addControl(sdkVersion_,      "sdk_version",      "display");
         addControl(chipModel_,       "chip_model",       "display");
+        addControl(platformVersion_, "platform_version", "display");
 
         // --- Populate numeric static fields (ESP32 only) ---------------------
 #ifdef ARDUINO
@@ -88,6 +89,17 @@ public:
         esp_chip_info(&chip);
         snprintf(chipModel_, sizeof(chipModel_), "%s Rev %d",
                  ESP.getChipModel(), chip.revision);
+
+        // ESP_ARDUINO_VERSION_MAJOR/MINOR/PATCH give the ESP32 Arduino core version (e.g. 3.3.7).
+        // BUILD_TARGET is the PlatformIO env name injected by build_flags (e.g. "esp32dev").
+        snprintf(platformVersion_, sizeof(platformVersion_), "arduino-esp32 %d.%d.%d (%s)",
+                 ESP_ARDUINO_VERSION_MAJOR,
+                 ESP_ARDUINO_VERSION_MINOR,
+                 ESP_ARDUINO_VERSION_PATCH,
+                 BUILD_TARGET);
+#else
+        // BUILD_TARGET is injected by CMake target_compile_definitions (default "PC").
+        snprintf(platformVersion_, sizeof(platformVersion_), "PC (%s)", BUILD_TARGET);
 #endif
 
         LOG_SETUP("[SystemInfoModule] setup\n");
@@ -154,6 +166,7 @@ private:
     char     firmwareDate_[10]    = {};   // "YYYYMMDD\0"
     char     sdkVersion_[72]      = {};   // "v5.5.x-NNN-gHHHHHHHH"
     char     chipModel_[32]       = {};   // "ESP32-S3 Rev 2"
+    char     platformVersion_[48] = {};   // "arduino-esp32 3.3.7 (esp32dev)" or "PC (PC)"
 
     // --- Internal measurement state ---
     int64_t  startUs_      = 0;

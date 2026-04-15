@@ -132,12 +132,35 @@ scripts/flash-and-monitor.sh /dev/cu.usbserial-20210 300   # specify port and li
 
 This flashes the firmware and saves the serial output to `build-logs/run-esp32.log`, which the pre-commit hook will stage automatically on your next commit.
 
-To flash and monitor interactively (no log capture):
+> **Note:** `flash-and-monitor.sh` auto-detects the upload port. If it picks the wrong one, pass the port explicitly as the first argument.
+
+To flash and monitor interactively (VS Code / PlatformIO IDE style), use two separate steps:
 
 ```sh
-platformio run --target upload
-platformio device monitor
+# Step 1 — flash only (matches what VS Code "Upload" does)
+~/.local/bin/pio run --environment esp32dev --target upload --upload-port /dev/cu.usbserial-XXXXX
+
+# Step 2 — capture serial output (pio device monitor requires an interactive TTY;
+#           use the platformio Python directly for scripted/log capture use)
+/Users/ewoud/.local/pipx/venvs/platformio/bin/python3 - <<'EOF'
+import serial, time
+with serial.Serial('/dev/cu.usbserial-XXXXX', 115200, timeout=1) as s:
+    s.setDTR(False); s.setRTS(True); time.sleep(0.1)
+    s.setRTS(False); time.sleep(0.1)
+    s.reset_input_buffer()
+    deadline = time.time() + 15
+    while time.time() < deadline:
+        line = s.readline()
+        if line:
+            print(line.decode('utf-8', errors='replace').rstrip(), flush=True)
+EOF
 ```
+
+> **Why not `pio run --target upload --target monitor` together?**
+> Combining both targets in one `pio run` invocation works in some environments but fails when the system Python is outside PlatformIO's 3.10–3.13 range (e.g. Homebrew upgraded to 3.14+). Splitting flash and monitor avoids the version check on the monitor step.
+>
+> **Why not `pio device monitor`?**
+> `pio device monitor` requires an interactive TTY and fails with `termios.error: (19, Operation not supported)` in non-interactive shells (CI, Claude Code, background scripts). The `python3 -c serial` approach works in all contexts.
 
 ### PlatformIO Python version
 

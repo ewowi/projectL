@@ -1,5 +1,7 @@
 #pragma once
+#include <atomic>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 #include <ArduinoJson.h>
@@ -75,20 +77,28 @@ private:
     struct Entry {
         std::string id;
         std::unique_ptr<StatefulModule> module;
+        uint8_t core = 1;  // CPU affinity from modules.json "core" field; stored, not yet dispatched
     };
 
     Scheduler&         scheduler_;
     const char*        configPath_;
     std::vector<Entry> owned_;
 
+    // Mutex guarding concurrent access to control values.
+    // Held by: setModuleControl() (HTTP handler thread) during writes.
+    // Held by: getStateJson() / getModulesJson() (HTTP or WS thread) during reads.
+    // Not held by the scheduler hot path — individual float reads are benign races
+    // on aligned addresses, and avoiding the lock keeps loop() cost near zero.
+    mutable std::mutex controlMutex_;
+
     // Debounce window in ms. Default 2000 ms limits flash writes to ≤1 per 2 s
     // regardless of how fast the UI sends control updates.
-    uint32_t         debounceMs_   = 2000;
+    uint32_t              debounceMs_ = 2000;
 
-    // Debounce state: set true when a REST control update arrives; cleared after
-    // debounceMs_ of quiet time and a successful flush.
-    volatile bool    dirty_        = false;
-    uint32_t         dirtyAtMs_    = 0;  // platform millis() when dirty was set
+    // Debounce state: atomic so the HTTP thread and the scheduler loop can
+    // read/write without holding controlMutex_ in the hot path.
+    std::atomic<bool>     dirty_{false};
+    std::atomic<uint32_t> dirtyAtMs_{0};
 
     static uint32_t nowMs();   // platform-abstracted millisecond counter
 };

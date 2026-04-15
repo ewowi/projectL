@@ -69,13 +69,15 @@ struct TestServer {
     }
 
     // Start everything plus a background loop that drives the scheduler and
-    // broadcasts WS state every 20 ms.  Use for WS-level tests (Parts D, E).
+    // broadcasts WS state (text) + pixel data (binary) every 20 ms.
+    // Use for WS-level tests (Parts D, E, binary frame).
     void startWithLoop() {
         start();
         loopRunning = true;
         loopThread = std::thread([this] {
             using namespace std::chrono;
             auto lastWs = steady_clock::now();
+            static std::vector<uint8_t> pixBuf;
             while (loopRunning) {
                 sched.loop();
                 mm.flushIfDirty();
@@ -84,11 +86,15 @@ struct TestServer {
                 if (duration_cast<milliseconds>(now - lastWs).count() >= 20
                         && ws.hasClients()) {
                     lastWs = now;
+                    // Text: JSON state push.
                     JsonDocument doc;
                     mm.getStateJson(doc.to<JsonArray>());
                     std::string msg;
                     serializeJson(doc, msg);
                     ws.broadcastText(msg);
+                    // Binary: pixel snapshot (mirrors production main.cpp broadcast).
+                    if (mm.pixelSnapshot("consumer1", pixBuf))
+                        ws.broadcastBinary(pixBuf.data(), pixBuf.size());
                 }
                 std::this_thread::sleep_for(milliseconds(1));
             }
@@ -375,4 +381,43 @@ TEST_CASE("integration/E: WS state frame contains expected module ids") {
     }
     CHECK(foundSine);
     CHECK(foundConsumer);
+}
+
+// ===========================================================================
+// Part D (Sprint 4) — Binary WS frame: header and size match pixelSnapshot
+// ===========================================================================
+
+TEST_CASE("integration/D4: binary WS frame header byte and size match pixelSnapshot") {
+    TestServer srv;
+    srv.startWithLoop();
+
+    WsTestClient wsClient;
+    REQUIRE(wsClient.connect("127.0.0.1", TestServer::kWsPort));
+
+    // Read one binary frame within 1 s (loop broadcasts every 20 ms).
+    std::vector<uint8_t> frame = wsClient.readBinary(1);
+    REQUIRE_FALSE(frame.empty());
+
+    // Frame must start with type marker 0x01.
+    REQUIRE(frame.size() >= 5u);
+    CHECK(frame[0] == 0x01);
+
+    // Width and height encoded as little-endian uint16 at bytes 1-2 and 3-4.
+    uint16_t frameW = (uint16_t)(frame[1] | (frame[2] << 8));
+    uint16_t frameH = (uint16_t)(frame[3] | (frame[4] << 8));
+    CHECK(frameW > 0);
+    CHECK(frameH > 0);
+
+    // Total size must equal header (5 bytes) + width * height * 3 (RGB).
+    size_t expected = 5u + (size_t)frameW * frameH * 3u;
+    CHECK(frame.size() == expected);
+
+    // Cross-check: pixelSnapshot returns the same dimensions.
+    std::vector<uint8_t> snap;
+    REQUIRE(srv.mm.pixelSnapshot("consumer1", snap));
+    REQUIRE(snap.size() >= 5u);
+    uint16_t snapW = (uint16_t)(snap[1] | (snap[2] << 8));
+    uint16_t snapH = (uint16_t)(snap[3] | (snap[4] << 8));
+    CHECK(snapW == frameW);
+    CHECK(snapH == frameH);
 }

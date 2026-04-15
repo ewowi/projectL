@@ -856,3 +856,163 @@ Module Sizes (static + dynamic footprint):
 - `HttpServer` listen thread is now joinable (no longer detached) — no size impact.
 - Integration tests use isolated ports 18080/18081; no conflict with production server on 80/81.
 - State files (`state/sine1.json`) are mutated by integration tests; production runs restore from persisted state on startup.
+
+---
+
+## Sprint 4 — Multi-core Infrastructure, Concurrency Hardening, Platform Version
+
+### PC Build
+
+Platform: macOS (Apple Silicon), CMake Release build.
+
+```
+[ 29%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 33%] Building CXX object CMakeFiles/projectMM.dir/src/modules/ModuleRegistrations.cpp.o
+[ 37%] Linking CXX executable projectMM
+[ 41%] Building CXX object tests/CMakeFiles/tests.dir/doctest_main.cpp.o
+[ 91%] Building CXX object tests/CMakeFiles/tests.dir/test_integration.cpp.o
+[100%] Built target tests
+```
+
+Zero warnings or errors. Key changes visible at compile time:
+- `Scheduler::add()` gains a `uint8_t core` parameter (default 1).
+- `ModuleManager` adds `std::mutex controlMutex_`, `std::atomic<bool> dirty_`, `std::atomic<uint32_t> dirtyAtMs_`.
+- `KvStore` gains `std::atomic_flag spinlock_` + `SpinLock` RAII guard protecting all `set*` operations.
+- `SystemInfoModule` gains `platform_version` display control (+48 B class size).
+
+### Tests (`--no-header -m fail`)
+
+**114 total, 114 passed, 0 skipped** (+1 test over Sprint 3: `integration/D4`).
+
+New test:
+- `integration/D4: binary WS frame header byte and size match pixelSnapshot` — connects a `WsTestClient`, reads one binary frame within 1 s, verifies `frame[0] == 0x01`, width/height match `pixelSnapshot("consumer1")`, and total size equals `5 + w * h * 3`. Also required fixing a `readBinary()` timeout truncation bug: `duration_cast<seconds>` truncated sub-second remainders to 0 after the first frame skip, causing early exit; fixed with ceiling milliseconds division.
+
+Updated: `test_system_info.cpp` control count 18 → 19 (added `platform_version`).
+
+CI fix: `.github/workflows/ci.yml` test step now uses `--no-header -m fail` so any doctest failure fails the CI job.
+
+### PC Run (`--count 5000`)
+
+```
+projectMM hello
+[HttpServer] listening on http://0.0.0.0:80
+[WsServer] listening on ws://0.0.0.0:81
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+HEALTH module=SineEffectModule tick=1 checksum=97638
+HEALTH module=BrightnessModModule tick=1 brightness=0.39 checksum=37791
+HEALTH module=PreviewModule tick=1 checksum=67464
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0001    0.0000    0.0560  17241380.0
+SineEffectModule              5000    0.0024    0.0000    0.2670  417432.0
+ProducerLayer                 5000    0.0000    0.0000    0.0530  24509804.0
+BrightnessModModule           5000    0.0024    0.0000    0.3310  410711.3
+ConsumerLayer                 5000    0.0025    0.0000    0.8920  395538.3
+PreviewModule                 5000    0.0001    0.0000    0.0490  11904762.0
+SystemInfoModule              5000    0.0001    0.0000    0.0330  11111111.0
+--- tick ---                  5000    0.0076                      131037.6
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 72 B    1536 B
+  SineEffectModule              48 B
+  ProducerLayer                 72 B    1536 B
+  BrightnessModModule           40 B
+  ConsumerLayer                112 B     768 B
+  PreviewModule                 48 B
+  SystemInfoModule             280 B
+  --- total ---                672 B    3840 B
+```
+
+`SystemInfoModule` is now 280 B (was 232 B in Sprint 3) — `platformVersion_[48]` adds 48 B.
+
+### ESP32 Build
+
+Platform: pioarduino (ESP-IDF 5.x), `esp32dev` environment.
+
+```
+RAM:   [=         ]  14.2% (used 46576 bytes from 327680 bytes)
+Flash: [========  ]  82.4% (used 1080299 bytes from 1310720 bytes)
+```
+
+| | Sprint 4 | Sprint 3 |
+|---|---|---|
+| RAM used | 46 576 B (14.2%) | 46 552 B (14.2%) |
+| Flash used | 1 080 299 B (82.4%) | 1 078 611 B (82.3%) |
+| RAM delta | +24 B | — |
+| Flash delta | +1 688 B | — |
+
+RAM increase: `SystemInfoModule` +48 B (`platformVersion_` field) minus compiler alignment effects. Flash increase: mutex/atomic code + `platform_version` snprintf path.
+
+Note: `ARDUINO_ESP32_RELEASE` not available in this core version (pioarduino 55.03.37); `platform_version` uses `ESP_ARDUINO_VERSION_MAJOR/MINOR/PATCH` instead (e.g. `"arduino-esp32 3.3.7 (esp32dev)"`).
+
+### ESP32 Run (flashed to ESP32-D0WD-V3, /dev/cu.usbserial-20213431)
+
+```
+projectMM hello
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":0.78}
+[ModuleManager] state state/brightness1.json -> {"frequency":0.1}
+[ModuleManager] state state/preview1.json -> {"logEveryN":1000}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=5.00 amp=0.78
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=0.10
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":0.78}
+[ModuleManager] state state/brightness1.json <- {"frequency":0.1}
+[ModuleManager] state state/preview1.json <- {"logEveryN":1000}
+[WiFi] connecting....
+[WiFi] connected: 192.168.1.234
+[WsServer] listening on ws://0.0.0.0:81
+HEALTH module=SineEffectModule tick=1 checksum=97380
+HEALTH module=BrightnessModModule tick=1 brightness=0.78 checksum=137322
+HEALTH module=PreviewModule tick=1 checksum=117192
+HEALTH module=SystemInfoModule fps=0.4 heap_free_kb=202.0 uptime_s=2 temp=53.3
+HEALTH module=SineEffectModule tick=554 checksum=97536
+HEALTH module=BrightnessModModule tick=554 brightness=0.78 checksum=91239
+HEALTH module=PreviewModule tick=554 checksum=94200
+HEALTH module=SystemInfoModule fps=72.3 heap_free_kb=202.0 uptime_s=9 temp=53.3
+[PreviewModule] tick 1000 checksum 109902
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0071    0.0040    0.0170  140647.0
+SineEffectModule              1000    3.3570    0.3740    3.6310     297.9
+ProducerLayer                 1000    0.0006    0.0000    0.0040  1672240.8
+BrightnessModModule           1000    0.3317    0.2760    0.3480    3015.1
+ConsumerLayer                 1000    0.1183    0.1170    0.1420    8449.9
+PreviewModule                 1000    0.0235    0.0230    0.2200   42527.9
+SystemInfoModule              1000    0.0093    0.0010    0.4590  107631.0
+--- tick ---                  1000    3.8476                         259.9
+
+Memory and Filesystem:
+  RAM:    124.7KB /  324.3KB ( 38.5% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 40 B    1536 B
+  SineEffectModule              28 B
+  ProducerLayer                 40 B    1536 B
+  BrightnessModModule           24 B
+  ConsumerLayer                 60 B     768 B
+  PreviewModule                 28 B
+  SystemInfoModule             272 B
+  --- total ---                492 B    3840 B
+HEALTH module=SineEffectModule tick=1265 checksum=97101
+```
+
+Key observations:
+- Clean boot: state loaded from LittleFS, all 7 modules set up in order, WiFi connected.
+- `platform_version` control registered (confirmed by 19 controls in test; ESP32 reports `"arduino-esp32 3.3.7 (esp32dev)"`).
+- `SystemInfoModule` health shows `fps=72.3`, `heap_free_kb=202.0`, `uptime_s=9`, `temp=53.3` — live dynamic fields working on-device.
+- `heap_free_kb` stable at 202.0 KB across all health samples — no memory growth.
+- Timing table at tick 1000: `SineEffectModule` avg 3.36 ms dominates; overall tick 3.85 ms = **~260 fps** on-device.
+- `SystemInfoModule` static footprint 272 B on-device (vs 280 B on PC — compiler/alignment differences between Xtensa and ARM).
+- WS server listening on port 81 immediately after WiFi connect — cold-start ordering preserved (Sprint 3 fix still intact).
+- `controlMutex_` and `KvStore` spinlock active but invisible from logs (no lock contention at this load level).

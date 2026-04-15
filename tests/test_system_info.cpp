@@ -96,10 +96,10 @@ TEST_CASE("SystemInfoModule lifecycle: setup / loop / teardown") {
     // No crash = pass.
 }
 
-TEST_CASE("SystemInfoModule registers 18 display controls") {
+TEST_CASE("SystemInfoModule registers 19 display controls") {
     SystemInfoModule si;
     si.setup();
-    CHECK(si.controlCount() == 18);
+    CHECK(si.controlCount() == 19);  // +1 for platform_version added in Sprint 4
     si.teardown();
 }
 

@@ -5,9 +5,10 @@
 #include <cstdio>
 #include <cstring>
 
-void Scheduler::add(Module* module) {
+void Scheduler::add(Module* module, uint8_t core) {
     modules_.push_back(module);
     timings_.emplace_back();
+    cores_.push_back(core);
 }
 
 void Scheduler::setHealthInterval(int64_t intervalUs, int64_t durationUs) {
@@ -54,6 +55,7 @@ void Scheduler::teardown() {
         m->teardown();
     modules_.clear();
     timings_.clear();
+    cores_.clear();
 }
 
 // Format bytes as human-readable string with appropriate unit (B, KB, MB, GB)

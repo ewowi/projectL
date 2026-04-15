@@ -1,4 +1,5 @@
 #pragma once
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 
@@ -12,9 +13,10 @@
 // Keys are C-string literals that must outlive the entry (compile-time constants
 // such as "brightness" satisfy this requirement).
 //
-// Thread/core safety: reads are unsynchronised (safe for single-threaded use and
-// tolerable for read-mostly hot-path use on dual-core ESP32 with relaxed ordering).
-// A spinlock can be added here when the first multi-core write race is observed.
+// Thread/core safety: reads (get*) are unsynchronised — safe for single-reader
+// hot-path use and tolerable under relaxed ordering on dual-core ESP32.
+// Writes (set*) are protected by a std::atomic_flag spinlock so concurrent
+// writers on different cores or threads do not corrupt the entry table.
 //
 // Usage:
 //   KvStore::instance().setFloat("brightness", 0.75f);
@@ -40,6 +42,7 @@ public:
 
     // Store or update a float. Returns false if the table is full.
     bool setFloat(const char* key, float value) {
+        SpinLock lk(spinlock_);
         Entry* e = findOrCreate(key);
         if (!e) return false;
         e->type    = KvType::Float;
@@ -49,6 +52,7 @@ public:
 
     // Store or update a uint8_t.
     bool setUint8(const char* key, uint8_t value) {
+        SpinLock lk(spinlock_);
         Entry* e = findOrCreate(key);
         if (!e) return false;
         e->type    = KvType::Uint8;
@@ -58,6 +62,7 @@ public:
 
     // Store or update a bool.
     bool setBool(const char* key, bool value) {
+        SpinLock lk(spinlock_);
         Entry* e = findOrCreate(key);
         if (!e) return false;
         e->type    = KvType::Bool;
@@ -124,6 +129,19 @@ private:
     };
 
     Entry entries_[Capacity] = {};
+
+    // Spinlock protecting all set* operations.
+    // std::atomic_flag has no copy/move constructors — satisfies the singleton contract.
+    std::atomic_flag spinlock_ = ATOMIC_FLAG_INIT;
+
+    // RAII spinlock guard: busy-waits on acquire, clears on release.
+    struct SpinLock {
+        std::atomic_flag& flag;
+        explicit SpinLock(std::atomic_flag& f) : flag(f) {
+            while (flag.test_and_set(std::memory_order_acquire)) {}
+        }
+        ~SpinLock() { flag.clear(std::memory_order_release); }
+    };
 
     KvStore() = default;
 

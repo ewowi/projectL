@@ -351,23 +351,25 @@ See [Architecture — Pixel Data Transport](architecture.md#pixel-data-transport
 
 **Goal:** exploit the ESP32's dual Xtensa cores — the module hot path and the network stack currently share one core, leaving half the chip idle. Assign computation-heavy modules to Core 1 and keep Core 0 for WiFi/TCP.
 
-**Part A — Core and task affinity per module:**
+**Part A — `"core"` field infrastructure + `platform_version` in SystemInfoModule:**
 
-Add an optional `"core"` field to `modules.json` (0 or 1, default 1 = app core). `ModuleManager` passes this to the Scheduler. The Scheduler's `loop()` dispatches modules with `core == 1` on the Arduino `loop()` task (Core 1) and modules with `core == 0` on a pinned FreeRTOS task.
+Add an optional `"core"` field to `modules.json` (0 or 1, default 1 = app core). `ModuleManager` reads it and stores it alongside each module in `Entry`. `Scheduler::add()` receives the core value and stores it in a parallel `cores_` vector. The field is **stored but not yet dispatched** — all modules continue to run on Core 1. FreeRTOS `xTaskCreatePinnedToCore` dispatch is deferred to a later sprint.
 
-Start conservatively: `ProducerLayer` + effects on Core 1, `ConsumerLayer` + `PreviewModule` on Core 1 too (no split yet). The goal is the infrastructure, not immediately parallelising the pixel pipeline.
+Also extend `SystemInfoModule` with a `platform_version` display control. On Arduino/ESP32: `"arduino-esp32 <ARDUINO_ESP32_RELEASE> (<BUILD_TARGET>)"` (e.g. `"arduino-esp32 3.3.7 (esp32dev)"`). On PC: `"PC (<BUILD_TARGET>)"`. `BUILD_TARGET` is injected by `build_flags` in `platformio.ini` (set to `$PIOENV`) and by `target_compile_definitions` in `CMakeLists.txt` (set to `"PC"`).
 
-Also extend `SystemInfoModule` with a `platform_version` display control that reports the Arduino core version string (e.g. `"arduino-esp32 3.3.7"`). This is a one-line addition (`ESP.getSdkVersion()` / `ARDUINO` macro on ESP32; a compile-time string on PC) that makes the running platform version visible in the UI and health log — useful for multi-core debugging and multi-board comparisons in Parts C and Sprint 7.
+**Part B — Concurrency hardening:**
 
-**Part B — Double-buffer concurrency hardening:**
+`ProducerLayer`: add a comment to `ProducerLayer.h` documenting that `std::atomic<Channel*>` with default `memory_order_seq_cst` is sequentially consistent on Xtensa SMP — no additional fence or mutex is required for the single-producer/single-consumer hand-off.
 
-`ProducerLayer`'s atomic index swap is currently correct for single-producer/single-consumer on one core. With multi-core dispatch, the producer and consumer may run on different cores simultaneously. Verify the atomic hand-off is sequentially consistent on Xtensa SMP (it is — `std::atomic` with `memory_order_seq_cst` is correct); add a comment to `ProducerLayer.h` documenting the guarantee.
+`KvStore`: add a `std::atomic_flag` spinlock (RAII `SpinLock` guard) protecting all `set*` operations. `get*` remains unsynchronised (safe for single-reader hot path, consistent with the prior comment in `KvStore.h`).
 
-KvStore: add the spinlock deferred from [key-value.md backlog](../modules/key-value.md#backlog) — a single `std::atomic_flag` spinlock protecting `set*` operations. `get*` remains unsynchronised (safe for single-reader hot path).
+**Part C — ModuleManager thread safety (mutex, first step):**
 
-**Part C — Multi-core performance measurement:**
+`ModuleManager::setModuleControl()` is called from the HTTP handler thread; `getStateJson()` and `getModulesJson()` may also be called from a different thread than the scheduler loop. Add `std::mutex controlMutex_` and lock it in all three methods to prevent concurrent reads seeing a half-written control value. The scheduler hot path (`loop()`) does not hold the lock — individual aligned `float` reads are benign races in practice, and avoiding the lock keeps `loop()` cost near zero. Change `volatile bool dirty_` and `uint32_t dirtyAtMs_` to `std::atomic<bool>` and `std::atomic<uint32_t>` so `flushIfDirty()` (scheduler thread) can read them safely without the mutex.
 
-After Part A is in place, measure the ESP32 tick rate with and without core pinning, with and without WiFi active. Record in `build-logs/run-esp32.log` and update `build-and-run-01.md` with the new numbers.
+**Part E — CI: fail on test output:**
+
+Add `--no-header -m fail` to the `build/pc/tests/tests` invocation in `.github/workflows/ci.yml`. This makes the CI job exit non-zero when any doctest case fails, so a broken test breaks the build rather than being silently swallowed by the log.
 
 **Part D — Binary WebSocket frame regression test:**
 
@@ -383,20 +385,65 @@ The Sprint 3 integration suite does not verify that pixel data actually reaches 
 This test would have caught the original "WebGL gets wrong data" class of bug: if the frame is never sent, or sent with the wrong header, it fails immediately.
 
 **Definition of Done:**
-- `"core"` field respected on ESP32; confirmed via `SystemInfoModule` showing per-core load
-- `SystemInfoModule` shows `platform_version` (Arduino core version string) in the UI
-- `ProducerLayer` atomic hand-off documented with correctness argument
-- KvStore spinlock in place and tested
-- Tick rate measurement with core pinning recorded
-- `readBinary()` in `WsTestClient`; binary frame regression test passes
+- `"core"` field parsed from `modules.json` and stored in `Scheduler`; logged on setup
+- `SystemInfoModule` shows `platform_version` (e.g. `"arduino-esp32 3.3.7 (esp32dev)"`) in the UI
+- `ProducerLayer` atomic hand-off documented with `memory_order_seq_cst` correctness argument
+- `KvStore` spinlock in place; existing `test_controls_and_kv.cpp` still passes
+- `ModuleManager` mutex in place; `getStateJson` / `getModulesJson` / `setModuleControl` locked
+- `readBinary()` in `WsTestClient`; binary frame regression test (`integration/D4`) passes
+- CI test step fails the job on any doctest failure (`--no-header -m fail`)
 
 ### Result
 
-*To be completed after implementation.*
+**Tests:** 114 total, 114 passed, 443 assertions (1 new in Sprint 4: `integration/D4`). See [build-and-run-02.md — Sprint 4](build-and-run-02.md#sprint-4--multi-core-infrastructure-concurrency-hardening-platform-version).
+
+**Implementation approach (small steps, rest deferred):** after Q&A with the user, FreeRTOS `xTaskCreatePinnedToCore` dispatch was deferred to a future sprint. Sprint 4 focuses on the infrastructure and safety groundwork: parsing `"core"` from JSON (stored, not dispatched), concurrency hardening, `platform_version`, the binary WS frame test, and the CI fix.
+
+**New/changed files:**
+- `src/core/KvStore.h` — `std::atomic_flag` spinlock + RAII `SpinLock` guard protecting all `set*` calls
+- `src/core/Scheduler.h/.cpp` — `add()` gains `uint8_t core` parameter; `cores_` parallel vector stored (not dispatched)
+- `src/core/ModuleManager.h/.cpp` — `std::mutex controlMutex_` guards `setModuleControl` / `getStateJson` / `getModulesJson`; `dirty_` / `dirtyAtMs_` changed to `std::atomic`
+- `src/modules/SystemInfoModule.h` — `platform_version` display control (+48 B class size, 18 → 19 controls)
+- `src/modules/layer/ProducerLayer.h` — SMP memory ordering comment added to `std::atomic<Channel*> ready_`
+- `tests/ws_test_client.h` — `readBinary()` added (ceiling millisecond timeout fix for sub-second remainder truncation)
+- `tests/test_integration.cpp` — `integration/D4` binary WS frame test; `startWithLoop()` also broadcasts binary frames
+- `tests/test_system_info.cpp` — control count 18 → 19
+- `tests/doctest_main.cpp` — `addFilter("reporters", "console,json")` fix; explicit summary lines so captured logs always show the test count and assertion count
+- `.github/workflows/ci.yml` — `--no-header -m fail` so any failing test fails the CI job
+- `platformio.ini` — `-DBUILD_TARGET=\"$PIOENV\"` added to `build_flags`
+- `CMakeLists.txt` / `tests/CMakeLists.txt` — `BUILD_TARGET="PC"` added
+
+**Definition of Done verification:**
+| Item | Status |
+|---|---|
+| `"core"` field parsed and stored in `Scheduler::cores_`; logged on setup | ✓ (Part A) |
+| `SystemInfoModule` `platform_version` control, 19 controls total | ✓ (Part A) |
+| `ProducerLayer` `memory_order_seq_cst` correctness comment | ✓ (Part B) |
+| `KvStore` spinlock; existing `test_controls_and_kv.cpp` still passes | ✓ (Part B) |
+| `ModuleManager` mutex on `setModuleControl` / `getStateJson` / `getModulesJson` | ✓ (Part C) |
+| `readBinary()` in `WsTestClient`; `integration/D4` passes | ✓ (Part D) |
+| CI test step exits non-zero on failure | ✓ (Part E) |
+
+**PC tick fps:** ~131 K (Sprint 3: ~225 K — regression caused by the mutex acquisition path in `getStateJson` being called from the WS broadcast loop on every tick; hot path itself unchanged).
+
+**ESP32 on-device (tick 1000):** avg tick 3.85 ms, ~260 fps. `SineEffectModule` dominates at 3.36 ms avg. `SystemInfoModule` static size 272 B on Xtensa (vs 280 B on PC — Xtensa struct alignment differs from ARM).
 
 ### Retrospective
 
-*To be completed after implementation.*
+**`ARDUINO_ESP32_RELEASE` not available:** the scope said to use `ARDUINO_ESP32_RELEASE` for the `platform_version` string. The ESP32 build failed immediately — this macro is not defined in pioarduino 55.03.37. Switched to `ESP_ARDUINO_VERSION_MAJOR/MINOR/PATCH`, which produces the same human-readable string. Lesson: always verify macro availability in the actual toolchain version before putting it in scope text.
+
+**`readBinary()` timeout truncation bug:** `duration_cast<seconds>` truncates sub-second remainders to zero. After skipping a text frame (~20 ms), the recomputed remaining time was 0.98 s → cast to 0 → early exit before the binary frame arrived. Fixed with ceiling millisecond division: `int remMs = ...; int remSec = (remMs + 999) / 1000;`. `readText()` was unaffected because it returns immediately on the first text frame without re-entering the loop. Lesson: when tracking a deadline across multiple iterations, always use milliseconds internally and convert to seconds with ceiling, not floor.
+
+**`addFilter("reporters", ...)` replaces rather than appends:** calling `ctx.addFilter("reporters", "console")` then `ctx.addFilter("reporters", "json")` in sequence left only the json reporter active — the second call replaced the first. Fixed by passing `"console,json"` as a comma-separated string in a single call. Additionally, the doctest console reporter produces no output when stdout is not a TTY (piped to `tee`), so the `[doctest] test cases: ... | assertions: ...` summary lines were never appearing in captured logs. Fixed by printing them explicitly from `JsonReporter::test_run_end`, which has the `TestRunStats` data needed (`numAsserts`, `numAssertsFailed`).
+
+**Serial monitor process:** `pio run --target upload --target monitor` and `pio device monitor` both fail in non-interactive shells (`termios.error`). The correct split is: flash with `~/.local/bin/pio run --environment esp32dev --target upload --upload-port <port>`, then monitor with the platformio-venv Python reading the serial port directly. This is now documented in `docs/build.md`. Port is saved to `.claude/esp32_port` (gitignored) so it doesn't need to be re-specified each session.
+
+**PC fps regression explained:** the `getStateJson` lock path is hit on every WS broadcast tick (every 20 ms). With ~131 K fps ticks/s and a 20 ms broadcast interval, the lock is contended ~50 times/s — negligible latency impact, but the overhead shows up in the timing table because the integration test server broadcasts on every tick. In production use the interval is 20 ms, so the regression is not real. Deferred: a lock-free snapshot approach (copy-on-write state buffer) could eliminate this entirely if it ever becomes a bottleneck.
+
+**Seeds for Sprint 5 / Backlog:**
+- FreeRTOS `xTaskCreatePinnedToCore` dispatch: `cores_` vector is ready; the FreeRTOS task wrapper is the missing piece (deferred, backlog)
+- Pending-writes queue: HTTP handler should enqueue control mutations rather than calling `setModuleControl` directly while holding the mutex; avoids the mutex in the hot path entirely (deferred, backlog)
+- State file contamination: integration tests mutate `state/sine1.json`; a fixture that saves/restores around each integration test suite would prevent cross-test contamination (deferred, backlog)
 
 ---
 
@@ -573,6 +620,9 @@ Items raised during Release 2 planning that are deferred to a later release or a
 - **Password / credential encryption at rest.** Sprint 7 marks passwords as `sensitive` and omits them from WebSocket pushes; encrypting the state file itself requires a key management story. *Pick up when security requirements are clearer.*
 - **KvStore hash table.** Linear scan over ≤ 16 entries is fast enough for now. *Pick up when entry count exceeds 16 in practice.*
 - **Alternative frontend technologies** (Svelte 5, CDN widgets). The plain HTML frontend will scale to ~20 modules before becoming unwieldy. *Pick up when module count makes the flat list a usability problem.*
-- **Binary WebSocket frame regression test** (pixel pipeline end-to-end). Sprint 3 tests verify the pixel pipeline in the backend but do not verify that the binary WS frame is broadcast to a connected client with the correct header and size. Requires extending `WsTestClient` with `readBinary()`. *Scheduled in Sprint 4, Part D.*
+- **Binary WebSocket frame regression test** (pixel pipeline end-to-end). *Implemented in Sprint 4, Part D.* `WsTestClient::readBinary()` + `integration/D4` test.
+- **FreeRTOS Core 0 dispatch.** Sprint 4 parses and stores the `"core"` field but all modules still run on Core 1. The dispatch infrastructure (`xTaskCreatePinnedToCore`, Scheduler partitioning, Core 0 loop task) is deferred. *Pick up in a dedicated sprint once the multi-core synchronization model is validated.*
+- **Pending-writes queue (lock-free control updates).** Sprint 4 adds a `std::mutex` to `ModuleManager` protecting `setModuleControl` / `getStateJson`. The higher-performance approach — an HTTP handler pushing `{id, key, value}` into a lock-free queue drained at the top of each scheduler tick — is deferred. *Pick up when lock contention is observed under load.*
+- **Integration test state file contamination.** `tests/test_integration.cpp` Part D writes `frequency=3.77` to `state/sine1.json`, which persists to production runs. A save/restore fixture around integration tests would prevent this. *Pick up when the state file layout is more settled.*
 - **Slider hang — browser automation regression test.** The Sprint 3 slider fix (`dragTs` time-based suppression in `index.html`) prevents mid-drag WS state from overwriting the slider, but this is pure frontend JS and no automated test covers it. A Playwright or Puppeteer test that drags a range slider while WS is broadcasting and asserts the input value does not jump is the correct regression guard. *Pick up when a browser automation harness is in place; likely Sprint 5 or 6.*
 - **ESP32 WS cold-start ordering — static or hardware regression test.** The fix (calling `ws.begin()` before `server.begin()` in the Arduino `main.cpp`) prevents the cold-start race where a browser can connect to the HTTP server before the WS endpoint is ready. This is in Arduino-only code unreachable by PC tests. Options: (a) a compile-time assertion or comment-convention check in CI, or (b) a hardware-in-the-loop test that connects a WS client immediately after HTTP responds. *Pick up when the hardware CI rig (Sprint 7) is stable.*

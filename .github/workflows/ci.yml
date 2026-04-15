@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
+          build/pc/tests/tests --no-header -m fail 2>&1 | tee build-logs/run-tests.log
 
       - name: Log summary
         if: always()

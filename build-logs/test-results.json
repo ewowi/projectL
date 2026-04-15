@@ -1,6 +1,6 @@
 {
-  "total": 113,
-  "passed": 113,
+  "total": 114,
+  "passed": 114,
   "failed": 0,
   "cases": [
     {"name": "BrightnessModModule - setup registers frequency control", "suite": "", "status": "passed"},
@@ -67,6 +67,7 @@
     {"name": "integration/D: POST /api/control value appears in WS state within 600 ms", "suite": "", "status": "passed"},
     {"name": "integration/E: first WS connection receives a valid state frame within 3 s", "suite": "", "status": "passed"},
     {"name": "integration/E: WS state frame contains expected module ids", "suite": "", "status": "passed"},
+    {"name": "integration/D4: binary WS frame header byte and size match pixelSnapshot", "suite": "", "status": "passed"},
     {"name": "ProducerLayer - zero residue after teardown", "suite": "", "status": "passed"},
     {"name": "ConsumerLayer - zero sources produces all-black blend", "suite": "", "status": "passed"},
     {"name": "ConsumerLayer - single producer passes through unchanged", "suite": "", "status": "passed"},
@@ -96,7 +97,7 @@
     {"name": "healthReport default writes empty string into buffer", "suite": "", "status": "passed"},
     {"name": "healthReport respects buffer length limit", "suite": "", "status": "passed"},
     {"name": "SystemInfoModule lifecycle: setup / loop / teardown", "suite": "", "status": "passed"},
-    {"name": "SystemInfoModule registers 18 display controls", "suite": "", "status": "passed"},
+    {"name": "SystemInfoModule registers 19 display controls", "suite": "", "status": "passed"},
     {"name": "SystemInfoModule has no heap allocation", "suite": "", "status": "passed"},
     {"name": "SystemInfoModule classSize is sizeof(SystemInfoModule)", "suite": "", "status": "passed"},
     {"name": "SystemInfoModule healthReport writes non-empty string", "suite": "", "status": "passed"},

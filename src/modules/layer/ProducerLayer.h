@@ -80,5 +80,12 @@ private:
 
     Channel  buffers_[2];
     int      writeIdx_ = 0;
+
+    // Atomic hand-off between producer (effect, Core 1) and consumer (ConsumerLayer,
+    // potentially Core 0).  std::atomic<T*> defaults to memory_order_seq_cst for
+    // both store (publish) and load (readyChannel), which provides the strongest
+    // ordering guarantee and is sequentially consistent on Xtensa SMP.
+    // No additional fence or mutex is required for this single-producer/single-consumer
+    // pattern as long as both sides use the default (seq_cst) memory order.
     std::atomic<Channel*> ready_{nullptr};
 };

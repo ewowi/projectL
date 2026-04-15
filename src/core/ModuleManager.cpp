@@ -55,7 +55,8 @@ void ModuleManager::setup() {
         if (obj["props"].is<JsonObjectConst>())
             m->setProps(obj["props"].as<JsonObjectConst>());
 
-        owned_.push_back({std::string(id), std::unique_ptr<StatefulModule>(m)});
+        uint8_t core = obj["core"] | uint8_t(1);  // default Core 1 (app core)
+        owned_.push_back({std::string(id), std::unique_ptr<StatefulModule>(m), core});
     }
 
     // Pass 2: resolve input wiring (references to other modules by id).
@@ -92,7 +93,7 @@ void ModuleManager::setup() {
             }
         }
 
-        scheduler_.add(entry.module.get());
+        scheduler_.add(entry.module.get(), entry.core);
     }
 }
 
@@ -136,6 +137,7 @@ StatefulModule* ModuleManager::findById(const std::string& id) const {
 // ---- REST API ----------------------------------------------------------------
 
 void ModuleManager::getStateJson(JsonArray out) const {
+    std::lock_guard<std::mutex> lk(controlMutex_);
     for (size_t i = 0; i < owned_.size(); ++i) {
         const auto& entry = owned_[i];
         JsonObject obj = out.add<JsonObject>();
@@ -158,6 +160,7 @@ bool ModuleManager::pixelSnapshot(const std::string& id, std::vector<uint8_t>& b
 }
 
 void ModuleManager::getModulesJson(JsonArray out) const {
+    std::lock_guard<std::mutex> lk(controlMutex_);
     for (const auto& entry : owned_) {
         JsonObject obj = out.add<JsonObject>();
         obj["id"] = entry.id;
@@ -167,19 +170,20 @@ void ModuleManager::getModulesJson(JsonArray out) const {
 
 bool ModuleManager::setModuleControl(const char* id, const char* key,
                                      JsonVariantConst value) {
+    std::lock_guard<std::mutex> lk(controlMutex_);
     StatefulModule* m = findById(id);
     if (!m) return false;
     if (!m->setControl(key, value)) return false;
-    dirty_     = true;
-    dirtyAtMs_ = nowMs();
+    dirty_.store(true,  std::memory_order_relaxed);
+    dirtyAtMs_.store(nowMs(), std::memory_order_relaxed);
     return true;
 }
 
 void ModuleManager::flushIfDirty() {
-    if (!dirty_) return;
-    if (nowMs() - dirtyAtMs_ < debounceMs_) return;
+    if (!dirty_.load(std::memory_order_relaxed)) return;
+    if (nowMs() - dirtyAtMs_.load(std::memory_order_relaxed) < debounceMs_) return;
     saveAllState();
-    dirty_ = false;
+    dirty_.store(false, std::memory_order_relaxed);
 }
 
 uint32_t ModuleManager::nowMs() {
