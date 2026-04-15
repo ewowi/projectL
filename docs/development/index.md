@@ -47,7 +47,7 @@ The dedicated [Standards and Guidelines](../standards-and-guidelines.md) documen
 
 | Release | Theme | Status | Tag |
 |---|---|---|---|
-| [Release 1](release-01.md) | Proof of Concept | Complete | *(pending tag)* |
+| [Release 1](release-01.md) | Proof of Concept | Complete | [v1.0.0](https://github.com/ewowi/projectMM/releases/tag/v1.0.0) |
 | [Release 2](release-02.md) | Observable, Testable, and Contributor-Ready | Planning | — |
 
 ---
