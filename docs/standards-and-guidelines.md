@@ -79,7 +79,18 @@ This list is deliberately short for iteration 5 and will grow as we learn what i
 
 ## Footprint Budgeting
 
-The ESP32 classic flash/heap budget is enforced by an **automated CI report** on every PR. The report shows the delta versus `main` so a regression is visible before it is merged. The numeric thresholds and the exact format of the report are set in iteration 5 when the first real binary exists; until then the CI step is scaffolding.
+The ESP32 classic flash/heap budget is enforced by an **automated CI report** on every PR (implemented in Phase 12). The report is written to the GitHub Actions step summary and shows the delta versus the last `main` build so a regression is visible before it is merged.
+
+### Budget caps (ESP32-D0WDQ5-V3, 1.25 MiB flash / 320 KiB static RAM)
+
+| Metric | Total | Budget cap | Yellow (near limit) | Red (over budget) |
+|---|---|---|---|---|
+| Flash | 1 310 720 B | 1 048 576 B (1 MiB, 80%) | > 943 718 B (90% of cap) | > 1 048 576 B |
+| Static RAM | 327 680 B | 65 536 B (64 KiB, 20%) | > 58 982 B (90% of cap) | > 65 536 B |
+
+Thresholds are constants in `scripts/esp32_footprint.py` (`FLASH_BUDGET_BYTES`, `RAM_BUDGET_BYTES`, `YELLOW_THRESHOLD`). Update there first, then update this table.
+
+**How CI computes the delta:** the `build-esp32` job caches a baseline JSON (flash/RAM bytes) after every successful build. On the next run — whether a push to `main` or a PR — it restores the most recent cached baseline, parses the new build log, and writes a comparison table to the step summary.
 
 Rule of thumb: if a change to one Module makes another Module too large to fit, the change is the problem, not the victim.
 

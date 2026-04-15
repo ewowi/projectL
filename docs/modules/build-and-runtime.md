@@ -21,6 +21,7 @@ Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 | 9 | BrightnessModModule + multi-producer blending | 8 / 59 | ~282 K | ~146 | 14 280 B (4.4%) | 203 973 B (15.6%) |
 | 10 | HTTP server + embedded HTML frontend + live control mutation | 11 / 70 | ~282 K | ~134 | 36 716 B (11.2%) | 651 313 B (49.7%) |
 | 11 | WebSocket live state push + WebGL pixel previewer | 15 / 85 | ~304 K | ~145 | 36 984 B (11.3%) | 677 325 B (51.7%) |
+| 12 | Automated footprint CI report | 0 / 85 | — | — | *(unchanged)* | *(unchanged)* |
 
 > PC fps varies with OS scheduling on short 1 000-tick runs — use it as an order-of-magnitude guide, not an absolute. ESP32 fps is stable across longer runs.
 
@@ -744,6 +745,44 @@ The PC WsServer code is compiled into the ESP32 binary only at the `#ifdef` boun
 Covers: `getControlValues` returns live field values and reflects `setControl` mutations; `ConsumerLayer::snapshot` returns `false` before `loop()` and correct 5-byte header + RGB payload after; `getStateJson` emits one entry per module with `id`, `controls`, and `timing` fields; timing fps positive after one tick; `pixelSnapshot` returns `true` for `consumer1` (post-tick) and `false` for unknown id.
 
 Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
+
+---
+
+## Phase 12 — Automated footprint CI report
+
+No source code changes — CI workflow and helper script only. Build footprint unchanged from Phase 11.
+
+### How it works
+
+Every `build-esp32` CI job now runs `scripts/esp32_footprint.py` after the PlatformIO build:
+
+```
+python3 scripts/esp32_footprint.py \
+    --log build-logs/build-esp32.log \
+    --baseline .footprint-baseline.json \
+    --save-baseline .footprint-baseline.json \
+    --github-summary
+```
+
+The script:
+1. Parses `RAM:` and `Flash:` lines from the build log (the same lines that `grep -E "^(RAM|Flash):"` extracts).
+2. Loads the cached baseline JSON (`flash_bytes`, `ram_bytes`, totals) saved by the previous run.
+3. Computes the delta vs baseline and checks against budget caps.
+4. Appends a Markdown table to `$GITHUB_STEP_SUMMARY` (visible in the Actions UI on every run and on every PR).
+5. Saves the current numbers as the new baseline (cached via `actions/cache@v4`).
+
+### Budget caps
+
+| Metric | Cap | Yellow zone |
+|---|---|---|
+| Flash | 1 048 576 B (1 MiB) | > 943 718 B (90% of cap) |
+| Static RAM | 65 536 B (64 KiB) | > 58 982 B (90% of cap) |
+
+Current build (Phase 12 baseline): Flash 677 325 B (64.6% of cap ✅), Static RAM 36 984 B (56.5% of cap ✅).
+
+### Cache strategy
+
+The cache key includes `github.run_id` so a fresh entry is always written. `restore-keys: esp32-footprint-` falls back to the most recent previously written entry — meaning PRs automatically compare against the latest `main` build.
 
 ---
 

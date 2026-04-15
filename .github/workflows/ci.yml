@@ -68,8 +68,27 @@ jobs:
       - name: Install PlatformIO
         run: pip install platformio
 
+      # Restore the most recent footprint baseline written by any previous run.
+      # The unique run-id key ensures we always write a fresh entry; restore-keys
+      # falls back to the latest matching prefix so PRs compare against main.
+      - name: Restore footprint baseline
+        uses: actions/cache@v4
+        with:
+          path: .footprint-baseline.json
+          key: esp32-footprint-${{ github.run_id }}
+          restore-keys: esp32-footprint-
+
       - name: Build
         run: platformio run 2>&1 | tee build-logs/build-esp32.log
+
+      - name: Footprint report
+        if: always()
+        run: |
+          python3 scripts/esp32_footprint.py \
+            --log build-logs/build-esp32.log \
+            --baseline .footprint-baseline.json \
+            --save-baseline .footprint-baseline.json \
+            --github-summary
 
       - name: Build log summary
         if: always()

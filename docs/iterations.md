@@ -517,6 +517,8 @@ Flash jumped +447 KB from phase 9 (203 973 B → 651 313 B). Component breakdown
 
 **Done when:** a test PR against `main` shows the footprint annotation with correct delta figures.
 
+**Results:** ✅ Phase 12 complete. No source code changes — CI workflow and tooling only. `scripts/esp32_footprint.py` parses `RAM:` / `Flash:` lines from `build-logs/build-esp32.log`, loads a baseline JSON from the GitHub Actions cache, and writes a Markdown footprint table to `$GITHUB_STEP_SUMMARY`. Budget caps: Flash ≤ 1 048 576 B (1 MiB), static RAM ≤ 65 536 B (64 KiB); yellow zone > 90% of cap. The cache key uses `github.run_id` so a fresh entry is always written; `restore-keys` falls back to the latest prefix so PRs compare against the most recent `main` build. See [standards-and-guidelines.md — Footprint Budgeting](standards-and-guidelines.md#footprint-budgeting).
+
 ---
 
 ## Deferred to later iterations

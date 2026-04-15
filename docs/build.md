@@ -222,3 +222,37 @@ GitHub Actions runs on every push to `main` and every pull request:
 ESP32 hardware flashing is not in CI (no device available). Run `scripts/flash-and-monitor.sh` locally to test on real hardware.
 
 See [`.github/workflows/ci.yml`](https://github.com/ewowi/projectMM/blob/main/.github/workflows/ci.yml).
+
+---
+
+## Footprint report
+
+Every CI run appends an ESP32 flash/RAM report to the job summary. To run it locally:
+
+```sh
+# No baseline — shows current numbers only
+python3 scripts/esp32_footprint.py --log build-logs/build-esp32.log
+
+# With a baseline — shows delta (simulate what CI does on the second push)
+echo '{"flash_bytes":651313,"flash_total":1310720,"ram_bytes":36716,"ram_total":327680}' \
+  > /tmp/baseline.json
+python3 scripts/esp32_footprint.py \
+  --log build-logs/build-esp32.log \
+  --baseline /tmp/baseline.json
+```
+
+In CI the baseline is cached automatically between runs. After the first push to `main` establishes the cache, every subsequent push or PR shows the delta versus the previous build. Budget caps and thresholds are in [Standards and Guidelines — Footprint Budgeting](standards-and-guidelines.md#footprint-budgeting).
+
+Example output (first run, no baseline):
+
+## ESP32 Footprint Report
+
+| Metric | Used | Total | % used | Budget | Status |
+|---|---|---|---|---|---|
+| Flash | 677,325 B (661.5 KiB) | 1,310,720 B | 51.7% | 1024.0 KiB | ✅ within budget |
+| Static RAM | 36,984 B (36.1 KiB) | 327,680 B | 11.3% | 64.0 KiB | ✅ within budget |
+
+> No baseline found — this is the first recorded build.
+> The current numbers will be saved as the new baseline.
+
+Budget caps: Flash ≤ 1024.0 KiB, Static RAM ≤ 64.0 KiB. 🟡 near limit = > 90% of cap. Thresholds: `scripts/esp32_footprint.py`.
