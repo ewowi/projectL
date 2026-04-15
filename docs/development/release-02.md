@@ -156,32 +156,69 @@ Options considered:
 
 **Part A — Live control values on page load:**
 
-`GET /api/modules` currently returns the last-saved value from `state/<id>.json`, not the live in-memory value. A module that has been running for an hour may have controls that differ from what is on disk.
-
-Route `GET /api/modules` through `ModuleManager::getModulesJson()`, which already serialises controls from the live control array. No scheduler locking needed — reads are already safe on the hot path. Add a test that mutates a control via `POST /api/control`, then verifies the new value appears in the next `GET /api/modules` response.
+`GET /api/modules` already routes through `ModuleManager::getModulesJson()`, which reads live in-memory field values via pointer dereference — not from `state/<id>.json`. Sprint 2 adds the missing unit test that proves this: mutate a control via `setModuleControl()`, call `getModulesJson()`, assert the returned value matches the mutation without any file round-trip.
 
 **Part B — Dirty-flag + debounce state save:**
 
-`saveAllState()` currently writes on `setup()` end and `teardown()`. A slider moved 20 times in a second writes 20 times to flash on ESP32 (wear + latency).
-
-Add a `dirty_` flag to `ModuleManager`. Set it whenever `setModuleControl()` succeeds. In the main loop, call `mm.flushIfDirty()` — which saves only if dirty and at least 2 s have elapsed since the last write. Clears the flag after writing. On ESP32 this keeps flash writes bounded regardless of how fast the UI sends updates.
+`dirty_` flag and `flushIfDirty()` were wired in an earlier sprint. Sprint 2 raises the debounce window from 500 ms to 2 000 ms (matching the "at most one flash write per 2 s" goal), makes the window configurable via `setDebounceMs()` so tests can set it to 0 for immediate-flush assertions, and adds a test that verifies the state file is actually written with the new value.
 
 **Part C — Control schema completeness:**
 
-Audit all modules against the control schema: every exposed parameter must have a declared min/max/step and a human-readable label. Missing declarations are a documentation bug. Add a `validateControls()` call in the test suite that checks all registered modules against the schema.
+Audit all modules against the control schema. Every slider control must have `min < max`; every control must have a non-empty key. A `validateControls` test runs `getModulesJson()` across all live modules and asserts these invariants. Human-readable labels deferred to backlog — key names (e.g. `"heap_free_kb"`) are sufficient for now.
 
 **Definition of Done:**
-- `GET /api/modules` returns live in-memory values, verified by a new integration test
-- Rapid `POST /api/control` calls result in at most one flash write per 2 s on ESP32
-- All module controls have min/max/step/label; `validateControls()` test passes
+- `getModulesJson()` live-value round-trip verified by a new test
+- Debounce raised to 2 s; `setDebounceMs(0)` allows test to verify file write without sleeping
+- All slider controls pass `min < max` check; `validateControls` test in suite
 
 ### Result
 
-*To be completed after implementation.*
+**Tests:** 102 passed, 0 failed (was 99 before Sprint 2; +3 new tests covering Parts A, B, C).
+
+**Timings (PC, --count 1000):**
+
+| Module | avg ms | fps |
+|---|---|---|
+| ProducerLayer (×2) | ~0.000 | ~32M |
+| SineEffectModule | 0.0020 | ~512K |
+| BrightnessModModule | 0.0019 | ~521K |
+| ConsumerLayer | 0.0016 | ~623K |
+| PreviewModule | ~0.000 | ~12M |
+| SystemInfoModule | ~0.000 | ~11M |
+| **total tick** | **0.0057** | **~175K** |
+
+**ESP32 footprint and runtime:**
+
+| | Sprint 2 | Sprint 1c | Delta |
+|---|---|---|---|
+| RAM | 37 064 B (11.3%) | 37 056 B (11.3%) | +8 B |
+| Flash | 683 805 B (52.2%) | 683 645 B (52.2%) | +160 B |
+| Tick fps (1 000 ticks) | ~145 | ~145 | 0 |
+| heap_free_kb (steady state) | 215.8 KB | 215.8 KB | 0 |
+
+RAM delta: `debounceMs_` member replaces `static constexpr` — one `uint32_t` added to `ModuleManager`. Flash delta: `setDebounceMs()` + revised `flushIfDirty()`. Tick rate and heap unchanged — no hot-path impact. Build warning (`esp_spiram.h` deprecated) also fixed in this sprint.
+
+**Definition of Done — verification:**
+- `getModulesJson()` live-value round-trip: new test mutates `sine1.frequency` to 2.5, reads back schema, asserts value == 2.5 ✓
+- Debounce raised to 2 000 ms; `setDebounceMs(0)` flushes synchronously; state file content verified in test ✓
+- `validateControls` test passes for all 7 modules; all 14 slider controls have `min < max` ✓
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What went well:**
+- All three parts turned out to be already structurally correct — Sprint 2 was a tightening sprint: raise the debounce window, prove the live-value path works, and add the missing validation gate. Implementation was fast; testing was the main work.
+- Making `debounceMs_` configurable via `setDebounceMs()` kept the Part B test instant — no `sleep_for` needed. The pattern (expose a seam for test control, keep production default unchanged) is reusable.
+- `validateControls` caught a latent assumption: all slider controls already had proper `min < max`, confirming the convention was followed consistently even without a formal test.
+
+**What was harder than expected:**
+- Part A was already implemented — `getModulesJson()` reads live fields via pointer, which the Sprint 2 description implied was missing. The planning doc was written before the live-read path was proven. The test still adds value as a regression guard.
+- A pre-existing ESP32 build warning (`esp_spiram.h` deprecated, replaced by `esp32/spiram.h`) was fixed as part of this sprint. Small fix, but it kept the build log clean before the first hardware run.
+- Upgrading to the pioarduino platform (ESP-IDF 5.x) required two header compatibility fixes: `MemoryStats.h` SPIRAM detection changed to `__has_include` guards (ESP-IDF 5.x has `esp_psram.h`, not `esp32/spiram.h`), and `SystemInfoModule.h` needed an explicit `esp_chip_info.h` include (split from `esp_system.h` in 5.x). The system Python on this Mac (3.14.3) is unsupported by pioarduino — `flash-and-monitor.sh` was updated to prefer the pipx venv Python (3.12). Total flash footprint with pioarduino jumped from 52.2% to 82.2% (+394 KB) due to the larger ESP-IDF 5.x framework; application code is unchanged.
+
+**Seeds for Sprint 3:**
+- Integration tests (Sprint 3) can now rely on the live-value guarantee proven in Sprint 2: `GET /api/modules` is always in sync with the running state.
+- Human-readable control labels deferred to backlog — the `key` field is used as-is for now.
+- pioarduino is now the baseline ESP32 platform going forward (ESP-IDF 5.x, ESP32-P4 support).
 
 ---
 

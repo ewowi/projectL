@@ -212,6 +212,50 @@ HEALTH module=PreviewModule tick=1 checksum=25041
 [ModuleManager] state state/sine1.json <- {"frequency":0.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sine1.json -> {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=0.50 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[ProducerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[BrightnessModModule] teardown
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[SystemInfoModule] teardown
+[ModuleManager] state state/sine1.json <- {"frequency":2.5,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ModuleManager] state state/dbt1.json <- {"frequency":3.77,"amplitude":1}
+[SineEffectModule] teardown
+[ModuleManager] state state/dbt1.json <- {"frequency":3.77,"amplitude":1}
+[ModuleManager] state state/sine1.json -> {"frequency":2.5,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=2.50 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[ProducerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[BrightnessModModule] teardown
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[SystemInfoModule] teardown
+[ModuleManager] state state/sine1.json <- {"frequency":2.5,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
 [ProducerLayer] setup 8x8
 [ProducerLayer] teardown
 [ConsumerLayer] setup 4x4 with 0 source(s)
@@ -343,19 +387,19 @@ HEALTH module=PreviewModule tick=1 checksum=6051
 [SineEffectModule] teardown
 [ProducerLayer] teardown
 [ConsumerLayer] teardown
-[ModuleManager] state state/sine1.json -> {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/sine1.json -> {"frequency":2.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
 [ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=0.50 amp=1.00
+[SineEffectModule] setup freq=2.50 amp=1.00
 [ProducerLayer] setup 16x16
 [BrightnessModModule] setup freq=2.00
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
-HEALTH module=SineEffectModule tick=1 checksum=100923
+HEALTH module=SineEffectModule tick=1 checksum=97467
 HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
-HEALTH module=PreviewModule tick=1 checksum=98994
+HEALTH module=PreviewModule tick=1 checksum=97272
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ProducerLayer] teardown
 [SineEffectModule] teardown
@@ -364,22 +408,22 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] teardown
 [PreviewModule] teardown after 1 ticks
 [SystemInfoModule] teardown
-[ModuleManager] state state/sine1.json <- {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/sine1.json <- {"frequency":2.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sine1.json -> {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/sine1.json -> {"frequency":2.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
 [ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=0.50 amp=1.00
+[SineEffectModule] setup freq=2.50 amp=1.00
 [ProducerLayer] setup 16x16
 [BrightnessModModule] setup freq=2.00
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
-HEALTH module=SineEffectModule tick=1 checksum=100923
+HEALTH module=SineEffectModule tick=1 checksum=97467
 HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
-HEALTH module=PreviewModule tick=1 checksum=98994
+HEALTH module=PreviewModule tick=1 checksum=97272
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ProducerLayer] teardown
 [SineEffectModule] teardown
@@ -388,22 +432,22 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] teardown
 [PreviewModule] teardown after 1 ticks
 [SystemInfoModule] teardown
-[ModuleManager] state state/sine1.json <- {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/sine1.json <- {"frequency":2.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sine1.json -> {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/sine1.json -> {"frequency":2.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
 [ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=0.50 amp=1.00
+[SineEffectModule] setup freq=2.50 amp=1.00
 [ProducerLayer] setup 16x16
 [BrightnessModModule] setup freq=2.00
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
-HEALTH module=SineEffectModule tick=1 checksum=100923
+HEALTH module=SineEffectModule tick=1 checksum=97467
 HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
-HEALTH module=PreviewModule tick=1 checksum=98994
+HEALTH module=PreviewModule tick=1 checksum=97272
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ProducerLayer] teardown
 [SineEffectModule] teardown
@@ -412,14 +456,14 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] teardown
 [PreviewModule] teardown after 1 ticks
 [SystemInfoModule] teardown
-[ModuleManager] state state/sine1.json <- {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/sine1.json <- {"frequency":2.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sine1.json -> {"frequency":0.5,"amplitude":1}
+[ModuleManager] state state/sine1.json -> {"frequency":2.5,"amplitude":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
 [ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=0.50 amp=1.00
+[SineEffectModule] setup freq=2.50 amp=1.00
 [ProducerLayer] setup 16x16
 [BrightnessModModule] setup freq=2.00
 [ConsumerLayer] setup 16x16 with 2 source(s)
@@ -488,6 +532,6 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
 ===============================================================================
-[doctest] test cases:  99 |  99 passed | 0 failed | 0 skipped
-[doctest] assertions: 324 | 324 passed | 0 failed |
+[doctest] test cases: 102 | 102 passed | 0 failed | 0 skipped
+[doctest] assertions: 356 | 356 passed | 0 failed |
 [doctest] Status: SUCCESS!

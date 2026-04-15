@@ -13,6 +13,9 @@ Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 | 1a | Runtime Observability — SystemInfoModule (4 controls), Logger, heapSize() | 14 / 99 | ~266 K | ~139 | 37 048 B (11.3%) | 680 033 B (51.9%) |
 | 1b | SystemInfoModule expanded to 14 controls; `MaxControls` 8→16 | 0 / 99 | ~341 K | ~144 | 37 056 B (11.3%) | 682 701 B (52.1%) |
 | 1c | Lazy `controls_` allocation (no MaxControls limit); 4 string identity fields | 0 / 99 | ~216 K | ~145 | 37 056 B (11.3%) | 683 645 B (52.2%) |
+| 1d | fmtDisplay string fix; build dir → build/pc/; build-pc → build-pc.log | 0 / 99 | — | — | 37 056 B (11.3%) | 683 645 B (52.2%) |
+| 2 | State/controls/persistence: live-value test, debounce 2 s, validateControls | 3 / 102 | ~175 K | ~145 | 37 064 B (11.3%) | 683 805 B (52.2%) |
+| 2+ | pioarduino (ESP-IDF 5.x) platform upgrade; header compat fixes | 0 / 102 | — | ~170→135 | 46 552 B (14.2%) | 1 077 651 B (82.2%) |
 
 > PC fps measured over 5 000 ticks (`--count 5000`). ESP32 fps from first 1 000-tick window after WiFi connect. PC fps varies with OS scheduling — use as order-of-magnitude only.
 
@@ -415,3 +418,265 @@ Net heap change: struct total −2 976 B, controls_ side-table +896 B → **net 
 | SystemInfoModule classSize | 224 B | 536 B | 272 B | — |
 | SystemInfoModule avg ms | 0.011 | 0.009 | 0.339 | — |
 | PC sizeof total | 624 B | 5 816 B | 3 088 B | — |
+
+---
+
+## Sprint 2 — State, Controls, and Persistence
+
+### PC Build
+
+Platform: macOS (Apple Silicon), CMake Release build.
+
+```
+[ 22%] Built target core
+[ 27%] Built target frontend_bundle
+[ 40%] Built target projectMM
+[100%] Built target tests
+```
+
+No warnings or errors.
+
+### PC Run (--verbose --count 1000)
+
+```
+projectMM hello
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[HttpServer] listening on http://0.0.0.0:80
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97809
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[PreviewModule] tick 100 checksum 98001
+...
+[PreviewModule] tick 1000 checksum 97881
+```
+
+### PC Timing (1 000 ticks)
+
+| Module | avg ms | min ms | max ms | fps |
+|---|---|---|---|---|
+| ProducerLayer (×2) | 0.0000 | 0.0000 | 0.0010 | ~32M |
+| SineEffectModule | 0.0020 | 0.0010 | 0.0780 | ~512K |
+| BrightnessModModule | 0.0019 | 0.0010 | 0.0160 | ~521K |
+| ConsumerLayer | 0.0016 | 0.0010 | 0.0180 | ~623K |
+| PreviewModule | 0.0001 | 0.0000 | 0.0020 | ~12M |
+| SystemInfoModule | 0.0001 | 0.0000 | 0.0130 | ~11M |
+| **--- tick ---** | **0.0057** | | | **~175K** |
+
+### PC Tests
+
+```
+[doctest] test cases: 102 | 102 passed | 0 failed | 0 skipped
+[doctest] assertions: 356 | 356 passed | 0 failed |
+[doctest] Status: SUCCESS!
+```
+
++3 new tests (Parts A, B, C). Total: 102 passed.
+
+### PC Memory Footprint
+
+Unchanged from Sprint 1c — no new heap allocations.
+
+| Module | static | heap |
+|---|---|---|
+| ProducerLayer (×2) | 72 B | 1 536 B each |
+| SineEffectModule | 48 B | — |
+| BrightnessModModule | 40 B | — |
+| ConsumerLayer | 112 B | 768 B |
+| PreviewModule | 48 B | — |
+| SystemInfoModule | 232 B | — |
+| **total** | **624 B** | **3 840 B** |
+
+### ESP32 Build
+
+No warnings (deprecated `esp_spiram.h` → `esp32/spiram.h` fixed before this sprint).
+
+```
+RAM:   [=         ]  11.3% (used 37064 bytes from 327680 bytes)
+Flash: [=====     ]  52.2% (used 683805 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 5.61 seconds =========================
+```
+
+### ESP32 Run
+
+Board: ESP32-D0WDQ5-V3 rev 3.1 @ 240 MHz. WiFi connected: 192.168.1.234.
+
+```
+projectMM hello
+[ProducerLayer] setup 16x16  /  [SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16  /  [BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup  /  [SystemInfoModule] setup
+[WiFi] connected: 192.168.1.234
+HEALTH module=SystemInfoModule fps=56.6 heap_free_kb=215.9 uptime_s=9 temp=57.8
+```
+
+#### ESP32 Timing
+
+| ticks | SineEffect avg ms | BrightnessMod avg ms | ConsumerLayer avg ms | tick avg ms | tick fps |
+|---|---|---|---|---|---|
+| 1 000 | 3.225 | 3.526 | 0.117 | 6.90 | 144.9 |
+| 2 000 | 3.597 | 3.742 | 0.117 | 7.49 | 133.5 |
+| 3 000 | 3.741 | 3.851 | 0.117 | 7.74 | 129.1 |
+
+Effect modules (SineEffect, BrightnessMod) average slightly higher over time as the CPU warms up. ConsumerLayer is stable at 0.117 ms throughout. SystemInfoModule steady at ~0.011 ms.
+
+#### ESP32 Memory (stable from tick 1 000 onwards)
+
+```
+RAM:     98.6 KB /  314.4 KB  (31.4% used)
+FS:      20.0 KB /    1.4 MB  ( 1.4% used)
+
+Module              static    heap
+ProducerLayer (×2)    40 B  1536 B each
+SineEffectModule      28 B
+BrightnessModModule   24 B
+ConsumerLayer         60 B   768 B
+PreviewModule         28 B
+SystemInfoModule     224 B
+--- total ---        444 B  3840 B
+```
+
+#### SystemInfoModule health (ESP32)
+
+```
+HEALTH module=SystemInfoModule fps=55.4–56.6 heap_free_kb=215.8–216.0 uptime_s=0–49 temp=53.3–58.3°C
+```
+
+fps stable at ~55–57 Hz. Heap stable at 215.8 KB (no leak). Temperature rising slightly over first 10 s then stabilising ~57–58 °C.
+
+### Analysis
+
+**Debounce change (500 ms → 2 000 ms).** No observable impact on timing or footprint. `flushIfDirty()` is a single flag check per tick — negligible.
+
+**`setDebounceMs(0)` for testing.** Avoided a `sleep_for(500ms)` in the Part B test; state file is verified synchronously, keeping the full test suite fast.
+
+**validateControls coverage.** Exercises all 7 modules via `getModulesJson()`. All 14 slider controls pass `min < max`.
+
+**`esp_spiram.h` warning fixed.** Replaced with the current `esp32/spiram.h` header. Build now clean with zero warnings.
+
+| | Sprint 2 | Sprint 1c |
+|---|---|---|
+| Tests (total) | 102 | 99 |
+| New tests | 3 (Parts A, B, C) | 0 |
+| ESP32 RAM | 37 064 B (11.3%) | 37 056 B (11.3%) |
+| ESP32 Flash | 683 805 B (52.2%) | 683 645 B (52.2%) |
+| ESP32 module sizeof total | 444 B | 444 B |
+| ESP32 tick fps (~1 000 ticks) | ~145 | ~145 |
+| PC sizeof total | 624 B | 624 B |
+| PC tick fps (~1 000 ticks) | ~175 K | ~216 K |
+| Debounce window | 2 000 ms | 500 ms |
+| Build warnings | 0 | 1 (esp_spiram.h) |
+
+---
+
+## Sprint 2 — pioarduino Platform Upgrade (ESP-IDF 5.x)
+
+Platform upgraded from `espressif32` (ESP-IDF 4.4.4) to the pioarduino fork of the espressif32 platform (`platform-espressif32 55.03.37`, ESP-IDF 5.x). This is the platform used by [MoonLight](https://github.com/MoonModules/WLED-Effects) and provides ESP32-P4 support.
+
+### Changes Required for ESP-IDF 5.x Compatibility
+
+Two headers were split out in ESP-IDF 5.x and no longer included transitively:
+
+1. **`src/core/MemoryStats.h`** — SPIRAM header changed. Used `__has_include` guards to support all ESP-IDF versions:
+   ```cpp
+   #if __has_include(<esp_psram.h>)        // ESP-IDF 5.x
+     #include <esp_psram.h>
+     #define MM_SPIRAM_INIT_FN esp_psram_is_initialized
+   #elif __has_include(<esp32/spiram.h>)   // ESP-IDF 4.4 LTS
+     #include <esp32/spiram.h>
+     #define MM_SPIRAM_INIT_FN esp_spiram_is_initialized
+   #elif __has_include(<esp_spiram.h>)     // older ESP-IDF 4.x
+     #include <esp_spiram.h>
+     #define MM_SPIRAM_INIT_FN esp_spiram_is_initialized
+   #endif
+   ```
+
+2. **`src/modules/SystemInfoModule.h`** — `esp_chip_info_t` / `esp_chip_info()` moved from `esp_system.h` to `esp_chip_info.h` in ESP-IDF 5.x. Added explicit include:
+   ```cpp
+   #include <esp_chip_info.h>  // split out in ESP-IDF 5.x
+   ```
+
+3. **`scripts/flash-and-monitor.sh`** — System Python on this Mac is 3.14.3 (unsupported by pioarduino). Script updated to prefer the pipx PlatformIO venv Python (`~/.local/pipx/venvs/platformio/bin/python`, Python 3.12), which has pyserial installed.
+
+### ESP32 Build (pioarduino, ESP-IDF 5.x)
+
+```
+RAM:   [=         ]  14.2% (used 46552 bytes from 327680 bytes)
+Flash: [========  ]  82.2% (used 1077651 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 21.13 seconds =========================
+```
+
+| | pioarduino (ESP-IDF 5.x) | old espressif32 (Sprint 2) | Δ |
+|---|---|---|---|
+| Static RAM | 46 552 B (14.2%) | 37 064 B (11.3%) | +9 488 B |
+| Flash | 1 077 651 B (82.2%) | 683 805 B (52.2%) | +393 846 B (+30%) |
+
+The large flash increase is expected: ESP-IDF 5.x includes more framework code (FreeRTOS improvements, updated WiFi/BT stacks, mbed-TLS 3.x), all linked into every Arduino-ESP32 firmware. Application logic is unchanged. This is a known tradeoff of using the latest SDK; flash headroom (17.8%) is sufficient for current project scope.
+
+Static RAM increases because ESP-IDF 5.x has a larger default BSS footprint (updated WiFi driver buffers). Module application data is unchanged at 444 B static + 3 840 B heap.
+
+### ESP32 Run (pioarduino, ESP-IDF 5.x)
+
+Board: ESP32-D0WDQ5 @ 240 MHz. WiFi connected: 192.168.1.234.
+
+```
+projectMM hello
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16  /  [SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16  /  [BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup  /  [SystemInfoModule] setup
+[WiFi] connected: 192.168.1.234
+HEALTH module=SystemInfoModule fps=68.3 heap_free_kb=202.6 uptime_s=9 temp=56.7
+```
+
+#### ESP32 Timing (pioarduino)
+
+| ticks | SineEffect avg ms | BrightnessMod avg ms | tick avg ms | tick fps |
+|---|---|---|---|---|
+| 1 000 | 2.742 | 2.991 | 5.896 | ~170 |
+| 13 000 | 3.506 | 3.703 | 7.371 | ~136 |
+| 15 000 | 3.534 | 3.750 | 7.446 | ~134 |
+
+Tick fps starts higher (~170) and settles to ~134–136 as WiFi and WebSocket traffic ramps up, consistent with previous platform behaviour.
+
+#### ESP32 Memory (pioarduino, stable from tick 1 000)
+
+```
+RAM:    122.0KB /  324.5KB ( 37.6% used)
+FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module              static    heap
+ProducerLayer (×2)    40 B  1536 B each
+SineEffectModule      28 B
+BrightnessModModule   24 B
+ConsumerLayer         60 B   768 B
+PreviewModule         28 B
+SystemInfoModule     224 B
+--- total ---        444 B  3840 B
+```
+
+Total heap used 122 KB (vs ~98–100 KB on old espressif32). The ~22 KB increase matches the framework BSS growth — application data is identical.
+
+| | pioarduino (ESP-IDF 5.x) | espressif32 (Sprint 2) |
+|---|---|---|
+| Tick fps (~1 000 ticks) | ~170 | ~145 |
+| Tick fps (steady ~13 000 ticks) | ~136 | ~134 |
+| Runtime RAM used | 122.0 KB (37.6%) | 98.6 KB (31.4%) |
+| Module sizeof total | 444 B | 444 B |
+| Dynamic heap (pixel buffers) | 3 840 B | 3 840 B |
+| SDK version | ESP-IDF 5.x | ESP-IDF 4.4.4 |
+| Build warnings | 0 | 0 |

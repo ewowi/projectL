@@ -1,27 +1,44 @@
+[WsServer] bind: Address already in use
 projectMM hello
-[SineEffectModule] setup freq=1.45 amp=0.00
-[BrightnessModModule] setup freq=2.15
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
+[SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:80
-[WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-HEALTH module=SineEffectModule tick=1 checksum=97536
-HEALTH module=BrightnessModModule tick=1 brightness=0.00 checksum=0
-HEALTH module=PreviewModule tick=1 checksum=48384
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97809
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[PreviewModule] tick 100 checksum 98001
+[PreviewModule] tick 200 checksum 97791
+[PreviewModule] tick 300 checksum 97242
+[PreviewModule] tick 400 checksum 96723
+[PreviewModule] tick 500 checksum 96579
+[PreviewModule] tick 600 checksum 96585
+[PreviewModule] tick 700 checksum 96744
+[PreviewModule] tick 800 checksum 97131
+[PreviewModule] tick 900 checksum 97668
+[PreviewModule] tick 1000 checksum 97881
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 5000    0.0000    0.0000    0.0010  29239766.0
-SineEffectModule              5000    0.0015    0.0000    0.0090  665070.5
-ProducerLayer                 5000    0.0000    0.0000    0.0010  32467532.0
-BrightnessModModule           5000    0.0016    0.0000    0.0220  629247.4
-ConsumerLayer                 5000    0.0014    0.0000    0.0070  739316.9
-PreviewModule                 5000    0.0001    0.0000    0.0010  18382352.0
-SystemInfoModule              5000    0.0001    0.0000    0.0130  14084507.0
---- tick ---                  5000    0.0046                      215712.5
+ProducerLayer                 1000    0.0000    0.0000    0.0010  31250000.0
+SineEffectModule              1000    0.0020    0.0010    0.0780  511508.9
+ProducerLayer                 1000    0.0000    0.0000    0.0010  34482760.0
+BrightnessModModule           1000    0.0019    0.0010    0.0160  521376.4
+ConsumerLayer                 1000    0.0016    0.0010    0.0180  623052.9
+PreviewModule                 1000    0.0001    0.0000    0.0020  12048193.0
+SystemInfoModule              1000    0.0001    0.0000    0.0130  10869565.0
+--- tick ---                  1000    0.0057                      175008.8
 
 Memory and Filesystem:
-  FS:     354.0GB /  460.4GB ( 76.9% used)
+  FS:     354.2GB /  460.4GB ( 76.9% used)
 
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
@@ -34,6 +51,38 @@ Module Sizes (static + dynamic footprint):
   PreviewModule                 48 B
   SystemInfoModule             232 B
   --- total ---                624 B    3840 B
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0000    0.0000    0.0010  31250000.0
+SineEffectModule              1000    0.0020    0.0010    0.0780  511508.9
+ProducerLayer                 1000    0.0000    0.0000    0.0010  34482760.0
+BrightnessModModule           1000    0.0019    0.0010    0.0160  521376.4
+ConsumerLayer                 1000    0.0016    0.0010    0.0180  623052.9
+PreviewModule                 1000    0.0001    0.0000    0.0020  12048193.0
+SystemInfoModule              1000    0.0001    0.0000    0.0130  10869565.0
+--- tick ---                  1000    0.0057                      175008.8
+
+Memory and Filesystem:
+  FS:     354.2GB /  460.4GB ( 76.9% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 72 B    1536 B
+  SineEffectModule              48 B
+  ProducerLayer                 72 B    1536 B
+  BrightnessModModule           40 B
+  ConsumerLayer                112 B     768 B
+  PreviewModule                 48 B
+  SystemInfoModule             232 B
+  --- total ---                624 B    3840 B
+[ProducerLayer] teardown
 [SineEffectModule] teardown
+[ProducerLayer] teardown
 [BrightnessModModule] teardown
-[PreviewModule] teardown after 5000 ticks
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 1000 ticks
+[SystemInfoModule] teardown
+[ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}

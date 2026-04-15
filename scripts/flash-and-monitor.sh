@@ -36,8 +36,14 @@ echo "Building and flashing to $PORT (using $PIO)..." >&2
 # Monitor — start immediately after esptool releases the port.
 # The 1.5 s firmware delay ensures setup() output is not printed until we are
 # already reading. ROM bootloader lines are filtered by printable-ratio check.
+# Use the pipx PlatformIO venv Python (pyserial is installed there); fall back to
+# any python3 that has pyserial (system Python 3.14 may not have it).
+PYEXE="${HOME}/.local/pipx/venvs/platformio/bin/python"
+if ! command -v "$PYEXE" > /dev/null 2>&1; then
+    PYEXE=python3
+fi
 echo "Capturing ${LINES} lines from boot on $PORT -> ${LOG}" >&2
-python3 - "$PORT" "$LINES" <<'PYEOF' | tee "$LOG"
+"$PYEXE" - "$PORT" "$LINES" <<'PYEOF' | tee "$LOG"
 import serial, sys, time
 
 port  = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else None

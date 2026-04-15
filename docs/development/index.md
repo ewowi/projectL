@@ -94,6 +94,9 @@ Items raised but deferred to a later release or sprint. Each entry notes **when*
 - **PC/rPi native system info.** `SystemInfoModule` exposes `cpu_freq_mhz`, `cpu_cores`, `flash_size_mb`, `sdk_version`, and `chip_model`, but these are all 0 or empty on PC and rPi because the Arduino/ESP-IDF APIs are not available. On PC, `heap_free_kb`, `fps`, `uptime_s`, `firmware_version`, and `firmware_date` already work. The rest need platform-specific implementations (e.g. reading `/proc/cpuinfo` and `/proc/meminfo` on Linux, `sysctl` on macOS).
   *Pick up when:* the project runs in a permanent rPi deployment and accurate hardware metrics are needed for observability.
 
+- **Human-readable control labels.** Currently the `key` field doubles as the UI label (e.g. `"heap_free_kb"` is displayed as-is). Adding a separate `"label"` field (e.g. `"Heap Free (KB)"`) to the control schema would let the frontend show polished names without changing JSON keys (which are a public API). Requires updating `ControlDescriptor`, `addControl()` overloads, `getSchema()`, and every `addControl()` call site.
+  *Pick up when:* the module count grows and raw key names become a usability friction point in the UI.
+
 ### Deferred frontend improvements
 
 - **Alternative frontend technologies** — Svelte 5 (compiled, reactive, rich component ecosystem including folder trees and node-graph views; requires Node.js in build pipeline) and CDN-hosted widget libraries (e.g. jqWidgets, Alpine.js; require client internet access, not suitable for standalone ESP32 operation). Evaluate with flash cost measurements when the plain HTML frontend becomes a scaling bottleneck.

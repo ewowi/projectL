@@ -63,12 +63,15 @@ public:
     bool setModuleControl(const char* id, const char* key, JsonVariantConst value);
 
     // Call once per scheduler tick (from main loop). Flushes dirty module state
-    // to disk after the debounce window (kDebounceMs) has elapsed since the last
+    // to disk after the debounce window (debounceMs_) has elapsed since the last
     // setModuleControl() call.
     void flushIfDirty();
 
+    // Override the debounce window (default 2000 ms). Pass 0 in tests to get
+    // immediate flushes without sleeping.
+    void setDebounceMs(uint32_t ms) { debounceMs_ = ms; }
+
 private:
-    static constexpr uint32_t kDebounceMs = 500;
     struct Entry {
         std::string id;
         std::unique_ptr<StatefulModule> module;
@@ -78,8 +81,12 @@ private:
     const char*        configPath_;
     std::vector<Entry> owned_;
 
+    // Debounce window in ms. Default 2000 ms limits flash writes to ≤1 per 2 s
+    // regardless of how fast the UI sends control updates.
+    uint32_t         debounceMs_   = 2000;
+
     // Debounce state: set true when a REST control update arrives; cleared after
-    // kDebounceMs of quiet time and a successful flush.
+    // debounceMs_ of quiet time and a successful flush.
     volatile bool    dirty_        = false;
     uint32_t         dirtyAtMs_    = 0;  // platform millis() when dirty was set
 

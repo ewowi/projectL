@@ -177,7 +177,7 @@ bool ModuleManager::setModuleControl(const char* id, const char* key,
 
 void ModuleManager::flushIfDirty() {
     if (!dirty_) return;
-    if (nowMs() - dirtyAtMs_ < kDebounceMs) return;
+    if (nowMs() - dirtyAtMs_ < debounceMs_) return;
     saveAllState();
     dirty_ = false;
 }

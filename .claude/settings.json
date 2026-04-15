@@ -1,0 +1,66 @@
+{
+  "permissions": {
+    // --- AUTO-APPROVED (allow) ---
+    // Deny rules take precedence over allow rules.
+    "allow": [
+      // Compile only, local side-effects
+      "Bash(cmake *)",
+
+      // Build, flash, monitor — pio okay
+      "Bash(pio *)",
+      "Bash(PATH=* pio *)",
+      "Bash(/Users/ewoud/.local/bin/pio *)",
+
+      // Scripts, serial monitor
+      "Bash(python3 *)",
+      "Bash(python3.12 *)",
+      "Bash(/Users/ewoud/.local/pipx/venvs/platformio/bin/python *)",
+
+      // Test runner
+      "Bash(build/pc/tests/tests*)",
+
+      // PC binary run
+      "Bash(build/pc/projectMM*)",
+
+      // Project build scripts
+      "Bash(scripts/*)",
+
+      // Read/transform only
+      "Bash(stty *)",
+      "Bash(cat *)",
+      "Bash(sed *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+
+      // Read-only git
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git status*)",
+      "Bash(git show*)",
+
+      // Read-only GitHub queries
+      "Bash(gh pr*)",
+      "Bash(gh issue*)"
+    ],
+
+    // --- REQUIRES CONFIRMATION (deny) ---
+    // These override any matching allow rule above.
+    "deny": [
+      // User always does commits themselves
+      "Bash(git commit*)",
+
+      // Same
+      "Bash(git push*)",
+
+      // Destructive, hard to reverse
+      "Bash(git reset --hard*)",
+
+      // Discards working copy changes
+      "Bash(git checkout -- *)",
+
+      // Destructive recursive delete
+      // Note: rm without -rf (targeted single-file removes) is not denied
+      "Bash(rm -rf *)"
+    ]
+  }
+}

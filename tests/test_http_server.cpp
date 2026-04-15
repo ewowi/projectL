@@ -1,16 +1,20 @@
-// Phase 10 tests — HTTP server, frontend schema, category field, REST control path.
+// Phase 10 / Sprint 2 tests — HTTP server, frontend schema, category field, REST control path,
+// live value round-trip, debounce flush, and control schema validation.
 //
 // Tests cover:
 //   - category() field appears in getSchema() output for all module types.
 //   - getModulesJson() produces a JSON array with "id" + schema per module.
+//   - getModulesJson() reflects live in-memory values after setModuleControl().
 //   - setModuleControl() writes through to the live float field.
 //   - setModuleControl() returns false for unknown module id or unknown key.
 //   - flushIfDirty() does not flush before debounce window expires.
-//   - ModuleManager end-to-end: setup, setModuleControl, teardown.
+//   - flushIfDirty() writes the state file when debounce window is 0.
+//   - validateControls: all slider controls across all modules have min < max.
 
 #include <doctest/doctest.h>
 #include <ArduinoJson.h>
 #include <cstring>
+#include <fstream>
 
 #include "core/ModuleManager.h"
 #include "core/Scheduler.h"
@@ -204,9 +208,113 @@ TEST_CASE("ModuleManager - flushIfDirty does not flush before debounce window") 
     vdoc.set(0.5f);
     mm.setModuleControl("sine1", "frequency", vdoc.as<JsonVariantConst>());
 
-    // Immediately calling flushIfDirty should not flush (debounce = 500 ms).
+    // Immediately calling flushIfDirty should not flush (debounce = 2000 ms).
     // We can't easily verify the file wasn't written, but we CAN verify it doesn't crash.
     mm.flushIfDirty();
+
+    sched.teardown();
+    mm.teardown();
+}
+
+// ---- Part A: live values in getModulesJson ----------------------------------
+
+TEST_CASE("ModuleManager - getModulesJson reflects live value after setModuleControl") {
+    Scheduler     sched;
+    ModuleManager mm(sched, "data/modules.json");
+    mm.setup();
+    sched.setup();
+
+    // Mutate sine1.frequency to a value distinct from the default (1.0).
+    JsonDocument vdoc;
+    vdoc.set(2.5f);
+    REQUIRE(mm.setModuleControl("sine1", "frequency", vdoc.as<JsonVariantConst>()));
+
+    // getModulesJson reads live fields via pointer — must reflect the new value
+    // without requiring a state file round-trip.
+    JsonDocument out;
+    mm.getModulesJson(out.to<JsonArray>());
+
+    float liveFreq = -1.0f;
+    for (JsonObject entry : out.as<JsonArray>()) {
+        if (strcmp(entry["id"] | "", "sine1") != 0) continue;
+        for (JsonObject ctrl : entry["controls"].as<JsonArray>()) {
+            if (strcmp(ctrl["key"] | "", "frequency") == 0) {
+                liveFreq = ctrl["value"].as<float>();
+                break;
+            }
+        }
+    }
+    CHECK(liveFreq == doctest::Approx(2.5f));
+
+    sched.teardown();
+    mm.teardown();
+}
+
+// ---- Part B: debounce flush writes state file -------------------------------
+
+TEST_CASE("ModuleManager - flushIfDirty writes state file when debounce is 0") {
+    // Use a unique module id so this test doesn't collide with production state files.
+    static const char* kCfg = "test_debounce_tmp.json";
+    {
+        std::ofstream f(kCfg);
+        // SineEffectModule has saveState/loadState — suitable for this test.
+        // Omit "inputs" so layer_ stays null; loop() is never called.
+        f << R"([{"id":"dbt1","type":"SineEffectModule","props":{"frequency":1.0,"amplitude":1.0}}])";
+    }
+
+    Scheduler     sched;
+    ModuleManager mm(sched, kCfg);
+    mm.setDebounceMs(0);   // flush immediately — no sleeping needed in the test
+    mm.setup();
+    sched.setup();
+
+    JsonDocument vdoc;
+    vdoc.set(3.77f);
+    REQUIRE(mm.setModuleControl("dbt1", "frequency", vdoc.as<JsonVariantConst>()));
+    mm.flushIfDirty();
+
+    // State file must exist and contain the updated frequency.
+    std::ifstream ifs("state/dbt1.json");
+    REQUIRE(ifs.good());
+    std::string content((std::istreambuf_iterator<char>(ifs)),
+                         std::istreambuf_iterator<char>());
+    JsonDocument stateDoc;
+    REQUIRE_FALSE(deserializeJson(stateDoc, content));
+    CHECK(stateDoc["frequency"].as<float>() == doctest::Approx(3.77f));
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kCfg);
+    std::remove("state/dbt1.json");
+}
+
+// ---- Part C: validateControls -----------------------------------------------
+
+TEST_CASE("ModuleManager - validateControls: all slider controls have valid min < max") {
+    Scheduler     sched;
+    ModuleManager mm(sched, "data/modules.json");
+    mm.setup();
+    sched.setup();
+
+    JsonDocument doc;
+    mm.getModulesJson(doc.to<JsonArray>());
+
+    for (JsonObject entry : doc.as<JsonArray>()) {
+        const char* moduleId = entry["id"] | "?";
+        for (JsonObject ctrl : entry["controls"].as<JsonArray>()) {
+            const char* key  = ctrl["key"]  | "";
+            const char* type = ctrl["type"] | "";
+            // Every control needs a non-empty key.
+            CHECK(key[0] != '\0');
+            // Slider controls must have a strictly valid range (min < max).
+            if (strcmp(type, "slider") == 0) {
+                float mn = ctrl["min"].as<float>();
+                float mx = ctrl["max"].as<float>();
+                CHECK_MESSAGE(mn < mx,
+                    "slider '" << key << "' on module '" << moduleId << "' has min >= max");
+            }
+        }
+    }
 
     sched.teardown();
     mm.teardown();

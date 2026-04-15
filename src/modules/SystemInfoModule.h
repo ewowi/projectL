@@ -7,7 +7,8 @@
 
 #ifdef ARDUINO
 #  include <Arduino.h>
-#  include <esp_system.h>   // esp_reset_reason(), esp_chip_info()
+#  include <esp_system.h>    // esp_reset_reason()
+#  include <esp_chip_info.h> // esp_chip_info_t, esp_chip_info() — split out in ESP-IDF 5.x
 #endif
 
 // If not set by the build system, default to "dev".

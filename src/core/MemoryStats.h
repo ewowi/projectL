@@ -28,8 +28,17 @@ struct MemoryStats {
 
 #ifdef ARDUINO
   #include <esp_heap_caps.h>
-  #ifdef CONFIG_SPIRAM_SUPPORT
+  // PSRAM header changed across ESP-IDF versions: prefer esp_psram.h (5.x),
+  // fall back to esp32/spiram.h (4.4 LTS) or esp_spiram.h (older 4.x).
+  #if __has_include(<esp_psram.h>)
+    #include <esp_psram.h>
+    #define MM_SPIRAM_INIT_FN esp_psram_is_initialized
+  #elif __has_include(<esp32/spiram.h>)
+    #include <esp32/spiram.h>
+    #define MM_SPIRAM_INIT_FN esp_spiram_is_initialized
+  #elif __has_include(<esp_spiram.h>)
     #include <esp_spiram.h>
+    #define MM_SPIRAM_INIT_FN esp_spiram_is_initialized
   #endif
   #include <LittleFS.h>
 
@@ -42,8 +51,8 @@ struct MemoryStats {
       stats.ram_used = stats.ram_total - stats.ram_free;
 
       // PSRAM stats (external RAM on S3/P4)
-      #ifdef CONFIG_SPIRAM_SUPPORT
-      if (esp_spiram_is_initialized()) {
+      #ifdef MM_SPIRAM_INIT_FN
+      if (MM_SPIRAM_INIT_FN()) {
           stats.psram_free = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
           stats.psram_total = heap_caps_get_total_size(MALLOC_CAP_SPIRAM);
           stats.psram_used = stats.psram_total - stats.psram_free;
