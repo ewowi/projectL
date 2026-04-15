@@ -2,6 +2,7 @@
 #include <atomic>
 #include <cstdio>
 #include "core/StatefulModule.h"
+#include "core/Logger.h"
 #include "Channel.h"
 
 // ProducerLayer — owns a double-buffered channels array that an effect writes into.
@@ -36,7 +37,7 @@ public:
         }
         writeIdx_ = 0;
         ready_.store(nullptr);
-        printf("[%s] setup %ux%u\n", name(), width_, height_);
+        LOG_SETUP("[%s] setup %ux%u\n", name(), width_, height_);
     }
 
     // No-op: the effect that owns this layer drives all writes.
@@ -48,7 +49,7 @@ public:
             delete[] buffers_[i].pixels;
             buffers_[i].pixels = nullptr;
         }
-        printf("[%s] teardown\n", name());
+        LOG_SETUP("[%s] teardown\n", name());
     }
 
     // Effect interface ---------------------------------------------------------
@@ -70,6 +71,8 @@ public:
     uint16_t width()     const { return width_; }
     uint16_t height()    const { return height_; }
     size_t   classSize() const override { return sizeof(*this); }
+    // Two pixel buffers allocated in setup().
+    size_t   heapSize()  const override { return 2u * width_ * height_ * sizeof(RGB); }
 
 private:
     uint16_t width_  = 0;

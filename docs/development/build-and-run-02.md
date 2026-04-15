@@ -1,0 +1,417 @@
+# Build and Runtime Results — Release 2
+
+> Consolidated build footprint, timing, and test results for Release 2 (Sprint 1 onwards). One section per sprint.
+
+Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
+
+---
+
+## Summary
+
+| Sprint | Description | Tests (new/total) | PC tick fps | ESP32 tick fps | ESP32 RAM (static) | ESP32 Flash |
+|---|---|---|---|---|---|---|
+| 1a | Runtime Observability — SystemInfoModule (4 controls), Logger, heapSize() | 14 / 99 | ~266 K | ~139 | 37 048 B (11.3%) | 680 033 B (51.9%) |
+| 1b | SystemInfoModule expanded to 14 controls; `MaxControls` 8→16 | 0 / 99 | ~341 K | ~144 | 37 056 B (11.3%) | 682 701 B (52.1%) |
+| 1c | Lazy `controls_` allocation (no MaxControls limit); 4 string identity fields | 0 / 99 | ~216 K | ~145 | 37 056 B (11.3%) | 683 645 B (52.2%) |
+
+> PC fps measured over 5 000 ticks (`--count 5000`). ESP32 fps from first 1 000-tick window after WiFi connect. PC fps varies with OS scheduling — use as order-of-magnitude only.
+
+---
+
+## Sprint 1a — Runtime Observability (initial, 4 controls)
+
+### PC Build
+
+Platform: macOS (Apple Silicon), CMake Release build.
+
+```
+[ 22%] Built target core
+[ 27%] Built target frontend_bundle
+[ 40%] Built target projectMM
+[100%] Built target tests
+```
+
+### PC Run (`--count 5000`)
+
+```
+projectMM hello
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=0.00 checksum=0
+HEALTH module=PreviewModule tick=1 checksum=48384
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0000    0.0000    0.0010  36496352.0
+SineEffectModule              5000    0.0012    0.0000    0.0230   816993.4
+ProducerLayer                 5000    0.0000    0.0000    0.0080  39062500.0
+BrightnessModModule           5000    0.0013    0.0000    0.0400   771604.9
+ConsumerLayer                 5000    0.0011    0.0000    0.0190   915918.7
+PreviewModule                 5000    0.0000    0.0000    0.0070  20833334.0
+SystemInfoModule              5000    0.0001    0.0000    0.0010  19607844.0
+--- tick ---                  5000    0.0038                       265688.9
+
+Memory and Filesystem:
+  FS:     354.1GB /  460.4GB ( 76.9% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                448 B    1536 B
+  SineEffectModule             424 B
+  ProducerLayer                448 B    1536 B
+  BrightnessModModule          416 B
+  ConsumerLayer                488 B     768 B
+  PreviewModule                424 B
+  SystemInfoModule             440 B
+  --- total ---               3088 B    3840 B
+```
+
+Setup noise suppressed by auto-quiet mode (`--count N` defaults to `Health` log level). `heap_free_kb=0.0` on PC is expected — heap introspection not available cross-platform.
+
+### PC Tests
+
+```
+[doctest] test cases:  99 |  99 passed | 0 failed | 0 skipped
+[doctest] assertions: 323 | 323 passed | 0 failed |
+[doctest] Status: SUCCESS!
+```
+
+### ESP32 Build
+
+```
+RAM:   [=         ]  11.3% (used 37048 bytes from 327680 bytes)
+Flash: [=====     ]  51.9% (used 680033 bytes from 1310720 bytes)
+========================= [SUCCESS]
+```
+
+| | Sprint 1a | Phase 12 (Release 1 end) | Δ |
+|---|---|---|---|
+| Static RAM | 37 048 B (11.3%) | 36 984 B (11.3%) | +64 B |
+| Flash | 680 033 B (51.9%) | 677 325 B (51.7%) | +2 708 B |
+
+### ESP32 Run (first ~1 000 ticks)
+
+```
+HEALTH module=SystemInfoModule fps=1.4 heap_free_kb=215.7 uptime_s=0
+
+[... 500 ticks ...]
+
+HEALTH module=SystemInfoModule fps=55.0 heap_free_kb=215.7 uptime_s=9
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+SystemInfoModule              1000    0.3388    0.0010   10.5060    2951.6
+--- tick ---                  1000    7.2131                         138.6
+
+Module Sizes:
+  SystemInfoModule             272 B
+  --- total ---               1816 B    3840 B
+```
+
+`max_ms=10.506` is the expected one-time `heap_caps_get_minimum_free_size` startup scan. See [SystemInfoModule — Platform notes](../modules/system-info-module.md#platform-notes).
+
+---
+
+## Sprint 1b — SystemInfoModule expanded (14 controls, MaxControls 8→16)
+
+Adds 10 new display controls sourced from `MoonLight/lib/framework/SystemStatus.cpp`:
+`core_temp`, `max_alloc_kb`, `cpu_freq_mhz`, `cpu_cores`, `total_heap_kb`, `flash_size_mb`,
+`flash_speed_mhz`, `sketch_kb`, `free_sketch_kb`, `reset_reason`.
+`MaxControls` bumped from 8 to 16 in `StatefulModule`.
+
+### PC Build
+
+```
+[ 22%] Built target core
+[ 40%] Built target projectMM
+[100%] Built target tests
+```
+
+### PC Run (`--count 5000`)
+
+```
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0000    0.0000    0.0010  45045044.0
+SineEffectModule              5000    0.0009    0.0000    0.0060  1113337.8
+ProducerLayer                 5000    0.0000    0.0000    0.0010  52631580.0
+BrightnessModModule           5000    0.0009    0.0000    0.0080  1058201.0
+ConsumerLayer                 5000    0.0010    0.0000    0.0130  1030715.3
+PreviewModule                 5000    0.0000    0.0000    0.0010  25906736.0
+SystemInfoModule              5000    0.0000    0.0000    0.0010  27027028.0
+--- tick ---                  5000    0.0029                       341273.6
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                832 B    1536 B
+  SineEffectModule             808 B
+  ProducerLayer                832 B    1536 B
+  BrightnessModModule          800 B
+  ConsumerLayer                872 B     768 B
+  PreviewModule                808 B
+  SystemInfoModule             864 B
+  --- total ---               5816 B    3840 B
+```
+
+**sizeof jump — MaxControls 8→16:** every module's `controls_[]` array doubled. On 64-bit PC each `ControlDescriptor` is 48 B; adding 8 more slots costs +384 B per module. With 7 modules: +2 728 B total sizeof (3 088 B → 5 816 B). Dynamic heap (pixel buffers) is unchanged at 3 840 B. Hot-path performance is unaffected — the array is never iterated outside of setup() and getSchema().
+
+`temp=0.0`, `cpu_freq_mhz=0`, etc. are expected on PC — ESP32-only fields default to 0.
+
+### PC Tests
+
+```
+[doctest] test cases:  99 |  99 passed | 0 failed | 0 skipped
+[doctest] assertions: 324 | 324 passed | 0 failed |
+[doctest] Status: SUCCESS!
+```
+
+### ESP32 Build
+
+```
+RAM:   [=         ]  11.3% (used 37056 bytes from 327680 bytes)
+Flash: [=====     ]  52.1% (used 682701 bytes from 1310720 bytes)
+========================= [SUCCESS]
+```
+
+| | Sprint 1b | Sprint 1a | Δ |
+|---|---|---|---|
+| Static RAM | 37 056 B (11.3%) | 37 048 B (11.3%) | +8 B |
+| Flash | 682 701 B (52.1%) | 680 033 B (51.9%) | +2 668 B |
+
+Static RAM barely changes (+8 B) because all module instances are heap-allocated — the larger sizeof shows up in runtime heap, not BSS. Flash +2.7 KB covers the new `esp_system.h` calls and two additional Arduino `ESP.*` methods.
+
+### ESP32 Run (first ~2 000 ticks)
+
+```
+projectMM hello
+[SystemInfoModule] setup
+[WiFi] connected: 192.168.1.234
+HEALTH module=SystemInfoModule fps=1.1 heap_free_kb=214.0 uptime_s=0 temp=57.2
+
+[... ticks 100–600 ...]
+
+HEALTH module=SystemInfoModule fps=63.0 heap_free_kb=214.0 uptime_s=9 temp=59.4
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1623376.6
+SineEffectModule              1000    3.2583    0.3770    4.1290     306.9
+ProducerLayer                 1000    0.0006    0.0000    0.0010  1618123.0
+BrightnessModModule           1000    3.5279    0.3330    3.9570     283.5
+ConsumerLayer                 1000    0.1158    0.1140    0.1430    8636.5
+PreviewModule                 1000    0.0217    0.0200    0.1880   46051.1
+SystemInfoModule              1000    0.0093    0.0010    0.4140  107909.8
+--- tick ---                  1000    6.9342                         144.2
+
+Memory and Filesystem:
+  RAM:    100.4KB /  314.4KB ( 31.9% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                484 B    1536 B
+  SineEffectModule             472 B
+  ProducerLayer                484 B    1536 B
+  BrightnessModModule          468 B
+  ConsumerLayer                504 B     768 B
+  PreviewModule                476 B
+  SystemInfoModule             536 B
+  --- total ---               3424 B    3840 B
+
+[... 1000 more ticks ...]
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+SineEffectModule              2000    3.6317    0.3770    4.1450     275.4
+BrightnessModModule           2000    3.7427    0.3330    4.0380     267.2
+SystemInfoModule              2000    0.0095    0.0010    0.4140  105658.0
+--- tick ---                  2000    7.5225                         132.9
+```
+
+**Analysis:**
+
+`SystemInfoModule` avg drops from **0.34 ms** (Sprint 1a) to **0.009 ms** (Sprint 1b). The sampling gate (500 ms window) means only ~2 of every ~63 ticks actually call `ESP.getFreeHeap()` / `temperatureRead()` / `heap_caps_get_minimum_free_size()`; those cost ~0.4 ms max. The average over all ticks is ~9 µs.
+
+`temp=57.2 °C` at first HEALTH line (just after WiFi connect, ~1 fps). Settles to `59.4 °C` at steady state (~63 fps). This confirms `temperatureRead()` is wired correctly.
+
+`reset_reason=1` = `ESP_RST_POWERON` — board was power-cycled for flashing, correct.
+
+**sizeof jump — MaxControls 8→16 on ESP32:** each `ControlDescriptor` is 28 B on 32-bit. Adding 8 slots costs +224 B per module. With 7 modules: +1 568 B total (1 816 B → 3 424 B). Runtime heap increases by ~1.5 KB (100.4 KB vs 98.9 KB) as the larger instances are heap-allocated.
+
+Tick rate settles: **144 fps at 1 000 ticks → 133 fps at 2 000 ticks** as WiFi + WebSocket broadcast activity ramps up. Module performance otherwise unchanged from Sprint 1a.
+
+| | Sprint 1b | Sprint 1a | Phase 12 (Release 1 end) |
+|---|---|---|---|
+| Tick fps (1 000 ticks) | ~144 | ~139 | ~145 |
+| Tick fps (2 000 ticks) | ~133 | — | ~126–133 |
+| Runtime RAM | 100.4 KB (31.9%) | 98.9 KB (31.4%) | 98.7 KB (31.4%) |
+| Module sizeof total | 3 424 B | 1 816 B | 1 736 B |
+| Dynamic heap (pixel buffers) | 3 840 B | 3 840 B | 3 840 B |
+| SystemInfoModule avg ms | 0.009 | 0.339 | — |
+| SystemInfoModule classSize | 536 B | 272 B | — |
+
+---
+
+## Sprint 1c — Lazy `controls_` allocation; string identity fields
+
+`controls_[]` moved from a fixed embedded array inside `StatefulModule` to a heap-allocated pointer grown on demand in steps of 4. `MaxControls` constant removed — no upper bound. Four read-only string display controls added to `SystemInfoModule`: `firmware_version`, `firmware_date`, `sdk_version`, `chip_model` (18 controls total, up from 14).
+
+### PC Build
+
+```
+[ 22%] Built target core
+[ 27%] Built target frontend_bundle
+[ 40%] Built target projectMM
+[100%] Built target tests
+```
+
+### PC Run (`--count 5000`)
+
+```
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0000    0.0000    0.0010  29239766.0
+SineEffectModule              5000    0.0015    0.0000    0.0090   665070.5
+ProducerLayer                 5000    0.0000    0.0000    0.0010  32467532.0
+BrightnessModModule           5000    0.0016    0.0000    0.0220   629247.4
+ConsumerLayer                 5000    0.0014    0.0000    0.0070   739316.9
+PreviewModule                 5000    0.0001    0.0000    0.0010  18382352.0
+SystemInfoModule              5000    0.0001    0.0000    0.0130  14084507.0
+--- tick ---                  5000    0.0046                       215712.5
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 72 B    1536 B
+  SineEffectModule              48 B
+  ProducerLayer                 72 B    1536 B
+  BrightnessModModule           40 B
+  ConsumerLayer                112 B     768 B
+  PreviewModule                 48 B
+  SystemInfoModule             232 B
+  --- total ---                624 B    3840 B
+```
+
+### PC Tests
+
+```
+[doctest] test cases:  99 |  99 passed | 0 failed | 0 skipped
+[doctest] assertions: 324 | 324 passed | 0 failed |
+[doctest] Status: SUCCESS!
+```
+
+### ESP32 Build
+
+```
+RAM:   [=         ]  11.3% (used 37056 bytes from 327680 bytes)
+Flash: [=====     ]  52.2% (used 683645 bytes from 1310720 bytes)
+========================= [SUCCESS]
+```
+
+| | Sprint 1c | Sprint 1b | Δ |
+|---|---|---|---|
+| Static RAM | 37 056 B (11.3%) | 37 056 B (11.3%) | 0 B |
+| Flash | 683 645 B (52.2%) | 682 701 B (52.1%) | +944 B |
+
+Static RAM is unchanged — lazy allocation affects runtime heap, not BSS. Flash +944 B covers the new `esp_chip_info()` call, the `snprintf` for chip model and SDK version, and the four new `addControl` calls.
+
+### ESP32 Run (1 000 and 2 000 ticks)
+
+```
+HEALTH module=SystemInfoModule fps=55.4 heap_free_kb=215.4 uptime_s=19 temp=53.3
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0007    0.0000    0.0120  1474926.2
+SineEffectModule              1000    3.2304    0.3570    4.0560     309.6
+ProducerLayer                 1000    0.0006    0.0000    0.0010  1597444.1
+BrightnessModModule           1000    3.5362    0.3340   12.0810     282.8
+ConsumerLayer                 1000    0.1170    0.1150    0.1440    8549.4
+PreviewModule                 1000    0.0215    0.0200    0.4040   46498.7
+SystemInfoModule              1000    0.0113    0.0010    0.4130   88770.5
+--- tick ---                  1000    6.9177                         144.6
+
+Memory and Filesystem:
+  RAM:     98.9KB /  314.4KB ( 31.5% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 40 B    1536 B
+  SineEffectModule              28 B
+  ProducerLayer                 40 B    1536 B
+  BrightnessModModule           24 B
+  ConsumerLayer                 60 B     768 B
+  PreviewModule                 32 B
+  SystemInfoModule             224 B
+  --- total ---                448 B    3840 B
+
+[... 1000 more ticks ...]
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+SineEffectModule              2000    3.6026    0.3570    4.1400     277.6
+BrightnessModModule           2000    3.7468    0.3340   12.0810     266.9
+SystemInfoModule              2000    0.0114    0.0010    0.4130   87581.0
+--- tick ---                  2000    7.5004                         133.3
+```
+
+**Analysis:**
+
+**sizeof collapse — lazy allocation:** removing the embedded `controls_[]` array cuts struct sizes dramatically. On ESP32 (32-bit):
+
+| Module | Sprint 1b (embedded 16-slot array) | Sprint 1c (pointer only) | Δ |
+|---|---|---|---|
+| ProducerLayer | 484 B | 40 B | −444 B |
+| SineEffectModule | 472 B | 28 B | −444 B |
+| ProducerLayer | 484 B | 40 B | −444 B |
+| BrightnessModModule | 468 B | 24 B | −444 B |
+| ConsumerLayer | 504 B | 60 B | −444 B |
+| PreviewModule | 476 B | 32 B | −444 B |
+| SystemInfoModule | 536 B | 224 B | −312 B |
+| **Total** | **3 424 B** | **448 B** | **−2 976 B** |
+
+Each module with ≤ 16 controls saves exactly 16 × 28 B = 448 B from the removed embedded array. `SystemInfoModule` saves less (−312 B) because it gains 130 B of new embedded `char[]` string buffers (`sdkVersion_[72]`, `chipModel_[32]`, `firmwareVersion_[16]`, `firmwareDate_[10]`).
+
+The `controls_` side-table allocations (heap, setup-time only):
+
+| Module | Controls | Slots allocated | controls_ heap |
+|---|---|---|---|
+| ProducerLayer | 0 | 0 | 0 B |
+| SineEffectModule | 2 | 4 | 112 B |
+| ProducerLayer | 0 | 0 | 0 B |
+| BrightnessModModule | 1 | 4 | 112 B |
+| ConsumerLayer | 0 | 0 | 0 B |
+| PreviewModule | 1 | 4 | 112 B |
+| SystemInfoModule | 18 | 20 | 560 B |
+| **Total** | | | **896 B** |
+
+Net heap change: struct total −2 976 B, controls_ side-table +896 B → **net −2 080 B**. Observed: runtime RAM 98.9 KB vs 100.4 KB Sprint 1b (−1.5 KB). The ~0.5 KB difference is allocator overhead and fragmentation.
+
+**PC sizeof** drops from 5 816 B (Sprint 1b, 16 × 48 B per module) to 624 B (Sprint 1c) — a reduction of 5 192 B. The savings are larger on 64-bit because `ControlDescriptor` is 48 B vs 28 B on 32-bit.
+
+**String identity fields** (`firmware_version`, `firmware_date`, `sdk_version`, `chip_model`) are set once in `setup()` and exposed as display controls via WebSocket / REST schema. They do not appear in `healthReport()`. `firmware_version` is set from the `FIRMWARE_VERSION` build flag (`"0.9.1"` in platformio.ini, `"dev"` in CMake tests). `firmware_date` is computed from `__DATE__` at compile time. `sdk_version` and `chip_model` are ESP32-only (`""` on PC).
+
+**Tick rate** is unchanged: ~145 fps at 1 000 ticks, ~133 fps at 2 000 ticks. The lazy allocation only runs during `setup()` — no hot-path cost. PC tick fps (~216 K) is lower than Sprint 1b (~341 K) due to OS scheduling variance, not a regression.
+
+`SystemInfoModule` avg rises slightly from 0.009 ms (Sprint 1b, 14 controls) to 0.011 ms (Sprint 1c, 18 controls): 4 extra controls means 4 more slots iterated in `getControlValues()` during each 500 ms WebSocket push. Negligible in practice.
+
+| | Sprint 1c | Sprint 1b | Sprint 1a | Phase 12 (Release 1 end) |
+|---|---|---|---|---|
+| Tick fps (1 000 ticks) | ~145 | ~144 | ~139 | ~145 |
+| Tick fps (2 000 ticks) | ~133 | ~133 | — | ~126–133 |
+| Runtime RAM | 98.9 KB (31.5%) | 100.4 KB (31.9%) | 98.9 KB (31.4%) | 98.7 KB (31.4%) |
+| Module sizeof total | 448 B | 3 424 B | 1 816 B | 1 736 B |
+| controls_ side-table heap | 896 B | 0 B (embedded) | 0 B (embedded) | — |
+| Dynamic heap (pixel buffers) | 3 840 B | 3 840 B | 3 840 B | 3 840 B |
+| SystemInfoModule classSize | 224 B | 536 B | 272 B | — |
+| SystemInfoModule avg ms | 0.011 | 0.009 | 0.339 | — |
+| PC sizeof total | 624 B | 5 816 B | 3 088 B | — |

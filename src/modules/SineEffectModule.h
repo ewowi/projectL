@@ -3,6 +3,7 @@
 #include <cstdio>
 #include <cstring>
 #include "core/StatefulModule.h"
+#include "core/Logger.h"
 #include "core/KvStore.h"
 #include "modules/layer/ProducerLayer.h"
 
@@ -49,7 +50,7 @@ public:
         addControl(frequency_, "frequency", "slider", 0.0f, 5.0f);
         addControl(amplitude_, "amplitude", "slider", 0.0f, 1.0f);
         tick_ = 0;
-        printf("[%s] setup freq=%.2f amp=%.2f\n", name(), frequency_, amplitude_);
+        LOG_SETUP("[%s] setup freq=%.2f amp=%.2f\n", name(), frequency_, amplitude_);
     }
 
     void loop() override {
@@ -71,18 +72,16 @@ public:
 
     void teardown() override {
         tick_ = 0;
-        printf("[%s] teardown\n", name());
+        LOG_SETUP("[%s] teardown\n", name());
     }
 
     float  frequency()   const { return frequency_; }
     float  amplitude()   const { return amplitude_; }
     size_t classSize()   const override { return sizeof(*this); }
 
-    const char* healthReport() const override {
+    void healthReport(char* buf, size_t len) const override {
         Channel* ch = layer_->readyChannel();
-        snprintf(healthBuf_, sizeof(healthBuf_),
-                 "tick=%u checksum=%u", tick_, ch ? ch->checksum() : 0u);
-        return healthBuf_;
+        snprintf(buf, len, "tick=%u checksum=%u", tick_, ch ? ch->checksum() : 0u);
     }
 
 private:
@@ -90,5 +89,4 @@ private:
     float             frequency_;
     float             amplitude_;
     uint32_t          tick_ = 0;
-    mutable char      healthBuf_[64] = {};
 };

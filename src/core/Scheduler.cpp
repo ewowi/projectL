@@ -1,6 +1,7 @@
 #include "Scheduler.h"
 #include "Timing.h"
 #include "MemoryStats.h"
+#include "Logger.h"
 #include <cstdio>
 #include <cstring>
 
@@ -76,81 +77,94 @@ static void formatBytes(char* buf, size_t bufsize, uint64_t bytes) {
 }
 
 void Scheduler::printTimings() const {
-    printf("%-24s  %8s  %8s  %8s  %8s  %8s\n",
-           "Module", "ticks", "avg ms", "min ms", "max ms", "own fps");
-    printf("%-24s  %8s  %8s  %8s  %8s  %8s\n",
-           "------", "-----", "------", "------", "------", "-------");
+    LOG_TIMING("%-24s  %8s  %8s  %8s  %8s  %8s\n",
+               "Module", "ticks", "avg ms", "min ms", "max ms", "own fps");
+    LOG_TIMING("%-24s  %8s  %8s  %8s  %8s  %8s\n",
+               "------", "-----", "------", "------", "------", "-------");
     int64_t  totalTickUs = 0;
     uint32_t ticks       = timings_.empty() ? 0 : timings_[0].count;
     for (size_t i = 0; i < modules_.size(); ++i) {
         const auto& t = timings_[i];
-        printf("%-24s  %8u  %8.4f  %8.4f  %8.4f  %8.1f\n",
-               modules_[i]->name(),
-               t.count,
-               t.avgMs(),
-               t.minMs(),
-               t.maxMs(),
-               t.fps());
+        LOG_TIMING("%-24s  %8u  %8.4f  %8.4f  %8.4f  %8.1f\n",
+                   modules_[i]->name(),
+                   t.count,
+                   t.avgMs(),
+                   t.minMs(),
+                   t.maxMs(),
+                   t.fps());
         totalTickUs += t.totalUs;
     }
-    // Tick fps: actual scheduler call rate (sum of all module times per tick).
     float tickFps = (ticks > 0 && totalTickUs > 0)
                     ? ticks * 1e6f / (float)totalTickUs : 0.0f;
-    printf("%-24s  %8u  %8.4f  %8s  %8s  %8.1f\n",
-           "--- tick ---", ticks,
-           ticks > 0 ? (float)totalTickUs / (ticks * 1000.0f) : 0.0f,
-           "", "", tickFps);
+    LOG_TIMING("%-24s  %8u  %8.4f  %8s  %8s  %8.1f\n",
+               "--- tick ---", ticks,
+               ticks > 0 ? (float)totalTickUs / (ticks * 1000.0f) : 0.0f,
+               "", "", tickFps);
 
     // Memory and filesystem stats snapshot
-    printf("\nMemory and Filesystem:\n");
+    LOG_TIMING("\nMemory and Filesystem:\n");
     if (memStats_.ram_total > 0) {
         char buf_used[20], buf_total[20];
         formatBytes(buf_used, sizeof(buf_used), memStats_.ram_used);
         formatBytes(buf_total, sizeof(buf_total), memStats_.ram_total);
-        printf("  RAM:   %8s / %8s (%5.1f%% used)\n",
-               buf_used, buf_total,
-               100.0 * memStats_.ram_used / memStats_.ram_total);
+        LOG_TIMING("  RAM:   %8s / %8s (%5.1f%% used)\n",
+                   buf_used, buf_total,
+                   100.0 * memStats_.ram_used / memStats_.ram_total);
     }
     if (memStats_.psram_total > 0) {
         char buf_used[20], buf_total[20];
         formatBytes(buf_used, sizeof(buf_used), memStats_.psram_used);
         formatBytes(buf_total, sizeof(buf_total), memStats_.psram_total);
-        printf("  PSRAM: %8s / %8s (%5.1f%% used)\n",
-               buf_used, buf_total,
-               100.0 * memStats_.psram_used / memStats_.psram_total);
+        LOG_TIMING("  PSRAM: %8s / %8s (%5.1f%% used)\n",
+                   buf_used, buf_total,
+                   100.0 * memStats_.psram_used / memStats_.psram_total);
     }
     if (memStats_.fs_total > 0) {
         char buf_used[20], buf_total[20];
         formatBytes(buf_used, sizeof(buf_used), memStats_.fs_used);
         formatBytes(buf_total, sizeof(buf_total), memStats_.fs_total);
-        printf("  FS:    %8s / %8s (%5.1f%% used)\n",
-               buf_used, buf_total,
-               100.0 * memStats_.fs_used / memStats_.fs_total);
+        LOG_TIMING("  FS:    %8s / %8s (%5.1f%% used)\n",
+                   buf_used, buf_total,
+                   100.0 * memStats_.fs_used / memStats_.fs_total);
     }
 }
 
 void Scheduler::printHealthReports() const {
     for (size_t i = 0; i < modules_.size(); ++i) {
-        const char* report = modules_[i]->healthReport();
-        if (report)
-            printf("HEALTH module=%s %s\n", modules_[i]->name(), report);
+        modules_[i]->healthReport(healthScratch_, sizeof(healthScratch_));
+        if (healthScratch_[0] != '\0')
+            LOG_HEALTH("HEALTH module=%s %s\n", modules_[i]->name(), healthScratch_);
     }
 }
 
 void Scheduler::printSizes() const {
-    printf("\nModule Sizes (static footprint):\n");
-    printf("  %-24s  %s\n", "Module", "sizeof");
-    printf("  %-24s  %s\n", "------", "------");
-    size_t total = 0;
+    LOG_TIMING("\nModule Sizes (static + dynamic footprint):\n");
+    LOG_TIMING("  %-24s  %8s  %8s\n", "Module", "static", "heap");
+    LOG_TIMING("  %-24s  %8s  %8s\n", "------", "------", "----");
+    size_t totalStatic = 0;
+    size_t totalHeap   = 0;
     for (size_t i = 0; i < modules_.size(); ++i) {
-        size_t sz = modules_[i]->classSize();
+        size_t sz   = modules_[i]->classSize();
+        size_t heap = modules_[i]->heapSize();
         if (sz > 0) {
-            printf("  %-24s  %4lu B\n", modules_[i]->name(), (unsigned long)sz);
-            total += sz;
+            if (heap > 0)
+                LOG_TIMING("  %-24s  %6lu B  %6lu B\n",
+                           modules_[i]->name(), (unsigned long)sz, (unsigned long)heap);
+            else
+                LOG_TIMING("  %-24s  %6lu B\n",
+                           modules_[i]->name(), (unsigned long)sz);
+            totalStatic += sz;
+            totalHeap   += heap;
         } else {
-            printf("  %-24s  (unknown)\n", modules_[i]->name());
+            LOG_TIMING("  %-24s  (unknown)\n", modules_[i]->name());
         }
     }
-    if (total > 0)
-        printf("  %-24s  %4lu B\n", "--- total ---", (unsigned long)total);
+    if (totalStatic > 0) {
+        if (totalHeap > 0)
+            LOG_TIMING("  %-24s  %6lu B  %6lu B\n",
+                       "--- total ---", (unsigned long)totalStatic, (unsigned long)totalHeap);
+        else
+            LOG_TIMING("  %-24s  %6lu B\n",
+                       "--- total ---", (unsigned long)totalStatic);
+    }
 }

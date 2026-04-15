@@ -62,6 +62,7 @@ endif()
 # Core library — Scheduler, ModuleManager, TypeRegistry and supporting classes.
 # src/ is PUBLIC so any target linking core can include "core/Foo.h" directly.
 add_library(core STATIC
+    src/core/Logger.cpp
     src/core/Scheduler.cpp
     src/core/TypeRegistry.cpp
     src/core/ModuleManager.cpp
@@ -77,6 +78,7 @@ add_executable(projectMM
 )
 target_link_libraries(projectMM PRIVATE core httplib)
 add_dependencies(projectMM frontend_bundle)
+target_compile_definitions(projectMM PRIVATE FIRMWARE_VERSION="0.9.1")
 
 # Copy modules.json to build directory so the binary finds it at runtime.
 configure_file(data/modules.json ${CMAKE_BINARY_DIR}/modules.json COPYONLY)

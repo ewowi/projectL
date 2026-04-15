@@ -29,7 +29,7 @@ Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels 
 
 ## Build and run results
 
-See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
+See [build-and-run-01.md](../development/build-and-run-01.md) for consolidated timings across all phases.
 
 **Sprint 4 summary — PC:** ~6.5 M fps own (sub-microsecond). **ESP32:** ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. **Sprint 5 summary — ESP32:** ~47.7 K fps (unchanged; ConsumerLayer, not PreviewModule, owns the blend cost).
 

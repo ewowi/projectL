@@ -2,6 +2,7 @@
 #include "Scheduler.h"
 #include "TypeRegistry.h"
 #include "FileSystem.h"
+#include "Logger.h"
 #include <ArduinoJson.h>
 #include <cstdio>
 
@@ -21,21 +22,21 @@ void ModuleManager::setup() {
     // Load and parse the config file.
     std::string json = readFile(configPath_);
     if (json.empty()) {
-        printf("[ModuleManager] config not found or empty: %s\n", configPath_);
+        LOG_SETUP("[ModuleManager] config not found or empty: %s\n", configPath_);
         return;
     }
 
     JsonDocument doc;
     DeserializationError err = deserializeJson(doc, json);
     if (err) {
-        printf("[ModuleManager] JSON parse error in %s: %s\n",
-               configPath_, err.c_str());
+        LOG_SETUP("[ModuleManager] JSON parse error in %s: %s\n",
+                  configPath_, err.c_str());
         return;
     }
 
     JsonArray arr = doc.as<JsonArray>();
     if (!arr) {
-        printf("[ModuleManager] %s must be a JSON array\n", configPath_);
+        LOG_SETUP("[ModuleManager] %s must be a JSON array\n", configPath_);
         return;
     }
 
@@ -44,7 +45,7 @@ void ModuleManager::setup() {
         const char* id   = obj["id"]   | "";
         const char* type = obj["type"] | "";
         if (!id[0] || !type[0]) {
-            printf("[ModuleManager] skipping entry with missing 'id' or 'type'\n");
+            LOG_SETUP("[ModuleManager] skipping entry with missing 'id' or 'type'\n");
             continue;
         }
 
@@ -72,8 +73,8 @@ void ModuleManager::setup() {
                 if (src)
                     entry.module->setInput(key, src);
                 else
-                    printf("[ModuleManager] input '%s' references unknown id '%s'\n",
-                           key, sourceId);
+                    LOG_SETUP("[ModuleManager] input '%s' references unknown id '%s'\n",
+                              key, sourceId);
             }
             break;
         }
@@ -87,7 +88,7 @@ void ModuleManager::setup() {
             JsonDocument stateDoc;
             if (!deserializeJson(stateDoc, stateJson)) {
                 entry.module->loadState(stateDoc.as<JsonObjectConst>());
-                printf("[ModuleManager] state %s -> %s\n", statePath.c_str(), stateJson.c_str());
+                LOG_STATE("[ModuleManager] state %s -> %s\n", statePath.c_str(), stateJson.c_str());
             }
         }
 
@@ -112,9 +113,9 @@ void ModuleManager::saveAllState() {
             serializeJson(stateDoc, output);
             std::string statePath = std::string("state/") + entry.id + ".json";
             if (writeFile(statePath.c_str(), output))
-                printf("[ModuleManager] state %s <- %s\n", statePath.c_str(), output.c_str());
+                LOG_STATE("[ModuleManager] state %s <- %s\n", statePath.c_str(), output.c_str());
             else
-                printf("[ModuleManager] could not write state: %s\n", statePath.c_str());
+                LOG_SETUP("[ModuleManager] could not write state: %s\n", statePath.c_str());
         }
     }
 }

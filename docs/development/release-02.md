@@ -13,11 +13,11 @@ Release 2 addresses three interconnected gaps:
 | Gap | Addressed by |
 |---|---|
 | Runtime observability: we cannot see inside a running system | Sprints 1–2 |
-| Integration testing: tests stop at `build/tests/tests` | Sprints 3–4 |
+| Integration testing: tests stop at `build/pc/tests/tests` | Sprints 3–4 |
 | Contributor readiness: onboarding requires tribal knowledge | Sprints 5–6 |
 
 **Backlog items addressed in this release:**
-- Health check RAM: shared scratch buffer (from [build-and-runtime.md backlog](../modules/build-and-runtime.md#backlog--health-check-ram))
+- Health check RAM: shared scratch buffer (from [build-and-run-01.md backlog](build-and-run-01.md#backlog--health-check-ram))
 - Dirty-flag + debounce state save (from [index.md backlog](index.md#backlog))
 - Live control values on page load (from [index.md backlog](index.md#backlog))
 - KvStore spinlock for dual-core safety (from [key-value.md backlog](../modules/key-value.md#backlog))
@@ -54,7 +54,7 @@ The current verbose output mixes setup noise, health lines, timing tables, and m
 - Define log *levels*: `SETUP`, `HEALTH`, `TIMING`, `STATE`, `DEBUG`. Each line carries a prefix tag.
 - Provide a `--log-level` flag (PC) and a compile-time filter (ESP32) to suppress levels below a threshold.
 - Default for `--count N` runs (used in test scripts): `TIMING` + `HEALTH` only — no setup chatter.
-- Health check RAM fix: move `char[64]` buffer out of each module into a single Scheduler-owned scratch buffer (see [backlog item](../modules/build-and-runtime.md#backlog--health-check-ram)).
+- Health check RAM fix: move `char[64]` buffer out of each module into a single Scheduler-owned scratch buffer (see [backlog item](build-and-run-01.md#backlog--health-check-ram)).
 
 **Definition of Done:**
 - `SystemInfoModule` runs on PC and ESP32, shows live heap and fps in the frontend
@@ -62,13 +62,89 @@ The current verbose output mixes setup noise, health lines, timing tables, and m
 - `./build/projectMM --count 1000` produces clean, parseable output with no setup noise
 - All existing 85 tests still pass; new tests cover `SystemInfoModule` health report and `heapSize()` accounting
 
+### Q&A — Design decisions made during planning
+
+**Q1: How should `SystemInfoModule` expose its sampled values in the frontend?**
+
+Options considered:
+- A) Add a `"display"` uiType: rendered as a read-only green text span, live-updated via WebSocket, never POST'd.
+- B) Extend the existing slider renderer to support a `readonly` attribute.
+- C) Dedicated template block rendered outside the module card grid.
+
+**Decision: A.** A new `type: "display"` keeps the schema self-describing and the renderer generic. The frontend's `buildControl()` adds an `else if (ctrl.type === 'display')` branch — no per-module HTML. The WebSocket live-update handler already selects by `data-mid`/`data-key`; adding a `data-disp` selector required two lines.
+
+---
+
+**Q2: Should `SystemInfoModule` provide a named push API so other modules can append key/value pairs to its health line?**
+
+Options considered:
+- A) Basic stats only (fps, heap, uptime) in Sprint 1; push API deferred to backlog.
+- B) A `syslog(key, value)` static method other modules call in `loop()`.
+
+**Decision: A.** Implementing the push API before `SystemInfoModule` itself is proven would couple modules unnecessarily. Deferred to backlog — logged in [index.md](index.md#backlog) as "SystemInfoModule named-push syslog API".
+
+---
+
+**Q3: How to structure the logging system (`g_logLevel`, macros, Logger class)?**
+
+Options considered:
+- A) Global variable `LogLevel g_logLevel` with inline `LOG_*` macros — zero overhead at call sites when level is below threshold; no per-class boilerplate.
+- B) A `Logger` class with instance methods, category filtering, and sink injection.
+
+**Decision: A** for Sprint 1. The global + macro approach is appropriate for a single-process embedded runtime and matches how Arduino/ESP-IDF logging works. A proper `Logger` class (option B) is in the backlog for Sprint 2 or later if per-module log routing becomes necessary.
+
+---
+
 ### Result
 
-*To be completed after implementation.*
+**Tests:** 99 passed, 0 failed (was 85 before Sprint 1; +14 new tests in `test_system_info.cpp`).
+
+**Timings (PC, --count 5000):**
+
+| Module | avg ms | fps |
+|---|---|---|
+| ProducerLayer (×2) | ~0.000 | ~36M |
+| SineEffectModule | 0.0012 | ~817K |
+| BrightnessModModule | 0.0013 | ~772K |
+| ConsumerLayer | 0.0011 | ~916K |
+| PreviewModule | ~0.000 | ~21M |
+| SystemInfoModule | 0.0001 | ~20M |
+| **total tick** | **0.0038** | **~266K** |
+
+**Memory footprint (PC, --count 5000):**
+
+| Module | static | heap |
+|---|---|---|
+| ProducerLayer (×2) | 448 B | 1536 B each |
+| SineEffectModule | 424 B | — |
+| BrightnessModModule | 416 B | — |
+| ConsumerLayer | 488 B | 768 B |
+| PreviewModule | 424 B | — |
+| SystemInfoModule | 440 B | — |
+| **total** | **3088 B** | **3840 B** |
+
+**Definition of Done — verification:**
+- `SystemInfoModule` runs on PC, shows live fps/heap/uptime in the frontend as `display` controls ✓
+- `printSizes()` shows both static and dynamic columns; ProducerLayer dynamic size correct (1536 B = 2×16×16×3) ✓
+- `--count 5000` output is clean: only HEALTH and TIMING lines, no setup noise ✓
+- 99 tests pass; new tests cover LogLevel, logLevelFromString, heapSize, healthReport buffer API, SystemInfoModule lifecycle ✓
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What went well:**
+- The `display` uiType integrates cleanly: the frontend schema interpreter required ~15 lines of new code.
+- The shared scratch buffer (`healthScratch_[64]` in Scheduler) eliminates per-module heap for health reporting without any visible API change to callers.
+- Auto-quiet mode (`--count N` → default `Health` log level) makes CI output immediately parseable.
+- `heapSize()` as a separate virtual from `classSize()` keeps the separation clean: static layout vs. dynamic allocation.
+
+**What was harder than expected:**
+- The `test_health_checks.cpp` tests used the old `const char* healthReport()` API — updating to `void healthReport(char*, size_t)` required a targeted patch to three call sites.
+- `Logger.cpp` was not added to the core library `CMakeLists.txt` initially, causing a linker error that was the last step to resolve.
+
+**Seeds for Sprint 2:**
+- `SystemInfoModule` on ESP32 needs `heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)` — wired with `#ifdef ARDUINO` but not yet tested on hardware.
+- The push-API / syslog question (Q2 above) remains open for contributor ergonomics.
+- Log output still mixes setup and state logs in verbose mode — a `Logger` class with per-category filters would help larger deployments.
 
 ---
 
@@ -141,7 +217,7 @@ Extend doctest's reporter to emit a JSON summary (`build-logs/test-results.json`
 **Definition of Done:**
 - Integration test target exists and runs in CI; at least one GET and one POST test passes
 - Preview pipeline test asserts non-trivial, reproducible pixel output for the default config
-- `build-logs/test-results.json` is emitted by `build/tests/tests` and staged by the pre-commit hook
+- `build-logs/test-results.json` is emitted by `build/pc/tests/tests` and staged by the pre-commit hook
 
 ### Result
 
@@ -173,7 +249,7 @@ KvStore: add the spinlock deferred from [key-value.md backlog](../modules/key-va
 
 **Part C — Multi-core performance measurement:**
 
-After Part A is in place, measure the ESP32 tick rate with and without core pinning, with and without WiFi active. Record in `build-logs/run-esp32.log` and update `build-and-runtime.md` with the new numbers.
+After Part A is in place, measure the ESP32 tick rate with and without core pinning, with and without WiFi active. Record in `build-logs/run-esp32.log` and update `build-and-run-01.md` with the new numbers.
 
 **Definition of Done:**
 - `"core"` field respected on ESP32; confirmed via `SystemInfoModule` showing per-core load
@@ -210,7 +286,7 @@ A new `docs/guides/add-a-module.md` walks through every step with a concrete wor
 7. Write a test in `tests/test_<name>.cpp`, add to `tests/CMakeLists.txt`
 8. Add a doc page in `docs/modules/<name>.md`
 
-Each step shows the actual code. The guide ends with "run `cmake --build build && build/tests/tests` — all tests should pass."
+Each step shows the actual code. The guide ends with "run `cmake --build build/pc && build/pc/tests/tests` — all tests should pass."
 
 **Part B — Module scaffold script:**
 

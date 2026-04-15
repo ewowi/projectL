@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <cstring>
 #include "core/StatefulModule.h"
+#include "core/Logger.h"
 #include "modules/layer/ConsumerLayer.h"
 
 // PreviewModule — consumer.
@@ -44,24 +45,20 @@ public:
         addControl(logEveryN_, "logEveryN", "slider", 1.0f, 1000.0f);
         counter_      = 0;
         lastChecksum_ = 0;
-        printf("[%s] setup\n", name());
+        LOG_SETUP("[%s] setup\n", name());
     }
-
-    // Suppress per-tick logging without touching the persisted logEveryN field.
-    // Called from main() in quiet mode; not wired to the control/state system.
-    void setLogging(bool enabled) { loggingEnabled_ = enabled; }
 
     void loop() override {
         Channel* ch = source_->readyChannel();
         if (!ch) return;
         lastChecksum_ = ch->checksum();
         ++counter_;
-        if (loggingEnabled_ && logEveryN_ > 0 && counter_ % logEveryN_ == 0)
-            printf("[%s] tick %u checksum %u\n", name(), counter_, lastChecksum_);
+        if (logEveryN_ > 0 && counter_ % logEveryN_ == 0)
+            LOG_TIMING("[%s] tick %u checksum %u\n", name(), counter_, lastChecksum_);
     }
 
     void teardown() override {
-        printf("[%s] teardown after %u ticks\n", name(), counter_);
+        LOG_SETUP("[%s] teardown after %u ticks\n", name(), counter_);
         counter_      = 0;
         lastChecksum_ = 0;
     }
@@ -70,10 +67,8 @@ public:
     uint32_t counter()      const { return counter_; }
     size_t   classSize()    const override { return sizeof(*this); }
 
-    const char* healthReport() const override {
-        snprintf(healthBuf_, sizeof(healthBuf_),
-                 "tick=%u checksum=%u", counter_, lastChecksum_);
-        return healthBuf_;
+    void healthReport(char* buf, size_t len) const override {
+        snprintf(buf, len, "tick=%u checksum=%u", counter_, lastChecksum_);
     }
 
 private:
@@ -81,6 +76,4 @@ private:
     uint32_t       logEveryN_;
     uint32_t       counter_      = 0;
     uint32_t       lastChecksum_ = 0;
-    bool           loggingEnabled_ = true;
-    mutable char   healthBuf_[64]  = {};
 };

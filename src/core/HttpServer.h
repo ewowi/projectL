@@ -127,9 +127,22 @@ public:
     }
 
     // Starts listening in a background thread; returns immediately.
+    // Prints an error and skips the thread if the port cannot be bound
+    // (e.g. port < 1024 without elevated privileges, or port already in use).
     void begin() {
-        server_.bind_to_port("0.0.0.0", port_);
-        thread_ = std::thread([this]() { server_.listen_after_bind(); });
+        if (!server_.bind_to_port("0.0.0.0", port_)) {
+            fprintf(stderr, "[HttpServer] ERROR: cannot bind port %u"
+                    " (port in use, or requires elevated privileges)\n", port_);
+            return;
+        }
+        // Wrap in try/catch: an unhandled exception in a detached std::thread
+        // calls std::terminate and kills the entire process.
+        thread_ = std::thread([this]() {
+            try { server_.listen_after_bind(); }
+            catch (...) {
+                fprintf(stderr, "[HttpServer] ERROR: listen_after_bind threw\n");
+            }
+        });
         thread_.detach();
         printf("[HttpServer] listening on http://0.0.0.0:%u\n", port_);
     }

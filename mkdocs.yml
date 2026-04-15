@@ -41,7 +41,6 @@ nav:
   - Standards and Guidelines: standards-and-guidelines.md
   - Modules:
     - Overview: modules/index.md
-    - Build and Runtime Results: modules/build-and-runtime.md
     - StatefulModule: modules/stateful-module.md
     - ModuleManager: modules/module-manager.md
     - ProducerLayer: modules/producer-layer.md
@@ -50,10 +49,13 @@ nav:
     - PreviewModule: modules/preview-module.md
     - BrightnessModModule: modules/brightness-mod-module.md
     - Key-Value Store: modules/key-value.md
+    - SystemInfoModule: modules/system-info-module.md
   - Development:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md
+    - Release 1 — Build and Runtime Results: development/build-and-run-01.md
     - Release 2 — Observable, Testable, and Contributor-Ready: development/release-02.md
+    - Release 2 — Build and Runtime Results: development/build-and-run-02.md
 
 markdown_extensions:
   - admonition

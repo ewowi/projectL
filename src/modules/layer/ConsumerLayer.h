@@ -4,6 +4,7 @@
 #include <cstring>
 #include <vector>
 #include "core/StatefulModule.h"
+#include "core/Logger.h"
 #include "ProducerLayer.h"
 
 // ConsumerLayer — blends all registered ProducerLayers into its own buffer
@@ -53,8 +54,8 @@ public:
         buffer_.height = height_;
         buffer_.pixels = new RGB[(uint32_t)width_ * height_];
         ready_.store(nullptr);
-        printf("[%s] setup %ux%u with %u source(s)\n",
-               name(), width_, height_, sourceCount_);
+        LOG_SETUP("[%s] setup %ux%u with %u source(s)\n",
+                  name(), width_, height_, sourceCount_);
     }
 
     // Blends all registered ProducerLayers into the owned buffer and publishes.
@@ -88,7 +89,7 @@ public:
         delete[] buffer_.pixels;
         buffer_.pixels = nullptr;
         sourceCount_ = 0;
-        printf("[%s] teardown\n", name());
+        LOG_SETUP("[%s] teardown\n", name());
     }
 
     // Driver / preview interface -----------------------------------------------
@@ -96,6 +97,8 @@ public:
     // Returns the latest blended frame, or nullptr before the first loop().
     Channel* readyChannel() const { return ready_.load(); }
     size_t   classSize()    const override { return sizeof(*this); }
+    // One blended pixel buffer allocated in setup().
+    size_t   heapSize()     const override { return (uint32_t)width_ * height_ * sizeof(RGB); }
 
     // Pack the blended pixel buffer into a binary frame (5-byte header + RGB).
     // Header: [0x01][width lo][width hi][height lo][height hi] (width/height uint16-LE)

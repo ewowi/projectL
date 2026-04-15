@@ -32,5 +32,9 @@
     "type": "PreviewModule",
     "props": { "logEveryN": 100 },
     "inputs": { "source": "consumer1" }
+  },
+  {
+    "id": "sysinfo1",
+    "type": "SystemInfoModule"
   }
 ]

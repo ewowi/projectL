@@ -14,6 +14,18 @@
 - **[ProducerLayer](producer-layer.md)** — owns a double-buffered channels array that effects write into.
 - **[ConsumerLayer](consumer-layer.md)** — blends all registered ProducerLayers into its own buffer.
 
+## Release 1, Sprint 9 — Key-Value Store
+
+- **[Key-Value Store](key-value.md)** — a lightweight in-memory key/value store for inter-module communication. Used by `SineEffectModule` to publish `brightness` for downstream modules.
+
+## Release 1, Sprint 10 — BrightnessModModule
+
+- **[BrightnessModModule](brightness-mod-module.md)** — reads a brightness scalar from the KvStore and modulates a ProducerLayer's pixel output.
+
+## Release 2, Sprint 1 — Runtime Observability
+
+- **[SystemInfoModule](system-info-module.md)** — samples heap usage, tick fps, and uptime every 500 ms; exposes them as live read-only display controls in the frontend.
+
 ## Release 1, Sprint 7 — ModuleManager and Persistence
 
 - **[StatefulModule](stateful-module.md)** — base class for all modules. Defines the `setProps` / `setInput` / `loadState` / `saveState` contract. All four modules above were migrated to this base in Release 1, Sprint 7.

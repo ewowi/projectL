@@ -104,6 +104,12 @@ h1 {
     text-align: right;
     font-variant-numeric: tabular-nums;
 }
+.display-value {
+    font-size: 0.8rem;
+    color: #6ee7b7;
+    flex: 1;
+    font-variant-numeric: tabular-nums;
+}
 .timing-row {
     font-size: 0.7rem;
     color: #4b5563;
@@ -246,17 +252,24 @@ function handleStateUpdate(state) {
                       : t.fps.toFixed(0) + ' fps';
             timEl.textContent = 'avg ' + t.avgMs.toFixed(3) + 'ms  ' + fps;
         }
-        // Update slider values from live state
-        // (skip the active slider so the user's drag isn't interrupted)
+        // Update slider and display values from live state.
+        // Sliders: skip the active one so a user drag isn't interrupted.
+        // Display spans: always update (read-only, no user interaction).
         if (entry.controls) {
             for (const [key, value] of Object.entries(entry.controls)) {
+                const mid = esc(entry.id), k = esc(key);
+                // Slider input
                 const input = document.querySelector(
-                    'input[data-mid="' + esc(entry.id) + '"][data-key="' + esc(key) + '"]');
+                    'input[data-mid="' + mid + '"][data-key="' + k + '"]');
                 if (input && document.activeElement !== input) {
                     input.value = value;
                     const disp = input.nextElementSibling;
                     if (disp) disp.textContent = fmt(value);
                 }
+                // Display span
+                const disp = document.querySelector(
+                    'span[data-disp][data-mid="' + mid + '"][data-key="' + k + '"]');
+                if (disp) disp.textContent = fmtDisplay(value);
             }
         }
     }
@@ -352,6 +365,15 @@ function buildControl(moduleId, ctrl) {
 
         row.appendChild(input);
         row.appendChild(display);
+    } else if (ctrl.type === 'display') {
+        // Read-only metric — updated live via WebSocket, never POST'd.
+        const val = document.createElement('span');
+        val.className = 'display-value';
+        val.dataset.mid = moduleId;
+        val.dataset.key = ctrl.key;
+        val.dataset.disp = '1';
+        val.textContent = fmtDisplay(ctrl.value);
+        row.appendChild(val);
     }
     return row;
 }
@@ -370,6 +392,13 @@ async function postControl(moduleId, key, value) {
    Helpers
    ============================================================ */
 function fmt(v) { return Number(v).toFixed(2); }
+// Format a display-control value: strings pass through; integers as integers, floats to 1 dp.
+function fmtDisplay(v) {
+    if (typeof v === 'string') return v;
+    const n = Number(v);
+    if (isNaN(n)) return String(v);
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+}
 function esc(s) {
     return String(s)
         .replace(/&/g,'&amp;').replace(/</g,'&lt;')

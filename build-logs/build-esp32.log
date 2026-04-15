@@ -23,112 +23,128 @@ Dependency Graph
 |-- LittleFS @ 2.0.0
 |-- WiFi @ 2.0.0
 Building in release mode
-Retrieving maximum program size .pio/build/esp32dev/firmware.elf
-Checking size .pio/build/esp32dev/firmware.elf
-Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [=         ]  11.3% (used 36984 bytes from 327680 bytes)
-Flash: [=====     ]  51.7% (used 677325 bytes from 1310720 bytes)
-========================= [SUCCESS] Took 1.79 seconds =========================
-Processing esp32dev (platform: espressif32; board: esp32dev; framework: arduino)
---------------------------------------------------------------------------------
-Verbose mode can be enabled via `-v, --verbose` option
-Git hooks configured: .githooks
-CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
-PLATFORM: Espressif 32 (2023.6.2) > Espressif ESP32 Dev Module
-HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
-DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
-PACKAGES: 
- - framework-arduinoespressif32 @ 2.0.9 
- - tool-esptoolpy @ 1.40602.0 (4.6.2) 
- - tool-mkfatfs @ 2.0.1 
- - tool-mklittlefs @ 1.203.210628 (2.3) 
- - tool-mkspiffs @ 2.230.0 (2.30) 
- - toolchain-xtensa-esp32 @ 8.4.0+2021r2-patch5
-LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
-LDF Modes: Finder ~ chain, Compatibility ~ soft
-Found 35 compatible libraries
-Scanning dependencies...
-Dependency Graph
-|-- ArduinoJson @ 7.4.3
-|-- ESPAsyncWebServer @ 3.6.0+sha.ad3741d
-|-- AsyncTCP @ 3.3.2+sha.ef448a8
-|-- LittleFS @ 2.0.0
-|-- WiFi @ 2.0.0
-Building in release mode
-Retrieving maximum program size .pio/build/esp32dev/firmware.elf
-Checking size .pio/build/esp32dev/firmware.elf
-Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [=         ]  11.3% (used 36984 bytes from 327680 bytes)
-Flash: [=====     ]  51.7% (used 677325 bytes from 1310720 bytes)
-Configuring upload protocol...
-AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
-CURRENT: upload_protocol = esptool
-Looking for upload port...
-Using manually specified: /dev/cu.usbserial-20210
-Uploading .pio/build/esp32dev/firmware.bin
+Compiling .pio/build/esp32dev/src/core/Logger.cpp.o
+Compiling .pio/build/esp32dev/src/core/ModuleManager.cpp.o
+Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
+Compiling .pio/build/esp32dev/src/core/TypeRegistry.cpp.o
+Compiling .pio/build/esp32dev/src/main.cpp.o
+Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
+Building .pio/build/esp32dev/bootloader.bin
+Generating partitions .pio/build/esp32dev/partitions.bin
+In file included from src/core/MemoryStats.h:32,
+                 from src/core/Scheduler.h:6,
+                 from src/core/Scheduler.cpp:1:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp_spiram.h:1:2: warning: #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead [-Wcpp]
+ #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead
+  ^~~~~~~
+Compiling .pio/build/esp32dev/lib50e/AsyncTCP@src-7fb2940bccb78b8d2de6915ae328b7fc/AsyncTCP.cpp.o
 esptool.py v4.6.2
-Serial port /dev/cu.usbserial-20210
-Connecting......
-Chip is ESP32-D0WDQ5-V3 (revision v3.1)
-Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
-Crystal is 40MHz
-MAC: 24:dc:c3:a0:c1:bc
-Uploading stub...
-Running stub...
-Stub running...
-Changing baud rate to 460800
-Changed.
-Configuring flash size...
-Flash will be erased from 0x00001000 to 0x00004fff...
-Flash will be erased from 0x00008000 to 0x00008fff...
-Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x000b6fff...
-Compressed 15856 bytes to 11148...
-Writing at 0x00001000... (100 %)
-Wrote 15856 bytes (11148 compressed) at 0x00001000 in 0.4 seconds (effective 357.3 kbit/s)...
-Hash of data verified.
-Compressed 3072 bytes to 146...
-Writing at 0x00008000... (100 %)
-Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (effective 1065.9 kbit/s)...
-Hash of data verified.
-Compressed 8192 bytes to 47...
-Writing at 0x0000e000... (100 %)
-Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.0 seconds (effective 1715.3 kbit/s)...
-Hash of data verified.
-Compressed 683040 bytes to 479641...
-Writing at 0x00010000... (3 %)
-Writing at 0x00018baf... (6 %)
-Writing at 0x0002384d... (10 %)
-Writing at 0x00028cd6... (13 %)
-Writing at 0x0002e1a4... (16 %)
-Writing at 0x000336d6... (20 %)
-Writing at 0x00038e11... (23 %)
-Writing at 0x0003e06e... (26 %)
-Writing at 0x00043322... (30 %)
-Writing at 0x00048801... (33 %)
-Writing at 0x0004dc06... (36 %)
-Writing at 0x00052e40... (40 %)
-Writing at 0x00057f0a... (43 %)
-Writing at 0x0005d15a... (46 %)
-Writing at 0x0006286b... (50 %)
-Writing at 0x0006835d... (53 %)
-Writing at 0x0006d810... (56 %)
-Writing at 0x00072a8a... (60 %)
-Writing at 0x00077e99... (63 %)
-Writing at 0x0007d426... (66 %)
-Writing at 0x00082a4f... (70 %)
-Writing at 0x0008826a... (73 %)
-Writing at 0x0008e065... (76 %)
-Writing at 0x00093ba9... (80 %)
-Writing at 0x00098ec2... (83 %)
-Writing at 0x0009e9d5... (86 %)
-Writing at 0x000a3d3c... (90 %)
-Writing at 0x000a9d05... (93 %)
-Writing at 0x000af857... (96 %)
-Writing at 0x000b51eb... (100 %)
-Wrote 683040 bytes (479641 compressed) at 0x00010000 in 11.9 seconds (effective 458.3 kbit/s)...
-Hash of data verified.
-
-Leaving...
-Hard resetting via RTS pin...
-========================= [SUCCESS] Took 17.04 seconds =========================
+Creating esp32 image...
+Merged 1 ELF section
+Successfully created esp32 image.
+In file included from src/core/MemoryStats.h:32,
+                 from src/core/Scheduler.h:6,
+                 from src/main.cpp:7:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/esp_hw_support/include/soc/esp_spiram.h:1:2: warning: #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead [-Wcpp]
+ #warning esp_spiram.h has been replaced by esp32/spiram.h, please include esp32/spiram.h instead
+  ^~~~~~~
+Compiling .pio/build/esp32dev/libaaa/FS/FS.cpp.o
+Compiling .pio/build/esp32dev/libaaa/FS/vfs_api.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFi.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiAP.cpp.o
+Archiving .pio/build/esp32dev/libaaa/libFS.a
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiClient.cpp.o
+Archiving .pio/build/esp32dev/lib50e/libAsyncTCP@src-7fb2940bccb78b8d2de6915ae328b7fc.a
+Indexing .pio/build/esp32dev/libaaa/libFS.a
+Indexing .pio/build/esp32dev/lib50e/libAsyncTCP@src-7fb2940bccb78b8d2de6915ae328b7fc.a
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiGeneric.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiMulti.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiSTA.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiScan.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiServer.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiUdp.cpp.o
+Compiling .pio/build/esp32dev/libe9e/WebServer/Parsing.cpp.o
+Compiling .pio/build/esp32dev/libe9e/WebServer/WebServer.cpp.o
+Compiling .pio/build/esp32dev/libe9e/WebServer/detail/mimetable.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncEventSource.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncJson.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncMessagePack.cpp.o
+Archiving .pio/build/esp32dev/lib2e3/libWiFi.a
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebHeader.cpp.o
+Indexing .pio/build/esp32dev/lib2e3/libWiFi.a
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebSocket.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/BackPort_SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/ChunkPrint.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/Middleware.cpp.o
+Archiving .pio/build/esp32dev/libe9e/libWebServer.a
+Indexing .pio/build/esp32dev/libe9e/libWebServer.a
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebAuthentication.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebHandlers.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebRequest.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebResponses.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebServer.cpp.o
+Compiling .pio/build/esp32dev/libbbe/LittleFS/LittleFS.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
+Archiving .pio/build/esp32dev/libbbe/libLittleFS.a
+Indexing .pio/build/esp32dev/libbbe/libLittleFS.a
+Compiling .pio/build/esp32dev/FrameworkArduino/IPv6Address.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MD5Builder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/StreamString.cpp.o
+Archiving .pio/build/esp32dev/lib92b/libESPAsyncWebServer.a
+Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
+Indexing .pio/build/esp32dev/lib92b/libESPAsyncWebServer.a
+Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
+Archiving .pio/build/esp32dev/libFrameworkArduino.a
+Indexing .pio/build/esp32dev/libFrameworkArduino.a
+Linking .pio/build/esp32dev/firmware.elf
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  11.3% (used 37056 bytes from 327680 bytes)
+Flash: [=====     ]  52.2% (used 683645 bytes from 1310720 bytes)
+Building .pio/build/esp32dev/firmware.bin
+esptool.py v4.6.2
+Creating esp32 image...
+Merged 25 ELF sections
+Successfully created esp32 image.
+========================= [SUCCESS] Took 10.30 seconds =========================

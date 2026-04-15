@@ -56,4 +56,7 @@ private:
     uint32_t healthChecksDone_ = 0;
     int64_t  healthIntervalUs_ = 10000000LL;  // 10 s
     int64_t  healthDurationUs_ = 60000000LL;  // 60 s
+
+    // Shared scratch buffer passed to healthReport() — one allocation, not one per module.
+    mutable char healthScratch_[64] = {};
 };

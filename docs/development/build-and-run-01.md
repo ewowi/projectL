@@ -1,6 +1,6 @@
-# Build and Runtime Results
+# Build and Runtime Results — Release 1
 
-> Consolidated build footprint, timing, and test results across all phases. Individual module pages link here for detailed numbers; this page is the single source of truth for performance comparisons.
+> Consolidated build footprint, timing, and test results for Release 1 (Phases 1–12). Individual module pages link here for detailed numbers.
 
 Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 
@@ -452,7 +452,7 @@ Static RAM is unchanged because all module instances are heap-allocated — the 
 Covers: `addControl` registration and `controlCount`; `setControl` (float and `JsonVariantConst` overloads) writing through for all four types (`float`, `uint8_t`, `uint32_t`, `bool`); unknown-key no-op; `onUpdate` call/no-call; `getSchema` JSON structure and live-value reflection; schema round-trip for `SineEffectModule` and `PreviewModule`; `KvStore` get/set for all three types; default-return on unknown key; type-mismatch default; `exists`; update-in-place; table-full; `clear` zero-residue.
 
 Design: [design.md — Control Declaration and Direct-pointer Access](../design.md#control-declaration-and-direct-pointer-access).
-KvStore API reference: [docs/modules/key-value.md](key-value.md).
+KvStore API reference: [docs/modules/key-value.md](../modules/key-value.md).
 
 ---
 
@@ -566,7 +566,7 @@ Full test output: [build-logs/run-tests.log](https://github.com/ewowi/projectMM/
 
 Covers: `BrightnessModModule` control schema (frequency); `setControl` updates live frequency; `loop()` output scales with KvStore `"brightness"` value; default 1.0 used when key absent; `ConsumerLayer.setInput` accepts `"source2"` and registers a second producer; two-producer pixel-wise average blend; `SineEffectModule.loop()` publishes amplitude as `"brightness"`; full pipeline (SineEffect → KvStore → BrightnessMod → ConsumerLayer).
 
-Doc page: [docs/modules/brightness-mod-module.md](brightness-mod-module.md).
+Doc page: [docs/modules/brightness-mod-module.md](../modules/brightness-mod-module.md).
 
 ---
 
@@ -797,7 +797,7 @@ The cache key includes `github.run_id` so a fresh entry is always written. `rest
 
 This is heap cost only — modules are `new`-allocated by `ModuleManager`. Static RAM (BSS) and Flash code size are unaffected. The trade-off is zero hot-path overhead: `loop()` reads a plain class field, never a JSON document.
 
-If the per-instance cost becomes a problem at high module counts, the remedy is to move `controls_[]` to a heap-allocated side-table populated only when `addControl` is called — at the cost of an extra pointer indirection. Deferred to the [Backlog](../development/index.md#backlog) until module counts exceed ~20.
+If the per-instance cost becomes a problem at high module counts, the remedy is to move `controls_[]` to a heap-allocated side-table populated only when `addControl` is called — at the cost of an extra pointer indirection. Deferred to the [Backlog](index.md#backlog) until module counts exceed ~20.
 
 ---
 

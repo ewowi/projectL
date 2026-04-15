@@ -50,7 +50,7 @@ The heap allocation for the two pixel buffers (2 × 16 × 16 × 3 = 1 536 bytes)
 
 ## Build and run results
 
-See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
+See [build-and-run-01.md](../development/build-and-run-01.md) for consolidated timings across all phases.
 
 **Sprint 4 summary — PC:** ~203 K fps own (0.005 ms avg). **ESP32:** ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). **Sprint 5 summary — PC:** ~734 K fps own (0.0014 ms avg). **ESP32:** ~251 fps own (3.98 ms avg).
 

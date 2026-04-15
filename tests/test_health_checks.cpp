@@ -18,8 +18,8 @@ TEST_CASE("SineEffectModule - healthReport format after one tick") {
     effect.setup();
     effect.loop();  // publishes one frame
 
-    const char* report = effect.healthReport();
-    REQUIRE(report != nullptr);
+    char report[64] = {};
+    effect.healthReport(report, sizeof(report));
     CHECK(strstr(report, "tick=1")     != nullptr);
     CHECK(strstr(report, "checksum=")  != nullptr);
 
@@ -40,8 +40,8 @@ TEST_CASE("PreviewModule - healthReport format after one tick") {
     consumer.loop();
     preview.loop();
 
-    const char* report = preview.healthReport();
-    REQUIRE(report != nullptr);
+    char report[64] = {};
+    preview.healthReport(report, sizeof(report));
     CHECK(strstr(report, "tick=1")     != nullptr);
     CHECK(strstr(report, "checksum=")  != nullptr);
 
@@ -68,15 +68,16 @@ TEST_CASE("Health check - SineEffect and Preview checksums match") {
     CHECK(preview.lastChecksum() == consumer.readyChannel()->checksum());
 
     // Health reports encode the same checksum value.
-    const char* sineReport    = effect.healthReport();
-    const char* previewReport = preview.healthReport();
+    char sineReportBuf[64] = {}, previewReportBuf[64] = {};
+    effect.healthReport(sineReportBuf, sizeof(sineReportBuf));
+    preview.healthReport(previewReportBuf, sizeof(previewReportBuf));
 
     char sineCS[32] = {}, previewCS[32] = {};
-    const char* p = strstr(sineReport, "checksum=");
+    const char* p = strstr(sineReportBuf, "checksum=");
     REQUIRE(p != nullptr);
     snprintf(sineCS, sizeof(sineCS), "%s", p);
 
-    p = strstr(previewReport, "checksum=");
+    p = strstr(previewReportBuf, "checksum=");
     REQUIRE(p != nullptr);
     snprintf(previewCS, sizeof(previewCS), "%s", p);
 

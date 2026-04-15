@@ -253,7 +253,7 @@ Both addressed in Sprint 6.
 
 ### Result
 
-**Part A:** 3 new doctest cases. PC output now shows filesystem usage in `printTimings()`. Phase details in [Build and Runtime Results](../modules/build-and-runtime.md).
+**Part A:** 3 new doctest cases. PC output now shows filesystem usage in `printTimings()`. Phase details in [Build and Runtime Results](build-and-run-01.md).
 
 **Part B:** 5 new doctest cases (21 total, 102 assertions). `HEALTH module=SineEffectModule tick=N checksum=M` output verified on PC and ESP32 (~10 s intervals). `Module Sizes` table printed alongside timings (ESP32: SineEffectModule 84 B, PreviewModule 84 B, ProducerLayer 32 B, ConsumerLayer 56 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in [Backlog](index.md#backlog).
 
@@ -382,7 +382,7 @@ The following design decisions were made for the frontend sprints:
 | ESP32 Flash | 651 313 B (49.7%) |
 | Module sizeof (ESP32) | 1 736 B |
 
-Flash jumped +447 KB from Sprint 8 (203 973 B to 651 313 B). Breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). Tick rates unchanged — HTTP server runs on a separate thread/task. See [build-and-runtime.md — Phase 10](../modules/build-and-runtime.md#phase-10-http-server-embedded-frontend-and-live-control-mutation).
+Flash jumped +447 KB from Sprint 8 (203 973 B to 651 313 B). Breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). Tick rates unchanged — HTTP server runs on a separate thread/task. See [build-and-run-01.md — Phase 10](build-and-run-01.md#phase-10-http-server-embedded-frontend-and-live-control-mutation).
 
 ### Retrospective
 
@@ -417,7 +417,7 @@ The first visible frontend works. The 447 KB flash jump is significant (nearly 5
 
 ### Result
 
-**Part A+B:** 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged — WsServer on background threads). ESP32: ~145 fps at 1 000 ticks, stabilising at ~126-133 fps under WiFi + WebSocket load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from Sprint 9: +268 B RAM, +26 012 B Flash. Flash breakdown: WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: slider changes persisted mid-run. See [build-and-runtime.md — Phase 11](../modules/build-and-runtime.md#phase-11-websocket-live-state-push-and-webgl-pixel-previewer).
+**Part A+B:** 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged — WsServer on background threads). ESP32: ~145 fps at 1 000 ticks, stabilising at ~126-133 fps under WiFi + WebSocket load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from Sprint 9: +268 B RAM, +26 012 B Flash. Flash breakdown: WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: slider changes persisted mid-run. See [build-and-run-01.md — Phase 11](build-and-run-01.md#phase-11-websocket-live-state-push-and-webgl-pixel-previewer).
 
 **Part C:** No source code changes — CI workflow and tooling only. `scripts/esp32_footprint.py` parses build logs, loads baseline JSON from GitHub Actions cache, writes Markdown table to `$GITHUB_STEP_SUMMARY`. See [standards-and-guidelines.md — Footprint Budgeting](../standards-and-guidelines.md#footprint-budgeting).
 

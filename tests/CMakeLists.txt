@@ -22,11 +22,13 @@ add_executable(tests
     test_brightness_mod.cpp
     test_http_server.cpp
     test_websocket.cpp
+    test_system_info.cpp
     # ModuleRegistrations.cpp compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/modules/ModuleRegistrations.cpp
 )
 target_include_directories(tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(tests PRIVATE core)
+target_compile_definitions(tests PRIVATE FIRMWARE_VERSION="dev")
 
 add_test(NAME tests COMMAND tests)

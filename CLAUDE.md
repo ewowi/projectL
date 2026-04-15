@@ -25,14 +25,14 @@ A cross-platform module runtime for loop-driven processes (targeting ~20ms frame
 
 **PC (CMake):**
 ```sh
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build 2>&1 | tee build-logs/build-pc.log
-cd build && ./projectMM 2>&1 | tee ../build-logs/run-pc.log
+cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
+cd build/pc && ./projectMM 2>&1 | tee ../../build-logs/run-pc.log
 ```
 
 **Tests:**
 ```sh
-build/tests/tests 2>&1 | tee build-logs/run-tests.log
+build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
 ```
 
 **ESP32 (PlatformIO):**
@@ -114,7 +114,7 @@ REGISTER_MODULE(MyModule)  // in ModuleRegistrations.cpp
 
 Framework: doctest (single-header, C++17). Tests live in `tests/test_phase*.cpp`.
 
-Run all tests: `build/tests/tests`
+Run all tests: `build/pc/tests/tests`
 
 Test rules from `standards-and-guidelines.md`:
 - Non-trivial tests only — not compile-only; cover actual behavior (state transitions, output correctness, boundary conditions)

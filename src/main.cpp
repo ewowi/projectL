@@ -8,7 +8,6 @@
 #include "core/ModuleManager.h"
 #include "core/HttpServer.h"
 #include "core/WsServer.h"
-#include "modules/PreviewModule.h"
 #include "frontend/frontend_bundle.h"
 #include <ArduinoJson.h>
 
@@ -118,6 +117,7 @@ void loop() {
 #include <cstdio>
 #include <chrono>
 #include <cstring>
+#include "core/Logger.h"
 
 static uint32_t nowMs() {
     using namespace std::chrono;
@@ -152,15 +152,36 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
 }
 
 int main(int argc, char* argv[]) {
-    bool     verbose = false;
-    uint32_t count   = 0;  // 0 = run forever
+    bool     verbose      = false;
+    uint32_t count        = 0;     // 0 = run forever
+    bool     logLevelSet  = false;
 
     for (int i = 1; i < argc; ++i) {
         if (strcmp(argv[i], "--verbose") == 0 || strcmp(argv[i], "-v") == 0) {
             verbose = true;
         } else if (strcmp(argv[i], "--count") == 0 && i + 1 < argc) {
             count = (uint32_t)atoi(argv[++i]);
+        } else if (strcmp(argv[i], "--log-level") == 0 && i + 1 < argc) {
+            if (logLevelFromString(argv[++i], g_logLevel))
+                logLevelSet = true;
+            else
+                printf("[main] unknown log level '%s'; using default\n", argv[i]);
         }
+    }
+
+    // Log level defaults:
+    //   --count N (CI / automated mode) → Health  (HEALTH lines only, no setup noise)
+    //   server mode (no --count)        → None    (silent; startup printf always shows)
+    //   --verbose                       → Setup   (all lifecycle messages)
+    //   --log-level <name>              → explicit override
+    if (logLevelSet) {
+        // already set above — nothing to do
+    } else if (verbose) {
+        g_logLevel = LogLevel::Setup;
+    } else if (count > 0) {
+        g_logLevel = LogLevel::Health;
+    } else {
+        g_logLevel = LogLevel::None;
     }
 
     printf("projectMM hello\n");
@@ -170,23 +191,20 @@ int main(int argc, char* argv[]) {
     HttpServer    server(80);
     WsServer      ws;
 
-    if (!verbose) scheduler.setHealthInterval(10000000LL, 0);  // disable health checks
+    // In count mode (automated testing) always run health checks so tests can
+    // observe HEALTH lines.  In server mode without --verbose, disable them to
+    // keep the long-running log quiet.
+    if (!verbose && count == 0) scheduler.setHealthInterval(10000000LL, 0);
 
     mm.setup();
     scheduler.setup();
-
-    if (!verbose) {
-        // Suppress PreviewModule tick log via a non-persisted flag so the
-        // logEveryN control value is never modified and state is not corrupted.
-        if (StatefulModule* m = mm.findById("preview1"))
-            static_cast<PreviewModule*>(m)->setLogging(false);
-    }
 
     registerRoutes(mm, server);
     server.begin();
     ws.begin();
 
     printf("[main] HTTP on http://localhost:80  WS on ws://localhost:81\n");
+    fflush(stdout);
 
     uint32_t tick       = 0;
     uint32_t lastWsMs   = 0;

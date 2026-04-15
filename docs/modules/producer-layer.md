@@ -64,7 +64,7 @@ Props are injected by the ModuleManager from the `modules.json "props"` object. 
 
 ## Build and run results
 
-See [build-and-runtime.md](build-and-runtime.md) for consolidated timings across all phases.
+See [build-and-run-01.md](../development/build-and-run-01.md) for consolidated timings across all phases.
 
 **Sprint 5 summary — PC:** ~38 M fps own (no-op loop; measured time is scheduler overhead). **ESP32:** ~1.67 M fps own (~0.6 µs, same reason).
 

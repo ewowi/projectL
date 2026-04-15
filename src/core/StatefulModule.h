@@ -9,16 +9,17 @@
 // Stores a typed pointer to the backing class field so setControl() can write
 // through it without per-tick JSON overhead.
 // See docs/design.md#control-declaration-and-direct-pointer-access.
-enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool };
+enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String };
 
 struct ControlDescriptor {
     const char* key;     // JSON key used by REST / WebSocket and as UI label
-    const char* uiType;  // "slider", "color", "select"
+    const char* uiType;  // "slider", "color", "select", "display"
     CtrlType    type;
     uintptr_t   ptr;     // raw address of the backing field (must outlive descriptor)
+                         // for String: points to a char[] buffer in the module
     float       minVal;
     float       maxVal;
-    float       defVal;  // snapshot of value at addControl() time
+    float       defVal;  // snapshot of value at addControl() time (unused for String)
 };
 
 // StatefulModule — extends Module with JSON-driven configuration, persistence,
@@ -35,6 +36,10 @@ struct ControlDescriptor {
 // setControl()  write a new value through the stored pointer; calls onUpdate().
 // onUpdate()    virtual hook called after setControl() updates the field.
 // getSchema()   populate a JsonObject with name, schema version, and controls array.
+//
+// controls_ is heap-allocated on first addControl() call and grown on demand
+// in steps of 4. Modules that register no controls pay nothing; modules that do
+// only pay for slots they actually use.
 //
 // All four StatefulModule virtuals have default no-op implementations; modules
 // opt in selectively. See docs/design.md#module-lifecycle for rationale.
@@ -61,7 +66,7 @@ public:
     // Stores the address of 'variable' so setControl() can write through it.
     void addControl(float& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 1.0f) {
-        if (controlCount_ >= MaxControls) return;
+        ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::Float,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable
@@ -71,7 +76,7 @@ public:
     // Register a uint8_t control. Call in setup().
     void addControl(uint8_t& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 255.0f) {
-        if (controlCount_ >= MaxControls) return;
+        ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::Uint8,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, (float)variable
@@ -81,7 +86,7 @@ public:
     // Register a uint32_t control. Call in setup().
     void addControl(uint32_t& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 65535.0f) {
-        if (controlCount_ >= MaxControls) return;
+        ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::Uint32,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, (float)variable
@@ -91,10 +96,21 @@ public:
     // Register a bool control. Call in setup().
     void addControl(bool& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 1.0f) {
-        if (controlCount_ >= MaxControls) return;
+        ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::Bool,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable ? 1.0f : 0.0f
+        };
+    }
+
+    // Register a read-only string display control. Call in setup().
+    // 'variable' must be a char[] field inside the module — it must outlive the descriptor.
+    // String controls are display-only; setControl() ignores them.
+    void addControl(char* variable, const char* key, const char* uiType) {
+        ensureCapacity();
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::String,
+            reinterpret_cast<uintptr_t>(variable), 0.0f, 0.0f, 0.0f
         };
     }
 
@@ -102,9 +118,11 @@ public:
     // by the REST/WebSocket handler in phase 10+).
     // Calls onUpdate(key) after the field is written.
     // Returns true if the key was found; false if unknown.
+    // String controls are skipped (display-only; value is set directly by the module).
     bool setControl(const char* key, JsonVariantConst value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
+            if (controls_[i].type == CtrlType::String) return false;
             writeThrough(controls_[i], value.as<float>());
             onUpdate(key);
             return true;
@@ -114,10 +132,11 @@ public:
 
     // Convenience overload for float values — avoids constructing a JsonDocument
     // at the call site (used in tests and by ModuleManager internally).
-    // Returns true if the key was found; false if unknown.
+    // Returns true if the key was found; false if unknown or String type.
     bool setControl(const char* key, float value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
+            if (controls_[i].type == CtrlType::String) return false;
             writeThrough(controls_[i], value);
             onUpdate(key);
             return true;
@@ -145,20 +164,31 @@ public:
         for (uint8_t i = 0; i < controlCount_; ++i) {
             const ControlDescriptor& d = controls_[i];
             JsonObject c = arr.add<JsonObject>();
-            c["key"]     = d.key;
-            c["type"]    = d.uiType;
-            c["min"]     = d.minVal;
-            c["max"]     = d.maxVal;
-            c["default"] = d.defVal;
+            c["key"]  = d.key;
+            c["type"] = d.uiType;
             switch (d.type) {
                 case CtrlType::Float:
-                    c["value"] = *reinterpret_cast<const float*>(d.ptr); break;
+                    c["min"]     = d.minVal;
+                    c["max"]     = d.maxVal;
+                    c["default"] = d.defVal;
+                    c["value"]   = *reinterpret_cast<const float*>(d.ptr); break;
                 case CtrlType::Uint8:
-                    c["value"] = *reinterpret_cast<const uint8_t*>(d.ptr); break;
+                    c["min"]     = d.minVal;
+                    c["max"]     = d.maxVal;
+                    c["default"] = d.defVal;
+                    c["value"]   = *reinterpret_cast<const uint8_t*>(d.ptr); break;
                 case CtrlType::Uint32:
-                    c["value"] = *reinterpret_cast<const uint32_t*>(d.ptr); break;
+                    c["min"]     = d.minVal;
+                    c["max"]     = d.maxVal;
+                    c["default"] = d.defVal;
+                    c["value"]   = *reinterpret_cast<const uint32_t*>(d.ptr); break;
                 case CtrlType::Bool:
-                    c["value"] = *reinterpret_cast<const bool*>(d.ptr); break;
+                    c["min"]     = d.minVal;
+                    c["max"]     = d.maxVal;
+                    c["default"] = d.defVal;
+                    c["value"]   = *reinterpret_cast<const bool*>(d.ptr); break;
+                case CtrlType::String:
+                    c["value"]   = reinterpret_cast<const char*>(d.ptr); break;
             }
         }
     }
@@ -177,6 +207,8 @@ public:
                     out[d.key] = *reinterpret_cast<const uint32_t*>(d.ptr); break;
                 case CtrlType::Bool:
                     out[d.key] = *reinterpret_cast<const bool*>(d.ptr); break;
+                case CtrlType::String:
+                    out[d.key] = reinterpret_cast<const char*>(d.ptr); break;
             }
         }
     }
@@ -193,12 +225,33 @@ public:
 
     uint8_t controlCount() const { return controlCount_; }
 
+    StatefulModule()  = default;
+    ~StatefulModule() override { delete[] controls_; }
+
+    // Modules are owned by unique_ptr and never copied or moved.
+    StatefulModule(const StatefulModule&)            = delete;
+    StatefulModule& operator=(const StatefulModule&) = delete;
+
 protected:
-    static constexpr uint8_t MaxControls = 8;
-    ControlDescriptor controls_[MaxControls] = {};
-    uint8_t           controlCount_          = 0;
+    ControlDescriptor* controls_        = nullptr;
+    uint8_t            controlCount_    = 0;
+    uint8_t            controlCapacity_ = 0;
 
 private:
+    // Grow controls_ buffer by 4 slots when full.
+    // Called before every addControl() insert. Amortises allocation across setup() calls.
+    void ensureCapacity() {
+        if (controlCount_ < controlCapacity_) return;
+        uint8_t newCap = controlCapacity_ + 4;
+        ControlDescriptor* buf = new ControlDescriptor[newCap]{};
+        if (controls_) {
+            memcpy(buf, controls_, controlCount_ * sizeof(ControlDescriptor));
+            delete[] controls_;
+        }
+        controls_       = buf;
+        controlCapacity_ = newCap;
+    }
+
     // Write a float through a typed stored pointer.
     static void writeThrough(const ControlDescriptor& d, float value) {
         switch (d.type) {
@@ -210,6 +263,8 @@ private:
                 *reinterpret_cast<uint32_t*>(d.ptr) = (uint32_t)value; break;
             case CtrlType::Bool:
                 *reinterpret_cast<bool*>(d.ptr) = (value != 0.0f); break;
+            case CtrlType::String:
+                break;  // string display fields are never written via control mutation
         }
     }
 };

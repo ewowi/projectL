@@ -76,8 +76,9 @@ Items raised but deferred to a later release or sprint. Each entry notes **when*
   *Pick up when:* a proof of concept runs on all three platforms — naming after something real is easier than naming a promise.
 - **Repository move.** Transfer from `ewowi/projectMM` to `MoonModules/projectMM`. See [architecture.md](../architecture.md#platform-targets).
   *Pick up when:* the project name is final **and** a proof of concept runs on all platforms with CI/CD in place.
-- **Health check RAM footprint.** Each module implementing `healthReport()` carries a `char[64]` buffer (~64 B / ~80 B on ESP32). The fix is to pass a shared Scheduler-owned scratch buffer instead (`void healthReport(char* buf, size_t len)`), eliminating all per-module allocations. See [Build and Runtime — Backlog](../modules/build-and-runtime.md#backlog--health-check-ram).
+- **Health check RAM footprint.** Each module implementing `healthReport()` carries a `char[64]` buffer (~64 B / ~80 B on ESP32). The fix is to pass a shared Scheduler-owned scratch buffer instead (`void healthReport(char* buf, size_t len)`), eliminating all per-module allocations. See [Build and Runtime — Backlog](build-and-run-01.md#backlog--health-check-ram).
   *Pick up when:* module count grows past 10 and the cumulative RAM cost matters.
+- ~~**`controls_[]` embedded cost grows with `MaxControls`.**~~ **Resolved in Sprint 1c.** `controls_[]` is now a heap-allocated pointer grown lazily in steps of 4 on each `addControl()` call. Modules with 0 controls (ProducerLayer, ConsumerLayer) pay nothing; modules with few controls (SineEffectModule: 2, BrightnessModModule: 1, PreviewModule: 1) allocate only what they need. `MaxControls` is gone; there is no upper bound. See [StatefulModule.h](../../src/core/StatefulModule.h).
 - **Graceful shutdown / forced teardown on ESP32.** `teardown()` is never called during normal Arduino operation — the device loops forever. `saveAllState()` is therefore called at the end of `setup()` to persist initial props on first boot. This covers the startup case but not runtime control changes.
   *Easy fix in place:* `mm.saveAllState()` at end of `setup()` — initial state always persisted.
   *Pick up when:* live control mutation is in place. Wire a **dirty-flag + debounce timer** (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.
@@ -89,6 +90,9 @@ Items raised but deferred to a later release or sprint. Each entry notes **when*
 - **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
 - **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
 - **Layer hierarchy** — layers containing other modules.
+
+- **PC/rPi native system info.** `SystemInfoModule` exposes `cpu_freq_mhz`, `cpu_cores`, `flash_size_mb`, `sdk_version`, and `chip_model`, but these are all 0 or empty on PC and rPi because the Arduino/ESP-IDF APIs are not available. On PC, `heap_free_kb`, `fps`, `uptime_s`, `firmware_version`, and `firmware_date` already work. The rest need platform-specific implementations (e.g. reading `/proc/cpuinfo` and `/proc/meminfo` on Linux, `sysctl` on macOS).
+  *Pick up when:* the project runs in a permanent rPi deployment and accurate hardware metrics are needed for observability.
 
 ### Deferred frontend improvements
 

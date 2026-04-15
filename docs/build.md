@@ -8,7 +8,7 @@
 
 Git hooks are installed automatically:
 
-- **PC:** `cmake -B build` (the configure step) installs the hooks.
+- **PC:** `cmake -B build/pc` (the configure step) installs the hooks.
 - **ESP32:** `platformio run` installs the hooks via `scripts/install_hooks.py`.
 
 The pre-commit hook stages any existing build and run logs before each commit, so logs travel with the code automatically. The build itself is never run by the hook — run it manually first, then commit.
@@ -39,28 +39,28 @@ git config core.hooksPath .githooks
 ## PC Build
 
 ```sh
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build 2>&1 | tee build-logs/build-pc.log
+cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
 ```
 
 ### Run and capture output
 
-The binary reads `modules.json` from its working directory. CMake copies `data/modules.json` to `build/modules.json`, so always run the binary **from the `build/` directory**:
+The binary reads `modules.json` from its working directory. CMake copies `data/modules.json` to `build/pc/modules.json`, so always run the binary **from the `build/pc/` directory**:
 
 ```sh
-cd build && ./projectMM 2>&1 | tee ../build-logs/run-pc.log
+cd build/pc && ./projectMM 2>&1 | tee ../../build-logs/run-pc.log
 ```
 
 By default the binary runs quietly (no per-tick logging). Pass `--verbose` (or `-v`) to enable setup messages, health reports, and the timing table printed after every 1 000 ticks:
 
 ```sh
-cd build && ./projectMM --verbose 2>&1 | tee ../build-logs/run-pc.log
+cd build/pc && ./projectMM --verbose 2>&1 | tee ../../build-logs/run-pc.log
 ```
 
 Pass `--count N` to stop after exactly N ticks (calls teardown and saves state cleanly):
 
 ```sh
-cd build && ./projectMM --verbose --count 1000 2>&1 | tee ../build-logs/run-pc.log
+cd build/pc && ./projectMM --verbose --count 1000 2>&1 | tee ../../build-logs/run-pc.log
 ```
 
 Expected verbose output:
@@ -84,7 +84,7 @@ The HTTP server starts on port 80 (PC: `http://0.0.0.0:80`). Open it in a browse
 ### Run tests and capture output
 
 ```sh
-build/tests/tests 2>&1 | tee build-logs/run-tests.log
+build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
 ```
 
 Expected output:
@@ -185,10 +185,10 @@ All logs live in `build-logs/` and are committed alongside the code so the histo
 
 | File | Contents | Captured by |
 |---|---|---|
-| `build-pc.log` | CMake build output | `cmake --build ... \| tee` |
+| `build-pc.log` | CMake PC build output | `cmake --build build/pc ... \| tee` |
 | `build-esp32.log` | PlatformIO build + RAM/Flash footprint | `platformio run \| tee` |
-| `run-pc.log` | PC runtime output (timing table) | `build/projectMM \| tee` |
-| `run-tests.log` | doctest results (all test cases + assertions) | `build/tests/tests \| tee` |
+| `run-pc.log` | PC runtime output (timing table) | `build/pc/projectMM \| tee` |
+| `run-tests.log` | doctest results (all test cases + assertions) | `build/pc/tests/tests \| tee` |
 | `run-esp32.log` | ESP32 serial output | `scripts/flash-and-monitor.sh` |
 
 The pre-commit hook stages whichever of these exist before each commit.
