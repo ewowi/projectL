@@ -1713,10 +1713,34 @@ scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-20210<span
 scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-20210<span class="w"> </span><span class="m">300</span><span class="w">   </span><span class="c1"># specify port and line count</span>
 </code></pre></div>
 <p>This flashes the firmware and saves the serial output to <code>build-logs/run-esp32.log</code>, which the pre-commit hook will stage automatically on your next commit.</p>
-<p>To flash and monitor interactively (no log capture):</p>
-<div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run<span class="w"> </span>--target<span class="w"> </span>upload
-platformio<span class="w"> </span>device<span class="w"> </span>monitor
+<blockquote>
+<p><strong>Note:</strong> <code>flash-and-monitor.sh</code> auto-detects the upload port. If it picks the wrong one, pass the port explicitly as the first argument.</p>
+</blockquote>
+<p>To flash and monitor interactively (VS Code / PlatformIO IDE style), use two separate steps:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Step 1 — flash only (matches what VS Code &quot;Upload&quot; does)</span>
+~/.local/bin/pio<span class="w"> </span>run<span class="w"> </span>--environment<span class="w"> </span>esp32dev<span class="w"> </span>--target<span class="w"> </span>upload<span class="w"> </span>--upload-port<span class="w"> </span>/dev/cu.usbserial-XXXXX
+
+<span class="c1"># Step 2 — capture serial output (pio device monitor requires an interactive TTY;</span>
+<span class="c1">#           use the platformio Python directly for scripted/log capture use)</span>
+/Users/ewoud/.local/pipx/venvs/platformio/bin/python3<span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;&#39;EOF&#39;</span>
+<span class="s">import serial, time</span>
+<span class="s">with serial.Serial(&#39;/dev/cu.usbserial-XXXXX&#39;, 115200, timeout=1) as s:</span>
+<span class="s">    s.setDTR(False); s.setRTS(True); time.sleep(0.1)</span>
+<span class="s">    s.setRTS(False); time.sleep(0.1)</span>
+<span class="s">    s.reset_input_buffer()</span>
+<span class="s">    deadline = time.time() + 15</span>
+<span class="s">    while time.time() &lt; deadline:</span>
+<span class="s">        line = s.readline()</span>
+<span class="s">        if line:</span>
+<span class="s">            print(line.decode(&#39;utf-8&#39;, errors=&#39;replace&#39;).rstrip(), flush=True)</span>
+<span class="s">EOF</span>
 </code></pre></div>
+<blockquote>
+<p><strong>Why not <code>pio run --target upload --target monitor</code> together?</strong>
+Combining both targets in one <code>pio run</code> invocation works in some environments but fails when the system Python is outside PlatformIO's 3.10–3.13 range (e.g. Homebrew upgraded to 3.14+). Splitting flash and monitor avoids the version check on the monitor step.</p>
+<p><strong>Why not <code>pio device monitor</code>?</strong>
+<code>pio device monitor</code> requires an interactive TTY and fails with <code>termios.error: (19, Operation not supported)</code> in non-interactive shells (CI, Claude Code, background scripts). The <code>python3 -c serial</code> approach works in all contexts.</p>
+</blockquote>
 <h3 id="platformio-python-version">PlatformIO Python version<a class="headerlink" href="#platformio-python-version" title="Permanent link">&para;</a></h3>
 <p>PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), the build will fail with:</p>
 <div class="highlight"><pre><span></span><code>ERROR: Python version must be between 3.10 and 3.13.
