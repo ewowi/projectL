@@ -572,6 +572,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#dynamic-module-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamic Module Management (Runtime Add/Remove)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#module-footprint-budget" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -739,6 +750,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Concurrency Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#multi-core-strategy-moonlight-model-vs-advanced-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-core Strategy: MoonLight model vs. advanced model
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1523,6 +1551,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#dynamic-module-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamic Module Management (Runtime Add/Remove)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#module-footprint-budget" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1691,6 +1730,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Concurrency Model">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#multi-core-strategy-moonlight-model-vs-advanced-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-core Strategy: MoonLight model vs. advanced model
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1839,6 +1895,33 @@
 </code></pre></div>
 <p><strong>State files</strong> live at <code>state/&lt;id&gt;.json</code> alongside the running binary (or in LittleFS root on ESP32). The <code>state/</code> directory is created automatically on first write.</p>
 <p><strong>ModuleManager and Scheduler are kept separate.</strong> The <a href="#module-runtime-core">Scheduler</a> stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public <code>add()</code> / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See <a href="../development/release-01/#sprint-4-pixel-pipeline">Release 1, Sprint 4 — Retrospective</a>.</p>
+<p><strong>Open design question — should ModuleManager be a StatefulModule?</strong> Currently <code>ModuleManager</code> is a plain class, not a <code>StatefulModule</code> subclass. Making it one would mean:
+- "Everything is a module" holds universally — ModuleManager is visible in the UI like any other module
+- Its controls could include <code>module_count</code> (display), add/remove buttons, hot-reload toggle
+- Its config (<code>modules.json</code>) would move to <code>state/modulemanager.json</code>, consistent with all other state files
+- Bootstrapping is unchanged: <code>main.cpp</code> creates ModuleManager directly (not via TypeRegistry) and calls <code>mm.setup()</code>, which self-registers into the Scheduler — the same pattern as today</p>
+<p>The main tension: ModuleManager <em>creates</em> all modules; making it a peer of what it manages is conceptually recursive. In practice this is resolved cleanly — <code>main.cpp</code> constructs it before anything else, so there is no circular dependency at runtime.</p>
+<p><strong>Decision (confirmed): make ModuleManager a StatefulModule in Sprint 5.</strong> The consistency benefit ("everything is a module", UI visibility, uniform state file layout) outweighs the mild conceptual awkwardness. See <a href="../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a> and <a href="../development/release-02/#sprint-5--dynamic-module-management">Release 2 Sprint 5</a>.</p>
+<h3 id="dynamic-module-management">Dynamic Module Management (Runtime Add/Remove)<a class="headerlink" href="#dynamic-module-management" title="Permanent link">&para;</a></h3>
+<p><code>modules.json</code> is the <strong>startup configuration</strong> — it describes which modules exist at boot. It is not the only mechanism. At runtime, modules can be added and removed without reflashing.</p>
+<p><strong>Why this matters:</strong>
+- Users should be able to add or remove effects, layouts, and drivers from the UI without editing JSON.
+- Some modules are inherently dynamic: a ProducerLayer (parent) should be able to create or destroy the effect modules (children) it drives. A ConsumerLayer should control its layout/driver children. A NetworkManager should be able to bring up or tear down an EthernetModule at runtime.
+- Some modules are permanently required on a given platform (e.g. <code>SystemInfoModule</code> on all platforms); others are platform- or hardware-conditional (e.g. <code>WiFiModule</code> is irrelevant on PC, rPi, and ESP32 boards without WiFi). Permanence is a per-module property, not a per-category rule.</p>
+<p><strong>Ownership model:</strong> ModuleManager always owns all modules via <code>unique_ptr</code>. Runtime addition and removal go through ModuleManager — no module creates another module by directly calling <code>new</code>. Parent modules request child creation/destruction through the ModuleManager API.</p>
+<p><strong><code>modules.json</code> stays as the persistence layer.</strong> When a module is added or removed at runtime, the change is written back to <code>modules.json</code> so it survives reboot. The file is the on-disk view of the running configuration, not a read-once startup script.</p>
+<p><strong>Master-detail relationships (MoonLight pattern):</strong> In <a href="https://moonmodules.org/MoonLight/develop/architecture/">MoonLight</a>, a Layer module owns one or more effect modules, and each effect can own one or more sub-effects. The parent module defines the child's props and wiring; the parent's <code>setup()</code> / <code>teardown()</code> drives the children's lifecycle. projectMM carries this pattern forward:</p>
+<div class="highlight"><pre><span></span><code>ProducerLayer (parent)
+  └─ SineEffectModule (child, created by parent)
+  └─ AnotherEffect   (child, created by parent)
+
+ConsumerLayer (parent)
+  └─ LEDDriverModule (child, created by parent)
+
+NetworkManager (parent)
+  └─ EthernetModule  (child, created on demand)
+</code></pre></div>
+<p><strong>Implementation status:</strong> <code>modules.json</code> is parsed at boot (implemented). Runtime <code>addModule()</code> / <code>removeModule()</code> API on <code>ModuleManager</code> is planned in <a href="../development/release-02/#sprint-5--dynamic-module-management">Release 2 Sprint 5</a>. The <code>permanent</code> flag on <code>ModuleManager::Entry</code> (set by a field in <code>modules.json</code> or by module self-declaration) gates <code>removeModule</code> — permanent modules cannot be removed at runtime. Parent-driven child lifecycle is a later step once the flat add/remove API is stable. See also <a href="../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a>.</p>
 <h3 id="module-footprint-budget">Module Footprint Budget<a class="headerlink" href="#module-footprint-budget" title="Permanent link">&para;</a></h3>
 <p>projectMM is designed for a system where <strong>the module count grows without bound</strong> — tens or hundreds of modules, each with a UI, each persisted, each contributing to flash and heap. The per-module footprint must stay minimal so the platform can support that scale.</p>
 <p><strong>Design targets per module (ESP32 classic as the tightest platform):</strong></p>
@@ -1989,9 +2072,9 @@
 <td>320 KB heap, 1.3 MB app flash. Every feature is costed against this.</td>
 </tr>
 <tr>
-<td>ESP32-S3</td>
+<td>ESP32-S3 (N16R8)</td>
 <td>Primary production embedded target</td>
-<td>PSRAM support, USB-OTG, faster CPU. Same core binary as classic.</td>
+<td>PSRAM support, USB-OTG, faster CPU. Same core binary as classic. First physical S3 board: N16R8 (16 MB flash, 8 MB PSRAM).</td>
 </tr>
 <tr>
 <td>ESP32-P4</td>
@@ -2027,7 +2110,13 @@
 <li><strong>Consumers</strong> (driver Modules) flush that buffer to real-world I/O on another core/thread.</li>
 <li>A <strong>double buffer</strong> between producers and consumers lets both sides run in parallel without blocking each other.</li>
 </ul>
-<p>On ESP32 (dual-core), producers are pinned to one FreeRTOS core and consumers to the other. On PC and rPi, they run on separate threads. This model was proven in MoonLight (see <a href="https://moonmodules.org/MoonLight/develop/architecture/">MoonLight architecture</a>) and is carried forward.</p>
+<p>On ESP32 (dual-core), the goal is to exploit both Xtensa LX6 cores — the WiFi/BLE stack occupies Core 0 by default, leaving Core 1 for the application. The question is how to split Module work across them.</p>
+<h3 id="multi-core-strategy-moonlight-model-vs-advanced-model">Multi-core Strategy: MoonLight model vs. advanced model<a class="headerlink" href="#multi-core-strategy-moonlight-model-vs-advanced-model" title="Permanent link">&para;</a></h3>
+<p><strong>MoonLight's approach (proven, simpler):</strong> all producer (effect) Modules run on Core 1; all consumer (driver/output) Modules run on Core 0. The atomic <code>Channel*</code> hand-off between ProducerLayer and ConsumerLayer provides the synchronisation point. This is what <a href="https://moonmodules.org/MoonLight/develop/architecture/">MoonLight does in practice</a> — see also <a href="https://github.com/MoonModules/MoonLight/blob/main/src/main.cpp">MoonLight main.cpp</a> for the <code>xTaskCreatePinnedToCore</code> calls. On PC and rPi the same split maps to two threads.</p>
+<p><strong>Advanced model (our target):</strong> per-Module <code>"core"</code> assignment in <code>modules.json</code> — any Module can be pinned to any core. This allows finer-grained load balancing as Module count grows (e.g. pin a compute-heavy SineEffectModule to Core 1 and a fast BrightnessModModule to Core 0 to avoid head-of-line blocking). The <code>Scheduler</code> already stores a <code>cores_</code> vector alongside <code>modules_</code>; dispatch via <code>xTaskCreatePinnedToCore</code> is the missing piece.</p>
+<p><strong>Current state (Release 2, Sprint 4):</strong> <code>"core"</code> is parsed and stored but not yet dispatched — all Modules run on Core 1. The infrastructure is in place; FreeRTOS dispatch is the next step. See <a href="../development/#deferred-implementation">Release 2 backlog</a> and <a href="../development/release-02/#sprint-4--multi-core-execution">Sprint 4 retrospective</a>.</p>
+<p><strong>Pragmatic path forward:</strong> start with the MoonLight producer/consumer split (proven, two tasks, simple hand-off), then generalise to per-Module core assignment once the simpler model runs stably. Do not try to solve the general case first.</p>
+<p>On PC and rPi, <code>std::thread</code> with one thread per <code>"core"</code> group replaces <code>xTaskCreatePinnedToCore</code>. The <code>cores_</code> vector is the same on all platforms; only the dispatch mechanism differs.</p>
 <hr />
 <h2 id="state-persistence">State Persistence<a class="headerlink" href="#state-persistence" title="Permanent link">&para;</a></h2>
 <p>Module state (settings, presets, runtime values a Module chooses to expose) must survive restarts on all platforms and must be observable by other parts of the system as it changes.</p>

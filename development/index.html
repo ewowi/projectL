@@ -1069,6 +1069,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint Lifecycle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint Lifecycle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-pre-sprint-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — Pre-sprint analysis
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-implementation-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Implementation prompt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-qa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Q&amp;A
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-watch-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Watch the run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-approve-or-redirect-tool-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5 — Approve or redirect tool calls
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6-sprint-close" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6 — Sprint close
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#style" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1317,6 +1400,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-lifecycle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint Lifecycle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint Lifecycle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#step-1-pre-sprint-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 1 — Pre-sprint analysis
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-2-implementation-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 2 — Implementation prompt
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-3-qa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 3 — Q&amp;A
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-watch-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Watch the run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-5-approve-or-redirect-tool-calls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 5 — Approve or redirect tool calls
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-6-sprint-close" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 6 — Sprint close
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#style" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1454,6 +1620,40 @@
 <li><strong>Open to contributors.</strong> The project welcomes pull requests from day one. The sprint structure, backlog, and documentation are designed so a new contributor (human or AI) can find meaningful work and understand why decisions were made.</li>
 </ul>
 <hr />
+<h2 id="sprint-lifecycle">Sprint Lifecycle<a class="headerlink" href="#sprint-lifecycle" title="Permanent link">&para;</a></h2>
+<p>This is the standard sequence for running a sprint — followed by the maintainer and by AI coding assistants alike. Each step has a prompt or action associated with it.</p>
+<h3 id="step-1-pre-sprint-analysis">Step 1 — Pre-sprint analysis<a class="headerlink" href="#step-1-pre-sprint-analysis" title="Permanent link">&para;</a></h3>
+<p>Before the implementation prompt, raise any observations, findings, or new requirements that have come up since the last sprint. These are analysed, documented in the relevant docs (<code>architecture.md</code>, <code>design.md</code>, <code>implementation.md</code>, backlog), and linked from the sprint section.</p>
+<blockquote>
+<p><em>Prompt pattern:</em> "Before starting the next sprint, I have a few things to analyse — add them to the relevant docs and link from this sprint: [list]"</p>
+</blockquote>
+<h3 id="step-2-implementation-prompt">Step 2 — Implementation prompt<a class="headerlink" href="#step-2-implementation-prompt" title="Permanent link">&para;</a></h3>
+<p>Kick off the sprint with a standard prompt that includes:
+- Which sprint to implement
+- Check previous retrospectives and backlog for relevant deferred items
+- Ask clarifying questions before starting; update the scope or architecture/design/implementation docs based on answers
+- When done: ask to build and run on PC and ESP32, run the tests, capture and analyse logs, update <code>build-and-run-02.md</code>, and prove that the issues targeted by the sprint are resolved
+- After build-and-run: add Result, DoD verification, and Retrospective to the sprint section
+- If new modules were created: add a doc page in <code>docs/modules/</code> and register it in <code>mkdocs.yml</code></p>
+<blockquote>
+<p><em>Prompt pattern:</em> "Implement Release X Sprint Y. Check previous retrospectives and the backlog for anything relevant. Ask me any questions and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update <code>build-and-run-02.md</code>, and prove the sprint issues are solved. Then add Result, DoD, and Retrospective."</p>
+</blockquote>
+<h3 id="step-3-qa">Step 3 — Q&amp;A<a class="headerlink" href="#step-3-qa" title="Permanent link">&para;</a></h3>
+<p>The AI asks scoping questions; the maintainer answers. Answers narrow the scope, defer to backlog, or confirm. This keeps sprints small and reviewable. Aim to focus on small steps, so if alternitives are presented answer with: do the most simple alternative first and add the more complex items to future sprints or to the backlog.</p>
+<h3 id="step-4-watch-the-run">Step 4 — Watch the run<a class="headerlink" href="#step-4-watch-the-run" title="Permanent link">&para;</a></h3>
+<p>While the AI builds and runs, monitor progress in the git client (e.g. GitKraken): stage files as they appear to get a clearer view of what has changed. Use the diff view to verify that only the expected files are touched.</p>
+<h3 id="step-5-approve-or-redirect-tool-calls">Step 5 — Approve or redirect tool calls<a class="headerlink" href="#step-5-approve-or-redirect-tool-calls" title="Permanent link">&para;</a></h3>
+<p>When the AI requests permission for a tool call (shell command, file write, etc.):
+- <strong>Yes</strong> — approve if the action looks correct.
+- <strong>Other</strong> — redirect with a reason if the approach is wrong or unsafe.
+- <strong>Never approve <code>git commit</code></strong> — always evaluate the staged changes yourself first and do the commit manually after review.</p>
+<h3 id="step-6-sprint-close">Step 6 — Sprint close<a class="headerlink" href="#step-6-sprint-close" title="Permanent link">&para;</a></h3>
+<p>Before committing, verify the sprint is complete:
+If complete, ask AI rdo the commit with a descriptive commit message.</p>
+<blockquote>
+<p><em>Prompt (maintainer will ask AI!):</em> "Did we finish this sprint? Anything else before commit? if not please run the commit command with a descriptive message"</p>
+</blockquote>
+<hr />
 <h2 id="style">Style<a class="headerlink" href="#style" title="Permanent link">&para;</a></h2>
 <p>This section uses <strong>we</strong> throughout (not "I"). projectMM is intended as a community project from day one, and the voice should reflect that. Personal anecdotes and single-maintainer history belong in the Background section of the home page, framed as <em>learnings</em>, not as authorship.</p>
 <hr />
@@ -1479,7 +1679,13 @@
 </tr>
 <tr>
 <td><a href="release-02/">Release 2</a></td>
-<td>Observable, Testable, and Contributor-Ready</td>
+<td>Observable, Testable, and Module-Managed</td>
+<td>In Progress</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="release-03/">Release 3</a></td>
+<td>Contributor-Ready and Hardware-Expanded</td>
 <td>Planning</td>
 <td>—</td>
 </tr>
@@ -1515,20 +1721,21 @@
   <em>Easy fix in place:</em> <code>mm.saveAllState()</code> at end of <code>setup()</code> — initial state always persisted.
   <em>Pick up when:</em> live control mutation is in place. Wire a <strong>dirty-flag + debounce timer</strong> (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.</li>
 <li><strong>WiFiModule.</strong> WiFi connect as a <code>StatefulModule</code> with <code>ssid</code>, <code>password</code>, <code>ip_address</code>, <code>signal_db</code>, and <code>status</code> controls. Password marked <code>sensitive: true</code> (omitted from WebSocket push). <code>onUpdate()</code> triggers reconnect on credential change. Platform: ESP32 only.
-  <em>Pick up in:</em> <a href="release-02/#sprint-7">Release 2 Sprint 7</a>.</li>
+  <em>Pick up in:</em> <a href="release-02/#sprint-8">Release 2 Sprint 8</a>.</li>
 <li><strong>Multi-board CI test rig.</strong> USB hub (16 ports) with classic, S3, and P4 ESP32 boards. <code>scripts/multi-board-run.sh</code> iterates the port list, flashes each variant, captures boot output, asserts health. See <a href="../implementation/#multi-board-ci">implementation.md — Multi-board CI</a>.
   <em>Pick up when:</em> USB hub assembled and at least two board variants available.</li>
 <li><strong>Sensitive control flag (<code>sensitive: true</code>).</strong> Controls marked sensitive render as password inputs, are omitted from WebSocket state pushes, and are excluded from <code>getModulesJson()</code> responses. Minimum viable credential handling for WiFiModule.
-  <em>Pick up in:</em> <a href="release-02/#sprint-7">Release 2 Sprint 7</a>.</li>
+  <em>Pick up in:</em> <a href="release-02/#sprint-8">Release 2 Sprint 8</a>.</li>
 <li><strong>FastLED integration</strong> and a real LED driver Module.</li>
 <li><strong>rPi and Linux/Windows PC builds</strong> added to CI.</li>
 <li><strong>3D layouts and effects.</strong></li>
 <li><strong>Richer module manifest</strong> (tags, capabilities, platform constraints) — including <code>"platforms"</code> field to declare ESP32-S3/P4 requirements.</li>
-<li><strong>Runtime add/remove</strong> of modules from the UI (startup-time config only for now).</li>
+<li><strong>Runtime add/remove of modules from the UI.</strong> <em>Flat API and REST endpoints addressed in <a href="release-02/#sprint-5--dynamic-module-management">Release 2 Sprint 5</a>. Parent-driven child lifecycle (ProducerLayer → effects, ConsumerLayer → drivers) deferred.</em></li>
 <li><strong>Workflow / prerequisite hints</strong> — pointing the user at modules they need to configure before others can run.</li>
 <li><strong>Consolidating ModuleManager and Scheduler</strong>, or letting one implement the other. Revisit when we have experience with both.</li>
+<li><strong>Module footprint optimization — move non-hot-path metadata to JSON only.</strong> Sprint 5 adds <code>isPermanent()</code> as a virtual method on <code>StatefulModule</code> (Option A — class-declared). In a future release, non-hot-path properties (permanent flag, platform constraints, display label, category, capabilities) could be stripped from the compiled class and stored only in the JSON config / module manifest, reducing per-class static size. The hot path (setup/loop/teardown, controls, KvStore) stays in C++; everything else is data. <em>Pick up in Release 3 when module count and footprint budgets make this optimization worthwhile.</em></li>
 <li>
-<p><strong>Layer hierarchy</strong> — layers containing other modules.</p>
+<p><strong>Layer hierarchy</strong> — layers containing other modules. <em>Addressed in <a href="release-02/#sprint-6--parent-child-module-hierarchy">Release 2 Sprint 6</a>.</em></p>
 </li>
 <li>
 <p><strong>PC/rPi native system info.</strong> <code>SystemInfoModule</code> exposes <code>cpu_freq_mhz</code>, <code>cpu_cores</code>, <code>flash_size_mb</code>, <code>sdk_version</code>, and <code>chip_model</code>, but these are all 0 or empty on PC and rPi because the Arduino/ESP-IDF APIs are not available. On PC, <code>heap_free_kb</code>, <code>fps</code>, <code>uptime_s</code>, <code>firmware_version</code>, and <code>firmware_date</code> already work. The rest need platform-specific implementations (e.g. reading <code>/proc/cpuinfo</code> and <code>/proc/meminfo</code> on Linux, <code>sysctl</code> on macOS).
@@ -1538,10 +1745,40 @@
 <p><strong>Human-readable control labels.</strong> Currently the <code>key</code> field doubles as the UI label (e.g. <code>"heap_free_kb"</code> is displayed as-is). Adding a separate <code>"label"</code> field (e.g. <code>"Heap Free (KB)"</code>) to the control schema would let the frontend show polished names without changing JSON keys (which are a public API). Requires updating <code>ControlDescriptor</code>, <code>addControl()</code> overloads, <code>getSchema()</code>, and every <code>addControl()</code> call site.
   <em>Pick up when:</em> the module count grows and raw key names become a usability friction point in the UI.</p>
 </li>
+<li>
+<p><strong>String display controls not rendered in UI.</strong> <code>SystemInfoModule</code> registers <code>platform_version</code> (and other string identity fields) as <code>"display"</code> type string controls, but the frontend's <code>renderControl()</code> currently renders all <code>"display"</code> controls as numeric fields (<code>toFixed(2)</code>). String-valued display controls (firmware version, SDK version, chip model, platform version) need a separate render path that shows the raw string value, not a number. See <a href="../design/#schema-v01-walking-skeleton">design.md — Schema</a>.
+  <em>Pick up in:</em> Sprint 6 or the first sprint that focuses on UI polish.</p>
+</li>
+<li>
+<p><strong>FreeRTOS Core 0 dispatch.</strong> <code>Scheduler::cores_</code> vector is populated from <code>modules.json</code> <code>"core"</code> fields (Sprint 4) but modules are not yet dispatched to separate FreeRTOS tasks. The next step is <code>xTaskCreatePinnedToCore</code> — one task per core group, synchronised via the existing <code>std::atomic&lt;Channel*&gt;</code> hand-off in <code>ProducerLayer</code>. Start with the MoonLight producer/consumer split (producers on Core 1, consumers on Core 0); generalise to per-Module assignment once that runs stably. See <a href="../architecture/#multi-core-strategy-moonlight-model-vs-advanced-model">architecture.md — Multi-core Strategy</a>.
+  <em>Pick up when:</em> WiFiModule is stable (Core 0 is already used by WiFi; pinning consumers there needs careful priority tuning).</p>
+</li>
+<li>
+<p><strong>Pending-writes queue.</strong> HTTP handler calls <code>setModuleControl()</code> while holding <code>controlMutex_</code>. Under high request rates this locks out the scheduler's <code>getStateJson()</code> call on every WS broadcast. A pending-writes queue (HTTP handler enqueues, scheduler drains at start of tick) removes the mutex from the hot path entirely.
+  <em>Pick up when:</em> profiling shows mutex contention is measurable at realistic request rates.</p>
+</li>
+<li>
+<p><strong>ESP32 WebSocket intermittency.</strong> After flashing, the WS connection sometimes works on first page load, then fails on F5, then works on the next F5. The pattern suggests a race between the browser's fast reconnect and the WS server's accept loop after a page reload — ESPAsyncWebServer may not fully tear down the previous connection before the new handshake arrives. Workaround: the client-side reconnect backoff (Sprint 3) reduces the visible frequency. Root cause needs confirmation with a packet capture or more aggressive reconnect testing.
+  <em>Pick up when:</em> a reliable repro sequence is found; add a hardware-in-the-loop integration test that F5-reloads the page and asserts the WS connects within 3 s.</p>
+</li>
+<li>
+<p><strong>ESP32-S3 N16R8 board support.</strong> Add a <code>[env:esp32s3_n16r8]</code> PlatformIO environment for the ESP32-S3 N16R8 (16 MB flash, 8 MB PSRAM). Verify PSRAM initialisation, adjust flash/RAM budget expectations, add to the CI matrix and board farm scripts. See <a href="../architecture/#platform-targets">architecture.md — Platform Targets</a> and <a href="../implementation/#multi-board-ci">implementation.md — Multi-board CI</a>.
+  <em>Pick up when:</em> the physical N16R8 board is available for testing.</p>
+</li>
+<li>
+<p><strong>Board farm port management.</strong> <code>platformio.ini</code> hardcodes <code>upload_port</code> / <code>monitor_port</code>; <code>.claude/esp32_port</code> stores the current session's port separately. As the farm grows, a <code>scripts/detect-ports.sh</code> should enumerate connected boards (by USB descriptor or udev rule), write a <code>ports.json</code> listing each board's port, variant, and name, and let flash/monitor commands select by name or index. See <a href="../implementation/#multi-board-ci-hardware-farm">implementation.md — Port discovery</a>.
+  <em>Pick up when:</em> a second board is added to the farm.</p>
+</li>
 </ul>
 <h3 id="deferred-frontend-improvements">Deferred frontend improvements<a class="headerlink" href="#deferred-frontend-improvements" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Alternative frontend technologies</strong> — Svelte 5 (compiled, reactive, rich component ecosystem including folder trees and node-graph views; requires Node.js in build pipeline) and CDN-hosted widget libraries (e.g. jqWidgets, Alpine.js; require client internet access, not suitable for standalone ESP32 operation). Evaluate with flash cost measurements when the plain HTML frontend becomes a scaling bottleneck.</li>
+<li>
+<p><strong>WebSocket pause when browser tab is hidden.</strong> When the page is not visible (<code>document.hidden</code>), the server continues pushing frames that the browser queues but the UI never renders — wasting bandwidth and ESP32 CPU. Use the Page Visibility API (<code>visibilitychange</code> event) to pause WS frame processing while hidden and resume on focus. For ESP32 bandwidth budgets, closing and reopening the connection is an option; the existing reconnect backoff handles re-establishment. See <a href="../design/#websocket-bandwidth-management--browser-focusblur">design.md — WebSocket Bandwidth Management</a>.
+  <em>Pick up when:</em> the first user reports bandwidth or battery impact from background tabs, or when preview pixel frames make the WS stream meaningfully large.</p>
+</li>
+<li>
+<p><strong>Alternative frontend technologies</strong> — Svelte 5 (compiled, reactive, rich component ecosystem including folder trees and node-graph views; requires Node.js in build pipeline) and CDN-hosted widget libraries (e.g. jqWidgets, Alpine.js; require client internet access, not suitable for standalone ESP32 operation). Evaluate with flash cost measurements when the plain HTML frontend becomes a scaling bottleneck.</p>
+</li>
 <li><strong>Navigation structure beyond flat list</strong> — a menu or tab bar grouping modules by <code>category</code>, collapsible sections, or a sidebar. Pick up when the module count makes the flat list unwieldy (rule of thumb: &gt;10 active modules on a single page).</li>
 <li><strong>Live control values on page load</strong> — <code>GET /api/modules</code> currently returns the last-saved value from <code>state/&lt;id&gt;.json</code>. Returning the truly live in-memory field value requires either a synchronous read from the scheduler hot path (lock concerns) or routing through the WebSocket push path.</li>
 <li><strong>CMake auto-rebuild of the frontend</strong> — wire the <code>frontend_bundle.h</code> generator as a CMake <code>DEPENDS</code> target so any change to <code>src/frontend/</code> triggers a rebuild without a manual step. Low priority while the frontend is small; add when frontend edits are frequent.</li>
