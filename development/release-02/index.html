@@ -15,8 +15,10 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/development/release-02/">
       
       
-        <link rel="prev" href="../release-01/">
+        <link rel="prev" href="../build-and-run-01/">
       
+      
+        <link rel="next" href="../build-and-run-02/">
       
       
         
@@ -669,34 +671,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/build-and-runtime/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../modules/stateful-module/" class="md-nav__link">
         
   
@@ -914,6 +888,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1038,6 +1040,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../build-and-run-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -1128,6 +1158,17 @@
     <span class="md-ellipsis">
       
         Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qa-design-decisions-made-during-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q&amp;A — Design decisions made during planning
       
     </span>
   </a>
@@ -1431,6 +1472,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build-and-run-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1492,6 +1561,17 @@
     <span class="md-ellipsis">
       
         Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#qa-design-decisions-made-during-planning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q&amp;A — Design decisions made during planning
       
     </span>
   </a>
@@ -1827,7 +1907,7 @@
 <td>Sprints 1–2</td>
 </tr>
 <tr>
-<td>Integration testing: tests stop at <code>build/tests/tests</code></td>
+<td>Integration testing: tests stop at <code>build/pc/tests/tests</code></td>
 <td>Sprints 3–4</td>
 </tr>
 <tr>
@@ -1837,7 +1917,7 @@
 </tbody>
 </table>
 <p><strong>Backlog items addressed in this release:</strong>
-- Health check RAM: shared scratch buffer (from <a href="../../modules/build-and-runtime/#backlog--health-check-ram">build-and-runtime.md backlog</a>)
+- Health check RAM: shared scratch buffer (from <a href="../build-and-run-01/#backlog--health-check-ram">build-and-run-01.md backlog</a>)
 - Dirty-flag + debounce state save (from <a href="../#backlog">index.md backlog</a>)
 - Live control values on page load (from <a href="../#backlog">index.md backlog</a>)
 - KvStore spinlock for dual-core safety (from <a href="../../modules/key-value/#backlog">key-value.md backlog</a>)</p>
@@ -1863,37 +1943,265 @@
 <li>Define log <em>levels</em>: <code>SETUP</code>, <code>HEALTH</code>, <code>TIMING</code>, <code>STATE</code>, <code>DEBUG</code>. Each line carries a prefix tag.</li>
 <li>Provide a <code>--log-level</code> flag (PC) and a compile-time filter (ESP32) to suppress levels below a threshold.</li>
 <li>Default for <code>--count N</code> runs (used in test scripts): <code>TIMING</code> + <code>HEALTH</code> only — no setup chatter.</li>
-<li>Health check RAM fix: move <code>char[64]</code> buffer out of each module into a single Scheduler-owned scratch buffer (see <a href="../../modules/build-and-runtime/#backlog--health-check-ram">backlog item</a>).</li>
+<li>Health check RAM fix: move <code>char[64]</code> buffer out of each module into a single Scheduler-owned scratch buffer (see <a href="../build-and-run-01/#backlog--health-check-ram">backlog item</a>).</li>
 </ul>
 <p><strong>Definition of Done:</strong>
 - <code>SystemInfoModule</code> runs on PC and ESP32, shows live heap and fps in the frontend
 - <code>printSizes()</code> shows both static and dynamic columns; <code>ProducerLayer</code> dynamic size is correct
 - <code>./build/projectMM --count 1000</code> produces clean, parseable output with no setup noise
 - All existing 85 tests still pass; new tests cover <code>SystemInfoModule</code> health report and <code>heapSize()</code> accounting</p>
+<h3 id="qa-design-decisions-made-during-planning">Q&amp;A — Design decisions made during planning<a class="headerlink" href="#qa-design-decisions-made-during-planning" title="Permanent link">&para;</a></h3>
+<p><strong>Q1: How should <code>SystemInfoModule</code> expose its sampled values in the frontend?</strong></p>
+<p>Options considered:
+- A) Add a <code>"display"</code> uiType: rendered as a read-only green text span, live-updated via WebSocket, never POST'd.
+- B) Extend the existing slider renderer to support a <code>readonly</code> attribute.
+- C) Dedicated template block rendered outside the module card grid.</p>
+<p><strong>Decision: A.</strong> A new <code>type: "display"</code> keeps the schema self-describing and the renderer generic. The frontend's <code>buildControl()</code> adds an <code>else if (ctrl.type === 'display')</code> branch — no per-module HTML. The WebSocket live-update handler already selects by <code>data-mid</code>/<code>data-key</code>; adding a <code>data-disp</code> selector required two lines.</p>
+<hr />
+<p><strong>Q2: Should <code>SystemInfoModule</code> provide a named push API so other modules can append key/value pairs to its health line?</strong></p>
+<p>Options considered:
+- A) Basic stats only (fps, heap, uptime) in Sprint 1; push API deferred to backlog.
+- B) A <code>syslog(key, value)</code> static method other modules call in <code>loop()</code>.</p>
+<p><strong>Decision: A.</strong> Implementing the push API before <code>SystemInfoModule</code> itself is proven would couple modules unnecessarily. Deferred to backlog — logged in <a href="../#backlog">index.md</a> as "SystemInfoModule named-push syslog API".</p>
+<hr />
+<p><strong>Q3: How to structure the logging system (<code>g_logLevel</code>, macros, Logger class)?</strong></p>
+<p>Options considered:
+- A) Global variable <code>LogLevel g_logLevel</code> with inline <code>LOG_*</code> macros — zero overhead at call sites when level is below threshold; no per-class boilerplate.
+- B) A <code>Logger</code> class with instance methods, category filtering, and sink injection.</p>
+<p><strong>Decision: A</strong> for Sprint 1. The global + macro approach is appropriate for a single-process embedded runtime and matches how Arduino/ESP-IDF logging works. A proper <code>Logger</code> class (option B) is in the backlog for Sprint 2 or later if per-module log routing becomes necessary.</p>
+<hr />
 <h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>Tests:</strong> 99 passed, 0 failed (was 85 before Sprint 1; +14 new tests in <code>test_system_info.cpp</code>).</p>
+<p><strong>Timings (PC, --count 5000):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>avg ms</th>
+<th>fps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProducerLayer (×2)</td>
+<td>~0.000</td>
+<td>~36M</td>
+</tr>
+<tr>
+<td>SineEffectModule</td>
+<td>0.0012</td>
+<td>~817K</td>
+</tr>
+<tr>
+<td>BrightnessModModule</td>
+<td>0.0013</td>
+<td>~772K</td>
+</tr>
+<tr>
+<td>ConsumerLayer</td>
+<td>0.0011</td>
+<td>~916K</td>
+</tr>
+<tr>
+<td>PreviewModule</td>
+<td>~0.000</td>
+<td>~21M</td>
+</tr>
+<tr>
+<td>SystemInfoModule</td>
+<td>0.0001</td>
+<td>~20M</td>
+</tr>
+<tr>
+<td><strong>total tick</strong></td>
+<td><strong>0.0038</strong></td>
+<td><strong>~266K</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Memory footprint (PC, --count 5000):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>static</th>
+<th>heap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProducerLayer (×2)</td>
+<td>448 B</td>
+<td>1536 B each</td>
+</tr>
+<tr>
+<td>SineEffectModule</td>
+<td>424 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>BrightnessModModule</td>
+<td>416 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ConsumerLayer</td>
+<td>488 B</td>
+<td>768 B</td>
+</tr>
+<tr>
+<td>PreviewModule</td>
+<td>424 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SystemInfoModule</td>
+<td>440 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td><strong>3088 B</strong></td>
+<td><strong>3840 B</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of Done — verification:</strong>
+- <code>SystemInfoModule</code> runs on PC, shows live fps/heap/uptime in the frontend as <code>display</code> controls ✓
+- <code>printSizes()</code> shows both static and dynamic columns; ProducerLayer dynamic size correct (1536 B = 2×16×16×3) ✓
+- <code>--count 5000</code> output is clean: only HEALTH and TIMING lines, no setup noise ✓
+- 99 tests pass; new tests cover LogLevel, logLevelFromString, heapSize, healthReport buffer API, SystemInfoModule lifecycle ✓</p>
 <h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>What went well:</strong>
+- The <code>display</code> uiType integrates cleanly: the frontend schema interpreter required ~15 lines of new code.
+- The shared scratch buffer (<code>healthScratch_[64]</code> in Scheduler) eliminates per-module heap for health reporting without any visible API change to callers.
+- Auto-quiet mode (<code>--count N</code> → default <code>Health</code> log level) makes CI output immediately parseable.
+- <code>heapSize()</code> as a separate virtual from <code>classSize()</code> keeps the separation clean: static layout vs. dynamic allocation.</p>
+<p><strong>What was harder than expected:</strong>
+- The <code>test_health_checks.cpp</code> tests used the old <code>const char* healthReport()</code> API — updating to <code>void healthReport(char*, size_t)</code> required a targeted patch to three call sites.
+- <code>Logger.cpp</code> was not added to the core library <code>CMakeLists.txt</code> initially, causing a linker error that was the last step to resolve.</p>
+<p><strong>Seeds for Sprint 2:</strong>
+- <code>SystemInfoModule</code> on ESP32 needs <code>heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)</code> — wired with <code>#ifdef ARDUINO</code> but not yet tested on hardware.
+- The push-API / syslog question (Q2 above) remains open for contributor ergonomics.
+- Log output still mixes setup and state logs in verbose mode — a <code>Logger</code> class with per-category filters would help larger deployments.</p>
 <hr />
 <h2 id="sprint-2-state-controls-and-persistence">Sprint 2 — State, Controls, and Persistence<a class="headerlink" href="#sprint-2-state-controls-and-persistence" title="Permanent link">&para;</a></h2>
 <h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> make the control layer complete and reliable — live values reach the frontend on page load, state changes survive restarts without hammering flash, and the frontend reflects the true in-memory state of the running system.</p>
 <p><strong>Part A — Live control values on page load:</strong></p>
-<p><code>GET /api/modules</code> currently returns the last-saved value from <code>state/&lt;id&gt;.json</code>, not the live in-memory value. A module that has been running for an hour may have controls that differ from what is on disk.</p>
-<p>Route <code>GET /api/modules</code> through <code>ModuleManager::getModulesJson()</code>, which already serialises controls from the live control array. No scheduler locking needed — reads are already safe on the hot path. Add a test that mutates a control via <code>POST /api/control</code>, then verifies the new value appears in the next <code>GET /api/modules</code> response.</p>
+<p><code>GET /api/modules</code> already routes through <code>ModuleManager::getModulesJson()</code>, which reads live in-memory field values via pointer dereference — not from <code>state/&lt;id&gt;.json</code>. Sprint 2 adds the missing unit test that proves this: mutate a control via <code>setModuleControl()</code>, call <code>getModulesJson()</code>, assert the returned value matches the mutation without any file round-trip.</p>
 <p><strong>Part B — Dirty-flag + debounce state save:</strong></p>
-<p><code>saveAllState()</code> currently writes on <code>setup()</code> end and <code>teardown()</code>. A slider moved 20 times in a second writes 20 times to flash on ESP32 (wear + latency).</p>
-<p>Add a <code>dirty_</code> flag to <code>ModuleManager</code>. Set it whenever <code>setModuleControl()</code> succeeds. In the main loop, call <code>mm.flushIfDirty()</code> — which saves only if dirty and at least 2 s have elapsed since the last write. Clears the flag after writing. On ESP32 this keeps flash writes bounded regardless of how fast the UI sends updates.</p>
+<p><code>dirty_</code> flag and <code>flushIfDirty()</code> were wired in an earlier sprint. Sprint 2 raises the debounce window from 500 ms to 2 000 ms (matching the "at most one flash write per 2 s" goal), makes the window configurable via <code>setDebounceMs()</code> so tests can set it to 0 for immediate-flush assertions, and adds a test that verifies the state file is actually written with the new value.</p>
 <p><strong>Part C — Control schema completeness:</strong></p>
-<p>Audit all modules against the control schema: every exposed parameter must have a declared min/max/step and a human-readable label. Missing declarations are a documentation bug. Add a <code>validateControls()</code> call in the test suite that checks all registered modules against the schema.</p>
+<p>Audit all modules against the control schema. Every slider control must have <code>min &lt; max</code>; every control must have a non-empty key. A <code>validateControls</code> test runs <code>getModulesJson()</code> across all live modules and asserts these invariants. Human-readable labels deferred to backlog — key names (e.g. <code>"heap_free_kb"</code>) are sufficient for now.</p>
 <p><strong>Definition of Done:</strong>
-- <code>GET /api/modules</code> returns live in-memory values, verified by a new integration test
-- Rapid <code>POST /api/control</code> calls result in at most one flash write per 2 s on ESP32
-- All module controls have min/max/step/label; <code>validateControls()</code> test passes</p>
+- <code>getModulesJson()</code> live-value round-trip verified by a new test
+- Debounce raised to 2 s; <code>setDebounceMs(0)</code> allows test to verify file write without sleeping
+- All slider controls pass <code>min &lt; max</code> check; <code>validateControls</code> test in suite</p>
 <h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>Tests:</strong> 102 passed, 0 failed (was 99 before Sprint 2; +3 new tests covering Parts A, B, C).</p>
+<p><strong>Timings (PC, --count 1000):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>avg ms</th>
+<th>fps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProducerLayer (×2)</td>
+<td>~0.000</td>
+<td>~32M</td>
+</tr>
+<tr>
+<td>SineEffectModule</td>
+<td>0.0020</td>
+<td>~512K</td>
+</tr>
+<tr>
+<td>BrightnessModModule</td>
+<td>0.0019</td>
+<td>~521K</td>
+</tr>
+<tr>
+<td>ConsumerLayer</td>
+<td>0.0016</td>
+<td>~623K</td>
+</tr>
+<tr>
+<td>PreviewModule</td>
+<td>~0.000</td>
+<td>~12M</td>
+</tr>
+<tr>
+<td>SystemInfoModule</td>
+<td>~0.000</td>
+<td>~11M</td>
+</tr>
+<tr>
+<td><strong>total tick</strong></td>
+<td><strong>0.0057</strong></td>
+<td><strong>~175K</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>ESP32 footprint and runtime:</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sprint 2</th>
+<th>Sprint 1c</th>
+<th>Delta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAM</td>
+<td>37 064 B (11.3%)</td>
+<td>37 056 B (11.3%)</td>
+<td>+8 B</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>683 805 B (52.2%)</td>
+<td>683 645 B (52.2%)</td>
+<td>+160 B</td>
+</tr>
+<tr>
+<td>Tick fps (1 000 ticks)</td>
+<td>~145</td>
+<td>~145</td>
+<td>0</td>
+</tr>
+<tr>
+<td>heap_free_kb (steady state)</td>
+<td>215.8 KB</td>
+<td>215.8 KB</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>RAM delta: <code>debounceMs_</code> member replaces <code>static constexpr</code> — one <code>uint32_t</code> added to <code>ModuleManager</code>. Flash delta: <code>setDebounceMs()</code> + revised <code>flushIfDirty()</code>. Tick rate and heap unchanged — no hot-path impact. Build warning (<code>esp_spiram.h</code> deprecated) also fixed in this sprint.</p>
+<p><strong>Definition of Done — verification:</strong>
+- <code>getModulesJson()</code> live-value round-trip: new test mutates <code>sine1.frequency</code> to 2.5, reads back schema, asserts value == 2.5 ✓
+- Debounce raised to 2 000 ms; <code>setDebounceMs(0)</code> flushes synchronously; state file content verified in test ✓
+- <code>validateControls</code> test passes for all 7 modules; all 14 slider controls have <code>min &lt; max</code> ✓</p>
 <h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>What went well:</strong>
+- All three parts turned out to be already structurally correct — Sprint 2 was a tightening sprint: raise the debounce window, prove the live-value path works, and add the missing validation gate. Implementation was fast; testing was the main work.
+- Making <code>debounceMs_</code> configurable via <code>setDebounceMs()</code> kept the Part B test instant — no <code>sleep_for</code> needed. The pattern (expose a seam for test control, keep production default unchanged) is reusable.
+- <code>validateControls</code> caught a latent assumption: all slider controls already had proper <code>min &lt; max</code>, confirming the convention was followed consistently even without a formal test.</p>
+<p><strong>What was harder than expected:</strong>
+- Part A was already implemented — <code>getModulesJson()</code> reads live fields via pointer, which the Sprint 2 description implied was missing. The planning doc was written before the live-read path was proven. The test still adds value as a regression guard.
+- A pre-existing ESP32 build warning (<code>esp_spiram.h</code> deprecated, replaced by <code>esp32/spiram.h</code>) was fixed as part of this sprint. Small fix, but it kept the build log clean before the first hardware run.
+- Upgrading to the pioarduino platform (ESP-IDF 5.x) required two header compatibility fixes: <code>MemoryStats.h</code> SPIRAM detection changed to <code>__has_include</code> guards (ESP-IDF 5.x has <code>esp_psram.h</code>, not <code>esp32/spiram.h</code>), and <code>SystemInfoModule.h</code> needed an explicit <code>esp_chip_info.h</code> include (split from <code>esp_system.h</code> in 5.x). The system Python on this Mac (3.14.3) is unsupported by pioarduino — <code>flash-and-monitor.sh</code> was updated to prefer the pipx venv Python (3.12). Total flash footprint with pioarduino jumped from 52.2% to 82.2% (+394 KB) due to the larger ESP-IDF 5.x framework; application code is unchanged.</p>
+<p><strong>Seeds for Sprint 3:</strong>
+- Integration tests (Sprint 3) can now rely on the live-value guarantee proven in Sprint 2: <code>GET /api/modules</code> is always in sync with the running state.
+- Human-readable control labels deferred to backlog — the <code>key</code> field is used as-is for now.
+- pioarduino is now the baseline ESP32 platform going forward (ESP-IDF 5.x, ESP32-P4 support).</p>
 <hr />
 <h2 id="sprint-3-integration-and-runtime-testing">Sprint 3 — Integration and Runtime Testing<a class="headerlink" href="#sprint-3-integration-and-runtime-testing" title="Permanent link">&para;</a></h2>
 <h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
@@ -1919,7 +2227,7 @@
 <p><strong>Definition of Done:</strong>
 - Integration test target exists and runs in CI; at least one GET and one POST test passes
 - Preview pipeline test asserts non-trivial, reproducible pixel output for the default config
-- <code>build-logs/test-results.json</code> is emitted by <code>build/tests/tests</code> and staged by the pre-commit hook</p>
+- <code>build-logs/test-results.json</code> is emitted by <code>build/pc/tests/tests</code> and staged by the pre-commit hook</p>
 <h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
@@ -1935,7 +2243,7 @@
 <p><code>ProducerLayer</code>'s atomic index swap is currently correct for single-producer/single-consumer on one core. With multi-core dispatch, the producer and consumer may run on different cores simultaneously. Verify the atomic hand-off is sequentially consistent on Xtensa SMP (it is — <code>std::atomic</code> with <code>memory_order_seq_cst</code> is correct); add a comment to <code>ProducerLayer.h</code> documenting the guarantee.</p>
 <p>KvStore: add the spinlock deferred from <a href="../../modules/key-value/#backlog">key-value.md backlog</a> — a single <code>std::atomic_flag</code> spinlock protecting <code>set*</code> operations. <code>get*</code> remains unsynchronised (safe for single-reader hot path).</p>
 <p><strong>Part C — Multi-core performance measurement:</strong></p>
-<p>After Part A is in place, measure the ESP32 tick rate with and without core pinning, with and without WiFi active. Record in <code>build-logs/run-esp32.log</code> and update <code>build-and-runtime.md</code> with the new numbers.</p>
+<p>After Part A is in place, measure the ESP32 tick rate with and without core pinning, with and without WiFi active. Record in <code>build-logs/run-esp32.log</code> and update <code>build-and-run-01.md</code> with the new numbers.</p>
 <p><strong>Definition of Done:</strong>
 - <code>"core"</code> field respected on ESP32; confirmed via <code>SystemInfoModule</code> showing per-core load
 - <code>ProducerLayer</code> atomic hand-off documented with correctness argument
@@ -1961,7 +2269,7 @@
 <li>Write a test in <code>tests/test_&lt;name&gt;.cpp</code>, add to <code>tests/CMakeLists.txt</code></li>
 <li>Add a doc page in <code>docs/modules/&lt;name&gt;.md</code></li>
 </ol>
-<p>Each step shows the actual code. The guide ends with "run <code>cmake --build build &amp;&amp; build/tests/tests</code> — all tests should pass."</p>
+<p>Each step shows the actual code. The guide ends with "run <code>cmake --build build/pc &amp;&amp; build/pc/tests/tests</code> — all tests should pass."</p>
 <p><strong>Part B — Module scaffold script:</strong></p>
 <p><code>scripts/new-module.py &lt;ModuleName&gt;</code> generates the boilerplate: header, source, registration stub, test file skeleton, doc page skeleton, and a <code>modules.json</code> snippet. Reduces time-to-first-compile for a new module from ~30 minutes to ~5 minutes. The generated files are intentionally sparse — enough to compile and register, not enough to hide design decisions.</p>
 <p><strong>Part C — Development process documentation:</strong></p>

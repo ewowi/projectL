@@ -18,7 +18,7 @@
         <link rel="prev" href="../">
       
       
-        <link rel="next" href="../release-02/">
+        <link rel="next" href="../build-and-run-01/">
       
       
         
@@ -671,34 +671,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/build-and-runtime/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../modules/stateful-module/" class="md-nav__link">
         
   
@@ -903,6 +875,34 @@
     
   
     Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
   
 
     
@@ -1601,6 +1601,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../build-and-run-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../release-02/" class="md-nav__link">
         
   
@@ -1609,6 +1637,34 @@
     
   
     Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build-and-run-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Build and Runtime Results
   
 
     
@@ -2376,7 +2432,7 @@
 </ul>
 <p><strong>Definition of Done:</strong> <code>scheduler.printTimings()</code> includes a memory summary line; running the test suite produces a machine-readable log proving frame data flows from SineEffect to ConsumerLayer to PreviewModule.</p>
 <h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
-<p><strong>Part A:</strong> 3 new doctest cases. PC output now shows filesystem usage in <code>printTimings()</code>. Phase details in <a href="../../modules/build-and-runtime/">Build and Runtime Results</a>.</p>
+<p><strong>Part A:</strong> 3 new doctest cases. PC output now shows filesystem usage in <code>printTimings()</code>. Phase details in <a href="../build-and-run-01/">Build and Runtime Results</a>.</p>
 <p><strong>Part B:</strong> 5 new doctest cases (21 total, 102 assertions). <code>HEALTH module=SineEffectModule tick=N checksum=M</code> output verified on PC and ESP32 (~10 s intervals). <code>Module Sizes</code> table printed alongside timings (ESP32: SineEffectModule 84 B, PreviewModule 84 B, ProducerLayer 32 B, ConsumerLayer 56 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in <a href="../#backlog">Backlog</a>.</p>
 <h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
 <p>Observability is now solid for automated testing. The per-module <code>char[64]</code> health buffer is a known cost — acceptable at current module count, tracked in the Backlog for when module count grows. Ready to tackle configuration management.</p>
@@ -2506,7 +2562,7 @@
 </tr>
 </tbody>
 </table>
-<p>Flash jumped +447 KB from Sprint 8 (203 973 B to 651 313 B). Breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). Tick rates unchanged — HTTP server runs on a separate thread/task. See <a href="../../modules/build-and-runtime/#phase-10-http-server-embedded-frontend-and-live-control-mutation">build-and-runtime.md — Phase 10</a>.</p>
+<p>Flash jumped +447 KB from Sprint 8 (203 973 B to 651 313 B). Breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). Tick rates unchanged — HTTP server runs on a separate thread/task. See <a href="../build-and-run-01/#phase-10-http-server-embedded-frontend-and-live-control-mutation">build-and-run-01.md — Phase 10</a>.</p>
 <h3 id="retrospective_8">Retrospective<a class="headerlink" href="#retrospective_8" title="Permanent link">&para;</a></h3>
 <p>The first visible frontend works. The 447 KB flash jump is significant (nearly 50% of ESP32 flash budget consumed) but expected — the WiFi stack and HTTP library are one-time costs. Future sprints adding features on top of this will have much smaller deltas. Multi-browser conflict handling deferred to Sprint 10 (WebSocket push).</p>
 <hr />
@@ -2532,7 +2588,7 @@
 </ul>
 <p><strong>Definition of Done:</strong> the browser shows the sine wave rendering live in WebGL alongside timing figures at ~50 Hz; every PR shows a footprint annotation with correct delta figures.</p>
 <h3 id="result_9">Result<a class="headerlink" href="#result_9" title="Permanent link">&para;</a></h3>
-<p><strong>Part A+B:</strong> 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged — WsServer on background threads). ESP32: ~145 fps at 1 000 ticks, stabilising at ~126-133 fps under WiFi + WebSocket load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from Sprint 9: +268 B RAM, +26 012 B Flash. Flash breakdown: WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: slider changes persisted mid-run. See <a href="../../modules/build-and-runtime/#phase-11-websocket-live-state-push-and-webgl-pixel-previewer">build-and-runtime.md — Phase 11</a>.</p>
+<p><strong>Part A+B:</strong> 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged — WsServer on background threads). ESP32: ~145 fps at 1 000 ticks, stabilising at ~126-133 fps under WiFi + WebSocket load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from Sprint 9: +268 B RAM, +26 012 B Flash. Flash breakdown: WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: slider changes persisted mid-run. See <a href="../build-and-run-01/#phase-11-websocket-live-state-push-and-webgl-pixel-previewer">build-and-run-01.md — Phase 11</a>.</p>
 <p><strong>Part C:</strong> No source code changes — CI workflow and tooling only. <code>scripts/esp32_footprint.py</code> parses build logs, loads baseline JSON from GitHub Actions cache, writes Markdown table to <code>$GITHUB_STEP_SUMMARY</code>. See <a href="../../standards-and-guidelines/#footprint-budgeting">standards-and-guidelines.md — Footprint Budgeting</a>.</p>
 <h3 id="retrospective_9">Retrospective<a class="headerlink" href="#retrospective_9" title="Permanent link">&para;</a></h3>
 <p>Release 1 is complete. The proof of concept demonstrates:</p>

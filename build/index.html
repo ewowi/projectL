@@ -923,34 +923,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/build-and-runtime/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../modules/stateful-module/" class="md-nav__link">
         
   
@@ -1168,6 +1140,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1290,6 +1290,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../development/build-and-run-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../development/release-02/" class="md-nav__link">
         
   
@@ -1298,6 +1326,34 @@
     
   
     Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/build-and-run-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Build and Runtime Results
   
 
     
@@ -1577,7 +1633,7 @@
 <h2 id="first-time-setup">First-time setup<a class="headerlink" href="#first-time-setup" title="Permanent link">&para;</a></h2>
 <p>Git hooks are installed automatically:</p>
 <ul>
-<li><strong>PC:</strong> <code>cmake -B build</code> (the configure step) installs the hooks.</li>
+<li><strong>PC:</strong> <code>cmake -B build/pc</code> (the configure step) installs the hooks.</li>
 <li><strong>ESP32:</strong> <code>platformio run</code> installs the hooks via <code>scripts/install_hooks.py</code>.</li>
 </ul>
 <p>The pre-commit hook stages any existing build and run logs before each commit, so logs travel with the code automatically. The build itself is never run by the hook — run it manually first, then commit.</p>
@@ -1599,18 +1655,18 @@
 </ul>
 <hr />
 <h2 id="pc-build">PC Build<a class="headerlink" href="#pc-build" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>cmake<span class="w"> </span>-B<span class="w"> </span>build<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release
-cmake<span class="w"> </span>--build<span class="w"> </span>build<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-pc.log
+<div class="highlight"><pre><span></span><code>cmake<span class="w"> </span>-B<span class="w"> </span>build/pc<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release
+cmake<span class="w"> </span>--build<span class="w"> </span>build/pc<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-pc.log
 </code></pre></div>
 <h3 id="run-and-capture-output">Run and capture output<a class="headerlink" href="#run-and-capture-output" title="Permanent link">&para;</a></h3>
-<p>The binary reads <code>modules.json</code> from its working directory. CMake copies <code>data/modules.json</code> to <code>build/modules.json</code>, so always run the binary <strong>from the <code>build/</code> directory</strong>:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./projectMM<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>../build-logs/run-pc.log
+<p>The binary reads <code>modules.json</code> from its working directory. CMake copies <code>data/modules.json</code> to <code>build/pc/modules.json</code>, so always run the binary <strong>from the <code>build/pc/</code> directory</strong>:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build/pc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./projectMM<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>../../build-logs/run-pc.log
 </code></pre></div>
 <p>By default the binary runs quietly (no per-tick logging). Pass <code>--verbose</code> (or <code>-v</code>) to enable setup messages, health reports, and the timing table printed after every 1 000 ticks:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./projectMM<span class="w"> </span>--verbose<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>../build-logs/run-pc.log
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build/pc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./projectMM<span class="w"> </span>--verbose<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>../../build-logs/run-pc.log
 </code></pre></div>
 <p>Pass <code>--count N</code> to stop after exactly N ticks (calls teardown and saves state cleanly):</p>
-<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./projectMM<span class="w"> </span>--verbose<span class="w"> </span>--count<span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>../build-logs/run-pc.log
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build/pc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./projectMM<span class="w"> </span>--verbose<span class="w"> </span>--count<span class="w"> </span><span class="m">1000</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>../../build-logs/run-pc.log
 </code></pre></div>
 <p>Expected verbose output:</p>
 <div class="highlight"><pre><span></span><code>projectMM hello
@@ -1627,7 +1683,7 @@ Module                       ticks    avg ms    min ms    max ms   own fps
 </code></pre></div>
 <p>The HTTP server starts on port 80 (PC: <code>http://0.0.0.0:80</code>). Open it in a browser to see the module control UI.</p>
 <h3 id="run-tests-and-capture-output">Run tests and capture output<a class="headerlink" href="#run-tests-and-capture-output" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>build/tests/tests<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/run-tests.log
+<div class="highlight"><pre><span></span><code>build/pc/tests/tests<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/run-tests.log
 </code></pre></div>
 <p>Expected output:</p>
 <div class="highlight"><pre><span></span><code>[doctest] test cases: 70 | 70 passed | 0 failed | 0 skipped
@@ -1701,8 +1757,8 @@ scripts/flash-and-monitor.sh
 <tbody>
 <tr>
 <td><code>build-pc.log</code></td>
-<td>CMake build output</td>
-<td><code>cmake --build ... \| tee</code></td>
+<td>CMake PC build output</td>
+<td><code>cmake --build build/pc ... \| tee</code></td>
 </tr>
 <tr>
 <td><code>build-esp32.log</code></td>
@@ -1712,12 +1768,12 @@ scripts/flash-and-monitor.sh
 <tr>
 <td><code>run-pc.log</code></td>
 <td>PC runtime output (timing table)</td>
-<td><code>build/projectMM \| tee</code></td>
+<td><code>build/pc/projectMM \| tee</code></td>
 </tr>
 <tr>
 <td><code>run-tests.log</code></td>
 <td>doctest results (all test cases + assertions)</td>
-<td><code>build/tests/tests \| tee</code></td>
+<td><code>build/pc/tests/tests \| tee</code></td>
 </tr>
 <tr>
 <td><code>run-esp32.log</code></td>

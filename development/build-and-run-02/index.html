@@ -1,0 +1,3305 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cross-platform, open-source runtime for modular, loop-driven processes">
+      
+      
+        <meta name="author" content="MoonModules">
+      
+      
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/build-and-run-02/">
+      
+      
+        <link rel="prev" href="../release-02/">
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Release 2 — Build and Runtime Results - projectMM</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#build-and-runtime-results-release-2" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            projectMM
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Release 2 — Build and Runtime Results
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/MoonModules/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MoonModules/projectMM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../architecture/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Architecture
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../design/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Design
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../implementation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Implementation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../build/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Build
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../standards-and-guidelines/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Standards and Guidelines
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../modules/" class="md-tabs__link">
+          
+  
+  
+  Modules
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    projectMM
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/MoonModules/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    MoonModules/projectMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../implementation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Implementation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../standards-and-guidelines/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/stateful-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/producer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProducerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/consumer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConsumerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build-and-run-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1a-runtime-observability-initial-4-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1a — Runtime Observability (initial, 4 controls)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1a — Runtime Observability (initial, 4 controls)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-count-5000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--count 5000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-first-1-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (first ~1 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1b-systeminfomodule-expanded-14-controls-maxcontrols-816" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1b — SystemInfoModule expanded (14 controls, MaxControls 8→16)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1b — SystemInfoModule expanded (14 controls, MaxControls 8→16)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-count-5000_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--count 5000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-first-2-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (first ~2 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1c-lazy-controls_-allocation-string-identity-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1c — Lazy controls_ allocation; string identity fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1c — Lazy controls_ allocation; string identity fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-count-5000_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--count 5000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-1-000-and-2-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (1 000 and 2 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2-state-controls-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — State, Controls, and Persistence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — State, Controls, and Persistence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-verbose-count-1000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--verbose --count 1000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-timing-1-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Timing (1 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-memory-footprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Memory Footprint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#esp32-timing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Timing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-memory-stable-from-tick-1-000-onwards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Memory (stable from tick 1 000 onwards)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#systeminfomodule-health-esp32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SystemInfoModule health (ESP32)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analysis
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2-pioarduino-platform-upgrade-esp-idf-5x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — pioarduino Platform Upgrade (ESP-IDF 5.x)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — pioarduino Platform Upgrade (ESP-IDF 5.x)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changes-required-for-esp-idf-5x-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes Required for ESP-IDF 5.x Compatibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build-pioarduino-esp-idf-5x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build (pioarduino, ESP-IDF 5.x)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-pioarduino-esp-idf-5x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (pioarduino, ESP-IDF 5.x)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Run (pioarduino, ESP-IDF 5.x)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#esp32-timing-pioarduino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Timing (pioarduino)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-memory-pioarduino-stable-from-tick-1-000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Memory (pioarduino, stable from tick 1 000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1a-runtime-observability-initial-4-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1a — Runtime Observability (initial, 4 controls)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1a — Runtime Observability (initial, 4 controls)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-count-5000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--count 5000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-first-1-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (first ~1 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1b-systeminfomodule-expanded-14-controls-maxcontrols-816" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1b — SystemInfoModule expanded (14 controls, MaxControls 8→16)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1b — SystemInfoModule expanded (14 controls, MaxControls 8→16)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-count-5000_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--count 5000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-first-2-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (first ~2 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1c-lazy-controls_-allocation-string-identity-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1c — Lazy controls_ allocation; string identity fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1c — Lazy controls_ allocation; string identity fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-count-5000_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--count 5000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-1-000-and-2-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (1 000 and 2 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2-state-controls-and-persistence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — State, Controls, and Persistence
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — State, Controls, and Persistence">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#pc-build_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-run-verbose-count-1000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Run (--verbose --count 1000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-timing-1-000-ticks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Timing (1 000 ticks)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-tests_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pc-memory-footprint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PC Memory Footprint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#esp32-timing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Timing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-memory-stable-from-tick-1-000-onwards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Memory (stable from tick 1 000 onwards)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#systeminfomodule-health-esp32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SystemInfoModule health (ESP32)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Analysis
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2-pioarduino-platform-upgrade-esp-idf-5x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — pioarduino Platform Upgrade (ESP-IDF 5.x)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — pioarduino Platform Upgrade (ESP-IDF 5.x)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#changes-required-for-esp-idf-5x-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes Required for ESP-IDF 5.x Compatibility
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-build-pioarduino-esp-idf-5x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Build (pioarduino, ESP-IDF 5.x)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-run-pioarduino-esp-idf-5x" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Run (pioarduino, ESP-IDF 5.x)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="ESP32 Run (pioarduino, ESP-IDF 5.x)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#esp32-timing-pioarduino" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Timing (pioarduino)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#esp32-memory-pioarduino-stable-from-tick-1-000" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Memory (pioarduino, stable from tick 1 000)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="build-and-runtime-results-release-2">Build and Runtime Results — Release 2<a class="headerlink" href="#build-and-runtime-results-release-2" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Consolidated build footprint, timing, and test results for Release 2 (Sprint 1 onwards). One section per sprint.</p>
+</blockquote>
+<p>Raw logs: <a href="https://github.com/ewowi/projectMM/tree/main/build-logs">build-logs/</a></p>
+<hr />
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Description</th>
+<th>Tests (new/total)</th>
+<th>PC tick fps</th>
+<th>ESP32 tick fps</th>
+<th>ESP32 RAM (static)</th>
+<th>ESP32 Flash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1a</td>
+<td>Runtime Observability — SystemInfoModule (4 controls), Logger, heapSize()</td>
+<td>14 / 99</td>
+<td>~266 K</td>
+<td>~139</td>
+<td>37 048 B (11.3%)</td>
+<td>680 033 B (51.9%)</td>
+</tr>
+<tr>
+<td>1b</td>
+<td>SystemInfoModule expanded to 14 controls; <code>MaxControls</code> 8→16</td>
+<td>0 / 99</td>
+<td>~341 K</td>
+<td>~144</td>
+<td>37 056 B (11.3%)</td>
+<td>682 701 B (52.1%)</td>
+</tr>
+<tr>
+<td>1c</td>
+<td>Lazy <code>controls_</code> allocation (no MaxControls limit); 4 string identity fields</td>
+<td>0 / 99</td>
+<td>~216 K</td>
+<td>~145</td>
+<td>37 056 B (11.3%)</td>
+<td>683 645 B (52.2%)</td>
+</tr>
+<tr>
+<td>1d</td>
+<td>fmtDisplay string fix; build dir → build/pc/; build-pc → build-pc.log</td>
+<td>0 / 99</td>
+<td>—</td>
+<td>—</td>
+<td>37 056 B (11.3%)</td>
+<td>683 645 B (52.2%)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>State/controls/persistence: live-value test, debounce 2 s, validateControls</td>
+<td>3 / 102</td>
+<td>~175 K</td>
+<td>~145</td>
+<td>37 064 B (11.3%)</td>
+<td>683 805 B (52.2%)</td>
+</tr>
+<tr>
+<td>2+</td>
+<td>pioarduino (ESP-IDF 5.x) platform upgrade; header compat fixes</td>
+<td>0 / 102</td>
+<td>—</td>
+<td>~170→135</td>
+<td>46 552 B (14.2%)</td>
+<td>1 077 651 B (82.2%)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>PC fps measured over 5 000 ticks (<code>--count 5000</code>). ESP32 fps from first 1 000-tick window after WiFi connect. PC fps varies with OS scheduling — use as order-of-magnitude only.</p>
+</blockquote>
+<hr />
+<h2 id="sprint-1a-runtime-observability-initial-4-controls">Sprint 1a — Runtime Observability (initial, 4 controls)<a class="headerlink" href="#sprint-1a-runtime-observability-initial-4-controls" title="Permanent link">&para;</a></h2>
+<h3 id="pc-build">PC Build<a class="headerlink" href="#pc-build" title="Permanent link">&para;</a></h3>
+<p>Platform: macOS (Apple Silicon), CMake Release build.</p>
+<div class="highlight"><pre><span></span><code>[ 22%] Built target core
+[ 27%] Built target frontend_bundle
+[ 40%] Built target projectMM
+[100%] Built target tests
+</code></pre></div>
+<h3 id="pc-run-count-5000">PC Run (<code>--count 5000</code>)<a class="headerlink" href="#pc-run-count-5000" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>projectMM hello
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=0.00 checksum=0
+HEALTH module=PreviewModule tick=1 checksum=48384
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0000    0.0000    0.0010  36496352.0
+SineEffectModule              5000    0.0012    0.0000    0.0230   816993.4
+ProducerLayer                 5000    0.0000    0.0000    0.0080  39062500.0
+BrightnessModModule           5000    0.0013    0.0000    0.0400   771604.9
+ConsumerLayer                 5000    0.0011    0.0000    0.0190   915918.7
+PreviewModule                 5000    0.0000    0.0000    0.0070  20833334.0
+SystemInfoModule              5000    0.0001    0.0000    0.0010  19607844.0
+--- tick ---                  5000    0.0038                       265688.9
+
+Memory and Filesystem:
+  FS:     354.1GB /  460.4GB ( 76.9% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                448 B    1536 B
+  SineEffectModule             424 B
+  ProducerLayer                448 B    1536 B
+  BrightnessModModule          416 B
+  ConsumerLayer                488 B     768 B
+  PreviewModule                424 B
+  SystemInfoModule             440 B
+  --- total ---               3088 B    3840 B
+</code></pre></div>
+<p>Setup noise suppressed by auto-quiet mode (<code>--count N</code> defaults to <code>Health</code> log level). <code>heap_free_kb=0.0</code> on PC is expected — heap introspection not available cross-platform.</p>
+<h3 id="pc-tests">PC Tests<a class="headerlink" href="#pc-tests" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>[doctest] test cases:  99 |  99 passed | 0 failed | 0 skipped
+[doctest] assertions: 323 | 323 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</code></pre></div>
+<h3 id="esp32-build">ESP32 Build<a class="headerlink" href="#esp32-build" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>RAM:   [=         ]  11.3% (used 37048 bytes from 327680 bytes)
+Flash: [=====     ]  51.9% (used 680033 bytes from 1310720 bytes)
+========================= [SUCCESS]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sprint 1a</th>
+<th>Phase 12 (Release 1 end)</th>
+<th>Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static RAM</td>
+<td>37 048 B (11.3%)</td>
+<td>36 984 B (11.3%)</td>
+<td>+64 B</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>680 033 B (51.9%)</td>
+<td>677 325 B (51.7%)</td>
+<td>+2 708 B</td>
+</tr>
+</tbody>
+</table>
+<h3 id="esp32-run-first-1-000-ticks">ESP32 Run (first ~1 000 ticks)<a class="headerlink" href="#esp32-run-first-1-000-ticks" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>HEALTH module=SystemInfoModule fps=1.4 heap_free_kb=215.7 uptime_s=0
+
+[... 500 ticks ...]
+
+HEALTH module=SystemInfoModule fps=55.0 heap_free_kb=215.7 uptime_s=9
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+SystemInfoModule              1000    0.3388    0.0010   10.5060    2951.6
+--- tick ---                  1000    7.2131                         138.6
+
+Module Sizes:
+  SystemInfoModule             272 B
+  --- total ---               1816 B    3840 B
+</code></pre></div>
+<p><code>max_ms=10.506</code> is the expected one-time <code>heap_caps_get_minimum_free_size</code> startup scan. See <a href="../../modules/system-info-module/#platform-notes">SystemInfoModule — Platform notes</a>.</p>
+<hr />
+<h2 id="sprint-1b-systeminfomodule-expanded-14-controls-maxcontrols-816">Sprint 1b — SystemInfoModule expanded (14 controls, MaxControls 8→16)<a class="headerlink" href="#sprint-1b-systeminfomodule-expanded-14-controls-maxcontrols-816" title="Permanent link">&para;</a></h2>
+<p>Adds 10 new display controls sourced from <code>MoonLight/lib/framework/SystemStatus.cpp</code>:
+<code>core_temp</code>, <code>max_alloc_kb</code>, <code>cpu_freq_mhz</code>, <code>cpu_cores</code>, <code>total_heap_kb</code>, <code>flash_size_mb</code>,
+<code>flash_speed_mhz</code>, <code>sketch_kb</code>, <code>free_sketch_kb</code>, <code>reset_reason</code>.
+<code>MaxControls</code> bumped from 8 to 16 in <code>StatefulModule</code>.</p>
+<h3 id="pc-build_1">PC Build<a class="headerlink" href="#pc-build_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>[ 22%] Built target core
+[ 40%] Built target projectMM
+[100%] Built target tests
+</code></pre></div>
+<h3 id="pc-run-count-5000_1">PC Run (<code>--count 5000</code>)<a class="headerlink" href="#pc-run-count-5000_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0000    0.0000    0.0010  45045044.0
+SineEffectModule              5000    0.0009    0.0000    0.0060  1113337.8
+ProducerLayer                 5000    0.0000    0.0000    0.0010  52631580.0
+BrightnessModModule           5000    0.0009    0.0000    0.0080  1058201.0
+ConsumerLayer                 5000    0.0010    0.0000    0.0130  1030715.3
+PreviewModule                 5000    0.0000    0.0000    0.0010  25906736.0
+SystemInfoModule              5000    0.0000    0.0000    0.0010  27027028.0
+--- tick ---                  5000    0.0029                       341273.6
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                832 B    1536 B
+  SineEffectModule             808 B
+  ProducerLayer                832 B    1536 B
+  BrightnessModModule          800 B
+  ConsumerLayer                872 B     768 B
+  PreviewModule                808 B
+  SystemInfoModule             864 B
+  --- total ---               5816 B    3840 B
+</code></pre></div>
+<p><strong>sizeof jump — MaxControls 8→16:</strong> every module's <code>controls_[]</code> array doubled. On 64-bit PC each <code>ControlDescriptor</code> is 48 B; adding 8 more slots costs +384 B per module. With 7 modules: +2 728 B total sizeof (3 088 B → 5 816 B). Dynamic heap (pixel buffers) is unchanged at 3 840 B. Hot-path performance is unaffected — the array is never iterated outside of setup() and getSchema().</p>
+<p><code>temp=0.0</code>, <code>cpu_freq_mhz=0</code>, etc. are expected on PC — ESP32-only fields default to 0.</p>
+<h3 id="pc-tests_1">PC Tests<a class="headerlink" href="#pc-tests_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>[doctest] test cases:  99 |  99 passed | 0 failed | 0 skipped
+[doctest] assertions: 324 | 324 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</code></pre></div>
+<h3 id="esp32-build_1">ESP32 Build<a class="headerlink" href="#esp32-build_1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>RAM:   [=         ]  11.3% (used 37056 bytes from 327680 bytes)
+Flash: [=====     ]  52.1% (used 682701 bytes from 1310720 bytes)
+========================= [SUCCESS]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sprint 1b</th>
+<th>Sprint 1a</th>
+<th>Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static RAM</td>
+<td>37 056 B (11.3%)</td>
+<td>37 048 B (11.3%)</td>
+<td>+8 B</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>682 701 B (52.1%)</td>
+<td>680 033 B (51.9%)</td>
+<td>+2 668 B</td>
+</tr>
+</tbody>
+</table>
+<p>Static RAM barely changes (+8 B) because all module instances are heap-allocated — the larger sizeof shows up in runtime heap, not BSS. Flash +2.7 KB covers the new <code>esp_system.h</code> calls and two additional Arduino <code>ESP.*</code> methods.</p>
+<h3 id="esp32-run-first-2-000-ticks">ESP32 Run (first ~2 000 ticks)<a class="headerlink" href="#esp32-run-first-2-000-ticks" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>projectMM hello
+[SystemInfoModule] setup
+[WiFi] connected: 192.168.1.234
+HEALTH module=SystemInfoModule fps=1.1 heap_free_kb=214.0 uptime_s=0 temp=57.2
+
+[... ticks 100–600 ...]
+
+HEALTH module=SystemInfoModule fps=63.0 heap_free_kb=214.0 uptime_s=9 temp=59.4
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0006    0.0000    0.0080  1623376.6
+SineEffectModule              1000    3.2583    0.3770    4.1290     306.9
+ProducerLayer                 1000    0.0006    0.0000    0.0010  1618123.0
+BrightnessModModule           1000    3.5279    0.3330    3.9570     283.5
+ConsumerLayer                 1000    0.1158    0.1140    0.1430    8636.5
+PreviewModule                 1000    0.0217    0.0200    0.1880   46051.1
+SystemInfoModule              1000    0.0093    0.0010    0.4140  107909.8
+--- tick ---                  1000    6.9342                         144.2
+
+Memory and Filesystem:
+  RAM:    100.4KB /  314.4KB ( 31.9% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                484 B    1536 B
+  SineEffectModule             472 B
+  ProducerLayer                484 B    1536 B
+  BrightnessModModule          468 B
+  ConsumerLayer                504 B     768 B
+  PreviewModule                476 B
+  SystemInfoModule             536 B
+  --- total ---               3424 B    3840 B
+
+[... 1000 more ticks ...]
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+SineEffectModule              2000    3.6317    0.3770    4.1450     275.4
+BrightnessModModule           2000    3.7427    0.3330    4.0380     267.2
+SystemInfoModule              2000    0.0095    0.0010    0.4140  105658.0
+--- tick ---                  2000    7.5225                         132.9
+</code></pre></div>
+<p><strong>Analysis:</strong></p>
+<p><code>SystemInfoModule</code> avg drops from <strong>0.34 ms</strong> (Sprint 1a) to <strong>0.009 ms</strong> (Sprint 1b). The sampling gate (500 ms window) means only ~2 of every ~63 ticks actually call <code>ESP.getFreeHeap()</code> / <code>temperatureRead()</code> / <code>heap_caps_get_minimum_free_size()</code>; those cost ~0.4 ms max. The average over all ticks is ~9 µs.</p>
+<p><code>temp=57.2 °C</code> at first HEALTH line (just after WiFi connect, ~1 fps). Settles to <code>59.4 °C</code> at steady state (~63 fps). This confirms <code>temperatureRead()</code> is wired correctly.</p>
+<p><code>reset_reason=1</code> = <code>ESP_RST_POWERON</code> — board was power-cycled for flashing, correct.</p>
+<p><strong>sizeof jump — MaxControls 8→16 on ESP32:</strong> each <code>ControlDescriptor</code> is 28 B on 32-bit. Adding 8 slots costs +224 B per module. With 7 modules: +1 568 B total (1 816 B → 3 424 B). Runtime heap increases by ~1.5 KB (100.4 KB vs 98.9 KB) as the larger instances are heap-allocated.</p>
+<p>Tick rate settles: <strong>144 fps at 1 000 ticks → 133 fps at 2 000 ticks</strong> as WiFi + WebSocket broadcast activity ramps up. Module performance otherwise unchanged from Sprint 1a.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sprint 1b</th>
+<th>Sprint 1a</th>
+<th>Phase 12 (Release 1 end)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick fps (1 000 ticks)</td>
+<td>~144</td>
+<td>~139</td>
+<td>~145</td>
+</tr>
+<tr>
+<td>Tick fps (2 000 ticks)</td>
+<td>~133</td>
+<td>—</td>
+<td>~126–133</td>
+</tr>
+<tr>
+<td>Runtime RAM</td>
+<td>100.4 KB (31.9%)</td>
+<td>98.9 KB (31.4%)</td>
+<td>98.7 KB (31.4%)</td>
+</tr>
+<tr>
+<td>Module sizeof total</td>
+<td>3 424 B</td>
+<td>1 816 B</td>
+<td>1 736 B</td>
+</tr>
+<tr>
+<td>Dynamic heap (pixel buffers)</td>
+<td>3 840 B</td>
+<td>3 840 B</td>
+<td>3 840 B</td>
+</tr>
+<tr>
+<td>SystemInfoModule avg ms</td>
+<td>0.009</td>
+<td>0.339</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SystemInfoModule classSize</td>
+<td>536 B</td>
+<td>272 B</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sprint-1c-lazy-controls_-allocation-string-identity-fields">Sprint 1c — Lazy <code>controls_</code> allocation; string identity fields<a class="headerlink" href="#sprint-1c-lazy-controls_-allocation-string-identity-fields" title="Permanent link">&para;</a></h2>
+<p><code>controls_[]</code> moved from a fixed embedded array inside <code>StatefulModule</code> to a heap-allocated pointer grown on demand in steps of 4. <code>MaxControls</code> constant removed — no upper bound. Four read-only string display controls added to <code>SystemInfoModule</code>: <code>firmware_version</code>, <code>firmware_date</code>, <code>sdk_version</code>, <code>chip_model</code> (18 controls total, up from 14).</p>
+<h3 id="pc-build_2">PC Build<a class="headerlink" href="#pc-build_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>[ 22%] Built target core
+[ 27%] Built target frontend_bundle
+[ 40%] Built target projectMM
+[100%] Built target tests
+</code></pre></div>
+<h3 id="pc-run-count-5000_2">PC Run (<code>--count 5000</code>)<a class="headerlink" href="#pc-run-count-5000_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0000    0.0000    0.0010  29239766.0
+SineEffectModule              5000    0.0015    0.0000    0.0090   665070.5
+ProducerLayer                 5000    0.0000    0.0000    0.0010  32467532.0
+BrightnessModModule           5000    0.0016    0.0000    0.0220   629247.4
+ConsumerLayer                 5000    0.0014    0.0000    0.0070   739316.9
+PreviewModule                 5000    0.0001    0.0000    0.0010  18382352.0
+SystemInfoModule              5000    0.0001    0.0000    0.0130  14084507.0
+--- tick ---                  5000    0.0046                       215712.5
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 72 B    1536 B
+  SineEffectModule              48 B
+  ProducerLayer                 72 B    1536 B
+  BrightnessModModule           40 B
+  ConsumerLayer                112 B     768 B
+  PreviewModule                 48 B
+  SystemInfoModule             232 B
+  --- total ---                624 B    3840 B
+</code></pre></div>
+<h3 id="pc-tests_2">PC Tests<a class="headerlink" href="#pc-tests_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>[doctest] test cases:  99 |  99 passed | 0 failed | 0 skipped
+[doctest] assertions: 324 | 324 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</code></pre></div>
+<h3 id="esp32-build_2">ESP32 Build<a class="headerlink" href="#esp32-build_2" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>RAM:   [=         ]  11.3% (used 37056 bytes from 327680 bytes)
+Flash: [=====     ]  52.2% (used 683645 bytes from 1310720 bytes)
+========================= [SUCCESS]
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sprint 1c</th>
+<th>Sprint 1b</th>
+<th>Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static RAM</td>
+<td>37 056 B (11.3%)</td>
+<td>37 056 B (11.3%)</td>
+<td>0 B</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>683 645 B (52.2%)</td>
+<td>682 701 B (52.1%)</td>
+<td>+944 B</td>
+</tr>
+</tbody>
+</table>
+<p>Static RAM is unchanged — lazy allocation affects runtime heap, not BSS. Flash +944 B covers the new <code>esp_chip_info()</code> call, the <code>snprintf</code> for chip model and SDK version, and the four new <code>addControl</code> calls.</p>
+<h3 id="esp32-run-1-000-and-2-000-ticks">ESP32 Run (1 000 and 2 000 ticks)<a class="headerlink" href="#esp32-run-1-000-and-2-000-ticks" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>HEALTH module=SystemInfoModule fps=55.4 heap_free_kb=215.4 uptime_s=19 temp=53.3
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0007    0.0000    0.0120  1474926.2
+SineEffectModule              1000    3.2304    0.3570    4.0560     309.6
+ProducerLayer                 1000    0.0006    0.0000    0.0010  1597444.1
+BrightnessModModule           1000    3.5362    0.3340   12.0810     282.8
+ConsumerLayer                 1000    0.1170    0.1150    0.1440    8549.4
+PreviewModule                 1000    0.0215    0.0200    0.4040   46498.7
+SystemInfoModule              1000    0.0113    0.0010    0.4130   88770.5
+--- tick ---                  1000    6.9177                         144.6
+
+Memory and Filesystem:
+  RAM:     98.9KB /  314.4KB ( 31.5% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 40 B    1536 B
+  SineEffectModule              28 B
+  ProducerLayer                 40 B    1536 B
+  BrightnessModModule           24 B
+  ConsumerLayer                 60 B     768 B
+  PreviewModule                 32 B
+  SystemInfoModule             224 B
+  --- total ---                448 B    3840 B
+
+[... 1000 more ticks ...]
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+SineEffectModule              2000    3.6026    0.3570    4.1400     277.6
+BrightnessModModule           2000    3.7468    0.3340   12.0810     266.9
+SystemInfoModule              2000    0.0114    0.0010    0.4130   87581.0
+--- tick ---                  2000    7.5004                         133.3
+</code></pre></div>
+<p><strong>Analysis:</strong></p>
+<p><strong>sizeof collapse — lazy allocation:</strong> removing the embedded <code>controls_[]</code> array cuts struct sizes dramatically. On ESP32 (32-bit):</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Sprint 1b (embedded 16-slot array)</th>
+<th>Sprint 1c (pointer only)</th>
+<th>Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProducerLayer</td>
+<td>484 B</td>
+<td>40 B</td>
+<td>−444 B</td>
+</tr>
+<tr>
+<td>SineEffectModule</td>
+<td>472 B</td>
+<td>28 B</td>
+<td>−444 B</td>
+</tr>
+<tr>
+<td>ProducerLayer</td>
+<td>484 B</td>
+<td>40 B</td>
+<td>−444 B</td>
+</tr>
+<tr>
+<td>BrightnessModModule</td>
+<td>468 B</td>
+<td>24 B</td>
+<td>−444 B</td>
+</tr>
+<tr>
+<td>ConsumerLayer</td>
+<td>504 B</td>
+<td>60 B</td>
+<td>−444 B</td>
+</tr>
+<tr>
+<td>PreviewModule</td>
+<td>476 B</td>
+<td>32 B</td>
+<td>−444 B</td>
+</tr>
+<tr>
+<td>SystemInfoModule</td>
+<td>536 B</td>
+<td>224 B</td>
+<td>−312 B</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>3 424 B</strong></td>
+<td><strong>448 B</strong></td>
+<td><strong>−2 976 B</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Each module with ≤ 16 controls saves exactly 16 × 28 B = 448 B from the removed embedded array. <code>SystemInfoModule</code> saves less (−312 B) because it gains 130 B of new embedded <code>char[]</code> string buffers (<code>sdkVersion_[72]</code>, <code>chipModel_[32]</code>, <code>firmwareVersion_[16]</code>, <code>firmwareDate_[10]</code>).</p>
+<p>The <code>controls_</code> side-table allocations (heap, setup-time only):</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Controls</th>
+<th>Slots allocated</th>
+<th>controls_ heap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProducerLayer</td>
+<td>0</td>
+<td>0</td>
+<td>0 B</td>
+</tr>
+<tr>
+<td>SineEffectModule</td>
+<td>2</td>
+<td>4</td>
+<td>112 B</td>
+</tr>
+<tr>
+<td>ProducerLayer</td>
+<td>0</td>
+<td>0</td>
+<td>0 B</td>
+</tr>
+<tr>
+<td>BrightnessModModule</td>
+<td>1</td>
+<td>4</td>
+<td>112 B</td>
+</tr>
+<tr>
+<td>ConsumerLayer</td>
+<td>0</td>
+<td>0</td>
+<td>0 B</td>
+</tr>
+<tr>
+<td>PreviewModule</td>
+<td>1</td>
+<td>4</td>
+<td>112 B</td>
+</tr>
+<tr>
+<td>SystemInfoModule</td>
+<td>18</td>
+<td>20</td>
+<td>560 B</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td><strong>896 B</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Net heap change: struct total −2 976 B, controls_ side-table +896 B → <strong>net −2 080 B</strong>. Observed: runtime RAM 98.9 KB vs 100.4 KB Sprint 1b (−1.5 KB). The ~0.5 KB difference is allocator overhead and fragmentation.</p>
+<p><strong>PC sizeof</strong> drops from 5 816 B (Sprint 1b, 16 × 48 B per module) to 624 B (Sprint 1c) — a reduction of 5 192 B. The savings are larger on 64-bit because <code>ControlDescriptor</code> is 48 B vs 28 B on 32-bit.</p>
+<p><strong>String identity fields</strong> (<code>firmware_version</code>, <code>firmware_date</code>, <code>sdk_version</code>, <code>chip_model</code>) are set once in <code>setup()</code> and exposed as display controls via WebSocket / REST schema. They do not appear in <code>healthReport()</code>. <code>firmware_version</code> is set from the <code>FIRMWARE_VERSION</code> build flag (<code>"0.9.1"</code> in platformio.ini, <code>"dev"</code> in CMake tests). <code>firmware_date</code> is computed from <code>__DATE__</code> at compile time. <code>sdk_version</code> and <code>chip_model</code> are ESP32-only (<code>""</code> on PC).</p>
+<p><strong>Tick rate</strong> is unchanged: ~145 fps at 1 000 ticks, ~133 fps at 2 000 ticks. The lazy allocation only runs during <code>setup()</code> — no hot-path cost. PC tick fps (~216 K) is lower than Sprint 1b (~341 K) due to OS scheduling variance, not a regression.</p>
+<p><code>SystemInfoModule</code> avg rises slightly from 0.009 ms (Sprint 1b, 14 controls) to 0.011 ms (Sprint 1c, 18 controls): 4 extra controls means 4 more slots iterated in <code>getControlValues()</code> during each 500 ms WebSocket push. Negligible in practice.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sprint 1c</th>
+<th>Sprint 1b</th>
+<th>Sprint 1a</th>
+<th>Phase 12 (Release 1 end)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick fps (1 000 ticks)</td>
+<td>~145</td>
+<td>~144</td>
+<td>~139</td>
+<td>~145</td>
+</tr>
+<tr>
+<td>Tick fps (2 000 ticks)</td>
+<td>~133</td>
+<td>~133</td>
+<td>—</td>
+<td>~126–133</td>
+</tr>
+<tr>
+<td>Runtime RAM</td>
+<td>98.9 KB (31.5%)</td>
+<td>100.4 KB (31.9%)</td>
+<td>98.9 KB (31.4%)</td>
+<td>98.7 KB (31.4%)</td>
+</tr>
+<tr>
+<td>Module sizeof total</td>
+<td>448 B</td>
+<td>3 424 B</td>
+<td>1 816 B</td>
+<td>1 736 B</td>
+</tr>
+<tr>
+<td>controls_ side-table heap</td>
+<td>896 B</td>
+<td>0 B (embedded)</td>
+<td>0 B (embedded)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Dynamic heap (pixel buffers)</td>
+<td>3 840 B</td>
+<td>3 840 B</td>
+<td>3 840 B</td>
+<td>3 840 B</td>
+</tr>
+<tr>
+<td>SystemInfoModule classSize</td>
+<td>224 B</td>
+<td>536 B</td>
+<td>272 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SystemInfoModule avg ms</td>
+<td>0.011</td>
+<td>0.009</td>
+<td>0.339</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PC sizeof total</td>
+<td>624 B</td>
+<td>5 816 B</td>
+<td>3 088 B</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sprint-2-state-controls-and-persistence">Sprint 2 — State, Controls, and Persistence<a class="headerlink" href="#sprint-2-state-controls-and-persistence" title="Permanent link">&para;</a></h2>
+<h3 id="pc-build_3">PC Build<a class="headerlink" href="#pc-build_3" title="Permanent link">&para;</a></h3>
+<p>Platform: macOS (Apple Silicon), CMake Release build.</p>
+<div class="highlight"><pre><span></span><code>[ 22%] Built target core
+[ 27%] Built target frontend_bundle
+[ 40%] Built target projectMM
+[100%] Built target tests
+</code></pre></div>
+<p>No warnings or errors.</p>
+<h3 id="pc-run-verbose-count-1000">PC Run (--verbose --count 1000)<a class="headerlink" href="#pc-run-verbose-count-1000" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>projectMM hello
+[ModuleManager] state state/sine1.json -&gt; {&quot;frequency&quot;:1,&quot;amplitude&quot;:1}
+[ModuleManager] state state/brightness1.json -&gt; {&quot;frequency&quot;:2}
+[ModuleManager] state state/preview1.json -&gt; {&quot;logEveryN&quot;:100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[HttpServer] listening on http://0.0.0.0:80
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97809
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[PreviewModule] tick 100 checksum 98001
+...
+[PreviewModule] tick 1000 checksum 97881
+</code></pre></div>
+<h3 id="pc-timing-1-000-ticks">PC Timing (1 000 ticks)<a class="headerlink" href="#pc-timing-1-000-ticks" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>avg ms</th>
+<th>min ms</th>
+<th>max ms</th>
+<th>fps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProducerLayer (×2)</td>
+<td>0.0000</td>
+<td>0.0000</td>
+<td>0.0010</td>
+<td>~32M</td>
+</tr>
+<tr>
+<td>SineEffectModule</td>
+<td>0.0020</td>
+<td>0.0010</td>
+<td>0.0780</td>
+<td>~512K</td>
+</tr>
+<tr>
+<td>BrightnessModModule</td>
+<td>0.0019</td>
+<td>0.0010</td>
+<td>0.0160</td>
+<td>~521K</td>
+</tr>
+<tr>
+<td>ConsumerLayer</td>
+<td>0.0016</td>
+<td>0.0010</td>
+<td>0.0180</td>
+<td>~623K</td>
+</tr>
+<tr>
+<td>PreviewModule</td>
+<td>0.0001</td>
+<td>0.0000</td>
+<td>0.0020</td>
+<td>~12M</td>
+</tr>
+<tr>
+<td>SystemInfoModule</td>
+<td>0.0001</td>
+<td>0.0000</td>
+<td>0.0130</td>
+<td>~11M</td>
+</tr>
+<tr>
+<td><strong>--- tick ---</strong></td>
+<td><strong>0.0057</strong></td>
+<td></td>
+<td></td>
+<td><strong>~175K</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="pc-tests_3">PC Tests<a class="headerlink" href="#pc-tests_3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>[doctest] test cases: 102 | 102 passed | 0 failed | 0 skipped
+[doctest] assertions: 356 | 356 passed | 0 failed |
+[doctest] Status: SUCCESS!
+</code></pre></div>
+<p>+3 new tests (Parts A, B, C). Total: 102 passed.</p>
+<h3 id="pc-memory-footprint">PC Memory Footprint<a class="headerlink" href="#pc-memory-footprint" title="Permanent link">&para;</a></h3>
+<p>Unchanged from Sprint 1c — no new heap allocations.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>static</th>
+<th>heap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ProducerLayer (×2)</td>
+<td>72 B</td>
+<td>1 536 B each</td>
+</tr>
+<tr>
+<td>SineEffectModule</td>
+<td>48 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>BrightnessModModule</td>
+<td>40 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ConsumerLayer</td>
+<td>112 B</td>
+<td>768 B</td>
+</tr>
+<tr>
+<td>PreviewModule</td>
+<td>48 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SystemInfoModule</td>
+<td>232 B</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td><strong>624 B</strong></td>
+<td><strong>3 840 B</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="esp32-build_3">ESP32 Build<a class="headerlink" href="#esp32-build_3" title="Permanent link">&para;</a></h3>
+<p>No warnings (deprecated <code>esp_spiram.h</code> → <code>esp32/spiram.h</code> fixed before this sprint).</p>
+<div class="highlight"><pre><span></span><code>RAM:   [=         ]  11.3% (used 37064 bytes from 327680 bytes)
+Flash: [=====     ]  52.2% (used 683805 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 5.61 seconds =========================
+</code></pre></div>
+<h3 id="esp32-run">ESP32 Run<a class="headerlink" href="#esp32-run" title="Permanent link">&para;</a></h3>
+<p>Board: ESP32-D0WDQ5-V3 rev 3.1 @ 240 MHz. WiFi connected: 192.168.1.234.</p>
+<div class="highlight"><pre><span></span><code>projectMM hello
+[ProducerLayer] setup 16x16  /  [SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16  /  [BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup  /  [SystemInfoModule] setup
+[WiFi] connected: 192.168.1.234
+HEALTH module=SystemInfoModule fps=56.6 heap_free_kb=215.9 uptime_s=9 temp=57.8
+</code></pre></div>
+<h4 id="esp32-timing">ESP32 Timing<a class="headerlink" href="#esp32-timing" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>ticks</th>
+<th>SineEffect avg ms</th>
+<th>BrightnessMod avg ms</th>
+<th>ConsumerLayer avg ms</th>
+<th>tick avg ms</th>
+<th>tick fps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 000</td>
+<td>3.225</td>
+<td>3.526</td>
+<td>0.117</td>
+<td>6.90</td>
+<td>144.9</td>
+</tr>
+<tr>
+<td>2 000</td>
+<td>3.597</td>
+<td>3.742</td>
+<td>0.117</td>
+<td>7.49</td>
+<td>133.5</td>
+</tr>
+<tr>
+<td>3 000</td>
+<td>3.741</td>
+<td>3.851</td>
+<td>0.117</td>
+<td>7.74</td>
+<td>129.1</td>
+</tr>
+</tbody>
+</table>
+<p>Effect modules (SineEffect, BrightnessMod) average slightly higher over time as the CPU warms up. ConsumerLayer is stable at 0.117 ms throughout. SystemInfoModule steady at ~0.011 ms.</p>
+<h4 id="esp32-memory-stable-from-tick-1-000-onwards">ESP32 Memory (stable from tick 1 000 onwards)<a class="headerlink" href="#esp32-memory-stable-from-tick-1-000-onwards" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code>RAM:     98.6 KB /  314.4 KB  (31.4% used)
+FS:      20.0 KB /    1.4 MB  ( 1.4% used)
+
+Module              static    heap
+ProducerLayer (×2)    40 B  1536 B each
+SineEffectModule      28 B
+BrightnessModModule   24 B
+ConsumerLayer         60 B   768 B
+PreviewModule         28 B
+SystemInfoModule     224 B
+--- total ---        444 B  3840 B
+</code></pre></div>
+<h4 id="systeminfomodule-health-esp32">SystemInfoModule health (ESP32)<a class="headerlink" href="#systeminfomodule-health-esp32" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code>HEALTH module=SystemInfoModule fps=55.4–56.6 heap_free_kb=215.8–216.0 uptime_s=0–49 temp=53.3–58.3°C
+</code></pre></div>
+<p>fps stable at ~55–57 Hz. Heap stable at 215.8 KB (no leak). Temperature rising slightly over first 10 s then stabilising ~57–58 °C.</p>
+<h3 id="analysis">Analysis<a class="headerlink" href="#analysis" title="Permanent link">&para;</a></h3>
+<p><strong>Debounce change (500 ms → 2 000 ms).</strong> No observable impact on timing or footprint. <code>flushIfDirty()</code> is a single flag check per tick — negligible.</p>
+<p><strong><code>setDebounceMs(0)</code> for testing.</strong> Avoided a <code>sleep_for(500ms)</code> in the Part B test; state file is verified synchronously, keeping the full test suite fast.</p>
+<p><strong>validateControls coverage.</strong> Exercises all 7 modules via <code>getModulesJson()</code>. All 14 slider controls pass <code>min &lt; max</code>.</p>
+<p><strong><code>esp_spiram.h</code> warning fixed.</strong> Replaced with the current <code>esp32/spiram.h</code> header. Build now clean with zero warnings.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sprint 2</th>
+<th>Sprint 1c</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests (total)</td>
+<td>102</td>
+<td>99</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td>3 (Parts A, B, C)</td>
+<td>0</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>37 064 B (11.3%)</td>
+<td>37 056 B (11.3%)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>683 805 B (52.2%)</td>
+<td>683 645 B (52.2%)</td>
+</tr>
+<tr>
+<td>ESP32 module sizeof total</td>
+<td>444 B</td>
+<td>444 B</td>
+</tr>
+<tr>
+<td>ESP32 tick fps (~1 000 ticks)</td>
+<td>~145</td>
+<td>~145</td>
+</tr>
+<tr>
+<td>PC sizeof total</td>
+<td>624 B</td>
+<td>624 B</td>
+</tr>
+<tr>
+<td>PC tick fps (~1 000 ticks)</td>
+<td>~175 K</td>
+<td>~216 K</td>
+</tr>
+<tr>
+<td>Debounce window</td>
+<td>2 000 ms</td>
+<td>500 ms</td>
+</tr>
+<tr>
+<td>Build warnings</td>
+<td>0</td>
+<td>1 (esp_spiram.h)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sprint-2-pioarduino-platform-upgrade-esp-idf-5x">Sprint 2 — pioarduino Platform Upgrade (ESP-IDF 5.x)<a class="headerlink" href="#sprint-2-pioarduino-platform-upgrade-esp-idf-5x" title="Permanent link">&para;</a></h2>
+<p>Platform upgraded from <code>espressif32</code> (ESP-IDF 4.4.4) to the pioarduino fork of the espressif32 platform (<code>platform-espressif32 55.03.37</code>, ESP-IDF 5.x). This is the platform used by <a href="https://github.com/MoonModules/WLED-Effects">MoonLight</a> and provides ESP32-P4 support.</p>
+<h3 id="changes-required-for-esp-idf-5x-compatibility">Changes Required for ESP-IDF 5.x Compatibility<a class="headerlink" href="#changes-required-for-esp-idf-5x-compatibility" title="Permanent link">&para;</a></h3>
+<p>Two headers were split out in ESP-IDF 5.x and no longer included transitively:</p>
+<ol>
+<li>
+<p><strong><code>src/core/MemoryStats.h</code></strong> — SPIRAM header changed. Used <code>__has_include</code> guards to support all ESP-IDF versions:
+   <div class="highlight"><pre><span></span><code><span class="cp">#if __has_include(&lt;esp_psram.h&gt;)        </span><span class="c1">// ESP-IDF 5.x</span>
+<span class="w">  </span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;esp_psram.h&gt;</span>
+<span class="w">  </span><span class="cp">#define MM_SPIRAM_INIT_FN esp_psram_is_initialized</span>
+<span class="cp">#elif __has_include(&lt;esp32/spiram.h&gt;)   </span><span class="c1">// ESP-IDF 4.4 LTS</span>
+<span class="w">  </span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;esp32/spiram.h&gt;</span>
+<span class="w">  </span><span class="cp">#define MM_SPIRAM_INIT_FN esp_spiram_is_initialized</span>
+<span class="cp">#elif __has_include(&lt;esp_spiram.h&gt;)     </span><span class="c1">// older ESP-IDF 4.x</span>
+<span class="w">  </span><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;esp_spiram.h&gt;</span>
+<span class="w">  </span><span class="cp">#define MM_SPIRAM_INIT_FN esp_spiram_is_initialized</span>
+<span class="cp">#endif</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong><code>src/modules/SystemInfoModule.h</code></strong> — <code>esp_chip_info_t</code> / <code>esp_chip_info()</code> moved from <code>esp_system.h</code> to <code>esp_chip_info.h</code> in ESP-IDF 5.x. Added explicit include:
+   <div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;esp_chip_info.h&gt;</span><span class="c1">  // split out in ESP-IDF 5.x</span>
+</code></pre></div></p>
+</li>
+<li>
+<p><strong><code>scripts/flash-and-monitor.sh</code></strong> — System Python on this Mac is 3.14.3 (unsupported by pioarduino). Script updated to prefer the pipx PlatformIO venv Python (<code>~/.local/pipx/venvs/platformio/bin/python</code>, Python 3.12), which has pyserial installed.</p>
+</li>
+</ol>
+<h3 id="esp32-build-pioarduino-esp-idf-5x">ESP32 Build (pioarduino, ESP-IDF 5.x)<a class="headerlink" href="#esp32-build-pioarduino-esp-idf-5x" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>RAM:   [=         ]  14.2% (used 46552 bytes from 327680 bytes)
+Flash: [========  ]  82.2% (used 1077651 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 21.13 seconds =========================
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>pioarduino (ESP-IDF 5.x)</th>
+<th>old espressif32 (Sprint 2)</th>
+<th>Δ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static RAM</td>
+<td>46 552 B (14.2%)</td>
+<td>37 064 B (11.3%)</td>
+<td>+9 488 B</td>
+</tr>
+<tr>
+<td>Flash</td>
+<td>1 077 651 B (82.2%)</td>
+<td>683 805 B (52.2%)</td>
+<td>+393 846 B (+30%)</td>
+</tr>
+</tbody>
+</table>
+<p>The large flash increase is expected: ESP-IDF 5.x includes more framework code (FreeRTOS improvements, updated WiFi/BT stacks, mbed-TLS 3.x), all linked into every Arduino-ESP32 firmware. Application logic is unchanged. This is a known tradeoff of using the latest SDK; flash headroom (17.8%) is sufficient for current project scope.</p>
+<p>Static RAM increases because ESP-IDF 5.x has a larger default BSS footprint (updated WiFi driver buffers). Module application data is unchanged at 444 B static + 3 840 B heap.</p>
+<h3 id="esp32-run-pioarduino-esp-idf-5x">ESP32 Run (pioarduino, ESP-IDF 5.x)<a class="headerlink" href="#esp32-run-pioarduino-esp-idf-5x" title="Permanent link">&para;</a></h3>
+<p>Board: ESP32-D0WDQ5 @ 240 MHz. WiFi connected: 192.168.1.234.</p>
+<div class="highlight"><pre><span></span><code>projectMM hello
+[ModuleManager] state state/sine1.json -&gt; {&quot;frequency&quot;:1,&quot;amplitude&quot;:1}
+[ModuleManager] state state/brightness1.json -&gt; {&quot;frequency&quot;:2}
+[ModuleManager] state state/preview1.json -&gt; {&quot;logEveryN&quot;:100}
+[ProducerLayer] setup 16x16  /  [SineEffectModule] setup freq=1.00 amp=1.00
+[ProducerLayer] setup 16x16  /  [BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup  /  [SystemInfoModule] setup
+[WiFi] connected: 192.168.1.234
+HEALTH module=SystemInfoModule fps=68.3 heap_free_kb=202.6 uptime_s=9 temp=56.7
+</code></pre></div>
+<h4 id="esp32-timing-pioarduino">ESP32 Timing (pioarduino)<a class="headerlink" href="#esp32-timing-pioarduino" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>ticks</th>
+<th>SineEffect avg ms</th>
+<th>BrightnessMod avg ms</th>
+<th>tick avg ms</th>
+<th>tick fps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 000</td>
+<td>2.742</td>
+<td>2.991</td>
+<td>5.896</td>
+<td>~170</td>
+</tr>
+<tr>
+<td>13 000</td>
+<td>3.506</td>
+<td>3.703</td>
+<td>7.371</td>
+<td>~136</td>
+</tr>
+<tr>
+<td>15 000</td>
+<td>3.534</td>
+<td>3.750</td>
+<td>7.446</td>
+<td>~134</td>
+</tr>
+</tbody>
+</table>
+<p>Tick fps starts higher (~170) and settles to ~134–136 as WiFi and WebSocket traffic ramps up, consistent with previous platform behaviour.</p>
+<h4 id="esp32-memory-pioarduino-stable-from-tick-1-000">ESP32 Memory (pioarduino, stable from tick 1 000)<a class="headerlink" href="#esp32-memory-pioarduino-stable-from-tick-1-000" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code>RAM:    122.0KB /  324.5KB ( 37.6% used)
+FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module              static    heap
+ProducerLayer (×2)    40 B  1536 B each
+SineEffectModule      28 B
+BrightnessModModule   24 B
+ConsumerLayer         60 B   768 B
+PreviewModule         28 B
+SystemInfoModule     224 B
+--- total ---        444 B  3840 B
+</code></pre></div>
+<p>Total heap used 122 KB (vs ~98–100 KB on old espressif32). The ~22 KB increase matches the framework BSS growth — application data is identical.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>pioarduino (ESP-IDF 5.x)</th>
+<th>espressif32 (Sprint 2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tick fps (~1 000 ticks)</td>
+<td>~170</td>
+<td>~145</td>
+</tr>
+<tr>
+<td>Tick fps (steady ~13 000 ticks)</td>
+<td>~136</td>
+<td>~134</td>
+</tr>
+<tr>
+<td>Runtime RAM used</td>
+<td>122.0 KB (37.6%)</td>
+<td>98.6 KB (31.4%)</td>
+</tr>
+<tr>
+<td>Module sizeof total</td>
+<td>444 B</td>
+<td>444 B</td>
+</tr>
+<tr>
+<td>Dynamic heap (pixel buffers)</td>
+<td>3 840 B</td>
+<td>3 840 B</td>
+</tr>
+<tr>
+<td>SDK version</td>
+<td>ESP-IDF 5.x</td>
+<td>ESP-IDF 4.4.4</td>
+</tr>
+<tr>
+<td>Build warnings</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

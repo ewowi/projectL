@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/development/">
       
       
-        <link rel="prev" href="../modules/key-value/">
+        <link rel="prev" href="../modules/system-info-module/">
       
       
         <link rel="next" href="release-01/">
@@ -671,34 +671,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/build-and-runtime/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../modules/stateful-module/" class="md-nav__link">
         
   
@@ -903,6 +875,34 @@
     
   
     Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
   
 
     
@@ -1184,6 +1184,34 @@
   
   
     <li class="md-nav__item">
+      <a href="build-and-run-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="release-02/" class="md-nav__link">
         
   
@@ -1192,6 +1220,34 @@
     
   
     Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="build-and-run-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Build and Runtime Results
   
 
     
@@ -1452,8 +1508,9 @@
   <em>Pick up when:</em> a proof of concept runs on all three platforms — naming after something real is easier than naming a promise.</li>
 <li><strong>Repository move.</strong> Transfer from <code>ewowi/projectMM</code> to <code>MoonModules/projectMM</code>. See <a href="../architecture/#platform-targets">architecture.md</a>.
   <em>Pick up when:</em> the project name is final <strong>and</strong> a proof of concept runs on all platforms with CI/CD in place.</li>
-<li><strong>Health check RAM footprint.</strong> Each module implementing <code>healthReport()</code> carries a <code>char[64]</code> buffer (~64 B / ~80 B on ESP32). The fix is to pass a shared Scheduler-owned scratch buffer instead (<code>void healthReport(char* buf, size_t len)</code>), eliminating all per-module allocations. See <a href="../modules/build-and-runtime/#backlog--health-check-ram">Build and Runtime — Backlog</a>.
+<li><strong>Health check RAM footprint.</strong> Each module implementing <code>healthReport()</code> carries a <code>char[64]</code> buffer (~64 B / ~80 B on ESP32). The fix is to pass a shared Scheduler-owned scratch buffer instead (<code>void healthReport(char* buf, size_t len)</code>), eliminating all per-module allocations. See <a href="build-and-run-01/#backlog--health-check-ram">Build and Runtime — Backlog</a>.
   <em>Pick up when:</em> module count grows past 10 and the cumulative RAM cost matters.</li>
+<li>~~<strong><code>controls_[]</code> embedded cost grows with <code>MaxControls</code>.</strong>~~ <strong>Resolved in Sprint 1c.</strong> <code>controls_[]</code> is now a heap-allocated pointer grown lazily in steps of 4 on each <code>addControl()</code> call. Modules with 0 controls (ProducerLayer, ConsumerLayer) pay nothing; modules with few controls (SineEffectModule: 2, BrightnessModModule: 1, PreviewModule: 1) allocate only what they need. <code>MaxControls</code> is gone; there is no upper bound. See <a href="../../src/core/StatefulModule.h">StatefulModule.h</a>.</li>
 <li><strong>Graceful shutdown / forced teardown on ESP32.</strong> <code>teardown()</code> is never called during normal Arduino operation — the device loops forever. <code>saveAllState()</code> is therefore called at the end of <code>setup()</code> to persist initial props on first boot. This covers the startup case but not runtime control changes.
   <em>Easy fix in place:</em> <code>mm.saveAllState()</code> at end of <code>setup()</code> — initial state always persisted.
   <em>Pick up when:</em> live control mutation is in place. Wire a <strong>dirty-flag + debounce timer</strong> (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.</li>
@@ -1464,7 +1521,17 @@
 <li><strong>Runtime add/remove</strong> of modules from the UI (Sprint 7 only handles startup-time config).</li>
 <li><strong>Workflow / prerequisite hints</strong> — pointing the user at modules they need to configure before others can run.</li>
 <li><strong>Consolidating ModuleManager and Scheduler</strong>, or letting one implement the other. Revisit when we have experience with both.</li>
-<li><strong>Layer hierarchy</strong> — layers containing other modules.</li>
+<li>
+<p><strong>Layer hierarchy</strong> — layers containing other modules.</p>
+</li>
+<li>
+<p><strong>PC/rPi native system info.</strong> <code>SystemInfoModule</code> exposes <code>cpu_freq_mhz</code>, <code>cpu_cores</code>, <code>flash_size_mb</code>, <code>sdk_version</code>, and <code>chip_model</code>, but these are all 0 or empty on PC and rPi because the Arduino/ESP-IDF APIs are not available. On PC, <code>heap_free_kb</code>, <code>fps</code>, <code>uptime_s</code>, <code>firmware_version</code>, and <code>firmware_date</code> already work. The rest need platform-specific implementations (e.g. reading <code>/proc/cpuinfo</code> and <code>/proc/meminfo</code> on Linux, <code>sysctl</code> on macOS).
+  <em>Pick up when:</em> the project runs in a permanent rPi deployment and accurate hardware metrics are needed for observability.</p>
+</li>
+<li>
+<p><strong>Human-readable control labels.</strong> Currently the <code>key</code> field doubles as the UI label (e.g. <code>"heap_free_kb"</code> is displayed as-is). Adding a separate <code>"label"</code> field (e.g. <code>"Heap Free (KB)"</code>) to the control schema would let the frontend show polished names without changing JSON keys (which are a public API). Requires updating <code>ControlDescriptor</code>, <code>addControl()</code> overloads, <code>getSchema()</code>, and every <code>addControl()</code> call site.
+  <em>Pick up when:</em> the module count grows and raw key names become a usability friction point in the UI.</p>
+</li>
 </ul>
 <h3 id="deferred-frontend-improvements">Deferred frontend improvements<a class="headerlink" href="#deferred-frontend-improvements" title="Permanent link">&para;</a></h3>
 <ul>

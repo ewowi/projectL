@@ -18,7 +18,7 @@
         <link rel="prev" href="../standards-and-guidelines/">
       
       
-        <link rel="next" href="build-and-runtime/">
+        <link rel="next" href="stateful-module/">
       
       
         
@@ -730,6 +730,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-1-sprint-9-key-value-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 1, Sprint 9 — Key-Value Store
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-1-sprint-10-brightnessmodmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 1, Sprint 10 — BrightnessModModule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-2-sprint-1-runtime-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 2, Sprint 1 — Runtime Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-1-sprint-7-modulemanager-and-persistence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -755,34 +788,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="build-and-runtime/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -1012,6 +1017,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1134,6 +1167,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../development/build-and-run-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Build and Runtime Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../development/release-02/" class="md-nav__link">
         
   
@@ -1142,6 +1203,34 @@
     
   
     Release 2 — Observable, Testable, and Contributor-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/build-and-run-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Build and Runtime Results
   
 
     
@@ -1211,6 +1300,39 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#release-1-sprint-9-key-value-store" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 1, Sprint 9 — Key-Value Store
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-1-sprint-10-brightnessmodmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 1, Sprint 10 — BrightnessModModule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-2-sprint-1-runtime-observability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 2, Sprint 1 — Runtime Observability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-1-sprint-7-modulemanager-and-persistence" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1266,6 +1388,18 @@
 <ul>
 <li><strong><a href="producer-layer/">ProducerLayer</a></strong> — owns a double-buffered channels array that effects write into.</li>
 <li><strong><a href="consumer-layer/">ConsumerLayer</a></strong> — blends all registered ProducerLayers into its own buffer.</li>
+</ul>
+<h2 id="release-1-sprint-9-key-value-store">Release 1, Sprint 9 — Key-Value Store<a class="headerlink" href="#release-1-sprint-9-key-value-store" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="key-value/">Key-Value Store</a></strong> — a lightweight in-memory key/value store for inter-module communication. Used by <code>SineEffectModule</code> to publish <code>brightness</code> for downstream modules.</li>
+</ul>
+<h2 id="release-1-sprint-10-brightnessmodmodule">Release 1, Sprint 10 — BrightnessModModule<a class="headerlink" href="#release-1-sprint-10-brightnessmodmodule" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="brightness-mod-module/">BrightnessModModule</a></strong> — reads a brightness scalar from the KvStore and modulates a ProducerLayer's pixel output.</li>
+</ul>
+<h2 id="release-2-sprint-1-runtime-observability">Release 2, Sprint 1 — Runtime Observability<a class="headerlink" href="#release-2-sprint-1-runtime-observability" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="system-info-module/">SystemInfoModule</a></strong> — samples heap usage, tick fps, and uptime every 500 ms; exposes them as live read-only display controls in the frontend.</li>
 </ul>
 <h2 id="release-1-sprint-7-modulemanager-and-persistence">Release 1, Sprint 7 — ModuleManager and Persistence<a class="headerlink" href="#release-1-sprint-7-modulemanager-and-persistence" title="Permanent link">&para;</a></h2>
 <ul>
