@@ -778,6 +778,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#footprint-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Footprint report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#esp32-footprint-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Footprint Report
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1332,6 +1354,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#footprint-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Footprint report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#esp32-footprint-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ESP32 Footprint Report
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1551,6 +1595,57 @@ scripts/                      Helper scripts (hook install, flash-and-monitor)
 </table>
 <p>ESP32 hardware flashing is not in CI (no device available). Run <code>scripts/flash-and-monitor.sh</code> locally to test on real hardware.</p>
 <p>See <a href="https://github.com/ewowi/projectMM/blob/main/.github/workflows/ci.yml"><code>.github/workflows/ci.yml</code></a>.</p>
+<hr />
+<h2 id="footprint-report">Footprint report<a class="headerlink" href="#footprint-report" title="Permanent link">&para;</a></h2>
+<p>Every CI run appends an ESP32 flash/RAM report to the job summary. To run it locally:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># No baseline — shows current numbers only</span>
+python3<span class="w"> </span>scripts/esp32_footprint.py<span class="w"> </span>--log<span class="w"> </span>build-logs/build-esp32.log
+
+<span class="c1"># With a baseline — shows delta (simulate what CI does on the second push)</span>
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;{&quot;flash_bytes&quot;:651313,&quot;flash_total&quot;:1310720,&quot;ram_bytes&quot;:36716,&quot;ram_total&quot;:327680}&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>&gt;<span class="w"> </span>/tmp/baseline.json
+python3<span class="w"> </span>scripts/esp32_footprint.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--log<span class="w"> </span>build-logs/build-esp32.log<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--baseline<span class="w"> </span>/tmp/baseline.json
+</code></pre></div>
+<p>In CI the baseline is cached automatically between runs. After the first push to <code>main</code> establishes the cache, every subsequent push or PR shows the delta versus the previous build. Budget caps and thresholds are in <a href="../standards-and-guidelines/#footprint-budgeting">Standards and Guidelines — Footprint Budgeting</a>.</p>
+<p>Example output (first run, no baseline):</p>
+<h2 id="esp32-footprint-report">ESP32 Footprint Report<a class="headerlink" href="#esp32-footprint-report" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Used</th>
+<th>Total</th>
+<th>% used</th>
+<th>Budget</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flash</td>
+<td>677,325 B (661.5 KiB)</td>
+<td>1,310,720 B</td>
+<td>51.7%</td>
+<td>1024.0 KiB</td>
+<td>✅ within budget</td>
+</tr>
+<tr>
+<td>Static RAM</td>
+<td>36,984 B (36.1 KiB)</td>
+<td>327,680 B</td>
+<td>11.3%</td>
+<td>64.0 KiB</td>
+<td>✅ within budget</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>No baseline found — this is the first recorded build.
+The current numbers will be saved as the new baseline.</p>
+</blockquote>
+<p>Budget caps: Flash ≤ 1024.0 KiB, Static RAM ≤ 64.0 KiB. 🟡 near limit = &gt; 90% of cap. Thresholds: <code>scripts/esp32_footprint.py</code>.</p>
 
 
 

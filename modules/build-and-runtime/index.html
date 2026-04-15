@@ -1373,6 +1373,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#phase-12-automated-footprint-ci-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 12 — Automated footprint CI report
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 12 — Automated footprint CI report">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#budget-caps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Budget caps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cache-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cache strategy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sizeof-growth-cause-and-cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2270,6 +2320,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#phase-12-automated-footprint-ci-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 12 — Automated footprint CI report
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Phase 12 — Automated footprint CI report">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-it-works" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How it works
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#budget-caps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Budget caps
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#cache-strategy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Cache strategy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sizeof-growth-cause-and-cost" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2429,6 +2529,15 @@
 <td>~145</td>
 <td>36 984 B (11.3%)</td>
 <td>677 325 B (51.7%)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Automated footprint CI report</td>
+<td>0 / 85</td>
+<td>—</td>
+<td>—</td>
+<td><em>(unchanged)</em></td>
+<td><em>(unchanged)</em></td>
 </tr>
 </tbody>
 </table>
@@ -3462,6 +3571,48 @@ Module Sizes (static footprint):
 </table>
 <p>Covers: <code>getControlValues</code> returns live field values and reflects <code>setControl</code> mutations; <code>ConsumerLayer::snapshot</code> returns <code>false</code> before <code>loop()</code> and correct 5-byte header + RGB payload after; <code>getStateJson</code> emits one entry per module with <code>id</code>, <code>controls</code>, and <code>timing</code> fields; timing fps positive after one tick; <code>pixelSnapshot</code> returns <code>true</code> for <code>consumer1</code> (post-tick) and <code>false</code> for unknown id.</p>
 <p>Full test output: <a href="https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log">build-logs/run-tests.log</a>.</p>
+<hr />
+<h2 id="phase-12-automated-footprint-ci-report">Phase 12 — Automated footprint CI report<a class="headerlink" href="#phase-12-automated-footprint-ci-report" title="Permanent link">&para;</a></h2>
+<p>No source code changes — CI workflow and helper script only. Build footprint unchanged from Phase 11.</p>
+<h3 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h3>
+<p>Every <code>build-esp32</code> CI job now runs <code>scripts/esp32_footprint.py</code> after the PlatformIO build:</p>
+<div class="highlight"><pre><span></span><code>python3 scripts/esp32_footprint.py \
+    --log build-logs/build-esp32.log \
+    --baseline .footprint-baseline.json \
+    --save-baseline .footprint-baseline.json \
+    --github-summary
+</code></pre></div>
+<p>The script:
+1. Parses <code>RAM:</code> and <code>Flash:</code> lines from the build log (the same lines that <code>grep -E "^(RAM|Flash):"</code> extracts).
+2. Loads the cached baseline JSON (<code>flash_bytes</code>, <code>ram_bytes</code>, totals) saved by the previous run.
+3. Computes the delta vs baseline and checks against budget caps.
+4. Appends a Markdown table to <code>$GITHUB_STEP_SUMMARY</code> (visible in the Actions UI on every run and on every PR).
+5. Saves the current numbers as the new baseline (cached via <code>actions/cache@v4</code>).</p>
+<h3 id="budget-caps">Budget caps<a class="headerlink" href="#budget-caps" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Cap</th>
+<th>Yellow zone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flash</td>
+<td>1 048 576 B (1 MiB)</td>
+<td>&gt; 943 718 B (90% of cap)</td>
+</tr>
+<tr>
+<td>Static RAM</td>
+<td>65 536 B (64 KiB)</td>
+<td>&gt; 58 982 B (90% of cap)</td>
+</tr>
+</tbody>
+</table>
+<p>Current build (Phase 12 baseline): Flash 677 325 B (64.6% of cap ✅), Static RAM 36 984 B (56.5% of cap ✅).</p>
+<h3 id="cache-strategy">Cache strategy<a class="headerlink" href="#cache-strategy" title="Permanent link">&para;</a></h3>
+<p>The cache key includes <code>github.run_id</code> so a fresh entry is always written. <code>restore-keys: esp32-footprint-</code> falls back to the most recent previously written entry — meaning PRs automatically compare against the latest <code>main</code> build.</p>
 <hr />
 <h2 id="sizeof-growth-cause-and-cost">sizeof growth — cause and cost<a class="headerlink" href="#sizeof-growth-cause-and-cost" title="Permanent link">&para;</a></h2>
 <p><code>StatefulModule</code> embeds <code>controls_[8]</code> (a fixed array of <code>ControlDescriptor</code>) and <code>controlCount_</code>. Every subclass inherits this storage, whether or not it calls <code>addControl</code>. Cost per module instance (added in phase 8):</p>

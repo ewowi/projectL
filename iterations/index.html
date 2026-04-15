@@ -2571,6 +2571,7 @@
 <li>No new source code changes beyond the CI workflow file and a small helper script.</li>
 </ul>
 <p><strong>Done when:</strong> a test PR against <code>main</code> shows the footprint annotation with correct delta figures.</p>
+<p><strong>Results:</strong> ✅ Phase 12 complete. No source code changes — CI workflow and tooling only. <code>scripts/esp32_footprint.py</code> parses <code>RAM:</code> / <code>Flash:</code> lines from <code>build-logs/build-esp32.log</code>, loads a baseline JSON from the GitHub Actions cache, and writes a Markdown footprint table to <code>$GITHUB_STEP_SUMMARY</code>. Budget caps: Flash ≤ 1 048 576 B (1 MiB), static RAM ≤ 65 536 B (64 KiB); yellow zone &gt; 90% of cap. The cache key uses <code>github.run_id</code> so a fresh entry is always written; <code>restore-keys</code> falls back to the latest prefix so PRs compare against the most recent <code>main</code> build. See <a href="../standards-and-guidelines/#footprint-budgeting">standards-and-guidelines.md — Footprint Budgeting</a>.</p>
 <hr />
 <h2 id="deferred-to-later-iterations">Deferred to later iterations<a class="headerlink" href="#deferred-to-later-iterations" title="Permanent link">&para;</a></h2>
 <ul>
