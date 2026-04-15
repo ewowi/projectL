@@ -25,6 +25,15 @@
       // Project build scripts
       "Bash(scripts/*)",
 
+      // Kill stale build processes (e.g. projectMM holding port 81)
+      "Bash(kill *)",
+
+      // Port/process diagnostics
+      "Bash(lsof *)",
+
+      // Output multiplexing — used in all build/run/test capture commands
+      "Bash(tee *)",
+
       // Read/transform only
       "Bash(stty *)",
       "Bash(cat *)",

@@ -73,6 +73,34 @@ Adapted from MoonLight's `addControl` / `updateControl` pattern ([Nodes.h](https
 
 ---
 
+## Module Footprint and Scalability {#module-footprint-and-scalability}
+
+The system is designed to host **many modules simultaneously** — a production light rig may have 20–100 active modules, each with UI controls, persisted state, and hot-path execution. Footprint decisions made at module count = 7 must still be correct at module count = 100.
+
+**Rules:**
+
+1. **Start small, stay small.** Every new module is measured at implementation time via `classSize()` (static) and `heapSize()` (dynamic). A module larger than the reference points (`SineEffectModule` 28 B, `BrightnessModModule` 24 B) needs explicit justification. See [Architecture — Module Footprint Budget](architecture.md#module-footprint-budget) for targets.
+
+2. **Lazy allocation over embedded arrays.** Fixed embedded arrays in structs are forbidden unless the size is strictly 1. The `controls_` refactor in Release 2 Sprint 1c is the canonical example: 16-slot embedded array → heap pointer grown on demand, saving ~444 B per module instance. Apply the same principle to any new container field.
+
+3. **Control count is a footprint cost.** Each `addControl()` call allocates one `ControlDescriptor` (28 B on 32-bit) in the side-table. Prefer a few composable controls over many fine-grained ones. Read-only display fields (like `SystemInfoModule`'s 18 controls) are the main exception — they carry real value for observability. Keep effect and modifier modules to ≤ 4 controls where possible.
+
+4. **String buffers belong in PROGMEM or are shared.** A `char[64]` field baked into a struct costs 64 B × N modules. Use `const char*` pointing to a string literal (goes to flash/PROGMEM) for labels and category strings. Only bake in a buffer when the string is dynamically computed and module-specific (e.g. `SystemInfoModule`'s `sdkVersion_[72]`). Apply the shared scratch buffer pattern (see [Backlog — Health check RAM](development/index.md#backlog)) when the buffer is only needed transiently.
+
+5. **No hot-path allocations, ever.** `loop()` runs up to 50+ times per second. Any allocation there accumulates heap fragmentation and eventually causes OOM on constrained platforms. Allocate everything the module will ever need in `setup()`; free it all in `teardown()`.
+
+6. **Footprint is measured, not estimated.** Every sprint that adds or changes modules records the footprint impact in `build-and-run-02.md` (or the equivalent release document). CI enforces this via the ESP32 footprint report on every PR.
+
+**Scaling checkpoints:**
+
+| Module count | Action |
+|---|---|
+| > 10 | Audit cumulative `controls_` heap via `printSizes()`; check if shared scratch buffer for `healthReport()` is warranted |
+| > 20 | Profile WebSocket push cost — `getModulesJson()` iterates all modules; ensure it does not exceed the 500 ms push interval on ESP32 |
+| > 50 | Consider paging or lazy-loading in the frontend; the flat module list becomes unwieldy (see [Backlog — Navigation structure](development/index.md#deferred-frontend-improvements)) |
+
+---
+
 ## Naming the Unit: "Module"
 
 This document uses **Module**. It is the clearest term given our history (WLED usermods, MoonLight Nodes) and avoids collisions with "Process" (OS process) and "Task" (FreeRTOS task).

@@ -23,86 +23,179 @@ Dependency Graph
 |-- LittleFS @ 3.3.7
 |-- WiFi @ 3.3.7
 Building in release mode
-Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/chip-debug-report.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
-In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
-                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-bt.c:30:
-/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
-   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
-      |         ^~~~~~~
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-hosted.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-ng.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
-In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
-                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-misc.c:29:
-/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
-   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
-      |         ^~~~~~~
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch-ng.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/freertos_stats.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/idf_openthread_mpool_wrapper.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
-Archiving .pio/build/esp32dev/libFrameworkArduino.a
-Indexing .pio/build/esp32dev/libFrameworkArduino.a
-Linking .pio/build/esp32dev/firmware.elf
-                            Memory Type Usage Summary                             
-┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
-┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
-┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ Flash Code          │       766468 │          │                │               │
-│    .text            │       766468 │          │                │               │
-│ Flash Data          │       202952 │          │                │               │
-│    .rodata          │       202696 │          │                │               │
-│    .appdesc         │          256 │          │                │               │
-│ IRAM                │        84111 │    64.17 │          46961 │        131072 │
-│    .text            │        83083 │    63.39 │                │               │
-│    .vectors         │         1028 │     0.78 │                │               │
-│ DRAM                │        46552 │    37.37 │          78028 │        124580 │
-│    .data            │        24376 │    19.57 │                │               │
-│    .bss             │        22176 │     17.8 │                │               │
-└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
-Total image size: 1077907 bytes (.bin may be padded larger)
-Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
 RAM:   [=         ]  14.2% (used 46552 bytes from 327680 bytes)
-Flash: [========  ]  82.2% (used 1077651 bytes from 1310720 bytes)
-Building .pio/build/esp32dev/firmware.bin
+Flash: [========  ]  82.3% (used 1078611 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 2.99 seconds =========================
+Processing esp32dev (platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.37/platform-espressif32.zip; board: esp32dev; framework: arduino)
+--------------------------------------------------------------------------------
+Verbose mode can be enabled via `-v, --verbose` option
+Git hooks configured: .githooks
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PLATFORM: Espressif 32 (55.3.37) > Espressif ESP32 Dev Module
+HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - contrib-piohome @ 3.4.4 
+ - framework-arduinoespressif32 @ 3.3.7 
+ - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
+ - tool-esptoolpy @ 5.1.2 
+ - toolchain-xtensa-esp-elf @ 14.2.0+20251107
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 47 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- ArduinoJson @ 7.4.3
+|-- ESPAsyncWebServer @ 3.6.0+sha.ad3741d
+|-- AsyncTCP @ 3.3.2+sha.ef448a8
+|-- LittleFS @ 3.3.7
+|-- WiFi @ 3.3.7
+Building in release mode
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  14.2% (used 46552 bytes from 327680 bytes)
+Flash: [========  ]  82.3% (used 1078611 bytes from 1310720 bytes)
+Configuring upload protocol...
+AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Uploading .pio/build/esp32dev/firmware.bin
 esptool v5.1.2
-Creating ESP32 image...
-Merged 2 ELF sections.
-Successfully created ESP32 image.
-========================= [SUCCESS] Took 21.13 seconds =========================
+Serial port /dev/cu.usbserial-20213431:
+Connecting....
+Connected to ESP32 on /dev/cu.usbserial-20213431:
+Chip type:          ESP32-D0WD-V3 (revision v3.1)
+Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
+Crystal frequency:  40MHz
+MAC:                24:dc:c3:a0:c1:bc
+
+Uploading stub flasher...
+Running stub flasher...
+Stub flasher running.
+Changing baud rate to 460800...
+Changed.
+
+Configuring flash size...
+Auto-detected flash size: 4MB
+Flash will be erased from 0x00001000 to 0x00006fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+Flash will be erased from 0x0000e000 to 0x0000ffff...
+Flash will be erased from 0x00010000 to 0x00117fff...
+SHA digest in image updated.
+Compressed 23552 bytes to 15145...
+
+Writing at 0x00001000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/15145 bytes... 
+
+Writing at 0x00006c00 [██████████████████████████████] 100.0% 15145/15145 bytes... 
+Wrote 23552 bytes (15145 compressed) at 0x00001000 in 0.5 seconds (362.4 kbit/s).
+Hash of data verified.
+Compressed 3072 bytes to 146...
+
+Writing at 0x00008000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/146 bytes... 
+
+Writing at 0x00008c00 [██████████████████████████████] 100.0% 146/146 bytes... 
+Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (945.4 kbit/s).
+Hash of data verified.
+Compressed 8192 bytes to 47...
+
+Writing at 0x0000e000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/47 bytes... 
+
+Writing at 0x00010000 [██████████████████████████████] 100.0% 47/47 bytes... 
+Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.0 seconds (1603.8 kbit/s).
+Hash of data verified.
+Compressed 1079008 bytes to 675069...
+
+Writing at 0x00010000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/675069 bytes... 
+
+Writing at 0x0001ca39 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   2.4% 16384/675069 bytes... 
+
+Writing at 0x00028784 [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   4.9% 32768/675069 bytes... 
+
+Writing at 0x00030458 [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   7.3% 49152/675069 bytes... 
+
+Writing at 0x0003ffc4 [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   9.7% 65536/675069 bytes... 
+
+Writing at 0x0004b32d [███░░░░░░░░░░░░░░░░░░░░░░░░░░░]  12.1% 81920/675069 bytes... 
+
+Writing at 0x00050e32 [████░░░░░░░░░░░░░░░░░░░░░░░░░░]  14.6% 98304/675069 bytes... 
+
+Writing at 0x00056cff [█████░░░░░░░░░░░░░░░░░░░░░░░░░]  17.0% 114688/675069 bytes... 
+
+Writing at 0x0005c823 [█████░░░░░░░░░░░░░░░░░░░░░░░░░]  19.4% 131072/675069 bytes... 
+
+Writing at 0x00062803 [██████░░░░░░░░░░░░░░░░░░░░░░░░]  21.8% 147456/675069 bytes... 
+
+Writing at 0x000685c3 [███████░░░░░░░░░░░░░░░░░░░░░░░]  24.3% 163840/675069 bytes... 
+
+Writing at 0x0006dd6b [████████░░░░░░░░░░░░░░░░░░░░░░]  26.7% 180224/675069 bytes... 
+
+Writing at 0x0007320a [████████░░░░░░░░░░░░░░░░░░░░░░]  29.1% 196608/675069 bytes... 
+
+Writing at 0x000788d6 [█████████░░░░░░░░░░░░░░░░░░░░░]  31.6% 212992/675069 bytes... 
+
+Writing at 0x0007dfbe [██████████░░░░░░░░░░░░░░░░░░░░]  34.0% 229376/675069 bytes... 
+
+Writing at 0x000835a3 [██████████░░░░░░░░░░░░░░░░░░░░]  36.4% 245760/675069 bytes... 
+
+Writing at 0x00088d68 [███████████░░░░░░░░░░░░░░░░░░░]  38.8% 262144/675069 bytes... 
+
+Writing at 0x0008e3de [████████████░░░░░░░░░░░░░░░░░░]  41.3% 278528/675069 bytes... 
+
+Writing at 0x00093e53 [█████████████░░░░░░░░░░░░░░░░░]  43.7% 294912/675069 bytes... 
+
+Writing at 0x000993c3 [█████████████░░░░░░░░░░░░░░░░░]  46.1% 311296/675069 bytes... 
+
+Writing at 0x0009e641 [██████████████░░░░░░░░░░░░░░░░]  48.5% 327680/675069 bytes... 
+
+Writing at 0x000a3c29 [███████████████░░░░░░░░░░░░░░░]  51.0% 344064/675069 bytes... 
+
+Writing at 0x000a9271 [████████████████░░░░░░░░░░░░░░]  53.4% 360448/675069 bytes... 
+
+Writing at 0x000ae551 [████████████████░░░░░░░░░░░░░░]  55.8% 376832/675069 bytes... 
+
+Writing at 0x000b3e66 [█████████████████░░░░░░░░░░░░░]  58.2% 393216/675069 bytes... 
+
+Writing at 0x000b9690 [██████████████████░░░░░░░░░░░░]  60.7% 409600/675069 bytes... 
+
+Writing at 0x000bf3ed [██████████████████░░░░░░░░░░░░]  63.1% 425984/675069 bytes... 
+
+Writing at 0x000c494e [███████████████████░░░░░░░░░░░]  65.5% 442368/675069 bytes... 
+
+Writing at 0x000c9c71 [████████████████████░░░░░░░░░░]  68.0% 458752/675069 bytes... 
+
+Writing at 0x000cf977 [█████████████████████░░░░░░░░░]  70.4% 475136/675069 bytes... 
+
+Writing at 0x000d55a3 [█████████████████████░░░░░░░░░]  72.8% 491520/675069 bytes... 
+
+Writing at 0x000dadd8 [██████████████████████░░░░░░░░]  75.2% 507904/675069 bytes... 
+
+Writing at 0x000e04a0 [███████████████████████░░░░░░░]  77.7% 524288/675069 bytes... 
+
+Writing at 0x000e5fbd [████████████████████████░░░░░░]  80.1% 540672/675069 bytes... 
+
+Writing at 0x000ebfd6 [████████████████████████░░░░░░]  82.5% 557056/675069 bytes... 
+
+Writing at 0x000f183e [█████████████████████████░░░░░]  84.9% 573440/675069 bytes... 
+
+Writing at 0x000f9c55 [██████████████████████████░░░░]  87.4% 589824/675069 bytes... 
+
+Writing at 0x00100113 [██████████████████████████░░░░]  89.8% 606208/675069 bytes... 
+
+Writing at 0x00105445 [███████████████████████████░░░]  92.2% 622592/675069 bytes... 
+
+Writing at 0x0010ad25 [████████████████████████████░░]  94.7% 638976/675069 bytes... 
+
+Writing at 0x0011031d [█████████████████████████████░]  97.1% 655360/675069 bytes... 
+
+Writing at 0x00116180 [█████████████████████████████░]  99.5% 671744/675069 bytes... 
+
+Writing at 0x001176e0 [██████████████████████████████] 100.0% 675069/675069 bytes... 
+Wrote 1079008 bytes (675069 compressed) at 0x00010000 in 17.6 seconds (491.4 kbit/s).
+Hash of data verified.
+
+Hard resetting via RTS pin...
+========================= [SUCCESS] Took 24.67 seconds =========================

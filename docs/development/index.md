@@ -82,11 +82,17 @@ Items raised but deferred to a later release or sprint. Each entry notes **when*
 - **Graceful shutdown / forced teardown on ESP32.** `teardown()` is never called during normal Arduino operation — the device loops forever. `saveAllState()` is therefore called at the end of `setup()` to persist initial props on first boot. This covers the startup case but not runtime control changes.
   *Easy fix in place:* `mm.saveAllState()` at end of `setup()` — initial state always persisted.
   *Pick up when:* live control mutation is in place. Wire a **dirty-flag + debounce timer** (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.
+- **WiFiModule.** WiFi connect as a `StatefulModule` with `ssid`, `password`, `ip_address`, `signal_db`, and `status` controls. Password marked `sensitive: true` (omitted from WebSocket push). `onUpdate()` triggers reconnect on credential change. Platform: ESP32 only.
+  *Pick up in:* [Release 2 Sprint 7](release-02.md#sprint-7).
+- **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, and P4 ESP32 boards. `scripts/multi-board-run.sh` iterates the port list, flashes each variant, captures boot output, asserts health. See [implementation.md — Multi-board CI](../implementation.md#multi-board-ci).
+  *Pick up when:* USB hub assembled and at least two board variants available.
+- **Sensitive control flag (`sensitive: true`).** Controls marked sensitive render as password inputs, are omitted from WebSocket state pushes, and are excluded from `getModulesJson()` responses. Minimum viable credential handling for WiFiModule.
+  *Pick up in:* [Release 2 Sprint 7](release-02.md#sprint-7).
 - **FastLED integration** and a real LED driver Module.
 - **rPi and Linux/Windows PC builds** added to CI.
 - **3D layouts and effects.**
-- **Richer module manifest** (tags, capabilities, platform constraints).
-- **Runtime add/remove** of modules from the UI (Sprint 7 only handles startup-time config).
+- **Richer module manifest** (tags, capabilities, platform constraints) — including `"platforms"` field to declare ESP32-S3/P4 requirements.
+- **Runtime add/remove** of modules from the UI (startup-time config only for now).
 - **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
 - **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
 - **Layer hierarchy** — layers containing other modules.

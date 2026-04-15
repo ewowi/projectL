@@ -78,8 +78,8 @@ void setup() {
     if (WiFi.status() == WL_CONNECTED) {
         printf("\n[WiFi] connected: %s\n", WiFi.localIP().toString().c_str());
         registerRoutes(mm, server);
-        server.begin();
-        ws.begin();
+        ws.begin();     // WS must start before HTTP so clients connecting after
+        server.begin(); // the HTTP server is up always find the WS port ready.
     } else {
         printf("\n[WiFi] failed — HTTP server not started\n");
     }

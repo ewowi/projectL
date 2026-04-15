@@ -61,6 +61,31 @@ The iteration-4 CI matrix is deliberately small:
 
 Linux and Windows PC builds, additional ESP32 variants, and rPi are added later when they start catching regressions the current matrix does not.
 
+### Multi-board CI Hardware Farm {#multi-board-ci}
+
+As the project grows to support ESP32-S3 and ESP32-P4, a local hardware CI farm allows automated build-and-run across multiple physical boards in a single test invocation.
+
+**Planned setup:**
+- A **16-port USB hub** with USB-powered ESP32 boards — classic, S3, and P4 variants.
+- Each board is identified by a stable serial port mapping (udev rules on Linux, `cu.usbserial-*` on macOS).
+- A **`scripts/multi-board-run.sh`** script iterates the known port list, flashes each board, captures serial output, and aggregates results.
+
+**Test scope per board:**
+1. Build firmware for the target variant (esp32dev, esp32s3, esp32p4 PlatformIO environments)
+2. Flash via `pio run --target upload --upload-port <port>`
+3. Capture boot output (same serial capture as `flash-and-monitor.sh`)
+4. Assert: WiFi connects, health reports are emitted, tick fps is within expected range for that hardware
+
+**Board variants and expected deltas:**
+
+| Board | Flash budget | Heap | Expected tick fps | Notes |
+|---|---|---|---|---|
+| ESP32 classic (D0) | 1.3 MB app | 320 KB | ~135–170 fps | Budget floor — every feature costed here first |
+| ESP32-S3 | 1.3–8 MB app | 512 KB + PSRAM | ~200+ fps | USB-OTG replaces UART flashing; PSRAM available for large pixel buffers |
+| ESP32-P4 | 4–8 MB app | 768 KB + PSRAM | ~300+ fps | ESP-IDF 5.x only (pioarduino ≥ 55.03.37); hardware JPEG for preview frames |
+
+**Pick up when:** the USB hub is physically assembled and at least two board variants are available. The `platformio.ini` will gain `[env:esp32s3]` and `[env:esp32p4]` sections at that point. Wiring to CI (GitHub Actions self-hosted runner) follows once the local setup is stable. See [Release 2 Sprint 7](development/release-02.md#sprint-7).
+
 ### Hot-path Measurement Harness
 
 Per-Module timings are measured with the cheapest native mechanism on each platform, then converted to the same unit (milliseconds and derived FPS) so the numbers are comparable across platforms:
@@ -190,9 +215,9 @@ The frontend (HTML/CSS/JS) is **compiled into the binary** on all platforms rath
 ### Levels
 
 1. **Unit tests** — pure logic, run on PC natively. No hardware, no network, no filesystem unless the test provides them.
-2. **Integration tests** — multiple Modules, the scheduler, the hot path. Run on PC.
+2. **Integration tests** — multiple Modules, the scheduler, the hot path, the HTTP/WebSocket server. Run on PC as a subprocess. Covers slider responsiveness and WebSocket cold-start behavior. See [Release 2 Sprint 3](development/release-02.md#sprint-3).
 3. **Platform tests** — build and smoke-test on each target platform.
-4. **Hardware-in-the-loop** — deploy to a real ESP32/rPi and observe behavior.
+4. **Hardware-in-the-loop** — deploy to a real ESP32/rPi, capture serial output, assert health metrics. See [Multi-board CI](#multi-board-ci).
 
 ### Test Framework
 

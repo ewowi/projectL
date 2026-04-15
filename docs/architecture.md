@@ -100,6 +100,27 @@ The **ModuleManager** is a system module that owns the persistent application co
 
 **ModuleManager and Scheduler are kept separate.** The [Scheduler](#module-runtime-core) stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public `add()` / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See [Release 1, Sprint 4 — Retrospective](development/release-01.md#sprint-4-pixel-pipeline).
 
+### Module Footprint Budget {#module-footprint-budget}
+
+projectMM is designed for a system where **the module count grows without bound** — tens or hundreds of modules, each with a UI, each persisted, each contributing to flash and heap. The per-module footprint must stay minimal so the platform can support that scale.
+
+**Design targets per module (ESP32 classic as the tightest platform):**
+
+| Resource | Target | Notes |
+|---|---|---|
+| Static sizeof | ≤ 64 B (base) + owned buffers | Base struct cost after lazy `controls_` allocation (Release 2 Sprint 1c). Buffer-owning modules (ProducerLayer, ConsumerLayer) add their pixel arrays, but that cost is proportional to pixel count, not module count. |
+| `controls_` side-table | `n_controls × 28 B` (32-bit), allocated once in `setup()`, freed in `teardown()` | Allocated lazily in steps of 4. A module with 2 controls costs 4 × 28 B = 112 B. |
+| Flash per module | ≤ 2 KB typical | Effect module: ~1–2 KB. System module (SystemInfoModule with 18 controls): ~1–3 KB. |
+| Hot-path allocation | 0 B | Strictly enforced. All allocations in `setup()`, not `loop()`. |
+
+**Scalability principles:**
+- Modules that hold no buffers (pure effect, modifier, system) should have a static sizeof under 64 B on 32-bit. `SineEffectModule` is 28 B; `BrightnessModModule` is 24 B — use these as reference points.
+- The `controls_` side-table is the main variable cost per module. Minimize control count; prefer a few composable controls over many fine-grained ones.
+- String identity fields (`char[]` buffers baked into the struct) are expensive. Prefer `const char*` pointing to PROGMEM / string literals where the string is static.
+- When the module count exceeds ~10, audit the cumulative `controls_` heap cost via the Scheduler's `printSizes()` output.
+
+See [Design — Module Footprint and Scalability](design.md#module-footprint-and-scalability) for the design rules and [build-and-run-02.md](development/build-and-run-02.md) for measured values at each sprint.
+
 ### Hot Path
 
 The hot path is the sequence executed every scheduler tick:
@@ -198,9 +219,13 @@ At 16×16 = 256 pixels the frame is 773 bytes. At 128×128 = 16 384 pixels it is
 |---|---|---|
 | PC (Linux/macOS/Windows) | Primary development and iteration target | Fast build/test loop; no flashing |
 | Raspberry Pi | Production target when ESP32 CPU is insufficient | Same binary shape as PC where possible |
-| ESP32 (classic / S3 / P4) | Primary embedded target | Must run the base system within classic ESP32 flash/heap budget |
+| ESP32 classic (D0WDQ5) | Tightest embedded target — budget baseline | 320 KB heap, 1.3 MB app flash. Every feature is costed against this. |
+| ESP32-S3 | Primary production embedded target | PSRAM support, USB-OTG, faster CPU. Same core binary as classic. |
+| ESP32-P4 | High-performance embedded target | Dual-core Xtensa LX9 @ 400 MHz, hardware JPEG/H264. Requires ESP-IDF 5.x (pioarduino platform). |
 
 All three are peer targets. A Module that only makes sense on one platform (e.g. a GPIO driver on ESP32) declares that constraint; the runtime skips it on others.
+
+**Classic ESP32 as the budget floor.** Every new feature is measured against the classic ESP32's budget. A feature that fits on classic fits everywhere. Modules that require PSRAM or ESP32-S3/P4 specifics declare so in their manifest (future: `"platforms"` field in the module schema). The CI matrix (see [implementation.md](implementation.md#multi-board-ci)) tests at minimum one classic ESP32; S3 and P4 are added as runners become available.
 
 ---
 

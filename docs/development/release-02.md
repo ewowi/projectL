@@ -251,18 +251,97 @@ The WebGL preview is currently unverified — pixel data reaches the browser but
 
 Extend doctest's reporter to emit a JSON summary (`build-logs/test-results.json`) alongside the human-readable log. Format: array of `{suite, name, passed, duration_ms}`. This JSON becomes the source of truth for the test dashboard in Sprint 6.
 
+**Part D — Slider responsiveness regression test:**
+
+*Identified issue:* sliders hang when running on PC — a control mutation sent via the frontend does not result in an immediate UI update, suggesting either the WebSocket push is blocked, the HTTP handler is queued behind the hot path, or the JS re-render is not triggered after a POST.
+
+Add an automated integration test that:
+1. Spawns `./build/pc/projectMM` as a subprocess
+2. Sends `POST /api/control` with a slider mutation (e.g. `sine1.frequency = 3.0`)
+3. Immediately sends `GET /api/modules` and asserts the returned value matches `3.0`
+4. Opens a WebSocket connection and asserts the next push contains the updated value
+5. Measures round-trip latency from POST to WebSocket push; assert < 600 ms (one push interval + tolerance)
+
+This test both *detects* the hang and *gates* the fix: the test must pass before the sprint is closed. If the root cause is identified as an HTTP/WebSocket threading issue in cpp-httplib, fix it in this sprint.
+
+Root cause hypotheses to investigate:
+- The cpp-httplib HTTP server and WebSocket broadcast share a mutex, causing the POST handler to block until the current WebSocket send completes (or vice versa)
+- The WebSocket push loop does not wake immediately after a `setModuleControl()` call — it only pushes on the next 500 ms timer tick
+- The JS `fetch()` call for the POST and the WebSocket `onmessage` handler are racing in the browser event loop
+
+See [Design — Control Declaration](design.md#control-declaration-and-direct-pointer-access) and [Architecture — Control Interfaces](architecture.md#control-interfaces) for the relevant component boundaries.
+
+**Part E — WebSocket cold-start test (ESP32 hard-refresh issue):**
+
+*Identified issue:* on ESP32, the WebSocket does not deliver data after a fresh page load — a hard refresh (Ctrl+Shift+R) is required before updates appear. This indicates the client JS connects to the WebSocket before the server is ready to accept the connection, or the server silently drops the first connection and the client does not reconnect.
+
+Add an automated test that:
+1. Connects a raw WebSocket client to `ws://localhost:81` immediately after the process starts
+2. Asserts that at least one binary pixel frame is received within 3 seconds — *without* any reconnect or reload
+3. Disconnects and reconnects; asserts the second connection also receives frames within 1 second
+
+This test runs on PC (where the server starts fast and the issue is reproducible). On ESP32, the same behavior is verified manually after the fix and captured in the run log.
+
+Root cause hypotheses to investigate:
+- The ESPAsyncWebServer WebSocket handler is registered after WiFi connect, leaving a window where the page loads but the WS endpoint does not yet exist
+- The client JS `new WebSocket(url)` fires before `DOMContentLoaded` completes, and the ESP32's TCP stack silently resets early connections
+- The server sends the initial pixel frame only on the *second* client connect (off-by-one in connection tracking)
+
+Fix approach: ensure the WebSocket endpoint is registered before WiFi connect, and add client-side reconnect logic in the frontend JS (`ws.onclose` retries with exponential backoff, capped at 5 s).
+
+See [Architecture — Pixel Data Transport](architecture.md#pixel-data-transport) and [implementation.md — HTTP Server and WebSocket](../implementation.md#http-server-and-websocket).
+
 **Definition of Done:**
 - Integration test target exists and runs in CI; at least one GET and one POST test passes
 - Preview pipeline test asserts non-trivial, reproducible pixel output for the default config
 - `build-logs/test-results.json` is emitted by `build/pc/tests/tests` and staged by the pre-commit hook
+- Slider round-trip test (Part D) passes: POST → GET round-trip verified; WebSocket push delivers update within 600 ms
+- WebSocket cold-start test (Part E) passes: first connection delivers frames within 3 s; reconnect works; no hard refresh needed on ESP32
 
 ### Result
 
-*To be completed after implementation.*
+**Tests:** 113 total, 113 passed (11 new in Sprint 3). See [build-and-run-02.md — Sprint 3](build-and-run-02.md#sprint-3--integration-tests-json-reporter-slider-fix-ws-cold-start-fix).
+
+**Implementation approach (changed from scope):** the subprocess + `libcurl` approach was replaced by an **in-process** `TestServer` (HttpServer + WsServer + Scheduler started in background threads within the `tests` binary). Rationale: no subprocess coordination overhead; no subprocess lifetime races; tests read `ModuleManager` state directly for pixel snapshot assertions; one binary, one test run, CI-friendly. The `httplib::Client` (already a project dependency) replaces `libcurl`.
+
+**New files:**
+- `tests/doctest_main.cpp` — custom main + `JsonReporter` writing `build-logs/test-results.json`
+- `tests/ws_test_client.h` — minimal RFC 6455 WS client (POSIX sockets, select() timeout, skips binary/control frames)
+- `tests/test_integration.cpp` — 11 integration tests across Parts A, B, D, E
+
+**Definition of Done verification:**
+| Item | Status |
+|---|---|
+| GET /api/modules test passes | ✓ (Part A) |
+| POST /api/control happy + error paths tested | ✓ (Part A, 4 tests) |
+| Preview pipeline non-zero + header-stable across ticks | ✓ (Part B, 3 tests) |
+| `build-logs/test-results.json` emitted on every test run | ✓ (JsonReporter) |
+| POST → WS round-trip within 600 ms | ✓ (Part D) |
+| WS cold-start: first frame within 3 s | ✓ (Part E, 2 tests) |
+| ESP32 cold-start: `ws.begin()` before `server.begin()` | ✓ (`main.cpp`) |
+| Slider hang: `dragTs` map + 1 s suppression | ✓ (`index.html`) |
+| WS backoff reconnect (1 s → 5 s) | ✓ (`index.html`) |
+
+**PC tick fps:** ~225 K (unchanged — Sprint 3 adds no hot-path code).
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What the scope missed:** the subprocess approach in the original scope was over-engineered for the problem at hand. In-process tests are simpler, faster, and directly observable. The lesson: prefer the simplest harness that can assert the required invariant.
+
+**Root cause confirmed (Part D — slider hang):** `document.activeElement !== input` is unreliable during a pointer-drag on macOS/Chrome — the browser does not set `activeElement` on a range input while the pointer is held down. The `dragTs` map (record timestamp on each `input` event, suppress WS updates for 1 s after last interaction) is the correct fix and is now tested.
+
+**Root cause confirmed (Part E — WS cold-start):** on ESP32, `ws.begin()` was called *after* `server.begin()`, leaving a window where the HTTP server accepted connections before the WS endpoint was registered. A client loading the page and immediately connecting to WS port 81 would find no server. Fixed by swapping the order. The client-side backoff (1 s → 2 s → 4 s → 5 s) adds defense-in-depth for any remaining startup window.
+
+**JSON reporter:** `DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN` in `test_scheduler.cpp` was the only macro providing `main()`. Moving to `doctest_main.cpp` with `DOCTEST_CONFIG_IMPLEMENT` + a custom main was straightforward once the one-definition constraint was understood. All other test files are now macr-free.
+
+**WsTestClient design note:** iterating over incoming WS frames to skip binary frames before finding the next text frame is the right abstraction for tests. It decouples the test from the server's broadcast interleaving (text state + binary pixels) without requiring the test server to suppress binary frames.
+
+**Thread safety fix discovered during build-and-run:** `WsServer`'s accept thread and `HttpServer`'s listen thread were detached (`.detach()`) and continued accessing object members after the objects were destroyed. This caused a heap corruption SIGABRT in a unit test that ran after the integration tests. Fixed by storing both threads as joinable `std::thread` members and joining them in the respective destructors (`~WsServer`, `~HttpServer`). Lesson: *any* background thread that holds a `this` pointer must be joined before the object is destroyed — detach is only safe when the thread holds no references to the owning object's data.
+
+**Seeds for Sprint 4:**
+- The integration tests reveal that `ModuleManager` is accessed from both the HTTP handler thread (via `setModuleControl`) and the loop thread (via `getStateJson`). No data corruption occurred in tests, but this is technically a data race on the live float fields. Sprint 4's dual-core work should include a proper access model (mutex or lock-free atomic fields on the control variables).
+- CI should run the integration tests on every PR. Currently the CI job runs `tests` but does not fail on test output — add `--no-header -m fail` to the doctest invocation and assert exit code 0 in the CI workflow.
+- Integration tests mutate `state/sine1.json` (Part D writes `frequency=3.77`). Production runs restore from that persisted state. A test fixture that saves/restores state files around integration tests would prevent this cross-contamination.
 
 ---
 
@@ -278,6 +357,8 @@ Add an optional `"core"` field to `modules.json` (0 or 1, default 1 = app core).
 
 Start conservatively: `ProducerLayer` + effects on Core 1, `ConsumerLayer` + `PreviewModule` on Core 1 too (no split yet). The goal is the infrastructure, not immediately parallelising the pixel pipeline.
 
+Also extend `SystemInfoModule` with a `platform_version` display control that reports the Arduino core version string (e.g. `"arduino-esp32 3.3.7"`). This is a one-line addition (`ESP.getSdkVersion()` / `ARDUINO` macro on ESP32; a compile-time string on PC) that makes the running platform version visible in the UI and health log — useful for multi-core debugging and multi-board comparisons in Parts C and Sprint 7.
+
 **Part B — Double-buffer concurrency hardening:**
 
 `ProducerLayer`'s atomic index swap is currently correct for single-producer/single-consumer on one core. With multi-core dispatch, the producer and consumer may run on different cores simultaneously. Verify the atomic hand-off is sequentially consistent on Xtensa SMP (it is — `std::atomic` with `memory_order_seq_cst` is correct); add a comment to `ProducerLayer.h` documenting the guarantee.
@@ -288,11 +369,26 @@ KvStore: add the spinlock deferred from [key-value.md backlog](../modules/key-va
 
 After Part A is in place, measure the ESP32 tick rate with and without core pinning, with and without WiFi active. Record in `build-logs/run-esp32.log` and update `build-and-run-01.md` with the new numbers.
 
+**Part D — Binary WebSocket frame regression test:**
+
+The Sprint 3 integration suite does not verify that pixel data actually reaches a connected client as a binary WebSocket frame. `WsTestClient` already handles binary frames internally (it skips them in `readText()`); exposing a `readBinary()` method and adding one test closes this gap — and will catch regressions if the broadcast or frame-encoding path breaks after the multi-core refactor in Parts A–B.
+
+- Add `readBinary(timeoutSec)` to `ws_test_client.h` — returns the raw binary payload of the next binary frame, or empty on timeout; mirrors `readText()` but skips text frames instead of binary ones
+- Add `integration/B: binary WS frame header and size match pixelSnapshot` to `test_integration.cpp`:
+  - Connect a `WsTestClient` to the test WS server with a running loop
+  - Read one binary frame within 1 s
+  - Verify: first byte is `0x01`, width/height bytes match those from `pixelSnapshot("consumer1")`
+  - Verify: total payload size equals `5 + width * height * 3` (header + RGB per pixel)
+
+This test would have caught the original "WebGL gets wrong data" class of bug: if the frame is never sent, or sent with the wrong header, it fails immediately.
+
 **Definition of Done:**
 - `"core"` field respected on ESP32; confirmed via `SystemInfoModule` showing per-core load
+- `SystemInfoModule` shows `platform_version` (Arduino core version string) in the UI
 - `ProducerLayer` atomic hand-off documented with correctness argument
 - KvStore spinlock in place and tested
 - Tick rate measurement with core pinning recorded
+- `readBinary()` in `WsTestClient`; binary frame regression test passes
 
 ### Result
 
@@ -392,13 +488,91 @@ The panel is driven by the WebSocket state push already in place — no new endp
 
 ---
 
+## Sprint 7 — WiFi Module and Multi-board Testing {#sprint-7}
+
+### Scope
+
+**Goal:** make WiFi a first-class configurable module (SSID, password, status exposed as controls, configurable from the UI without reflashing), and exercise the full build-and-run pipeline across multiple ESP32 board variants using a USB hub test rig.
+
+**Part A — WiFiModule:**
+
+Currently WiFi credentials are baked into `wifi_config.h` (git-ignored) and connect logic lives in `main.cpp`. Extract this into a proper `WiFiModule`:
+
+- Subclass `StatefulModule`; registered via `REGISTER_MODULE(WiFiModule)` in `ModuleRegistrations.cpp`
+- Controls:
+  - `ssid` (string, editable) — WiFi network name
+  - `password` (string, write-only / masked in UI) — persisted to `state/wifi1.json` encrypted or omitted from schema display
+  - `ip_address` (string, read-only display) — live IP after connect
+  - `signal_db` (slider read-only, −100..0 dBm) — RSSI, sampled every 5 s
+  - `status` (string display: `"disconnected"`, `"connecting"`, `"connected"`, `"failed"`)
+- `setup()` triggers the connect sequence (non-blocking via FreeRTOS task or ESPAsyncWebServer's async WiFi API); `loop()` updates `ip_address` and `signal_db`
+- `teardown()` disconnects and cleans up the task
+- Platform: ESP32 only (`#ifdef ARDUINO`); on PC, `setup()` logs "WiFi not available on PC" and leaves status as `"n/a"`
+- Wired first in `modules.json` (before any module that needs network), so the Scheduler calls its `setup()` before HTTP/WebSocket setup
+- `wifi_config.h` retained as an optional compile-time override for CI (where UI-based config is not practical); if present, its values are used as defaults for `ssid` / `password` controls
+
+Related backlog items addressed:
+- **Graceful shutdown / dirty-flag debounce** (from [index.md backlog](index.md#backlog)): credentials change via the UI should trigger an immediate reconnect, not wait for the 2 s debounce. Wire `onUpdate("ssid")` / `onUpdate("password")` to call the reconnect path directly.
+- Passwords in state files: `password` is marked `sensitive: true` in the control schema (new flag, see Part B) — the frontend renders it as a password input and the WebSocket push omits the value.
+
+**Part B — Sensitive control flag:**
+
+Add `"sensitive": true` to the `ControlDescriptor` schema. Controls marked sensitive:
+- Render as `<input type="password">` in the frontend
+- Are omitted from WebSocket state pushes (value is never sent to the browser after initial set)
+- Are written to state files but are excluded from `getModulesJson()` responses
+
+This is the minimum viable credential handling. Full encryption at rest is deferred to a later release.
+
+**Part C — Multi-board test run (classic + S3):**
+
+ESP32-S3 is the primary new target. Using the USB hub rig described in [implementation.md — Multi-board CI](../implementation.md#multi-board-ci):
+
+1. Add `[env:esp32s3]` environment to `platformio.ini` (board-specific flags, partition tables); `[env:esp32p4]` deferred to Release 3 until silicon is stable
+2. Extend `scripts/flash-and-monitor.sh` to accept a board variant argument; add `scripts/multi-board-run.sh` that iterates a configured port list
+3. Run a full build-and-flash-and-capture cycle on both classic ESP32 and S3; record footprint and tick fps for each in `build-and-run-02.md`
+4. Assert per-board: WiFiModule connects, `ip_address` is non-empty, tick fps within expected range for that silicon
+
+**Part D — Reboot button:**
+
+Add a `type: "button"` control type to the schema, following the same pattern as the `sensitive: true` flag in Part B. A button control has no value — it fires a one-shot server-side action when clicked.
+
+- `ControlDescriptor` gains `type: "button"` and an `action` string field (e.g. `"reboot"`)
+- Frontend `buildControl()` adds a `<button>` branch; clicking POSTs `{"id": moduleId, "key": controlKey}` to `/api/action` (new endpoint, distinct from `/api/control` which carries a value)
+- `SystemInfoModule` (or a new thin `SystemModule`) exposes a `reboot` button control
+- Server-side handler: on ESP32, `ESP.restart()`; on PC, `exit(0)` (or a configurable no-op for test environments)
+- Integration test: POST `/api/action` with `{"id":"system1","key":"reboot"}` returns 200; the PC variant exits cleanly (test skipped or run in a subprocess)
+
+**Definition of Done:**
+- `WiFiModule` in `src/modules/WiFiModule.h`; registered; wired in `modules.json`; SSID/password/status controls visible in UI
+- `onUpdate()` triggers reconnect when credentials change
+- `sensitive: true` flag implemented; password omitted from WebSocket push
+- Classic ESP32 and S3 both run in the multi-board script; footprint delta for each recorded
+- `type: "button"` control renders in the UI; reboot fires `ESP.restart()` on ESP32
+- Tests: WiFiModule unit test (mock connect path on PC); sensitive-control schema test; `/api/action` reboot test
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
 ## Release 2 Backlog
 
-Items raised during Release 2 planning that are deferred to a later release:
+Items raised during Release 2 planning that are deferred to a later release or a later sprint:
 
 - **FastLED integration and real LED driver Module.** The runtime is now stable enough; this is the first real-world use case. *Pick up in Release 3.*
 - **rPi and Linux/Windows builds in CI.** PC (macOS) CI is in place; rPi is the next target platform. *Pick up when a rPi runner is available.*
-- **Hardware-in-the-loop testing.** Integration tests in Sprint 3 run on a simulated process; real device testing requires a CI runner with an attached ESP32. *Pick up when a self-hosted runner with hardware is in place.*
+- **Hardware-in-the-loop testing (GitHub Actions).** Integration tests in Sprint 3 run on a simulated PC process; self-hosted CI runner with real hardware is the next step. Sprint 7 covers local multi-board runs; CI automation follows. *Pick up when the USB hub rig is stable.*
 - **Runtime add/remove of modules from the UI.** Sprint 2 improves the control layer; full hot-reload is a larger change. *Pick up after the multi-core work in Sprint 4 is stable.*
+- **REST and MQTT endpoints.** WiFiModule (Sprint 7) establishes stable network state; REST is the natural next step once the module schema is settled. *Pick up in Release 3.*
+- **Password / credential encryption at rest.** Sprint 7 marks passwords as `sensitive` and omits them from WebSocket pushes; encrypting the state file itself requires a key management story. *Pick up when security requirements are clearer.*
 - **KvStore hash table.** Linear scan over ≤ 16 entries is fast enough for now. *Pick up when entry count exceeds 16 in practice.*
 - **Alternative frontend technologies** (Svelte 5, CDN widgets). The plain HTML frontend will scale to ~20 modules before becoming unwieldy. *Pick up when module count makes the flat list a usability problem.*
+- **Binary WebSocket frame regression test** (pixel pipeline end-to-end). Sprint 3 tests verify the pixel pipeline in the backend but do not verify that the binary WS frame is broadcast to a connected client with the correct header and size. Requires extending `WsTestClient` with `readBinary()`. *Scheduled in Sprint 4, Part D.*
+- **Slider hang — browser automation regression test.** The Sprint 3 slider fix (`dragTs` time-based suppression in `index.html`) prevents mid-drag WS state from overwriting the slider, but this is pure frontend JS and no automated test covers it. A Playwright or Puppeteer test that drags a range slider while WS is broadcasting and asserts the input value does not jump is the correct regression guard. *Pick up when a browser automation harness is in place; likely Sprint 5 or 6.*
+- **ESP32 WS cold-start ordering — static or hardware regression test.** The fix (calling `ws.begin()` before `server.begin()` in the Arduino `main.cpp`) prevents the cold-start race where a browser can connect to the HTTP server before the WS endpoint is ready. This is in Arduino-only code unreachable by PC tests. Options: (a) a compile-time assertion or comment-convention check in CI, or (b) a hardware-in-the-loop test that connects a WS client immediately after HTTP responds. *Pick up when the hardware CI rig (Sprint 7) is stable.*

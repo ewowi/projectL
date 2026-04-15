@@ -16,6 +16,7 @@ Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 | 1d | fmtDisplay string fix; build dir → build/pc/; build-pc → build-pc.log | 0 / 99 | — | — | 37 056 B (11.3%) | 683 645 B (52.2%) |
 | 2 | State/controls/persistence: live-value test, debounce 2 s, validateControls | 3 / 102 | ~175 K | ~145 | 37 064 B (11.3%) | 683 805 B (52.2%) |
 | 2+ | pioarduino (ESP-IDF 5.x) platform upgrade; header compat fixes | 0 / 102 | — | ~170→135 | 46 552 B (14.2%) | 1 077 651 B (82.2%) |
+| 3 | Integration tests (REST + WS), JSON reporter, slider fix, WS cold-start fix | 11 / 113 | ~287 K | — | 46 552 B (14.2%) | 1 078 611 B (82.3%) |
 
 > PC fps measured over 5 000 ticks (`--count 5000`). ESP32 fps from first 1 000-tick window after WiFi connect. PC fps varies with OS scheduling — use as order-of-magnitude only.
 
@@ -680,3 +681,178 @@ Total heap used 122 KB (vs ~98–100 KB on old espressif32). The ~22 KB increase
 | Dynamic heap (pixel buffers) | 3 840 B | 3 840 B |
 | SDK version | ESP-IDF 5.x | ESP-IDF 4.4.4 |
 | Build warnings | 0 | 0 |
+
+---
+
+## Sprint 3 — Integration Tests, JSON Reporter, Slider Fix, WS Cold-Start Fix
+
+### PC Build
+
+Platform: macOS (Apple Silicon), CMake Release build.
+
+```
+[ 20%] Built target core
+[ 25%] Built target frontend_bundle
+[ 29%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 33%] Linking CXX executable projectMM
+[ 41%] Building CXX object tests/CMakeFiles/tests.dir/doctest_main.cpp.o
+[ 91%] Building CXX object tests/CMakeFiles/tests.dir/test_integration.cpp.o
+[100%] Built target tests
+```
+
+All targets built clean, zero warnings or errors. Thread-safety fix added mid-sprint: `WsServer` accept thread and `HttpServer` listen thread are now joinable (stored, not detached) so their destructors wait for both threads to exit before the objects are freed. This was required to prevent heap corruption in the test suite when `TestServer` instances are created and destroyed rapidly across sequential test cases.
+
+### Tests (`build/pc/tests/tests`)
+
+```
+[doctest] test cases: 113 | 113 passed | 0 failed | 0 skipped
+[doctest] assertions: 431 | 431 passed | 0 failed |
+[doctest] Status: SUCCESS!
+[JsonReporter] wrote build-logs/test-results.json (113 total, 113 passed, 0 failed)
+```
+
+11 new tests (Part A: 5, Part B: 3, Part D: 1, Part E: 2). JSON reporter writes `build-logs/test-results.json` on every run.
+
+**Integration test log highlights (from run-tests.log):**
+
+```
+[HttpServer] listening on http://0.0.0.0:18080    ← each TestServer binds its own ports
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97467
+[WsServer] client connected fd=6                  ← Part D/E: WsTestClient connected
+```
+
+Part D: POST control → WS broadcast with updated `frequency=3.77` observed within budget.
+Part E: WS cold-start frame received on first connection within 3 s.
+
+### PC Run (`cd build/pc && ./projectMM --count 5000`)
+
+```
+projectMM hello
+[HttpServer] listening on http://0.0.0.0:80
+[WsServer] listening on ws://0.0.0.0:81
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+HEALTH module=SineEffectModule tick=1 checksum=97725
+HEALTH module=BrightnessModModule tick=1 brightness=0.53 checksum=51456
+HEALTH module=PreviewModule tick=1 checksum=74400
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[PreviewModule] tick 1000 checksum 74418
+[PreviewModule] tick 2000 checksum 74406
+[PreviewModule] tick 3000 checksum 73908
+[PreviewModule] tick 4000 checksum 74025
+[PreviewModule] tick 5000 checksum 74106
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0000    0.0000    0.0010  39370080.0
+SineEffectModule              5000    0.0011    0.0000    0.0700   871687.6
+ProducerLayer                 5000    0.0000    0.0000    0.0010  42372880.0
+BrightnessModModule           5000    0.0012    0.0010    0.0280   826993.1
+ConsumerLayer                 5000    0.0010    0.0000    0.0130  1020824.8
+PreviewModule                 5000    0.0000    0.0000    0.0010  21834062.0
+SystemInfoModule              5000    0.0000    0.0000    0.0010  20080322.0
+--- tick ---                  5000    0.0035                      287306.8
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 72 B    1536 B
+  SineEffectModule              48 B
+  ProducerLayer                 72 B    1536 B
+  BrightnessModModule           40 B
+  ConsumerLayer                112 B     768 B
+  PreviewModule                 48 B
+  SystemInfoModule             232 B
+  --- total ---                624 B    3840 B
+```
+
+Tick fps ~287 K (higher than Sprint 2 ~175 K — no change in hot path; OS scheduling variance). BrightnessModModule brightness=0.53 and lower checksums vs previous runs are expected — `sine1.json` state was mutated by integration tests (frequency=3.77 written to disk); the state persisted between runs. This is expected behavior — live state, not a regression.
+
+### ESP32 Build (pioarduino, ESP-IDF 5.x)
+
+```
+RAM:   [=         ]  14.2% (used 46552 bytes from 327680 bytes)
+Flash: [========  ]  82.3% (used 1078611 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 11.27 seconds =========================
+```
+
+| Section | Sprint 3 | Sprint 2+ (pioarduino) | Delta |
+|---|---|---|---|
+| DRAM static | 46 552 B (14.2%) | 46 552 B (14.2%) | 0 |
+| Flash total | 1 078 611 B (82.3%) | 1 077 651 B (82.2%) | +960 B |
+| Build warnings | 0 | 0 | — |
+
+Flash +960 B: `main.cpp` change (ws.begin() order comment), `frontend_bundle.h` regenerated (+dragTs + backoff logic in embedded HTML). No DRAM impact — Sprint 3 adds no new module-level fields to the ESP32 path.
+
+### ESP32 Run (flashed to ESP32-D0WD-V3, /dev/cu.usbserial-20213431)
+
+```
+projectMM hello
+[ModuleManager] state state/sine1.json -> {"frequency":3.475,"amplitude":0.355}
+[ModuleManager] state state/brightness1.json -> {"frequency":0.7}
+[WiFi] connecting....
+[WiFi] connected: 192.168.1.234
+[WsServer] listening on ws://0.0.0.0:81
+HEALTH module=SineEffectModule tick=1 checksum=97551
+HEALTH module=BrightnessModModule tick=1 brightness=0.35 checksum=33885
+HEALTH module=PreviewModule tick=1 checksum=65598
+HEALTH module=SystemInfoModule fps=0.4 heap_free_kb=190.3 uptime_s=2 temp=50.6
+HEALTH module=SineEffectModule tick=530 checksum=97587
+HEALTH module=SystemInfoModule fps=62.2 heap_free_kb=202.5 uptime_s=9 temp=53.3
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    0.0006    0.0000    0.0280  1562500.0
+SineEffectModule              1000    3.4421    0.3780    3.6980     290.5
+ProducerLayer                 1000    0.0006    0.0000    0.0050  1655629.1
+BrightnessModModule           1000    2.6093    0.3210    3.5550     383.2
+ConsumerLayer                 1000    0.1142    0.1130    0.1650    8753.6
+PreviewModule                 1000    0.0236    0.0230    0.2130   42461.0
+SystemInfoModule              1000    0.0131    0.0050    0.5320   76103.5
+--- tick ---                  1000    6.2036                         161.2
+
+  RAM:    122.1KB /  324.5KB ( 37.6% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 40 B    1536 B
+  SineEffectModule              28 B
+  ProducerLayer                 40 B    1536 B
+  BrightnessModModule           24 B
+  ConsumerLayer                 60 B     768 B
+  PreviewModule                 28 B
+  SystemInfoModule             224 B
+  --- total ---                444 B    3840 B
+
+--- tick ---                  3000    7.0150                         142.6
+
+[WsServer] client #1 connected    ← no hard refresh needed (ws.begin() fix verified)
+[WsServer] client #5 connected
+```
+
+**ESP32 run highlights:**
+- WiFi connected on first attempt, IP 192.168.1.234.
+- WS cold-start fix verified: browser connected at `client #1` without hard refresh needed. Multiple disconnect/reconnect cycles seen (clients 1–5) — exponential backoff and reconnect working correctly in `index.html`.
+- Tick fps: ~161 at 1 000 ticks, stabilising at ~143 at 3 000 ticks (SineEffect 3.44 ms avg, BrightnessMod 2.61–3.20 ms avg, ConsumerLayer 0.11 ms avg).
+- RAM usage 122 KB (37.6%) — unchanged from Sprint 2+. FS 20 KB (1.4%).
+- Module static footprint 444 B (smaller than PC's 624 B — no `port_`/`acceptThread_` on Arduino side).
+- `temp=50.6°C` at tick 1 → `53.3°C` at steady state. Normal for active WiFi.
+- No crashes, no watchdog resets, no heap errors in 200 captured lines.
+
+| | Sprint 3 | Sprint 2+ |
+|---|---|---|
+| Tick fps (1 000 ticks) | ~161 | ~170 |
+| Tick fps (steady ~3 000 ticks) | ~143 | ~136 |
+| Runtime RAM used | 122.1 KB (37.6%) | 122.0 KB (37.6%) |
+| Module sizeof total | 444 B | 444 B |
+| Dynamic heap | 3 840 B | 3 840 B |
+| WS cold-start | Fixed ✓ | Broken (hard refresh needed) |
+
+### Notes
+
+- `WsServer` gains a `port_` field (+2 B), `acceptThread_` member — visible on PC only (the Arduino side is unchanged).
+- `HttpServer` listen thread is now joinable (no longer detached) — no size impact.
+- Integration tests use isolated ports 18080/18081; no conflict with production server on 80/81.
+- State files (`state/sine1.json`) are mutated by integration tests; production runs restore from persisted state on startup.

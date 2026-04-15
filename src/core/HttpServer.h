@@ -135,19 +135,22 @@ public:
                     " (port in use, or requires elevated privileges)\n", port_);
             return;
         }
-        // Wrap in try/catch: an unhandled exception in a detached std::thread
-        // calls std::terminate and kills the entire process.
+        // Run listen_after_bind() on a background thread so begin() returns
+        // immediately.  The thread is stored (not detached) so ~HttpServer()
+        // can join it after server_.stop(), ensuring no use-after-free.
         thread_ = std::thread([this]() {
             try { server_.listen_after_bind(); }
             catch (...) {
                 fprintf(stderr, "[HttpServer] ERROR: listen_after_bind threw\n");
             }
         });
-        thread_.detach();
         printf("[HttpServer] listening on http://0.0.0.0:%u\n", port_);
     }
 
-    ~HttpServer() { server_.stop(); }
+    ~HttpServer() {
+        server_.stop();                          // signal server to stop accepting
+        if (thread_.joinable()) thread_.join();  // wait for listen thread to exit
+    }
 
 private:
     httplib::Server server_;

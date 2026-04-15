@@ -182,6 +182,8 @@ static std::vector<uint8_t> _wsFrame(int op, const uint8_t* data, size_t len) {
 
 class WsServer {
 public:
+    explicit WsServer(uint16_t port = kWsPort) : port_(port) {}
+
     void begin() {
         ::signal(SIGPIPE, SIG_IGN);  // prevent crash on broken pipe (macOS + Linux)
 
@@ -194,15 +196,15 @@ public:
         sockaddr_in addr{};
         addr.sin_family      = AF_INET;
         addr.sin_addr.s_addr = INADDR_ANY;
-        addr.sin_port        = htons(kWsPort);
+        addr.sin_port        = htons(port_);
 
         if (bind(listenFd_, (sockaddr*)&addr, sizeof(addr)) < 0) {
             perror("[WsServer] bind"); return;
         }
         listen(listenFd_, 10);
 
-        std::thread([this] { acceptLoop(); }).detach();
-        printf("[WsServer] listening on ws://0.0.0.0:%u\n", (unsigned)kWsPort);
+        acceptThread_ = std::thread([this] { acceptLoop(); });
+        printf("[WsServer] listening on ws://0.0.0.0:%u\n", (unsigned)port_);
     }
 
     void broadcastText(const std::string& msg) {
@@ -220,10 +222,21 @@ public:
 
     void tick() {}  // no-op on PC
 
-    ~WsServer() { if (listenFd_ >= 0) ::close(listenFd_); }
+    ~WsServer() {
+        // Close the listen socket; this causes acceptLoop's ::accept() to return
+        // with an error and the thread to exit so we can join it cleanly.
+        if (listenFd_ >= 0) { ::close(listenFd_); listenFd_ = -1; }
+        if (acceptThread_.joinable()) acceptThread_.join();
+        // Close all open client fds so any in-flight handshake threads finish fast.
+        std::lock_guard<std::mutex> lk(mx_);
+        for (int fd : clients_) ::close(fd);
+        clients_.clear();
+    }
 
 private:
+    uint16_t          port_;
     int               listenFd_ = -1;
+    std::thread       acceptThread_;
     mutable std::mutex mx_;
     std::vector<int>  clients_;
 

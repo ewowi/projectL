@@ -1,4 +1,8 @@
-[ 22%] Built target core
-[ 27%] Built target frontend_bundle
-[ 40%] Built target projectMM
+[ 20%] Built target core
+[ 25%] Built target frontend_bundle
+[ 29%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 33%] Linking CXX executable projectMM
+[ 37%] Built target projectMM
+[ 41%] Building CXX object tests/CMakeFiles/tests.dir/test_integration.cpp.o
+[ 45%] Linking CXX executable tests
 [100%] Built target tests

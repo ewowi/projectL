@@ -213,6 +213,7 @@ function renderPixelFrame(buf) {
    WebSocket — live state push from server
    ============================================================ */
 let wsConn = null;
+let wsRetryDelay = 1000;  // exponential backoff: 1s → 2s → 4s, capped at 5s
 
 function connectWs() {
     const url = 'ws://' + location.hostname + ':81';
@@ -221,10 +222,13 @@ function connectWs() {
 
     wsConn.onopen = () => {
         setWsDot(true);
+        wsRetryDelay = 1000;  // reset backoff on successful connection
     };
     wsConn.onclose = () => {
         setWsDot(false);
-        setTimeout(connectWs, 2000);  // auto-reconnect
+        const delay = wsRetryDelay;
+        wsRetryDelay = Math.min(wsRetryDelay * 2, 5000);
+        setTimeout(connectWs, delay);
     };
     wsConn.onerror = () => { wsConn.close(); };
     wsConn.onmessage = (evt) => {
@@ -261,10 +265,15 @@ function handleStateUpdate(state) {
                 // Slider input
                 const input = document.querySelector(
                     'input[data-mid="' + mid + '"][data-key="' + k + '"]');
-                if (input && document.activeElement !== input) {
-                    input.value = value;
-                    const disp = input.nextElementSibling;
-                    if (disp) disp.textContent = fmt(value);
+                if (input) {
+                    // Suppress if the user dragged this slider within the last 1 s.
+                    // activeElement is unreliable during pointer-drag on macOS/Chrome.
+                    const lastDrag = dragTs[entry.id + ':' + key] || 0;
+                    if (Date.now() - lastDrag > 1000) {
+                        input.value = value;
+                        const disp = input.nextElementSibling;
+                        if (disp) disp.textContent = fmt(value);
+                    }
                 }
                 // Display span
                 const disp = document.querySelector(
@@ -274,6 +283,13 @@ function handleStateUpdate(state) {
         }
     }
 }
+
+// dragTs tracks the last time the user interacted with each slider, keyed by
+// "moduleId:controlKey".  WS state pushes are suppressed for 1 s after the
+// last drag event so that rapid server pushes do not reset a slider mid-drag.
+// This is more reliable than document.activeElement on macOS/Chrome where
+// activeElement is not set during a pointer-drag gesture.
+const dragTs = {};
 
 /* ============================================================
    REST API — schema load + control mutation
@@ -357,6 +373,7 @@ function buildControl(moduleId, ctrl) {
 
         let timer = null;
         input.addEventListener('input', () => {
+            dragTs[moduleId + ':' + ctrl.key] = Date.now();
             display.textContent = fmt(input.value);
             clearTimeout(timer);
             timer = setTimeout(
