@@ -31,6 +31,52 @@ projectMM follows an **Agile development process** adapted for AI-collaborative 
 
 ---
 
+## Sprint Lifecycle {#sprint-lifecycle}
+
+This is the standard sequence for running a sprint — followed by the maintainer and by AI coding assistants alike. Each step has a prompt or action associated with it.
+
+### Step 1 — Pre-sprint analysis
+
+Before the implementation prompt, raise any observations, findings, or new requirements that have come up since the last sprint. These are analysed, documented in the relevant docs (`architecture.md`, `design.md`, `implementation.md`, backlog), and linked from the sprint section.
+
+> *Prompt pattern:* "Before starting the next sprint, I have a few things to analyse — add them to the relevant docs and link from this sprint: [list]"
+
+### Step 2 — Implementation prompt
+
+Kick off the sprint with a standard prompt that includes:
+- Which sprint to implement
+- Check previous retrospectives and backlog for relevant deferred items
+- Ask clarifying questions before starting; update the scope or architecture/design/implementation docs based on answers
+- When done: ask to build and run on PC and ESP32, run the tests, capture and analyse logs, update `build-and-run-02.md`, and prove that the issues targeted by the sprint are resolved
+- After build-and-run: add Result, DoD verification, and Retrospective to the sprint section
+- If new modules were created: add a doc page in `docs/modules/` and register it in `mkdocs.yml`
+
+> *Prompt pattern:* "Implement Release X Sprint Y. Check previous retrospectives and the backlog for anything relevant. Ask me any questions and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update `build-and-run-02.md`, and prove the sprint issues are solved. Then add Result, DoD, and Retrospective."
+
+### Step 3 — Q&A
+
+The AI asks scoping questions; the maintainer answers. Answers narrow the scope, defer to backlog, or confirm. This keeps sprints small and reviewable. Aim to focus on small steps, so if alternitives are presented answer with: do the most simple alternative first and add the more complex items to future sprints or to the backlog.
+
+### Step 4 — Watch the run
+
+While the AI builds and runs, monitor progress in the git client (e.g. GitKraken): stage files as they appear to get a clearer view of what has changed. Use the diff view to verify that only the expected files are touched.
+
+### Step 5 — Approve or redirect tool calls
+
+When the AI requests permission for a tool call (shell command, file write, etc.):
+- **Yes** — approve if the action looks correct.
+- **Other** — redirect with a reason if the approach is wrong or unsafe.
+- **Never approve `git commit`** — always evaluate the staged changes yourself first and do the commit manually after review.
+
+### Step 6 — Sprint close
+
+Before committing, verify the sprint is complete:
+If complete, ask AI rdo the commit with a descriptive commit message.
+
+> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Anything else before commit? if not please run the commit command with a descriptive message"
+
+---
+
 ## Style
 
 This section uses **we** throughout (not "I"). projectMM is intended as a community project from day one, and the voice should reflect that. Personal anecdotes and single-maintainer history belong in the Background section of the home page, framed as *learnings*, not as authorship.
@@ -48,7 +94,8 @@ The dedicated [Standards and Guidelines](../standards-and-guidelines.md) documen
 | Release | Theme | Status | Tag |
 |---|---|---|---|
 | [Release 1](release-01.md) | Proof of Concept | Complete | [v1.0.0](https://github.com/ewowi/projectMM/releases/tag/v1.0.0) |
-| [Release 2](release-02.md) | Observable, Testable, and Contributor-Ready | Planning | — |
+| [Release 2](release-02.md) | Observable, Testable, and Module-Managed | In Progress | — |
+| [Release 3](release-03.md) | Contributor-Ready and Hardware-Expanded | Planning | — |
 
 ---
 
@@ -83,19 +130,20 @@ Items raised but deferred to a later release or sprint. Each entry notes **when*
   *Easy fix in place:* `mm.saveAllState()` at end of `setup()` — initial state always persisted.
   *Pick up when:* live control mutation is in place. Wire a **dirty-flag + debounce timer** (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.
 - **WiFiModule.** WiFi connect as a `StatefulModule` with `ssid`, `password`, `ip_address`, `signal_db`, and `status` controls. Password marked `sensitive: true` (omitted from WebSocket push). `onUpdate()` triggers reconnect on credential change. Platform: ESP32 only.
-  *Pick up in:* [Release 2 Sprint 7](release-02.md#sprint-7).
+  *Pick up in:* [Release 2 Sprint 8](release-02.md#sprint-8).
 - **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, and P4 ESP32 boards. `scripts/multi-board-run.sh` iterates the port list, flashes each variant, captures boot output, asserts health. See [implementation.md — Multi-board CI](../implementation.md#multi-board-ci).
   *Pick up when:* USB hub assembled and at least two board variants available.
 - **Sensitive control flag (`sensitive: true`).** Controls marked sensitive render as password inputs, are omitted from WebSocket state pushes, and are excluded from `getModulesJson()` responses. Minimum viable credential handling for WiFiModule.
-  *Pick up in:* [Release 2 Sprint 7](release-02.md#sprint-7).
+  *Pick up in:* [Release 2 Sprint 8](release-02.md#sprint-8).
 - **FastLED integration** and a real LED driver Module.
 - **rPi and Linux/Windows PC builds** added to CI.
 - **3D layouts and effects.**
 - **Richer module manifest** (tags, capabilities, platform constraints) — including `"platforms"` field to declare ESP32-S3/P4 requirements.
-- **Runtime add/remove** of modules from the UI (startup-time config only for now).
+- **Runtime add/remove of modules from the UI.** *Flat API and REST endpoints addressed in [Release 2 Sprint 5](release-02.md#sprint-5--dynamic-module-management). Parent-driven child lifecycle (ProducerLayer → effects, ConsumerLayer → drivers) deferred.*
 - **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
 - **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
-- **Layer hierarchy** — layers containing other modules.
+- **Module footprint optimization — move non-hot-path metadata to JSON only.** Sprint 5 adds `isPermanent()` as a virtual method on `StatefulModule` (Option A — class-declared). In a future release, non-hot-path properties (permanent flag, platform constraints, display label, category, capabilities) could be stripped from the compiled class and stored only in the JSON config / module manifest, reducing per-class static size. The hot path (setup/loop/teardown, controls, KvStore) stays in C++; everything else is data. *Pick up in Release 3 when module count and footprint budgets make this optimization worthwhile.*
+- **Layer hierarchy** — layers containing other modules. *Addressed in [Release 2 Sprint 6](release-02.md#sprint-6--parent-child-module-hierarchy).*
 
 - **PC/rPi native system info.** `SystemInfoModule` exposes `cpu_freq_mhz`, `cpu_cores`, `flash_size_mb`, `sdk_version`, and `chip_model`, but these are all 0 or empty on PC and rPi because the Arduino/ESP-IDF APIs are not available. On PC, `heap_free_kb`, `fps`, `uptime_s`, `firmware_version`, and `firmware_date` already work. The rest need platform-specific implementations (e.g. reading `/proc/cpuinfo` and `/proc/meminfo` on Linux, `sysctl` on macOS).
   *Pick up when:* the project runs in a permanent rPi deployment and accurate hardware metrics are needed for observability.
@@ -103,7 +151,28 @@ Items raised but deferred to a later release or sprint. Each entry notes **when*
 - **Human-readable control labels.** Currently the `key` field doubles as the UI label (e.g. `"heap_free_kb"` is displayed as-is). Adding a separate `"label"` field (e.g. `"Heap Free (KB)"`) to the control schema would let the frontend show polished names without changing JSON keys (which are a public API). Requires updating `ControlDescriptor`, `addControl()` overloads, `getSchema()`, and every `addControl()` call site.
   *Pick up when:* the module count grows and raw key names become a usability friction point in the UI.
 
+- **String display controls not rendered in UI.** `SystemInfoModule` registers `platform_version` (and other string identity fields) as `"display"` type string controls, but the frontend's `renderControl()` currently renders all `"display"` controls as numeric fields (`toFixed(2)`). String-valued display controls (firmware version, SDK version, chip model, platform version) need a separate render path that shows the raw string value, not a number. See [design.md — Schema](../design.md#schema-v01-walking-skeleton).
+  *Pick up in:* Sprint 6 or the first sprint that focuses on UI polish.
+
+- **FreeRTOS Core 0 dispatch.** `Scheduler::cores_` vector is populated from `modules.json` `"core"` fields (Sprint 4) but modules are not yet dispatched to separate FreeRTOS tasks. The next step is `xTaskCreatePinnedToCore` — one task per core group, synchronised via the existing `std::atomic<Channel*>` hand-off in `ProducerLayer`. Start with the MoonLight producer/consumer split (producers on Core 1, consumers on Core 0); generalise to per-Module assignment once that runs stably. See [architecture.md — Multi-core Strategy](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model).
+  *Pick up when:* WiFiModule is stable (Core 0 is already used by WiFi; pinning consumers there needs careful priority tuning).
+
+- **Pending-writes queue.** HTTP handler calls `setModuleControl()` while holding `controlMutex_`. Under high request rates this locks out the scheduler's `getStateJson()` call on every WS broadcast. A pending-writes queue (HTTP handler enqueues, scheduler drains at start of tick) removes the mutex from the hot path entirely.
+  *Pick up when:* profiling shows mutex contention is measurable at realistic request rates.
+
+- **ESP32 WebSocket intermittency.** After flashing, the WS connection sometimes works on first page load, then fails on F5, then works on the next F5. The pattern suggests a race between the browser's fast reconnect and the WS server's accept loop after a page reload — ESPAsyncWebServer may not fully tear down the previous connection before the new handshake arrives. Workaround: the client-side reconnect backoff (Sprint 3) reduces the visible frequency. Root cause needs confirmation with a packet capture or more aggressive reconnect testing.
+  *Pick up when:* a reliable repro sequence is found; add a hardware-in-the-loop integration test that F5-reloads the page and asserts the WS connects within 3 s.
+
+- **ESP32-S3 N16R8 board support.** Add a `[env:esp32s3_n16r8]` PlatformIO environment for the ESP32-S3 N16R8 (16 MB flash, 8 MB PSRAM). Verify PSRAM initialisation, adjust flash/RAM budget expectations, add to the CI matrix and board farm scripts. See [architecture.md — Platform Targets](../architecture.md#platform-targets) and [implementation.md — Multi-board CI](../implementation.md#multi-board-ci).
+  *Pick up when:* the physical N16R8 board is available for testing.
+
+- **Board farm port management.** `platformio.ini` hardcodes `upload_port` / `monitor_port`; `.claude/esp32_port` stores the current session's port separately. As the farm grows, a `scripts/detect-ports.sh` should enumerate connected boards (by USB descriptor or udev rule), write a `ports.json` listing each board's port, variant, and name, and let flash/monitor commands select by name or index. See [implementation.md — Port discovery](../implementation.md#multi-board-ci-hardware-farm).
+  *Pick up when:* a second board is added to the farm.
+
 ### Deferred frontend improvements
+
+- **WebSocket pause when browser tab is hidden.** When the page is not visible (`document.hidden`), the server continues pushing frames that the browser queues but the UI never renders — wasting bandwidth and ESP32 CPU. Use the Page Visibility API (`visibilitychange` event) to pause WS frame processing while hidden and resume on focus. For ESP32 bandwidth budgets, closing and reopening the connection is an option; the existing reconnect backoff handles re-establishment. See [design.md — WebSocket Bandwidth Management](../design.md#websocket-bandwidth-management--browser-focusblur).
+  *Pick up when:* the first user reports bandwidth or battery impact from background tabs, or when preview pixel frames make the WS stream meaningfully large.
 
 - **Alternative frontend technologies** — Svelte 5 (compiled, reactive, rich component ecosystem including folder trees and node-graph views; requires Node.js in build pipeline) and CDN-hosted widget libraries (e.g. jqWidgets, Alpine.js; require client internet access, not suitable for standalone ESP32 operation). Evaluate with flash cost measurements when the plain HTML frontend becomes a scaling bottleneck.
 - **Navigation structure beyond flat list** — a menu or tab bar grouping modules by `category`, collapsible sections, or a sidebar. Pick up when the module count makes the flat list unwieldy (rule of thumb: >10 active modules on a single page).

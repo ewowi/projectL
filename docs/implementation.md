@@ -70,6 +70,18 @@ As the project grows to support ESP32-S3 and ESP32-P4, a local hardware CI farm 
 - Each board is identified by a stable serial port mapping (udev rules on Linux, `cu.usbserial-*` on macOS).
 - A **`scripts/multi-board-run.sh`** script iterates the known port list, flashes each board, captures serial output, and aggregates results.
 
+**Port discovery and selection (current approach):**
+
+The active port is stored in `.claude/esp32_port` (gitignored — machine-specific). Before running flash or monitor commands, the port is read from this file. To find available ports:
+
+```sh
+ls /dev/cu.usbserial-* /dev/ttyUSB* 2>/dev/null
+```
+
+For the board farm, this will be extended: a `scripts/detect-ports.sh` script enumerates all connected boards (by USB vendor/product ID or serial descriptor) and writes a `ports.json` file listing each board's port, variant, and a human-readable name. Flash and monitor commands then select from this list by board name or index. The `platformio.ini` `upload_port` / `monitor_port` fields will be superseded by this dynamic selection; they remain as fallbacks for direct PlatformIO CLI use.
+
+**First physical S3 board:** ESP32-S3 N16R8 (16 MB flash, 8 MB PSRAM). The `platformio.ini` will gain a `[env:esp32s3_n16r8]` section when this board is added to the farm.
+
 **Test scope per board:**
 1. Build firmware for the target variant (esp32dev, esp32s3, esp32p4 PlatformIO environments)
 2. Flash via `pio run --target upload --upload-port <port>`
@@ -81,10 +93,10 @@ As the project grows to support ESP32-S3 and ESP32-P4, a local hardware CI farm 
 | Board | Flash budget | Heap | Expected tick fps | Notes |
 |---|---|---|---|---|
 | ESP32 classic (D0) | 1.3 MB app | 320 KB | ~135–170 fps | Budget floor — every feature costed here first |
-| ESP32-S3 | 1.3–8 MB app | 512 KB + PSRAM | ~200+ fps | USB-OTG replaces UART flashing; PSRAM available for large pixel buffers |
+| ESP32-S3 (N16R8) | up to 16 MB app | 512 KB + 8 MB PSRAM | ~200+ fps | USB-OTG replaces UART flashing; first physical S3 board is N16R8 (16 MB flash, 8 MB PSRAM) |
 | ESP32-P4 | 4–8 MB app | 768 KB + PSRAM | ~300+ fps | ESP-IDF 5.x only (pioarduino ≥ 55.03.37); hardware JPEG for preview frames |
 
-**Pick up when:** the USB hub is physically assembled and at least two board variants are available. The `platformio.ini` will gain `[env:esp32s3]` and `[env:esp32p4]` sections at that point. Wiring to CI (GitHub Actions self-hosted runner) follows once the local setup is stable. See [Release 2 Sprint 7](development/release-02.md#sprint-7).
+**Pick up when:** the USB hub is physically assembled and at least two board variants are available. The `platformio.ini` will gain `[env:esp32s3]` and `[env:esp32p4]` sections at that point. Wiring to CI (GitHub Actions self-hosted runner) follows once the local setup is stable. See [Release 2 Sprint 8](development/release-02.md#sprint-8).
 
 ### Hot-path Measurement Harness
 

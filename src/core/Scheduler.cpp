@@ -11,6 +11,17 @@ void Scheduler::add(Module* module, uint8_t core) {
     cores_.push_back(core);
 }
 
+void Scheduler::remove(Module* module) {
+    for (size_t i = 0; i < modules_.size(); ++i) {
+        if (modules_[i] == module) {
+            modules_.erase(modules_.begin() + i);
+            timings_.erase(timings_.begin() + i);
+            cores_.erase(cores_.begin() + i);
+            return;
+        }
+    }
+}
+
 void Scheduler::setHealthInterval(int64_t intervalUs, int64_t durationUs) {
     healthIntervalUs_ = intervalUs;
     healthDurationUs_ = durationUs;

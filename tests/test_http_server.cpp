@@ -122,7 +122,8 @@ TEST_CASE("SineEffectModule - setControl ignores unknown key") {
 
 TEST_CASE("ModuleManager - getModulesJson emits id + name + category + controls") {
     Scheduler     sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
 
     mm.setup();
     sched.setup();
@@ -149,7 +150,8 @@ TEST_CASE("ModuleManager - getModulesJson emits id + name + category + controls"
 
 TEST_CASE("ModuleManager - setModuleControl returns true for valid id+key") {
     Scheduler     sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
 
     mm.setup();
     sched.setup();
@@ -166,7 +168,8 @@ TEST_CASE("ModuleManager - setModuleControl returns true for valid id+key") {
 
 TEST_CASE("ModuleManager - setModuleControl returns false for unknown module id") {
     Scheduler     sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
 
     mm.setup();
     sched.setup();
@@ -182,7 +185,8 @@ TEST_CASE("ModuleManager - setModuleControl returns false for unknown module id"
 
 TEST_CASE("ModuleManager - setModuleControl returns false for unknown key") {
     Scheduler     sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
 
     mm.setup();
     sched.setup();
@@ -198,7 +202,8 @@ TEST_CASE("ModuleManager - setModuleControl returns false for unknown key") {
 
 TEST_CASE("ModuleManager - flushIfDirty does not flush before debounce window") {
     Scheduler     sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
 
     mm.setup();
     sched.setup();
@@ -220,7 +225,8 @@ TEST_CASE("ModuleManager - flushIfDirty does not flush before debounce window") 
 
 TEST_CASE("ModuleManager - getModulesJson reflects live value after setModuleControl") {
     Scheduler     sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
 
@@ -263,7 +269,8 @@ TEST_CASE("ModuleManager - flushIfDirty writes state file when debounce is 0") {
     }
 
     Scheduler     sched;
-    ModuleManager mm(sched, kCfg);
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kCfg);
     mm.setDebounceMs(0);   // flush immediately — no sleeping needed in the test
     mm.setup();
     sched.setup();
@@ -292,7 +299,8 @@ TEST_CASE("ModuleManager - flushIfDirty writes state file when debounce is 0") {
 
 TEST_CASE("ModuleManager - validateControls: all slider controls have valid min < max") {
     Scheduler     sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
 

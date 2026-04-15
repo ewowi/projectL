@@ -148,6 +148,11 @@ public:
     // Override to recompute derived values (e.g. a lookup table after frequency changes).
     virtual void onUpdate(const char* /*key*/) {}
 
+    // Returns true for modules that must always be present and cannot be removed
+    // at runtime (e.g. ModuleManager itself). Default: false.
+    // See docs/design.md#module-hierarchy-and-master-detail.
+    virtual bool isPermanent() const { return false; }
+
     // Module category — used by the frontend for grouping and labelling.
     // Override in each leaf class. Valid values: "effect", "modifier",
     // "layout", "driver", "system". Default: "system".

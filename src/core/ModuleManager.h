@@ -11,94 +11,159 @@ class Scheduler;
 
 // ModuleManager — creates, wires, and owns all application modules.
 //
-// Reads a JSON config file (modules.json) to instantiate modules via TypeRegistry,
-// configure them with props, wire data-flow inputs, load persistent state, and
-// register them with the Scheduler — all in setup().
+// Inherits StatefulModule so it appears in the REST API schema and its module
+// list is persisted as state/modulemanager.json.  This embodies the
+// "everything is a module" principle: ModuleManager is itself queryable and
+// controllable through the same interface as any other module.
+//
+// Bootstrapping: main.cpp constructs it directly and calls setup() — it is
+// NOT registered with the Scheduler (loop() is a no-op).
+//
+// Config loading priority:
+//   1. state/modulemanager.json  — written by saveState(); created after first run
+//   2. modules.json              — legacy / seed config read on first boot
 //
 // Ownership: ModuleManager holds unique_ptrs to all modules it creates.
 // On teardown() it saves persistent state but keeps modules alive so the
 // Scheduler can call teardown() on each module in order.
 // owned_ is cleared at the START of the next setup() call.
 //
-// See docs/modules/index.md#adding-a-module for the module contract.
-class ModuleManager {
+// See docs/design.md#module-hierarchy-and-master-detail.
+class ModuleManager : public StatefulModule {
 public:
-    explicit ModuleManager(Scheduler& scheduler,
-                           const char* configPath = "modules.json");
+    // Permanent module instance id (used in REST API and state file name).
+    static constexpr const char* kId = "modulemanager";
 
-    // Load/reload config: clear previous owned modules, create new ones from
-    // configPath, wire inputs, load state, then register with scheduler.
+    explicit ModuleManager(Scheduler& scheduler);
+
+    // --- StatefulModule / Module interface ------------------------------------
+
+    const char* name()      const override { return "ModuleManager"; }
+    bool isPermanent()      const override { return true; }
+    // ModuleManager is not in the Scheduler hot path; loop() is a no-op.
+    void loop()             override {}
+    size_t classSize()      const override { return sizeof(*this); }
+
+    // setup(): register controls, then load and instantiate all child modules.
     // Prerequisite: scheduler.teardown() must have been called if this is a reload.
-    void setup();
+    void setup()    override;
+    void teardown() override;
 
-    // Save persistent state (state/<id>.json) for all owned modules.
-    // Safe to call at any time — used by teardown() and also called at the end
-    // of setup() on platforms where teardown() is never reached (e.g. Arduino).
+    // Save module list to the JsonObject (written to state/modulemanager.json).
+    // Format: { "modules": [ {id, type, props, inputs, core}, ... ] }
+    void saveState(JsonObject state) const override;
+
+    // Load module list from a previously saved state object.
+    // Called during setup() after the state file is found.
+    void loadState(JsonObjectConst state) override;
+
+    // Health: reports owned module count.
+    void healthReport(char* buf, size_t len) const override;
+
+    // --- Child-module lifecycle -----------------------------------------------
+
+    // Save persistent state (state/<id>.json) for all owned modules, then
+    // write state/modulemanager.json with the current module list.
     void saveAllState();
 
-    // Save persistent state then keep modules alive for Scheduler teardown.
-    // Does NOT clear owned_ — modules must outlive the Scheduler's teardown().
-    void teardown();
+    // --- Runtime add / remove -------------------------------------------------
+
+    // Add a new module at runtime. Wires inputs against the current module set,
+    // calls setup(), and registers it with the scheduler immediately.
+    // Returns false if the id already exists or the type is unknown.
+    bool addModule(const char* type, const char* id,
+                   JsonObjectConst props   = JsonObjectConst{},
+                   JsonObjectConst inputs  = JsonObjectConst{},
+                   uint8_t core = 1);
+
+    // Remove a module by id. Calls teardown(), unregisters from the scheduler,
+    // and persists the updated module list.
+    // Returns false if id not found or module isPermanent().
+    bool removeModule(const char* id);
+
+    // --- REST API helpers -----------------------------------------------------
 
     // Look up a module by id. Returns nullptr if not found.
-    // Useful for one-off runtime tweaks that should not be persisted to state.
     StatefulModule* findById(const std::string& id) const;
 
-    // REST API — called from the HTTP server handler threads.
-
     // Serialise all module schemas into a JSON array (each entry includes "id").
-    // Thread-safe: reads only immutable schema data and live field values.
+    // Prepends the ModuleManager's own schema as the first entry.
     void getModulesJson(JsonArray out) const;
 
     // Serialise live state (control values + scheduler timings) for all modules.
-    // Used by the WebSocket broadcast path after each scheduler tick.
-    // Each entry: { "id", "controls": {key:value,...}, "timing": {avgMs,minMs,maxMs,fps} }
+    // Prepends the ModuleManager's own state as the first entry.
     void getStateJson(JsonArray out) const;
 
     // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
-    // Returns false if the module is not found or has no pixel output.
     bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
 
-    // Apply a control update received via REST POST. Marks the module dirty so
-    // the next flushIfDirty() call persists the change to state/<id>.json.
-    // Returns true if the module id and key were both found.
+    // Apply a control update received via REST POST.
     bool setModuleControl(const char* id, const char* key, JsonVariantConst value);
 
-    // Call once per scheduler tick (from main loop). Flushes dirty module state
-    // to disk after the debounce window (debounceMs_) has elapsed since the last
-    // setModuleControl() call.
+    // Call once per scheduler tick. Flushes dirty module state to disk after
+    // the debounce window has elapsed since the last setModuleControl() call.
     void flushIfDirty();
 
-    // Override the debounce window (default 2000 ms). Pass 0 in tests to get
-    // immediate flushes without sleeping.
+    // Override debounce window (default 2000 ms). Pass 0 in tests for immediate flushes.
     void setDebounceMs(uint32_t ms) { debounceMs_ = ms; }
 
+    // Acquire the scheduler lock and return an RAII guard.
+    // main.cpp wraps each scheduler.loop() call with this to prevent concurrent
+    // addModule/removeModule from modifying the module vector mid-tick.
+    // Usage:
+    //   { auto lk = mm.beginTick(); scheduler.loop(); }
+    std::unique_lock<std::mutex> beginTick() {
+        return std::unique_lock<std::mutex>(schedulerMutex_);
+    }
+
+    // Override config file paths (for testing only).
+    // statePath:  tried first; expected format {"modules":[...]}.
+    // legacyPath: tried second; expected format [...] (flat array).
+    // Call before setup(). Passing "" keeps the default for that slot.
+    void setConfigPaths(const char* statePath, const char* legacyPath) {
+        if (statePath  && statePath[0])  configStatePath_  = statePath;
+        if (legacyPath && legacyPath[0]) configLegacyPath_ = legacyPath;
+    }
+
 private:
+    // Per-module entry: owns the instance and records its original config so it
+    // can be re-serialised into state/modulemanager.json by saveState().
     struct Entry {
         std::string id;
+        std::string type;
         std::unique_ptr<StatefulModule> module;
-        uint8_t core = 1;  // CPU affinity from modules.json "core" field; stored, not yet dispatched
+        uint8_t     core       = 1;
+        std::string propsJson;   // serialised "{...}" — original construction-time props
+        std::string inputsJson;  // serialised "{...}" — original input wiring
     };
 
     Scheduler&         scheduler_;
-    const char*        configPath_;
     std::vector<Entry> owned_;
 
-    // Mutex guarding concurrent access to control values.
-    // Held by: setModuleControl() (HTTP handler thread) during writes.
-    // Held by: getStateJson() / getModulesJson() (HTTP or WS thread) during reads.
-    // Not held by the scheduler hot path — individual float reads are benign races
-    // on aligned addresses, and avoiding the lock keeps loop() cost near zero.
+    // Config file paths — overridable via setConfigPaths() for tests.
+    const char* configStatePath_  = "state/modulemanager.json";
+    const char* configLegacyPath_ = "modules.json";
+
+    // Displayed as a read-only "module_count" control in the UI.
+    uint32_t moduleCount_ = 0;
+
+    // Guards concurrent access to control values and owned_ reads.
+    // Lock order: always acquire schedulerMutex_ before controlMutex_ when
+    // both are needed (addModule/removeModule); never the other way around.
     mutable std::mutex controlMutex_;
 
-    // Debounce window in ms. Default 2000 ms limits flash writes to ≤1 per 2 s
-    // regardless of how fast the UI sends control updates.
-    uint32_t              debounceMs_ = 2000;
+    // Guards scheduler_.add/remove and owned_ structural changes.
+    // Acquired by addModule/removeModule (outer lock) and by beginTick()
+    // (main-loop wrapper around scheduler.loop()).
+    // Held for sub-millisecond durations on both sides — no hot-path impact.
+    mutable std::mutex schedulerMutex_;
 
-    // Debounce state: atomic so the HTTP thread and the scheduler loop can
-    // read/write without holding controlMutex_ in the hot path.
+    uint32_t              debounceMs_ = 2000;
     std::atomic<bool>     dirty_{false};
     std::atomic<uint32_t> dirtyAtMs_{0};
 
-    static uint32_t nowMs();   // platform-abstracted millisecond counter
+    // Internal helpers
+    void   instantiateFromArray(JsonArrayConst arr);  // passes 1–3 of setup()
+    void   saveManagerState();                         // write state/modulemanager.json
+    static uint32_t nowMs();
 };

@@ -5,6 +5,7 @@
 #include "Logger.h"
 #include <ArduinoJson.h>
 #include <cstdio>
+#include <cstring>
 
 #ifdef ARDUINO
 #  include <Arduino.h>   // millis()
@@ -12,17 +13,44 @@
 #  include <chrono>
 #endif
 
-ModuleManager::ModuleManager(Scheduler& scheduler, const char* configPath)
-    : scheduler_(scheduler), configPath_(configPath) {}
+// ---------------------------------------------------------------------------
+// Constructor / StatefulModule setup
+// ---------------------------------------------------------------------------
+
+ModuleManager::ModuleManager(Scheduler& scheduler)
+    : scheduler_(scheduler) {}
 
 void ModuleManager::setup() {
-    // Clear previous modules (safe: scheduler.teardown() must have been called first).
     owned_.clear();
+    moduleCount_ = 0;
+    clearControls();
 
-    // Load and parse the config file.
-    std::string json = readFile(configPath_);
+    // Register display control — value is updated whenever owned_ changes.
+    addControl(moduleCount_, "module_count", "display");
+
+    // Try state/modulemanager.json first (written by saveState after first run).
+    // On first boot it won't exist, so fall back to modules.json.
+    std::string json = readFile(configStatePath_);
+    if (!json.empty()) {
+        JsonDocument doc;
+        if (!deserializeJson(doc, json) && doc.is<JsonObject>()) {
+            JsonArrayConst arr = doc["modules"].as<JsonArrayConst>();
+            if (arr) {
+                LOG_SETUP("[ModuleManager] loading from %s\n", configStatePath_);
+                instantiateFromArray(arr);
+                moduleCount_ = (uint32_t)owned_.size();
+                return;
+            }
+        }
+        LOG_SETUP("[ModuleManager] %s malformed — falling back to %s\n",
+                  configStatePath_, configLegacyPath_);
+    }
+
+    // First-boot fallback: load legacy modules.json (flat array format).
+    json = readFile(configLegacyPath_);
     if (json.empty()) {
-        LOG_SETUP("[ModuleManager] config not found or empty: %s\n", configPath_);
+        LOG_SETUP("[ModuleManager] neither %s nor %s found\n",
+                  configStatePath_, configLegacyPath_);
         return;
     }
 
@@ -30,18 +58,71 @@ void ModuleManager::setup() {
     DeserializationError err = deserializeJson(doc, json);
     if (err) {
         LOG_SETUP("[ModuleManager] JSON parse error in %s: %s\n",
-                  configPath_, err.c_str());
+                  configLegacyPath_, err.c_str());
         return;
     }
 
-    JsonArray arr = doc.as<JsonArray>();
+    JsonArrayConst arr = doc.as<JsonArrayConst>();
     if (!arr) {
-        LOG_SETUP("[ModuleManager] %s must be a JSON array\n", configPath_);
+        LOG_SETUP("[ModuleManager] %s must be a JSON array\n", configLegacyPath_);
         return;
     }
 
+    LOG_SETUP("[ModuleManager] first boot — loading from %s\n", configLegacyPath_);
+    instantiateFromArray(arr);
+    moduleCount_ = (uint32_t)owned_.size();
+}
+
+void ModuleManager::teardown() {
+    saveAllState();
+    // owned_ intentionally not cleared — Scheduler still holds raw pointers.
+    // owned_.clear() happens at the start of the next setup() call.
+}
+
+// ---------------------------------------------------------------------------
+// StatefulModule: save / load module list
+// ---------------------------------------------------------------------------
+
+void ModuleManager::saveState(JsonObject state) const {
+    JsonArray arr = state["modules"].to<JsonArray>();
+    for (const auto& e : owned_) {
+        JsonObject obj = arr.add<JsonObject>();
+        obj["id"]   = e.id;
+        obj["type"] = e.type;
+        obj["core"] = e.core;
+
+        if (!e.propsJson.empty() && e.propsJson != "{}") {
+            JsonDocument tmp;
+            if (!deserializeJson(tmp, e.propsJson))
+                obj["props"] = tmp.as<JsonObject>();
+        }
+        if (!e.inputsJson.empty() && e.inputsJson != "{}") {
+            JsonDocument tmp;
+            if (!deserializeJson(tmp, e.inputsJson))
+                obj["inputs"] = tmp.as<JsonObject>();
+        }
+    }
+}
+
+void ModuleManager::loadState(JsonObjectConst /*state*/) {
+    // Module list loading is handled in setup() to ensure the scheduler and
+    // filesystem are fully initialised before modules are instantiated.
+    // This override exists to satisfy the StatefulModule interface.
+}
+
+void ModuleManager::healthReport(char* buf, size_t len) const {
+    snprintf(buf, len, "modules=%u", (unsigned)owned_.size());
+}
+
+// ---------------------------------------------------------------------------
+// Internal helpers
+// ---------------------------------------------------------------------------
+
+// Three-pass instantiation from a JSON array of module configs.
+// Each config entry: { "id", "type", "props"?, "inputs"?, "core"? }
+void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
     // Pass 1: create all modules and apply construction-time props.
-    for (JsonObject obj : arr) {
+    for (JsonObjectConst obj : arr) {
         const char* id   = obj["id"]   | "";
         const char* type = obj["type"] | "";
         if (!id[0] || !type[0]) {
@@ -50,27 +131,32 @@ void ModuleManager::setup() {
         }
 
         StatefulModule* m = TypeRegistry::instance().create(type);
-        if (!m) continue;  // TypeRegistry already printed an error
+        if (!m) continue;
 
         if (obj["props"].is<JsonObjectConst>())
             m->setProps(obj["props"].as<JsonObjectConst>());
 
-        uint8_t core = obj["core"] | uint8_t(1);  // default Core 1 (app core)
-        owned_.push_back({std::string(id), std::unique_ptr<StatefulModule>(m), core});
+        uint8_t core = obj["core"] | uint8_t(1);
+
+        std::string propsJson, inputsJson;
+        serializeJson(obj["props"],  propsJson);
+        serializeJson(obj["inputs"], inputsJson);
+
+        owned_.push_back({std::string(id), std::string(type),
+                          std::unique_ptr<StatefulModule>(m), core,
+                          propsJson, inputsJson});
     }
 
-    // Pass 2: resolve input wiring (references to other modules by id).
+    // Pass 2: resolve input wiring.
     for (auto& entry : owned_) {
-        for (JsonObject obj : arr) {
+        for (JsonObjectConst obj : arr) {
             if (entry.id != (obj["id"] | "")) continue;
-
             if (!obj["inputs"].is<JsonObjectConst>()) break;
 
-            JsonObjectConst inputs = obj["inputs"].as<JsonObjectConst>();
-            for (JsonPairConst kv : inputs) {
-                const char* key      = kv.key().c_str();
-                const char* sourceId = kv.value() | "";
-                StatefulModule* src  = findById(sourceId);
+            for (JsonPairConst kv : obj["inputs"].as<JsonObjectConst>()) {
+                const char*     key      = kv.key().c_str();
+                const char*     sourceId = kv.value() | "";
+                StatefulModule* src      = findById(sourceId);
                 if (src)
                     entry.module->setInput(key, src);
                 else
@@ -81,7 +167,7 @@ void ModuleManager::setup() {
         }
     }
 
-    // Pass 3: load saved state then register each module with the scheduler.
+    // Pass 3: load saved state then register with the scheduler.
     for (auto& entry : owned_) {
         std::string statePath = std::string("state/") + entry.id + ".json";
         std::string stateJson = readFile(statePath.c_str());
@@ -89,16 +175,16 @@ void ModuleManager::setup() {
             JsonDocument stateDoc;
             if (!deserializeJson(stateDoc, stateJson)) {
                 entry.module->loadState(stateDoc.as<JsonObjectConst>());
-                LOG_STATE("[ModuleManager] state %s -> %s\n", statePath.c_str(), stateJson.c_str());
+                LOG_STATE("[ModuleManager] state %s -> %s\n",
+                          statePath.c_str(), stateJson.c_str());
             }
         }
-
         scheduler_.add(entry.module.get(), entry.core);
     }
 }
 
 void ModuleManager::saveAllState() {
-    bool dirCreated = false;
+    makeDirectory("state");
 
     for (auto& entry : owned_) {
         JsonDocument stateDoc;
@@ -106,27 +192,139 @@ void ModuleManager::saveAllState() {
         entry.module->saveState(stateObj);
 
         if (stateObj.size() > 0) {
-            if (!dirCreated) {
-                makeDirectory("state");
-                dirCreated = true;
-            }
             std::string output;
             serializeJson(stateDoc, output);
             std::string statePath = std::string("state/") + entry.id + ".json";
             if (writeFile(statePath.c_str(), output))
-                LOG_STATE("[ModuleManager] state %s <- %s\n", statePath.c_str(), output.c_str());
+                LOG_STATE("[ModuleManager] state %s <- %s\n",
+                          statePath.c_str(), output.c_str());
             else
-                LOG_SETUP("[ModuleManager] could not write state: %s\n", statePath.c_str());
+                LOG_SETUP("[ModuleManager] could not write state: %s\n",
+                          statePath.c_str());
         }
     }
+
+    saveManagerState();
 }
 
-void ModuleManager::teardown() {
-    saveAllState();
-    // owned_ is intentionally NOT cleared here — the Scheduler still holds raw
-    // pointers into these objects and will call teardown() on each of them.
-    // owned_.clear() happens at the start of the next setup() call.
+void ModuleManager::saveManagerState() {
+    makeDirectory("state");
+
+    JsonDocument doc;
+    saveState(doc.to<JsonObject>());
+
+    std::string output;
+    serializeJson(doc, output);
+
+    if (writeFile(configStatePath_, output))
+        LOG_STATE("[ModuleManager] state %s <- %s\n", configStatePath_, output.c_str());
+    else
+        LOG_SETUP("[ModuleManager] could not write %s\n", configStatePath_);
 }
+
+// ---------------------------------------------------------------------------
+// Runtime add / remove
+// ---------------------------------------------------------------------------
+
+bool ModuleManager::addModule(const char* type, const char* id,
+                              JsonObjectConst props, JsonObjectConst inputs,
+                              uint8_t core) {
+    // Acquire the scheduler lock FIRST (outer) to prevent races with loop().
+    std::lock_guard<std::mutex> sk(schedulerMutex_);
+
+    {
+        std::lock_guard<std::mutex> lk(controlMutex_);
+        if (findById(id)) {
+            LOG_SETUP("[ModuleManager] addModule: id '%s' already exists\n", id);
+            return false;
+        }
+    }
+
+    StatefulModule* m = TypeRegistry::instance().create(type);
+    if (!m) return false;  // TypeRegistry already logged the error
+
+    if (props)
+        m->setProps(props);
+
+    // Resolve input wiring against the current module set.
+    if (inputs) {
+        std::lock_guard<std::mutex> lk(controlMutex_);
+        for (JsonPairConst kv : inputs) {
+            const char*     key      = kv.key().c_str();
+            const char*     sourceId = kv.value() | "";
+            StatefulModule* src      = findById(sourceId);
+            if (src)
+                m->setInput(key, src);
+            else
+                LOG_SETUP("[ModuleManager] addModule: input '%s' unknown id '%s'\n",
+                          key, sourceId);
+        }
+    }
+
+    // Load any pre-existing saved state (e.g. a module that was removed earlier).
+    std::string statePath = std::string("state/") + id + ".json";
+    std::string stateJson = readFile(statePath.c_str());
+    if (!stateJson.empty()) {
+        JsonDocument stateDoc;
+        if (!deserializeJson(stateDoc, stateJson))
+            m->loadState(stateDoc.as<JsonObjectConst>());
+    }
+
+    m->setup();
+    scheduler_.add(m, core);  // safe: schedulerMutex_ held, loop() is blocked
+
+    std::string propsJson, inputsJson;
+    serializeJson(props,  propsJson);
+    serializeJson(inputs, inputsJson);
+
+    {
+        std::lock_guard<std::mutex> lk(controlMutex_);
+        owned_.push_back({std::string(id), std::string(type),
+                          std::unique_ptr<StatefulModule>(m), core,
+                          propsJson, inputsJson});
+        moduleCount_ = (uint32_t)owned_.size();
+    }
+
+    // Persist the updated module list immediately (structural change, no debounce).
+    saveManagerState();
+
+    LOG_SETUP("[ModuleManager] added module id='%s' type='%s'\n", id, type);
+    return true;
+}
+
+bool ModuleManager::removeModule(const char* id) {
+    // Acquire the scheduler lock FIRST (outer) to prevent races with loop().
+    std::lock_guard<std::mutex> sk(schedulerMutex_);
+
+    std::lock_guard<std::mutex> lk(controlMutex_);
+
+    for (size_t i = 0; i < owned_.size(); ++i) {
+        if (owned_[i].id != id) continue;
+
+        if (owned_[i].module->isPermanent()) {
+            LOG_SETUP("[ModuleManager] removeModule: '%s' is permanent\n", id);
+            return false;
+        }
+
+        StatefulModule* m = owned_[i].module.get();
+        m->teardown();
+        scheduler_.remove(m);   // safe: schedulerMutex_ held, loop() is blocked
+        owned_.erase(owned_.begin() + i);
+        moduleCount_ = (uint32_t)owned_.size();
+
+        saveManagerState();
+
+        LOG_SETUP("[ModuleManager] removed module id='%s'\n", id);
+        return true;
+    }
+
+    LOG_SETUP("[ModuleManager] removeModule: id '%s' not found\n", id);
+    return false;
+}
+
+// ---------------------------------------------------------------------------
+// REST API
+// ---------------------------------------------------------------------------
 
 StatefulModule* ModuleManager::findById(const std::string& id) const {
     for (const auto& entry : owned_)
@@ -134,18 +332,41 @@ StatefulModule* ModuleManager::findById(const std::string& id) const {
     return nullptr;
 }
 
-// ---- REST API ----------------------------------------------------------------
+void ModuleManager::getModulesJson(JsonArray out) const {
+    std::lock_guard<std::mutex> lk(controlMutex_);
+
+    // Prepend ModuleManager itself.
+    {
+        JsonObject obj = out.add<JsonObject>();
+        obj["id"] = kId;
+        getSchema(obj);
+    }
+
+    for (const auto& entry : owned_) {
+        JsonObject obj = out.add<JsonObject>();
+        obj["id"] = entry.id;
+        entry.module->getSchema(obj);
+    }
+}
 
 void ModuleManager::getStateJson(JsonArray out) const {
     std::lock_guard<std::mutex> lk(controlMutex_);
+
+    // Prepend ModuleManager itself (no timing — not in scheduler).
+    {
+        JsonObject obj = out.add<JsonObject>();
+        obj["id"] = kId;
+        getControlValues(obj["controls"].to<JsonObject>());
+    }
+
     for (size_t i = 0; i < owned_.size(); ++i) {
         const auto& entry = owned_[i];
-        JsonObject obj = out.add<JsonObject>();
+        JsonObject  obj   = out.add<JsonObject>();
         obj["id"] = entry.id;
         entry.module->getControlValues(obj["controls"].to<JsonObject>());
         if (i < scheduler_.moduleCount()) {
             const ModuleTiming& t = scheduler_.timingFor(i);
-            JsonObject tim = obj["timing"].to<JsonObject>();
+            JsonObject          tim = obj["timing"].to<JsonObject>();
             tim["avgMs"] = t.avgMs();
             tim["minMs"] = t.minMs();
             tim["maxMs"] = t.maxMs();
@@ -154,27 +375,23 @@ void ModuleManager::getStateJson(JsonArray out) const {
     }
 }
 
-bool ModuleManager::pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const {
+bool ModuleManager::pixelSnapshot(const std::string& id,
+                                  std::vector<uint8_t>& buf) const {
     StatefulModule* m = findById(id);
     return m && m->snapshot(buf);
-}
-
-void ModuleManager::getModulesJson(JsonArray out) const {
-    std::lock_guard<std::mutex> lk(controlMutex_);
-    for (const auto& entry : owned_) {
-        JsonObject obj = out.add<JsonObject>();
-        obj["id"] = entry.id;
-        entry.module->getSchema(obj);
-    }
 }
 
 bool ModuleManager::setModuleControl(const char* id, const char* key,
                                      JsonVariantConst value) {
     std::lock_guard<std::mutex> lk(controlMutex_);
-    StatefulModule* m = findById(id);
+
+    // Allow targeting ModuleManager itself via its kId.
+    StatefulModule* m = (strcmp(id, kId) == 0)
+                        ? static_cast<StatefulModule*>(this)
+                        : findById(id);
     if (!m) return false;
     if (!m->setControl(key, value)) return false;
-    dirty_.store(true,  std::memory_order_relaxed);
+    dirty_.store(true, std::memory_order_relaxed);
     dirtyAtMs_.store(nowMs(), std::memory_order_relaxed);
     return true;
 }
@@ -185,6 +402,10 @@ void ModuleManager::flushIfDirty() {
     saveAllState();
     dirty_.store(false, std::memory_order_relaxed);
 }
+
+// ---------------------------------------------------------------------------
+// Platform clock
+// ---------------------------------------------------------------------------
 
 uint32_t ModuleManager::nowMs() {
 #ifdef ARDUINO

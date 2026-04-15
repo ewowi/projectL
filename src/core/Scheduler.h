@@ -33,6 +33,11 @@ public:
     // On PC the field is silently ignored; all modules run on the main thread.
     void add(Module* module, uint8_t core = 1);
 
+    // Remove a previously registered module.
+    // Does NOT call teardown() — the caller must do that before removing.
+    // Has no effect if the module is not registered.
+    void remove(Module* module);
+
     void setup();
     void loop();
     void teardown();

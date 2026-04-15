@@ -26,7 +26,7 @@
 #endif
 
 Scheduler     scheduler;
-ModuleManager mm(scheduler, "/modules.json");
+ModuleManager mm(scheduler);
 HttpServer    server(80);
 WsServer      ws;
 uint32_t      tick = 0;
@@ -55,6 +55,36 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
         bool ok = mm.setModuleControl(id, key, doc["value"].as<JsonVariantConst>());
         return HttpResponse{ok ? 200 : 404, "application/json",
                             ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found"})"};
+    });
+
+    // POST /api/modules — add a module at runtime.
+    // Body: { "type": "SineEffectModule", "id": "sine2", "props": {...}, "inputs": {...} }
+    server.onPost("/api/modules", [&mm](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* type = doc["type"] | "";
+        const char* id   = doc["id"]   | "";
+        if (!type[0] || !id[0])
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"type and id required"})"};
+        uint8_t core = doc["core"] | uint8_t(1);
+        bool ok = mm.addModule(type, id,
+                               doc["props"].as<JsonObjectConst>(),
+                               doc["inputs"].as<JsonObjectConst>(),
+                               core);
+        return HttpResponse{ok ? 201 : 409, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists or unknown type"})"};
+    });
+
+    // DELETE /api/modules/<id> — remove a module at runtime.
+    server.onDelete("/api/modules/.+", [&mm](const std::string& path) {
+        static const char* prefix = "/api/modules/";
+        std::string id = path.size() > strlen(prefix) ? path.substr(strlen(prefix)) : "";
+        if (id.empty())
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"id required"})"};
+        bool ok = mm.removeModule(id.c_str());
+        return HttpResponse{ok ? 200 : 404, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found or permanent"})"};
     });
 }
 
@@ -86,7 +116,7 @@ void setup() {
 }
 
 void loop() {
-    scheduler.loop();
+    { auto lk = mm.beginTick(); scheduler.loop(); }
     mm.flushIfDirty();
     ws.tick();
 
@@ -149,6 +179,36 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
         return HttpResponse{ok ? 200 : 404, "application/json",
                             ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found"})"};
     });
+
+    // POST /api/modules — add a module at runtime.
+    // Body: { "type": "SineEffectModule", "id": "sine2", "props": {...}, "inputs": {...} }
+    server.onPost("/api/modules", [&mm](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* type = doc["type"] | "";
+        const char* id   = doc["id"]   | "";
+        if (!type[0] || !id[0])
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"type and id required"})"};
+        uint8_t core = doc["core"] | uint8_t(1);
+        bool ok = mm.addModule(type, id,
+                               doc["props"].as<JsonObjectConst>(),
+                               doc["inputs"].as<JsonObjectConst>(),
+                               core);
+        return HttpResponse{ok ? 201 : 409, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists or unknown type"})"};
+    });
+
+    // DELETE /api/modules/<id> — remove a module at runtime.
+    server.onDelete("/api/modules/(.+)", [&mm](const std::string& path) {
+        static const char* prefix = "/api/modules/";
+        std::string id = path.size() > strlen(prefix) ? path.substr(strlen(prefix)) : "";
+        if (id.empty())
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"id required"})"};
+        bool ok = mm.removeModule(id.c_str());
+        return HttpResponse{ok ? 200 : 404, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found or permanent"})"};
+    });
 }
 
 int main(int argc, char* argv[]) {
@@ -187,7 +247,7 @@ int main(int argc, char* argv[]) {
     printf("projectMM hello\n");
 
     Scheduler     scheduler;
-    ModuleManager mm(scheduler, "modules.json");
+    ModuleManager mm(scheduler);
     HttpServer    server(80);
     WsServer      ws;
 
@@ -210,7 +270,7 @@ int main(int argc, char* argv[]) {
     uint32_t lastWsMs   = 0;
 
     while (count == 0 || tick < count) {
-        scheduler.loop();
+        { auto lk = mm.beginTick(); scheduler.loop(); }
         mm.flushIfDirty();
 
         // Broadcast WebSocket state at most every 20 ms (~50 Hz).

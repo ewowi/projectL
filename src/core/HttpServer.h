@@ -33,6 +33,10 @@ struct HttpResponse {
 
 using HttpHandler = std::function<HttpResponse(const std::string& body)>;
 
+// Handler for DELETE requests: receives the full request path so callers can
+// extract path parameters (e.g. "/api/modules/sine1" → id = "sine1").
+using HttpDeleteHandler = std::function<HttpResponse(const std::string& path)>;
+
 // ---- Platform implementations ------------------------------------------------
 
 #ifdef ARDUINO
@@ -87,6 +91,13 @@ public:
         );
     }
 
+    void onDelete(const char* path, HttpDeleteHandler handler) {
+        server_.on(path, HTTP_DELETE, [handler](AsyncWebServerRequest* req) {
+            auto resp = handler(req->url().c_str());
+            req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+        });
+    }
+
     void begin() { server_.begin(); }
 
 private:
@@ -121,6 +132,18 @@ public:
         server_.Post(path, [handler](const httplib::Request& req,
                                      httplib::Response& res) {
             auto resp = handler(req.body);
+            res.status = resp.status;
+            res.set_content(resp.body, resp.contentType.c_str());
+        });
+    }
+
+    // Register a DELETE handler. The full request path is passed to the handler
+    // so path parameters can be extracted (e.g. "/api/modules/sine1").
+    // pathPattern is a regex — use e.g. "/api/modules/(.+)" to match any id.
+    void onDelete(const char* pathPattern, HttpDeleteHandler handler) {
+        server_.Delete(pathPattern, [handler](const httplib::Request& req,
+                                              httplib::Response& res) {
+            auto resp = handler(req.path);
             res.status = resp.status;
             res.set_content(resp.body, resp.contentType.c_str());
         });

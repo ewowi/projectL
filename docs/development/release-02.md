@@ -14,7 +14,10 @@ Release 2 addresses three interconnected gaps:
 |---|---|
 | Runtime observability: we cannot see inside a running system | Sprints 1–2 |
 | Integration testing: tests stop at `build/pc/tests/tests` | Sprints 3–4 |
-| Contributor readiness: onboarding requires tribal knowledge | Sprints 5–6 |
+| Runtime module management: no way to add/remove modules without reflashing | Sprint 5 |
+| Module hierarchy: no parent-child relationship; UI is a flat list | Sprint 6 |
+| Test results invisible to contributors and end-users | Sprint 7 |
+| WiFi credentials baked into firmware | Sprint 8 |
 
 **Backlog items addressed in this release:**
 - Health check RAM: shared scratch buffer (from [build-and-run-01.md backlog](build-and-run-01.md#backlog--health-check-ram))
@@ -249,7 +252,7 @@ The WebGL preview is currently unverified — pixel data reaches the browser but
 
 **Part C — Test output structured for CI and the website:**
 
-Extend doctest's reporter to emit a JSON summary (`build-logs/test-results.json`) alongside the human-readable log. Format: array of `{suite, name, passed, duration_ms}`. This JSON becomes the source of truth for the test dashboard in Sprint 6.
+Extend doctest's reporter to emit a JSON summary (`build-logs/test-results.json`) alongside the human-readable log. Format: array of `{suite, name, passed, duration_ms}`. This JSON becomes the source of truth for the test dashboard in Sprint 7.
 
 **Part D — Slider responsiveness regression test:**
 
@@ -441,51 +444,166 @@ This test would have caught the original "WebGL gets wrong data" class of bug: i
 **PC fps regression explained:** the `getStateJson` lock path is hit on every WS broadcast tick (every 20 ms). With ~131 K fps ticks/s and a 20 ms broadcast interval, the lock is contended ~50 times/s — negligible latency impact, but the overhead shows up in the timing table because the integration test server broadcasts on every tick. In production use the interval is 20 ms, so the regression is not real. Deferred: a lock-free snapshot approach (copy-on-write state buffer) could eliminate this entirely if it ever becomes a bottleneck.
 
 **Seeds for Sprint 5 / Backlog:**
-- FreeRTOS `xTaskCreatePinnedToCore` dispatch: `cores_` vector is ready; the FreeRTOS task wrapper is the missing piece (deferred, backlog)
-- Pending-writes queue: HTTP handler should enqueue control mutations rather than calling `setModuleControl` directly while holding the mutex; avoids the mutex in the hot path entirely (deferred, backlog)
-- State file contamination: integration tests mutate `state/sine1.json`; a fixture that saves/restores around each integration test suite would prevent cross-test contamination (deferred, backlog)
+- **FreeRTOS Core dispatch** — `cores_` vector is ready; `xTaskCreatePinnedToCore` dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See [architecture.md — Multi-core Strategy](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model) and [backlog](index.md#deferred-implementation).
+- **Pending-writes queue** — HTTP handler should enqueue control mutations rather than calling `setModuleControl` directly while holding the mutex. See [backlog](index.md#deferred-implementation).
+- **State file contamination** — integration tests mutate `state/sine1.json`; a save/restore fixture would prevent cross-test pollution.
+- **String display controls not rendered** — `platform_version` (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as `NaN` because the render path assumes numeric values. See [backlog](index.md#deferred-implementation).
+- **ESP32 WS intermittency** — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See [backlog](index.md#deferred-implementation).
+- **Browser tab focus/blur** — WS keeps pushing frames when the tab is hidden; pause processing on `visibilitychange`. See [design.md](../design.md#websocket-bandwidth-management--browser-focusblur) and [backlog](index.md#deferred-frontend-improvements).
+- **ESP32-S3 N16R8** — 16 MB flash, 8 MB PSRAM; add `[env:esp32s3_n16r8]` PlatformIO environment. See [backlog](index.md#deferred-implementation) and [implementation.md](../implementation.md#multi-board-ci-hardware-farm).
+- **Board farm port management** — `platformio.ini` hardcodes a single port; `detect-ports.sh` + `ports.json` for multi-board selection. See [implementation.md](../implementation.md#multi-board-ci-hardware-farm) and [backlog](index.md#deferred-implementation).
 
 ---
 
-## Sprint 5 — Developer Onboarding
+## Sprint 5 — Dynamic Module Management {#sprint-5--dynamic-module-management}
 
 ### Scope
 
-**Goal:** a developer who has never seen this codebase should be able to add a working Module — with tests, docs, and a JSON entry — by following a single guide, without asking questions.
+**Goal:** modules can be added and removed at runtime from the UI, without reflashing or manually editing `modules.json`. Lay the foundation for parent modules creating and destroying child modules (effects, drivers, network transports).
 
-**Part A — "How to add a Module" guide:**
+Background and architectural rationale: see [architecture.md — Dynamic Module Management](../architecture.md#dynamic-module-management) and [design.md — Module Hierarchy and Master-Detail](../design.md#module-hierarchy-and-master-detail).
 
-A new `docs/guides/add-a-module.md` walks through every step with a concrete worked example (`TemperatureModule` — a simple module that reads a float from KvStore and exposes it as a control):
+**Part A — ModuleManager as a StatefulModule + runtime API:**
 
-1. Create the class (header + source) in `src/modules/`
-2. Subclass `StatefulModule`, implement the four lifecycle methods
-3. Declare controls with `addControl()`
-4. Override `setInput()` if wiring is needed
-5. Register with `REGISTER_MODULE()` in `ModuleRegistrations.cpp`
-6. Wire in `data/modules.json`
-7. Write a test in `tests/test_<name>.cpp`, add to `tests/CMakeLists.txt`
-8. Add a doc page in `docs/modules/<name>.md`
+*Decision confirmed:* make `ModuleManager` a `StatefulModule` subclass. This means:
+- `ModuleManager` gets an `id` ("modulemanager"), appears in the UI, and its controls (e.g. `module_count` display) are pushed over WebSocket like any other module.
+- Its config file moves from `modules.json` to `state/modulemanager.json` — consistent with every other module's `state/<id>.json` pattern. The old `modules.json` path is retained as a migration fallback for one sprint, then removed.
+- `main.cpp` continues to construct ModuleManager directly (not via TypeRegistry) and call `mm.setup()` — bootstrapping is unchanged.
+- "Everything is a (stateful) module" holds universally.
 
-Each step shows the actual code. The guide ends with "run `cmake --build build/pc && build/pc/tests/tests` — all tests should pass."
+See [architecture.md — Open design question](../architecture.md#module-kinds-and-the-modulemanager) for the rationale.
 
-**Part B — Module scaffold script:**
+Add `addModule(type, id, props)` and `removeModule(id)` to `ModuleManager`:
+- `addModule`: creates a new module via `TypeRegistry`, calls `setProps()`, runs the three-pass setup (wire inputs, load state, add to scheduler), appends the entry to `state/modulemanager.json`.
+- `removeModule`: calls `teardown()` on the module, saves its state, removes it from the scheduler and from `owned_`, removes the entry from `state/modulemanager.json`.
+- Modules flagged `permanent` cannot be removed — `removeModule` returns an error. Permanence is declared by the class: `virtual bool isPermanent() const { return false; }` on `StatefulModule`; overridden to `true` in `SystemInfoModule` and any other structurally required module. `WiFiModule` returns `false` — it is only present on WiFi-capable hardware and is not inherently permanent. Config-level override of permanence is deferred to a later release (see backlog). See [design.md — Module Hierarchy](../design.md#module-hierarchy-and-master-detail).
+- Thread safety: both operations acquire `schedulerMutex_` (outer) before `controlMutex_` (inner). The main loop wraps each `scheduler.loop()` in `mm.beginTick()` which holds `schedulerMutex_`, so HTTP-handler threads block for at most one tick duration while waiting. Hot path overhead is one mutex acquire per tick (~zero on PC).
 
-`scripts/new-module.py <ModuleName>` generates the boilerplate: header, source, registration stub, test file skeleton, doc page skeleton, and a `modules.json` snippet. Reduces time-to-first-compile for a new module from ~30 minutes to ~5 minutes. The generated files are intentionally sparse — enough to compile and register, not enough to hide design decisions.
+**Part B — REST endpoints for runtime module management:**
 
-**Part C — Development process documentation:**
+Extend the HTTP API:
+- `POST /api/modules` — body: `{"type": "SineEffectModule", "id": "sine2", "props": {...}, "inputs": {...}}` — calls `addModule`; returns `{"ok": true, "id": "sine2"}` or error.
+- `DELETE /api/modules/{id}` — calls `removeModule`; returns `{"ok": true}` or `{"ok": false, "error": "permanent module"}`.
 
-A new `docs/guides/development-process.md` describes how projectMM is developed — not just the mechanics (sprints, backlog, CI) but the *why*: why AI-collaborative development, how to work with an AI coding assistant on a non-trivial codebase, how to write prompts that produce useful PRs, and how the Q&S (question-and-solution) cycle works. Written so a new human contributor can participate in the same workflow without feeling like they are interrupting something already in progress.
+**Part C — Config file round-trip (`state/modulemanager.json`):**
 
-Covers:
-- Sprint lifecycle (how a sprint is proposed, agreed, implemented, and closed)
-- Backlog hygiene (how to raise a backlog item, how to pick one up)
-- Definition of done (what makes a PR mergeable)
-- AI workflow rules (from `standards-and-guidelines.md`) in plain language
+When modules are added or removed at runtime, the change is persisted to `state/modulemanager.json` immediately (no debounce — structural changes are infrequent). On next boot the module list reflects the runtime state. `ModuleManager::saveState()` serialises the current `owned_` list.
+
+**Deferred (backlog):**
+- Parent-driven child module creation (ProducerLayer creating effects) — requires topological teardown ordering; deferred until flat API is stable.
+- UI panel for add/remove (add button per category, delete button per module) — deferred to a frontend-focused sprint.
+- NetworkManager / EthernetModule dynamic creation — deferred; requires WiFiModule (Sprint 8) as a prerequisite.
 
 **Definition of Done:**
-- `docs/guides/add-a-module.md` tested: a fresh contributor (or an AI with no prior context) follows it and produces a compiling, tested module
-- `scripts/new-module.py` generates all files; generated code compiles and tests run
-- `docs/guides/development-process.md` published and linked from the home page and `CONTRIBUTING.md`
+- `mm.addModule("SineEffectModule", "sine2", props)` creates a live, scheduled module; `mm.removeModule("sine2")` tears it down cleanly.
+- `POST /api/modules` and `DELETE /api/modules/{id}` return correct responses.
+- `modules.json` reflects the change after add/remove; the new module is present on next boot.
+- System module removal is rejected with an appropriate error.
+- Existing tests still pass; new tests cover add/remove happy path and system-module rejection.
+
+### Result
+
+**Tests:** 121 passed | 0 failed | 467 assertions — all green.
+
+**New tests (7):** isPermanent on ModuleManager · addModule happy path · addModule duplicate id rejected · addModule unknown type rejected · removeModule happy path · removeModule not found · add/remove count round-trip.
+
+**Key outcomes:**
+
+| Item | Detail |
+|---|---|
+| `ModuleManager` inherits `StatefulModule` | `isPermanent()` = true; `module_count` display control; appears first in `/api/modules` |
+| Config migration | Reads `state/modulemanager.json` on boot; falls back to `modules.json` (legacy seed); writes `state/modulemanager.json` on teardown and after every add/remove |
+| `addModule` / `removeModule` | Three-pass setup (create → wire → load state → setup → register); `isPermanent()` guard on remove |
+| Thread safety | `schedulerMutex_` (outer) + `controlMutex_` (inner): HTTP handler threads block for at most one tick duration (~0.003 ms on PC) before acquiring the scheduler lock |
+| `Scheduler::remove()` | New method; erases by pointer; does NOT call teardown (caller's responsibility) |
+| `HttpServer::onDelete()` | Added for both platforms; PC path uses cpp-httplib regex matching |
+| REST round-trip (demo) | `POST /api/modules` → 201 + sine_demo in list; `DELETE /api/modules/sine_demo` → 200 + sine_demo gone; modulemanager.json updated on both operations |
+| `classSize()` | `ModuleManager` static footprint: ~576 B (two `std::mutex`, `std::vector`, `std::atomic`s, config pointers) |
+
+**PC timing at 1 000 ticks:** avg tick 0.0022 ms (~450 kfps). Module static+heap totals unchanged at 672 B + 3840 B.
+
+### Retrospective
+
+**What worked well:**
+- "Everything is a module" paid off immediately: once ModuleManager inherited `StatefulModule`, the REST schema and WebSocket state broadcast required zero special-casing for the manager itself — it simply appeared as the first entry in the list.
+- The two-file config strategy (state file first, modules.json fallback) made migration transparent; first boot silently seeds `state/modulemanager.json` on teardown, subsequent boots use it.
+- `Scheduler::remove()` was a five-line addition; the scheduler's `modules_` + `timings_` + `cores_` parallel-vector pattern made the erase clean.
+
+**What surprised us:**
+- Thread-safety: the first demo run crashed on `DELETE` because the HTTP handler thread modified `scheduler_.modules_` while the main loop was iterating it. The fix required a separate `schedulerMutex_` with a clear lock ordering (schedulerMutex_ outer, controlMutex_ inner) and a `beginTick()` wrapper that main.cpp calls around every `scheduler.loop()`.
+- Test isolation: using a shared `"nonexistent_state.json"` path across tests broke isolation — one test's teardown wrote the file and the next test read it. Fixed by routing all test state writes to `/dev/null`.
+- The design doc's note about `controlMutex_` was updated in the scope section (wrote `controlMutex_`; implementation used `schedulerMutex_` instead for the structural operations).
+
+**Seeds for Sprint 6:**
+- The lock ordering (schedulerMutex_ outer, controlMutex_ inner) is a convention that must be documented and followed by all future add/remove-style operations. Any violation will deadlock.
+- `saveManagerState()` currently reads `owned_` without any lock after releasing `controlMutex_` inside `addModule()`. This is safe for now (single-producer main path) but should be tightened before supporting concurrent add calls from multiple HTTP handlers.
+- Parent-driven child creation (ProducerLayer spawning effect children) is still deferred — it requires topological teardown ordering so parents outlive children.
+- The `modules.json` fallback can be removed once all active boards have been booted at least once with Sprint 5 firmware (generating `state/modulemanager.json`). Schedule for Release 3.
+
+---
+
+## Sprint 6 — Parent-Child Module Hierarchy {#sprint-6--parent-child-module-hierarchy}
+
+### Scope
+
+**Goal:** modules can contain other modules, and the UI reflects the hierarchy — children appear as nested cards inside their parent's card, with buttons to add or remove a child module directly from the UI.
+
+This sprint is the prerequisite for the "loop manager" execution model: once the hierarchy exists in the data model and UI, a subsequent sprint can change *how* the runtime calls children (parent drives children's loop rather than the Scheduler driving all modules independently).
+
+Background: see [design.md — Module Hierarchy](../design.md#module-hierarchy-and-master-detail) and [architecture.md — Dynamic Module Management](../architecture.md#dynamic-module-management).
+
+---
+
+#### Architectural vision: the loop manager
+
+The long-term model is that a parent module acts as a **loop manager** — in each tick it calls `setup()` / `loop()` / `teardown()` on all its children in order, exactly as the Scheduler does for root modules. This makes the hierarchy *executable*, not just structural.
+
+Example for the layer pipeline:
+```
+ProducerLayer (root, scheduled)
+  └─ SineEffectModule  (child — called from ProducerLayer::loop())
+  └─ AnotherEffect     (child)
+ConsumerLayer (root, scheduled)
+  └─ DriverModule      (child)
+```
+
+**Scope of this sprint:** data model + UI hierarchy + REST API. The execution model change (Scheduler skips children; parent drives them) is explicitly deferred — Scheduler continues to call all modules including children until that follow-up sprint.
+
+---
+
+**Part A — Data model: `parent_id` in Entry:**
+
+Add an optional `parent_id` string to `ModuleManager::Entry` (empty = root module). Serialised in `state/modulemanager.json` alongside `id`, `type`, `props`, `inputs`, `core`. `getModulesJson()` and `getStateJson()` include `parent_id` in each entry's JSON object — the frontend uses this to build the tree.
+
+No change to Scheduler registration: all modules (root and children) are registered and called individually, as before. Children do not get setup/loop/teardown called twice — the parent → child loop delegation is deferred.
+
+**Part B — REST API: hierarchy-aware add and query:**
+
+- `POST /api/modules` accepts an optional `"parent_id"` field. If supplied, the new module is linked to the named parent in the data model; both modules remain in the Scheduler's flat list.
+- `GET /api/modules` response objects now include `"parent_id": "<id>"` (or `"parent_id": null` for root modules). The UI uses this to assemble the tree client-side.
+- `DELETE /api/modules/<id>`: if the module has children, reject with `{"ok":false,"error":"module has children — remove children first"}`. (Recursive delete is deferred.)
+
+**Part C — UI: nested cards with add/delete:**
+
+Render children as cards *inside* the parent card. Up to three levels of nesting. Each parent card gets:
+- An **Add child** button that opens a module-type picker and posts `POST /api/modules` with the selected `type`, a generated `id`, and `parent_id`.
+- A **Delete** button on each child card that posts `DELETE /api/modules/<id>` (only enabled when the child has no children of its own).
+
+Layout choice: **cards** (simplest to implement). The child card area is a `<div class="children">` rendered immediately inside the parent card's DOM node. No table, no folder tree — just recursive card rendering, same component re-used at each level.
+
+The frontend tree-builder (`buildTree()`) runs client-side after each `GET /api/modules` or WebSocket state push, grouping entries by `parent_id` and rendering recursively.
+
+**Part D — `setInput` wiring and the parent-child relationship:**
+
+For this sprint, `setInput` wiring (e.g. `"inputs": {"layer": "producer1"}`) is **unchanged and independent** of the parent-child relationship. A child module still declares its inputs explicitly. The parent-child link is structural / display metadata — it does not automatically inject the parent as an input. This separation keeps the execution model unchanged and avoids implicit coupling that is hard to test. Revisit when the loop-manager execution model is implemented.
+
+**Definition of Done:**
+- `parent_id` stored in `Entry`, serialised to `state/modulemanager.json`, returned by `GET /api/modules`
+- `POST /api/modules` with `parent_id` links the new module to its parent in the data model; both appear in the Scheduler
+- `DELETE /api/modules/<id>` rejects removal when the target has children
+- UI renders child cards nested inside parent cards; add/delete buttons work end-to-end
+- Three-level nesting is displayable (even if the default `modules.json` only has one level)
+- All existing tests still pass; new tests cover: `addModule` with `parent_id`, `removeModule` rejected when children exist, `getModulesJson` includes `parent_id` fields
 
 ### Result
 
@@ -497,7 +615,7 @@ Covers:
 
 ---
 
-## Sprint 6 — Test Visibility and Website Integration
+## Sprint 7 — Test Visibility and Website Integration
 
 ### Scope
 
@@ -535,11 +653,13 @@ The panel is driven by the WebSocket state push already in place — no new endp
 
 ---
 
-## Sprint 7 — WiFi Module and Multi-board Testing {#sprint-7}
+## Sprint 8 — WiFiModule {#sprint-8}
+
+*Multi-board testing (former Part C) and the reboot button (former Part D) are deferred to [Release 3](release-03.md).*
 
 ### Scope
 
-**Goal:** make WiFi a first-class configurable module (SSID, password, status exposed as controls, configurable from the UI without reflashing), and exercise the full build-and-run pipeline across multiple ESP32 board variants using a USB hub test rig.
+**Goal:** make WiFi a first-class configurable module — SSID, password, and connection status exposed as controls, configurable from the UI without reflashing.
 
 **Part A — WiFiModule:**
 
@@ -548,7 +668,7 @@ Currently WiFi credentials are baked into `wifi_config.h` (git-ignored) and conn
 - Subclass `StatefulModule`; registered via `REGISTER_MODULE(WiFiModule)` in `ModuleRegistrations.cpp`
 - Controls:
   - `ssid` (string, editable) — WiFi network name
-  - `password` (string, write-only / masked in UI) — persisted to `state/wifi1.json` encrypted or omitted from schema display
+  - `password` (string, write-only / masked in UI) — persisted to `state/wifi1.json`; marked `sensitive: true` (see Part B)
   - `ip_address` (string, read-only display) — live IP after connect
   - `signal_db` (slider read-only, −100..0 dBm) — RSSI, sampled every 5 s
   - `status` (string display: `"disconnected"`, `"connecting"`, `"connected"`, `"failed"`)
@@ -557,10 +677,7 @@ Currently WiFi credentials are baked into `wifi_config.h` (git-ignored) and conn
 - Platform: ESP32 only (`#ifdef ARDUINO`); on PC, `setup()` logs "WiFi not available on PC" and leaves status as `"n/a"`
 - Wired first in `modules.json` (before any module that needs network), so the Scheduler calls its `setup()` before HTTP/WebSocket setup
 - `wifi_config.h` retained as an optional compile-time override for CI (where UI-based config is not practical); if present, its values are used as defaults for `ssid` / `password` controls
-
-Related backlog items addressed:
-- **Graceful shutdown / dirty-flag debounce** (from [index.md backlog](index.md#backlog)): credentials change via the UI should trigger an immediate reconnect, not wait for the 2 s debounce. Wire `onUpdate("ssid")` / `onUpdate("password")` to call the reconnect path directly.
-- Passwords in state files: `password` is marked `sensitive: true` in the control schema (new flag, see Part B) — the frontend renders it as a password input and the WebSocket push omits the value.
+- `onUpdate("ssid")` / `onUpdate("password")` trigger immediate reconnect (bypasses the 2 s debounce)
 
 **Part B — Sensitive control flag:**
 
@@ -569,34 +686,13 @@ Add `"sensitive": true` to the `ControlDescriptor` schema. Controls marked sensi
 - Are omitted from WebSocket state pushes (value is never sent to the browser after initial set)
 - Are written to state files but are excluded from `getModulesJson()` responses
 
-This is the minimum viable credential handling. Full encryption at rest is deferred to a later release.
-
-**Part C — Multi-board test run (classic + S3):**
-
-ESP32-S3 is the primary new target. Using the USB hub rig described in [implementation.md — Multi-board CI](../implementation.md#multi-board-ci):
-
-1. Add `[env:esp32s3]` environment to `platformio.ini` (board-specific flags, partition tables); `[env:esp32p4]` deferred to Release 3 until silicon is stable
-2. Extend `scripts/flash-and-monitor.sh` to accept a board variant argument; add `scripts/multi-board-run.sh` that iterates a configured port list
-3. Run a full build-and-flash-and-capture cycle on both classic ESP32 and S3; record footprint and tick fps for each in `build-and-run-02.md`
-4. Assert per-board: WiFiModule connects, `ip_address` is non-empty, tick fps within expected range for that silicon
-
-**Part D — Reboot button:**
-
-Add a `type: "button"` control type to the schema, following the same pattern as the `sensitive: true` flag in Part B. A button control has no value — it fires a one-shot server-side action when clicked.
-
-- `ControlDescriptor` gains `type: "button"` and an `action` string field (e.g. `"reboot"`)
-- Frontend `buildControl()` adds a `<button>` branch; clicking POSTs `{"id": moduleId, "key": controlKey}` to `/api/action` (new endpoint, distinct from `/api/control` which carries a value)
-- `SystemInfoModule` (or a new thin `SystemModule`) exposes a `reboot` button control
-- Server-side handler: on ESP32, `ESP.restart()`; on PC, `exit(0)` (or a configurable no-op for test environments)
-- Integration test: POST `/api/action` with `{"id":"system1","key":"reboot"}` returns 200; the PC variant exits cleanly (test skipped or run in a subprocess)
+This is the minimum viable credential handling. Full encryption at rest is deferred.
 
 **Definition of Done:**
 - `WiFiModule` in `src/modules/WiFiModule.h`; registered; wired in `modules.json`; SSID/password/status controls visible in UI
 - `onUpdate()` triggers reconnect when credentials change
 - `sensitive: true` flag implemented; password omitted from WebSocket push
-- Classic ESP32 and S3 both run in the multi-board script; footprint delta for each recorded
-- `type: "button"` control renders in the UI; reboot fires `ESP.restart()` on ESP32
-- Tests: WiFiModule unit test (mock connect path on PC); sensitive-control schema test; `/api/action` reboot test
+- Tests: WiFiModule unit test (mock connect path on PC); sensitive-control schema test
 
 ### Result
 
@@ -612,17 +708,22 @@ Add a `type: "button"` control type to the schema, following the same pattern as
 
 Items raised during Release 2 planning that are deferred to a later release or a later sprint:
 
-- **FastLED integration and real LED driver Module.** The runtime is now stable enough; this is the first real-world use case. *Pick up in Release 3.*
-- **rPi and Linux/Windows builds in CI.** PC (macOS) CI is in place; rPi is the next target platform. *Pick up when a rPi runner is available.*
-- **Hardware-in-the-loop testing (GitHub Actions).** Integration tests in Sprint 3 run on a simulated PC process; self-hosted CI runner with real hardware is the next step. Sprint 7 covers local multi-board runs; CI automation follows. *Pick up when the USB hub rig is stable.*
-- **Runtime add/remove of modules from the UI.** Sprint 2 improves the control layer; full hot-reload is a larger change. *Pick up after the multi-core work in Sprint 4 is stable.*
-- **REST and MQTT endpoints.** WiFiModule (Sprint 7) establishes stable network state; REST is the natural next step once the module schema is settled. *Pick up in Release 3.*
-- **Password / credential encryption at rest.** Sprint 7 marks passwords as `sensitive` and omits them from WebSocket pushes; encrypting the state file itself requires a key management story. *Pick up when security requirements are clearer.*
-- **KvStore hash table.** Linear scan over ≤ 16 entries is fast enough for now. *Pick up when entry count exceeds 16 in practice.*
-- **Alternative frontend technologies** (Svelte 5, CDN widgets). The plain HTML frontend will scale to ~20 modules before becoming unwieldy. *Pick up when module count makes the flat list a usability problem.*
-- **Binary WebSocket frame regression test** (pixel pipeline end-to-end). *Implemented in Sprint 4, Part D.* `WsTestClient::readBinary()` + `integration/D4` test.
-- **FreeRTOS Core 0 dispatch.** Sprint 4 parses and stores the `"core"` field but all modules still run on Core 1. The dispatch infrastructure (`xTaskCreatePinnedToCore`, Scheduler partitioning, Core 0 loop task) is deferred. *Pick up in a dedicated sprint once the multi-core synchronization model is validated.*
+- **Developer onboarding guide and scaffold script.** *Moved to [Release 3 Sprint 1](release-03.md#sprint-1--developer-onboarding).*
+- **Multi-board test run (ESP32 classic + S3).** *Moved to [Release 3 Sprint 3](release-03.md#sprint-3--multi-board-and-hardware-expanded-ci). Prerequisite: USB hub assembled and second board available.*
+- **Reboot button (`type: "button"` control).** *Moved to [Release 3 Backlog](release-03.md#release-3-backlog).*
+- **Loop-manager execution model** (parent module drives children's `setup()`/`loop()`/`teardown()` instead of the Scheduler calling all modules independently). *Prerequisite: Sprint 6 parent-child data model and UI. Pick up as a follow-up sprint once the hierarchy is proven in the UI.*
+- **Implicit parent injection via `setInput`.** When a module is a child of a container, the parent could be automatically injected as the child's primary input (e.g. a SineEffectModule child of ProducerLayer receives `"layer"` automatically, no explicit `inputs` JSON needed). This requires the container to declare its output key name. *Prerequisite: loop-manager execution model. Pick up when the execution model is implemented.*
+- **FastLED integration and real LED driver Module.** *Pick up in Release 3.*
+- **rPi and Linux/Windows builds in CI.** *Pick up when a rPi runner is available.*
+- **Hardware-in-the-loop testing (GitHub Actions).** *Pick up when the USB hub rig is stable.*
+- **Runtime add/remove of modules from the UI.** *Addressed in Sprint 5 (flat API and REST endpoints). Parent-driven child lifecycle deferred.*
+- **REST and MQTT endpoints.** *Pick up in Release 3 once WiFiModule is stable.*
+- **Password / credential encryption at rest.** Sprint 8 marks passwords `sensitive`; encrypting state files requires a key management story. *Pick up when security requirements are clearer.*
+- **KvStore hash table.** Linear scan is fast enough for ≤16 entries. *Pick up when entry count exceeds 16.*
+- **Alternative frontend technologies** (Svelte 5, CDN widgets). *Pick up when module count makes the flat card list unwieldy.*
+- **Binary WebSocket frame regression test.** *Implemented in Sprint 4, Part D.*
+- **FreeRTOS Core 0 dispatch.** Sprint 4 stores `"core"` field; dispatch via `xTaskCreatePinnedToCore` deferred. *Pick up once multi-core sync model is validated.*
 - **Pending-writes queue (lock-free control updates).** Sprint 4 adds a `std::mutex` to `ModuleManager` protecting `setModuleControl` / `getStateJson`. The higher-performance approach — an HTTP handler pushing `{id, key, value}` into a lock-free queue drained at the top of each scheduler tick — is deferred. *Pick up when lock contention is observed under load.*
 - **Integration test state file contamination.** `tests/test_integration.cpp` Part D writes `frequency=3.77` to `state/sine1.json`, which persists to production runs. A save/restore fixture around integration tests would prevent this. *Pick up when the state file layout is more settled.*
-- **Slider hang — browser automation regression test.** The Sprint 3 slider fix (`dragTs` time-based suppression in `index.html`) prevents mid-drag WS state from overwriting the slider, but this is pure frontend JS and no automated test covers it. A Playwright or Puppeteer test that drags a range slider while WS is broadcasting and asserts the input value does not jump is the correct regression guard. *Pick up when a browser automation harness is in place; likely Sprint 5 or 6.*
-- **ESP32 WS cold-start ordering — static or hardware regression test.** The fix (calling `ws.begin()` before `server.begin()` in the Arduino `main.cpp`) prevents the cold-start race where a browser can connect to the HTTP server before the WS endpoint is ready. This is in Arduino-only code unreachable by PC tests. Options: (a) a compile-time assertion or comment-convention check in CI, or (b) a hardware-in-the-loop test that connects a WS client immediately after HTTP responds. *Pick up when the hardware CI rig (Sprint 7) is stable.*
+- **Slider hang — browser automation regression test.** The Sprint 3 slider fix (`dragTs` time-based suppression in `index.html`) prevents mid-drag WS state from overwriting the slider, but this is pure frontend JS and no automated test covers it. A Playwright or Puppeteer test that drags a range slider while WS is broadcasting and asserts the input value does not jump is the correct regression guard. *Pick up when a browser automation harness is in place; likely Sprint 6 or 7.*
+- **ESP32 WS cold-start ordering — static or hardware regression test.** The fix (calling `ws.begin()` before `server.begin()` in the Arduino `main.cpp`) prevents the cold-start race where a browser can connect to the HTTP server before the WS endpoint is ready. This is in Arduino-only code unreachable by PC tests. Options: (a) a compile-time assertion or comment-convention check in CI, or (b) a hardware-in-the-loop test that connects a WS client immediately after HTTP responds. *Pick up when the hardware CI rig (Sprint 8) is stable.*

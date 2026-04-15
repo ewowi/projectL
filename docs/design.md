@@ -101,6 +101,37 @@ The system is designed to host **many modules simultaneously** — a production 
 
 ---
 
+## Module Hierarchy and Master-Detail {#module-hierarchy-and-master-detail}
+
+Modules are not all equal peers. Some modules *own* others: a ProducerLayer owns its effect modules, a ConsumerLayer owns its drivers, a NetworkManager owns transport modules. This is the **master-detail pattern** carried forward from [MoonLight](https://moonmodules.org/MoonLight/develop/architecture/).
+
+**Design decisions:**
+
+- **ModuleManager is the sole owner.** Even child modules live in ModuleManager's `owned_` list. A parent module never holds a `unique_ptr` to a child — it holds the child's `id` string and requests lifecycle operations through the ModuleManager API.
+- **Parent modules request, ModuleManager executes.** A parent calls `mm.addModule(type, id, props)` to create a child and `mm.removeModule(id)` to destroy it. The parent does not call `new` or `delete` directly.
+- **`modules.json` reflects runtime state.** When a module is added or removed at runtime, the change is persisted to `modules.json`. The file is always the on-disk mirror of the running configuration.
+- **Permanence is per-module, not per-category.** `SystemInfoModule` is permanently required on every platform — it has no hardware dependency and removing it breaks observability. `WiFiModule` is only relevant on hardware that has WiFi (certain ESP32 variants); it is not present on PC, rPi, or WiFi-less ESP32 boards (which may use Ethernet instead). A module declares its own `permanent` flag; the `"system"` category is a UI grouping, not a lifecycle constraint.
+- **Child lifecycle follows parent lifecycle.** When a parent module is torn down, it removes its children from ModuleManager before its own teardown completes. ModuleManager's teardown order must therefore support topological ordering (children before parents).
+
+**Illustrative hierarchy:**
+
+```
+[modules.json at boot]
+  SystemInfoModule          (permanent on all platforms)
+  WiFiModule                (present only on WiFi-capable hardware; not on PC/rPi/Ethernet-only boards)
+  ProducerLayer "producer1" (parent, application)
+    └─ SineEffectModule "sine1"   (child of producer1)
+    └─ AnotherEffect    "fx2"     (child of producer1, added at runtime)
+  ConsumerLayer "consumer1" (parent, application)
+    └─ LEDDriverModule "driver1"  (child of consumer1)
+```
+
+**What the scope in [architecture.md](architecture.md#dynamic-module-management) covers** and what is deferred:
+- **Sprint 5 (Release 2):** flat `addModule` / `removeModule` API on ModuleManager; REST endpoints for add/remove; `modules.json` round-trip. No parent-driven children yet.
+- **Later:** parent modules requesting child creation/destruction; topological teardown order; UI panel for runtime module management per parent.
+
+---
+
 ## Naming the Unit: "Module"
 
 This document uses **Module**. It is the clearest term given our history (WLED usermods, MoonLight Nodes) and avoids collisions with "Process" (OS process) and "Task" (FreeRTOS task).
@@ -181,6 +212,30 @@ The schema is **versioned from day one** (`schema: "0.1"`) so future changes are
 **Mobile:** a responsive web UI with mobile detection that presents a simplified interface on small screens. Native apps communicate with the runtime over REST or MQTT.
 
 **Open design question:** is there a cross-platform frontend library small enough to beat pure HTML/JS on footprint *and* developer ergonomics? Candidates and measurements will be evaluated in a later cycle.
+
+### WebSocket Bandwidth Management — Browser Focus/Blur
+
+The server pushes state and pixel frames continuously (~50 Hz). When the browser tab is in the background, the browser throttles JS timers but does not pause WebSocket delivery — frames pile up in the receive buffer and waste bandwidth and CPU on both sides.
+
+**Decision:** the frontend should pause processing (and optionally close/reopen) the WebSocket when the page is hidden, and resume when it becomes visible again.
+
+**Implementation:** use the [Page Visibility API](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API):
+
+```js
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        // Option A (lightweight): stop processing incoming frames
+        wsActive = false;
+    } else {
+        wsActive = true;
+        // Optionally force a state refresh immediately on resume
+    }
+});
+```
+
+The server does not need to know about client visibility — the client simply discards or buffers frames while hidden. If bandwidth is a concern on ESP32, a more aggressive option is to close the WS connection when hidden and reconnect on focus; the existing reconnect backoff handles this gracefully.
+
+*Pick up in:* backlog — see [Deferred frontend improvements](development/index.md#deferred-frontend-improvements).
 
 ---
 

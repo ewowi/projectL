@@ -1,29 +1,25 @@
+[WsServer] bind: Address already in use
 projectMM hello
 [HttpServer] listening on http://0.0.0.0:80
-[WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-HEALTH module=SineEffectModule tick=1 checksum=97638
-HEALTH module=BrightnessModModule tick=1 brightness=0.39 checksum=37791
-HEALTH module=PreviewModule tick=1 checksum=67464
+HEALTH module=SineEffectModule tick=1 checksum=97452
+HEALTH module=BrightnessModModule tick=1 brightness=0.04 checksum=4053
+HEALTH module=PreviewModule tick=1 checksum=50592
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
-[PreviewModule] tick 1000 checksum 67485
-[PreviewModule] tick 2000 checksum 67599
-[PreviewModule] tick 3000 checksum 67386
-[PreviewModule] tick 4000 checksum 67521
-[PreviewModule] tick 5000 checksum 67263
+[PreviewModule] tick 1000 checksum 50583
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 5000    0.0001    0.0000    0.0560  17241380.0
-SineEffectModule              5000    0.0024    0.0000    0.2670  417432.0
-ProducerLayer                 5000    0.0000    0.0000    0.0530  24509804.0
-BrightnessModModule           5000    0.0024    0.0000    0.3310  410711.3
-ConsumerLayer                 5000    0.0025    0.0000    0.8920  395538.3
-PreviewModule                 5000    0.0001    0.0000    0.0490  11904762.0
-SystemInfoModule              5000    0.0001    0.0000    0.0330  11111111.0
---- tick ---                  5000    0.0076                      131037.6
+ProducerLayer                 1000    0.0000    0.0000    0.0010  41666668.0
+SineEffectModule              1000    0.0011    0.0010    0.0030  909918.1
+ProducerLayer                 1000    0.0000    0.0000    0.0010  55555556.0
+BrightnessModModule           1000    0.0012    0.0010    0.0150  857632.9
+ConsumerLayer                 1000    0.0010    0.0000    0.0020  1039501.1
+PreviewModule                 1000    0.0000    0.0000    0.0010  23809524.0
+SystemInfoModule              1000    0.0000    0.0000    0.0010  22222222.0
+--- tick ---                  1000    0.0034                      297973.8
 
 Memory and Filesystem:
-  FS:     356.7GB /  460.4GB ( 77.5% used)
+  FS:     358.3GB /  460.4GB ( 77.8% used)
 
 Module Sizes (static + dynamic footprint):
   Module                      static      heap

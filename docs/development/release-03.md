@@ -1,0 +1,155 @@
+# Release 3 — Contributor-Ready and Hardware-Expanded
+
+> **Theme:** Release 2 proved the system *works* at runtime. Release 3 makes it *accessible* — to new contributors who want to add a module, to users who want to configure WiFi from the UI without reflashing, and to the wider ESP32 hardware ecosystem (S3, P4, multi-board CI).
+
+---
+
+## Release Overview
+
+| Gap | Addressed by |
+|---|---|
+| New contributors need a guided path to add a module | Sprint 1 (Developer Onboarding) |
+| WiFi credentials baked into firmware; not configurable from UI | Sprint 2 (WiFiModule — carried from Release 2) |
+| Build and test only proven on one ESP32 variant | Sprint 3 (Multi-board and Hardware-Expanded CI) |
+
+---
+
+## Sprint 1 — Developer Onboarding
+
+*Carried from [Release 2 Sprint 6](release-02.md#sprint-6--developer-onboarding) — deferred to allow Release 2 to focus on module management and module hierarchy.*
+
+### Scope
+
+**Goal:** a developer who has never seen this codebase should be able to add a working Module — with tests, docs, and a JSON entry — by following a single guide, without asking questions.
+
+*Note: this sprint depends on [Release 2 Sprint 5](release-02.md#sprint-5--dynamic-module-management) (Dynamic Module Management) for the `new-module.py` scaffold script's `modules.json` step — the scaffold generates a snippet to paste, but the runtime add/remove API is the preferred path for registering a new module without a restart.*
+
+**Part A — "How to add a Module" guide:**
+
+A new `docs/guides/add-a-module.md` walks through every step using actual code excerpts from the codebase (not a new module committed to `src/`). The guide uses `TemperatureModule` as a concrete worked example — a module that reads a float from KvStore and exposes it as a display control — but the code exists only in the guide, not as a compiled module.
+
+Steps covered:
+1. Create the header in `src/modules/` — subclass `StatefulModule`, implement `setup()` / `loop()` / `teardown()`
+2. Declare controls with `addControl()`
+3. Override `setInput()` if data-flow wiring is needed
+4. Register with `REGISTER_MODULE()` in `ModuleRegistrations.cpp`
+5. Wire in `data/modules.json` (or use `POST /api/modules` at runtime)
+6. Write a test in `tests/test_<name>.cpp`, add to `tests/CMakeLists.txt`
+7. Add a doc page in `docs/modules/<name>.md` and register in `mkdocs.yml`
+
+Each step shows the actual code. The guide ends with: "run `cmake --build build/pc && build/pc/tests/tests` — all tests should pass."
+
+**Part B — Module scaffold script:**
+
+`scripts/new-module.py <ModuleName>` generates a minimal compilable stub: header with lifecycle stubs, one placeholder `addControl` call, registration entry, test file skeleton, and doc page skeleton. The script prints a `modules.json` snippet for the developer to add manually (or use `POST /api/modules`). Generated files are intentionally sparse — enough to compile and register, not enough to hide design decisions.
+
+**Part C — Development process documentation:**
+
+The sprint lifecycle is already documented in [`docs/development/index.md — Sprint Lifecycle`](index.md#sprint-lifecycle). A new `docs/guides/development-process.md` builds on this and describes the broader *why*: AI-collaborative development, how to write prompts that produce useful results, and the Q&A cycle. A short `CONTRIBUTING.md` at the repo root points to this guide.
+
+Covers:
+- Sprint lifecycle — links to [index.md#sprint-lifecycle](index.md#sprint-lifecycle) as the authoritative reference
+- Backlog hygiene (how to raise a backlog item, how to pick one up)
+- Definition of done (what makes a PR mergeable)
+- AI workflow rules (from `standards-and-guidelines.md`) in plain language
+
+**Definition of Done:**
+- `docs/guides/add-a-module.md` verified: following the guide from scratch produces a compiling, tested module stub
+- `scripts/new-module.py <Name>` generates all files; generated code compiles and passes a trivial setup/teardown test
+- `docs/guides/development-process.md` published and linked from `docs/index.md` (added to the Documentation table) and `CONTRIBUTING.md`
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
+## Sprint 2 — WiFiModule
+
+*Carried from [Release 2 Sprint 8](release-02.md#sprint-8--wifi-module-and-multi-board-testing) Parts A and B — deferred to keep Release 2 focused on module management and hierarchy.*
+
+### Scope
+
+**Goal:** make WiFi a first-class configurable module — SSID, password, and connection status exposed as controls, configurable from the UI without reflashing.
+
+**Part A — WiFiModule:**
+
+Extract WiFi connect logic from `main.cpp` into a proper `WiFiModule`:
+
+- Subclass `StatefulModule`; registered via `REGISTER_MODULE(WiFiModule)`
+- Controls: `ssid` (string), `password` (sensitive, write-only), `ip_address` (display), `signal_db` (read-only slider, −100..0 dBm), `status` (display: `"disconnected"` / `"connecting"` / `"connected"` / `"failed"`)
+- `setup()` triggers the connect sequence (non-blocking); `loop()` updates `ip_address` and `signal_db`; `teardown()` disconnects
+- Platform: ESP32 only (`#ifdef ARDUINO`); on PC, `setup()` logs "WiFi not available on PC"
+- `wifi_config.h` retained as compile-time override for CI; used as default values for `ssid` / `password`
+- `onUpdate("ssid")` / `onUpdate("password")` trigger immediate reconnect (bypasses debounce)
+
+**Part B — Sensitive control flag:**
+
+Add `"sensitive": true` to `ControlDescriptor`:
+- Frontend renders as `<input type="password">`
+- Omitted from WebSocket state pushes after initial set
+- Excluded from `getModulesJson()` responses
+
+**Definition of Done:**
+- `WiFiModule` registered; SSID/password/status controls visible in UI
+- `onUpdate()` triggers reconnect on credential change
+- `sensitive: true` implemented; password omitted from WebSocket push
+- Tests: WiFiModule unit test (mock connect path on PC); sensitive-control schema test
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
+## Sprint 3 — Multi-board and Hardware-Expanded CI
+
+*Carried from [Release 2 Sprint 8](release-02.md#sprint-8--wifi-module-and-multi-board-testing) Part C — deferred until the USB hub rig is assembled and a second board variant is available.*
+
+### Scope
+
+**Goal:** exercise the full build-and-run pipeline across multiple ESP32 board variants (classic, S3) using a USB hub test rig.
+
+*Prerequisites: USB hub assembled, at least two board variants physically available.*
+
+**Part A — ESP32-S3 environment:**
+
+Add `[env:esp32s3]` to `platformio.ini` (board-specific flags, partition tables). `[env:esp32p4]` deferred until silicon is stable.
+
+**Part B — Multi-board flash scripts:**
+
+Extend `scripts/flash-and-monitor.sh` to accept a board variant argument; add `scripts/multi-board-run.sh` that iterates a configured port list and captures per-board output.
+
+**Part C — Build-and-run results:**
+
+Run a full build-and-flash-and-capture cycle on both classic ESP32 and S3; record footprint and tick fps for each in `build-and-run-03.md`. Assert per-board: WiFiModule connects, `ip_address` is non-empty, tick fps within expected range for that silicon.
+
+**Definition of Done:**
+- `[env:esp32s3]` builds cleanly in CI
+- Both boards flash and run; per-board footprint + timing captured in `build-and-run-03.md`
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
+## Release 3 Backlog
+
+- **Reboot button (`type: "button"` control).** A button control fires a one-shot action (no value). Frontend `buildControl()` adds a `<button>` branch; clicking POSTs to `/api/action`. `SystemInfoModule` exposes a `reboot` button (`ESP.restart()` on ESP32, `exit(0)` on PC). *Pick up after WiFiModule is stable — reboot is most useful as part of WiFi reconfiguration.*
+- **Password / credential encryption at rest.** Sprint 2 marks passwords as `sensitive`; encrypting the state file requires a key management story. *Pick up when security requirements are clearer.*
+- **rPi and Linux/Windows builds in CI.** *Pick up when a rPi runner is available.*
+- **Hardware-in-the-loop testing (GitHub Actions).** Local multi-board runs in Sprint 3; CI automation follows. *Pick up when the USB hub rig is stable.*
+- **ESP-IDF vs Arduino framework trade-off.** Revisit when FastLED compatibility becomes a blocker.

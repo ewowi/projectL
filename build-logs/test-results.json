@@ -1,6 +1,6 @@
 {
-  "total": 114,
-  "passed": 114,
+  "total": 121,
+  "passed": 121,
   "failed": 0,
   "cases": [
     {"name": "BrightnessModModule - setup registers frequency control", "suite": "", "status": "passed"},
@@ -84,6 +84,13 @@
     {"name": "SineEffectModule - setProps and saveState/loadState round-trip", "suite": "", "status": "passed"},
     {"name": "ModuleManager - loads config and registers all modules", "suite": "", "status": "passed"},
     {"name": "ModuleManager - wires modules correctly (pipeline runs without crash)", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - isPermanent returns true", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - addModule happy path", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - addModule duplicate id rejected", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - addModule unknown type rejected", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - removeModule happy path", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - removeModule not found returns false", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - removeModule permanent module rejected", "suite": "", "status": "passed"},
     {"name": "phase 1 sanity", "suite": "", "status": "passed"},
     {"name": "SineEffectModule - deterministic output for fixed frequency/amplitude", "suite": "", "status": "passed"},
     {"name": "SineEffectModule - zero residue after teardown", "suite": "", "status": "passed"},

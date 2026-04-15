@@ -100,6 +100,45 @@ The **ModuleManager** is a system module that owns the persistent application co
 
 **ModuleManager and Scheduler are kept separate.** The [Scheduler](#module-runtime-core) stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public `add()` / remove API. This layering is an explicit decision, not an accident: it keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate the two, or to let the ModuleManager fully replace the Scheduler, is deferred until real workloads give us a reason. See [Release 1, Sprint 4 — Retrospective](development/release-01.md#sprint-4-pixel-pipeline).
 
+**Open design question — should ModuleManager be a StatefulModule?** Currently `ModuleManager` is a plain class, not a `StatefulModule` subclass. Making it one would mean:
+- "Everything is a module" holds universally — ModuleManager is visible in the UI like any other module
+- Its controls could include `module_count` (display), add/remove buttons, hot-reload toggle
+- Its config (`modules.json`) would move to `state/modulemanager.json`, consistent with all other state files
+- Bootstrapping is unchanged: `main.cpp` creates ModuleManager directly (not via TypeRegistry) and calls `mm.setup()`, which self-registers into the Scheduler — the same pattern as today
+
+The main tension: ModuleManager *creates* all modules; making it a peer of what it manages is conceptually recursive. In practice this is resolved cleanly — `main.cpp` constructs it before anything else, so there is no circular dependency at runtime.
+
+**Decision (confirmed): make ModuleManager a StatefulModule in Sprint 5.** The consistency benefit ("everything is a module", UI visibility, uniform state file layout) outweighs the mild conceptual awkwardness. See [design.md — Module Hierarchy](design.md#module-hierarchy-and-master-detail) and [Release 2 Sprint 5](development/release-02.md#sprint-5--dynamic-module-management).
+
+### Dynamic Module Management (Runtime Add/Remove) {#dynamic-module-management}
+
+`modules.json` is the **startup configuration** — it describes which modules exist at boot. It is not the only mechanism. At runtime, modules can be added and removed without reflashing.
+
+**Why this matters:**
+- Users should be able to add or remove effects, layouts, and drivers from the UI without editing JSON.
+- Some modules are inherently dynamic: a ProducerLayer (parent) should be able to create or destroy the effect modules (children) it drives. A ConsumerLayer should control its layout/driver children. A NetworkManager should be able to bring up or tear down an EthernetModule at runtime.
+- Some modules are permanently required on a given platform (e.g. `SystemInfoModule` on all platforms); others are platform- or hardware-conditional (e.g. `WiFiModule` is irrelevant on PC, rPi, and ESP32 boards without WiFi). Permanence is a per-module property, not a per-category rule.
+
+**Ownership model:** ModuleManager always owns all modules via `unique_ptr`. Runtime addition and removal go through ModuleManager — no module creates another module by directly calling `new`. Parent modules request child creation/destruction through the ModuleManager API.
+
+**`modules.json` stays as the persistence layer.** When a module is added or removed at runtime, the change is written back to `modules.json` so it survives reboot. The file is the on-disk view of the running configuration, not a read-once startup script.
+
+**Master-detail relationships (MoonLight pattern):** In [MoonLight](https://moonmodules.org/MoonLight/develop/architecture/), a Layer module owns one or more effect modules, and each effect can own one or more sub-effects. The parent module defines the child's props and wiring; the parent's `setup()` / `teardown()` drives the children's lifecycle. projectMM carries this pattern forward:
+
+```
+ProducerLayer (parent)
+  └─ SineEffectModule (child, created by parent)
+  └─ AnotherEffect   (child, created by parent)
+
+ConsumerLayer (parent)
+  └─ LEDDriverModule (child, created by parent)
+
+NetworkManager (parent)
+  └─ EthernetModule  (child, created on demand)
+```
+
+**Implementation status:** `modules.json` is parsed at boot (implemented). Runtime `addModule()` / `removeModule()` API on `ModuleManager` is planned in [Release 2 Sprint 5](development/release-02.md#sprint-5--dynamic-module-management). The `permanent` flag on `ModuleManager::Entry` (set by a field in `modules.json` or by module self-declaration) gates `removeModule` — permanent modules cannot be removed at runtime. Parent-driven child lifecycle is a later step once the flat add/remove API is stable. See also [design.md — Module Hierarchy](design.md#module-hierarchy-and-master-detail).
+
 ### Module Footprint Budget {#module-footprint-budget}
 
 projectMM is designed for a system where **the module count grows without bound** — tens or hundreds of modules, each with a UI, each persisted, each contributing to flash and heap. The per-module footprint must stay minimal so the platform can support that scale.
@@ -220,7 +259,7 @@ At 16×16 = 256 pixels the frame is 773 bytes. At 128×128 = 16 384 pixels it is
 | PC (Linux/macOS/Windows) | Primary development and iteration target | Fast build/test loop; no flashing |
 | Raspberry Pi | Production target when ESP32 CPU is insufficient | Same binary shape as PC where possible |
 | ESP32 classic (D0WDQ5) | Tightest embedded target — budget baseline | 320 KB heap, 1.3 MB app flash. Every feature is costed against this. |
-| ESP32-S3 | Primary production embedded target | PSRAM support, USB-OTG, faster CPU. Same core binary as classic. |
+| ESP32-S3 (N16R8) | Primary production embedded target | PSRAM support, USB-OTG, faster CPU. Same core binary as classic. First physical S3 board: N16R8 (16 MB flash, 8 MB PSRAM). |
 | ESP32-P4 | High-performance embedded target | Dual-core Xtensa LX9 @ 400 MHz, hardware JPEG/H264. Requires ESP-IDF 5.x (pioarduino platform). |
 
 All three are peer targets. A Module that only makes sense on one platform (e.g. a GPIO driver on ESP32) declares that constraint; the runtime skips it on others.
@@ -257,7 +296,19 @@ projectMM adopts a **producer/consumer** model for the hot path:
 - **Consumers** (driver Modules) flush that buffer to real-world I/O on another core/thread.
 - A **double buffer** between producers and consumers lets both sides run in parallel without blocking each other.
 
-On ESP32 (dual-core), producers are pinned to one FreeRTOS core and consumers to the other. On PC and rPi, they run on separate threads. This model was proven in MoonLight (see [MoonLight architecture](https://moonmodules.org/MoonLight/develop/architecture/)) and is carried forward.
+On ESP32 (dual-core), the goal is to exploit both Xtensa LX6 cores — the WiFi/BLE stack occupies Core 0 by default, leaving Core 1 for the application. The question is how to split Module work across them.
+
+### Multi-core Strategy: MoonLight model vs. advanced model
+
+**MoonLight's approach (proven, simpler):** all producer (effect) Modules run on Core 1; all consumer (driver/output) Modules run on Core 0. The atomic `Channel*` hand-off between ProducerLayer and ConsumerLayer provides the synchronisation point. This is what [MoonLight does in practice](https://moonmodules.org/MoonLight/develop/architecture/) — see also [MoonLight main.cpp](https://github.com/MoonModules/MoonLight/blob/main/src/main.cpp) for the `xTaskCreatePinnedToCore` calls. On PC and rPi the same split maps to two threads.
+
+**Advanced model (our target):** per-Module `"core"` assignment in `modules.json` — any Module can be pinned to any core. This allows finer-grained load balancing as Module count grows (e.g. pin a compute-heavy SineEffectModule to Core 1 and a fast BrightnessModModule to Core 0 to avoid head-of-line blocking). The `Scheduler` already stores a `cores_` vector alongside `modules_`; dispatch via `xTaskCreatePinnedToCore` is the missing piece.
+
+**Current state (Release 2, Sprint 4):** `"core"` is parsed and stored but not yet dispatched — all Modules run on Core 1. The infrastructure is in place; FreeRTOS dispatch is the next step. See [Release 2 backlog](development/index.md#deferred-implementation) and [Sprint 4 retrospective](development/release-02.md#sprint-4--multi-core-execution).
+
+**Pragmatic path forward:** start with the MoonLight producer/consumer split (proven, two tasks, simple hand-off), then generalise to per-Module core assignment once the simpler model runs stably. Do not try to solve the general case first.
+
+On PC and rPi, `std::thread` with one thread per `"core"` group replaces `xTaskCreatePinnedToCore`. The `cores_` vector is the same on all platforms; only the dispatch mechanism differs.
 
 ---
 

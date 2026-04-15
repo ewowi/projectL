@@ -49,10 +49,12 @@ struct TestServer {
     std::thread       loopThread;
 
     TestServer()
-        : mm(sched, "data/modules.json")
+        : mm(sched)
         , server(kHttpPort)
         , ws(kWsPort)
-    {}
+    {
+        mm.setConfigPaths("/dev/null", "data/modules.json");
+    }
 
     ~TestServer() { stop(); }
 

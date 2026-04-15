@@ -172,7 +172,8 @@ TEST_CASE("snapshot pixel values are non-zero after SineEffectModule runs") {
 
 TEST_CASE("getStateJson returns one entry per module") {
     Scheduler sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
 
@@ -183,7 +184,8 @@ TEST_CASE("getStateJson returns one entry per module") {
     mm.getStateJson(doc.to<JsonArray>());
     JsonArray arr = doc.as<JsonArray>();
 
-    CHECK(arr.size() == (size_t)sched.moduleCount());
+    // ModuleManager itself is prepended as the first entry (not in scheduler).
+    CHECK(arr.size() == sched.moduleCount() + 1);
 
     sched.teardown();
     mm.teardown();
@@ -191,7 +193,8 @@ TEST_CASE("getStateJson returns one entry per module") {
 
 TEST_CASE("getStateJson entries have id, controls, and timing fields") {
     Scheduler sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
     sched.loop();
@@ -203,7 +206,10 @@ TEST_CASE("getStateJson entries have id, controls, and timing fields") {
     for (JsonObject obj : arr) {
         CHECK(obj["id"].is<const char*>());
         CHECK(obj["controls"].is<JsonObject>());
-        CHECK(obj["timing"].is<JsonObject>());
+        // ModuleManager is not in the scheduler — it has no timing entry.
+        // All other modules (scheduled) do have timing.
+        if (strcmp(obj["id"] | "", ModuleManager::kId) != 0)
+            CHECK(obj["timing"].is<JsonObject>());
     }
 
     sched.teardown();
@@ -212,7 +218,8 @@ TEST_CASE("getStateJson entries have id, controls, and timing fields") {
 
 TEST_CASE("getStateJson timing fps is positive after one tick") {
     Scheduler sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
     sched.loop();
@@ -235,7 +242,8 @@ TEST_CASE("getStateJson timing fps is positive after one tick") {
 
 TEST_CASE("getStateJson control values reflect live state") {
     Scheduler sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
 
@@ -264,7 +272,8 @@ TEST_CASE("getStateJson control values reflect live state") {
 
 TEST_CASE("pixelSnapshot returns true for consumer1 after one tick") {
     Scheduler sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
     sched.loop();
@@ -280,7 +289,8 @@ TEST_CASE("pixelSnapshot returns true for consumer1 after one tick") {
 
 TEST_CASE("pixelSnapshot returns false for unknown module id") {
     Scheduler sched;
-    ModuleManager mm(sched, "data/modules.json");
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "data/modules.json");
     mm.setup();
     sched.setup();
     sched.loop();

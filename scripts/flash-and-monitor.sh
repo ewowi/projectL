@@ -1,7 +1,7 @@
 #!/bin/sh
 # Flash firmware to a connected ESP32 and capture serial output to a log.
 # Usage: scripts/flash-and-monitor.sh [port] [lines]
-#   port   Serial port, e.g. /dev/cu.usbserial-20210 (default: auto-detect)
+#   port   Serial port, e.g. /dev/cu.cu.usbserial-20213431, (default: auto-detect)
 #   lines  Number of clean output lines to capture (default: 200)
 #
 # The firmware inserts a 1.5 s delay at the start of setup() so the serial
@@ -13,10 +13,10 @@
 #
 # Examples:
 #   scripts/flash-and-monitor.sh
-#   scripts/flash-and-monitor.sh /dev/cu.usbserial-20210
-#   scripts/flash-and-monitor.sh /dev/cu.usbserial-20210 300
+#   scripts/flash-and-monitor.sh /dev/cu.cu.usbserial-20213431,
+#   scripts/flash-and-monitor.sh /dev/cu.cu.usbserial-20213431, 300
 
-PORT=${1:-/dev/cu.usbserial-20210}
+PORT=${1:-/dev/cu.cu.usbserial-20213431,}
 LINES=${2:-200}
 LOG=build-logs/run-esp32.log
 
