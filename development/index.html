@@ -1514,11 +1514,17 @@
 <li><strong>Graceful shutdown / forced teardown on ESP32.</strong> <code>teardown()</code> is never called during normal Arduino operation — the device loops forever. <code>saveAllState()</code> is therefore called at the end of <code>setup()</code> to persist initial props on first boot. This covers the startup case but not runtime control changes.
   <em>Easy fix in place:</em> <code>mm.saveAllState()</code> at end of <code>setup()</code> — initial state always persisted.
   <em>Pick up when:</em> live control mutation is in place. Wire a <strong>dirty-flag + debounce timer</strong> (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.</li>
+<li><strong>WiFiModule.</strong> WiFi connect as a <code>StatefulModule</code> with <code>ssid</code>, <code>password</code>, <code>ip_address</code>, <code>signal_db</code>, and <code>status</code> controls. Password marked <code>sensitive: true</code> (omitted from WebSocket push). <code>onUpdate()</code> triggers reconnect on credential change. Platform: ESP32 only.
+  <em>Pick up in:</em> <a href="release-02/#sprint-7">Release 2 Sprint 7</a>.</li>
+<li><strong>Multi-board CI test rig.</strong> USB hub (16 ports) with classic, S3, and P4 ESP32 boards. <code>scripts/multi-board-run.sh</code> iterates the port list, flashes each variant, captures boot output, asserts health. See <a href="../implementation/#multi-board-ci">implementation.md — Multi-board CI</a>.
+  <em>Pick up when:</em> USB hub assembled and at least two board variants available.</li>
+<li><strong>Sensitive control flag (<code>sensitive: true</code>).</strong> Controls marked sensitive render as password inputs, are omitted from WebSocket state pushes, and are excluded from <code>getModulesJson()</code> responses. Minimum viable credential handling for WiFiModule.
+  <em>Pick up in:</em> <a href="release-02/#sprint-7">Release 2 Sprint 7</a>.</li>
 <li><strong>FastLED integration</strong> and a real LED driver Module.</li>
 <li><strong>rPi and Linux/Windows PC builds</strong> added to CI.</li>
 <li><strong>3D layouts and effects.</strong></li>
-<li><strong>Richer module manifest</strong> (tags, capabilities, platform constraints).</li>
-<li><strong>Runtime add/remove</strong> of modules from the UI (Sprint 7 only handles startup-time config).</li>
+<li><strong>Richer module manifest</strong> (tags, capabilities, platform constraints) — including <code>"platforms"</code> field to declare ESP32-S3/P4 requirements.</li>
+<li><strong>Runtime add/remove</strong> of modules from the UI (startup-time config only for now).</li>
 <li><strong>Workflow / prerequisite hints</strong> — pointing the user at modules they need to configure before others can run.</li>
 <li><strong>Consolidating ModuleManager and Scheduler</strong>, or letting one implement the other. Revisit when we have experience with both.</li>
 <li>

@@ -582,6 +582,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#module-footprint-and-scalability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Footprint and Scalability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#naming-the-unit-module" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1379,6 +1390,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#module-footprint-and-scalability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Module Footprint and Scalability
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#naming-the-unit-module" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1617,6 +1639,53 @@
 - The pattern is proven at scale in MoonLight and fits within the ESP32 heap budget.</p>
 <p><strong><code>setControl</code> placement:</strong> <code>setControl</code> and <code>addControl</code> live on <code>StatefulModule</code>. Each module owns its control bindings; <code>StatefulModule</code> is the natural home because it already owns <code>loadState</code> / <code>saveState</code>.</p>
 <p><strong>Debounce and write coalescing.</strong> Slider drags produce many rapid <code>setControl</code> calls. Writing a JSON file per call would wear flash and block the hot path. The debounce timer lives in <strong>ModuleManager</strong> — the orchestrating layer that owns all filesystem interaction. After each <code>setControl</code> the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call. Individual modules are unaware of the debounce. See also <a href="../architecture/#state-persistence">State Persistence</a>.</p>
+<hr />
+<h2 id="module-footprint-and-scalability">Module Footprint and Scalability<a class="headerlink" href="#module-footprint-and-scalability" title="Permanent link">&para;</a></h2>
+<p>The system is designed to host <strong>many modules simultaneously</strong> — a production light rig may have 20–100 active modules, each with UI controls, persisted state, and hot-path execution. Footprint decisions made at module count = 7 must still be correct at module count = 100.</p>
+<p><strong>Rules:</strong></p>
+<ol>
+<li>
+<p><strong>Start small, stay small.</strong> Every new module is measured at implementation time via <code>classSize()</code> (static) and <code>heapSize()</code> (dynamic). A module larger than the reference points (<code>SineEffectModule</code> 28 B, <code>BrightnessModModule</code> 24 B) needs explicit justification. See <a href="../architecture/#module-footprint-budget">Architecture — Module Footprint Budget</a> for targets.</p>
+</li>
+<li>
+<p><strong>Lazy allocation over embedded arrays.</strong> Fixed embedded arrays in structs are forbidden unless the size is strictly 1. The <code>controls_</code> refactor in Release 2 Sprint 1c is the canonical example: 16-slot embedded array → heap pointer grown on demand, saving ~444 B per module instance. Apply the same principle to any new container field.</p>
+</li>
+<li>
+<p><strong>Control count is a footprint cost.</strong> Each <code>addControl()</code> call allocates one <code>ControlDescriptor</code> (28 B on 32-bit) in the side-table. Prefer a few composable controls over many fine-grained ones. Read-only display fields (like <code>SystemInfoModule</code>'s 18 controls) are the main exception — they carry real value for observability. Keep effect and modifier modules to ≤ 4 controls where possible.</p>
+</li>
+<li>
+<p><strong>String buffers belong in PROGMEM or are shared.</strong> A <code>char[64]</code> field baked into a struct costs 64 B × N modules. Use <code>const char*</code> pointing to a string literal (goes to flash/PROGMEM) for labels and category strings. Only bake in a buffer when the string is dynamically computed and module-specific (e.g. <code>SystemInfoModule</code>'s <code>sdkVersion_[72]</code>). Apply the shared scratch buffer pattern (see <a href="../development/#backlog">Backlog — Health check RAM</a>) when the buffer is only needed transiently.</p>
+</li>
+<li>
+<p><strong>No hot-path allocations, ever.</strong> <code>loop()</code> runs up to 50+ times per second. Any allocation there accumulates heap fragmentation and eventually causes OOM on constrained platforms. Allocate everything the module will ever need in <code>setup()</code>; free it all in <code>teardown()</code>.</p>
+</li>
+<li>
+<p><strong>Footprint is measured, not estimated.</strong> Every sprint that adds or changes modules records the footprint impact in <code>build-and-run-02.md</code> (or the equivalent release document). CI enforces this via the ESP32 footprint report on every PR.</p>
+</li>
+</ol>
+<p><strong>Scaling checkpoints:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Module count</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&gt; 10</td>
+<td>Audit cumulative <code>controls_</code> heap via <code>printSizes()</code>; check if shared scratch buffer for <code>healthReport()</code> is warranted</td>
+</tr>
+<tr>
+<td>&gt; 20</td>
+<td>Profile WebSocket push cost — <code>getModulesJson()</code> iterates all modules; ensure it does not exceed the 500 ms push interval on ESP32</td>
+</tr>
+<tr>
+<td>&gt; 50</td>
+<td>Consider paging or lazy-loading in the frontend; the flat module list becomes unwieldy (see <a href="../development/#deferred-frontend-improvements">Backlog — Navigation structure</a>)</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="naming-the-unit-module">Naming the Unit: "Module"<a class="headerlink" href="#naming-the-unit-module" title="Permanent link">&para;</a></h2>
 <p>This document uses <strong>Module</strong>. It is the clearest term given our history (WLED usermods, MoonLight Nodes) and avoids collisions with "Process" (OS process) and "Task" (FreeRTOS task).</p>

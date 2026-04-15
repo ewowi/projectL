@@ -615,6 +615,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#multi-board-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-board CI Hardware Farm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hot-path-measurement-harness" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1473,6 +1484,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#multi-board-ci" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Multi-board CI Hardware Farm
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hot-path-measurement-harness" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1726,6 +1748,53 @@
 <li><strong>ESP32 — <code>esp32dev</code></strong> build (referred to locally as ESP32-D0)</li>
 </ul>
 <p>Linux and Windows PC builds, additional ESP32 variants, and rPi are added later when they start catching regressions the current matrix does not.</p>
+<h3 id="multi-board-ci">Multi-board CI Hardware Farm<a class="headerlink" href="#multi-board-ci" title="Permanent link">&para;</a></h3>
+<p>As the project grows to support ESP32-S3 and ESP32-P4, a local hardware CI farm allows automated build-and-run across multiple physical boards in a single test invocation.</p>
+<p><strong>Planned setup:</strong>
+- A <strong>16-port USB hub</strong> with USB-powered ESP32 boards — classic, S3, and P4 variants.
+- Each board is identified by a stable serial port mapping (udev rules on Linux, <code>cu.usbserial-*</code> on macOS).
+- A <strong><code>scripts/multi-board-run.sh</code></strong> script iterates the known port list, flashes each board, captures serial output, and aggregates results.</p>
+<p><strong>Test scope per board:</strong>
+1. Build firmware for the target variant (esp32dev, esp32s3, esp32p4 PlatformIO environments)
+2. Flash via <code>pio run --target upload --upload-port &lt;port&gt;</code>
+3. Capture boot output (same serial capture as <code>flash-and-monitor.sh</code>)
+4. Assert: WiFi connects, health reports are emitted, tick fps is within expected range for that hardware</p>
+<p><strong>Board variants and expected deltas:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Flash budget</th>
+<th>Heap</th>
+<th>Expected tick fps</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP32 classic (D0)</td>
+<td>1.3 MB app</td>
+<td>320 KB</td>
+<td>~135–170 fps</td>
+<td>Budget floor — every feature costed here first</td>
+</tr>
+<tr>
+<td>ESP32-S3</td>
+<td>1.3–8 MB app</td>
+<td>512 KB + PSRAM</td>
+<td>~200+ fps</td>
+<td>USB-OTG replaces UART flashing; PSRAM available for large pixel buffers</td>
+</tr>
+<tr>
+<td>ESP32-P4</td>
+<td>4–8 MB app</td>
+<td>768 KB + PSRAM</td>
+<td>~300+ fps</td>
+<td>ESP-IDF 5.x only (pioarduino ≥ 55.03.37); hardware JPEG for preview frames</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Pick up when:</strong> the USB hub is physically assembled and at least two board variants are available. The <code>platformio.ini</code> will gain <code>[env:esp32s3]</code> and <code>[env:esp32p4]</code> sections at that point. Wiring to CI (GitHub Actions self-hosted runner) follows once the local setup is stable. See <a href="../development/release-02/#sprint-7">Release 2 Sprint 7</a>.</p>
 <h3 id="hot-path-measurement-harness">Hot-path Measurement Harness<a class="headerlink" href="#hot-path-measurement-harness" title="Permanent link">&para;</a></h3>
 <p>Per-Module timings are measured with the cheapest native mechanism on each platform, then converted to the same unit (milliseconds and derived FPS) so the numbers are comparable across platforms:</p>
 <ul>
@@ -1892,9 +1961,9 @@
 <h3 id="levels">Levels<a class="headerlink" href="#levels" title="Permanent link">&para;</a></h3>
 <ol>
 <li><strong>Unit tests</strong> — pure logic, run on PC natively. No hardware, no network, no filesystem unless the test provides them.</li>
-<li><strong>Integration tests</strong> — multiple Modules, the scheduler, the hot path. Run on PC.</li>
+<li><strong>Integration tests</strong> — multiple Modules, the scheduler, the hot path, the HTTP/WebSocket server. Run on PC as a subprocess. Covers slider responsiveness and WebSocket cold-start behavior. See <a href="../development/release-02/#sprint-3">Release 2 Sprint 3</a>.</li>
 <li><strong>Platform tests</strong> — build and smoke-test on each target platform.</li>
-<li><strong>Hardware-in-the-loop</strong> — deploy to a real ESP32/rPi and observe behavior.</li>
+<li><strong>Hardware-in-the-loop</strong> — deploy to a real ESP32/rPi, capture serial output, assert health metrics. See <a href="#multi-board-ci">Multi-board CI</a>.</li>
 </ol>
 <h3 id="test-framework">Test Framework<a class="headerlink" href="#test-framework" title="Permanent link">&para;</a></h3>
 <p><strong><a href="https://github.com/doctest/doctest">doctest</a></strong> is the unit/integration test framework. It is a single-header C++ library, compiles on PC, rPi, and ESP32, and is already in use in MoonLight — a known-good fit for our platforms. Tests live next to the code under test and run in CI on every PR (see <a href="#ci-matrix">CI Matrix</a>).</p>
