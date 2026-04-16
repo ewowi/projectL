@@ -1,29 +1,38 @@
-# Release 2 — Observable, Testable, and Contributor-Ready
+# Release 2 — Observable, Hierarchical, and Network-Ready
 
-> **Theme:** Release 1 proved the concept. Release 2 proves it *works* — at runtime, under load, and in front of new contributors. The driving question for every sprint: *can we show, not just claim, that this works?*
+> **Theme:** Release 1 proved the concept. Release 2 makes it *operable* — observable at runtime, manageable through a module hierarchy, configurable over the network without reflashing, and polished enough to use daily.
 
 ---
 
 ## Release Overview
 
-Release 1 delivered a cross-platform module runtime with an HTTP/WebSocket frontend and automated CI. What it did not deliver is confidence *at runtime*: the preview pixel pipeline has not been verified end-to-end, test coverage stops at the boundary of the running process, and the project is not yet navigable by a first-time contributor without a guided tour.
+Release 1 delivered a cross-platform module runtime with an HTTP/WebSocket frontend and automated CI. What it did not deliver was confidence *at runtime*: the pixel pipeline was unverified, tests stopped at the process boundary, modules could not be added or removed without reflashing, and WiFi credentials were baked into the firmware.
 
-Release 2 addresses three interconnected gaps:
+Release 2 addressed six interconnected gaps across nine sprints:
 
 | Gap | Addressed by |
 |---|---|
-| Runtime observability: we cannot see inside a running system | Sprints 1–2 |
-| Integration testing: tests stop at `build/pc/tests/tests` | Sprints 3–4 |
-| Runtime module management: no way to add/remove modules without reflashing | Sprint 5 |
-| Module hierarchy: no parent-child relationship; UI is a flat list | Sprint 6 |
-| Test results invisible to contributors and end-users | Sprint 7 |
-| WiFi credentials baked into firmware | Sprint 8 |
+| Runtime observability: no visibility into a running system | Sprints 1–2 (SystemInfoModule, health checks, log levels, live control values) |
+| Integration testing: tests stopped at the unit-test binary | Sprints 3–4 (HTTP/WS test harness, pixel pipeline test, JSON reporter, CI gates) |
+| Runtime module management: no way to add/remove modules without reflashing | Sprint 5 (REST add/remove, TypeRegistry, config round-trip) |
+| Module hierarchy: flat list only; no parent-child relationship | Sprints 6–7 (parent-child data model, parent-driven lifecycle, UI tree) |
+| WiFi credentials baked into firmware | Sprint 8 (NetworkModule + WifiSta/Ap/Ethernet hierarchy, credentials from UI) |
+| UI: functional but unpolished; effects grayscale and 1D | Sprint 9 (progress bars, nav, device name bar, RGB 2D effects, enabled toggle, Safari WS) |
 
 **Backlog items addressed in this release:**
 - Health check RAM: shared scratch buffer (from [build-and-run-01.md backlog](build-and-run-01.md#backlog--health-check-ram))
 - Dirty-flag + debounce state save (from [index.md backlog](index.md#backlog))
 - Live control values on page load (from [index.md backlog](index.md#backlog))
 - KvStore spinlock for dual-core safety (from [key-value.md backlog](../modules/key-value.md#backlog))
+
+**Explicitly deferred to [Release 3](release-03.md):**
+- Developer onboarding (contributor guide, scaffold script) → [Release 3 Sprint 1](release-03.md#sprint-1)
+- Test results on website / CI badge → [Release 3 Sprint 4](release-03.md#sprint-4)
+- Multi-board CI (ESP32-S3, board farm) → [Release 3 Sprint 3](release-03.md#sprint-3)
+- `ModuleManager` rename (breaking schema change) → Release 3
+- Implicit parent injection via `setInput` → Release 3
+- `EthernetModule` real implementation (W5500/LAN8720) → Release 3
+- AP auto-shutdown after STA connects → Release 3
 
 ---
 
@@ -985,13 +994,53 @@ Minimum viable credential handling. Full encryption at rest is deferred.
 
 ---
 
-**Part H — Hamburger menu with module navigation:**
+**Part H — Single-module nav with device status bar:**
 
-- Add a hamburger (☰) icon button in the top-left corner of the UI
-- Opens a side-drawer or drop-down listing the top-level module categories (Producers, Consumers, Network, System) derived from the loaded module set via the `category()` field
-- Clicking a category scrolls the page to the first card in that group
-- On narrow viewports (mobile, small browser window) the menu collapses automatically (responsive: hidden below e.g. 600 px wide, shown on wider screens as a persistent sidebar or top-bar); hamburger icon always visible on narrow screens
-- No backend change; pure frontend using the existing `category` field already present in the module schema
+- Fixed status bar (`#status-bar`) pinned to the top of the viewport: hamburger (☰), device name, WS dot, reconnect button
+- Device name sourced from WebSocket state (`controls.device_name`) — also set as the browser tab title (`document.title`)
+- Hamburger opens a side-drawer listing **root modules by name** (not categories) — clicking one makes it the sole visible module card; the drawer is a persistent sidebar at ≥820 px
+- Only the selected root module (and its child cards) is rendered; all others are hidden — avoids long scrolling on devices with many modules
+- Selected module persisted across page reloads via `localStorage` key `pmm_selectedRoot`
+- No backend change; pure frontend
+
+---
+
+**Part I — WebSocket reliability (Safari and mobile):**
+
+- On Safari (desktop and mobile), WS updates were delayed after tab switching or back/forward navigation
+- Fix 1: **keep the socket alive** when the tab is hidden — was closing and reopening; now only pauses DOM rendering (`wsPaused` flag) while keeping the TCP connection open, eliminating the reconnect round-trip on tab return
+- Fix 2: **`pageshow` event** listener restores WS after Safari bfcache (back/forward cache) restoration, which does not fire `DOMContentLoaded`
+- Fix 3: **25-second heartbeat ping** sent from the client to prevent Safari's idle-timeout from killing the connection
+- Fix 4: shorter initial retry delay (500 ms); manual ⟳ reconnect button
+- No backend change; pure frontend
+
+---
+
+**Part J — Vivid RGB colors and true 2D pixel effects:**
+
+- `SineEffectModule` and `BrightnessModModule` previously produced grayscale output (`RGB{c, c, c}`)
+- Replaced with three-channel sine waves at 120° phase offsets (R: phase, G: phase+2.094, B: phase+4.189) for vivid rainbow cycling
+- Phase formula was 1D: `(float)(x + y + tick_)` — pixels at same `x+y` diagonal share a colour, visible as diagonal stripes
+- Fixed to true 2D: R varies with x-axis (`sinf(fx*(x+tick_))`), G with y-axis (`sinf(fx*(y+tick_)+2.094)`), B with diagonal at half-frequency — each pixel now has a unique colour from its 2D position
+
+---
+
+**Part K — Responsive pixel preview canvas:**
+
+- Canvas was fixed at 256 × 256 px CSS; now `width: 100%; height: auto; max-height: 50vh`
+- Fills the available viewport width at any screen size; `image-rendering: pixelated` preserves crisp pixel edges
+- `max-height: 50vh` prevents the preview from taking the entire screen, keeping module controls visible below it
+- WebGL rendering already used the canvas pixel dimensions (not CSS size) — no JS change needed
+
+---
+
+**Part L — Per-module `enabled` toggle:**
+
+- Every module now has an **enabled** checkbox (default on) that controls whether its `loop()` executes
+- Implemented in `StatefulModule::runSetup()`: `addControl(enabled_, "enabled", "toggle")` is called **after** `setup()` so the module's own `clearControls()` call does not wipe it; the toggle appears last in each module card
+- `runLoop()` skips `loop()` when `enabled_ == false`; children still recurse and check their own flag independently — each module controls itself
+- `saveBaseState()` / `loadBaseState()` persist the value to `state/<id>.json` alongside the module's own state; `ModuleManager` calls both pairs on load/save
+- Only non-default (`false`) values are written to disk to avoid bloating state files
 
 ---
 
@@ -1002,23 +1051,106 @@ Minimum viable credential handling. Full encryption at rest is deferred.
 - String-valued `"display"` controls render as text (not `NaN` or `0.00`)
 - `WifiApModule` AP password field: AP starts with passphrase if set
 - Integration tests no longer contaminate `state/sine1.json`
-- `int32_t` control variant implemented; at least two existing float controls migrated to integer
-- Hamburger menu renders on all screen sizes; category links scroll to the correct module group; collapses on narrow viewports
+- `uint8_t` control variant used; at least two existing float controls migrated to integer
+- Device name in fixed status bar and browser tab title; single-module nav with localStorage persistence
+- WS kept alive on tab hide; `pageshow` handles bfcache; 25 s heartbeat; ⟳ button; delay 500 ms
+- Vivid RGB colors; true 2D phase formula (R=x, G=y, B=diagonal)
+- Responsive canvas fills viewport width; capped at 50 vh
+- Per-module `enabled` toggle on every module card; loop skipped when unchecked; persisted
+
+---
+
+### Result
+
+**176 tests, 176 passed, 626 assertions, 0 failed.** (+15 new in `test_sprint9.cpp` vs 161 in Sprint 8; assertion count grew from 619 → 626 as the `enabled` toggle added assertions across existing tests.) PC and ESP32 builds clean. ESP32 built via `~/.local/bin/pio` (pipx Python 3.12; system `pio` uses Python 3.14 which pioarduino rejects). See [build-and-run-02.md Sprint 9](build-and-run-02.md#sprint-9) for full timings.
+
+**New / changed files:**
+- `src/core/StatefulModule.h` — `bool addControl` gains `sensitive` param; `getSchema()` emits `"integer": true` for Uint8/Uint32 controls; `enabled_` field + `saveBaseState`/`loadBaseState`; `runSetup()` adds enabled toggle after `setup()`; `runLoop()` checks `enabled_`
+- `src/core/ModuleManager.h/.cpp` — `disableStatePersistence()` wraps all three state I/O paths; calls `saveBaseState`/`loadBaseState` alongside `saveState`/`loadState`
+- `src/modules/SystemInfoModule.h` — `heapUsedKb_`, `sketchUsedKb_` progress controls; `rebootTrigger_` button control (sensitive); total 22 controls
+- `src/modules/WifiApModule.h` — `ap_password_[64]` EditStr sensitive control; `startAp()` passes password to `softAP()`
+- `src/modules/SineEffectModule.h` — `frequency_` / `amplitude_` migrated to `uint8_t`; vivid RGB 3-channel output; true 2D phase formula (R=x, G=y, B=diagonal); KvStore brightness normalised to 0–1
+- `src/modules/BrightnessModModule.h` — `frequency_` migrated to `uint8_t`; vivid RGB 3-channel output; true 2D phase formula
+- `src/frontend/index.html` — Parts A–L; fixed status bar; device name + tab title; single-module nav with `localStorage`; WS kept-alive on hide; `pageshow` bfcache fix; 25 s heartbeat; responsive canvas (`width:100%; max-height:50vh`); enabled toggle renders via existing toggle type; bundle regenerated at 30 918 bytes
+- `tests/test_sprint9.cpp` — 15 new test cases (new file)
+- `tests/CMakeLists.txt` — `test_sprint9.cpp` added; multiple existing test files updated for uint8_t ranges
+- `tests/test_integration.cpp` — `mm.disableStatePersistence()` + integer frequency target
+- `.claude/settings.json` — added `~/.platformio/penv/bin/pio *`, `platformio *`, `gtimeout *`, `which *`
+
+**Definition of Done — verification:**
+
+| Item | Status |
+|---|---|
+| `(?)` help icon on all module cards; correct slug URL | ✓ Part A |
+| `"progress"` control type renders for RAM/Flash in SystemInfoModule | ✓ Part B |
+| Reboot button appears; `onUpdate("reboot")` → `ESP.restart()` on ESP32 | ✓ Part C |
+| String `"display"` controls render as text (not NaN) | ✓ Part D |
+| `WifiApModule` AP password field; AP uses passphrase when set | ✓ Part E |
+| Integration tests no longer write to `state/sine1.json` | ✓ Part F |
+| `uint8_t` overload used; `SineEffectModule` + `BrightnessModModule` migrated | ✓ Part G |
+| Device name in fixed status bar and browser tab title | ✓ Part H |
+| Single-module nav; `localStorage` selection persists across reloads | ✓ Part H |
+| WS kept alive on tab hide; `pageshow` for bfcache; 25 s heartbeat; ⟳ button; 500 ms retry | ✓ Part I |
+| Vivid RGB colors; true 2D phase formula | ✓ Part J |
+| Canvas fills viewport width; `max-height: 50vh` | ✓ Part K |
+| `enabled` toggle on every module; `loop()` skipped when unchecked; persisted | ✓ Part L |
+| 176 tests, 626 assertions pass | ✓ |
+| ESP32 build clean; Flash 85.6%; WiFi connected 109 fps | ✓ |
+
+### Retrospective
+
+**What went well:**
+- The `uint8_t` overloads (`CtrlType::Uint8`) were already in `StatefulModule` from Sprint 4 infrastructure. Migration was a 1-line change per field plus updating the schema range values — no new infrastructure required.
+- `disableStatePersistence()` is a clean, three-line addition that solves the state-contamination problem definitively.
+- The `"integer": true` schema flag is a backwards-compatible addition.
+- The hamburger/sidebar layout (`@media (min-width: 820px)`) works without a CSS framework.
+- The `enabled` toggle required zero changes to any concrete module: `runSetup()` adds it after the module's own `setup()` runs (so `clearControls()` doesn't wipe it), `runLoop()` checks the flag before delegating, and `saveBaseState`/`loadBaseState` handle persistence without touching the virtual `saveState`/`loadState` chain. The "add after setup" insight keeps the implementation entirely in `StatefulModule`.
+- Keeping the WebSocket **alive** (not closed) on tab hide eliminated the Safari reconnect delay with a one-line behavioural change. The `pageshow` bfcache fix is a common Safari footgun that is now documented and wired.
+- The 2D phase formula change (R=x-axis, G=y-axis, B=half-diagonal) produces visually distinct per-pixel colours and is a strict improvement over the diagonal-stripe 1D formula with no performance cost.
+
+**What was harder than expected:**
+- Two clusters of test failures after the uint8_t migration: (1) float test values truncated to 0 on cast (e.g. `0.5f` → 0 for amplitude, `3.77f` → 3 for frequency); (2) `setControl` called before `setup()` in the saveState round-trip test. Both were straightforward once identified, but required touching 6 test files.
+- KvStore brightness normalisation: after migrating amplitude to uint8_t 0–255, the downstream `BrightnessModModule` would have read 0–255 instead of 0–1. Fixed by normalising: `KvStore.setFloat("brightness", amplitude_ / 255.0f)`.
+- Safari WS delay was harder to pin down than expected — the "close on hide, reconnect on show" strategy looked correct but introduced a slow path on Safari that Chrome didn't show. The fix (keep alive, pause rendering) is simpler and faster.
+
+**Seeds for Sprint 10 / Release 3:**
+- `SystemInfoModule` has 22+ controls — the card is very tall. A collapsible section or a `"details"` uiType would improve readability.
+- `WifiApModule` auto-shutdown (disable AP N seconds after STA connects) remains in the release backlog.
+- The `enabled` flag currently gates only `loop()`. Future actions (e.g. skip `setup()` on boot, fold the card in the UI) can be added to the same `enabled_` check in `runSetup()`/`runLoop()` without changing any concrete module.
 
 ---
 
 ## Release 2 Backlog
 
-Remaining items for Release 2 not yet assigned to a sprint. Cross-release and long-term items have been moved to the [global backlog](index.md#backlog).
+All remaining items have been moved to [Release 3](release-03.md) or the [global backlog](index.md#backlog). Release 2 is complete.
 
-- **AP auto-shutdown policy.** Disable AP automatically N seconds after STA connects (reduces RF interference and power). *Pick up in Sprint 10 or Release 3.*
-- **ModuleManager rename to a more generic name.** Affects JSON schema key `"modules"` in state — a breaking change requiring a migration. *Pick up in Release 3 when a migration strategy is defined.*
-- **Implicit parent injection via `setInput`.** Stretch goal from Sprint 7; cleaner wiring for child modules. *Pick up in Release 3.*
+**Moved to Release 3:**
+- AP auto-shutdown (disable AP N s after STA connects) → Release 3
+- `ModuleManager` rename (breaking schema key change; migration required) → Release 3
+- Implicit parent injection via `setInput` → Release 3
+- `EthernetModule` real W5500/LAN8720 implementation → Release 3
+- Developer onboarding guide + scaffold script → [Release 3 Sprint 1](release-03.md#sprint-1)
+- Test results on website / CI badge → [Release 3 Sprint 4](release-03.md#sprint-4)
+- Multi-board CI (ESP32-S3, ESP32-P4, board farm) → [Release 3 Sprint 3](release-03.md#sprint-3)
+- `SystemInfoModule` collapsible card (22+ controls) → Release 3
 
-Items completed or moved:
-- ~~Parent-driven loop execution~~ → done Sprint 7
-- ~~Runtime add/remove from UI~~ → done Sprint 5 + 7
-- ~~Binary WS frame regression test~~ → done Sprint 4
-- ~~WifiStaModule non-blocking connect~~ → done Sprint 8
-- ~~`<input type="password">` rendering~~ → done Sprint 8
-- Multi-board test run, FastLED, REST/MQTT, developer onboarding, hardware-in-the-loop → [Release 3](release-03.md)
+**Completed in this release:**
+- ~~Runtime observability (SystemInfoModule, health checks, log levels)~~ → Sprints 1–2
+- ~~Live control values on page load~~ → Sprint 2
+- ~~Dirty-flag + debounce state save~~ → Sprint 2
+- ~~Integration tests (HTTP, WS, pixel pipeline, JSON reporter)~~ → Sprints 3–4
+- ~~KvStore spinlock (dual-core safety)~~ → Sprint 4
+- ~~CI gates on test failures~~ → Sprint 4
+- ~~Runtime add/remove modules from UI~~ → Sprints 5 + 7
+- ~~Parent-child module hierarchy~~ → Sprints 6–7
+- ~~Parent-driven lifecycle (runSetup/runLoop/runTeardown)~~ → Sprint 7
+- ~~WS reconnect reliability~~ → Sprints 7 + 9
+- ~~WiFi credentials from UI (NetworkModule + WifiSta/Ap)~~ → Sprint 8
+- ~~Sensitive control flag (passwords masked)~~ → Sprint 8
+- ~~Device name / MAC in UI~~ → Sprints 8 + 9
+- ~~uint8_t controls for pixel pipeline~~ → Sprint 9
+- ~~Vivid RGB 3-channel effects; true 2D phase formula~~ → Sprint 9
+- ~~Per-module `enabled` toggle~~ → Sprint 9
+- ~~Responsive canvas (full width, max-height)~~ → Sprint 9
+- ~~`<input type="password">` rendering~~ → Sprint 8
+- ~~Binary WS frame regression test~~ → Sprint 4

@@ -1,32 +1,35 @@
 projectMM hello
-[ModuleManager] loading from state/modulemanager.json
-[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":1}
-[ModuleManager] state state/brightness1.json -> {"frequency":2}
-[ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=3.00 amp=1.00
-[ProducerLayer] setup 16x16
-[BrightnessModModule] setup freq=2.00
-[ConsumerLayer] setup 16x16 with 2 source(s)
-[PreviewModule] setup
-[SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:80
 [WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-HEALTH module=SineEffectModule tick=1 checksum=97800
-HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
-HEALTH module=PreviewModule tick=1 checksum=97569
+HEALTH module=SineEffectModule tick=1 checksum=35584
+HEALTH module=BrightnessModModule tick=1 brightness=0.36 checksum=35371
+HEALTH module=PreviewModule tick=1 checksum=35327
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+HEALTH module=NetworkModule device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiStaModule sta=no credentials ssid=
+[PreviewModule] tick 448 checksum 34466
+[PreviewModule] tick 896 checksum 34491
+[PreviewModule] tick 1344 checksum 34665
+[PreviewModule] tick 1792 checksum 34757
+[PreviewModule] tick 2240 checksum 34941
+[PreviewModule] tick 2688 checksum 34803
+[PreviewModule] tick 3136 checksum 34759
+[PreviewModule] tick 3584 checksum 34442
+[PreviewModule] tick 4032 checksum 34282
+[PreviewModule] tick 4480 checksum 34060
+[PreviewModule] tick 4928 checksum 34095
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                    1    0.0020    0.0020    0.0020  500000.0
-ProducerLayer                    1    0.0020    0.0020    0.0020  500000.0
-ConsumerLayer                    1    0.0320    0.0320    0.0320   31250.0
-SystemInfoModule                 1    0.0000    0.0000    0.0000       0.0
---- tick ---                     1    0.0360                       27777.8
+ProducerLayer                 5000    0.0030    0.0020    0.0380  333111.2
+ProducerLayer                 5000    0.0030    0.0020    0.0270  330142.0
+ConsumerLayer                 5000    0.0010    0.0000    0.0310  988924.1
+SystemInfoModule              5000    0.0000    0.0000    0.0090  20661158.0
+NetworkModule                 5000    0.0000    0.0000    0.0020  39682540.0
+--- tick ---                  5000    0.0071                      140532.3
 
 Memory and Filesystem:
-  FS:     355.9GB /  460.4GB ( 77.3% used)
+  FS:     356.8GB /  460.4GB ( 77.5% used)
 
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
@@ -34,85 +37,6 @@ Module Sizes (static + dynamic footprint):
   ProducerLayer                 88 B    1536 B
   ProducerLayer                 88 B    1536 B
   ConsumerLayer                128 B     768 B
-  SystemInfoModule             296 B
-  --- total ---                600 B    3840 B
-[PreviewModule] tick 100 checksum 97491
-[PreviewModule] tick 200 checksum 97563
-[PreviewModule] tick 300 checksum 97233
-[PreviewModule] tick 400 checksum 97110
-[PreviewModule] tick 500 checksum 97455
-[PreviewModule] tick 600 checksum 97428
-[PreviewModule] tick 700 checksum 97362
-[PreviewModule] tick 800 checksum 97251
-[PreviewModule] tick 900 checksum 97446
-[PreviewModule] tick 1000 checksum 97443
-[PreviewModule] tick 1100 checksum 97191
-[PreviewModule] tick 1200 checksum 97266
-[PreviewModule] tick 1300 checksum 97458
-[PreviewModule] tick 1400 checksum 97557
-[PreviewModule] tick 1500 checksum 97254
-[PreviewModule] tick 1600 checksum 97221
-[PreviewModule] tick 1700 checksum 97464
-[PreviewModule] tick 1800 checksum 97443
-[PreviewModule] tick 1900 checksum 97257
-[PreviewModule] tick 2000 checksum 97311
-[PreviewModule] tick 2100 checksum 97554
-[PreviewModule] tick 2200 checksum 97398
-[PreviewModule] tick 2300 checksum 97254
-[PreviewModule] tick 2400 checksum 97305
-[PreviewModule] tick 2500 checksum 97539
-[PreviewModule] tick 2600 checksum 97443
-[PreviewModule] tick 2700 checksum 97167
-[PreviewModule] tick 2800 checksum 97308
-[PreviewModule] tick 2900 checksum 97467
-[PreviewModule] tick 3000 checksum 97464
-[PreviewModule] tick 3100 checksum 97260
-[PreviewModule] tick 3200 checksum 97287
-[PreviewModule] tick 3300 checksum 97458
-[PreviewModule] tick 3400 checksum 97359
-[PreviewModule] tick 3500 checksum 97254
-[PreviewModule] tick 3600 checksum 97311
-[PreviewModule] tick 3700 checksum 97452
-[PreviewModule] tick 3800 checksum 97380
-[PreviewModule] tick 3900 checksum 97191
-[PreviewModule] tick 4000 checksum 97272
-[PreviewModule] tick 4100 checksum 97437
-[PreviewModule] tick 4200 checksum 97410
-[PreviewModule] tick 4300 checksum 97179
-[PreviewModule] tick 4400 checksum 97269
-[PreviewModule] tick 4500 checksum 97437
-[PreviewModule] tick 4600 checksum 97404
-[PreviewModule] tick 4700 checksum 97170
-[PreviewModule] tick 4800 checksum 97272
-[PreviewModule] tick 4900 checksum 97536
-[PreviewModule] tick 5000 checksum 97281
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-ProducerLayer                 5000    0.0010    0.0000    0.0470  1005025.1
-ProducerLayer                 5000    0.0010    0.0000    0.0350  980584.4
-ConsumerLayer                 5000    0.0009    0.0000    0.0320  1102049.9
-SystemInfoModule              5000    0.0000    0.0000    0.0040  24509804.0
---- tick ---                  5000    0.0030                      337495.8
-
-Memory and Filesystem:
-  FS:     355.9GB /  460.4GB ( 77.3% used)
-
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  ProducerLayer                 88 B    1536 B
-  ProducerLayer                 88 B    1536 B
-  ConsumerLayer                128 B     768 B
-  SystemInfoModule             296 B
-  --- total ---                600 B    3840 B
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[BrightnessModModule] teardown
-[ProducerLayer] teardown
-[PreviewModule] teardown after 5000 ticks
-[ConsumerLayer] teardown
-[SystemInfoModule] teardown
-[ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":1}
-[ModuleManager] state state/brightness1.json <- {"frequency":2}
-[ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1.5,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
+  SystemInfoModule             304 B
+  NetworkModule                 88 B
+  --- total ---                696 B    3840 B

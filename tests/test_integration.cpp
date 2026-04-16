@@ -54,6 +54,9 @@ struct TestServer {
         , ws(kWsPort)
     {
         mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+        // Disable all state file I/O so test runs don't write state/sine1.json
+        // (which would contaminate production state/ with test control values).
+        mm.disableStatePersistence();
     }
 
     ~TestServer() { stop(); }
@@ -342,8 +345,9 @@ TEST_CASE("integration/D: POST /api/control value appears in WS state within 600
     WsTestClient wsClient;
     REQUIRE(wsClient.connect("127.0.0.1", TestServer::kWsPort));
 
-    // Pick a value that is unlikely to be the default (default frequency = 1.0).
-    const float targetFreq = 3.77f;
+    // Pick a value that is unlikely to be the default (default frequency = 1).
+    // frequency is uint8_t since Sprint 9 — use an integer value.
+    const int targetFreq = 8;
 
     // POST the control change.
     httplib::Client cli("127.0.0.1", TestServer::kHttpPort);
@@ -366,8 +370,8 @@ TEST_CASE("integration/D: POST /api/control value appears in WS state within 600
 
         for (JsonObject entry : stateDoc.as<JsonArray>()) {
             if (strcmp(entry["id"] | "", "sine1") != 0) continue;
-            float freq = entry["controls"]["frequency"].as<float>();
-            if (std::fabs(freq - targetFreq) < 0.01f) {
+            int freq = entry["controls"]["frequency"].as<int>();
+            if (freq == targetFreq) {
                 found = true;
                 break;
             }

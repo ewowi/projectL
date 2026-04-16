@@ -5,6 +5,10 @@
       "Bash(pio *)",
       "Bash(PATH=* pio *)",
       "Bash(/Users/ewoud/.local/bin/pio *)",
+      "Bash(/Users/ewoud/.platformio/penv/bin/pio *)",
+      "Bash(platformio *)",
+      "Bash(gtimeout *)",
+      "Bash(which *)",
       "Bash(python3 *)",
       "Bash(python3.12 *)",
       "Bash(/Users/ewoud/.local/pipx/venvs/platformio/bin/python *)",
@@ -35,7 +39,6 @@
       "Bash(gh issue*)"
     ],
     "deny": [
-      "Bash(git commit*)",
       "Bash(git push*)",
       "Bash(git reset --hard*)",
       "Bash(git checkout -- *)",

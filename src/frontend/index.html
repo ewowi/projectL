@@ -11,15 +11,30 @@ body {
     background: #1a1a2e;
     color: #e0e0e0;
     padding: 1.5rem;
+    padding-top: calc(44px + 1.5rem);
 }
-h1 {
-    font-size: 1.4rem;
-    color: #a78bfa;
-    margin-bottom: 0.5rem;
-    letter-spacing: 0.05em;
+/* ---- Fixed status bar ---- */
+#status-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 44px;
+    background: #12122a;
+    border-bottom: 1px solid #2a2a4a;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.6rem;
+    padding: 0 1rem;
+    z-index: 200;
+}
+#device-name {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #a78bfa;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 .ws-dot {
     font-size: 0.9rem;
@@ -27,20 +42,95 @@ h1 {
 }
 .ws-dot.connected    { color: #22c55e; }
 .ws-dot.disconnected { color: #4b5563; }
-#status {
-    font-size: 0.75rem;
+#reconnect-btn {
+    font-size: 0.8rem;
+    background: transparent;
+    border: none;
     color: #6b7280;
-    margin-bottom: 1.25rem;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
 }
+#reconnect-btn:hover { color: #a78bfa; }
+/* ---- Hamburger ---- */
+#hamburger {
+    font-size: 1.2rem;
+    background: transparent;
+    border: none;
+    color: #a78bfa;
+    cursor: pointer;
+    padding: 0 0.3rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+/* ---- Side nav ---- */
+#side-nav {
+    position: fixed;
+    top: 44px;
+    left: 0;
+    width: 200px;
+    height: calc(100% - 44px);
+    background: #12122a;
+    border-right: 1px solid #2a2a4a;
+    padding: 0.75rem;
+    z-index: 100;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+#side-nav.open { transform: translateX(0); }
+@media (min-width: 820px) {
+    #side-nav { transform: translateX(0) !important; }
+    #hamburger { display: none; }
+    body { padding-left: 212px; }
+}
+#nav-links { flex: 1; }
+.nav-item {
+    display: block;
+    font-size: 0.85rem;
+    color: #9ca3af;
+    padding: 0.4rem 0.5rem;
+    cursor: pointer;
+    background: none;
+    border: none;
+    border-radius: 4px;
+    text-align: left;
+    width: 100%;
+    line-height: 1.3;
+}
+.nav-item:hover { color: #a78bfa; background: #1a1a3e; }
+.nav-item.active { color: #a78bfa; background: #1e1e40; }
+.nav-item-sub {
+    font-size: 0.7rem;
+    color: #4b5563;
+    display: block;
+}
+.nav-footer {
+    padding-top: 0.75rem;
+    border-top: 1px solid #2a2a4a;
+    margin-top: 0.5rem;
+}
+/* overlay when nav is open on mobile */
+#nav-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    background: rgba(0,0,0,0.4);
+}
+#nav-overlay.open { display: block; }
 /* ---- Preview canvas ---- */
 #preview-section {
-    display: flex;
-    justify-content: center;
     margin-bottom: 1.5rem;
 }
 #preview {
-    width: 256px;
-    height: 256px;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 50vh;
+    object-fit: contain;
     image-rendering: pixelated;
     border: 1px solid #2a2a4a;
     border-radius: 4px;
@@ -58,7 +148,13 @@ h1 {
     border-radius: 8px;
     padding: 1rem;
 }
-.module-header { margin-bottom: 0.75rem; }
+.module-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+.module-header-text { flex: 1; min-width: 0; }
 .module-name {
     font-size: 1rem;
     font-weight: 600;
@@ -69,6 +165,17 @@ h1 {
     color: #6b7280;
     margin-top: 0.2rem;
 }
+.help-link {
+    font-size: 0.72rem;
+    color: #4b5563;
+    text-decoration: none;
+    flex-shrink: 0;
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid #2a2a4a;
+    border-radius: 3px;
+}
+.help-link:hover { color: #a78bfa; border-color: #7c6ab0; }
 .no-controls {
     font-size: 0.8rem;
     color: #4b5563;
@@ -104,6 +211,30 @@ h1 {
     flex: 1;
     font-variant-numeric: tabular-nums;
 }
+.progress-bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    accent-color: #7c3aed;
+}
+.progress-text {
+    font-size: 0.8rem;
+    color: #6ee7b7;
+    width: 80px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+.action-btn {
+    font-size: 0.8rem;
+    background: #1e2a3a;
+    border: 1px solid #4a3a3a;
+    color: #f87171;
+    cursor: pointer;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+}
+.action-btn:hover { background: #2a1a1a; }
 .timing-row {
     font-size: 0.7rem;
     color: #4b5563;
@@ -121,7 +252,6 @@ h1 {
     flex-direction: column;
     gap: 0.5rem;
 }
-/* Child cards get a slightly different shade to show nesting depth */
 .children .module-card {
     background: #1a2a4a;
     border-color: #2a3a5a;
@@ -130,7 +260,7 @@ h1 {
     background: #1e2e50;
     border-color: #30405a;
 }
-/* ---- Card actions (add child / delete) ---- */
+/* ---- Card actions ---- */
 .card-actions {
     display: flex;
     align-items: center;
@@ -163,7 +293,7 @@ h1 {
 }
 .del-btn:hover:not(:disabled) { background: #2a1a1a; }
 .del-btn:disabled { opacity: 0.3; cursor: default; }
-/* ---- Type picker (inline form shown when adding a child) ---- */
+/* ---- Type picker ---- */
 .type-picker {
     display: flex;
     gap: 0.4rem;
@@ -201,15 +331,37 @@ h1 {
     padding: 0.2rem 0.4rem;
     border-radius: 4px;
 }
+.text-input {
+    flex: 1;
+    font-size: 0.8rem;
+    background: #1e2a3a;
+    border: 1px solid #2a2a4a;
+    color: #e0e0e0;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+}
+.toggle-input { cursor: pointer; }
 </style>
 </head>
 <body>
-<h1>projectMM <span id="ws-dot" class="ws-dot disconnected">●</span></h1>
-<p id="status">Loading…</p>
-<div id="page-toolbar">
-  <button id="add-root-btn" class="add-btn" style="font-size:0.85rem;padding:0.3rem 0.7rem;">+ add module</button>
-  <div id="root-picker-area"></div>
+
+<!-- Fixed status bar -->
+<div id="status-bar">
+  <button id="hamburger" title="navigation">☰</button>
+  <span id="device-name">projectMM</span>
+  <span id="ws-dot" class="ws-dot disconnected">●</span>
+  <button id="reconnect-btn" title="reconnect WebSocket">⟳</button>
 </div>
+
+<!-- Side nav: lists root modules; clicking one shows it -->
+<nav id="side-nav">
+  <div id="nav-links"></div>
+  <div class="nav-footer">
+    <button id="add-root-btn" class="add-btn" style="width:100%;font-size:0.8rem;padding:0.3rem 0.5rem;">+ add module</button>
+    <div id="root-picker-area"></div>
+  </div>
+</nav>
+<div id="nav-overlay"></div>
 
 <section id="preview-section">
   <canvas id="preview" width="16" height="16"></canvas>
@@ -251,7 +403,6 @@ function initGL() {
     gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fsSource));
     gl.linkProgram(prog); gl.useProgram(prog);
 
-    // Full-screen quad (2 triangles covering clip space)
     const verts = new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]);
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -260,7 +411,6 @@ function initGL() {
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-    // Texture (NEAREST = crisp pixel upscaling for the LED preview)
     glTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, glTex);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
@@ -268,7 +418,6 @@ function initGL() {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S,     gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T,     gl.CLAMP_TO_EDGE);
 
-    // Black 1×1 placeholder until first frame arrives
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB,
                   gl.UNSIGNED_BYTE, new Uint8Array([0,0,0]));
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
@@ -280,12 +429,11 @@ function renderPixelFrame(buf) {
     const view = new DataView(buf);
     if (view.byteLength < 5) return;
     if (view.getUint8(0) !== 0x01) return;
-    const w = view.getUint16(1, true);   // width, little-endian
-    const h = view.getUint16(3, true);   // height, little-endian
+    const w = view.getUint16(1, true);
+    const h = view.getUint16(3, true);
     const pixels = new Uint8Array(buf, 5);
     if (pixels.length !== w * h * 3) return;
 
-    // Resize canvas to match pixel grid (CSS keeps it at 256×256, NEAREST upscales)
     const canvas = gl.canvas;
     if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w; canvas.height = h;
@@ -297,18 +445,16 @@ function renderPixelFrame(buf) {
 }
 
 /* ============================================================
-   WebSocket — live state push from server
+   WebSocket
    ============================================================ */
 let wsConn = null;
-let wsRetryDelay = 1000;  // exponential backoff: 1s → 2s → 4s, capped at 5s
-let wsRetryTimer = null;  // pending setTimeout handle — cancel on tab-show
-let wsPaused    = false;  // true while tab is hidden — DOM updates skipped
+let wsRetryDelay = 500;
+let wsRetryTimer = null;
+let wsPaused     = false;
+let wsHeartbeat  = null;
 
 function connectWs() {
     if (wsRetryTimer) { clearTimeout(wsRetryTimer); wsRetryTimer = null; }
-    // Detach handlers from the old socket before closing it.  If we close it
-    // with handlers still attached, its onclose fires after wsPaused is already
-    // false and schedules a 1-second retry that tears down the new connection.
     if (wsConn) {
         wsConn.onopen = wsConn.onclose = wsConn.onerror = wsConn.onmessage = null;
         if (wsConn.readyState !== WebSocket.CLOSED) wsConn.close();
@@ -320,17 +466,23 @@ function connectWs() {
 
     wsConn.onopen = () => {
         setWsDot(true);
-        wsRetryDelay = 1000;  // reset backoff on successful connection
+        wsRetryDelay = 500;
+        // Heartbeat: send a ping every 25 s so Safari doesn't kill idle connections.
+        clearInterval(wsHeartbeat);
+        wsHeartbeat = setInterval(() => {
+            if (wsConn && wsConn.readyState === WebSocket.OPEN) wsConn.send('ping');
+        }, 25000);
     };
     wsConn.onclose = () => {
+        clearInterval(wsHeartbeat);
         setWsDot(false);
-        if (wsPaused) return;  // tab hidden — don't retry; visibilitychange will reconnect
         const delay = wsRetryDelay;
         wsRetryDelay = Math.min(wsRetryDelay * 2, 5000);
         wsRetryTimer = setTimeout(connectWs, delay);
     };
     wsConn.onerror = () => { wsConn.close(); };
     wsConn.onmessage = (evt) => {
+        if (wsPaused) return;
         if (evt.data instanceof ArrayBuffer) {
             renderPixelFrame(evt.data);
         } else {
@@ -345,9 +497,16 @@ function setWsDot(connected) {
 }
 
 function handleStateUpdate(state) {
-    if (wsPaused) return;  // tab is hidden — skip DOM work until visible again
+    if (wsPaused) return;
     for (const entry of state) {
-        // Update timing display
+        // Extract device name from any module that carries device_name
+        if (entry.controls && entry.controls.device_name) {
+            const name = entry.controls.device_name;
+            const el = document.getElementById('device-name');
+            if (el) el.textContent = name;
+            document.title = name;
+        }
+
         const timEl = document.getElementById('timing-' + entry.id);
         if (timEl && entry.timing) {
             const t = entry.timing;
@@ -356,52 +515,47 @@ function handleStateUpdate(state) {
                       : t.fps.toFixed(0) + ' fps';
             timEl.textContent = 'avg ' + t.avgMs.toFixed(3) + 'ms  ' + fps;
         }
-        // Update slider and display values from live state.
-        // Sliders: skip the active one so a user drag isn't interrupted.
-        // Display spans: always update (read-only, no user interaction).
         if (entry.controls) {
             for (const [key, value] of Object.entries(entry.controls)) {
                 const mid = esc(entry.id), k = esc(key);
-                // Slider input
                 const input = document.querySelector(
                     'input[data-mid="' + mid + '"][data-key="' + k + '"]');
                 if (input) {
-                    // Suppress if the user interacted with this control within the last 1 s.
                     const lastDrag = dragTs[entry.id + ':' + key] || 0;
                     if (Date.now() - lastDrag > 1000) {
                         if (input.dataset.toggle) {
-                            // Checkbox: set .checked, not .value
                             input.checked = !!value;
                         } else {
                             input.value = value;
-                            // Update adjacent value display for sliders (not text inputs).
                             const disp = input.nextElementSibling;
-                            if (disp && input.type !== 'text') disp.textContent = fmt(value);
+                            if (disp && input.type !== 'text')
+                                disp.textContent = input.dataset.integer
+                                    ? String(Math.round(Number(value)))
+                                    : fmt(value);
                         }
                     }
                 }
-                // Display span
                 const disp = document.querySelector(
                     'span[data-disp][data-mid="' + mid + '"][data-key="' + k + '"]');
                 if (disp) disp.textContent = fmtDisplay(value);
+
+                const prog = document.querySelector(
+                    'progress[data-mid="' + mid + '"][data-key="' + k + '"]');
+                if (prog) {
+                    prog.value = Number(value);
+                    const ptxt = prog.nextElementSibling;
+                    if (ptxt) ptxt.textContent = fmtProgress(Number(value), Number(prog.max));
+                }
             }
         }
     }
 }
 
-// dragTs tracks the last time the user interacted with each slider, keyed by
-// "moduleId:controlKey".  WS state pushes are suppressed for 1 s after the
-// last drag event so that rapid server pushes do not reset a slider mid-drag.
-// This is more reliable than document.activeElement on macOS/Chrome where
-// activeElement is not set during a pointer-drag gesture.
 const dragTs = {};
 
 /* ============================================================
-   REST API — schema load + control mutation
+   REST API
    ============================================================ */
-
-// Known type list fetched once from GET /api/types.
-// Used to populate the type picker when adding a child module.
 let knownTypes = [];
 
 async function loadTypes() {
@@ -417,15 +571,13 @@ async function loadModules() {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const modules = await res.json();
         render(modules);
-        document.getElementById('status').textContent =
-            modules.length + ' module(s) — WS on port 81';
     } catch (e) {
-        document.getElementById('status').textContent = 'Error: ' + e.message;
+        document.getElementById('device-name').textContent = 'Error: ' + e.message;
     }
 }
 
 /* ============================================================
-   Tree builder — groups flat module list by parent_id
+   Tree builder
    ============================================================ */
 function buildTree(modules) {
     const byId = {};
@@ -442,28 +594,88 @@ function buildTree(modules) {
 }
 
 /* ============================================================
-   Render — tree of cards
+   Navigation — one root module visible at a time
    ============================================================ */
-function render(modules) {
+const NAV_KEY = 'pmm_selectedRoot';
+let selectedRootId = localStorage.getItem(NAV_KEY) || null;
+
+function updateNav(roots) {
+    const nav = document.getElementById('nav-links');
+    nav.innerHTML = '';
+    for (const mod of roots) {
+        const btn = document.createElement('button');
+        btn.className = 'nav-item' + (mod.id === selectedRootId ? ' active' : '');
+        btn.innerHTML =
+            esc(mod.name) +
+            '<span class="nav-item-sub">' + esc(mod.id) + '</span>';
+        btn.onclick = () => {
+            selectedRootId = mod.id;
+            localStorage.setItem(NAV_KEY, mod.id);
+            updateNav(roots);
+            renderSelected(roots);
+            if (window.innerWidth < 820) closeNav();
+        };
+        nav.appendChild(btn);
+    }
+}
+
+function renderSelected(roots) {
     const container = document.getElementById('modules');
     container.innerHTML = '';
-    for (const mod of buildTree(modules)) container.appendChild(buildCard(mod));
+    const mod = roots.find(r => r.id === selectedRootId);
+    if (mod) container.appendChild(buildCard(mod));
+}
+
+/* ============================================================
+   Render
+   ============================================================ */
+function render(modules) {
+    const roots = buildTree(modules);
+
+    // Keep selection valid; fall back to first root if current id is gone
+    if (!roots.find(r => r.id === selectedRootId)) {
+        selectedRootId = roots.length > 0 ? roots[0].id : null;
+    }
+
+    updateNav(roots);
+    renderSelected(roots);
+}
+
+/* ============================================================
+   Card builder
+   ============================================================ */
+function typeToSlug(type) {
+    return type
+        .replace(/([A-Z])/g, (m, c, i) => (i > 0 ? '-' : '') + c.toLowerCase())
+        .replace(/^-/, '');
 }
 
 function buildCard(mod) {
     const card = document.createElement('div');
     card.className = 'module-card';
 
-    // Header
     const hdr = document.createElement('div');
     hdr.className = 'module-header';
-    hdr.innerHTML =
+
+    const hdrText = document.createElement('div');
+    hdrText.className = 'module-header-text';
+    hdrText.innerHTML =
         '<div class="module-name">' + esc(mod.name) + '</div>' +
         '<div class="module-meta">' + esc(mod.id) +
         ' &middot; ' + esc(mod.category) + '</div>';
+    hdr.appendChild(hdrText);
+
+    const helpLink = document.createElement('a');
+    helpLink.className = 'help-link';
+    helpLink.textContent = '?';
+    helpLink.title = 'Documentation for ' + mod.name;
+    helpLink.href = 'https://ewowi.github.io/projectMM/modules/' + typeToSlug(mod.name) + '/';
+    helpLink.target = '_blank';
+    helpLink.rel = 'noopener';
+    hdr.appendChild(helpLink);
+
     card.appendChild(hdr);
 
-    // Controls
     const controls = mod.controls || [];
     if (controls.length === 0) {
         const none = document.createElement('div');
@@ -474,14 +686,12 @@ function buildCard(mod) {
         for (const ctrl of controls) card.appendChild(buildControl(mod.id, ctrl));
     }
 
-    // Timing row — updated by WebSocket state messages
     const tim = document.createElement('div');
     tim.className = 'timing-row';
     tim.id = 'timing-' + mod.id;
     tim.textContent = '—';
     card.appendChild(tim);
 
-    // Children (nested cards, rendered recursively)
     if (mod._children && mod._children.length > 0) {
         const childrenDiv = document.createElement('div');
         childrenDiv.className = 'children';
@@ -489,7 +699,6 @@ function buildCard(mod) {
         card.appendChild(childrenDiv);
     }
 
-    // Card actions: add child button + optional delete button
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
@@ -515,10 +724,9 @@ function buildCard(mod) {
 }
 
 /* ============================================================
-   Type picker — inline form shown below a card's action row
+   Type picker
    ============================================================ */
 function showTypePicker(parentId, card, addBtn) {
-    // Avoid showing multiple pickers on the same card.
     if (card.querySelector('.type-picker')) return;
     addBtn.disabled = true;
 
@@ -544,7 +752,6 @@ function showTypePicker(parentId, card, addBtn) {
     createBtn.textContent = 'create';
     createBtn.onclick = async () => {
         const type = sel.value;
-        // Auto-generate an id: lowercase type name + short timestamp suffix.
         const suffix = (Date.now() % 100000).toString();
         const id = type.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + suffix;
         picker.remove();
@@ -559,7 +766,6 @@ function showTypePicker(parentId, card, addBtn) {
     cancelBtn.onclick = () => { picker.remove(); addBtn.disabled = false; };
     picker.appendChild(cancelBtn);
 
-    // Insert the picker after the card-actions div (last child of card).
     card.appendChild(picker);
 }
 
@@ -579,12 +785,9 @@ async function apiAddModule(type, id, parentId) {
             await loadModules();
         } else {
             const err = await res.json().catch(() => ({}));
-            document.getElementById('status').textContent =
-                'Add failed: ' + (err.error || res.status);
+            console.error('Add failed: ' + (err.error || res.status));
         }
-    } catch (e) {
-        document.getElementById('status').textContent = 'Add error: ' + e.message;
-    }
+    } catch (e) { console.error('Add error: ' + e.message); }
 }
 
 async function deleteModule(id) {
@@ -595,14 +798,14 @@ async function deleteModule(id) {
             await loadModules();
         } else {
             const err = await res.json().catch(() => ({}));
-            document.getElementById('status').textContent =
-                'Delete failed: ' + (err.error || res.status);
+            console.error('Delete failed: ' + (err.error || res.status));
         }
-    } catch (e) {
-        document.getElementById('status').textContent = 'Delete error: ' + e.message;
-    }
+    } catch (e) { console.error('Delete error: ' + e.message); }
 }
 
+/* ============================================================
+   Control builder
+   ============================================================ */
 function buildControl(moduleId, ctrl) {
     const row = document.createElement('div');
     row.className = 'control-row';
@@ -614,7 +817,7 @@ function buildControl(moduleId, ctrl) {
 
     if (ctrl.type === 'slider') {
         const range = ctrl.max - ctrl.min;
-        const step  = range > 0 ? range / 200 : 0.01;
+        const step = ctrl.integer ? 1 : (range > 0 ? range / 200 : 0.01);
 
         const input = document.createElement('input');
         input.type  = 'range';
@@ -624,15 +827,20 @@ function buildControl(moduleId, ctrl) {
         input.value = ctrl.value;
         input.dataset.mid = moduleId;
         input.dataset.key = ctrl.key;
+        if (ctrl.integer) input.dataset.integer = '1';
 
         const display = document.createElement('span');
         display.className = 'value-display';
-        display.textContent = fmt(ctrl.value);
+        display.textContent = ctrl.integer
+            ? String(Math.round(Number(ctrl.value)))
+            : fmt(ctrl.value);
 
         let timer = null;
         input.addEventListener('input', () => {
             dragTs[moduleId + ':' + ctrl.key] = Date.now();
-            display.textContent = fmt(input.value);
+            display.textContent = ctrl.integer
+                ? String(Math.round(Number(input.value)))
+                : fmt(input.value);
             clearTimeout(timer);
             timer = setTimeout(
                 () => postControl(moduleId, ctrl.key, parseFloat(input.value)), 150);
@@ -640,19 +848,39 @@ function buildControl(moduleId, ctrl) {
 
         row.appendChild(input);
         row.appendChild(display);
+
     } else if (ctrl.type === 'display') {
-        // Read-only metric — updated live via WebSocket, never POST'd.
         const val = document.createElement('span');
         val.className = 'display-value';
-        val.dataset.mid = moduleId;
-        val.dataset.key = ctrl.key;
+        val.dataset.mid  = moduleId;
+        val.dataset.key  = ctrl.key;
         val.dataset.disp = '1';
-        val.textContent = fmtDisplay(ctrl.value);
+        val.textContent  = fmtDisplay(ctrl.value);
         row.appendChild(val);
+
+    } else if (ctrl.type === 'progress') {
+        const bar = document.createElement('progress');
+        bar.className = 'progress-bar';
+        bar.min   = ctrl.min != null ? ctrl.min : 0;
+        bar.max   = ctrl.max != null ? ctrl.max : 100;
+        bar.value = ctrl.value != null ? ctrl.value : 0;
+        bar.dataset.mid = moduleId;
+        bar.dataset.key = ctrl.key;
+        row.appendChild(bar);
+
+        const txt = document.createElement('span');
+        txt.className = 'progress-text';
+        txt.textContent = fmtProgress(Number(ctrl.value), Number(bar.max));
+        row.appendChild(txt);
+
+    } else if (ctrl.type === 'button') {
+        const btn = document.createElement('button');
+        btn.className = 'action-btn';
+        btn.textContent = ctrl.key.replace(/_/g, ' ');
+        btn.onclick = () => postControl(moduleId, ctrl.key, 1);
+        row.appendChild(btn);
+
     } else if (ctrl.type === 'text' || ctrl.type === 'password') {
-        // Editable string — POSTs the raw string value (not parseFloat).
-        // 'password' type hides the value; sensitive controls have no value from server.
-        // ctrl.set (boolean) indicates the buffer is non-empty without revealing it.
         const input = document.createElement('input');
         input.type = ctrl.type === 'password' ? 'password' : 'text';
         input.className = 'text-input';
@@ -671,14 +899,14 @@ function buildControl(moduleId, ctrl) {
                 () => postControl(moduleId, ctrl.key, input.value), 500);
         });
         row.appendChild(input);
+
     } else if (ctrl.type === 'toggle') {
-        // Boolean toggle — POSTs 1 or 0.
         const cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.className = 'toggle-input';
         cb.checked = !!ctrl.value;
-        cb.dataset.mid = moduleId;
-        cb.dataset.key = ctrl.key;
+        cb.dataset.mid    = moduleId;
+        cb.dataset.key    = ctrl.key;
         cb.dataset.toggle = '1';
 
         cb.addEventListener('change', () => {
@@ -697,24 +925,40 @@ async function postControl(moduleId, key, value) {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id: moduleId, key, value })
         });
-    } catch (_) { /* best-effort */ }
+    } catch (_) {}
 }
 
 /* ============================================================
    Helpers
    ============================================================ */
 function fmt(v) { return Number(v).toFixed(2); }
-// Format a display-control value: strings pass through; integers as integers, floats to 1 dp.
+
 function fmtDisplay(v) {
     if (typeof v === 'string') return v;
     const n = Number(v);
     if (isNaN(n)) return String(v);
     return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
+
+function fmtProgress(value, max) {
+    const v = Number(value), m = Number(max);
+    if (isNaN(v) || isNaN(m) || m === 0) return '—';
+    return v.toFixed(1) + ' / ' + m.toFixed(1);
+}
+
 function esc(s) {
     return String(s)
         .replace(/&/g,'&amp;').replace(/</g,'&lt;')
         .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openNav()  {
+    document.getElementById('side-nav').classList.add('open');
+    document.getElementById('nav-overlay').classList.add('open');
+}
+function closeNav() {
+    document.getElementById('side-nav').classList.remove('open');
+    document.getElementById('nav-overlay').classList.remove('open');
 }
 
 /* ============================================================
@@ -726,29 +970,41 @@ document.addEventListener('DOMContentLoaded', () => {
     loadModules();
     connectWs();
 
-    // Top-level "+ add module" button creates a root module (no parent_id).
-    const addRootBtn     = document.getElementById('add-root-btn');
-    const rootPickerArea = document.getElementById('root-picker-area');
-    addRootBtn.onclick = () => showTypePicker(null, rootPickerArea, addRootBtn);
+    document.getElementById('add-root-btn').onclick = () => {
+        const area = document.getElementById('root-picker-area');
+        showTypePicker(null, area, document.getElementById('add-root-btn'));
+    };
 
-    // When the tab hides, CLOSE the WebSocket connection (not just pause DOM
-    // work).  Keeping it open while hidden causes the ESP32's AsyncWebSocket
-    // send queue to fill up — the browser's receive buffer stops draining,
-    // the queue stalls the lwIP/AsyncWebServer task, and the HTTP server dies.
-    // Closing the socket lets ESP32 see 0 clients and stop broadcasting
-    // immediately.  On tab show, reconnect and reload the module schema.
+    document.getElementById('hamburger').onclick = openNav;
+    document.getElementById('nav-overlay').onclick = closeNav;
+
+    document.getElementById('reconnect-btn').onclick = () => {
+        wsRetryDelay = 500;
+        connectWs();
+    };
+
+    // Pause rendering when the tab is hidden; keep the socket alive to avoid
+    // Safari's slow reconnect penalty. Resume immediately on show.
     document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
             wsPaused = true;
-            if (wsConn) wsConn.close();  // signal ESP32 to stop sending
         } else {
             wsPaused = false;
-            wsRetryDelay = 1000;
-            connectWs();  // cancels any pending timer and reconnects immediately
-            // Do NOT call loadModules() here — the HTTP round-trip over WiFi
-            // clears and re-renders cards, dropping WS state messages in the
-            // gap.  Existing cards pick up live data within 20 ms of reconnect.
-            // For structural changes (add/remove module) the user can press F5.
+            wsRetryDelay = 500;
+            if (!wsConn || wsConn.readyState === WebSocket.CLOSED ||
+                           wsConn.readyState === WebSocket.CLOSING) {
+                connectWs();
+            }
+        }
+    });
+
+    // Safari restores pages from bfcache on back/forward; DOMContentLoaded
+    // does not re-fire but pageshow does.
+    window.addEventListener('pageshow', (e) => {
+        if (e.persisted) {
+            wsPaused = false;
+            wsRetryDelay = 500;
+            connectWs();
         }
     });
 });

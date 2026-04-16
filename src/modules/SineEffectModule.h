@@ -10,21 +10,24 @@
 // SineEffectModule — writes a 2D sine pattern into a ProducerLayer each loop().
 // The module owns no pixel buffers; the ProducerLayer it is wired to owns them.
 // Wiring: injected by ModuleManager via setInput("layer", ...) before setup().
+//
+// frequency: uint8_t 1–20 (integer slider, Sprint 9 Part G).
+// amplitude: uint8_t 0–255 (DMX-aligned; 255 = full, 0 = black).
 // See docs/modules/sine-effect-module.md.
 class SineEffectModule : public StatefulModule {
 public:
     // Default constructor for ModuleManager (wiring via setProps/setInput).
-    SineEffectModule() : layer_(nullptr), frequency_(1.0f), amplitude_(1.0f) {}
+    SineEffectModule() : layer_(nullptr), frequency_(1), amplitude_(255) {}
 
     // Direct constructor — kept for backward-compatible use in tests and main.cpp.
     SineEffectModule(ProducerLayer* layer,
-                     float frequency = 1.0f, float amplitude = 1.0f)
+                     uint8_t frequency = 1, uint8_t amplitude = 255)
         : layer_(layer), frequency_(frequency), amplitude_(amplitude) {}
 
     // StatefulModule interface ------------------------------------------------
     void setProps(JsonObjectConst props) override {
-        if (props["frequency"].is<float>()) frequency_ = props["frequency"];
-        if (props["amplitude"].is<float>()) amplitude_ = props["amplitude"];
+        if (!props["frequency"].isNull()) frequency_ = (uint8_t)(int)props["frequency"];
+        if (!props["amplitude"].isNull()) amplitude_ = (uint8_t)(int)props["amplitude"];
     }
 
     void setInput(const char* key, Module* source) override {
@@ -33,13 +36,13 @@ public:
     }
 
     void loadState(JsonObjectConst state) override {
-        if (state["frequency"].is<float>()) frequency_ = state["frequency"];
-        if (state["amplitude"].is<float>()) amplitude_ = state["amplitude"];
+        if (!state["frequency"].isNull()) frequency_ = (uint8_t)(int)state["frequency"];
+        if (!state["amplitude"].isNull()) amplitude_ = (uint8_t)(int)state["amplitude"];
     }
 
     void saveState(JsonObject state) const override {
-        state["frequency"] = frequency_;
-        state["amplitude"] = amplitude_;
+        state["frequency"] = (int)frequency_;
+        state["amplitude"] = (int)amplitude_;
     }
 
     const char* name()     const override { return "SineEffectModule"; }
@@ -47,10 +50,10 @@ public:
 
     void setup() override {
         clearControls();
-        addControl(frequency_, "frequency", "slider", 0.0f, 5.0f);
-        addControl(amplitude_, "amplitude", "slider", 0.0f, 1.0f);
+        addControl(frequency_, "frequency", "slider", 1, 20);
+        addControl(amplitude_, "amplitude", "slider", 0, 255);
         tick_ = 0;
-        LOG_SETUP("[%s] setup freq=%.2f amp=%.2f\n", name(), frequency_, amplitude_);
+        LOG_SETUP("[%s] setup freq=%u amp=%u\n", name(), frequency_, amplitude_);
     }
 
     void loop() override {
@@ -58,16 +61,20 @@ public:
         Channel* buf = layer_->acquireWriteBuffer();
         const uint16_t w = layer_->width();
         const uint16_t h = layer_->height();
+        const float ampF = (float)amplitude_ / 255.0f;
+        const float fx = (float)frequency_;
         for (uint16_t y = 0; y < h; ++y) {
             for (uint16_t x = 0; x < w; ++x) {
-                float v = amplitude_ * sinf(frequency_ * (float)(x + y + tick_));
-                auto  c = (uint8_t)((v + 1.0f) * 127.5f);
-                buf->pixels[y * w + x] = RGB{c, c, c};
+                buf->pixels[y * w + x] = RGB{
+                    (uint8_t)(ampF * (sinf(fx * (x + tick_))                       + 1.0f) * 127.5f),
+                    (uint8_t)(ampF * (sinf(fx * (y + tick_)           + 2.094f)    + 1.0f) * 127.5f),
+                    (uint8_t)(ampF * (sinf(fx * (x + y + tick_) * 0.5f + 4.189f)  + 1.0f) * 127.5f)
+                };
             }
         }
         layer_->publish();
-        // Publish amplitude as a brightness scalar for downstream modules (e.g. BrightnessModModule).
-        KvStore::instance().setFloat("brightness", amplitude_);
+        // Publish amplitude as a normalised brightness scalar (0–1) for downstream modules.
+        KvStore::instance().setFloat("brightness", ampF);
         ++tick_;
     }
 
@@ -76,9 +83,9 @@ public:
         LOG_SETUP("[%s] teardown\n", name());
     }
 
-    float  frequency()   const { return frequency_; }
-    float  amplitude()   const { return amplitude_; }
-    size_t classSize()   const override { return sizeof(*this); }
+    uint8_t frequency()   const { return frequency_; }
+    uint8_t amplitude()   const { return amplitude_; }
+    size_t  classSize()   const override { return sizeof(*this); }
 
     void healthReport(char* buf, size_t len) const override {
         if (!layer_) { if (len) buf[0] = '\0'; return; }
@@ -87,8 +94,8 @@ public:
     }
 
 private:
-    ProducerLayer*    layer_;
-    float             frequency_;
-    float             amplitude_;
-    uint32_t          tick_ = 0;
+    ProducerLayer* layer_;
+    uint8_t        frequency_;
+    uint8_t        amplitude_;
+    uint32_t       tick_ = 0;
 };

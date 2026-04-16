@@ -8,6 +8,8 @@
 //     Falls back to the eFuse MAC-derived name (MM<last4>) if the input is not wired,
 //     so the SSID is always meaningful even on installs without explicit wiring.
 //   - AP IP is fixed at 4.3.2.1 via softAPConfig().
+//   - Optional AP password (Sprint 9): set via the "ap_password" sensitive control.
+//     If empty, AP starts open (current behaviour). Password is stored in LittleFS.
 //   - teardown() cleanly disconnects the AP.
 //
 // Parent: NetworkModule (provides deviceName() for the AP SSID).
@@ -37,6 +39,7 @@ public:
     void setup() override {
         clearControls();
         addControl(status_, "status", "display");
+        addControl(apPassword_, sizeof(apPassword_), "ap_password", "password", /*sensitive=*/true);
         startAp();
     }
 
@@ -48,13 +51,20 @@ public:
 #endif
     }
 
-    void loadState(JsonObjectConst /*state*/) override {
-        // No persistent state: AP always starts unconditionally.
-        // Old "enabled" key in state is intentionally ignored.
+    void onUpdate(const char* key) override {
+        if (strcmp(key, "ap_password") == 0) {
+            // Restart AP with the new password immediately.
+            startAp();
+        }
     }
 
-    void saveState(JsonObject /*state*/) const override {
-        // Nothing to persist.
+    void loadState(JsonObjectConst state) override {
+        const char* p = state["ap_password"] | "";
+        if (p[0]) strncpy(apPassword_, p, sizeof(apPassword_) - 1);
+    }
+
+    void saveState(JsonObject state) const override {
+        state["ap_password"] = apPassword_;
     }
 
     void healthReport(char* buf, size_t len) const override {
@@ -64,14 +74,13 @@ public:
     size_t classSize() const override { return sizeof(*this); }
 
 private:
-    char           status_[32] = "starting";
-    NetworkModule* network_    = nullptr;
+    char           status_[32]     = "starting";
+    char           apPassword_[64] = {};
+    NetworkModule* network_        = nullptr;
 
     void startAp() {
 #ifdef ARDUINO
         // Prefer device_name from parent NetworkModule.
-        // Fall back to eFuse-derived name when the network input is not wired
-        // (e.g. the module was added without explicit inputs, common on existing installs).
         const char* ssid;
         char autoSsid[9];
         if (network_) {
@@ -83,10 +92,11 @@ private:
             ssid = autoSsid;
         }
         // Fixed AP IP — 4.3.2.1 is more memorable than the default 192.168.4.1.
-        WiFi.softAPConfig(IPAddress(4, 3, 2, 1),   // local IP
-                          IPAddress(4, 3, 2, 1),   // gateway
+        WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
+                          IPAddress(4, 3, 2, 1),
                           IPAddress(255, 255, 255, 0));
-        bool ok = WiFi.softAP(ssid, /*password=*/"");  // open AP, no passphrase
+        // Use passphrase if set, otherwise start open AP.
+        bool ok = WiFi.softAP(ssid, apPassword_[0] ? apPassword_ : nullptr);
         strncpy(status_, ok ? "active" : "failed", sizeof(status_) - 1);
 #else
         strncpy(status_, "PC (no WiFi)", sizeof(status_) - 1);

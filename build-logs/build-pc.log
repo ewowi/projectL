@@ -1,10 +1,6 @@
-[ 20%] Built target core
-[ 24%] Regenerating frontend_bundle.h
-[gen_frontend_bundle] wrote src/frontend/frontend_bundle.h (25834 bytes of HTML)
-[ 24%] Built target frontend_bundle
-[ 28%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
-[ 32%] Linking CXX executable projectMM
-[ 36%] Built target projectMM
-[ 40%] Building CXX object tests/CMakeFiles/tests.dir/test_integration.cpp.o
-[ 44%] Linking CXX executable tests
+[ 19%] Built target core
+[ 23%] Built target frontend_bundle
+[ 26%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 30%] Linking CXX executable projectMM
+[ 34%] Built target projectMM
 [100%] Built target tests

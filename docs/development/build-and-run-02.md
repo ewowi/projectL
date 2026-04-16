@@ -17,6 +17,12 @@ Raw logs: [build-logs/](https://github.com/ewowi/projectMM/tree/main/build-logs)
 | 2 | State/controls/persistence: live-value test, debounce 2 s, validateControls | 3 / 102 | ~175 K | ~145 | 37 064 B (11.3%) | 683 805 B (52.2%) |
 | 2+ | pioarduino (ESP-IDF 5.x) platform upgrade; header compat fixes | 0 / 102 | — | ~170→135 | 46 552 B (14.2%) | 1 077 651 B (82.2%) |
 | 3 | Integration tests (REST + WS), JSON reporter, slider fix, WS cold-start fix | 11 / 113 | ~287 K | — | 46 552 B (14.2%) | 1 078 611 B (82.3%) |
+| 4 | Multi-core infra, concurrency hardening, binary WS frame test, CI fix | 1 / 114 | ~131 K | ~260 | — | — |
+| 5 | Dynamic add/remove modules, REST POST/DELETE /api/modules | 7 / 121 | ~450 K | — | — | — |
+| 6 | Parent-child hierarchy, `parent_id`, nested UI cards | 6 / 127 | ~138 K | — | — | — |
+| 7 | Parent-driven loop, frontend child add/remove, WS reliability | 6 / 133 | ~391 K | — | — | — |
+| 8 | NetworkModule, WifiSta/Ap/Ethernet, EditStr, sensitive controls | 28 / 161 | ~278 K | ~278 | 46 568 B (14.2%) | 1 115 507 B (85.1%) |
+| 9 | UI Polish: progress bars, reboot button, hamburger nav, AP password, uint8_t controls, mobile WS | 15 / 176 | ~278 K | — | — | — |
 
 > PC fps measured over 5 000 ticks (`--count 5000`). ESP32 fps from first 1 000-tick window after WiFi connect. PC fps varies with OS scheduling — use as order-of-magnitude only.
 
@@ -1639,3 +1645,142 @@ Loop rate: **~278 fps** (3.6 ms per tick). Actual wall-clock rate ~25 fps (measu
 | ESPAsyncWebServer outdated | Upgraded to `ESP32Async/ESPAsyncWebServer#v3.10.3`; `lib_compat_mode = strict` prevents `ip_addr_t` RPAsyncTCP conflict |
 | WS reconnect delay on tab-show | Handler-detach pattern: old socket handlers nulled before close; `loadModules()` removed from tab-show path |
 | Timing table tied to tick count | Changed from `tick % 1000` to time-based 10 s interval on both platforms |
+
+---
+
+## Sprint 9 — UI Polish + Network UX {#sprint-9}
+
+### PC Build
+
+Platform: macOS (Apple Silicon), CMake Release build. Clean build, no warnings.
+
+```
+[ 23%] Built target frontend_bundle
+[ 34%] Built target projectMM
+[100%] Built target tests
+```
+
+### PC Tests
+
+**176 total, 176 passed, 0 failed.** (+15 new tests in `test_sprint9.cpp` vs 161 in Sprint 8; `enabled` toggle added 7 assertions to existing tests → 626 total.)
+
+```
+[doctest] test cases: 176 | 176 passed | 0 failed | 0 skipped
+[doctest] assertions: 626 | 626 passed | 0 failed |
+[doctest] Status: SUCCESS!
+```
+
+### PC Run
+
+Server starts cleanly on HTTP :80 and WS :81. Run with `--count 5000`:
+
+```
+projectMM hello
+[HttpServer] listening on http://0.0.0.0:80
+[WsServer] listening on ws://0.0.0.0:81
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+```
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 5000    0.0030    0.0020    0.0380  333111.2
+ProducerLayer                 5000    0.0030    0.0020    0.0270  330142.0
+ConsumerLayer                 5000    0.0010    0.0000    0.0310  988924.1
+SystemInfoModule              5000    0.0000    0.0000    0.0090  20661158.0
+NetworkModule                 5000    0.0000    0.0000    0.0020  39682540.0
+--- tick ---                  5000    0.0071                      140532.3
+
+Memory and Filesystem:
+  FS:     356.8GB /  460.4GB ( 77.5% used)
+
+Module Sizes (static + dynamic footprint):
+  ProducerLayer                 88 B    1536 B
+  ProducerLayer                 88 B    1536 B
+  ConsumerLayer                128 B     768 B
+  SystemInfoModule             304 B
+  NetworkModule                 88 B
+  --- total ---                696 B    3840 B
+```
+
+PC tick avg **0.007 ms** @ **140 K fps**. Static footprint increased by 40 B total vs Sprint 8 — `enabled_` bool field added to each module via `StatefulModule`.
+
+### ESP32
+
+Built with `~/.local/bin/pio` (pipx, Python 3.12). System `pio` uses Python 3.14.3 which is unsupported by pioarduino; use the pipx venv binary.
+
+```
+RAM:   [=         ]  14.2% (used 46576 bytes from 327680 bytes)
+Flash: [========= ]  85.6% (used 1121871 bytes from 1310720 bytes)
+[SUCCESS] Took 38.40 seconds
+```
+
+Flashed with `~/.platformio/penv/bin/pio run --target upload --environment esp32dev --upload-port /dev/cu.usbserial-20213431`.
+
+### ESP32 Run (20 s window, `MoonModules` WiFi, STA connected)
+
+```
+HEALTH module=SineEffectModule tick=1 checksum=44329
+HEALTH module=PreviewModule tick=1 checksum=44329
+HEALTH module=SystemInfoModule fps=1.1 heap_free_kb=193.9 uptime_s=0 temp=63.3
+HEALTH module=NetworkModule device=MM-ESP32 mac=24:DC:C3:A0:C1:BC
+HEALTH module=WifiStaModule sta=connecting... ssid=MoonModules
+HEALTH module=WifiApModule ap=active
+
+[WifiSta] connected ssid=MoonModules ip=192.168.1.234
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                   70    8.9556    1.8480   10.4420     111.7
+ProducerLayer                   70    0.0010    0.0000    0.0010  1014492.8
+ConsumerLayer                   70    0.1277    0.1240    0.1730    7832.6
+SystemInfoModule                70    0.0803    0.0170    0.4620   12453.3
+NetworkModule                   70    0.0219    0.0050    0.9630   45632.3
+--- tick ---                    70    9.1865                         108.9
+
+Memory and Filesystem:
+  RAM:    130.9KB /  324.6KB ( 40.3% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  ProducerLayer                 48 B    1536 B
+  ProducerLayer                 48 B    1536 B
+  ConsumerLayer                 68 B     768 B
+  SystemInfoModule             288 B
+  NetworkModule                 68 B
+  --- total ---                520 B    3840 B
+
+HEALTH module=SineEffectModule tick=87 checksum=43544
+HEALTH module=PreviewModule tick=87 checksum=43544
+HEALTH module=WifiStaModule sta=connected ssid=MoonModules ip=192.168.1.234
+```
+
+WiFi connected, WS server live. Health-check checksums match between SineEffectModule and PreviewModule (pipeline end-to-end verified). RAM 40.3% used (193.6 KB free). Tick avg **9.2 ms** @ **109 fps**.
+
+**vs Sprint 8:** Flash 1 121 871 B (85.6%) — essentially unchanged. RAM unchanged at 40.3% used. Tick fps dropped from ~335 → ~109 fps because the default state on this run had a live `SineEffectModule` and two `BrightnessModModule` instances with full RGB pixel computation (3 sine calls per pixel × 16×16 = 768 sinf calls per tick). Sprint 8 measurement was with a simpler config. With only producer + consumer + system modules the throughput is comparable.
+
+### Summary table update
+
+| Sprint | Description | Tests (pass/total) | Assertions | PC tick fps | ESP32 tick fps | ESP32 RAM | ESP32 Flash |
+|---|---|---|---|---|---|---|---|
+| 9 | UI Polish: progress bars, reboot button, single-module nav, device name bar, status bar, AP password, uint8_t controls, RGB 2D effects, enabled toggle, Safari WS, responsive canvas | 176 / 176 | 626 | ~140 K | ~109 | 46 576 B (14.2%) | 1 121 871 B (85.6%) |
+
+### Sprint 9 issues addressed
+
+| Issue | Fix |
+|-------|-----|
+| String `"display"` controls showing NaN/0.00 | `fmtDisplay()` detects non-numeric string via `isNaN()` and renders as plain text |
+| No help links on module cards | `typeToSlug()` + `<a class="help-link">` in every card header; opens doc URL in new tab |
+| No progress bars for RAM/Flash | `"progress"` uiType added; `<progress>` element with value/max labels; `SystemInfoModule` uses it for `heap_used_kb` and `sketch_used_kb` |
+| No reboot trigger in UI | `"button"` uiType via `bool` control with `sensitive=true`; `SystemInfoModule::onUpdate("reboot")` calls `ESP.restart()` |
+| WifiApModule no password | `ap_password_[64]` EditStr sensitive control added; `startAp()` passes password to `WiFi.softAP()` |
+| Integration tests contaminate `state/sine1.json` | `ModuleManager::disableStatePersistence()` wraps all three state I/O paths; `TestServer` calls it in constructor |
+| `SineEffectModule` frequency/amplitude as float | Migrated to `uint8_t`; `addControl()` uses Uint8 overload; schema has `"integer": true`; KvStore brightness normalised to 0–1 |
+| `BrightnessModModule` frequency as float | Migrated to `uint8_t`; same Uint8 overload pattern |
+| Effects only grayscale | RGB 3-channel sine at 120° offsets (R=phase, G=phase+2.094, B=phase+4.189); vivid rainbow cycling |
+| Effects show diagonal stripes (1D phase) | True 2D: R=sin(fx·(x+t)), G=sin(fy·(y+t)+2.094), B=sin(fx·(x+y+t)·0.5+4.189); each pixel unique |
+| No persistent module selection | Hamburger nav lists root modules; selection saved to `localStorage` key `pmm_selectedRoot`; only selected root card rendered |
+| No device name visible | Fixed `#status-bar` (44 px) shows device name from WS state; also sets `document.title` |
+| Safari WS delayed after tab switch | WS kept alive on hide (only pauses DOM updates); `pageshow` reconnects after bfcache; 25 s heartbeat; ⟳ button; 500 ms retry |
+| Preview canvas fixed 256×256 | `width:100%; height:auto; max-height:50vh; image-rendering:pixelated`; fills viewport, never taller than half screen |
+| No way to disable a module's loop | `enabled_` bool in `StatefulModule`; toggle registered in `runSetup()` after module's own `clearControls()`; `runLoop()` skips loop when false; persisted via `saveBaseState`/`loadBaseState` |

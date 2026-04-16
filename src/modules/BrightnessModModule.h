@@ -13,18 +13,19 @@
 // This module also exposes its own frequency control so the two effects can
 // run at independent rates.
 //
+// frequency: uint8_t 1–20 (integer slider, Sprint 9 Part G).
 // Wiring: setInput("layer", <ProducerLayer*>) must be called before setup().
 // See docs/modules/brightness-mod-module.md.
 class BrightnessModModule : public StatefulModule {
 public:
-    BrightnessModModule() : layer_(nullptr), frequency_(2.0f) {}
+    BrightnessModModule() : layer_(nullptr), frequency_(2) {}
 
-    BrightnessModModule(ProducerLayer* layer, float frequency = 2.0f)
+    BrightnessModModule(ProducerLayer* layer, uint8_t frequency = 2)
         : layer_(layer), frequency_(frequency) {}
 
     // StatefulModule interface ------------------------------------------------
     void setProps(JsonObjectConst props) override {
-        if (props["frequency"].is<float>()) frequency_ = props["frequency"];
+        if (!props["frequency"].isNull()) frequency_ = (uint8_t)(int)props["frequency"];
     }
 
     void setInput(const char* key, Module* source) override {
@@ -33,11 +34,11 @@ public:
     }
 
     void loadState(JsonObjectConst state) override {
-        if (state["frequency"].is<float>()) frequency_ = state["frequency"];
+        if (!state["frequency"].isNull()) frequency_ = (uint8_t)(int)state["frequency"];
     }
 
     void saveState(JsonObject state) const override {
-        state["frequency"] = frequency_;
+        state["frequency"] = (int)frequency_;
     }
 
     const char* name()     const override { return "BrightnessModModule"; }
@@ -45,9 +46,9 @@ public:
 
     void setup() override {
         clearControls();
-        addControl(frequency_, "frequency", "slider", 0.0f, 5.0f);
+        addControl(frequency_, "frequency", "slider", 1, 20);
         tick_ = 0;
-        LOG_SETUP("[%s] setup freq=%.2f\n", name(), frequency_);
+        LOG_SETUP("[%s] setup freq=%u\n", name(), frequency_);
     }
 
     void loop() override {
@@ -58,12 +59,14 @@ public:
         Channel* buf = layer_->acquireWriteBuffer();
         const uint16_t w = layer_->width();
         const uint16_t h = layer_->height();
+        const float fx = (float)frequency_;
         for (uint16_t y = 0; y < h; ++y) {
             for (uint16_t x = 0; x < w; ++x) {
-                float v = sinf(frequency_ * (float)(x + y + tick_));
-                float scaled = brightness * (v + 1.0f) * 0.5f;  // [0, brightness]
-                auto  c = (uint8_t)(scaled * 255.0f);
-                buf->pixels[y * w + x] = RGB{c, c, c};
+                buf->pixels[y * w + x] = RGB{
+                    (uint8_t)(brightness * (sinf(fx * (x + tick_))                       + 1.0f) * 127.5f),
+                    (uint8_t)(brightness * (sinf(fx * (y + tick_)           + 2.094f)    + 1.0f) * 127.5f),
+                    (uint8_t)(brightness * (sinf(fx * (x + y + tick_) * 0.5f + 4.189f)  + 1.0f) * 127.5f)
+                };
             }
         }
         layer_->publish();
@@ -76,8 +79,8 @@ public:
         LOG_SETUP("[%s] teardown\n", name());
     }
 
-    float  frequency() const { return frequency_; }
-    size_t classSize() const override { return sizeof(*this); }
+    uint8_t frequency() const { return frequency_; }
+    size_t  classSize() const override { return sizeof(*this); }
 
     void healthReport(char* buf, size_t len) const override {
         if (!layer_) { if (len) buf[0] = '\0'; return; }
@@ -90,6 +93,6 @@ public:
 
 private:
     ProducerLayer* layer_;
-    float          frequency_;
+    uint8_t        frequency_;
     uint32_t       tick_ = 0;
 };

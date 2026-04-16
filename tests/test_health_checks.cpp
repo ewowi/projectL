@@ -12,7 +12,7 @@
 
 TEST_CASE("SineEffectModule - healthReport format after one tick") {
     ProducerLayer    producer(8, 8);
-    SineEffectModule effect(&producer, 1.0f, 1.0f);
+    SineEffectModule effect(&producer, 1, 255);
 
     producer.setup();
     effect.setup();
@@ -30,7 +30,7 @@ TEST_CASE("SineEffectModule - healthReport format after one tick") {
 TEST_CASE("PreviewModule - healthReport format after one tick") {
     ProducerLayer    producer(8, 8);
     ConsumerLayer    consumer(8, 8);
-    SineEffectModule effect(&producer, 1.0f, 1.0f);
+    SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);  // suppress tick logging
 
     consumer.addSource(&producer);
@@ -53,7 +53,7 @@ TEST_CASE("PreviewModule - healthReport format after one tick") {
 TEST_CASE("Health check - SineEffect and Preview checksums match") {
     ProducerLayer    producer(8, 8);
     ConsumerLayer    consumer(8, 8);
-    SineEffectModule effect(&producer, 1.0f, 1.0f);
+    SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);
 
     consumer.addSource(&producer);
@@ -92,7 +92,7 @@ TEST_CASE("Health check - SineEffect and Preview checksums match") {
 TEST_CASE("Health check - zero-residue: PreviewModule state reset after teardown") {
     ProducerLayer    producer(8, 8);
     ConsumerLayer    consumer(8, 8);
-    SineEffectModule effect(&producer, 1.0f, 1.0f);
+    SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);
 
     consumer.addSource(&producer);
@@ -114,7 +114,7 @@ TEST_CASE("Health check - zero-residue: PreviewModule state reset after teardown
 TEST_CASE("Scheduler - printHealthReports fires for participating modules") {
     ProducerLayer    producer(8, 8);
     ConsumerLayer    consumer(8, 8);
-    SineEffectModule effect(&producer, 1.0f, 1.0f);
+    SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);
 
     consumer.addSource(&producer);

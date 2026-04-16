@@ -96,12 +96,13 @@ public:
     }
 
     // Register a bool control. Call in setup().
+    // sensitive=true excludes the value from WS state broadcasts (useful for action triggers).
     void addControl(bool& variable, const char* key, const char* uiType,
-                    float minVal = 0.0f, float maxVal = 1.0f) {
+                    float minVal = 0.0f, float maxVal = 1.0f, bool sensitive = false) {
         ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::Bool,
-            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable ? 1.0f : 0.0f
+            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable ? 1.0f : 0.0f, sensitive
         };
     }
 
@@ -209,12 +210,14 @@ public:
                     c["min"]     = d.minVal;
                     c["max"]     = d.maxVal;
                     c["default"] = d.defVal;
-                    c["value"]   = *reinterpret_cast<const uint8_t*>(d.ptr); break;
+                    c["value"]   = *reinterpret_cast<const uint8_t*>(d.ptr);
+                    c["integer"] = true; break;
                 case CtrlType::Uint32:
                     c["min"]     = d.minVal;
                     c["max"]     = d.maxVal;
                     c["default"] = d.defVal;
-                    c["value"]   = *reinterpret_cast<const uint32_t*>(d.ptr); break;
+                    c["value"]   = *reinterpret_cast<const uint32_t*>(d.ptr);
+                    c["integer"] = true; break;
                 case CtrlType::Bool:
                     c["min"]     = d.minVal;
                     c["max"]     = d.maxVal;
@@ -303,15 +306,28 @@ public:
 
     uint8_t childCount() const { return childCount_; }
 
+    // Persist enabled_ separately from the module's own saveState/loadState so
+    // that concrete modules do not need to know about it. ModuleManager calls
+    // these alongside saveState/loadState.
+    void saveBaseState(JsonObject state) const {
+        if (!enabled_) state["enabled"] = false;  // only persist non-default to save bytes
+    }
+    void loadBaseState(JsonObjectConst state) {
+        if (!state["enabled"].isNull()) enabled_ = (bool)state["enabled"];
+    }
+
     // Dispatch overrides — recurse into children automatically.
     // All concrete modules call their own setup/loop/teardown; child delegation
     // is handled here without any change to existing module implementations.
     void runSetup() override {
         setup();
+        // Register enabled_ AFTER setup() so module's clearControls() call doesn't wipe it.
+        addControl(enabled_, "enabled", "toggle");
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runSetup();
     }
     void runLoop() override {
-        loop();
+        // Each module controls its own loop independently; children always run their own check.
+        if (enabled_) loop();
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
     }
     void runTeardown() override {
@@ -341,6 +357,8 @@ public:
     StatefulModule& operator=(const StatefulModule&) = delete;
 
 protected:
+    bool               enabled_         = true;
+
     ControlDescriptor* controls_        = nullptr;
     uint8_t            controlCount_    = 0;
     uint8_t            controlCapacity_ = 0;

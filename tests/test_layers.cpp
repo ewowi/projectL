@@ -57,8 +57,8 @@ TEST_CASE("ConsumerLayer - two producers blend to pixel-wise average") {
     ProducerLayer    layerA(W, H), layerB(W, H);
     ConsumerLayer    consumer(W, H);
     // Two effects with different parameters so their frames differ.
-    SineEffectModule effectA(&layerA, 1.0f, 1.0f);
-    SineEffectModule effectB(&layerB, 2.0f, 0.5f);
+    SineEffectModule effectA(&layerA, 1, 255);   // uint8_t: freq=1 amp=255
+    SineEffectModule effectB(&layerB, 2, 128);   // uint8_t: freq=2 amp=128
 
     consumer.addSource(&layerA);
     consumer.addSource(&layerB);

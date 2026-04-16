@@ -37,8 +37,9 @@ TEST_CASE("BrightnessModModule - setup registers frequency control") {
     JsonArray controls = doc["controls"].as<JsonArray>();
     REQUIRE(controls.size() == 1);
     CHECK(strcmp(controls[0]["key"] | "", "frequency") == 0);
-    CHECK(controls[0]["min"].as<float>() == doctest::Approx(0.0f));
-    CHECK(controls[0]["max"].as<float>() == doctest::Approx(5.0f));
+    CHECK(controls[0]["min"].as<int>() == 1);    // uint8_t range [1, 20] since Sprint 9
+    CHECK(controls[0]["max"].as<int>() == 20);
+    CHECK(controls[0]["integer"].as<bool>() == true);
 
     m.teardown();
     layer.teardown();
@@ -52,8 +53,8 @@ TEST_CASE("BrightnessModModule - setControl updates live frequency") {
     m.setInput("layer", &layer);
     m.setup();
 
-    m.setControl("frequency", 3.5f);
-    CHECK(m.frequency() == doctest::Approx(3.5f));
+    m.setControl("frequency", 4.0f);  // uint8_t — truncates to 4
+    CHECK(m.frequency() == 4);
 
     m.teardown();
     layer.teardown();
@@ -206,10 +207,12 @@ TEST_CASE("SineEffectModule - loop() publishes amplitude as KvStore 'brightness'
     m.setInput("layer", &layer);
     m.setup();
 
-    m.setControl("amplitude", 0.5f);
+    // amplitude is uint8_t 0-255; 128 normalises to ~0.502 brightness
+    m.setControl("amplitude", 128.0f);
     m.loop();
 
-    CHECK(kv.getFloat("brightness", -1.0f) == doctest::Approx(0.5f));
+    float brightness = kv.getFloat("brightness", -1.0f);
+    CHECK(brightness == doctest::Approx(128.0f / 255.0f).epsilon(0.01f));
 
     m.teardown();
     layer.teardown();
@@ -253,21 +256,20 @@ TEST_CASE("Phase 9 pipeline - SineEffect publishes brightness, BrightnessMod rea
     Channel* ch = consumer.readyChannel();
     REQUIRE(ch != nullptr);
 
-    // BrightnessMod output: brightness=0.0, frequency=0 → sin=0 → pixel=0.
-    // Sine output with amplitude=0.0 → all pixels = (0+1)*127.5 = 127.
-    // Average of p1 and p2 ≈ 63-64.
-    CHECK(ch->pixels[0].r <= 70);  // at most ~64
+    // BrightnessMod output: brightness=0.0, frequency=0 → all pixels 0.
+    // Sine output with amplitude=0: RGB formula gives 0 * (sin+1) * 127.5 = 0 for all channels.
+    // Average of p1 and p2 = 0.
+    CHECK(ch->pixels[0].r <= 70);
 
-    // Now set amplitude to 1.0 and tick again.
-    sine.setControl("amplitude", 1.0f);
-    sine.loop();   // publishes brightness=1.0
-    bmod.loop();   // reads 1.0 → midrange pixels (~127)
+    // Set amplitude to 200 (uint8_t, ampF≈0.78) and tick again.
+    sine.setControl("amplitude", 200.0f);
+    sine.loop();   // publishes brightness≈0.78
+    bmod.loop();   // reads ~0.78 → vivid pixels visible in r channel
     consumer.loop();
 
     ch = consumer.readyChannel();
     REQUIRE(ch != nullptr);
-    // Sine (amp=1, freq=1, tick=2): varies; bmod (freq=0): ~127 each pixel.
-    // At pixel (0,0): sine = 1.0*sin(0+0+2)=sin(2)≈0.909 → c≈243; bmod ≈ 127. avg≈185.
+    // Sine r channel at (0,0): 0.78*(sin(2)+1)*127.5 ≈ 190; bmod r: 0.78*127.5 ≈ 99. avg≈145.
     // Just verify consumer has non-trivial (non-zero) output.
     bool anyNonZero = false;
     for (uint32_t i = 0; i < 4u * 4u; ++i)

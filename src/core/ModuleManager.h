@@ -141,6 +141,11 @@ public:
         if (legacyPath && legacyPath[0]) configLegacyPath_ = legacyPath;
     }
 
+    // Disable all state file I/O (read and write).
+    // Call before setup() in tests to prevent state files from contaminating
+    // production state/ directories or from picking up stale production state.
+    void disableStatePersistence() { inhibitState_ = true; }
+
 private:
     // Per-module entry: owns the instance and records its original config so it
     // can be re-serialised into state/modulemanager.json by saveState().
@@ -160,6 +165,9 @@ private:
     // Config file paths — overridable via setConfigPaths() for tests.
     const char* configStatePath_  = "state/modulemanager.json";
     const char* configLegacyPath_ = "modules.json";
+
+    // When true, all state file reads and writes are skipped (tests only).
+    bool        inhibitState_     = false;
 
     // Displayed as a read-only "module_count" control in the UI.
     uint32_t moduleCount_ = 0;

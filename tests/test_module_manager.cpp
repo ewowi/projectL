@@ -57,12 +57,12 @@ TEST_CASE("SineEffectModule - setProps and saveState/loadState round-trip") {
     // Apply construction-time props
     {
         JsonDocument doc;
-        doc["frequency"] = 2.5f;
-        doc["amplitude"] = 0.8f;
+        doc["frequency"] = 3;    // uint8_t: integer values since Sprint 9 Part G
+        doc["amplitude"] = 200;
         m.setProps(doc.as<JsonObjectConst>());
     }
-    CHECK(m.frequency() == doctest::Approx(2.5f));
-    CHECK(m.amplitude() == doctest::Approx(0.8f));
+    CHECK(m.frequency() == 3);
+    CHECK(m.amplitude() == 200);
 
     // Save state
     JsonDocument saved;
@@ -72,8 +72,8 @@ TEST_CASE("SineEffectModule - setProps and saveState/loadState round-trip") {
     SineEffectModule m2;
     m2.loadState(saved.as<JsonObjectConst>());
 
-    CHECK(m2.frequency() == doctest::Approx(2.5f));
-    CHECK(m2.amplitude() == doctest::Approx(0.8f));
+    CHECK(m2.frequency() == 3);
+    CHECK(m2.amplitude() == 200);
 }
 
 // ---- ModuleManager ----------------------------------------------------------

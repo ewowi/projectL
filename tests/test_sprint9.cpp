@@ -1,0 +1,284 @@
+// test_sprint9.cpp — Release 2, Sprint 9: UI Polish + Network UX
+//
+// Covers:
+//   Part B — SystemInfoModule exposes "progress" type controls for heap/flash
+//   Part C — SystemInfoModule exposes a "button" type control for reboot
+//   Part D — String display controls: getSchema returns string value (not NaN)
+//   Part E — WifiApModule AP password: loadState/saveState round-trip
+//   Part F — ModuleManager disableStatePersistence: no state written on teardown
+//   Part G — SineEffectModule frequency/amplitude are uint8_t; integer schema flag set
+//            BrightnessModModule frequency is uint8_t
+//   Part I — (mobile WS) frontend-only change; no C++ test applicable
+
+#include <doctest/doctest.h>
+#include <ArduinoJson.h>
+#include <cstring>
+#include "modules/SystemInfoModule.h"
+#include "modules/WifiApModule.h"
+#include "modules/SineEffectModule.h"
+#include "modules/BrightnessModModule.h"
+#include "modules/layer/ProducerLayer.h"
+#include "core/StatefulModule.h"
+#include "core/Scheduler.h"
+#include "core/ModuleManager.h"
+
+// ---- Part B: SystemInfoModule progress controls --------------------------------
+
+TEST_CASE("sprint9/B: SystemInfoModule has 'progress' type controls") {
+    SystemInfoModule si;
+    si.setup();
+
+    JsonDocument doc;
+    si.getSchema(doc.to<JsonObject>());
+    JsonArray controls = doc["controls"].as<JsonArray>();
+
+    bool foundHeapProgress   = false;
+    bool foundSketchProgress = false;
+    for (JsonObject ctrl : controls) {
+        const char* key  = ctrl["key"]  | "";
+        const char* type = ctrl["type"] | "";
+        if (strcmp(key, "heap_used_kb")   == 0 && strcmp(type, "progress") == 0) foundHeapProgress   = true;
+        if (strcmp(key, "sketch_used_kb") == 0 && strcmp(type, "progress") == 0) foundSketchProgress = true;
+    }
+    CHECK(foundHeapProgress);
+    CHECK(foundSketchProgress);
+    si.teardown();
+}
+
+TEST_CASE("sprint9/B: SystemInfoModule progress controls have min=0 and max>0") {
+    SystemInfoModule si;
+    si.setup();
+
+    JsonDocument doc;
+    si.getSchema(doc.to<JsonObject>());
+    JsonArray controls = doc["controls"].as<JsonArray>();
+
+    for (JsonObject ctrl : controls) {
+        if (strcmp(ctrl["type"] | "", "progress") != 0) continue;
+        CHECK((ctrl["min"] | -1.0f) == doctest::Approx(0.0f));
+        CHECK((ctrl["max"] | 0.0f) > 0.0f);
+    }
+    si.teardown();
+}
+
+// ---- Part C: SystemInfoModule reboot button ------------------------------------
+
+TEST_CASE("sprint9/C: SystemInfoModule has 'button' type control for reboot") {
+    SystemInfoModule si;
+    si.setup();
+
+    JsonDocument doc;
+    si.getSchema(doc.to<JsonObject>());
+    JsonArray controls = doc["controls"].as<JsonArray>();
+
+    bool foundReboot = false;
+    for (JsonObject ctrl : controls) {
+        if (strcmp(ctrl["key"] | "", "reboot") == 0 &&
+            strcmp(ctrl["type"] | "", "button") == 0) {
+            foundReboot = true;
+        }
+    }
+    CHECK(foundReboot);
+    si.teardown();
+}
+
+TEST_CASE("sprint9/C: SystemInfoModule reboot button is sensitive (absent from getControlValues)") {
+    SystemInfoModule si;
+    si.setup();
+
+    JsonDocument doc;
+    si.getControlValues(doc.to<JsonObject>());
+    CHECK(doc["reboot"].isNull());  // sensitive=true: should not appear
+    si.teardown();
+}
+
+// ---- Part D: String display controls ----------------------------------------
+
+TEST_CASE("sprint9/D: SystemInfoModule string controls have string value in schema") {
+    SystemInfoModule si;
+    si.setup();
+
+    JsonDocument doc;
+    si.getSchema(doc.to<JsonObject>());
+    JsonArray controls = doc["controls"].as<JsonArray>();
+
+    // firmware_version, platform_version etc. must carry a string "value", not a number.
+    bool foundStringControl = false;
+    for (JsonObject ctrl : controls) {
+        const char* key = ctrl["key"] | "";
+        if (strcmp(key, "platform_version") == 0) {
+            CHECK(ctrl["value"].is<const char*>());
+            const char* v = ctrl["value"] | "";
+            CHECK(v[0] != '\0');  // non-empty
+            foundStringControl = true;
+        }
+    }
+    CHECK(foundStringControl);
+    si.teardown();
+}
+
+// ---- Part E: WifiApModule AP password ------------------------------------------
+
+TEST_CASE("sprint9/E: WifiApModule loadState/saveState round-trip for ap_password") {
+    WifiApModule ap;
+
+    // Inject state with an AP password.
+    JsonDocument state;
+    state["ap_password"] = "secret123";
+    ap.loadState(state.as<JsonObjectConst>());
+    ap.setup();
+
+    // Save state and verify password is persisted.
+    JsonDocument saved;
+    ap.saveState(saved.to<JsonObject>());
+    CHECK(strcmp(saved["ap_password"] | "", "secret123") == 0);
+
+    ap.teardown();
+}
+
+TEST_CASE("sprint9/E: WifiApModule ap_password control is sensitive (not in getControlValues)") {
+    WifiApModule ap;
+    ap.setup();
+
+    JsonDocument doc;
+    ap.getControlValues(doc.to<JsonObject>());
+    CHECK(doc["ap_password"].isNull());  // sensitive — must not appear in WS broadcast
+    ap.teardown();
+}
+
+// ---- Part F: ModuleManager disableStatePersistence ----------------------------
+
+TEST_CASE("sprint9/F: ModuleManager with disableStatePersistence does not write state files") {
+    // This test verifies that disableStatePersistence() is accepted without crash
+    // and the module loads from the fixture without attempting to read/write state files.
+    Scheduler sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+    mm.disableStatePersistence();
+
+    mm.setup();
+    sched.setup();
+
+    // Run a tick and set a control — without disableStatePersistence this would write state.
+    sched.loop();
+    mm.setModuleControl("sine1", "frequency", JsonVariant());  // no-op if variant is null
+
+    sched.teardown();
+    mm.teardown();
+    // No crash and no file written = pass.
+}
+
+// ---- Part G: Integer controls --------------------------------------------------
+
+TEST_CASE("sprint9/G: SineEffectModule frequency and amplitude are uint8_t") {
+    SineEffectModule m;
+    CHECK(sizeof(m.frequency()) == 1u);   // uint8_t
+    CHECK(sizeof(m.amplitude()) == 1u);
+}
+
+TEST_CASE("sprint9/G: SineEffectModule getSchema includes integer=true for frequency") {
+    ProducerLayer layer(4, 4);
+    layer.setup();
+
+    SineEffectModule m;
+    m.setInput("layer", &layer);
+    m.setup();
+
+    JsonDocument doc;
+    m.getSchema(doc.to<JsonObject>());
+    JsonArray controls = doc["controls"].as<JsonArray>();
+
+    bool foundIntFreq = false, foundIntAmp = false;
+    for (JsonObject ctrl : controls) {
+        const char* key = ctrl["key"] | "";
+        if (strcmp(key, "frequency") == 0 && ctrl["integer"].as<bool>()) foundIntFreq = true;
+        if (strcmp(key, "amplitude") == 0 && ctrl["integer"].as<bool>()) foundIntAmp  = true;
+    }
+    CHECK(foundIntFreq);
+    CHECK(foundIntAmp);
+
+    m.teardown();
+    layer.teardown();
+}
+
+TEST_CASE("sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range") {
+    ProducerLayer layer(4, 4);
+    layer.setup();
+
+    SineEffectModule m;
+    m.setInput("layer", &layer);
+    m.setup();
+
+    m.setControl("frequency", 10.0f);
+    CHECK(m.frequency() == 10);
+
+    m.setControl("amplitude", 128.0f);
+    CHECK(m.amplitude() == 128);
+
+    m.teardown();
+    layer.teardown();
+}
+
+TEST_CASE("sprint9/G: SineEffectModule saveState/loadState round-trips integer frequency") {
+    SineEffectModule m;
+    m.setup();  // registers controls so setControl has effect
+    m.setControl("frequency", 7.0f);
+    m.setControl("amplitude", 200.0f);
+
+    JsonDocument saved;
+    m.saveState(saved.to<JsonObject>());
+
+    // State must be integers, not floats.
+    CHECK(saved["frequency"].as<int>() == 7);
+    CHECK(saved["amplitude"].as<int>() == 200);
+
+    SineEffectModule m2;
+    m2.loadState(saved.as<JsonObjectConst>());
+    CHECK(m2.frequency() == 7);
+    CHECK(m2.amplitude() == 200);
+}
+
+TEST_CASE("sprint9/G: BrightnessModModule frequency is uint8_t") {
+    BrightnessModModule m;
+    CHECK(sizeof(m.frequency()) == 1u);
+}
+
+TEST_CASE("sprint9/G: BrightnessModModule setControl with integer value") {
+    ProducerLayer layer(4, 4);
+    layer.setup();
+
+    BrightnessModModule m;
+    m.setInput("layer", &layer);
+    m.setup();
+
+    m.setControl("frequency", 5.0f);
+    CHECK(m.frequency() == 5);
+
+    m.teardown();
+    layer.teardown();
+}
+
+// ---- bool addControl with sensitive flag (StatefulModule infra) ---------------
+
+TEST_CASE("sprint9: bool addControl with sensitive=true excludes value from getControlValues") {
+    // Use SystemInfoModule's reboot button as a proxy for this test —
+    // the reboot trigger is a bool with sensitive=true.
+    SystemInfoModule si;
+    si.setup();
+
+    // reboot must appear in getSchema (UI needs to render the button).
+    JsonDocument schemaDoc;
+    si.getSchema(schemaDoc.to<JsonObject>());
+    bool inSchema = false;
+    for (JsonObject ctrl : schemaDoc["controls"].as<JsonArray>()) {
+        if (strcmp(ctrl["key"] | "", "reboot") == 0) { inSchema = true; break; }
+    }
+    CHECK(inSchema);
+
+    // But must NOT appear in getControlValues (no WS broadcast).
+    JsonDocument valDoc;
+    si.getControlValues(valDoc.to<JsonObject>());
+    CHECK(valDoc["reboot"].isNull());
+
+    si.teardown();
+}

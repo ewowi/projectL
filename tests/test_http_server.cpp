@@ -95,8 +95,8 @@ TEST_CASE("SineEffectModule - setControl updates frequency live") {
     m.setInput("layer", &layer);
     m.setup();
 
-    m.setControl("frequency", 3.75f);
-    CHECK(m.frequency() == doctest::Approx(3.75f));
+    m.setControl("frequency", 4.0f);  // uint8_t — use integer value
+    CHECK(m.frequency() == 4);
 
     m.teardown();
     layer.teardown();
@@ -110,9 +110,9 @@ TEST_CASE("SineEffectModule - setControl ignores unknown key") {
     m.setInput("layer", &layer);
     m.setup();
 
-    const float before = m.frequency();
+    const uint8_t before = m.frequency();
     m.setControl("nonexistent_key", 99.0f);
-    CHECK(m.frequency() == doctest::Approx(before));  // unchanged
+    CHECK(m.frequency() == before);  // unchanged
 
     m.teardown();
     layer.teardown();
@@ -230,9 +230,10 @@ TEST_CASE("ModuleManager - getModulesJson reflects live value after setModuleCon
     mm.setup();
     sched.setup();
 
-    // Mutate sine1.frequency to a value distinct from the default (1.0).
+    // Mutate sine1.frequency to a value distinct from the default (1).
+    // frequency is uint8_t since Sprint 9 — use integer value.
     JsonDocument vdoc;
-    vdoc.set(2.5f);
+    vdoc.set(5.0f);
     REQUIRE(mm.setModuleControl("sine1", "frequency", vdoc.as<JsonVariantConst>()));
 
     // getModulesJson reads live fields via pointer — must reflect the new value
@@ -240,17 +241,17 @@ TEST_CASE("ModuleManager - getModulesJson reflects live value after setModuleCon
     JsonDocument out;
     mm.getModulesJson(out.to<JsonArray>());
 
-    float liveFreq = -1.0f;
+    int liveFreq = -1;
     for (JsonObject entry : out.as<JsonArray>()) {
         if (strcmp(entry["id"] | "", "sine1") != 0) continue;
         for (JsonObject ctrl : entry["controls"].as<JsonArray>()) {
             if (strcmp(ctrl["key"] | "", "frequency") == 0) {
-                liveFreq = ctrl["value"].as<float>();
+                liveFreq = ctrl["value"].as<int>();
                 break;
             }
         }
     }
-    CHECK(liveFreq == doctest::Approx(2.5f));
+    CHECK(liveFreq == 5);
 
     sched.teardown();
     mm.teardown();
@@ -275,8 +276,9 @@ TEST_CASE("ModuleManager - flushIfDirty writes state file when debounce is 0") {
     mm.setup();
     sched.setup();
 
+    // frequency is uint8_t since Sprint 9 — use integer value
     JsonDocument vdoc;
-    vdoc.set(3.77f);
+    vdoc.set(7.0f);
     REQUIRE(mm.setModuleControl("dbt1", "frequency", vdoc.as<JsonVariantConst>()));
     mm.flushIfDirty();
 
@@ -287,7 +289,7 @@ TEST_CASE("ModuleManager - flushIfDirty writes state file when debounce is 0") {
                          std::istreambuf_iterator<char>());
     JsonDocument stateDoc;
     REQUIRE_FALSE(deserializeJson(stateDoc, content));
-    CHECK(stateDoc["frequency"].as<float>() == doctest::Approx(3.77f));
+    CHECK(stateDoc["frequency"].as<int>() == 7);
 
     sched.teardown();
     mm.teardown();

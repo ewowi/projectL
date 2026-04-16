@@ -179,16 +179,19 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         }
     }
 
-    // Pass 3: load persisted state for all modules.
-    for (auto& entry : owned_) {
-        std::string statePath = std::string("state/") + entry.id + ".json";
-        std::string stateJson = readFile(statePath.c_str());
-        if (!stateJson.empty()) {
-            JsonDocument stateDoc;
-            if (!deserializeJson(stateDoc, stateJson)) {
-                entry.module->loadState(stateDoc.as<JsonObjectConst>());
-                LOG_STATE("[ModuleManager] state %s -> %s\n",
-                          statePath.c_str(), stateJson.c_str());
+    // Pass 3: load persisted state for all modules (skipped when inhibitState_ is set).
+    if (!inhibitState_) {
+        for (auto& entry : owned_) {
+            std::string statePath = std::string("state/") + entry.id + ".json";
+            std::string stateJson = readFile(statePath.c_str());
+            if (!stateJson.empty()) {
+                JsonDocument stateDoc;
+                if (!deserializeJson(stateDoc, stateJson)) {
+                    entry.module->loadState(stateDoc.as<JsonObjectConst>());
+                    entry.module->loadBaseState(stateDoc.as<JsonObjectConst>());
+                    LOG_STATE("[ModuleManager] state %s -> %s\n",
+                              statePath.c_str(), stateJson.c_str());
+                }
             }
         }
     }
@@ -214,12 +217,15 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
 }
 
 void ModuleManager::saveAllState() {
+    if (inhibitState_) return;  // tests only — skip all file writes
+
     makeDirectory("state");
 
     for (auto& entry : owned_) {
         JsonDocument stateDoc;
         JsonObject   stateObj = stateDoc.to<JsonObject>();
         entry.module->saveState(stateObj);
+        entry.module->saveBaseState(stateObj);
 
         if (stateObj.size() > 0) {
             std::string output;
@@ -297,12 +303,14 @@ bool ModuleManager::addModule(const char* type, const char* id,
     }
 
     // Load any pre-existing saved state (e.g. a module that was removed earlier).
-    std::string statePath = std::string("state/") + id + ".json";
-    std::string stateJson = readFile(statePath.c_str());
-    if (!stateJson.empty()) {
-        JsonDocument stateDoc;
-        if (!deserializeJson(stateDoc, stateJson))
-            m->loadState(stateDoc.as<JsonObjectConst>());
+    if (!inhibitState_) {
+        std::string statePath = std::string("state/") + id + ".json";
+        std::string stateJson = readFile(statePath.c_str());
+        if (!stateJson.empty()) {
+            JsonDocument stateDoc;
+            if (!deserializeJson(stateDoc, stateJson))
+                m->loadState(stateDoc.as<JsonObjectConst>());
+        }
     }
 
     // runSetup() instead of setup(): recursively sets up any children this

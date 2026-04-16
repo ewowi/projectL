@@ -7,7 +7,7 @@
   {
     "id": "sine1",
     "type": "SineEffectModule",
-    "props": { "frequency": 1.0, "amplitude": 1.0 },
+    "props": { "frequency": 1, "amplitude": 255 },
     "inputs": { "layer": "producer1" },
     "parent_id": "producer1"
   },

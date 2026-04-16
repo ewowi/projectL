@@ -218,8 +218,9 @@ TEST_CASE("SineEffectModule - getSchema exposes frequency and amplitude") {
         if (strcmp(key, "frequency") == 0) {
             foundFreq = true;
             CHECK(strcmp(c["type"] | "", "slider") == 0);
-            CHECK(c["min"].as<float>() == doctest::Approx(0.0f));
-            CHECK(c["max"].as<float>() == doctest::Approx(5.0f));
+            CHECK(c["min"].as<int>() == 1);    // uint8_t range [1, 20] since Sprint 9
+            CHECK(c["max"].as<int>() == 20);
+            CHECK(c["integer"].as<bool>() == true);
         }
         if (strcmp(key, "amplitude") == 0) foundAmp = true;
     }
@@ -239,7 +240,7 @@ TEST_CASE("SineEffectModule - setControl updates live frequency") {
     m.setup();
 
     m.setControl("frequency", 3.0f);
-    CHECK(m.frequency() == doctest::Approx(3.0f));
+    CHECK(m.frequency() == 3);  // uint8_t — no Approx needed
 
     m.teardown();
     layer.teardown();

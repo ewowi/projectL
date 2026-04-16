@@ -30,32 +30,33 @@ TEST_CASE("getControlValues reflects live field values") {
     SineEffectModule m;
     m.setup();
 
-    // Set frequency via setControl
-    m.setControl("frequency", 2.5f);
+    // Set frequency via setControl (uint8_t — use integer value)
+    m.setControl("frequency", 3.0f);
 
     JsonDocument doc;
     JsonObject obj = doc.to<JsonObject>();
     m.getControlValues(obj);
 
-    CHECK(obj["frequency"].as<float>() == doctest::Approx(2.5f));
+    CHECK(obj["frequency"].as<int>() == 3);
     m.teardown();
 }
 
 TEST_CASE("getControlValues updates after second setControl") {
     SineEffectModule m;
     m.setup();
-    m.setControl("amplitude", 0.3f);
+    // amplitude is now uint8_t 0-255 (Sprint 9 Part G)
+    m.setControl("amplitude", 80.0f);
 
     JsonDocument doc;
     JsonObject obj = doc.to<JsonObject>();
     m.getControlValues(obj);
-    CHECK(obj["amplitude"].as<float>() == doctest::Approx(0.3f));
+    CHECK(obj["amplitude"].as<int>() == 80);
 
-    m.setControl("amplitude", 0.9f);
+    m.setControl("amplitude", 230.0f);
     JsonDocument doc2;
     JsonObject obj2 = doc2.to<JsonObject>();
     m.getControlValues(obj2);
-    CHECK(obj2["amplitude"].as<float>() == doctest::Approx(0.9f));
+    CHECK(obj2["amplitude"].as<int>() == 230);
     m.teardown();
 }
 
