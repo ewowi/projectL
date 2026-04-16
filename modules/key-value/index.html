@@ -1233,6 +1233,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1355,7 +1383,7 @@
 <h1 id="keyvalue-store">Key/Value Store<a class="headerlink" href="#keyvalue-store" title="Permanent link">&para;</a></h1>
 <p>The <code>KvStore</code> is a fixed-capacity, typed key/value table for inter-module communication beyond Layer references. It lives in <code>src/core/KvStore.h</code> and is accessed through a singleton.</p>
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p>Layers move bulk pixel data between effects and drivers. The key/value store moves scalar signals — a brightness level, a beat flag, a sensor reading — between any two modules without coupling them by type. A producer writes a value; a consumer reads it. No wiring in <code>modules.json</code> is required.</p>
+<p>Layers move bulk pixel data between effects and drivers. The key/value store moves scalar signals — a brightness level, a beat flag, a sensor reading — between any two modules without coupling them by type. A producer writes a value; a consumer reads it. No wiring in <code>state/modulemanager.json</code> is required.</p>
 <h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/KvStore.h&quot;</span>
 

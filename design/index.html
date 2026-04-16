@@ -666,7 +666,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#websocket-bandwidth-management-browser-focusblur" class="md-nav__link">
+  <a href="#websocket-bandwidth-management" class="md-nav__link">
     <span class="md-ellipsis">
       
         WebSocket Bandwidth Management — Browser Focus/Blur
@@ -1345,6 +1345,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1502,7 +1530,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#websocket-bandwidth-management-browser-focusblur" class="md-nav__link">
+  <a href="#websocket-bandwidth-management" class="md-nav__link">
     <span class="md-ellipsis">
       
         WebSocket Bandwidth Management — Browser Focus/Blur
@@ -1660,7 +1688,7 @@
 <tr>
 <td><code>setProps(JsonObjectConst)</code></td>
 <td>ModuleManager, before <code>setup()</code></td>
-<td>Inject construction-time parameters from <code>modules.json "props"</code></td>
+<td>Inject construction-time parameters from the <code>"props"</code> field in <code>state/modulemanager.json</code></td>
 </tr>
 <tr>
 <td><code>setInput(key, Module*)</code></td>
@@ -1749,12 +1777,12 @@
 <ul>
 <li><strong>ModuleManager is the sole owner.</strong> Even child modules live in ModuleManager's <code>owned_</code> list. A parent module never holds a <code>unique_ptr</code> to a child — it holds the child's <code>id</code> string and requests lifecycle operations through the ModuleManager API.</li>
 <li><strong>Parent modules request, ModuleManager executes.</strong> A parent calls <code>mm.addModule(type, id, props)</code> to create a child and <code>mm.removeModule(id)</code> to destroy it. The parent does not call <code>new</code> or <code>delete</code> directly.</li>
-<li><strong><code>modules.json</code> reflects runtime state.</strong> When a module is added or removed at runtime, the change is persisted to <code>modules.json</code>. The file is always the on-disk mirror of the running configuration.</li>
+<li><strong><code>state/modulemanager.json</code> reflects runtime state.</strong> When a module is added or removed at runtime, the change is persisted immediately. The file is always the on-disk mirror of the running configuration.</li>
 <li><strong>Permanence is per-module, not per-category.</strong> <code>SystemInfoModule</code> is permanently required on every platform — it has no hardware dependency and removing it breaks observability. <code>WiFiModule</code> is only relevant on hardware that has WiFi (certain ESP32 variants); it is not present on PC, rPi, or WiFi-less ESP32 boards (which may use Ethernet instead). A module declares its own <code>permanent</code> flag; the <code>"system"</code> category is a UI grouping, not a lifecycle constraint.</li>
 <li><strong>Child lifecycle follows parent lifecycle.</strong> When a parent module is torn down, it removes its children from ModuleManager before its own teardown completes. ModuleManager's teardown order must therefore support topological ordering (children before parents).</li>
 </ul>
 <p><strong>Illustrative hierarchy:</strong></p>
-<div class="highlight"><pre><span></span><code>[modules.json at boot]
+<div class="highlight"><pre><span></span><code>[state/modulemanager.json at boot]
   SystemInfoModule          (permanent on all platforms)
   WiFiModule                (present only on WiFi-capable hardware; not on PC/rPi/Ethernet-only boards)
   ProducerLayer &quot;producer1&quot; (parent, application)
@@ -1764,7 +1792,7 @@
     └─ LEDDriverModule &quot;driver1&quot;  (child of consumer1)
 </code></pre></div>
 <p><strong>What the scope in <a href="../architecture/#dynamic-module-management">architecture.md</a> covers</strong> and what is deferred:
-- <strong>Sprint 5 (Release 2):</strong> flat <code>addModule</code> / <code>removeModule</code> API on ModuleManager; REST endpoints for add/remove; <code>modules.json</code> round-trip. No parent-driven children yet.
+- <strong>Sprint 5 (Release 2):</strong> flat <code>addModule</code> / <code>removeModule</code> API on ModuleManager; REST endpoints for add/remove; <code>state/modulemanager.json</code> persistence. No parent-driven children yet.
 - <strong>Later:</strong> parent modules requesting child creation/destruction; topological teardown order; UI panel for runtime module management per parent.</p>
 <hr />
 <h2 id="naming-the-unit-module">Naming the Unit: "Module"<a class="headerlink" href="#naming-the-unit-module" title="Permanent link">&para;</a></h2>
@@ -1827,7 +1855,7 @@
 <p><strong>Serving model:</strong> the runtime always serves the frontend — a request to the root URL returns the UI; REST API paths return JSON. External hosts (desktop companion, mobile app) can also connect to one or more instances. All state changes — whether from the UI, REST, MQTT, or another Module — are handled through the state model (see <a href="../architecture/#state-persistence">State Persistence</a>).</p>
 <p><strong>Mobile:</strong> a responsive web UI with mobile detection that presents a simplified interface on small screens. Native apps communicate with the runtime over REST or MQTT.</p>
 <p><strong>Open design question:</strong> is there a cross-platform frontend library small enough to beat pure HTML/JS on footprint <em>and</em> developer ergonomics? Candidates and measurements will be evaluated in a later cycle.</p>
-<h3 id="websocket-bandwidth-management-browser-focusblur">WebSocket Bandwidth Management — Browser Focus/Blur<a class="headerlink" href="#websocket-bandwidth-management-browser-focusblur" title="Permanent link">&para;</a></h3>
+<h3 id="websocket-bandwidth-management">WebSocket Bandwidth Management — Browser Focus/Blur<a class="headerlink" href="#websocket-bandwidth-management" title="Permanent link">&para;</a></h3>
 <p>The server pushes state and pixel frames continuously (~50 Hz). When the browser tab is in the background, the browser throttles JS timers but does not pause WebSocket delivery — frames pile up in the receive buffer and waste bandwidth and CPU on both sides.</p>
 <p><strong>Decision:</strong> the frontend should pause processing (and optionally close/reopen) the WebSocket when the page is hidden, and resume when it becomes visible again.</p>
 <p><strong>Implementation:</strong> use the <a href="https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API">Page Visibility API</a>:</p>

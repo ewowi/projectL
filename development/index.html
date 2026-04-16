@@ -1344,6 +1344,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1716,7 +1744,7 @@ If complete, ask AI rdo the commit with a descriptive commit message.</p>
   <em>Pick up when:</em> the project name is final <strong>and</strong> a proof of concept runs on all platforms with CI/CD in place.</li>
 <li><strong>Health check RAM footprint.</strong> Each module implementing <code>healthReport()</code> carries a <code>char[64]</code> buffer (~64 B / ~80 B on ESP32). The fix is to pass a shared Scheduler-owned scratch buffer instead (<code>void healthReport(char* buf, size_t len)</code>), eliminating all per-module allocations. See <a href="build-and-run-01/#backlog--health-check-ram">Build and Runtime — Backlog</a>.
   <em>Pick up when:</em> module count grows past 10 and the cumulative RAM cost matters.</li>
-<li>~~<strong><code>controls_[]</code> embedded cost grows with <code>MaxControls</code>.</strong>~~ <strong>Resolved in Sprint 1c.</strong> <code>controls_[]</code> is now a heap-allocated pointer grown lazily in steps of 4 on each <code>addControl()</code> call. Modules with 0 controls (ProducerLayer, ConsumerLayer) pay nothing; modules with few controls (SineEffectModule: 2, BrightnessModModule: 1, PreviewModule: 1) allocate only what they need. <code>MaxControls</code> is gone; there is no upper bound. See <a href="../../src/core/StatefulModule.h">StatefulModule.h</a>.</li>
+<li>~~<strong><code>controls_[]</code> embedded cost grows with <code>MaxControls</code>.</strong>~~ <strong>Resolved in Sprint 1c.</strong> <code>controls_[]</code> is now a heap-allocated pointer grown lazily in steps of 4 on each <code>addControl()</code> call. Modules with 0 controls (ProducerLayer, ConsumerLayer) pay nothing; modules with few controls (SineEffectModule: 2, BrightnessModModule: 1, PreviewModule: 1) allocate only what they need. <code>MaxControls</code> is gone; there is no upper bound. See <a href="https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h">StatefulModule.h</a>.</li>
 <li><strong>Graceful shutdown / forced teardown on ESP32.</strong> <code>teardown()</code> is never called during normal Arduino operation — the device loops forever. <code>saveAllState()</code> is therefore called at the end of <code>setup()</code> to persist initial props on first boot. This covers the startup case but not runtime control changes.
   <em>Easy fix in place:</em> <code>mm.saveAllState()</code> at end of <code>setup()</code> — initial state always persisted.
   <em>Pick up when:</em> live control mutation is in place. Wire a <strong>dirty-flag + debounce timer</strong> (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.</li>
@@ -1750,7 +1778,7 @@ If complete, ask AI rdo the commit with a descriptive commit message.</p>
   <em>Pick up in:</em> Sprint 6 or the first sprint that focuses on UI polish.</p>
 </li>
 <li>
-<p><strong>FreeRTOS Core 0 dispatch.</strong> <code>Scheduler::cores_</code> vector is populated from <code>modules.json</code> <code>"core"</code> fields (Sprint 4) but modules are not yet dispatched to separate FreeRTOS tasks. The next step is <code>xTaskCreatePinnedToCore</code> — one task per core group, synchronised via the existing <code>std::atomic&lt;Channel*&gt;</code> hand-off in <code>ProducerLayer</code>. Start with the MoonLight producer/consumer split (producers on Core 1, consumers on Core 0); generalise to per-Module assignment once that runs stably. See <a href="../architecture/#multi-core-strategy-moonlight-model-vs-advanced-model">architecture.md — Multi-core Strategy</a>.
+<p><strong>FreeRTOS Core 0 dispatch.</strong> <code>Scheduler::cores_</code> vector is populated from <code>"core"</code> fields in <code>state/modulemanager.json</code> (Sprint 4) but modules are not yet dispatched to separate FreeRTOS tasks. The next step is <code>xTaskCreatePinnedToCore</code> — one task per core group, synchronised via the existing <code>std::atomic&lt;Channel*&gt;</code> hand-off in <code>ProducerLayer</code>. Start with the MoonLight producer/consumer split (producers on Core 1, consumers on Core 0); generalise to per-Module assignment once that runs stably. See <a href="../architecture/#multi-core-strategy-moonlight-model-vs-advanced-model">architecture.md — Multi-core Strategy</a>.
   <em>Pick up when:</em> WiFiModule is stable (Core 0 is already used by WiFi; pinning consumers there needs careful priority tuning).</p>
 </li>
 <li>
@@ -1766,14 +1794,14 @@ If complete, ask AI rdo the commit with a descriptive commit message.</p>
   <em>Pick up when:</em> the physical N16R8 board is available for testing.</p>
 </li>
 <li>
-<p><strong>Board farm port management.</strong> <code>platformio.ini</code> hardcodes <code>upload_port</code> / <code>monitor_port</code>; <code>.claude/esp32_port</code> stores the current session's port separately. As the farm grows, a <code>scripts/detect-ports.sh</code> should enumerate connected boards (by USB descriptor or udev rule), write a <code>ports.json</code> listing each board's port, variant, and name, and let flash/monitor commands select by name or index. See <a href="../implementation/#multi-board-ci-hardware-farm">implementation.md — Port discovery</a>.
+<p><strong>Board farm port management.</strong> <code>platformio.ini</code> hardcodes <code>upload_port</code> / <code>monitor_port</code>; <code>.claude/esp32_port</code> stores the current session's port separately. As the farm grows, a <code>scripts/detect-ports.sh</code> should enumerate connected boards (by USB descriptor or udev rule), write a <code>ports.json</code> listing each board's port, variant, and name, and let flash/monitor commands select by name or index. See <a href="../implementation/#multi-board-ci">implementation.md — Port discovery</a>.
   <em>Pick up when:</em> a second board is added to the farm.</p>
 </li>
 </ul>
 <h3 id="deferred-frontend-improvements">Deferred frontend improvements<a class="headerlink" href="#deferred-frontend-improvements" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
-<p><strong>WebSocket pause when browser tab is hidden.</strong> When the page is not visible (<code>document.hidden</code>), the server continues pushing frames that the browser queues but the UI never renders — wasting bandwidth and ESP32 CPU. Use the Page Visibility API (<code>visibilitychange</code> event) to pause WS frame processing while hidden and resume on focus. For ESP32 bandwidth budgets, closing and reopening the connection is an option; the existing reconnect backoff handles re-establishment. See <a href="../design/#websocket-bandwidth-management--browser-focusblur">design.md — WebSocket Bandwidth Management</a>.
+<p><strong>WebSocket pause when browser tab is hidden.</strong> When the page is not visible (<code>document.hidden</code>), the server continues pushing frames that the browser queues but the UI never renders — wasting bandwidth and ESP32 CPU. Use the Page Visibility API (<code>visibilitychange</code> event) to pause WS frame processing while hidden and resume on focus. For ESP32 bandwidth budgets, closing and reopening the connection is an option; the existing reconnect backoff handles re-establishment. See <a href="../design/#websocket-bandwidth-management">design.md — WebSocket Bandwidth Management</a>.
   <em>Pick up when:</em> the first user reports bandwidth or battery impact from background tabs, or when preview pixel frames make the WS stream meaningfully large.</p>
 </li>
 <li>

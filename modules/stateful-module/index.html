@@ -1222,6 +1222,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1354,7 +1382,7 @@
 <td><code>setProps(JsonObjectConst)</code></td>
 <td>ModuleManager</td>
 <td>After construction, before <code>setup()</code></td>
-<td>Inject construction-time parameters from <code>modules.json "props"</code></td>
+<td>Inject construction-time parameters from the <code>"props"</code> field in <code>state/modulemanager.json</code></td>
 </tr>
 <tr>
 <td><code>setInput(const char* key, Module*)</code></td>
@@ -1412,11 +1440,12 @@
 <div class="highlight"><pre><span></span><code><span class="c1">// src/modules/ModuleRegistrations.cpp</span>
 <span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">MyModule</span><span class="p">)</span>
 </code></pre></div>
-<p>And add it to <code>modules.json</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;my1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;MyModule&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+<p>Add it at runtime via the REST API (persists automatically to <code>state/modulemanager.json</code>):</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:80/api/modules<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;type&quot;:&quot;MyModule&quot;,&quot;id&quot;:&quot;my1&quot;,&quot;props&quot;:{&quot;width&quot;:16},&quot;inputs&quot;:{&quot;layer&quot;:&quot;producer1&quot;}}&#39;</span>
 </code></pre></div>
+<p>Or use the frontend UI's <strong>+ add child</strong> button on any parent card.</p>
 <hr />
 <h2 id="rules">Rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
 <ul>

@@ -1233,6 +1233,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1395,7 +1423,7 @@ pixel = RGB{ v→[0,255], same, same }
 </tr>
 </tbody>
 </table>
-<p><code>layer</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> entry in <code>modules.json</code>. <code>frequency</code> and <code>amplitude</code> are controls set by <code>setProps()</code> (from <code>modules.json "props"</code>) and/or <code>loadState()</code> (from <code>state/sine1.json</code>). <code>loadState</code> wins over <code>setProps</code> when a persisted value exists.</p>
+<p><code>layer</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> field in <code>state/modulemanager.json</code>. <code>frequency</code> and <code>amplitude</code> are controls set by <code>setProps()</code> (from the <code>"props"</code> field in <code>state/modulemanager.json</code>) and/or <code>loadState()</code> (from <code>state/sine1.json</code>). <code>loadState</code> wins over <code>setProps</code> when a persisted value exists.</p>
 <p>Both are persisted: <code>saveState()</code> writes <code>{"frequency": ..., "amplitude": ...}</code> to <code>state/&lt;id&gt;.json</code>.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>

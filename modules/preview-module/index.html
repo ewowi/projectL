@@ -1222,6 +1222,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1363,7 +1391,7 @@
 </tr>
 </tbody>
 </table>
-<p><code>source</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> entry in <code>modules.json</code>. <code>logEveryN</code> is a persisted control: set by <code>setProps()</code> and/or <code>loadState()</code>, saved by <code>saveState()</code> to <code>state/&lt;id&gt;.json</code>.</p>
+<p><code>source</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> field in <code>state/modulemanager.json</code>. <code>logEveryN</code> is a persisted control: set by <code>setProps()</code> and/or <code>loadState()</code>, saved by <code>saveState()</code> to <code>state/&lt;id&gt;.json</code>.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
 <p>Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels takes ~0.02 ms on ESP32 (~48 K fps) and is sub-microsecond on PC.</p>

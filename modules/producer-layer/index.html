@@ -1255,6 +1255,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1440,7 +1468,7 @@
 </tr>
 </tbody>
 </table>
-<p>Props are injected by the ModuleManager from the <code>modules.json "props"</code> object. <code>ProducerLayer</code> has no persisted state (<code>saveState</code> / <code>loadState</code> are not overridden).</p>
+<p>Props are injected by the ModuleManager from the <code>"props"</code> field in <code>state/modulemanager.json</code>. <code>ProducerLayer</code> has no persisted state (<code>saveState</code> / <code>loadState</code> are not overridden).</p>
 <hr />
 <h2 id="lifecycle">Lifecycle<a class="headerlink" href="#lifecycle" title="Permanent link">&para;</a></h2>
 <table>
@@ -1457,7 +1485,7 @@
 </tr>
 <tr>
 <td><code>setProps()</code></td>
-<td>Sets <code>width</code> and <code>height</code> from <code>modules.json "props"</code></td>
+<td>Sets <code>width</code> and <code>height</code> from the <code>"props"</code> field in <code>state/modulemanager.json</code></td>
 </tr>
 <tr>
 <td><code>setup()</code></td>

@@ -1244,6 +1244,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1404,7 +1432,7 @@
 <h2 id="release-1-sprint-7-modulemanager-and-persistence">Release 1, Sprint 7 — ModuleManager and Persistence<a class="headerlink" href="#release-1-sprint-7-modulemanager-and-persistence" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><a href="stateful-module/">StatefulModule</a></strong> — base class for all modules. Defines the <code>setProps</code> / <code>setInput</code> / <code>loadState</code> / <code>saveState</code> contract. All four modules above were migrated to this base in Release 1, Sprint 7.</li>
-<li><strong><a href="module-manager/">ModuleManager</a></strong> — runtime orchestrator. Reads <code>modules.json</code>, instantiates modules via the TypeRegistry, wires data-flow inputs, restores and persists state, and registers modules with the Scheduler.</li>
+<li><strong><a href="module-manager/">ModuleManager</a></strong> — runtime orchestrator. Reads <code>state/modulemanager.json</code>, instantiates modules via the TypeRegistry, wires data-flow inputs, restores and persists state, and registers modules with the Scheduler.</li>
 </ul>
 <hr />
 <h2 id="adding-a-module">Adding a Module<a class="headerlink" href="#adding-a-module" title="Permanent link">&para;</a></h2>

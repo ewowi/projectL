@@ -731,6 +731,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#resetting-stale-littlefs-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resetting stale LittleFS state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#platformio-python-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1367,6 +1378,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Contributor-Ready and Hardware-Expanded
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1535,6 +1574,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#resetting-stale-littlefs-state" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resetting stale LittleFS state
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#platformio-python-version" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1659,7 +1709,7 @@
 cmake<span class="w"> </span>--build<span class="w"> </span>build/pc<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-pc.log
 </code></pre></div>
 <h3 id="run-and-capture-output">Run and capture output<a class="headerlink" href="#run-and-capture-output" title="Permanent link">&para;</a></h3>
-<p>The binary reads <code>modules.json</code> from its working directory. CMake copies <code>data/modules.json</code> to <code>build/pc/modules.json</code>, so always run the binary <strong>from the <code>build/pc/</code> directory</strong>:</p>
+<p>On first boot the binary starts with an empty module list. Use <code>POST /api/modules</code> (REST) or the frontend UI to add modules; the running configuration is persisted to <code>state/modulemanager.json</code> automatically. Always run the binary <strong>from the <code>build/pc/</code> directory</strong> so state files land in <code>build/pc/state/</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>build/pc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>./projectMM<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>../../build-logs/run-pc.log
 </code></pre></div>
 <p>By default the binary runs quietly (no per-tick logging). Pass <code>--verbose</code> (or <code>-v</code>) to enable setup messages, health reports, and the timing table printed after every 1 000 ticks:</p>
@@ -1702,7 +1752,7 @@ Module                       ticks    avg ms    min ms    max ms   own fps
 </ol>
 <p><code>src/wifi_config.h</code> is in <code>.gitignore</code> and will never be committed. The build falls back to a <code>"(no wifi_config.h)"</code> placeholder if the file is absent, so the firmware compiles in CI without credentials.</p>
 <h3 id="build">Build<a class="headerlink" href="#build" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>platformio<span class="w"> </span>run<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-esp32.log
+<div class="highlight"><pre><span></span><code>~/.platformio/penv/bin/pio<span class="w"> </span>run<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-esp32.log
 grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;^(RAM|Flash):&quot;</span><span class="w"> </span>build-logs/build-esp32.log
 </code></pre></div>
 <p>These numbers grow as Modules are added. The CI step summary shows them on every run for easy tracking.</p>
@@ -1718,7 +1768,7 @@ scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.cu.usbserial-2021343
 </blockquote>
 <p>To flash and monitor interactively (VS Code / PlatformIO IDE style), use two separate steps:</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Step 1 — flash only (matches what VS Code &quot;Upload&quot; does)</span>
-~/.local/bin/pio<span class="w"> </span>run<span class="w"> </span>--environment<span class="w"> </span>esp32dev<span class="w"> </span>--target<span class="w"> </span>upload<span class="w"> </span>--upload-port<span class="w"> </span>/dev/cu.usbserial-XXXXX
+~/.platformio/penv/bin/pio<span class="w"> </span>run<span class="w"> </span>--environment<span class="w"> </span>esp32dev<span class="w"> </span>--target<span class="w"> </span>upload<span class="w"> </span>--upload-port<span class="w"> </span>/dev/cu.usbserial-XXXXX
 
 <span class="c1"># Step 2 — capture serial output (pio device monitor requires an interactive TTY;</span>
 <span class="c1">#           use the platformio Python directly for scripted/log capture use)</span>
@@ -1740,6 +1790,33 @@ scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.cu.usbserial-2021343
 Combining both targets in one <code>pio run</code> invocation works in some environments but fails when the system Python is outside PlatformIO's 3.10–3.13 range (e.g. Homebrew upgraded to 3.14+). Splitting flash and monitor avoids the version check on the monitor step.</p>
 <p><strong>Why not <code>pio device monitor</code>?</strong>
 <code>pio device monitor</code> requires an interactive TTY and fails with <code>termios.error: (19, Operation not supported)</code> in non-interactive shells (CI, Claude Code, background scripts). The <code>python3 -c serial</code> approach works in all contexts.</p>
+</blockquote>
+<h3 id="resetting-stale-littlefs-state">Resetting stale LittleFS state<a class="headerlink" href="#resetting-stale-littlefs-state" title="Permanent link">&para;</a></h3>
+<p>Flashing new firmware does <strong>not</strong> clear the LittleFS filesystem partition. If <code>state/modulemanager.json</code> was written by an older firmware (e.g. before <code>parent_id</code> was introduced, or after a schema change), the running binary will load that stale file and behave unexpectedly.</p>
+<p><strong>Symptom:</strong> modules appear without <code>parent_id</code>, hierarchy is wrong, or the UI shows modules from a previous session that no longer exist in the code.</p>
+<p><strong>Fix:</strong> upload a blank LittleFS image to wipe all state files, then re-add modules via REST.</p>
+<ol>
+<li>Ensure <code>data/</code> contains only <code>.gitkeep</code> (no JSON files) — this is the repo default.</li>
+<li>Upload a blank filesystem image:
+   <div class="highlight"><pre><span></span><code>~/.platformio/penv/bin/pio<span class="w"> </span>run<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--target<span class="w"> </span>uploadfs<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--environment<span class="w"> </span>esp32dev<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--upload-port<span class="w"> </span>/dev/cu.usbserial-XXXXX
+</code></pre></div>
+   PlatformIO builds a 1-2 KB compressed LittleFS image from the empty <code>data/</code> directory and writes it to the filesystem partition. All existing <code>state/</code> files on the device are erased.</li>
+<li>Flash the firmware (if not already done):
+   <div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-XXXXX
+</code></pre></div></li>
+<li>Re-add modules via REST:
+   <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://&lt;device-ip&gt;/api/modules<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-H<span class="w"> </span><span class="s1">&#39;Content-Type: application/json&#39;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;type&quot;:&quot;ProducerLayer&quot;,&quot;id&quot;:&quot;producer1&quot;,&quot;props&quot;:{&quot;width&quot;:16,&quot;height&quot;:16}}&#39;</span>
+<span class="c1"># repeat for each module</span>
+</code></pre></div>
+   Or use the frontend UI at <code>http://&lt;device-ip&gt;/</code>.</li>
+</ol>
+<blockquote>
+<p><strong>When to do this:</strong> when upgrading firmware on a device that already has state files from an older firmware version — e.g. a schema change, renamed field, or you simply want a clean slate. A <strong>brand-new ESP32</strong> does not need this step; LittleFS is formatted automatically on first boot and the module list starts empty.</p>
 </blockquote>
 <h3 id="platformio-python-version">PlatformIO Python version<a class="headerlink" href="#platformio-python-version" title="Permanent link">&para;</a></h3>
 <p>PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), the build will fail with:</p>
@@ -1813,8 +1890,6 @@ scripts/flash-and-monitor.sh
   main.cpp                    Entry point (PC and ESP32, #ifdef ARDUINO)
   core/                       Module, StatefulModule, Scheduler, ModuleManager, TypeRegistry
   modules/                    Module implementations + ModuleRegistrations.cpp
-data/
-  modules.json                Runtime pipeline config (copied to build dir by CMake)
 tests/
   test_scheduler.cpp          Scheduler, Module lifecycle (Release 1, Sprint 2)
   test_sine_effect.cpp        SineEffectModule, PreviewModule (Release 1, Sprint 4)
