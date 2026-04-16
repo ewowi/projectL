@@ -52,7 +52,7 @@ Returns the latest blended frame, or `nullptr` before the first `loop()`.
 | Phase | Action |
 |---|---|
 | construction | No allocation; `width` and `height` default to 0 |
-| `setProps()` | Sets `width` and `height` from `modules.json "props"` |
+| `setProps()` | Sets `width` and `height` from the `"props"` field in `state/modulemanager.json` |
 | `setInput()` | Calls `addSource()` for each `"source"` input entry |
 | `setup()` | Allocates the output pixel buffer |
 | `loop()` | Blends all sources into the buffer and publishes |

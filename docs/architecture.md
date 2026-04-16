@@ -75,7 +75,7 @@ The **ModuleManager** is a system module that owns the persistent application co
 
 **Implemented in [Release 1, Sprint 7](development/release-01.md#sprint-7-modulemanager-and-persistence).** [`src/core/ModuleManager.h`](https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h) drives a three-pass `setup()`:
 
-1. **Create** — parse `modules.json`; for each entry call `TypeRegistry::create(type)` then `setProps(props)`.
+1. **Create** — parse `state/modulemanager.json`; for each entry call `TypeRegistry::create(type)` then `setProps(props)`.
 2. **Wire** — resolve `"inputs"` references by id; call `setInput(key, sourceModule)` for each connection.
 3. **State + register** — load `state/<id>.json` if present (calls `loadState()`), then `scheduler.add()`.
 
@@ -83,18 +83,18 @@ The **ModuleManager** is a system module that owns the persistent application co
 
 **TypeRegistry** ([`src/core/TypeRegistry.h`](https://github.com/ewowi/projectMM/blob/main/src/core/TypeRegistry.h)) maps type-name strings to zero-argument factory functions. Modules self-register via the `REGISTER_MODULE(TypeName)` macro in [`src/modules/ModuleRegistrations.cpp`](https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp), which is compiled directly into each executable (not into the `core` static library) to prevent the linker from dead-stripping the static initializers.
 
-**Config file format** (`data/modules.json`): a JSON array where each object has `"id"`, `"type"`, optional `"props"` (construction-time parameters), and optional `"inputs"` (data-flow wiring by module id). Array order is the scheduler execution order.
+**Config file format** (`state/modulemanager.json`): a JSON object with a `"modules"` array. Each entry has `"id"`, `"type"`, optional `"props"` (construction-time parameters), optional `"inputs"` (data-flow wiring by module id), optional `"parent_id"`, and optional `"core"`. Array order is the scheduler execution order. The file is written automatically on first structural change (add/remove module) and on shutdown; on a fresh device it does not pre-exist and the module list starts empty.
 
 ```json
-[
-  {"id": "producer1", "type": "ProducerLayer", "props": {"width": 16, "height": 16}},
-  {"id": "sine1", "type": "SineEffectModule",
+{"modules": [
+  {"id": "producer1", "type": "ProducerLayer",    "core": 1, "props": {"width": 16, "height": 16}},
+  {"id": "sine1",     "type": "SineEffectModule", "core": 1, "parent_id": "producer1",
    "props": {"frequency": 1.0}, "inputs": {"layer": "producer1"}},
-  {"id": "consumer1", "type": "ConsumerLayer",
-   "props": {"width": 16, "height": 16}, "inputs": {"source": "producer1"}},
-  {"id": "preview1", "type": "PreviewModule", "inputs": {"source": "consumer1"}}
-]
-```
+  {"id": "consumer1", "type": "ConsumerLayer",    "core": 1, "props": {"width": 16, "height": 16},
+   "inputs": {"source": "producer1"}},
+  {"id": "preview1",  "type": "PreviewModule",    "core": 1, "parent_id": "consumer1",
+   "inputs": {"source": "consumer1"}}
+]}
 
 **State files** live at `state/<id>.json` alongside the running binary (or in LittleFS root on ESP32). The `state/` directory is created automatically on first write.
 
@@ -103,7 +103,7 @@ The **ModuleManager** is a system module that owns the persistent application co
 **Open design question — should ModuleManager be a StatefulModule?** Currently `ModuleManager` is a plain class, not a `StatefulModule` subclass. Making it one would mean:
 - "Everything is a module" holds universally — ModuleManager is visible in the UI like any other module
 - Its controls could include `module_count` (display), add/remove buttons, hot-reload toggle
-- Its config (`modules.json`) would move to `state/modulemanager.json`, consistent with all other state files
+- Its config lives at `state/modulemanager.json`, consistent with all other state files
 - Bootstrapping is unchanged: `main.cpp` creates ModuleManager directly (not via TypeRegistry) and calls `mm.setup()`, which self-registers into the Scheduler — the same pattern as today
 
 The main tension: ModuleManager *creates* all modules; making it a peer of what it manages is conceptually recursive. In practice this is resolved cleanly — `main.cpp` constructs it before anything else, so there is no circular dependency at runtime.
@@ -112,7 +112,7 @@ The main tension: ModuleManager *creates* all modules; making it a peer of what 
 
 ### Dynamic Module Management (Runtime Add/Remove) {#dynamic-module-management}
 
-`modules.json` is the **startup configuration** — it describes which modules exist at boot. It is not the only mechanism. At runtime, modules can be added and removed without reflashing.
+`state/modulemanager.json` is the **persistent configuration** — it describes which modules exist and is the on-disk mirror of the running module list. It is not the only mechanism for changing the configuration. At runtime, modules can be added and removed without reflashing.
 
 **Why this matters:**
 - Users should be able to add or remove effects, layouts, and drivers from the UI without editing JSON.
@@ -121,7 +121,7 @@ The main tension: ModuleManager *creates* all modules; making it a peer of what 
 
 **Ownership model:** ModuleManager always owns all modules via `unique_ptr`. Runtime addition and removal go through ModuleManager — no module creates another module by directly calling `new`. Parent modules request child creation/destruction through the ModuleManager API.
 
-**`modules.json` stays as the persistence layer.** When a module is added or removed at runtime, the change is written back to `modules.json` so it survives reboot. The file is the on-disk view of the running configuration, not a read-once startup script.
+**`state/modulemanager.json` is the persistence layer.** When a module is added or removed at runtime, the change is written to `state/modulemanager.json` immediately. The file is the on-disk view of the running configuration, not a read-once startup script.
 
 **Master-detail relationships (MoonLight pattern):** In [MoonLight](https://moonmodules.org/MoonLight/develop/architecture/), a Layer module owns one or more effect modules, and each effect can own one or more sub-effects. The parent module defines the child's props and wiring; the parent's `setup()` / `teardown()` drives the children's lifecycle. projectMM carries this pattern forward:
 
@@ -137,7 +137,7 @@ NetworkManager (parent)
   └─ EthernetModule  (child, created on demand)
 ```
 
-**Implementation status:** `modules.json` is parsed at boot (implemented). Runtime `addModule()` / `removeModule()` API on `ModuleManager` is planned in [Release 2 Sprint 5](development/release-02.md#sprint-5--dynamic-module-management). The `permanent` flag on `ModuleManager::Entry` (set by a field in `modules.json` or by module self-declaration) gates `removeModule` — permanent modules cannot be removed at runtime. Parent-driven child lifecycle is a later step once the flat add/remove API is stable. See also [design.md — Module Hierarchy](design.md#module-hierarchy-and-master-detail).
+**Implementation status:** `state/modulemanager.json` is loaded at boot (Release 2, Sprint 5). Runtime `addModule()` / `removeModule()` API on `ModuleManager` is implemented with REST endpoints (`POST /api/modules`, `DELETE /api/modules/<id>`). The `permanent` flag (set by module self-declaration) gates `removeModule` — permanent modules cannot be removed at runtime. `parent_id` support for hierarchy display is implemented (Release 2, Sprint 6). Parent-driven child lifecycle (parent drives children's `loop()`) is a later step. See also [design.md — Module Hierarchy](design.md#module-hierarchy-and-master-detail).
 
 ### Module Footprint Budget {#module-footprint-budget}
 
@@ -302,9 +302,9 @@ On ESP32 (dual-core), the goal is to exploit both Xtensa LX6 cores — the WiFi/
 
 **MoonLight's approach (proven, simpler):** all producer (effect) Modules run on Core 1; all consumer (driver/output) Modules run on Core 0. The atomic `Channel*` hand-off between ProducerLayer and ConsumerLayer provides the synchronisation point. This is what [MoonLight does in practice](https://moonmodules.org/MoonLight/develop/architecture/) — see also [MoonLight main.cpp](https://github.com/MoonModules/MoonLight/blob/main/src/main.cpp) for the `xTaskCreatePinnedToCore` calls. On PC and rPi the same split maps to two threads.
 
-**Advanced model (our target):** per-Module `"core"` assignment in `modules.json` — any Module can be pinned to any core. This allows finer-grained load balancing as Module count grows (e.g. pin a compute-heavy SineEffectModule to Core 1 and a fast BrightnessModModule to Core 0 to avoid head-of-line blocking). The `Scheduler` already stores a `cores_` vector alongside `modules_`; dispatch via `xTaskCreatePinnedToCore` is the missing piece.
+**Advanced model (our target):** per-Module `"core"` assignment in `state/modulemanager.json` — any Module can be pinned to any core. This allows finer-grained load balancing as Module count grows (e.g. pin a compute-heavy SineEffectModule to Core 1 and a fast BrightnessModModule to Core 0 to avoid head-of-line blocking). The `Scheduler` already stores a `cores_` vector alongside `modules_`; dispatch via `xTaskCreatePinnedToCore` is the missing piece.
 
-**Current state (Release 2, Sprint 4):** `"core"` is parsed and stored but not yet dispatched — all Modules run on Core 1. The infrastructure is in place; FreeRTOS dispatch is the next step. See [Release 2 backlog](development/index.md#deferred-implementation) and [Sprint 4 retrospective](development/release-02.md#sprint-4--multi-core-execution).
+**Current state (Release 2, Sprint 4):** `"core"` is parsed and stored but not yet dispatched — all Modules run on Core 1. The infrastructure is in place; FreeRTOS dispatch is the next step. See [Release 2 backlog](development/index.md#deferred-features) and [Sprint 4 retrospective](development/release-02.md#sprint-4--multi-core-execution).
 
 **Pragmatic path forward:** start with the MoonLight producer/consumer split (proven, two tasks, simple hand-off), then generalise to per-Module core assignment once the simpler model runs stably. Do not try to solve the general case first.
 

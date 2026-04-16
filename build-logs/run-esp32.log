@@ -1,44 +1,50 @@
 projectMM hello
 [ModuleManager] loading from state/modulemanager.json
-[ModuleManager] state state/sine1.json -> {"frequency":0.15,"amplitude":0.78}
-[ModuleManager] state state/brightness1.json -> {"frequency":0.1}
-[ModuleManager] state state/preview1.json -> {"logEveryN":1000}
 [ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=0.15 amp=0.78
+[SineEffectModule] setup freq=1.00 amp=1.00
 [ProducerLayer] setup 16x16
-[BrightnessModModule] setup freq=0.10
+[BrightnessModModule] setup freq=2.00
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
-[ModuleManager] state state/sine1.json <- {"frequency":0.15,"amplitude":0.78}
-[ModuleManager] state state/brightness1.json <- {"frequency":0.1}
-[ModuleManager] state state/preview1.json <- {"logEveryN":1000}
-[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
 [WiFi] connecting....
 [WiFi] connected: 192.168.1.234
 [WsServer] listening on ws://0.0.0.0:81
-HEALTH module=SineEffectModule tick=1 checksum=133422
-HEALTH module=BrightnessModModule tick=1 brightness=0.78 checksum=137322
-HEALTH module=PreviewModule tick=1 checksum=135270
-HEALTH module=SystemInfoModule fps=0.4 heap_free_kb=200.4 uptime_s=2 temp=51.7
-HEALTH module=SineEffectModule tick=744 checksum=123612
-HEALTH module=BrightnessModModule tick=744 brightness=0.78 checksum=100035
-HEALTH module=PreviewModule tick=744 checksum=111672
-HEALTH module=SystemInfoModule fps=99.6 heap_free_kb=200.4 uptime_s=9 temp=53.3
-[PreviewModule] tick 1000 checksum 132306
+HEALTH module=SineEffectModule tick=1 checksum=98628
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97809
+HEALTH module=SystemInfoModule fps=0.4 heap_free_kb=199.8 uptime_s=2 temp=53.3
+[PreviewModule] tick 100 checksum 98001
+[PreviewModule] tick 200 checksum 97791
+[PreviewModule] tick 300 checksum 97242
+[PreviewModule] tick 400 checksum 96723
+[PreviewModule] tick 500 checksum 96579
+HEALTH module=SineEffectModule tick=548 checksum=98019
+HEALTH module=BrightnessModModule tick=548 brightness=1.00 checksum=97572
+HEALTH module=PreviewModule tick=548 checksum=97704
+HEALTH module=SystemInfoModule fps=66.0 heap_free_kb=199.8 uptime_s=9 temp=52.8
+[PreviewModule] tick 600 checksum 96585
+[PreviewModule] tick 700 checksum 96744
+[PreviewModule] tick 800 checksum 97131
+[PreviewModule] tick 900 checksum 97668
+[PreviewModule] tick 1000 checksum 97881
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 1000    0.0006    0.0000    0.0160  1564945.2
-SineEffectModule              1000    0.3423    0.3060    0.4840    2921.7
-ProducerLayer                 1000    0.0006    0.0000    0.0050  1607717.0
-BrightnessModModule           1000    0.3244    0.2670    0.3600    3082.3
-ConsumerLayer                 1000    0.1142    0.1130    0.1420    8756.6
-PreviewModule                 1000    0.0236    0.0230    0.1880   42333.4
-SystemInfoModule              1000    0.0072    0.0010    0.4660  138792.5
---- tick ---                  1000    0.8130                        1230.0
+ProducerLayer                 1000    0.0047    0.0040    0.0120  213858.0
+SineEffectModule              1000    2.7036    0.3150    3.3700     369.9
+ProducerLayer                 1000    0.0006    0.0000    0.0040  1666666.6
+BrightnessModModule           1000    2.9913    0.3190    3.3560     334.3
+ConsumerLayer                 1000    0.1143    0.1130    0.1370    8749.6
+PreviewModule                 1000    0.0252    0.0230    0.2990   39655.8
+SystemInfoModule              1000    0.0090    0.0010    0.4670  110521.7
+--- tick ---                  1000    5.8488                         171.0
 Memory and Filesystem:
-  RAM:    123.9KB /  324.3KB ( 38.2% used)
-  FS:      24.0KB /    1.4MB (  1.7% used)
+  RAM:    124.5KB /  324.3KB ( 38.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
@@ -50,24 +56,37 @@ Module Sizes (static + dynamic footprint):
   PreviewModule                 28 B
   SystemInfoModule             272 B
   --- total ---                492 B    3840 B
-HEALTH module=SineEffectModule tick=1631 checksum=143319
-HEALTH module=BrightnessModModule tick=1631 brightness=0.78 checksum=131832
-HEALTH module=PreviewModule tick=1631 checksum=137352
-HEALTH module=SystemInfoModule fps=75.5 heap_free_kb=200.2 uptime_s=19 temp=53.3
-[PreviewModule] tick 2000 checksum 108012
+[PreviewModule] tick 1100 checksum 98073
+HEALTH module=SineEffectModule tick=1197 checksum=95847
+HEALTH module=BrightnessModModule tick=1197 brightness=1.00 checksum=97521
+HEALTH module=PreviewModule tick=1197 checksum=96579
+HEALTH module=SystemInfoModule fps=65.4 heap_free_kb=199.8 uptime_s=19 temp=53.3
+[PreviewModule] tick 1200 checksum 98178
+[PreviewModule] tick 1300 checksum 97920
+[PreviewModule] tick 1400 checksum 97518
+[PreviewModule] tick 1500 checksum 97236
+[PreviewModule] tick 1600 checksum 96852
+[PreviewModule] tick 1700 checksum 96519
+[PreviewModule] tick 1800 checksum 96603
+HEALTH module=SineEffectModule tick=1851 checksum=96096
+HEALTH module=BrightnessModModule tick=1851 brightness=1.00 checksum=97524
+HEALTH module=PreviewModule tick=1851 checksum=96726
+HEALTH module=SystemInfoModule fps=65.3 heap_free_kb=199.8 uptime_s=29 temp=53.3
+[PreviewModule] tick 1900 checksum 96864
+[PreviewModule] tick 2000 checksum 97098
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 2000    0.0006    0.0000    0.0160  1647446.5
-SineEffectModule              2000    1.4136    0.3060    3.5870     707.4
-ProducerLayer                 2000    0.0006    0.0000    0.0050  1607717.0
-BrightnessModModule           2000    0.3400    0.2670    2.4740    2941.4
-ConsumerLayer                 2000    0.1143    0.1130    0.1420    8751.1
-PreviewModule                 2000    0.0236    0.0230    0.2200   42368.4
-SystemInfoModule              2000    0.0075    0.0010    0.4660  133031.8
---- tick ---                  2000    1.9002                         526.3
+ProducerLayer                 2000    0.0047    0.0000    0.0120  214684.4
+SineEffectModule              2000    3.0161    0.3150    3.4470     331.5
+ProducerLayer                 2000    0.0006    0.0000    0.0040  1679261.1
+BrightnessModModule           2000    3.1770    0.3190    3.4320     314.8
+ConsumerLayer                 2000    0.1142    0.1130    0.1370    8752.9
+PreviewModule                 2000    0.0253    0.0230    0.3570   39484.3
+SystemInfoModule              2000    0.0091    0.0010    0.4670  110053.4
+--- tick ---                  2000    6.3470                         157.6
 Memory and Filesystem:
-  RAM:    124.0KB /  324.3KB ( 38.3% used)
-  FS:      24.0KB /    1.4MB (  1.7% used)
+  RAM:    124.5KB /  324.3KB ( 38.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
@@ -79,31 +98,33 @@ Module Sizes (static + dynamic footprint):
   PreviewModule                 28 B
   SystemInfoModule             272 B
   --- total ---                492 B    3840 B
-HEALTH module=SineEffectModule tick=2305 checksum=132684
-HEALTH module=BrightnessModModule tick=2305 brightness=0.78 checksum=42393
-HEALTH module=PreviewModule tick=2305 checksum=87327
-HEALTH module=SystemInfoModule fps=61.2 heap_free_kb=200.2 uptime_s=29 temp=53.3
-[WsServer] client #1 connected
-[WsServer] client #1 disconnected
-[WsServer] client #2 connected
-HEALTH module=SineEffectModule tick=2861 checksum=62814
-HEALTH module=BrightnessModModule tick=2861 brightness=0.78 checksum=14673
-HEALTH module=PreviewModule tick=2861 checksum=38589
-HEALTH module=SystemInfoModule fps=42.3 heap_free_kb=194.9 uptime_s=39 temp=56.1
-[PreviewModule] tick 3000 checksum 74091
+[PreviewModule] tick 2100 checksum 97494
+[PreviewModule] tick 2200 checksum 97986
+[PreviewModule] tick 2300 checksum 98127
+[PreviewModule] tick 2400 checksum 98121
+HEALTH module=SineEffectModule tick=2492 checksum=96177
+HEALTH module=BrightnessModModule tick=2492 brightness=1.00 checksum=97515
+HEALTH module=PreviewModule tick=2492 checksum=96591
+HEALTH module=SystemInfoModule fps=64.5 heap_free_kb=190.0 uptime_s=39 temp=53.3
+[PreviewModule] tick 2500 checksum 97923
+[PreviewModule] tick 2600 checksum 97518
+[PreviewModule] tick 2700 checksum 97044
+[PreviewModule] tick 2800 checksum 96690
+[PreviewModule] tick 2900 checksum 96513
+[PreviewModule] tick 3000 checksum 96594
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 3000    0.0014    0.0000    0.0320  696217.2
-SineEffectModule              3000    2.1847    0.3060   14.2330     457.7
-ProducerLayer                 3000    0.0007    0.0000    0.0070  1466275.6
-BrightnessModModule           3000    1.4405    0.2670    7.4870     694.2
-ConsumerLayer                 3000    0.1179    0.1130    1.8670    8480.1
-PreviewModule                 3000    0.0268    0.0230    0.6680   37330.6
-SystemInfoModule              3000    0.0107    0.0010    1.3390   93630.0
---- tick ---                  3000    3.7827                         264.4
+ProducerLayer                 3000    0.0047    0.0000    0.0120  214745.9
+SineEffectModule              3000    3.1397    0.3150    3.4830     318.5
+ProducerLayer                 3000    0.0006    0.0000    0.0040  1676914.5
+BrightnessModModule           3000    3.2751    0.3190    3.5250     305.3
+ConsumerLayer                 3000    0.1143    0.1130    0.1370    8752.0
+PreviewModule                 3000    0.0253    0.0230    0.3570   39588.3
+SystemInfoModule              3000    0.0092    0.0010    0.4670  108821.8
+--- tick ---                  3000    6.5688                         152.2
 Memory and Filesystem:
-  RAM:    129.3KB /  324.3KB ( 39.9% used)
-  FS:      24.0KB /    1.4MB (  1.7% used)
+  RAM:    124.5KB /  324.3KB ( 38.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
@@ -115,7 +136,13 @@ Module Sizes (static + dynamic footprint):
   PreviewModule                 28 B
   SystemInfoModule             272 B
   --- total ---                492 B    3840 B
-HEALTH module=SineEffectModule tick=3276 checksum=85197
-HEALTH module=BrightnessModModule tick=3276 brightness=0.78 checksum=122835
-HEALTH module=PreviewModule tick=3276 checksum=103794
-HEALTH module=SystemInfoModule fps=42.0 heap_free_kb=194.0 uptime_s=49 temp=57.2
+[PreviewModule] tick 3100 checksum 96858
+HEALTH module=SineEffectModule tick=3132 checksum=96006
+HEALTH module=BrightnessModModule tick=3132 brightness=1.00 checksum=97617
+HEALTH module=PreviewModule tick=3132 checksum=96624
+HEALTH module=SystemInfoModule fps=65.0 heap_free_kb=199.8 uptime_s=49 temp=53.3
+[PreviewModule] tick 3200 checksum 97167
+[PreviewModule] tick 3300 checksum 97557
+[PreviewModule] tick 3400 checksum 98106
+[PreviewModule] tick 3500 checksum 98256
+[PreviewModule] tick 3600 checksum 98073

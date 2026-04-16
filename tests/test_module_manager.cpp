@@ -212,8 +212,7 @@ TEST_CASE("ModuleManager - removeModule happy path") {
     size_t before = sched.moduleCount();
 
     // "pv1" (PreviewModule) is not permanent — should be removable.
-    bool ok = mm.removeModule("pv1");
-    REQUIRE(ok);
+    REQUIRE(mm.removeModule("pv1") == RemoveResult::Ok);
     CHECK(sched.moduleCount() == before - 1);
     CHECK(mm.findById("pv1") == nullptr);
 
@@ -222,33 +221,20 @@ TEST_CASE("ModuleManager - removeModule happy path") {
     std::remove(kTmpConfig);
 }
 
-TEST_CASE("ModuleManager - removeModule not found returns false") {
+TEST_CASE("ModuleManager - removeModule not found returns NotFound") {
     Scheduler     sched;
     ModuleManager mm(sched);
     mm.setConfigPaths("/dev/null", "nonexistent_legacy.json");
     mm.setup();
     sched.setup();
 
-    CHECK_FALSE(mm.removeModule("no_such_module"));
+    CHECK(mm.removeModule("no_such_module") == RemoveResult::NotFound);
 
     sched.teardown();
     mm.teardown();
 }
 
 TEST_CASE("ModuleManager - removeModule permanent module rejected") {
-    // ModuleManager has no permanent child modules by default in the test config,
-    // so we test by subclassing StatefulModule inline.
-    // Instead: create a fresh ModuleManager with no config, add a non-permanent
-    // module, verify it CAN be removed; then verify a permanent module cannot.
-    //
-    // Since we cannot easily inject a permanent child without a custom module type,
-    // we verify ModuleManager itself cannot be removed (it IS permanent), which
-    // is tested via isPermanent() above.  The removeModule() permanent guard is
-    // exercised by checking that calling removeModule on a module whose isPermanent()
-    // returns true is blocked — verified here via a module that overrides it.
-    //
-    // For now: confirm that the module_count display control reports the correct
-    // count after add and remove.
     writeTmpConfig();
 
     Scheduler     sched;
@@ -262,10 +248,135 @@ TEST_CASE("ModuleManager - removeModule permanent module rejected") {
     mm.addModule("ProducerLayer", "p_tmp");
     CHECK(sched.moduleCount() == countBefore + 1);
 
-    mm.removeModule("p_tmp");
+    CHECK(mm.removeModule("p_tmp") == RemoveResult::Ok);
     CHECK(sched.moduleCount() == countBefore);
 
     sched.teardown();
     mm.teardown();
     std::remove(kTmpConfig);
+}
+
+// ---- Sprint 6: parent_id hierarchy ------------------------------------------
+
+TEST_CASE("TypeRegistry - getTypes returns all registered type names") {
+    std::vector<std::string> types;
+    TypeRegistry::instance().getTypes(types);
+    CHECK_FALSE(types.empty());
+
+    // All known types from the test config must appear.
+    bool hasProducer = false, hasSine = false, hasConsumer = false;
+    for (const auto& t : types) {
+        if (t == "ProducerLayer")    hasProducer = true;
+        if (t == "SineEffectModule") hasSine     = true;
+        if (t == "ConsumerLayer")    hasConsumer = true;
+    }
+    CHECK(hasProducer);
+    CHECK(hasSine);
+    CHECK(hasConsumer);
+}
+
+TEST_CASE("ModuleManager - addModule with valid parent_id succeeds") {
+    writeTmpConfig();
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kTmpConfig);
+    mm.setup();
+    sched.setup();
+
+    // "p1" exists — using it as parent should succeed.
+    JsonDocument propsDoc;
+    propsDoc["width"]  = 4;
+    propsDoc["height"] = 4;
+    bool ok = mm.addModule("ProducerLayer", "p_child",
+                           propsDoc.as<JsonObjectConst>(),
+                           JsonObjectConst{}, 1, "p1");
+    REQUIRE(ok);
+    CHECK(mm.findById("p_child") != nullptr);
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kTmpConfig);
+}
+
+TEST_CASE("ModuleManager - addModule with invalid parent_id rejected") {
+    writeTmpConfig();
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kTmpConfig);
+    mm.setup();
+    sched.setup();
+
+    bool ok = mm.addModule("ProducerLayer", "p_orphan",
+                           JsonObjectConst{}, JsonObjectConst{}, 1, "no_such_parent");
+    CHECK_FALSE(ok);
+    CHECK(mm.findById("p_orphan") == nullptr);
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kTmpConfig);
+}
+
+TEST_CASE("ModuleManager - removeModule with children returns HasChildren") {
+    writeTmpConfig();
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kTmpConfig);
+    mm.setup();
+    sched.setup();
+
+    // Add a child of p1.
+    mm.addModule("ProducerLayer", "p_kid",
+                 JsonObjectConst{}, JsonObjectConst{}, 1, "p1");
+    REQUIRE(mm.findById("p_kid") != nullptr);
+
+    // p1 now has a child — must not be removable.
+    CHECK(mm.removeModule("p1") == RemoveResult::HasChildren);
+
+    // After removing the child, p1 should be removable.
+    REQUIRE(mm.removeModule("p_kid") == RemoveResult::Ok);
+    CHECK(mm.removeModule("p1") == RemoveResult::Ok);
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kTmpConfig);
+}
+
+static const char* kParentConfig = "test_mm_parent_tmp.json";
+
+static void writeParentConfig() {
+    std::ofstream f(kParentConfig);
+    f << R"([
+  {"id":"root1","type":"ProducerLayer","props":{"width":4,"height":4}},
+  {"id":"child1","type":"SineEffectModule","props":{"frequency":1.0,"amplitude":1.0},"inputs":{"layer":"root1"},"parent_id":"root1"}
+])";
+}
+
+TEST_CASE("ModuleManager - parent_id round-tripped through getModulesJson") {
+    writeParentConfig();
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kParentConfig);
+    mm.setup();
+    sched.setup();
+
+    JsonDocument doc;
+    mm.getModulesJson(doc.to<JsonArray>());
+    JsonArray arr = doc.as<JsonArray>();
+
+    bool foundChild = false;
+    for (JsonObject obj : arr) {
+        if (strcmp(obj["id"] | "", "child1") == 0) {
+            foundChild = true;
+            CHECK(strcmp(obj["parent_id"] | "", "root1") == 0);
+        }
+    }
+    CHECK(foundChild);
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kParentConfig);
 }

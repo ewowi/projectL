@@ -16,7 +16,7 @@ All four methods have default no-op implementations, so a module only overrides 
 
 | Method | Called by | When | Purpose |
 |---|---|---|---|
-| `setProps(JsonObjectConst)` | ModuleManager | After construction, before `setup()` | Inject construction-time parameters from `modules.json "props"` |
+| `setProps(JsonObjectConst)` | ModuleManager | After construction, before `setup()` | Inject construction-time parameters from the `"props"` field in `state/modulemanager.json` |
 | `setInput(const char* key, Module*)` | ModuleManager | After `setProps()`, before `setup()` | Wire a named data-flow input to another module |
 | `loadState(JsonObjectConst)` | ModuleManager | After `setInput()`, before `setup()` | Restore persisted controls from `state/<id>.json` |
 | `saveState(JsonObject) const` | ModuleManager | On `teardown()` and end of `setup()` | Serialise current controls to `state/<id>.json` |
@@ -66,13 +66,15 @@ Then register it so the ModuleManager can instantiate it by name:
 REGISTER_MODULE(MyModule)
 ```
 
-And add it to `modules.json`:
+Add it at runtime via the REST API (persists automatically to `state/modulemanager.json`):
 
-```json
-{ "id": "my1", "type": "MyModule",
-  "props":  { "width": 16 },
-  "inputs": { "layer": "producer1" } }
+```sh
+curl -X POST http://localhost:80/api/modules \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"MyModule","id":"my1","props":{"width":16},"inputs":{"layer":"producer1"}}'
 ```
+
+Or use the frontend UI's **+ add child** button on any parent card.
 
 ---
 

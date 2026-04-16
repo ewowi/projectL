@@ -38,7 +38,7 @@ Returns the latest completed frame, or `nullptr` before the first `publish()`.
 | `width` | `setProps` | 0 | Buffer width in pixels; must be set before `setup()` |
 | `height` | `setProps` | 0 | Buffer height in pixels; must be set before `setup()` |
 
-Props are injected by the ModuleManager from the `modules.json "props"` object. `ProducerLayer` has no persisted state (`saveState` / `loadState` are not overridden).
+Props are injected by the ModuleManager from the `"props"` field in `state/modulemanager.json`. `ProducerLayer` has no persisted state (`saveState` / `loadState` are not overridden).
 
 ---
 
@@ -47,7 +47,7 @@ Props are injected by the ModuleManager from the `modules.json "props"` object. 
 | Phase | Action |
 |---|---|
 | construction | No allocation; `width` and `height` default to 0 |
-| `setProps()` | Sets `width` and `height` from `modules.json "props"` |
+| `setProps()` | Sets `width` and `height` from the `"props"` field in `state/modulemanager.json` |
 | `setup()` | Allocates both pixel buffers (`new RGB[width * height]` × 2) |
 | `loop()` | No-op |
 | `teardown()` | Deletes both pixel buffers; clears `readyChannel()` to `nullptr` |

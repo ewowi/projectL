@@ -25,7 +25,7 @@ pixel = RGB{ v→[0,255], same, same }
 | `frequency` | `setProps` / `loadState` | 1.0 | Spatial + temporal frequency of the sine wave |
 | `amplitude` | `setProps` / `loadState` | 1.0 | Amplitude (1.0 = full range 0–255) |
 
-`layer` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` entry in `modules.json`. `frequency` and `amplitude` are controls set by `setProps()` (from `modules.json "props"`) and/or `loadState()` (from `state/sine1.json`). `loadState` wins over `setProps` when a persisted value exists.
+`layer` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` field in `state/modulemanager.json`. `frequency` and `amplitude` are controls set by `setProps()` (from the `"props"` field in `state/modulemanager.json`) and/or `loadState()` (from `state/sine1.json`). `loadState` wins over `setProps` when a persisted value exists.
 
 Both are persisted: `saveState()` writes `{"frequency": ..., "amplitude": ...}` to `state/<id>.json`.
 

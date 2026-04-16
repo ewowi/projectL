@@ -91,6 +91,9 @@ void ModuleManager::saveState(JsonObject state) const {
         obj["type"] = e.type;
         obj["core"] = e.core;
 
+        if (!e.parentId.empty())
+            obj["parent_id"] = e.parentId;
+
         if (!e.propsJson.empty() && e.propsJson != "{}") {
             JsonDocument tmp;
             if (!deserializeJson(tmp, e.propsJson))
@@ -119,7 +122,7 @@ void ModuleManager::healthReport(char* buf, size_t len) const {
 // ---------------------------------------------------------------------------
 
 // Three-pass instantiation from a JSON array of module configs.
-// Each config entry: { "id", "type", "props"?, "inputs"?, "core"? }
+// Each config entry: { "id", "type", "props"?, "inputs"?, "core"?, "parent_id"? }
 void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
     // Pass 1: create all modules and apply construction-time props.
     for (JsonObjectConst obj : arr) {
@@ -136,7 +139,8 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         if (obj["props"].is<JsonObjectConst>())
             m->setProps(obj["props"].as<JsonObjectConst>());
 
-        uint8_t core = obj["core"] | uint8_t(1);
+        uint8_t     core     = obj["core"]      | uint8_t(1);
+        std::string parentId = obj["parent_id"] | std::string("");
 
         std::string propsJson, inputsJson;
         serializeJson(obj["props"],  propsJson);
@@ -144,7 +148,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
 
         owned_.push_back({std::string(id), std::string(type),
                           std::unique_ptr<StatefulModule>(m), core,
-                          propsJson, inputsJson});
+                          propsJson, inputsJson, parentId});
     }
 
     // Pass 2: resolve input wiring.
@@ -228,7 +232,7 @@ void ModuleManager::saveManagerState() {
 
 bool ModuleManager::addModule(const char* type, const char* id,
                               JsonObjectConst props, JsonObjectConst inputs,
-                              uint8_t core) {
+                              uint8_t core, const char* parentId) {
     // Acquire the scheduler lock FIRST (outer) to prevent races with loop().
     std::lock_guard<std::mutex> sk(schedulerMutex_);
 
@@ -236,6 +240,11 @@ bool ModuleManager::addModule(const char* type, const char* id,
         std::lock_guard<std::mutex> lk(controlMutex_);
         if (findById(id)) {
             LOG_SETUP("[ModuleManager] addModule: id '%s' already exists\n", id);
+            return false;
+        }
+        // Validate parent exists if specified.
+        if (parentId && parentId[0] && !findById(parentId)) {
+            LOG_SETUP("[ModuleManager] addModule: parent_id '%s' not found\n", parentId);
             return false;
         }
     }
@@ -281,18 +290,20 @@ bool ModuleManager::addModule(const char* type, const char* id,
         std::lock_guard<std::mutex> lk(controlMutex_);
         owned_.push_back({std::string(id), std::string(type),
                           std::unique_ptr<StatefulModule>(m), core,
-                          propsJson, inputsJson});
+                          propsJson, inputsJson,
+                          std::string(parentId ? parentId : "")});
         moduleCount_ = (uint32_t)owned_.size();
     }
 
     // Persist the updated module list immediately (structural change, no debounce).
     saveManagerState();
 
-    LOG_SETUP("[ModuleManager] added module id='%s' type='%s'\n", id, type);
+    LOG_SETUP("[ModuleManager] added module id='%s' type='%s' parent='%s'\n",
+              id, type, parentId ? parentId : "");
     return true;
 }
 
-bool ModuleManager::removeModule(const char* id) {
+RemoveResult ModuleManager::removeModule(const char* id) {
     // Acquire the scheduler lock FIRST (outer) to prevent races with loop().
     std::lock_guard<std::mutex> sk(schedulerMutex_);
 
@@ -303,7 +314,15 @@ bool ModuleManager::removeModule(const char* id) {
 
         if (owned_[i].module->isPermanent()) {
             LOG_SETUP("[ModuleManager] removeModule: '%s' is permanent\n", id);
-            return false;
+            return RemoveResult::Permanent;
+        }
+
+        // Reject if any module has this one as its parent.
+        for (const auto& e : owned_) {
+            if (e.parentId == id) {
+                LOG_SETUP("[ModuleManager] removeModule: '%s' has children — remove children first\n", id);
+                return RemoveResult::HasChildren;
+            }
         }
 
         StatefulModule* m = owned_[i].module.get();
@@ -315,11 +334,11 @@ bool ModuleManager::removeModule(const char* id) {
         saveManagerState();
 
         LOG_SETUP("[ModuleManager] removed module id='%s'\n", id);
-        return true;
+        return RemoveResult::Ok;
     }
 
     LOG_SETUP("[ModuleManager] removeModule: id '%s' not found\n", id);
-    return false;
+    return RemoveResult::NotFound;
 }
 
 // ---------------------------------------------------------------------------
@@ -335,18 +354,30 @@ StatefulModule* ModuleManager::findById(const std::string& id) const {
 void ModuleManager::getModulesJson(JsonArray out) const {
     std::lock_guard<std::mutex> lk(controlMutex_);
 
-    // Prepend ModuleManager itself.
+    // Prepend ModuleManager itself (always a root, always permanent).
     {
         JsonObject obj = out.add<JsonObject>();
-        obj["id"] = kId;
+        obj["id"]        = kId;
+        obj["type"]      = "ModuleManager";
+        obj["permanent"] = true;
         getSchema(obj);
     }
 
     for (const auto& entry : owned_) {
         JsonObject obj = out.add<JsonObject>();
-        obj["id"] = entry.id;
+        obj["id"]        = entry.id;
+        obj["type"]      = entry.type;
+        obj["permanent"] = entry.module->isPermanent();
+        if (!entry.parentId.empty())
+            obj["parent_id"] = entry.parentId;
         entry.module->getSchema(obj);
     }
+}
+
+void ModuleManager::getTypesJson(JsonArray out) const {
+    std::vector<std::string> types;
+    TypeRegistry::instance().getTypes(types);
+    for (const auto& t : types) out.add(t);  // pass std::string so ArduinoJson copies the content
 }
 
 void ModuleManager::getStateJson(JsonArray out) const {

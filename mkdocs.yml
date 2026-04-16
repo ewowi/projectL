@@ -56,6 +56,7 @@ nav:
     - Release 1 — Build and Runtime Results: development/build-and-run-01.md
     - Release 2 — Observable, Testable, and Contributor-Ready: development/release-02.md
     - Release 2 — Build and Runtime Results: development/build-and-run-02.md
+    - Release 3 — Contributor-Ready and Hardware-Expanded: development/release-03.md
 
 markdown_extensions:
   - admonition

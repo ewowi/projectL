@@ -8,7 +8,8 @@
     "id": "sine1",
     "type": "SineEffectModule",
     "props": { "frequency": 1.0, "amplitude": 1.0 },
-    "inputs": { "layer": "producer1" }
+    "inputs": { "layer": "producer1" },
+    "parent_id": "producer1"
   },
   {
     "id": "producer2",
@@ -19,7 +20,8 @@
     "id": "brightness1",
     "type": "BrightnessModModule",
     "props": { "frequency": 2.0 },
-    "inputs": { "layer": "producer2" }
+    "inputs": { "layer": "producer2" },
+    "parent_id": "producer2"
   },
   {
     "id": "consumer1",
@@ -31,7 +33,8 @@
     "id": "preview1",
     "type": "PreviewModule",
     "props": { "logEveryN": 100 },
-    "inputs": { "source": "consumer1" }
+    "inputs": { "source": "consumer1" },
+    "parent_id": "consumer1"
   },
   {
     "id": "sysinfo1",

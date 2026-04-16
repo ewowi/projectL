@@ -173,7 +173,7 @@ TEST_CASE("snapshot pixel values are non-zero after SineEffectModule runs") {
 TEST_CASE("getStateJson returns one entry per module") {
     Scheduler sched;
     ModuleManager mm(sched);
-    mm.setConfigPaths("/dev/null", "data/modules.json");
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
     mm.setup();
     sched.setup();
 
@@ -194,7 +194,7 @@ TEST_CASE("getStateJson returns one entry per module") {
 TEST_CASE("getStateJson entries have id, controls, and timing fields") {
     Scheduler sched;
     ModuleManager mm(sched);
-    mm.setConfigPaths("/dev/null", "data/modules.json");
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
     mm.setup();
     sched.setup();
     sched.loop();
@@ -219,7 +219,7 @@ TEST_CASE("getStateJson entries have id, controls, and timing fields") {
 TEST_CASE("getStateJson timing fps is positive after one tick") {
     Scheduler sched;
     ModuleManager mm(sched);
-    mm.setConfigPaths("/dev/null", "data/modules.json");
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
     mm.setup();
     sched.setup();
     sched.loop();
@@ -243,7 +243,7 @@ TEST_CASE("getStateJson timing fps is positive after one tick") {
 TEST_CASE("getStateJson control values reflect live state") {
     Scheduler sched;
     ModuleManager mm(sched);
-    mm.setConfigPaths("/dev/null", "data/modules.json");
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
     mm.setup();
     sched.setup();
 
@@ -273,7 +273,7 @@ TEST_CASE("getStateJson control values reflect live state") {
 TEST_CASE("pixelSnapshot returns true for consumer1 after one tick") {
     Scheduler sched;
     ModuleManager mm(sched);
-    mm.setConfigPaths("/dev/null", "data/modules.json");
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
     mm.setup();
     sched.setup();
     sched.loop();
@@ -290,7 +290,7 @@ TEST_CASE("pixelSnapshot returns true for consumer1 after one tick") {
 TEST_CASE("pixelSnapshot returns false for unknown module id") {
     Scheduler sched;
     ModuleManager mm(sched);
-    mm.setConfigPaths("/dev/null", "data/modules.json");
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
     mm.setup();
     sched.setup();
     sched.loop();

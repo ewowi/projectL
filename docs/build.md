@@ -45,7 +45,7 @@ cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
 
 ### Run and capture output
 
-The binary reads `modules.json` from its working directory. CMake copies `data/modules.json` to `build/pc/modules.json`, so always run the binary **from the `build/pc/` directory**:
+On first boot the binary starts with an empty module list. Use `POST /api/modules` (REST) or the frontend UI to add modules; the running configuration is persisted to `state/modulemanager.json` automatically. Always run the binary **from the `build/pc/` directory** so state files land in `build/pc/state/`:
 
 ```sh
 cd build/pc && ./projectMM 2>&1 | tee ../../build-logs/run-pc.log
@@ -114,7 +114,7 @@ The firmware connects to WiFi. Credentials are kept out of the repo:
 ### Build
 
 ```sh
-platformio run 2>&1 | tee build-logs/build-esp32.log
+~/.platformio/penv/bin/pio run 2>&1 | tee build-logs/build-esp32.log
 grep -E "^(RAM|Flash):" build-logs/build-esp32.log
 ```
 
@@ -138,7 +138,7 @@ To flash and monitor interactively (VS Code / PlatformIO IDE style), use two sep
 
 ```sh
 # Step 1 — flash only (matches what VS Code "Upload" does)
-~/.local/bin/pio run --environment esp32dev --target upload --upload-port /dev/cu.usbserial-XXXXX
+~/.platformio/penv/bin/pio run --environment esp32dev --target upload --upload-port /dev/cu.usbserial-XXXXX
 
 # Step 2 — capture serial output (pio device monitor requires an interactive TTY;
 #           use the platformio Python directly for scripted/log capture use)
@@ -161,6 +161,38 @@ EOF
 >
 > **Why not `pio device monitor`?**
 > `pio device monitor` requires an interactive TTY and fails with `termios.error: (19, Operation not supported)` in non-interactive shells (CI, Claude Code, background scripts). The `python3 -c serial` approach works in all contexts.
+
+### Resetting stale LittleFS state
+
+Flashing new firmware does **not** clear the LittleFS filesystem partition. If `state/modulemanager.json` was written by an older firmware (e.g. before `parent_id` was introduced, or after a schema change), the running binary will load that stale file and behave unexpectedly.
+
+**Symptom:** modules appear without `parent_id`, hierarchy is wrong, or the UI shows modules from a previous session that no longer exist in the code.
+
+**Fix:** upload a blank LittleFS image to wipe all state files, then re-add modules via REST.
+
+1. Ensure `data/` contains only `.gitkeep` (no JSON files) — this is the repo default.
+2. Upload a blank filesystem image:
+   ```sh
+   ~/.platformio/penv/bin/pio run \
+     --target uploadfs \
+     --environment esp32dev \
+     --upload-port /dev/cu.usbserial-XXXXX
+   ```
+   PlatformIO builds a 1-2 KB compressed LittleFS image from the empty `data/` directory and writes it to the filesystem partition. All existing `state/` files on the device are erased.
+3. Flash the firmware (if not already done):
+   ```sh
+   scripts/flash-and-monitor.sh /dev/cu.usbserial-XXXXX
+   ```
+4. Re-add modules via REST:
+   ```sh
+   curl -X POST http://<device-ip>/api/modules \
+     -H 'Content-Type: application/json' \
+     -d '{"type":"ProducerLayer","id":"producer1","props":{"width":16,"height":16}}'
+   # repeat for each module
+   ```
+   Or use the frontend UI at `http://<device-ip>/`.
+
+> **When to do this:** when upgrading firmware on a device that already has state files from an older firmware version — e.g. a schema change, renamed field, or you simply want a clean slate. A **brand-new ESP32** does not need this step; LittleFS is formatted automatically on first boot and the module list starts empty.
 
 ### PlatformIO Python version
 
@@ -225,8 +257,6 @@ src/
   main.cpp                    Entry point (PC and ESP32, #ifdef ARDUINO)
   core/                       Module, StatefulModule, Scheduler, ModuleManager, TypeRegistry
   modules/                    Module implementations + ModuleRegistrations.cpp
-data/
-  modules.json                Runtime pipeline config (copied to build dir by CMake)
 tests/
   test_scheduler.cpp          Scheduler, Module lifecycle (Release 1, Sprint 2)
   test_sine_effect.cpp        SineEffectModule, PreviewModule (Release 1, Sprint 4)

@@ -53,7 +53,7 @@ struct TestServer {
         , server(kHttpPort)
         , ws(kWsPort)
     {
-        mm.setConfigPaths("/dev/null", "data/modules.json");
+        mm.setConfigPaths("/dev/null", "tests/test_modules.json");
     }
 
     ~TestServer() { stop(); }
@@ -123,6 +123,14 @@ private:
         server.onGet("/api/modules", [this](const std::string&) {
             JsonDocument doc;
             mm.getModulesJson(doc.to<JsonArray>());
+            std::string body;
+            serializeJson(doc, body);
+            return HttpResponse{200, "application/json", body};
+        });
+
+        server.onGet("/api/types", [this](const std::string&) {
+            JsonDocument doc;
+            mm.getTypesJson(doc.to<JsonArray>());
             std::string body;
             serializeJson(doc, body);
             return HttpResponse{200, "application/json", body};
@@ -224,6 +232,36 @@ TEST_CASE("integration/A: POST /api/control with malformed JSON returns 400") {
                         "application/json");
     REQUIRE(res);
     CHECK(res->status == 400);
+}
+
+TEST_CASE("integration/A: GET /api/types returns array of known type names") {
+    TestServer srv;
+    srv.start();
+
+    httplib::Client cli("127.0.0.1", TestServer::kHttpPort);
+    auto res = cli.Get("/api/types");
+    REQUIRE(res);
+    CHECK(res->status == 200);
+    CHECK(res->get_header_value("Content-Type").find("application/json") != std::string::npos);
+
+    JsonDocument doc;
+    REQUIRE_FALSE(deserializeJson(doc, res->body));
+    REQUIRE(doc.is<JsonArray>());
+    JsonArray arr = doc.as<JsonArray>();
+    CHECK(arr.size() > 0);
+
+    // Well-known types registered in ModuleRegistrations.cpp must be present.
+    bool hasProducer = false, hasSine = false, hasConsumer = false;
+    for (JsonVariant v : arr) {
+        const char* t = v.as<const char*>();
+        if (!t) continue;
+        if (strcmp(t, "ProducerLayer")    == 0) hasProducer = true;
+        if (strcmp(t, "SineEffectModule") == 0) hasSine     = true;
+        if (strcmp(t, "ConsumerLayer")    == 0) hasConsumer = true;
+    }
+    CHECK(hasProducer);
+    CHECK(hasSine);
+    CHECK(hasConsumer);
 }
 
 // ===========================================================================

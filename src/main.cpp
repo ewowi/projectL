@@ -45,6 +45,15 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
         return HttpResponse{200, "application/json", body};
     });
 
+    // GET /api/types — list all registered module type names for the UI picker.
+    server.onGet("/api/types", [&mm](const std::string&) {
+        JsonDocument doc;
+        mm.getTypesJson(doc.to<JsonArray>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
     server.onPost("/api/control", [&mm](const std::string& body) {
         JsonDocument doc;
         if (deserializeJson(doc, body)) {
@@ -58,22 +67,24 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     });
 
     // POST /api/modules — add a module at runtime.
-    // Body: { "type": "SineEffectModule", "id": "sine2", "props": {...}, "inputs": {...} }
+    // Body: { "type": "SineEffectModule", "id": "sine2", "parent_id": "producer1",
+    //         "props": {...}, "inputs": {...} }
     server.onPost("/api/modules", [&mm](const std::string& body) {
         JsonDocument doc;
         if (deserializeJson(doc, body))
             return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
-        const char* type = doc["type"] | "";
-        const char* id   = doc["id"]   | "";
+        const char* type     = doc["type"]      | "";
+        const char* id       = doc["id"]        | "";
+        const char* parentId = doc["parent_id"] | "";
         if (!type[0] || !id[0])
             return HttpResponse{400, "application/json", R"({"ok":false,"error":"type and id required"})"};
         uint8_t core = doc["core"] | uint8_t(1);
         bool ok = mm.addModule(type, id,
                                doc["props"].as<JsonObjectConst>(),
                                doc["inputs"].as<JsonObjectConst>(),
-                               core);
+                               core, parentId);
         return HttpResponse{ok ? 201 : 409, "application/json",
-                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists or unknown type"})"};
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists, unknown type, or invalid parent"})"};
     });
 
     // DELETE /api/modules/<id> — remove a module at runtime.
@@ -82,9 +93,16 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
         std::string id = path.size() > strlen(prefix) ? path.substr(strlen(prefix)) : "";
         if (id.empty())
             return HttpResponse{400, "application/json", R"({"ok":false,"error":"id required"})"};
-        bool ok = mm.removeModule(id.c_str());
-        return HttpResponse{ok ? 200 : 404, "application/json",
-                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found or permanent"})"};
+        switch (mm.removeModule(id.c_str())) {
+            case RemoveResult::Ok:
+                return HttpResponse{200, "application/json", R"({"ok":true})"};
+            case RemoveResult::HasChildren:
+                return HttpResponse{409, "application/json", R"({"ok":false,"error":"module has children — remove children first"})"};
+            case RemoveResult::Permanent:
+                return HttpResponse{403, "application/json", R"({"ok":false,"error":"permanent module"})"};
+            default:
+                return HttpResponse{404, "application/json", R"({"ok":false,"error":"not found"})"};
+        }
     });
 }
 
@@ -168,6 +186,15 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
         return HttpResponse{200, "application/json", body};
     });
 
+    // GET /api/types — list all registered module type names for the UI picker.
+    server.onGet("/api/types", [&mm](const std::string&) {
+        JsonDocument doc;
+        mm.getTypesJson(doc.to<JsonArray>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
     server.onPost("/api/control", [&mm](const std::string& body) {
         JsonDocument doc;
         if (deserializeJson(doc, body)) {
@@ -181,22 +208,24 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     });
 
     // POST /api/modules — add a module at runtime.
-    // Body: { "type": "SineEffectModule", "id": "sine2", "props": {...}, "inputs": {...} }
+    // Body: { "type": "SineEffectModule", "id": "sine2", "parent_id": "producer1",
+    //         "props": {...}, "inputs": {...} }
     server.onPost("/api/modules", [&mm](const std::string& body) {
         JsonDocument doc;
         if (deserializeJson(doc, body))
             return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
-        const char* type = doc["type"] | "";
-        const char* id   = doc["id"]   | "";
+        const char* type     = doc["type"]      | "";
+        const char* id       = doc["id"]        | "";
+        const char* parentId = doc["parent_id"] | "";
         if (!type[0] || !id[0])
             return HttpResponse{400, "application/json", R"({"ok":false,"error":"type and id required"})"};
         uint8_t core = doc["core"] | uint8_t(1);
         bool ok = mm.addModule(type, id,
                                doc["props"].as<JsonObjectConst>(),
                                doc["inputs"].as<JsonObjectConst>(),
-                               core);
+                               core, parentId);
         return HttpResponse{ok ? 201 : 409, "application/json",
-                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists or unknown type"})"};
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists, unknown type, or invalid parent"})"};
     });
 
     // DELETE /api/modules/<id> — remove a module at runtime.
@@ -205,9 +234,16 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
         std::string id = path.size() > strlen(prefix) ? path.substr(strlen(prefix)) : "";
         if (id.empty())
             return HttpResponse{400, "application/json", R"({"ok":false,"error":"id required"})"};
-        bool ok = mm.removeModule(id.c_str());
-        return HttpResponse{ok ? 200 : 404, "application/json",
-                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found or permanent"})"};
+        switch (mm.removeModule(id.c_str())) {
+            case RemoveResult::Ok:
+                return HttpResponse{200, "application/json", R"({"ok":true})"};
+            case RemoveResult::HasChildren:
+                return HttpResponse{409, "application/json", R"({"ok":false,"error":"module has children — remove children first"})"};
+            case RemoveResult::Permanent:
+                return HttpResponse{403, "application/json", R"({"ok":false,"error":"permanent module"})"};
+            default:
+                return HttpResponse{404, "application/json", R"({"ok":false,"error":"not found"})"};
+        }
     });
 }
 

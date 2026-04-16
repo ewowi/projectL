@@ -22,3 +22,8 @@ StatefulModule* TypeRegistry::create(const char* typeName) const {
 bool TypeRegistry::hasType(const char* typeName) const {
     return factories_.count(typeName) > 0;
 }
+
+void TypeRegistry::getTypes(std::vector<std::string>& out) const {
+    out.clear();
+    for (const auto& kv : factories_) out.push_back(kv.first);
+}

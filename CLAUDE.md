@@ -52,7 +52,7 @@ Control Interfaces (REST, MQTT, WebSocket)
   ↓
 Module Runtime (Core)
   ├─ Scheduler        — hot path: calls loop() on each module in sequence
-  ├─ ModuleManager    — reads modules.json, instantiates/wires/owns all modules
+  ├─ ModuleManager    — reads state/modulemanager.json, instantiates/wires/owns all modules
   ├─ TypeRegistry     — factory registry (type-name string → factory lambda)
   └─ StatefulModule   — base class with setProps/setInput/loadState/saveState
   ↓
@@ -71,8 +71,9 @@ SineEffectModule → ProducerLayer (pixel buffer) → ConsumerLayer (blends) →
 - `src/modules/` — Module implementations; `ModuleRegistrations.cpp` contains all `REGISTER_MODULE()` calls
 - `src/modules/layer/` — ProducerLayer, ConsumerLayer, RGB, Channel
 - `tests/test_phase*.cpp` — doctest cases, one file per implementation phase
-- `data/modules.json` — runtime config: which modules to instantiate, props, input wiring
-- `data/state/<id>.json` — persisted controls per module (auto-created on first run)
+- `state/modulemanager.json` — persistent module list: id, type, props, inputs, parent_id, core (auto-written on first structural change; gitignored)
+- `state/<id>.json` — persisted controls per module (auto-written on teardown or control change; gitignored)
+- `tests/test_modules.json` — test fixture: reference pipeline used by integration/HTTP/WS tests
 - `docs/` — architecture.md, design.md, standards-and-guidelines.md, build.md, implementation.md
 - `docs/development/` — development history: process, backlog, release documents (release-01.md, ...)
 
@@ -83,7 +84,7 @@ SineEffectModule → ProducerLayer (pixel buffer) → ConsumerLayer (blends) →
 2. Default constructor only — no constructor arguments; config is injected before `setup()`
 3. Override `setProps()`, `setInput()`, `loadState()`, `saveState()` as needed
 4. Add `REGISTER_MODULE(TypeName)` in `src/modules/ModuleRegistrations.cpp`
-5. Wire in `data/modules.json` under the `"modules"` array
+5. Add at runtime via `POST /api/modules` or the frontend UI (persists to `state/modulemanager.json`)
 6. Write tests in `tests/`
 7. Add a doc page in `docs/modules/`
 
@@ -92,14 +93,11 @@ SineEffectModule → ProducerLayer (pixel buffer) → ConsumerLayer (blends) →
 REGISTER_MODULE(MyModule)  // in ModuleRegistrations.cpp
 ```
 
-**modules.json wiring pattern:**
-```json
-{
-  "id": "sine1",
-  "type": "SineEffectModule",
-  "props": { "speed": 1.5 },
-  "inputs": { "layer": "producer1" }
-}
+**Runtime wiring pattern** (via REST):
+```sh
+curl -X POST http://localhost:80/api/modules \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"SineEffectModule","id":"sine1","props":{"speed":1.5},"inputs":{"layer":"producer1"}}'
 ```
 
 ## Critical Constraints

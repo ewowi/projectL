@@ -29,7 +29,7 @@
 ## Release 1, Sprint 7 — ModuleManager and Persistence
 
 - **[StatefulModule](stateful-module.md)** — base class for all modules. Defines the `setProps` / `setInput` / `loadState` / `saveState` contract. All four modules above were migrated to this base in Release 1, Sprint 7.
-- **[ModuleManager](module-manager.md)** — runtime orchestrator. Reads `modules.json`, instantiates modules via the TypeRegistry, wires data-flow inputs, restores and persists state, and registers modules with the Scheduler.
+- **[ModuleManager](module-manager.md)** — runtime orchestrator. Reads `state/modulemanager.json`, instantiates modules via the TypeRegistry, wires data-flow inputs, restores and persists state, and registers modules with the Scheduler.
 
 ---
 

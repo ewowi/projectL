@@ -1,6 +1,6 @@
 # Release 3 — Contributor-Ready and Hardware-Expanded
 
-> **Theme:** Release 2 proved the system *works* at runtime. Release 3 makes it *accessible* — to new contributors who want to add a module, to users who want to configure WiFi from the UI without reflashing, and to the wider ESP32 hardware ecosystem (S3, P4, multi-board CI).
+> **Theme:** Release 2 proved the system *works* at runtime. Release 3 makes it *accessible* — to new contributors who want to add a module, to users who want to configure WiFi from the UI without reflashing, to the wider ESP32 hardware ecosystem (S3, P4, multi-board CI), and to developers who want clear per-module test visibility.
 
 ---
 
@@ -11,12 +11,13 @@
 | New contributors need a guided path to add a module | Sprint 1 (Developer Onboarding) |
 | WiFi credentials baked into firmware; not configurable from UI | Sprint 2 (WiFiModule — carried from Release 2) |
 | Build and test only proven on one ESP32 variant | Sprint 3 (Multi-board and Hardware-Expanded CI) |
+| Test results not visible in CI summary, docs site, or live UI | Sprint 4 (Test Visibility and Website Integration — carried from Release 2) |
 
 ---
 
-## Sprint 1 — Developer Onboarding
+## Sprint 1 — Developer Onboarding {#sprint-1}
 
-*Carried from [Release 2 Sprint 6](release-02.md#sprint-6--developer-onboarding) — deferred to allow Release 2 to focus on module management and module hierarchy.*
+*Carried from [Release 2 Sprint 6](release-02.md#sprint-6--parent-child-module-hierarchy) — deferred to allow Release 2 to focus on module management and module hierarchy.*
 
 ### Scope
 
@@ -33,7 +34,7 @@ Steps covered:
 2. Declare controls with `addControl()`
 3. Override `setInput()` if data-flow wiring is needed
 4. Register with `REGISTER_MODULE()` in `ModuleRegistrations.cpp`
-5. Wire in `data/modules.json` (or use `POST /api/modules` at runtime)
+5. Add at runtime via `POST /api/modules` or the frontend UI (persists to `state/modulemanager.json`)
 6. Write a test in `tests/test_<name>.cpp`, add to `tests/CMakeLists.txt`
 7. Add a doc page in `docs/modules/<name>.md` and register in `mkdocs.yml`
 
@@ -41,7 +42,7 @@ Each step shows the actual code. The guide ends with: "run `cmake --build build/
 
 **Part B — Module scaffold script:**
 
-`scripts/new-module.py <ModuleName>` generates a minimal compilable stub: header with lifecycle stubs, one placeholder `addControl` call, registration entry, test file skeleton, and doc page skeleton. The script prints a `modules.json` snippet for the developer to add manually (or use `POST /api/modules`). Generated files are intentionally sparse — enough to compile and register, not enough to hide design decisions.
+`scripts/new-module.py <ModuleName>` generates a minimal compilable stub: header with lifecycle stubs, one placeholder `addControl` call, registration entry, test file skeleton, and doc page skeleton. The script prints a `POST /api/modules` curl command the developer can run to register the module at runtime. Generated files are intentionally sparse — enough to compile and register, not enough to hide design decisions.
 
 **Part C — Development process documentation:**
 
@@ -68,9 +69,9 @@ Covers:
 
 ---
 
-## Sprint 2 — WiFiModule
+## Sprint 2 — WiFiModule {#sprint-2}
 
-*Carried from [Release 2 Sprint 8](release-02.md#sprint-8--wifi-module-and-multi-board-testing) Parts A and B — deferred to keep Release 2 focused on module management and hierarchy.*
+*Carried from [Release 2 Sprint 8](release-02.md#sprint-8) Parts A and B — deferred to keep Release 2 focused on module management and hierarchy.*
 
 ### Scope
 
@@ -110,9 +111,9 @@ Add `"sensitive": true` to `ControlDescriptor`:
 
 ---
 
-## Sprint 3 — Multi-board and Hardware-Expanded CI
+## Sprint 3 — Multi-board and Hardware-Expanded CI {#sprint-3}
 
-*Carried from [Release 2 Sprint 8](release-02.md#sprint-8--wifi-module-and-multi-board-testing) Part C — deferred until the USB hub rig is assembled and a second board variant is available.*
+*Carried from [Release 2 Sprint 8](release-02.md#sprint-8) Part C — deferred until the USB hub rig is assembled and a second board variant is available.*
 
 ### Scope
 
@@ -135,6 +136,44 @@ Run a full build-and-flash-and-capture cycle on both classic ESP32 and S3; recor
 **Definition of Done:**
 - `[env:esp32s3]` builds cleanly in CI
 - Both boards flash and run; per-board footprint + timing captured in `build-and-run-03.md`
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
+## Sprint 4 — Test Visibility and Website Integration {#sprint-4}
+
+*Carried from [Release 2 Sprint 7](release-02.md#sprint-7) — deferred to keep Release 2 focused on module hierarchy and loop management.*
+
+### Scope
+
+**Goal:** make test results visible — to developers reviewing a PR, to contributors evaluating project health, and to end users who want to know whether a feature works on their hardware.
+
+**Part A — Test results in the CI summary and on the website:**
+
+The `test-results.json` from Release 2 Sprint 3 is consumed by a new CI step that renders it as a Markdown table in the GitHub Actions job summary — alongside the existing footprint report. Format: one row per test suite with pass/fail count and total duration.
+
+On the documentation site (MkDocs), a new `docs/test-results.md` page embeds the latest test results from `build-logs/test-results.json` via a pre-build script that renders the JSON to Markdown. Updated on every push to `main`.
+
+**Part B — Per-module test status on module doc pages:**
+
+Each module doc page gains a small "Test status" section: which test file covers it, how many cases, and whether the last CI run passed. Generated from `test-results.json` at doc-build time.
+
+**Part C — Frontend test panel:**
+
+A collapsible "Tests" panel in `index.html` shows live module health checks — the same data the `HEALTH` log lines produce, formatted as a table with green/red indicators. Driven by the existing WebSocket state push; no new endpoints needed.
+
+**Definition of Done:**
+- CI job summary shows test pass/fail table next to footprint report
+- `docs/test-results.md` on docs site shows latest results, updated by CI
+- Module doc pages show per-module test status
+- Frontend "Tests" panel shows live health check state for all modules
 
 ### Result
 

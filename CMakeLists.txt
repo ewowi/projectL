@@ -80,9 +80,6 @@ target_link_libraries(projectMM PRIVATE core httplib)
 add_dependencies(projectMM frontend_bundle)
 target_compile_definitions(projectMM PRIVATE FIRMWARE_VERSION="0.9.1" BUILD_TARGET="PC")
 
-# Copy modules.json to build directory so the binary finds it at runtime.
-configure_file(data/modules.json ${CMAKE_BINARY_DIR}/modules.json COPYONLY)
-
 # Tests
 enable_testing()
 add_subdirectory(tests)

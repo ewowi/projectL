@@ -4,7 +4,7 @@ The `KvStore` is a fixed-capacity, typed key/value table for inter-module commun
 
 ## Purpose
 
-Layers move bulk pixel data between effects and drivers. The key/value store moves scalar signals — a brightness level, a beat flag, a sensor reading — between any two modules without coupling them by type. A producer writes a value; a consumer reads it. No wiring in `modules.json` is required.
+Layers move bulk pixel data between effects and drivers. The key/value store moves scalar signals — a brightness level, a beat flag, a sensor reading — between any two modules without coupling them by type. A producer writes a value; a consumer reads it. No wiring in `state/modulemanager.json` is required.
 
 ## API
 

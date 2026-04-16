@@ -1,25 +1,35 @@
-[WsServer] bind: Address already in use
 projectMM hello
+[ModuleManager] first boot — loading from modules.json
+[ModuleManager] state state/sine1.json -> {"frequency":2.075,"amplitude":0.435}
+[ModuleManager] state state/brightness1.json -> {"frequency":0.925}
+[ModuleManager] state state/preview1.json -> {"logEveryN":1000}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=2.08 amp=0.44
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=0.92
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:80
+[WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-HEALTH module=SineEffectModule tick=1 checksum=97452
-HEALTH module=BrightnessModModule tick=1 brightness=0.04 checksum=4053
-HEALTH module=PreviewModule tick=1 checksum=50592
+HEALTH module=SineEffectModule tick=1 checksum=97443
+HEALTH module=BrightnessModModule tick=1 brightness=0.44 checksum=42897
+HEALTH module=PreviewModule tick=1 checksum=70014
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
-[PreviewModule] tick 1000 checksum 50583
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 1000    0.0000    0.0000    0.0010  41666668.0
-SineEffectModule              1000    0.0011    0.0010    0.0030  909918.1
-ProducerLayer                 1000    0.0000    0.0000    0.0010  55555556.0
-BrightnessModModule           1000    0.0012    0.0010    0.0150  857632.9
-ConsumerLayer                 1000    0.0010    0.0000    0.0020  1039501.1
-PreviewModule                 1000    0.0000    0.0000    0.0010  23809524.0
-SystemInfoModule              1000    0.0000    0.0000    0.0010  22222222.0
---- tick ---                  1000    0.0034                      297973.8
+ProducerLayer                  500    0.0000    0.0000    0.0010  45454544.0
+SineEffectModule               500    0.0008    0.0000    0.0020  1187648.5
+ProducerLayer                  500    0.0000    0.0000    0.0010  41666668.0
+BrightnessModModule            500    0.0009    0.0000    0.0020  1146789.0
+ConsumerLayer                  500    0.0007    0.0000    0.0010  1347708.9
+PreviewModule                  500    0.0000    0.0000    0.0010  29411764.0
+SystemInfoModule               500    0.0000    0.0000    0.0010  23809524.0
+--- tick ---                   500    0.0026                      387897.6
 
 Memory and Filesystem:
-  FS:     358.3GB /  460.4GB ( 77.8% used)
+  FS:     358.2GB /  460.4GB ( 77.8% used)
 
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
@@ -32,3 +42,14 @@ Module Sizes (static + dynamic footprint):
   PreviewModule                 48 B
   SystemInfoModule             280 B
   --- total ---                672 B    3840 B
+[ProducerLayer] teardown
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[BrightnessModModule] teardown
+[ConsumerLayer] teardown
+[PreviewModule] teardown after 500 ticks
+[SystemInfoModule] teardown
+[ModuleManager] state state/sine1.json <- {"frequency":2.075,"amplitude":0.435}
+[ModuleManager] state state/brightness1.json <- {"frequency":0.925}
+[ModuleManager] state state/preview1.json <- {"logEveryN":1000}
+[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}

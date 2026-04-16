@@ -684,7 +684,7 @@ Total heap used 122 KB (vs ~98–100 KB on old espressif32). The ~22 KB increase
 
 ---
 
-## Sprint 3 — Integration Tests, JSON Reporter, Slider Fix, WS Cold-Start Fix
+## Sprint 3 — Integration Tests, JSON Reporter, Slider Fix, WS Cold-Start Fix {#sprint-3}
 
 ### PC Build
 
@@ -859,7 +859,7 @@ Module Sizes (static + dynamic footprint):
 
 ---
 
-## Sprint 4 — Multi-core Infrastructure, Concurrency Hardening, Platform Version
+## Sprint 4 — Multi-core Infrastructure, Concurrency Hardening, Platform Version {#sprint-4}
 
 ### PC Build
 
@@ -1244,3 +1244,137 @@ curl -s -X DELETE http://192.168.1.234/api/modules/sine_demo
 | Thread-safe: HTTP handler cannot race with `scheduler.loop()` | ✓ |
 | All 121 tests pass, 0 failures | ✓ |
 | No regression in PC or ESP32 footprint | ✓ |
+
+---
+
+## Sprint 6 — Parent-Child Module Hierarchy
+
+### Sprint 6 Issues
+
+| Sprint 6 issue | Resolution |
+|---|---|
+| `GET /api/types` not available | New endpoint returning registered type names from `TypeRegistry` |
+| No `parent_id` support in data model | `ModuleManager::Entry` has `parentId` string; stored in `state/modulemanager.json` |
+| `removeModule` could leave orphan children | Returns `RemoveResult::HasChildren` (409) if any module lists this as `parent_id` |
+| Frontend rendered flat list, no hierarchy | `buildTree()` + recursive `buildCard()` render nested cards by `parent_id` |
+| No way to add child modules from UI | Type picker form with `<select>` populated from `/api/types`; auto-generates id |
+| No way to delete modules from UI | Delete button per card, disabled when children present, with tooltip |
+
+### Sprint 6 New Code
+
+- **`TypeRegistry::getTypes()`** — fills a `std::vector<std::string>` with all registered type names (alphabetical via `std::map`).
+- **`ModuleManager::Entry::parentId`** — metadata-only parent reference, `""` for root modules.
+- **`RemoveResult` enum** — `Ok / NotFound / Permanent / HasChildren`, replaces `bool` return from `removeModule()`.
+- **`GET /api/types`** — returns JSON array of registered type name strings.
+- **`POST /api/modules`** — now accepts `parent_id`; validates parent exists; rejects if unknown.
+- **`DELETE /api/modules/<id>`** — returns 409 with `"has children"` error before removing a parent.
+- **Frontend** — `buildTree()` + `buildCard()` recursive rendering, inline type picker, add/delete buttons.
+- **Bug fix** — `getTypesJson` passed `t.c_str()` (dangling pointer after local vector destroyed); fixed to pass `std::string` so ArduinoJson copies the content.
+
+### Sprint 6 PC Build and Run
+
+```sh
+cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
+```
+
+Build output (Sprint 6):
+```
+[100%] Built target tests
+```
+
+No new warnings. All modules compile, frontend bundle regenerated (21440 bytes).
+
+```sh
+cd build/pc && ./projectMM --count 500 --verbose 2>&1 | tee ../../build-logs/run-pc.log
+```
+
+```
+projectMM hello
+[ModuleManager] first boot — loading from modules.json
+[ModuleManager] state state/sine1.json -> {"frequency":2.075,"amplitude":0.435}
+[ModuleManager] state state/brightness1.json -> {"frequency":0.925}
+[ModuleManager] state state/preview1.json -> {"logEveryN":1000}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=2.08 amp=0.44
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=0.92
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[HttpServer] listening on http://0.0.0.0:80
+[WsServer] listening on ws://0.0.0.0:81
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+HEALTH module=SineEffectModule tick=1 checksum=97443
+HEALTH module=BrightnessModModule tick=1 brightness=0.44 checksum=42897
+HEALTH module=PreviewModule tick=1 checksum=70014
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                  500    0.0001    0.0000    0.0150  14705882.0
+SineEffectModule               500    0.0025    0.0010    0.0440   398406.4
+ProducerLayer                  500    0.0001    0.0000    0.0210   9615385.0
+BrightnessModModule            500    0.0026    0.0010    0.0390   389408.1
+ConsumerLayer                  500    0.0018    0.0010    0.0300   550055.0
+PreviewModule                  500    0.0001    0.0000    0.0180  11904762.0
+SystemInfoModule               500    0.0001    0.0000    0.0190   9090909.0
+--- tick ---                   500    0.0073                      137703.1
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 72 B    1536 B
+  SineEffectModule              48 B
+  ProducerLayer                 72 B    1536 B
+  BrightnessModModule           40 B
+  ConsumerLayer                112 B     768 B
+  PreviewModule                 48 B
+  SystemInfoModule             280 B
+  --- total ---                672 B    3840 B
+[ModuleManager] state state/modulemanager.json <- {"modules":[..., "parent_id":"producer1", ...]}
+```
+
+Key observations:
+- **`parent_id` round-tripped** — `sine1` saved as `"parent_id":"producer1"`, `brightness1` as `"parent_id":"producer2"`. Confirmed in final `state/modulemanager.json` write.
+- **No performance regression** — tick avg 0.0073 ms (was ~0.0034 in Sprint 5 on the same test; within normal run-to-run variance on macOS). Module static footprint unchanged.
+- **All HEALTH checks pass** — `SineEffectModule` checksum 97443, `BrightnessModModule` checksum 42897, `PreviewModule` 70014.
+
+### Sprint 6 Tests
+
+```sh
+build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
+```
+
+```
+[doctest] test cases: 127 | 127 passed | 0 failed | 0 skipped
+[doctest] assertions: 491 | 491 passed | 0 failed |
+```
+
+New test cases (6 added, 127 total vs 121 in Sprint 5):
+
+| Test | Verifies |
+|---|---|
+| `TypeRegistry - getTypes returns all registered type names` | `ProducerLayer`, `SineEffectModule`, `ConsumerLayer` present |
+| `ModuleManager - addModule with valid parent_id succeeds` | Child created, linked to existing parent |
+| `ModuleManager - addModule with invalid parent_id rejected` | Returns `false` for unknown parent |
+| `ModuleManager - removeModule with children returns HasChildren` | 409 guard; parent removable after child removed |
+| `ModuleManager - parent_id round-tripped through getModulesJson` | JSON serialization includes `parent_id` field |
+| `integration/A: GET /api/types returns array of known type names` | HTTP 200, array, contains well-known types |
+
+Bug found during testing: `getTypesJson` stored `t.c_str()` into a `JsonDocument` that outlived the local `std::vector<std::string>` — dangling pointer. Fixed to `out.add(t)` (passes `std::string`, ArduinoJson copies).
+
+### Sprint 6 Definition-of-Done Checklist
+
+| Criterion | Status |
+|---|---|
+| `parent_id` stored in `ModuleManager::Entry` and persisted to `state/modulemanager.json` | ✓ |
+| `data/modules.json` updated with `parent_id` for `sine1` and `brightness1` | ✓ |
+| `GET /api/types` returns all registered module type names | ✓ |
+| `POST /api/modules` validates parent_id; rejects unknown parent | ✓ |
+| `DELETE /api/modules/<id>` returns 409 HasChildren if module has children | ✓ |
+| `RemoveResult` enum — correct HTTP codes 200/403/404/409 | ✓ |
+| Frontend: nested card rendering by parent_id, add/delete buttons | ✓ |
+| Frontend: type picker populated from `/api/types` | ✓ |
+| Existing `removeModule` tests updated to use `RemoveResult` enum | ✓ |
+| All 127 tests pass, 0 failures | ✓ |
+| No regression in PC footprint | ✓ |

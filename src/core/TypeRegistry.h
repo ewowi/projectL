@@ -2,6 +2,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <vector>
 #include "StatefulModule.h"
 
 using ModuleFactory = std::function<StatefulModule*()>;
@@ -19,6 +20,10 @@ public:
     void registerType(const char* typeName, ModuleFactory factory);
     StatefulModule* create(const char* typeName) const;
     bool hasType(const char* typeName) const;
+
+    // Fill `out` with all registered type names (alphabetical order).
+    // Used by GET /api/types to populate the frontend type picker.
+    void getTypes(std::vector<std::string>& out) const;
 
 private:
     std::map<std::string, ModuleFactory> factories_;

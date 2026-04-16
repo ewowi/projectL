@@ -44,7 +44,7 @@ A Module's runtime-configurable state has two sources, and they are kept distinc
 
 | Method | Called by | Purpose |
 |---|---|---|
-| `setProps(JsonObjectConst)` | ModuleManager, before `setup()` | Inject construction-time parameters from `modules.json "props"` |
+| `setProps(JsonObjectConst)` | ModuleManager, before `setup()` | Inject construction-time parameters from the `"props"` field in `state/modulemanager.json` |
 | `setInput(key, Module*)` | ModuleManager, before `setup()` | Wire a named data-flow input (e.g. `"layer"` → `ProducerLayer*`) |
 | `loadState(JsonObjectConst)` | ModuleManager, before `setup()` | Restore persisted controls from `state/<id>.json` |
 | `saveState(JsonObject)` | ModuleManager, on `teardown()` | Serialise current controls to `state/<id>.json` |
@@ -109,14 +109,14 @@ Modules are not all equal peers. Some modules *own* others: a ProducerLayer owns
 
 - **ModuleManager is the sole owner.** Even child modules live in ModuleManager's `owned_` list. A parent module never holds a `unique_ptr` to a child — it holds the child's `id` string and requests lifecycle operations through the ModuleManager API.
 - **Parent modules request, ModuleManager executes.** A parent calls `mm.addModule(type, id, props)` to create a child and `mm.removeModule(id)` to destroy it. The parent does not call `new` or `delete` directly.
-- **`modules.json` reflects runtime state.** When a module is added or removed at runtime, the change is persisted to `modules.json`. The file is always the on-disk mirror of the running configuration.
+- **`state/modulemanager.json` reflects runtime state.** When a module is added or removed at runtime, the change is persisted immediately. The file is always the on-disk mirror of the running configuration.
 - **Permanence is per-module, not per-category.** `SystemInfoModule` is permanently required on every platform — it has no hardware dependency and removing it breaks observability. `WiFiModule` is only relevant on hardware that has WiFi (certain ESP32 variants); it is not present on PC, rPi, or WiFi-less ESP32 boards (which may use Ethernet instead). A module declares its own `permanent` flag; the `"system"` category is a UI grouping, not a lifecycle constraint.
 - **Child lifecycle follows parent lifecycle.** When a parent module is torn down, it removes its children from ModuleManager before its own teardown completes. ModuleManager's teardown order must therefore support topological ordering (children before parents).
 
 **Illustrative hierarchy:**
 
 ```
-[modules.json at boot]
+[state/modulemanager.json at boot]
   SystemInfoModule          (permanent on all platforms)
   WiFiModule                (present only on WiFi-capable hardware; not on PC/rPi/Ethernet-only boards)
   ProducerLayer "producer1" (parent, application)
@@ -127,7 +127,7 @@ Modules are not all equal peers. Some modules *own* others: a ProducerLayer owns
 ```
 
 **What the scope in [architecture.md](architecture.md#dynamic-module-management) covers** and what is deferred:
-- **Sprint 5 (Release 2):** flat `addModule` / `removeModule` API on ModuleManager; REST endpoints for add/remove; `modules.json` round-trip. No parent-driven children yet.
+- **Sprint 5 (Release 2):** flat `addModule` / `removeModule` API on ModuleManager; REST endpoints for add/remove; `state/modulemanager.json` persistence. No parent-driven children yet.
 - **Later:** parent modules requesting child creation/destruction; topological teardown order; UI panel for runtime module management per parent.
 
 ---
@@ -213,7 +213,7 @@ The schema is **versioned from day one** (`schema: "0.1"`) so future changes are
 
 **Open design question:** is there a cross-platform frontend library small enough to beat pure HTML/JS on footprint *and* developer ergonomics? Candidates and measurements will be evaluated in a later cycle.
 
-### WebSocket Bandwidth Management — Browser Focus/Blur
+### WebSocket Bandwidth Management — Browser Focus/Blur {#websocket-bandwidth-management}
 
 The server pushes state and pixel frames continuously (~50 Hz). When the browser tab is in the background, the browser throttles JS timers but does not pause WebSocket delivery — frames pile up in the receive buffer and waste bandwidth and CPU on both sides.
 

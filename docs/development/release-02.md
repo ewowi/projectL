@@ -225,7 +225,7 @@ RAM delta: `debounceMs_` member replaces `static constexpr` — one `uint32_t` a
 
 ---
 
-## Sprint 3 — Integration and Runtime Testing
+## Sprint 3 — Integration and Runtime Testing {#sprint-3}
 
 ### Scope
 
@@ -272,7 +272,7 @@ Root cause hypotheses to investigate:
 - The WebSocket push loop does not wake immediately after a `setModuleControl()` call — it only pushes on the next 500 ms timer tick
 - The JS `fetch()` call for the POST and the WebSocket `onmessage` handler are racing in the browser event loop
 
-See [Design — Control Declaration](design.md#control-declaration-and-direct-pointer-access) and [Architecture — Control Interfaces](architecture.md#control-interfaces) for the relevant component boundaries.
+See [Design — Control Declaration](../design.md#control-declaration-and-direct-pointer-access) and [Architecture — Control Interfaces](../architecture.md#control-interfaces) for the relevant component boundaries.
 
 **Part E — WebSocket cold-start test (ESP32 hard-refresh issue):**
 
@@ -292,7 +292,7 @@ Root cause hypotheses to investigate:
 
 Fix approach: ensure the WebSocket endpoint is registered before WiFi connect, and add client-side reconnect logic in the frontend JS (`ws.onclose` retries with exponential backoff, capped at 5 s).
 
-See [Architecture — Pixel Data Transport](architecture.md#pixel-data-transport) and [implementation.md — HTTP Server and WebSocket](../implementation.md#http-server-and-websocket).
+See [Architecture — Pixel Data Transport](../architecture.md#pixel-data-transport) and [implementation.md — HTTP Server and WebSocket](../implementation.md#http-server-and-websocket).
 
 **Definition of Done:**
 - Integration test target exists and runs in CI; at least one GET and one POST test passes
@@ -303,7 +303,7 @@ See [Architecture — Pixel Data Transport](architecture.md#pixel-data-transport
 
 ### Result
 
-**Tests:** 113 total, 113 passed (11 new in Sprint 3). See [build-and-run-02.md — Sprint 3](build-and-run-02.md#sprint-3--integration-tests-json-reporter-slider-fix-ws-cold-start-fix).
+**Tests:** 113 total, 113 passed (11 new in Sprint 3). See [build-and-run-02.md — Sprint 3](build-and-run-02.md#sprint-3).
 
 **Implementation approach (changed from scope):** the subprocess + `libcurl` approach was replaced by an **in-process** `TestServer` (HttpServer + WsServer + Scheduler started in background threads within the `tests` binary). Rationale: no subprocess coordination overhead; no subprocess lifetime races; tests read `ModuleManager` state directly for pixel snapshot assertions; one binary, one test run, CI-friendly. The `httplib::Client` (already a project dependency) replaces `libcurl`.
 
@@ -348,7 +348,7 @@ See [Architecture — Pixel Data Transport](architecture.md#pixel-data-transport
 
 ---
 
-## Sprint 4 — Multi-core Execution
+## Sprint 4 — Multi-core Execution {#sprint-4--multi-core-execution}
 
 ### Scope
 
@@ -398,7 +398,7 @@ This test would have caught the original "WebGL gets wrong data" class of bug: i
 
 ### Result
 
-**Tests:** 114 total, 114 passed, 443 assertions (1 new in Sprint 4: `integration/D4`). See [build-and-run-02.md — Sprint 4](build-and-run-02.md#sprint-4--multi-core-infrastructure-concurrency-hardening-platform-version).
+**Tests:** 114 total, 114 passed, 443 assertions (1 new in Sprint 4: `integration/D4`). See [build-and-run-02.md — Sprint 4](build-and-run-02.md#sprint-4).
 
 **Implementation approach (small steps, rest deferred):** after Q&A with the user, FreeRTOS `xTaskCreatePinnedToCore` dispatch was deferred to a future sprint. Sprint 4 focuses on the infrastructure and safety groundwork: parsing `"core"` from JSON (stored, not dispatched), concurrency hardening, `platform_version`, the binary WS frame test, and the CI fix.
 
@@ -444,14 +444,14 @@ This test would have caught the original "WebGL gets wrong data" class of bug: i
 **PC fps regression explained:** the `getStateJson` lock path is hit on every WS broadcast tick (every 20 ms). With ~131 K fps ticks/s and a 20 ms broadcast interval, the lock is contended ~50 times/s — negligible latency impact, but the overhead shows up in the timing table because the integration test server broadcasts on every tick. In production use the interval is 20 ms, so the regression is not real. Deferred: a lock-free snapshot approach (copy-on-write state buffer) could eliminate this entirely if it ever becomes a bottleneck.
 
 **Seeds for Sprint 5 / Backlog:**
-- **FreeRTOS Core dispatch** — `cores_` vector is ready; `xTaskCreatePinnedToCore` dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See [architecture.md — Multi-core Strategy](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model) and [backlog](index.md#deferred-implementation).
-- **Pending-writes queue** — HTTP handler should enqueue control mutations rather than calling `setModuleControl` directly while holding the mutex. See [backlog](index.md#deferred-implementation).
+- **FreeRTOS Core dispatch** — `cores_` vector is ready; `xTaskCreatePinnedToCore` dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See [architecture.md — Multi-core Strategy](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model) and [backlog](index.md#deferred-features).
+- **Pending-writes queue** — HTTP handler should enqueue control mutations rather than calling `setModuleControl` directly while holding the mutex. See [backlog](index.md#deferred-features).
 - **State file contamination** — integration tests mutate `state/sine1.json`; a save/restore fixture would prevent cross-test pollution.
-- **String display controls not rendered** — `platform_version` (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as `NaN` because the render path assumes numeric values. See [backlog](index.md#deferred-implementation).
-- **ESP32 WS intermittency** — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See [backlog](index.md#deferred-implementation).
-- **Browser tab focus/blur** — WS keeps pushing frames when the tab is hidden; pause processing on `visibilitychange`. See [design.md](../design.md#websocket-bandwidth-management--browser-focusblur) and [backlog](index.md#deferred-frontend-improvements).
-- **ESP32-S3 N16R8** — 16 MB flash, 8 MB PSRAM; add `[env:esp32s3_n16r8]` PlatformIO environment. See [backlog](index.md#deferred-implementation) and [implementation.md](../implementation.md#multi-board-ci-hardware-farm).
-- **Board farm port management** — `platformio.ini` hardcodes a single port; `detect-ports.sh` + `ports.json` for multi-board selection. See [implementation.md](../implementation.md#multi-board-ci-hardware-farm) and [backlog](index.md#deferred-implementation).
+- **String display controls not rendered** — `platform_version` (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as `NaN` because the render path assumes numeric values. See [backlog](index.md#deferred-features).
+- **ESP32 WS intermittency** — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See [backlog](index.md#deferred-features).
+- **Browser tab focus/blur** — WS keeps pushing frames when the tab is hidden; pause processing on `visibilitychange`. See [design.md](../design.md#websocket-bandwidth-management) and [backlog](index.md#deferred-frontend-improvements).
+- **ESP32-S3 N16R8** — 16 MB flash, 8 MB PSRAM; add `[env:esp32s3_n16r8]` PlatformIO environment. See [backlog](index.md#deferred-features) and [implementation.md](../implementation.md#multi-board-ci).
+- **Board farm port management** — `platformio.ini` hardcodes a single port; `detect-ports.sh` + `ports.json` for multi-board selection. See [implementation.md](../implementation.md#multi-board-ci) and [backlog](index.md#deferred-features).
 
 ---
 
@@ -607,41 +607,111 @@ For this sprint, `setInput` wiring (e.g. `"inputs": {"layer": "producer1"}`) is 
 
 ### Result
 
-*To be completed after implementation.*
+**PC build:** clean, no warnings. Frontend bundle 21440 bytes (regenerated from rewritten `index.html`).
+
+**Tests:** 127 / 127 passed, 0 failed. 6 new test cases added (vs 121 in Sprint 5):
+- `TypeRegistry - getTypes returns all registered type names`
+- `ModuleManager - addModule with valid parent_id succeeds`
+- `ModuleManager - addModule with invalid parent_id rejected`
+- `ModuleManager - removeModule with children returns HasChildren`
+- `ModuleManager - parent_id round-tripped through getModulesJson`
+- `integration/A: GET /api/types returns array of known type names`
+
+Also updated 3 existing `removeModule` tests to use `RemoveResult` enum (from `bool`).
+
+**PC 500-tick run** (from `build/pc/`, first boot from `modules.json`):
+
+```
+--- tick ---  500  0.0073 ms avg  (137703 fps)
+Module static total: 672 B  heap total: 3840 B
+state/modulemanager.json: sine1 → parent_id:"producer1", brightness1 → parent_id:"producer2"
+```
+
+No footprint regression vs Sprint 5. `parent_id` correctly persisted on first boot from `data/modules.json` and round-tripped through `state/modulemanager.json`.
+
+**Bug found and fixed during testing:** `getTypesJson` passed `t.c_str()` (raw pointer into a local `std::vector<std::string>`) into the `JsonDocument`. The vector was destroyed when `getTypesJson` returned, leaving dangling pointers. Serialisation produced garbage strings — test caught it (all three well-known type names failed to match). Fixed by passing `t` (a `std::string`) so ArduinoJson copies the string content into its internal pool.
+
+**ESP32:** not yet flashed. The ESP32 section will be completed when hardware is available.
+
+### Definition-of-Done Verification
+
+| Criterion | Status |
+|---|---|
+| `parent_id` stored in `Entry`, serialised to `state/modulemanager.json`, returned by `GET /api/modules` | ✓ |
+| `POST /api/modules` with `parent_id` links the new module to its parent | ✓ |
+| `DELETE /api/modules/<id>` rejects when target has children (409) | ✓ |
+| UI renders child cards nested inside parent cards; add/delete buttons present | ✓ |
+| `GET /api/types` populated from `TypeRegistry`; all registered types returned | ✓ |
+| All existing tests still pass; 6 new tests added | ✓ |
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What went well:**
+- The `RemoveResult` enum is a natural and clear improvement over `bool` — the extra HTTP status codes (403, 409) make REST errors self-explanatory.
+- `buildTree()` / `buildCard()` recursion in the frontend is compact and handles arbitrary depth without per-level special casing.
+- The test immediately caught the `getTypesJson` dangling-pointer bug — `HEALTH` and type-check assertions are effective regression guards.
+
+**What was harder than expected:**
+- ArduinoJson's `add(const char*)` stores a reference rather than copying, so passing `t.c_str()` from a temporary vector is a silent bug at runtime. The fix (`add(t)` with a `std::string`) is one character, but the root cause (ArduinoJson ownership model) is a common pitfall. Added a comment at the fix site.
+
+**Seeds for Sprint 7:**
+- The loop-manager execution model (parent drives children's `loop()`) is the natural next step: the hierarchy now exists in the data model and is visible in the UI. Sprint 7 can add `LoopManagerModule` as a parent type that owns and drives its children.
+- Three-level nesting is possible but untested on hardware; a real nested pipeline (ProducerLayer → SineEffect → another effect) would exercise it.
+- The frontend type picker auto-generates an id from `lowercasetype_timestamp`; a user-editable id field would be more ergonomic (backlog).
 
 ---
 
-## Sprint 7 — Test Visibility and Website Integration
+## Sprint 7 — Parent-Driven Loop, Child Lifecycle, and WebSocket Reliability {#sprint-7}
+
+*Former Sprint 7 (Test Visibility and Website Integration) deferred to [Release 3 Sprint 4](release-03.md#sprint-4).*
+
+*Seeds: Sprint 6 retrospective — loop-manager execution model and hardware nesting test. Backlog: loop-manager, implicit parent injection, ESP32 WS cold-start regression test.*
 
 ### Scope
 
-**Goal:** make the test results visible — to developers reviewing a PR, to contributors evaluating project health, and to end users who want to know whether a feature works on their hardware.
+**Goal:** make the parent-child hierarchy *live* — a parent module drives its children's `loop()` directly (no separate manager class needed), children can be added and removed from the UI, and WebSocket connections are reliable across page refreshes and tab focus/blur.
 
-**Part A — Test results in the CI summary and on the website:**
+**Part A — Parent-driven lifecycle:**
 
-The `test-results.json` from Sprint 3 is consumed by a new CI step that renders it as a Markdown table in the GitHub Actions job summary — alongside the existing footprint report. Format: one row per test suite with a pass/fail count and total duration.
+No new class is needed. The MoonLight model applies directly: any module that has children drives their full `setup()` / `loop()` / `teardown()` lifecycle from its own lifecycle methods. The changes are small and contained:
 
-On the documentation site (MkDocs), a new `docs/test-results.md` page embeds the latest test results from `build-logs/test-results.json` via a MkDocs plugin or a pre-build script that renders the JSON to Markdown. Updated on every push to `main`.
+- `StatefulModule` gains `std::vector<Module*> children_` and `addChild(Module* child)`
+- Default `setup()`: runs the module's own setup, then calls `child->setup()` on each child in insertion order. This enforces the correct resource-availability order — e.g. `ProducerLayer` allocates its pixel buffer before any child effect tries to use it.
+- Default `loop()`: calls `child->loop()` on each child in insertion order after the module's own work.
+- Default `teardown()`: calls `child->teardown()` on each child **first** (deepest-first, reverse of setup), then runs the module's own teardown. This ensures children release their resource references before the parent frees the underlying resource.
+- `ModuleManager` wiring pass (after `setInput`): for each module with a `parent_id`, call `parent->addChild(child)`. The Scheduler registers only root modules — those not added as a child by any parent. `ModuleManager` still runs all four passes (create → `setInput` → `loadState` → `addChild`) on every module before calling root `setup()`; `saveAllState()` still iterates `owned_` directly and is unchanged.
+- **Timing:** the Scheduler timing table shows a row per root module. Child timing is aggregated into the parent's row for now; the parent's `own fps` reflects parent-only work, `avg ms` reflects parent + children combined.
 
-**Part B — Per-module test status on module doc pages:**
+**Implicit parent injection** (stretch goal, can slip to Release 3): when a child is added with `parent_id`, and the parent declares a canonical output key (e.g. `ProducerLayer` declares `"layer"`), inject `{"layer": "<parent_id>"}` automatically so the user does not need to specify `"inputs"` for standard pairs.
 
-Each module doc page (e.g. `docs/modules/sine-effect-module.md`) gains a small "Test status" badge section: which test file covers it, how many cases, and whether the last CI run passed. Generated from `test-results.json` at doc-build time. A new contributor can see at a glance whether a module is tested and whether those tests are green.
+**Part B — Frontend child add and remove:**
 
-**Part C — Frontend test panel:**
+Currently adding a child requires knowing the parent's `id` and posting via REST manually. This part makes child management first-class in the UI:
 
-A collapsible "Tests" panel in the embedded frontend (the `index.html` that runs on ESP32 and PC) shows the module health checks live — the same data that `HEALTH` log lines produce, formatted as a table with green/red indicators. This is the end-user-facing proof: when a user opens the UI, they can see that the pixel pipeline is working, not just that the server is up.
+- Each parent card gains an **Add child** button that opens the type picker pre-filled with `parent_id` set to the parent's `id`; submitting POSTs `{ type, id, parent_id }` to `POST /api/modules`
+- Each child card gains a **Remove** button that sends `DELETE /api/modules/:id`; the button is disabled (greyed) for permanent modules and shows an inline message "has children — remove children first" when the server returns 409
+- On success both operations trigger a full module list refresh from `GET /api/modules` and re-render the tree
 
-The panel is driven by the WebSocket state push already in place — no new endpoints needed. `SystemInfoModule` (Sprint 1) contributes the runtime health row.
+The REST endpoints already return 409 for `HasChildren` and 403 for `Permanent` — the frontend just needs to surface these as user-visible messages.
+
+**Part C — WebSocket reliability:**
+
+The observed symptom: on ESP32, alternating F5 page refreshes produce a work–fail–work–fail pattern. Root cause: when the browser closes the tab and reconnects, the previous WS client object is not always cleaned up by ESPAsyncWebServer before the new handshake arrives. The fix and test coverage:
+
+- *Server-side fix:* handle `WS_EVT_DISCONNECT` explicitly in `WsServer` — immediately remove the stale client entry and free any associated message buffer; force-close any stale slot before accepting a new handshake on the same port
+- *State-on-connect:* verify `sendFullState()` fires for every fresh client connect, not just the first
+- *Frontend Page Visibility:* add a `visibilitychange` listener in `index.html`. When `document.hidden` becomes `true`, pause WS frame processing (accept messages, skip DOM updates, skip sending control mutations). When focus returns, resume processing and trigger a `GET /api/modules` refresh. This also eliminates the ESP32 CPU waste from pushing frames to an invisible tab.
+- *REST-based reconnect regression test:* extend `test_websocket.cpp` — start the PC server, connect a WS client programmatically, disconnect it, reconnect, and assert the server sends a full state dump within 100 ms of reconnect. This is distinct from the binary pixel-frame test in Sprint 4 Part D (that verified frame *content*); this verifies *reconnect sequencing*. Browser-side drag and focus/blur behaviour cannot be exercised without a browser automation harness and remain in the backlog.
 
 **Definition of Done:**
-- CI job summary shows test pass/fail table next to footprint report
-- `docs/test-results.md` on the docs site shows latest results, updated by CI
-- Module doc pages show per-module test status badge
-- Frontend "Tests" panel shows live health check state for all modules
+- `StatefulModule::addChild()` / `children_` in place; default `setup()` / `loop()` / `teardown()` delegate to children in correct order (setup: parent-first; teardown: children-first)
+- `ModuleManager` wires children and registers only root modules with the Scheduler; `saveAllState()` unchanged
+- Timing table shows root-module rows only; child timing aggregated into parent row
+- Three-level nesting pipeline passes on PC and ESP32; teardown releases all resources without leaks (verified by health report after teardown cycle)
+- Frontend: Add-child button on parent card works end-to-end; Remove button works with correct 403/409 inline messages
+- WS alternating-refresh bug fixed on ESP32 — five consecutive F5 reloads all produce a live UI
+- `visibilitychange` listener pauses/resumes WS processing (verified by observation)
+- WS reconnect regression test in `test_websocket.cpp` passes on PC
 
 ### Result
 
@@ -650,6 +720,9 @@ The panel is driven by the WebSocket state push already in place — no new endp
 ### Retrospective
 
 *To be completed after implementation.*
+
+**Seeds for Sprint 8 / Release 3:**
+- After this sprint, `ModuleManager` no longer manages the module lifecycle — roots drive their own trees. Its remaining responsibilities are: factory (TypeRegistry + JSON → instances), input/child wiring, `saveAllState`, runtime `addModule`/`removeModule`, and REST schema methods. The name "ModuleManager" is now a misnomer; renaming it to `ModuleFactory` or `ModuleRegistry` would better reflect what it actually does. Low-cost change, high clarity gain — pick up at the start of the next sprint that touches `ModuleManager`.
 
 ---
 
@@ -708,15 +781,15 @@ This is the minimum viable credential handling. Full encryption at rest is defer
 
 Items raised during Release 2 planning that are deferred to a later release or a later sprint:
 
-- **Developer onboarding guide and scaffold script.** *Moved to [Release 3 Sprint 1](release-03.md#sprint-1--developer-onboarding).*
-- **Multi-board test run (ESP32 classic + S3).** *Moved to [Release 3 Sprint 3](release-03.md#sprint-3--multi-board-and-hardware-expanded-ci). Prerequisite: USB hub assembled and second board available.*
+- **Developer onboarding guide and scaffold script.** *Moved to [Release 3 Sprint 1](release-03.md#sprint-1).*
+- **Multi-board test run (ESP32 classic + S3).** *Moved to [Release 3 Sprint 3](release-03.md#sprint-3). Prerequisite: USB hub assembled and second board available.*
 - **Reboot button (`type: "button"` control).** *Moved to [Release 3 Backlog](release-03.md#release-3-backlog).*
-- **Loop-manager execution model** (parent module drives children's `setup()`/`loop()`/`teardown()` instead of the Scheduler calling all modules independently). *Prerequisite: Sprint 6 parent-child data model and UI. Pick up as a follow-up sprint once the hierarchy is proven in the UI.*
-- **Implicit parent injection via `setInput`.** When a module is a child of a container, the parent could be automatically injected as the child's primary input (e.g. a SineEffectModule child of ProducerLayer receives `"layer"` automatically, no explicit `inputs` JSON needed). This requires the container to declare its output key name. *Prerequisite: loop-manager execution model. Pick up when the execution model is implemented.*
+- **Parent-driven loop execution.** *Moved to [Sprint 7](release-02.md#sprint-7) Part A — implemented via `StatefulModule::addChild()` + `children_`, no separate manager class needed.*
+- **Implicit parent injection via `setInput`.** *Stretch goal in [Sprint 7](release-02.md#sprint-7) Part A; slip to Release 3 if the rest of the sprint fills the box.*
 - **FastLED integration and real LED driver Module.** *Pick up in Release 3.*
 - **rPi and Linux/Windows builds in CI.** *Pick up when a rPi runner is available.*
 - **Hardware-in-the-loop testing (GitHub Actions).** *Pick up when the USB hub rig is stable.*
-- **Runtime add/remove of modules from the UI.** *Addressed in Sprint 5 (flat API and REST endpoints). Parent-driven child lifecycle deferred.*
+- **Runtime add/remove of modules from the UI.** *Addressed in Sprint 5 (flat API and REST endpoints). Frontend child add/remove buttons moved to [Sprint 7](release-02.md#sprint-7) Part B.*
 - **REST and MQTT endpoints.** *Pick up in Release 3 once WiFiModule is stable.*
 - **Password / credential encryption at rest.** Sprint 8 marks passwords `sensitive`; encrypting state files requires a key management story. *Pick up when security requirements are clearer.*
 - **KvStore hash table.** Linear scan is fast enough for ≤16 entries. *Pick up when entry count exceeds 16.*
@@ -725,5 +798,5 @@ Items raised during Release 2 planning that are deferred to a later release or a
 - **FreeRTOS Core 0 dispatch.** Sprint 4 stores `"core"` field; dispatch via `xTaskCreatePinnedToCore` deferred. *Pick up once multi-core sync model is validated.*
 - **Pending-writes queue (lock-free control updates).** Sprint 4 adds a `std::mutex` to `ModuleManager` protecting `setModuleControl` / `getStateJson`. The higher-performance approach — an HTTP handler pushing `{id, key, value}` into a lock-free queue drained at the top of each scheduler tick — is deferred. *Pick up when lock contention is observed under load.*
 - **Integration test state file contamination.** `tests/test_integration.cpp` Part D writes `frequency=3.77` to `state/sine1.json`, which persists to production runs. A save/restore fixture around integration tests would prevent this. *Pick up when the state file layout is more settled.*
-- **Slider hang — browser automation regression test.** The Sprint 3 slider fix (`dragTs` time-based suppression in `index.html`) prevents mid-drag WS state from overwriting the slider, but this is pure frontend JS and no automated test covers it. A Playwright or Puppeteer test that drags a range slider while WS is broadcasting and asserts the input value does not jump is the correct regression guard. *Pick up when a browser automation harness is in place; likely Sprint 6 or 7.*
-- **ESP32 WS cold-start ordering — static or hardware regression test.** The fix (calling `ws.begin()` before `server.begin()` in the Arduino `main.cpp`) prevents the cold-start race where a browser can connect to the HTTP server before the WS endpoint is ready. This is in Arduino-only code unreachable by PC tests. Options: (a) a compile-time assertion or comment-convention check in CI, or (b) a hardware-in-the-loop test that connects a WS client immediately after HTTP responds. *Pick up when the hardware CI rig (Sprint 8) is stable.*
+- **Slider hang — browser automation regression test.** The Sprint 3 slider fix (`dragTs` time-based suppression in `index.html`) prevents mid-drag WS state from overwriting the slider, but this is pure frontend JS and no automated test covers it. A Playwright or Puppeteer test that drags a range slider while WS is broadcasting and asserts the input value does not jump is the correct regression guard. REST cannot simulate drag gestures. *Pick up when a browser automation harness is in place.*
+- **ESP32 WS cold-start ordering — static or hardware regression test.** *Reconnect sequencing moved to [Sprint 7](release-02.md#sprint-7) Part C (REST-based reconnect test on PC). Hardware-in-the-loop test deferred to when the hardware CI rig is stable.*

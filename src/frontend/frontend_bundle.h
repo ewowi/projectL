@@ -55,7 +55,7 @@ h1 {
 /* ---- Module cards ---- */
 #modules {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 1rem;
 }
 .module-card {
@@ -117,6 +117,95 @@ h1 {
     padding-top: 0.4rem;
     border-top: 1px solid #1e2a3a;
     font-variant-numeric: tabular-nums;
+}
+/* ---- Children ---- */
+.children {
+    margin-top: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 2px solid #2a2a4a;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+/* Child cards get a slightly different shade to show nesting depth */
+.children .module-card {
+    background: #1a2a4a;
+    border-color: #2a3a5a;
+}
+.children .children .module-card {
+    background: #1e2e50;
+    border-color: #30405a;
+}
+/* ---- Card actions (add child / delete) ---- */
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid #1e2a3a;
+    flex-wrap: wrap;
+}
+.add-btn {
+    font-size: 0.72rem;
+    background: transparent;
+    border: 1px dashed #3a3a6a;
+    color: #7c6ab0;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+}
+.add-btn:hover:not(:disabled) { color: #a78bfa; border-color: #7c6ab0; }
+.add-btn:disabled { opacity: 0.4; cursor: default; }
+.del-btn {
+    font-size: 0.72rem;
+    background: transparent;
+    border: 1px solid #4a2a2a;
+    color: #f87171;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    margin-left: auto;
+}
+.del-btn:hover:not(:disabled) { background: #2a1a1a; }
+.del-btn:disabled { opacity: 0.3; cursor: default; }
+/* ---- Type picker (inline form shown when adding a child) ---- */
+.type-picker {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    margin-top: 0.4rem;
+    flex-wrap: wrap;
+    width: 100%;
+}
+.type-picker select {
+    font-size: 0.75rem;
+    background: #1e2a3a;
+    border: 1px solid #2a2a4a;
+    color: #e0e0e0;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    flex: 1;
+    min-width: 0;
+}
+.type-picker .create-btn {
+    font-size: 0.72rem;
+    background: #1e3a2e;
+    border: 1px solid #2a4a3a;
+    color: #6ee7b7;
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+}
+.type-picker .create-btn:hover { background: #243e34; }
+.type-picker .cancel-btn {
+    font-size: 0.72rem;
+    background: transparent;
+    border: 1px solid #3a3a4a;
+    color: #6b7280;
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
 }
 </style>
 </head>
@@ -294,6 +383,18 @@ const dragTs = {};
 /* ============================================================
    REST API — schema load + control mutation
    ============================================================ */
+
+// Known type list fetched once from GET /api/types.
+// Used to populate the type picker when adding a child module.
+let knownTypes = [];
+
+async function loadTypes() {
+    try {
+        const res = await fetch('/api/types');
+        if (res.ok) knownTypes = await res.json();
+    } catch (_) { knownTypes = []; }
+}
+
 async function loadModules() {
     try {
         const res = await fetch('/api/modules');
@@ -307,16 +408,37 @@ async function loadModules() {
     }
 }
 
+/* ============================================================
+   Tree builder — groups flat module list by parent_id
+   ============================================================ */
+function buildTree(modules) {
+    const byId = {};
+    for (const m of modules) { byId[m.id] = m; m._children = []; }
+    const roots = [];
+    for (const m of modules) {
+        if (m.parent_id && byId[m.parent_id]) {
+            byId[m.parent_id]._children.push(m);
+        } else {
+            roots.push(m);
+        }
+    }
+    return roots;
+}
+
+/* ============================================================
+   Render — tree of cards
+   ============================================================ */
 function render(modules) {
     const container = document.getElementById('modules');
     container.innerHTML = '';
-    for (const mod of modules) container.appendChild(buildCard(mod));
+    for (const mod of buildTree(modules)) container.appendChild(buildCard(mod));
 }
 
 function buildCard(mod) {
     const card = document.createElement('div');
     card.className = 'module-card';
 
+    // Header
     const hdr = document.createElement('div');
     hdr.className = 'module-header';
     hdr.innerHTML =
@@ -325,6 +447,7 @@ function buildCard(mod) {
         ' &middot; ' + esc(mod.category) + '</div>';
     card.appendChild(hdr);
 
+    // Controls
     const controls = mod.controls || [];
     if (controls.length === 0) {
         const none = document.createElement('div');
@@ -342,7 +465,126 @@ function buildCard(mod) {
     tim.textContent = '—';
     card.appendChild(tim);
 
+    // Children (nested cards, rendered recursively)
+    if (mod._children && mod._children.length > 0) {
+        const childrenDiv = document.createElement('div');
+        childrenDiv.className = 'children';
+        for (const child of mod._children) childrenDiv.appendChild(buildCard(child));
+        card.appendChild(childrenDiv);
+    }
+
+    // Card actions: add child button + optional delete button
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-btn';
+    addBtn.textContent = '+ add child';
+    addBtn.onclick = () => showTypePicker(mod.id, card, addBtn);
+    actions.appendChild(addBtn);
+
+    if (!mod.permanent) {
+        const hasKids = mod._children && mod._children.length > 0;
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-btn';
+        delBtn.textContent = '✕ delete';
+        delBtn.disabled = hasKids;
+        delBtn.title = hasKids ? 'remove children first' : 'delete ' + mod.id;
+        delBtn.onclick = () => deleteModule(mod.id);
+        actions.appendChild(delBtn);
+    }
+
+    card.appendChild(actions);
     return card;
+}
+
+/* ============================================================
+   Type picker — inline form shown below a card's action row
+   ============================================================ */
+function showTypePicker(parentId, card, addBtn) {
+    // Avoid showing multiple pickers on the same card.
+    if (card.querySelector('.type-picker')) return;
+    addBtn.disabled = true;
+
+    const picker = document.createElement('div');
+    picker.className = 'type-picker';
+
+    const sel = document.createElement('select');
+    if (knownTypes.length === 0) {
+        const opt = document.createElement('option');
+        opt.textContent = '(loading types…)';
+        sel.appendChild(opt);
+    } else {
+        for (const t of knownTypes) {
+            const opt = document.createElement('option');
+            opt.value = opt.textContent = t;
+            sel.appendChild(opt);
+        }
+    }
+    picker.appendChild(sel);
+
+    const createBtn = document.createElement('button');
+    createBtn.className = 'create-btn';
+    createBtn.textContent = 'create';
+    createBtn.onclick = async () => {
+        const type = sel.value;
+        // Auto-generate an id: lowercase type name + short timestamp suffix.
+        const suffix = (Date.now() % 100000).toString();
+        const id = type.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + suffix;
+        picker.remove();
+        addBtn.disabled = false;
+        await apiAddModule(type, id, parentId);
+    };
+    picker.appendChild(createBtn);
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'cancel-btn';
+    cancelBtn.textContent = 'cancel';
+    cancelBtn.onclick = () => { picker.remove(); addBtn.disabled = false; };
+    picker.appendChild(cancelBtn);
+
+    // Insert the picker after the card-actions div (last child of card).
+    card.appendChild(picker);
+}
+
+/* ============================================================
+   Module add / delete
+   ============================================================ */
+async function apiAddModule(type, id, parentId) {
+    try {
+        const body = { type, id };
+        if (parentId) body.parent_id = parentId;
+        const res = await fetch('/api/modules', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (res.ok) {
+            await loadModules();
+        } else {
+            const err = await res.json().catch(() => ({}));
+            document.getElementById('status').textContent =
+                'Add failed: ' + (err.error || res.status);
+        }
+    } catch (e) {
+        document.getElementById('status').textContent = 'Add error: ' + e.message;
+    }
+}
+
+async function deleteModule(id) {
+    try {
+        const res = await fetch('/api/modules/' + encodeURIComponent(id),
+                                { method: 'DELETE' });
+        if (res.ok) {
+            await loadModules();
+        } else {
+            const err = await res.json().catch(() => ({}));
+            document.getElementById('status').textContent =
+                'Delete failed: ' + (err.error || res.status);
+        }
+    } catch (e) {
+        document.getElementById('status').textContent = 'Delete error: ' + e.message;
+    }
 }
 
 function buildControl(moduleId, ctrl) {
@@ -427,6 +669,7 @@ function esc(s) {
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
     initGL();
+    loadTypes();
     loadModules();
     connectWs();
 });

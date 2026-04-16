@@ -20,9 +20,9 @@ PORT=${1:-/dev/cu.cu.usbserial-20213431,}
 LINES=${2:-200}
 LOG=build-logs/run-esp32.log
 
-# Prefer the pipx-installed pio (Python 3.12) over the system pio which may use
-# an incompatible Python version (PlatformIO requires 3.10–3.13).
-PIO="${HOME}/.local/bin/pio"
+# Prefer the PlatformIO self-managed venv (Python 3.11) over any system pio which
+# may use an incompatible Python version (PlatformIO requires 3.10–3.13).
+PIO="${HOME}/.platformio/penv/bin/pio"
 if ! command -v "$PIO" > /dev/null 2>&1; then
     PIO=pio
 fi
@@ -38,7 +38,7 @@ echo "Building and flashing to $PORT (using $PIO)..." >&2
 # already reading. ROM bootloader lines are filtered by printable-ratio check.
 # Use the pipx PlatformIO venv Python (pyserial is installed there); fall back to
 # any python3 that has pyserial (system Python 3.14 may not have it).
-PYEXE="${HOME}/.local/pipx/venvs/platformio/bin/python"
+PYEXE="${HOME}/.platformio/penv/bin/python"
 if ! command -v "$PYEXE" > /dev/null 2>&1; then
     PYEXE=python3
 fi

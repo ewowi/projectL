@@ -1,6 +1,6 @@
 # ModuleManager
 
-> Owns, wires, and drives the lifecycle of all application modules. Reads `modules.json` to instantiate modules via the TypeRegistry, configure them with props, wire data-flow inputs, restore persistent state, and register them with the Scheduler. Introduced in phase 7.
+> Owns, wires, and drives the lifecycle of all application modules. Reads `state/modulemanager.json` to instantiate modules via the TypeRegistry, configure them with props, wire data-flow inputs, restore persistent state, and register them with the Scheduler. Introduced in phase 7.
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Pass | Action |
 |---|---|
-| 1 — create | Instantiate each module by type name via the TypeRegistry; call `setProps()` with the `"props"` object from `modules.json` |
+| 1 — create | Instantiate each module by type name via the TypeRegistry; call `setProps()` with the `"props"` object from `state/modulemanager.json` |
 | 2 — wire | Resolve `"inputs"` entries by module id; call `setInput()` on each target module |
 | 3 — restore + register | Load `state/<id>.json` if it exists and call `loadState()`; then register the module with the Scheduler |
 
@@ -22,22 +22,27 @@ On `teardown()` it calls `saveAllState()` and keeps modules alive — the Schedu
 
 ## Config file format
 
+`state/modulemanager.json` — written automatically on first structural change (add/remove module) or on shutdown. On a fresh device/build the file does not pre-exist and the module list starts empty; populate via `POST /api/modules` or the frontend UI.
+
 ```json
-[
-  { "id": "producer1", "type": "ProducerLayer",    "props": { "width": 16, "height": 16 } },
-  { "id": "sine1",     "type": "SineEffectModule", "props": { "frequency": 1.0, "amplitude": 1.0 },
-                        "inputs": { "layer": "producer1" } },
-  { "id": "consumer1", "type": "ConsumerLayer",    "props": { "width": 16, "height": 16 },
-                        "inputs": { "source": "producer1" } },
-  { "id": "preview1",  "type": "PreviewModule",    "inputs": { "source": "consumer1" } }
-]
+{"modules": [
+  { "id": "producer1", "type": "ProducerLayer",    "core": 1, "props": { "width": 16, "height": 16 } },
+  { "id": "sine1",     "type": "SineEffectModule", "core": 1, "parent_id": "producer1",
+    "props": { "frequency": 1.0, "amplitude": 1.0 }, "inputs": { "layer": "producer1" } },
+  { "id": "consumer1", "type": "ConsumerLayer",    "core": 1, "props": { "width": 16, "height": 16 },
+    "inputs": { "source": "producer1" } },
+  { "id": "preview1",  "type": "PreviewModule",    "core": 1, "parent_id": "consumer1",
+    "inputs": { "source": "consumer1" } }
+]}
 ```
 
 - Array order = Scheduler execution order.
-- `"id"` — unique string; used as the state file name (`state/<id>.json`) and as the target of `"inputs"` wiring.
+- `"id"` — unique string; used as the per-module state file name (`state/<id>.json`) and as the target of `"inputs"` wiring.
 - `"type"` — must match a type name registered with `REGISTER_MODULE(TypeName)`.
 - `"props"` — construction-time parameters (optional). Passed to `setProps()`.
 - `"inputs"` — data-flow wiring (optional). Each key/value pair calls `setInput(key, resolvedModule)`.
+- `"parent_id"` — display hierarchy (optional). Does not affect scheduler execution order.
+- `"core"` — scheduler core assignment (optional, default 1). Stored but not yet dispatched.
 
 ---
 
@@ -73,18 +78,23 @@ REGISTER_MODULE(SineEffectModule)
 ## API
 
 ```cpp
-ModuleManager(Scheduler& scheduler, const char* configPath = "modules.json");
+ModuleManager(Scheduler& scheduler);
 
 void setup();         // three-pass: create, wire, restore+register; then saveAllState()
 void saveAllState();  // write state/<id>.json for all modules with non-empty saveState()
 void teardown();      // calls saveAllState(); keeps owned_ alive for Scheduler teardown
+
+bool         addModule(const char* type, const char* id, ...);  // add at runtime; persists immediately
+RemoveResult removeModule(const char* id);                       // Ok / NotFound / Permanent / HasChildren
+void         getModulesJson(JsonArray out) const;                // schema for GET /api/modules
+void         getTypesJson(JsonArray out) const;                  // type list for GET /api/types
 ```
 
 ---
 
 ## Platform notes
 
-- **PC / rPi:** paths are relative to the working directory. Run the binary from the directory containing `modules.json` and the `state/` subdirectory.
+- **PC / rPi:** paths are relative to the working directory. Run the binary from a fixed directory (e.g. `build/pc/`) so that `state/modulemanager.json` and `state/<id>.json` accumulate there consistently. The `state/` directory is created automatically on first write.
 - **ESP32 / LittleFS:** paths are normalised to have a leading `/` by `FileSystem.h`. `LittleFS.begin()` must be called before `mm.setup()`. State files are written at the end of `setup()` on first boot; they survive firmware updates (LittleFS is a separate flash partition).
 
 ---
@@ -97,5 +107,5 @@ void teardown();      // calls saveAllState(); keeps owned_ alive for Scheduler 
 - [src/core/TypeRegistry.cpp](https://github.com/ewowi/projectMM/blob/main/src/core/TypeRegistry.cpp)
 - [src/core/FileSystem.h](https://github.com/ewowi/projectMM/blob/main/src/core/FileSystem.h)
 - [src/modules/ModuleRegistrations.cpp](https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp)
-- [data/modules.json](https://github.com/ewowi/projectMM/blob/main/data/modules.json)
+- [tests/test_modules.json](https://github.com/ewowi/projectMM/blob/main/tests/test_modules.json)
 - [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)

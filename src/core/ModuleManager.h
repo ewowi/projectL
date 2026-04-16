@@ -6,6 +6,7 @@
 #include <vector>
 #include <ArduinoJson.h>
 #include "StatefulModule.h"
+#include "TypeRegistry.h"
 
 class Scheduler;
 
@@ -29,6 +30,10 @@ class Scheduler;
 // owned_ is cleared at the START of the next setup() call.
 //
 // See docs/design.md#module-hierarchy-and-master-detail.
+// Result codes for removeModule() — distinguishes the four failure modes so
+// REST callers can return appropriate HTTP status codes.
+enum class RemoveResult { Ok, NotFound, Permanent, HasChildren };
+
 class ModuleManager : public StatefulModule {
 public:
     // Permanent module instance id (used in REST API and state file name).
@@ -70,29 +75,36 @@ public:
 
     // Add a new module at runtime. Wires inputs against the current module set,
     // calls setup(), and registers it with the scheduler immediately.
-    // Returns false if the id already exists or the type is unknown.
+    // Returns false if the id already exists, the type is unknown, or parentId
+    // is non-empty and does not match an existing module.
     bool addModule(const char* type, const char* id,
                    JsonObjectConst props   = JsonObjectConst{},
                    JsonObjectConst inputs  = JsonObjectConst{},
-                   uint8_t core = 1);
+                   uint8_t core = 1,
+                   const char* parentId = "");
 
     // Remove a module by id. Calls teardown(), unregisters from the scheduler,
     // and persists the updated module list.
-    // Returns false if id not found or module isPermanent().
-    bool removeModule(const char* id);
+    // Returns RemoveResult::HasChildren if the module has child modules (remove
+    // children first). Returns RemoveResult::Permanent if isPermanent().
+    RemoveResult removeModule(const char* id);
 
     // --- REST API helpers -----------------------------------------------------
 
     // Look up a module by id. Returns nullptr if not found.
     StatefulModule* findById(const std::string& id) const;
 
-    // Serialise all module schemas into a JSON array (each entry includes "id").
-    // Prepends the ModuleManager's own schema as the first entry.
+    // Serialise all module schemas into a JSON array (each entry includes "id",
+    // "type", "parent_id", "permanent"). Prepends ModuleManager's own schema.
     void getModulesJson(JsonArray out) const;
 
     // Serialise live state (control values + scheduler timings) for all modules.
+    // Each entry includes "id" and optionally "parent_id".
     // Prepends the ModuleManager's own state as the first entry.
     void getStateJson(JsonArray out) const;
+
+    // Fill `out` with all registered module type names (for GET /api/types).
+    void getTypesJson(JsonArray out) const;
 
     // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
     bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
@@ -135,6 +147,7 @@ private:
         uint8_t     core       = 1;
         std::string propsJson;   // serialised "{...}" — original construction-time props
         std::string inputsJson;  // serialised "{...}" — original input wiring
+        std::string parentId;    // id of the parent module, or "" for root modules
     };
 
     Scheduler&         scheduler_;

@@ -17,7 +17,7 @@ On each `loop()` call, `PreviewModule` reads the latest blended `Channel*` from 
 | `source` | `setInput("source", ...)` | — | `ConsumerLayer*` to read from |
 | `logEveryN` | `setProps` / `loadState` | 100 | Log a checksum line every this many ticks |
 
-`source` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` entry in `modules.json`. `logEveryN` is a persisted control: set by `setProps()` and/or `loadState()`, saved by `saveState()` to `state/<id>.json`.
+`source` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` field in `state/modulemanager.json`. `logEveryN` is a persisted control: set by `setProps()` and/or `loadState()`, saved by `saveState()` to `state/<id>.json`.
 
 ---
 
