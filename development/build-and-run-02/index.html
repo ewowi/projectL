@@ -1950,6 +1950,89 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#sprint-7-parent-driven-lifecycle-and-ws-reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — Parent-Driven Lifecycle and WS Reliability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — Parent-Driven Lifecycle and WS Reliability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-new-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 New Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-pc-build-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 PC Build and Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-definition-of-done-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 Definition-of-Done Checklist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-esp32-build-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 ESP32 Build and Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2801,6 +2884,89 @@
     <span class="md-ellipsis">
       
         Sprint 6 Definition-of-Done Checklist
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-7-parent-driven-lifecycle-and-ws-reliability" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — Parent-Driven Lifecycle and WS Reliability
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — Parent-Driven Lifecycle and WS Reliability">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 Issues
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-new-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 New Code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-pc-build-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 PC Build and Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-definition-of-done-checklist" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 Definition-of-Done Checklist
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sprint-7-esp32-build-and-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 ESP32 Build and Run
       
     </span>
   </a>
@@ -4759,6 +4925,248 @@ Module Sizes (static + dynamic footprint):
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="sprint-7-parent-driven-lifecycle-and-ws-reliability">Sprint 7 — Parent-Driven Lifecycle and WS Reliability<a class="headerlink" href="#sprint-7-parent-driven-lifecycle-and-ws-reliability" title="Permanent link">&para;</a></h2>
+<h3 id="sprint-7-issues">Sprint 7 Issues<a class="headerlink" href="#sprint-7-issues" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Sprint 7 issue</th>
+<th>Resolution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Children registered in Scheduler doubled execution</td>
+<td><code>instantiateFromArray</code> Pass 5 registers only root modules; children driven by parent <code>runLoop()</code></td>
+</tr>
+<tr>
+<td><code>Module.setup/loop/teardown</code> not recursive</td>
+<td><code>runSetup/runLoop/runTeardown</code> dispatch wrappers added to <code>Module</code>; <code>StatefulModule</code> overrides recurse into <code>children_</code></td>
+</tr>
+<tr>
+<td>No <code>addChild/removeChild</code> in <code>StatefulModule</code></td>
+<td>Lazy <code>children_</code> array (same pattern as <code>controls_</code>); zero cost for childless modules</td>
+</tr>
+<tr>
+<td><code>addModule</code> called <code>scheduler_.add</code> for children</td>
+<td><code>addModule</code> calls <code>parent-&gt;addChild(m)</code> for child modules; only roots go to Scheduler</td>
+</tr>
+<tr>
+<td><code>removeModule</code> called <code>scheduler_.remove</code> for children</td>
+<td><code>removeModule</code> calls <code>parent-&gt;removeChild(m)</code> for child modules</td>
+</tr>
+<tr>
+<td><code>getStateJson</code> used index-based timing lookup (fragile)</td>
+<td><code>Scheduler::timingFor(const Module*)</code> pointer-based lookup added; children return <code>nullptr</code> (no individual timing)</td>
+</tr>
+<tr>
+<td>No top-level "+ add module" button in frontend</td>
+<td><code>#page-toolbar</code> with "+ add module" button; reuses <code>showTypePicker(null, ...)</code> for root creation</td>
+</tr>
+<tr>
+<td>ESP32 alternating-F5 disconnect bug</td>
+<td><code>WS_EVT_DISCONNECT</code> calls <code>srv-&gt;cleanupClients(0)</code> immediately instead of waiting for <code>tick()</code></td>
+</tr>
+<tr>
+<td>WS DOM updates thrash on tab restore</td>
+<td><code>visibilitychange</code> listener: pauses <code>handleStateUpdate</code> while hidden; resets backoff + reconnects on show</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sprint-7-new-code">Sprint 7 New Code<a class="headerlink" href="#sprint-7-new-code" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>Module.h</code></strong> — <code>runSetup / runLoop / runTeardown</code> virtual dispatch wrappers; defaults forward to own lifecycle.</li>
+<li><strong><code>StatefulModule.h</code></strong> — <code>children_</code> lazy array; <code>addChild / removeChild / childCount</code>; <code>runSetup/runLoop/runTeardown</code> overrides recurse into children.</li>
+<li><strong><code>Scheduler.h</code></strong> — <code>timingFor(const Module*)</code> pointer-based overload; returns <code>nullptr</code> for child modules.</li>
+<li><strong><code>ModuleManager.cpp</code></strong> — 5-pass <code>instantiateFromArray</code>: Pass 4 wires <code>addChild</code>, Pass 5 registers only roots with Scheduler; <code>addModule</code>/<code>removeModule</code> updated for child path.</li>
+<li><strong><code>ModuleManager.h</code></strong> — <code>ownedCount()</code> accessor (total owned including children).</li>
+<li><strong><code>WsServer.h</code></strong> — ESP32 <code>WS_EVT_DISCONNECT</code> calls <code>srv-&gt;cleanupClients(0)</code>.</li>
+<li><strong><code>index.html</code></strong> — <code>#page-toolbar</code> top-level add button; <code>visibilitychange</code> handler; <code>wsPaused</code> flag.</li>
+</ul>
+<h3 id="sprint-7-pc-build-and-run">Sprint 7 PC Build and Run<a class="headerlink" href="#sprint-7-pc-build-and-run" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>cmake<span class="w"> </span>-B<span class="w"> </span>build/pc<span class="w"> </span>-DCMAKE_BUILD_TYPE<span class="o">=</span>Release
+cmake<span class="w"> </span>--build<span class="w"> </span>build/pc<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/build-pc.log
+</code></pre></div>
+<p>No new warnings. Frontend bundle regenerated (23095 bytes).</p>
+<div class="highlight"><pre><span></span><code>build/pc/projectMM<span class="w"> </span>--verbose<span class="w"> </span>--count<span class="w"> </span><span class="m">300</span><span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/run-pc.log
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>projectMM hello
+[ModuleManager] loading from state/modulemanager.json
+[ModuleManager] state state/sine1.json -&gt; {&quot;frequency&quot;:3,&quot;amplitude&quot;:1}
+[ModuleManager] state state/brightness1.json -&gt; {&quot;frequency&quot;:2}
+[ModuleManager] state state/preview1.json -&gt; {&quot;logEveryN&quot;:100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=3.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+...
+[PreviewModule] tick 300 checksum 97233
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                  300    0.0008    0.0000    0.0020  1195219.1
+ProducerLayer                  300    0.0009    0.0000    0.0040  1136363.6
+ConsumerLayer                  300    0.0008    0.0000    0.0020  1271186.5
+SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
+--- tick ---                   300    0.0026                      391134.3
+...
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[PreviewModule] teardown after 300 ticks
+[ConsumerLayer] teardown
+[SystemInfoModule] teardown
+</code></pre></div>
+<p>Key observations:</p>
+<ul>
+<li><strong>4 entries in timing table</strong> (ProducerLayer × 2, ConsumerLayer, SystemInfoModule) — only root modules registered with Scheduler.</li>
+<li><strong>Children absent from timing table</strong> — SineEffectModule, BrightnessModModule, PreviewModule are driven by parent <code>runLoop()</code>.</li>
+<li><strong>Setup order</strong>: parent (ProducerLayer) before child (SineEffectModule/BrightnessModModule). ConsumerLayer before PreviewModule.</li>
+<li><strong>Teardown order</strong>: children first (SineEffectModule, BrightnessModModule, PreviewModule), then parents — releases child references before parent frees resources.</li>
+</ul>
+<h3 id="sprint-7-tests">Sprint 7 Tests<a class="headerlink" href="#sprint-7-tests" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>build/pc/tests/tests<span class="w"> </span><span class="m">2</span>&gt;<span class="p">&amp;</span><span class="m">1</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tee<span class="w"> </span>build-logs/run-tests.log
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>[doctest] test cases: 133 | 133 passed | 0 failed | 0 skipped
+[doctest] assertions: 533 | 533 passed | 0 failed |
+</code></pre></div>
+<p>New test cases (6 added, 133 total vs 127 in Sprint 6):</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Verifies</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModuleManager - child module NOT registered in Scheduler</code></td>
+<td><code>sched.moduleCount() == 1</code> with 1 root + 1 child</td>
+</tr>
+<tr>
+<td><code>ModuleManager - child wired into parent's children_ list</code></td>
+<td><code>root-&gt;childCount() == 1</code> after setup</td>
+</tr>
+<tr>
+<td><code>ModuleManager - addModule child: added to parent, not Scheduler</code></td>
+<td>Scheduler unchanged; <code>root-&gt;childCount() == 2</code></td>
+</tr>
+<tr>
+<td><code>ModuleManager - removeModule child: detached from parent, not Scheduler</code></td>
+<td>Scheduler unchanged; <code>root-&gt;childCount() == 0</code></td>
+</tr>
+<tr>
+<td><code>getStateJson valid before and after runtime addModule (root)</code></td>
+<td>JSON size correct before/after; new entry present</td>
+</tr>
+<tr>
+<td><code>getStateJson valid before and after runtime removeModule (child)</code></td>
+<td>JSON size correct; removed entry absent</td>
+</tr>
+</tbody>
+</table>
+<p>Updated test assertions:</p>
+<ul>
+<li><code>getStateJson entries have id, controls, and timing fields</code> — timing check now skips child modules (no individual Scheduler entry).</li>
+<li><code>getStateJson has one entry per module plus ModuleManager</code> — now uses <code>mm.ownedCount() + 1</code> (all owned, not just scheduled).</li>
+</ul>
+<h3 id="sprint-7-definition-of-done-checklist">Sprint 7 Definition-of-Done Checklist<a class="headerlink" href="#sprint-7-definition-of-done-checklist" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runSetup/runLoop/runTeardown</code> dispatch wrappers in <code>Module</code></td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>StatefulModule</code> overrides recurse into <code>children_</code> (lazy-allocated)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Childless modules pay zero heap for <code>children_</code></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Scheduler registers only root modules; children driven by parent <code>runLoop()</code></td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>addModule</code> wires child to parent's <code>children_</code>; skips Scheduler for children</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>removeModule</code> detaches child from parent; skips <code>scheduler_.remove</code> for children</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>Scheduler::timingFor(Module*)</code> pointer-based lookup for safe <code>getStateJson</code></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Frontend: top-level "+ add module" creates root modules</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>ESP32: <code>WS_EVT_DISCONNECT</code> immediately cleans up stale client slots</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><code>visibilitychange</code>: DOM updates paused while hidden; immediate reconnect on show</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>All 133 tests pass, 0 failures</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>Correct setup order (parent before child), teardown order (child before parent)</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sprint-7-esp32-build-and-run">Sprint 7 ESP32 Build and Run<a class="headerlink" href="#sprint-7-esp32-build-and-run" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh<span class="w">   </span><span class="c1"># auto-detects port</span>
+</code></pre></div>
+<p>Flash: <code>[SUCCESS]</code> — 1103883 bytes (84.2% of 4 MB Flash), 46608 bytes BSS+data (14.2% of 320 KB RAM).</p>
+<p>1000-tick timing report (from <code>build-logs/run-esp32.log</code>):</p>
+<div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    2.7231    0.3120    3.4030     367.2
+ProducerLayer                 1000    2.9992    0.3230    3.3600     333.4
+ConsumerLayer                 1000    0.1395    0.1360    0.4130    7166.5
+SystemInfoModule              1000    0.0100    0.0010    0.4570  100260.7
+--- tick ---                  1000    5.8719                         170.3
+
+Memory and Filesystem:
+  RAM:    124.4KB /  324.3KB ( 38.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 48 B    1536 B
+  ProducerLayer                 48 B    1536 B
+  ConsumerLayer                 68 B     768 B
+  SystemInfoModule             280 B
+  --- total ---                444 B    3840 B
+</code></pre></div>
+<p>Key observations:</p>
+<ul>
+<li><strong>4 entries in timing table</strong> (roots only) — confirms children not double-registered with Scheduler on ESP32.</li>
+<li><strong>170 fps</strong> tick rate with the full 7-module pipeline (4 roots + 3 children).</li>
+<li><strong>Module sizes smaller on ESP32</strong> — <code>ProducerLayer</code> 48 B vs 88 B on PC (<code>std::vector</code> absent), <code>ConsumerLayer</code> 68 B vs 128 B.</li>
+<li><strong>RAM: 38.4% used</strong> at 1000 ticks — headroom is healthy.</li>
+<li>WS client connect/disconnect pairs in the log (from browser F5 refreshes) confirm the <code>WS_EVT_DISCONNECT</code> cleanup fix is active: no stale-slot accumulation across multiple reconnects.</li>
+</ul>
 
 
 

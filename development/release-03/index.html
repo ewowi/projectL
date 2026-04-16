@@ -1720,6 +1720,10 @@
 <td>Test results not visible in CI summary, docs site, or live UI</td>
 <td>Sprint 4 (Test Visibility and Website Integration — carried from Release 2)</td>
 </tr>
+<tr>
+<td>Memory footprint and hot-path efficiency not formally audited</td>
+<td>Backlog (pick up alongside any <code>ModuleManager</code>-touching sprint)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -1828,6 +1832,9 @@
 <hr />
 <h2 id="release-3-backlog">Release 3 Backlog<a class="headerlink" href="#release-3-backlog" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>Memory footprint and hot-path audit.</strong> Two core requirements that must not be eroded: (1) smallest possible per-module instance size on ESP32 heap, (2) zero allocations in <code>loop()</code>. Candidates for Sprint 1 or 2: replace <code>std::vector&lt;Entry&gt;</code> in <code>ModuleManager</code> with a fixed-capacity array; audit <code>std::string</code> fields in <code>Entry</code> (each costs 24–32 bytes on the ESP32 heap); review grow-by-4 granularity for <code>controls_</code> / <code>children_</code> on devices with 520 KB RAM; profile any <code>std::function</code> captures in the hot path. <em>Seed from Release 2 Sprint 7 retrospective — pick up at the start of the sprint that next touches <code>ModuleManager</code>.</em></li>
+<li><strong>ModuleManager rename.</strong> After Release 2 Sprint 7, <code>ModuleManager</code>'s remaining role is factory + REST API. "Manager" implies lifecycle ownership which it no longer has. Rename to <code>ModuleFactory</code> or <code>ModuleRegistry</code> for clarity. Low-risk, high-clarity change. <em>Pick up at the start of any sprint that modifies <code>ModuleManager</code>.</em></li>
+<li><strong>Implicit parent injection via <code>setInput</code>.</strong> When a child is added with <code>parent_id</code>, and the parent declares a canonical output key (e.g. <code>ProducerLayer</code> declares <code>"layer"</code>), auto-fill <code>inputs</code> so the user does not need to specify it for standard parent-child pairs. <em>Deferred from Release 2 Sprint 7 stretch — pick up when user friction is confirmed.</em></li>
 <li><strong>Reboot button (<code>type: "button"</code> control).</strong> A button control fires a one-shot action (no value). Frontend <code>buildControl()</code> adds a <code>&lt;button&gt;</code> branch; clicking POSTs to <code>/api/action</code>. <code>SystemInfoModule</code> exposes a <code>reboot</code> button (<code>ESP.restart()</code> on ESP32, <code>exit(0)</code> on PC). <em>Pick up after WiFiModule is stable — reboot is most useful as part of WiFi reconfiguration.</em></li>
 <li><strong>Password / credential encryption at rest.</strong> Sprint 2 marks passwords as <code>sensitive</code>; encrypting the state file requires a key management story. <em>Pick up when security requirements are clearer.</em></li>
 <li><strong>rPi and Linux/Windows builds in CI.</strong> <em>Pick up when a rPi runner is available.</em></li>

@@ -1759,8 +1759,8 @@ grep<span class="w"> </span>-E<span class="w"> </span><span class="s2">&quot;^(R
 <h3 id="flash-and-run-on-a-device">Flash and run on a device<a class="headerlink" href="#flash-and-run-on-a-device" title="Permanent link">&para;</a></h3>
 <p>Connect your ESP32 via USB, then:</p>
 <div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh<span class="w">                               </span><span class="c1"># auto-detect port, capture 200 lines</span>
-scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.cu.usbserial-20213431,<span class="w">       </span><span class="c1"># specify port, capture 200 lines</span>
-scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.cu.usbserial-20213431,<span class="w"> </span><span class="m">300</span><span class="w">   </span><span class="c1"># specify port and line count</span>
+scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-20213431<span class="w">       </span><span class="c1"># specify port, capture 200 lines</span>
+scripts/flash-and-monitor.sh<span class="w"> </span>/dev/cu.usbserial-20213431<span class="w"> </span><span class="m">300</span><span class="w">   </span><span class="c1"># specify port and line count</span>
 </code></pre></div>
 <p>This flashes the firmware and saves the serial output to <code>build-logs/run-esp32.log</code>, which the pre-commit hook will stage automatically on your next commit.</p>
 <blockquote>
