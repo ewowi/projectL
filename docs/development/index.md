@@ -51,7 +51,7 @@ Kick off the sprint with a standard prompt that includes:
 - After build-and-run: add Result, DoD verification, and Retrospective to the sprint section
 - If new modules were created: add a doc page in `docs/modules/` and register it in `mkdocs.yml`
 
-> *Prompt pattern:* "Implement Release X Sprint Y. Check previous retrospectives and the backlog for anything relevant. Ask me any questions (provide options and propose the simplest and backlog the rest by default ) and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update `build-and-run-0X.md`, and prove the sprint issues are solved. Then add Result, DoD, and Retrospective."
+> *Prompt pattern:* "Implement the next sprint. Check previous retrospectives and the backlog for anything relevant. Ask me any questions (provide options and propose the simplest and backlog the rest by default ) and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update `build-and-run-0X.md`, and prove the sprint issues are solved. Then add Result, DoD, and Retrospective."
 
 ### Step 3 — Q&A
 
@@ -101,81 +101,128 @@ The dedicated [Standards and Guidelines](../standards-and-guidelines.md) documen
 
 ## Backlog
 
-Items raised but deferred to a later release or sprint. Each entry notes **when** it should be picked up.
+Items raised but deferred. Each entry notes **when** it should be picked up. Sprint-specific and release-specific items live in the relevant sprint/release doc; this is the cross-release long-term list.
 
-### Deferred features
+---
 
-- **Supersync.** Multi-instance synchronization inspired by drone swarms. Levels: passive mirror, active control, group control, shared processing with synchronized clocks. Includes discovery (mDNS / MQTT / explicit config) and clock sync scheme. See [architecture.md](../architecture.md#inter-instance-synchronization-supersync).
-  *Pick up when:* a single-instance runtime is stable on all three platforms and real users start running more than one device together.
-- **Installer / updater.** Easy first install and in-place upgrade across platforms. See [implementation.md](../implementation.md#installer--updater).
-  *Pick up when:* the first demo runs end-to-end and we want external contributors to try it without a build toolchain.
-- **REST and MQTT endpoints.** External control surface. See [architecture.md](../architecture.md#control-interfaces) and [integration table](../architecture.md#integration-with-home-automation-ecosystems).
-  *Pick up when:* the first Module publishes stable JSON state; REST is the first transport, MQTT follows once Home Assistant integration is on the table.
-- **Hardware-in-the-loop testing.** Automated deployment to real devices and observation of their output. See [implementation.md](../implementation.md#testing).
-  *Pick up when:* PC native tests and a simulator (Wokwi or WASM) have stopped catching regressions that hardware does.
-- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../implementation.md#esp-idf-vs-arduino-framework).
-  *Pick up when:* the first ESP32 build is needed for the walking skeleton — the answer gates the light driver story.
-- **State pub/sub implementation.** Lightweight publish/subscribe mechanism to replace ESP32-sveltekit's StatefulService. Three candidates on the table: callback list, observer pattern, event queue (or a hybrid). See [architecture.md](../architecture.md#state-persistence).
-  *Pick up when:* the first Module needs to react to state changes from a second source (UI plus REST, or UI plus another Module). Until then, direct reads are enough.
-- **Domain / site hosting.** `moonmodules.org/projectMM` as an initial home, with a possible rename later.
-  *Pick up when:* the project name is final and we are ready to publish the docs under MoonModules.
-- **Final project name.** projectMM is a working title.
-  *Pick up when:* a proof of concept runs on all three platforms — naming after something real is easier than naming a promise.
-- **Repository move.** Transfer from `ewowi/projectMM` to `MoonModules/projectMM`. See [architecture.md](../architecture.md#platform-targets).
-  *Pick up when:* the project name is final **and** a proof of concept runs on all platforms with CI/CD in place.
-- **Health check RAM footprint.** Each module implementing `healthReport()` carries a `char[64]` buffer (~64 B / ~80 B on ESP32). The fix is to pass a shared Scheduler-owned scratch buffer instead (`void healthReport(char* buf, size_t len)`), eliminating all per-module allocations. See [Build and Runtime — Backlog](build-and-run-01.md#backlog--health-check-ram).
-  *Pick up when:* module count grows past 10 and the cumulative RAM cost matters.
-- ~~**`controls_[]` embedded cost grows with `MaxControls`.**~~ **Resolved in Sprint 1c.** `controls_[]` is now a heap-allocated pointer grown lazily in steps of 4 on each `addControl()` call. Modules with 0 controls (ProducerLayer, ConsumerLayer) pay nothing; modules with few controls (SineEffectModule: 2, BrightnessModModule: 1, PreviewModule: 1) allocate only what they need. `MaxControls` is gone; there is no upper bound. See [StatefulModule.h](https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h).
-- **Graceful shutdown / forced teardown on ESP32.** `teardown()` is never called during normal Arduino operation — the device loops forever. `saveAllState()` is therefore called at the end of `setup()` to persist initial props on first boot. This covers the startup case but not runtime control changes.
-  *Easy fix in place:* `mm.saveAllState()` at end of `setup()` — initial state always persisted.
-  *Pick up when:* live control mutation is in place. Wire a **dirty-flag + debounce timer** (e.g. save 2 s after the last change) into the live-mutation path so flash writes are batched, not one-per-keypress.
-- **WiFiModule.** WiFi connect as a `StatefulModule` with `ssid`, `password`, `ip_address`, `signal_db`, and `status` controls. Password marked `sensitive: true` (omitted from WebSocket push). `onUpdate()` triggers reconnect on credential change. Platform: ESP32 only.
-  *Pick up in:* [Release 2 Sprint 8](release-02.md#sprint-8).
-- **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, and P4 ESP32 boards. `scripts/multi-board-run.sh` iterates the port list, flashes each variant, captures boot output, asserts health. See [implementation.md — Multi-board CI](../implementation.md#multi-board-ci).
-  *Pick up when:* USB hub assembled and at least two board variants available.
-- **Sensitive control flag (`sensitive: true`).** Controls marked sensitive render as password inputs, are omitted from WebSocket state pushes, and are excluded from `getModulesJson()` responses. Minimum viable credential handling for WiFiModule.
-  *Pick up in:* [Release 2 Sprint 8](release-02.md#sprint-8).
+### Runtime and infrastructure
+
+- **Supersync.** Multi-instance synchronization (passive mirror → active control → group control → shared processing with synchronized clocks). Includes discovery (mDNS / MQTT / explicit config) and clock sync. See [architecture.md](../architecture.md#inter-instance-synchronization-supersync).
+  *When:* single-instance runtime is stable on all three platforms and real users run more than one device together.
+
+- **REST and MQTT endpoints.** External control surface. See [architecture.md](../architecture.md#control-interfaces).
+  *When:* WiFiModule is stable (done Release 2 Sprint 8); REST first, MQTT when Home Assistant integration is on the table.
+
+- **State pub/sub.** Lightweight publish/subscribe to replace direct reads. Candidates: callback list, observer pattern, event queue. See [architecture.md](../architecture.md#state-persistence).
+  *When:* a Module needs to react to state changes from two independent sources.
+
+- **FreeRTOS Core 0 dispatch.** `cores_` vector is populated but `xTaskCreatePinnedToCore` dispatch is not yet wired. Start with the MoonLight producer/consumer split; generalise once stable. See [architecture.md](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model).
+  *When:* WiFiModule is stable (Core 0 is used by WiFi; priorities need tuning).
+
+- **Pending-writes queue.** Replace `controlMutex_` in the HTTP→scheduler hot path with a lock-free queue drained at the top of each tick.
+  *When:* profiling shows mutex contention at realistic request rates.
+
+- **Graceful teardown / dirty-flag save on ESP32.** `teardown()` never runs in Arduino; `saveAllState()` at end of `setup()` covers first boot. Wire a dirty-flag + debounce timer (2 s after last control change) for runtime saves.
+  *When:* live control mutation frequency makes per-change saves a flash-wear concern.
+
+- **Password / credential encryption at rest.** Sprint 8 marks passwords `sensitive` (never broadcast); encrypting the LittleFS state files requires a key management story.
+  *When:* security requirements are clearer (multi-user / cloud deployment).
+
+- **KvStore hash table.** Linear scan is fine for ≤16 entries.
+  *When:* entry count exceeds 16 and profiling shows KvStore in the hot path.
+
+- ~~**Minimize floats in the hot path.**~~ *Picked up in [Release 2 Sprint 9](release-02.md#sprint-9) Part G.* Integer `ControlDescriptor` variant with `min`/`max`/`step`; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.
+
+- **Consolidating ModuleManager and Scheduler** — or letting one implement the other.
+  *When:* experience with both makes the right abstraction boundary obvious.
+
+- **Module footprint optimization — non-hot-path metadata to JSON only.** `isPermanent()`, platform constraints, display label, category — strip from compiled class, store in JSON manifest. Hot path stays in C++.
+  *When:* Release 3 module count and footprint budgets make this worthwhile.
+
+---
+
+### Hardware and CI
+
 - **FastLED integration** and a real LED driver Module.
-- **rPi and Linux/Windows PC builds** added to CI.
-- **3D layouts and effects.**
-- **Richer module manifest** (tags, capabilities, platform constraints) — including `"platforms"` field to declare ESP32-S3/P4 requirements.
-- **Runtime add/remove of modules from the UI.** *Flat API and REST endpoints addressed in [Release 2 Sprint 5](release-02.md#sprint-5--dynamic-module-management). Parent-driven child lifecycle (ProducerLayer → effects, ConsumerLayer → drivers) deferred.*
-- **Workflow / prerequisite hints** — pointing the user at modules they need to configure before others can run.
-- **Consolidating ModuleManager and Scheduler**, or letting one implement the other. Revisit when we have experience with both.
-- **Module footprint optimization — move non-hot-path metadata to JSON only.** Sprint 5 adds `isPermanent()` as a virtual method on `StatefulModule` (Option A — class-declared). In a future release, non-hot-path properties (permanent flag, platform constraints, display label, category, capabilities) could be stripped from the compiled class and stored only in the JSON config / module manifest, reducing per-class static size. The hot path (setup/loop/teardown, controls, KvStore) stays in C++; everything else is data. *Pick up in Release 3 when module count and footprint budgets make this optimization worthwhile.*
-- **Layer hierarchy** — layers containing other modules. *Addressed in [Release 2 Sprint 6](release-02.md#sprint-6--parent-child-module-hierarchy).*
+  *When:* Release 3; ESP-IDF vs Arduino framework question resolved.
 
-- **PC/rPi native system info.** `SystemInfoModule` exposes `cpu_freq_mhz`, `cpu_cores`, `flash_size_mb`, `sdk_version`, and `chip_model`, but these are all 0 or empty on PC and rPi because the Arduino/ESP-IDF APIs are not available. On PC, `heap_free_kb`, `fps`, `uptime_s`, `firmware_version`, and `firmware_date` already work. The rest need platform-specific implementations (e.g. reading `/proc/cpuinfo` and `/proc/meminfo` on Linux, `sysctl` on macOS).
-  *Pick up when:* the project runs in a permanent rPi deployment and accurate hardware metrics are needed for observability.
+- **rPi and Linux/Windows builds in CI.**
+  *When:* a rPi CI runner is available.
 
-- **Human-readable control labels.** Currently the `key` field doubles as the UI label (e.g. `"heap_free_kb"` is displayed as-is). Adding a separate `"label"` field (e.g. `"Heap Free (KB)"`) to the control schema would let the frontend show polished names without changing JSON keys (which are a public API). Requires updating `ControlDescriptor`, `addControl()` overloads, `getSchema()`, and every `addControl()` call site.
-  *Pick up when:* the module count grows and raw key names become a usability friction point in the UI.
+- **Hardware-in-the-loop testing.** Automated flash + boot-output assertion on real devices.
+  *When:* PC/simulator tests stop catching hardware regressions.
 
-- **String display controls not rendered in UI.** `SystemInfoModule` registers `platform_version` (and other string identity fields) as `"display"` type string controls, but the frontend's `renderControl()` currently renders all `"display"` controls as numeric fields (`toFixed(2)`). String-valued display controls (firmware version, SDK version, chip model, platform version) need a separate render path that shows the raw string value, not a number. See [design.md — Schema](../design.md#schema-v01-walking-skeleton).
-  *Pick up in:* Sprint 6 or the first sprint that focuses on UI polish.
+- **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `scripts/multi-board-run.sh` flashes each variant, captures boot output, asserts health. See [implementation.md](../implementation.md#multi-board-ci).
+  *When:* USB hub assembled and at least two board variants available.
 
-- **FreeRTOS Core 0 dispatch.** `Scheduler::cores_` vector is populated from `"core"` fields in `state/modulemanager.json` (Sprint 4) but modules are not yet dispatched to separate FreeRTOS tasks. The next step is `xTaskCreatePinnedToCore` — one task per core group, synchronised via the existing `std::atomic<Channel*>` hand-off in `ProducerLayer`. Start with the MoonLight producer/consumer split (producers on Core 1, consumers on Core 0); generalise to per-Module assignment once that runs stably. See [architecture.md — Multi-core Strategy](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model).
-  *Pick up when:* WiFiModule is stable (Core 0 is already used by WiFi; pinning consumers there needs careful priority tuning).
+- **ESP32-S3 N16R8 board support.** New `[env:esp32s3_n16r8]` PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
+  *When:* physical N16R8 board available.
 
-- **Pending-writes queue.** HTTP handler calls `setModuleControl()` while holding `controlMutex_`. Under high request rates this locks out the scheduler's `getStateJson()` call on every WS broadcast. A pending-writes queue (HTTP handler enqueues, scheduler drains at start of tick) removes the mutex from the hot path entirely.
-  *Pick up when:* profiling shows mutex contention is measurable at realistic request rates.
+- **Board farm port management.** `scripts/detect-ports.sh` enumerates boards by USB descriptor → `ports.json`; flash/monitor select by name or index.
+  *When:* second board added to the farm.
 
-- **ESP32 WebSocket intermittency.** After flashing, the WS connection sometimes works on first page load, then fails on F5, then works on the next F5. The pattern suggests a race between the browser's fast reconnect and the WS server's accept loop after a page reload — ESPAsyncWebServer may not fully tear down the previous connection before the new handshake arrives. Workaround: the client-side reconnect backoff (Sprint 3) reduces the visible frequency. Root cause needs confirmation with a packet capture or more aggressive reconnect testing.
-  *Pick up when:* a reliable repro sequence is found; add a hardware-in-the-loop integration test that F5-reloads the page and asserts the WS connects within 3 s.
+- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../implementation.md#esp-idf-vs-arduino-framework).
+  *When:* first ESP32 LED driver Module is needed.
 
-- **ESP32-S3 N16R8 board support.** Add a `[env:esp32s3_n16r8]` PlatformIO environment for the ESP32-S3 N16R8 (16 MB flash, 8 MB PSRAM). Verify PSRAM initialisation, adjust flash/RAM budget expectations, add to the CI matrix and board farm scripts. See [architecture.md — Platform Targets](../architecture.md#platform-targets) and [implementation.md — Multi-board CI](../implementation.md#multi-board-ci).
-  *Pick up when:* the physical N16R8 board is available for testing.
+---
 
-- **Board farm port management.** `platformio.ini` hardcodes `upload_port` / `monitor_port`; `.claude/esp32_port` stores the current session's port separately. As the farm grows, a `scripts/detect-ports.sh` should enumerate connected boards (by USB descriptor or udev rule), write a `ports.json` listing each board's port, variant, and name, and let flash/monitor commands select by name or index. See [implementation.md — Port discovery](../implementation.md#multi-board-ci).
-  *Pick up when:* a second board is added to the farm.
+### Frontend
 
-### Deferred frontend improvements
+- ~~**Navigation beyond flat list**~~ — *Picked up in [Release 2 Sprint 9 Part H](release-02.md#sprint-9): hamburger menu with category-based scroll navigation, responsive collapse on mobile.*
 
-- **WebSocket pause when browser tab is hidden.** When the page is not visible (`document.hidden`), the server continues pushing frames that the browser queues but the UI never renders — wasting bandwidth and ESP32 CPU. Use the Page Visibility API (`visibilitychange` event) to pause WS frame processing while hidden and resume on focus. For ESP32 bandwidth budgets, closing and reopening the connection is an option; the existing reconnect backoff handles re-establishment. See [design.md — WebSocket Bandwidth Management](../design.md#websocket-bandwidth-management).
-  *Pick up when:* the first user reports bandwidth or battery impact from background tabs, or when preview pixel frames make the WS stream meaningfully large.
+- **Human-readable control labels.** Separate `"label"` field in `ControlDescriptor` (e.g. `"heap_free_kb"` → `"Heap Free (KB)"`). Schema change; all `addControl()` call sites need updating.
+  *When:* raw key names become usability friction.
 
-- **Alternative frontend technologies** — Svelte 5 (compiled, reactive, rich component ecosystem including folder trees and node-graph views; requires Node.js in build pipeline) and CDN-hosted widget libraries (e.g. jqWidgets, Alpine.js; require client internet access, not suitable for standalone ESP32 operation). Evaluate with flash cost measurements when the plain HTML frontend becomes a scaling bottleneck.
-- **Navigation structure beyond flat list** — a menu or tab bar grouping modules by `category`, collapsible sections, or a sidebar. Pick up when the module count makes the flat list unwieldy (rule of thumb: >10 active modules on a single page).
-- **Live control values on page load** — `GET /api/modules` currently returns the last-saved value from `state/<id>.json`. Returning the truly live in-memory field value requires either a synchronous read from the scheduler hot path (lock concerns) or routing through the WebSocket push path.
-- **CMake auto-rebuild of the frontend** — wire the `frontend_bundle.h` generator as a CMake `DEPENDS` target so any change to `src/frontend/` triggers a rebuild without a manual step. Low priority while the frontend is small; add when frontend edits are frequent.
-- **Frontend source maps** — embed the original JS source in the bundle via a `DEBUG_FRONTEND` CMake option to enable readable DevTools stack traces and breakpoints. Add when debugging the frontend becomes recurring friction.
+- **Alternative frontend technologies** — Svelte 5 (requires Node.js build pipeline) or CDN widgets (requires internet; not suitable for standalone ESP32). Evaluate with flash-cost measurements.
+  *When:* plain HTML frontend becomes a scaling bottleneck.
+
+- **Live control values on page load.** `GET /api/modules` returns last-saved state file values. Truly live values require a scheduler-hot-path read or routing through the WS push path.
+  *When:* stale-on-load is reported as a user-visible bug.
+
+- **ESP32 WebSocket intermittency.** Occasional multi-second delay on first F5 after flash — likely a race between browser fast-reconnect and ESPAsyncWebServer tear-down. Sprint 8 improved the JS reconnect path; root cause needs a packet capture or hardware-in-the-loop F5 test.
+  *When:* reliable repro sequence found.
+
+- **Slider hang browser automation test.** Sprint 3 `dragTs` suppression prevents mid-drag WS state overwriting the slider, but no automated test covers it. Needs Playwright/Puppeteer drag-while-broadcasting test.
+  *When:* browser automation harness is in place.
+
+- **CMake auto-rebuild of frontend bundle** — `frontend_bundle.h` as a proper CMake `DEPENDS` target.
+  *When:* frontend edits become frequent enough that manual rebuilds are friction.
+
+- **Frontend source maps** — `DEBUG_FRONTEND` CMake option embeds original JS for readable DevTools traces.
+  *When:* debugging the frontend is recurring friction.
+
+---
+
+### Observability
+
+- **PC/rPi native system info.** `SystemInfoModule` fields `cpu_freq_mhz`, `flash_size_mb`, `sdk_version`, `chip_model` are 0/empty on PC. Needs `sysctl` (macOS) / `/proc/cpuinfo` (Linux) implementations.
+  *When:* permanent rPi deployment needs accurate hardware metrics.
+
+- **Health check RAM footprint.** Each module's `healthReport()` currently uses a Scheduler-owned scratch buffer (already shared). No per-module `char[]` cost. ✅ *Resolved Sprint 7.*
+
+---
+
+### Project identity
+
+- **Installer / updater.** Easy first install and in-place upgrade across platforms.
+  *When:* first demo runs end-to-end and external contributors want to try it without a build toolchain.
+
+- **Domain / site hosting.** `moonmodules.org/projectMM` as initial home.
+  *When:* project name is final and docs ready to publish under MoonModules.
+
+- **Final project name.** projectMM is a working title.
+  *When:* proof of concept runs on all three platforms.
+
+- **Repository move.** `ewowi/projectMM` → `MoonModules/projectMM`.
+  *When:* name is final **and** CI/CD is in place on all platforms.
+
+---
+
+### Resolved (kept for reference)
+
+- ~~`controls_[]` embedded cost~~ → resolved Release 2 Sprint 1c (lazy heap allocation)
+- ~~WiFiModule as StatefulModule~~ → done Release 2 Sprint 8
+- ~~Sensitive control flag~~ → done Release 2 Sprint 8
+- ~~Layer hierarchy (parent-child modules)~~ → done Release 2 Sprint 6
+- ~~Runtime add/remove of modules from UI~~ → done Release 2 Sprint 5 + 7
+- ~~WebSocket pause when tab hidden~~ → done Release 2 Sprint 8 (close on hide, reconnect on show)

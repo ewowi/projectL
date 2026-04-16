@@ -101,15 +101,13 @@ Expected output:
 
 ### WiFi credentials
 
-The firmware connects to WiFi. Credentials are kept out of the repo:
+WiFi credentials are configured at runtime via the UI — no compile-time file needed. After flashing:
 
-1. Copy the example file:
-   ```sh
-   cp src/wifi_config.h.example src/wifi_config.h
-   ```
-2. Edit `src/wifi_config.h` and fill in your SSID and password.
+1. Connect to the device's AP (`MM-XXXX` where `XXXX` is the last 4 chars of the MAC)
+2. Open `http://4.3.2.1` in a browser
+3. Enter SSID and password in the `WifiStaModule` card
 
-`src/wifi_config.h` is in `.gitignore` and will never be committed. The build falls back to a `"(no wifi_config.h)"` placeholder if the file is absent, so the firmware compiles in CI without credentials.
+Credentials are stored in LittleFS (`state/wifistamodule_*.json`) and survive reflashing. CI builds require no credentials — the firmware compiles and boots without them.
 
 ### Build
 
@@ -202,6 +200,14 @@ PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Hom
 ERROR: Python version must be between 3.10 and 3.13.
 Current Python version: 3.14.3
 ```
+
+**Quick fix for scripted / Claude Code bash builds — prefix PATH with PlatformIO's own Python:**
+
+```sh
+PATH=~/.platformio/python3/bin:~/.platformio/penv/bin:$PATH platformio run
+```
+
+PlatformIO ships Python 3.11 at `~/.platformio/python3/bin`. Prepending it to `PATH` makes any subprocess (including the IDF component resolver) see Python 3.11 instead of the system 3.14, without changing your shell permanently.
 
 **Permanent fix — install PlatformIO via `pipx` with a pinned Python version:**
 

@@ -1,45 +1,22 @@
 {
   "permissions": {
-    // --- AUTO-APPROVED (allow) ---
-    // Deny rules take precedence over allow rules.
     "allow": [
-      // Compile only, local side-effects
       "Bash(cmake *)",
-
-      // Build, flash, monitor — pio okay
       "Bash(pio *)",
       "Bash(PATH=* pio *)",
       "Bash(/Users/ewoud/.local/bin/pio *)",
-
-      // Scripts, serial monitor
       "Bash(python3 *)",
       "Bash(python3.12 *)",
       "Bash(/Users/ewoud/.local/pipx/venvs/platformio/bin/python *)",
-
-      // Test runner
       "Bash(build/pc/tests/tests*)",
-
-      // PC binary run — both from project root and after cd build/pc
       "Bash(build/pc/projectMM*)",
       "Bash(cd build/pc && ./projectMM*)",
       "Bash(./projectMM*)",
-
-      // Project build scripts
       "Bash(scripts/*)",
-
-      // Kill stale build processes (e.g. projectMM holding port 81)
       "Bash(kill *)",
-
-      // HTTP calls to local device or localhost for testing/verification
       "Bash(curl *)",
-
-      // Port/process diagnostics
       "Bash(lsof *)",
-
-      // Output multiplexing — used in all build/run/test capture commands
       "Bash(tee *)",
-
-      // Read/transform only
       "Bash(stty *)",
       "Bash(cat *)",
       "Bash(sed *)",
@@ -47,40 +24,21 @@
       "Bash(awk *)",
       "Bash(head *)",
       "Bash(tail *)",
-
-      // Shell utility — timing, piping, background job sync
       "Bash(sleep *)",
       "Bash(xargs *)",
       "Bash(wait *)",
-
-      // Read-only git
       "Bash(git diff*)",
       "Bash(git log*)",
       "Bash(git status*)",
       "Bash(git show*)",
-
-      // Read-only GitHub queries
       "Bash(gh pr*)",
       "Bash(gh issue*)"
     ],
-
-    // --- REQUIRES CONFIRMATION (deny) ---
-    // These override any matching allow rule above.
     "deny": [
-      // User always does commits themselves
       "Bash(git commit*)",
-
-      // Same
       "Bash(git push*)",
-
-      // Destructive, hard to reverse
       "Bash(git reset --hard*)",
-
-      // Discards working copy changes
       "Bash(git checkout -- *)",
-
-      // Destructive recursive delete
-      // Note: rm without -rf (targeted single-file removes) is not denied
       "Bash(rm -rf *)"
     ]
   }

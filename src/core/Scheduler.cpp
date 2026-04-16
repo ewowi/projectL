@@ -144,9 +144,12 @@ void Scheduler::printTimings() const {
 
 void Scheduler::printHealthReports() const {
     for (size_t i = 0; i < modules_.size(); ++i) {
+        // Root module's own report.
         modules_[i]->healthReport(healthScratch_, sizeof(healthScratch_));
         if (healthScratch_[0] != '\0')
             LOG_HEALTH("HEALTH module=%s %s\n", modules_[i]->name(), healthScratch_);
+        // Children's reports — StatefulModule::runHealthReport() recurses automatically.
+        modules_[i]->runHealthReport(healthScratch_, sizeof(healthScratch_));
     }
 }
 

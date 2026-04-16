@@ -27,6 +27,7 @@ add_executable(tests
     test_websocket.cpp
     test_system_info.cpp
     test_integration.cpp
+    test_network.cpp
     # ModuleRegistrations.cpp compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/modules/ModuleRegistrations.cpp

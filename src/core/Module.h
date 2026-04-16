@@ -35,6 +35,10 @@ public:
     // buf is a Scheduler-owned scratch buffer — do not store the pointer.
     virtual void healthReport(char* buf, size_t len) const { if (len) buf[0] = '\0'; }
 
+    // Dispatch wrapper for health reports — StatefulModule overrides to recurse into children.
+    // Default: forward to own healthReport only (no children).
+    virtual void runHealthReport(char* buf, size_t len) const { healthReport(buf, len); }
+
     // Size introspection — static (stack/BSS) footprint of the concrete class.
     // Each leaf class must override: size_t classSize() const override { return sizeof(*this); }
     // Default returns 0 when a class omits the override.

@@ -389,6 +389,9 @@ HEALTH module=PreviewModule tick=1 checksum=25041
 [SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97467
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97272
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -534,6 +537,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97467
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97272
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -559,6 +565,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97467
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97272
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -584,6 +593,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97467
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97272
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -609,6 +621,67 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97467
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97272
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[WsServer] client connected fd=6
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[PreviewModule] teardown after 20 ticks
+[ConsumerLayer] teardown
+[SystemInfoModule] teardown
+[ModuleManager] state state/sine1.json <- {"frequency":3.77,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sine1.json -> {"frequency":3.77,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=3.77 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97329
+HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[WsServer] client connected fd=6
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[PreviewModule] teardown after 19 ticks
+[ConsumerLayer] teardown
+[SystemInfoModule] teardown
+[ModuleManager] state state/sine1.json <- {"frequency":3.77,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sine1.json -> {"frequency":3.77,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=3.77 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97329
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
 [SineEffectModule] teardown
@@ -635,58 +708,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
-HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
-[WsServer] client connected fd=6
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[BrightnessModModule] teardown
-[ProducerLayer] teardown
-[PreviewModule] teardown after 17 ticks
-[ConsumerLayer] teardown
-[SystemInfoModule] teardown
-[ModuleManager] state state/sine1.json <- {"frequency":3.77,"amplitude":1}
-[ModuleManager] state state/brightness1.json <- {"frequency":2}
-[ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
-[ModuleManager] first boot — loading from tests/test_modules.json
-[ModuleManager] state state/sine1.json -> {"frequency":3.77,"amplitude":1}
-[ModuleManager] state state/brightness1.json -> {"frequency":2}
-[ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=3.77 amp=1.00
-[ProducerLayer] setup 16x16
-[BrightnessModModule] setup freq=2.00
-[ConsumerLayer] setup 16x16 with 2 source(s)
-[PreviewModule] setup
-[SystemInfoModule] setup
-[HttpServer] listening on http://0.0.0.0:18080
-[WsServer] listening on ws://0.0.0.0:18081
-HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
-[WsServer] client connected fd=6
-[SineEffectModule] teardown
-[ProducerLayer] teardown
-[BrightnessModModule] teardown
-[ProducerLayer] teardown
-[PreviewModule] teardown after 17 ticks
-[ConsumerLayer] teardown
-[SystemInfoModule] teardown
-[ModuleManager] state state/sine1.json <- {"frequency":3.77,"amplitude":1}
-[ModuleManager] state state/brightness1.json <- {"frequency":2}
-[ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
-[ModuleManager] first boot — loading from tests/test_modules.json
-[ModuleManager] state state/sine1.json -> {"frequency":3.77,"amplitude":1}
-[ModuleManager] state state/brightness1.json -> {"frequency":2}
-[ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=3.77 amp=1.00
-[ProducerLayer] setup 16x16
-[BrightnessModModule] setup freq=2.00
-[ConsumerLayer] setup 16x16 with 2 source(s)
-[PreviewModule] setup
-[SystemInfoModule] setup
-[HttpServer] listening on http://0.0.0.0:18080
-[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97329
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
 [SineEffectModule] teardown
@@ -1024,6 +1048,9 @@ HEALTH module=PreviewModule tick=1 checksum=6051
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97329
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -1047,6 +1074,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97329
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -1070,6 +1100,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97536
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97329
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -1093,6 +1126,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97800
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97569
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -1116,6 +1152,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97800
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97569
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -1139,6 +1178,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97800
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97569
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ProducerLayer] teardown
@@ -1162,6 +1204,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97800
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97569
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemInfoModule] setup
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null},{"id":"sysinfo_extra","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
@@ -1189,6 +1234,9 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
+HEALTH module=SineEffectModule tick=1 checksum=97800
+HEALTH module=BrightnessModModule tick=1 brightness=1.00 checksum=97503
+HEALTH module=PreviewModule tick=1 checksum=97569
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffectModule] teardown
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
@@ -1203,10 +1251,10 @@ HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
 ===============================================================================
-[doctest] test cases: 137 | 137 passed | 0 failed | 0 skipped
-[doctest] assertions: 551 | 551 passed | 0 failed |
+[doctest] test cases: 161 | 161 passed | 0 failed | 0 skipped
+[doctest] assertions: 587 | 587 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote build-logs/test-results.json (137 total, 137 passed, 0 failed)
-[doctest] test cases:  137 | 137 passed | 0 failed | 0 skipped
-[doctest] assertions: 551 | 551 passed | 0 failed |
+[JsonReporter] wrote build-logs/test-results.json (161 total, 161 passed, 0 failed)
+[doctest] test cases:  161 | 161 passed | 0 failed | 0 skipped
+[doctest] assertions: 587 | 587 passed | 0 failed |
 [doctest] Status: SUCCESS!

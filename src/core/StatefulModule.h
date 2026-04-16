@@ -1,5 +1,6 @@
 #pragma once
 #include "Module.h"
+#include "Logger.h"
 #include <ArduinoJson.h>
 #include <cstring>
 #include <string>
@@ -9,17 +10,18 @@
 // Stores a typed pointer to the backing class field so setControl() can write
 // through it without per-tick JSON overhead.
 // See docs/design.md#control-declaration-and-direct-pointer-access.
-enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String };
+enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String, EditStr };
 
 struct ControlDescriptor {
     const char* key;     // JSON key used by REST / WebSocket and as UI label
-    const char* uiType;  // "slider", "color", "select", "display"
+    const char* uiType;  // "slider", "color", "select", "display", "text", "toggle"
     CtrlType    type;
     uintptr_t   ptr;     // raw address of the backing field (must outlive descriptor)
-                         // for String: points to a char[] buffer in the module
+                         // for String/EditStr: points to a char[] buffer in the module
     float       minVal;
-    float       maxVal;
-    float       defVal;  // snapshot of value at addControl() time (unused for String)
+    float       maxVal;  // for EditStr: buffer capacity (maxLen)
+    float       defVal;  // snapshot of value at addControl() time (unused for String/EditStr)
+    bool        sensitive = false;  // if true: value is omitted from WS state and schema
 };
 
 // StatefulModule — extends Module with JSON-driven configuration, persistence,
@@ -110,7 +112,20 @@ public:
         ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::String,
-            reinterpret_cast<uintptr_t>(variable), 0.0f, 0.0f, 0.0f
+            reinterpret_cast<uintptr_t>(variable), 0.0f, 0.0f, 0.0f, false
+        };
+    }
+
+    // Register an editable string control. Call in setup().
+    // 'buf' must be a char[] field inside the module (must outlive the descriptor).
+    // maxLen is the buffer capacity including the null terminator.
+    // sensitive=true: value is excluded from WS state broadcasts and schema (e.g. passwords).
+    void addControl(char* buf, size_t maxLen, const char* key, const char* uiType,
+                    bool sensitive = false) {
+        ensureCapacity();
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::EditStr,
+            reinterpret_cast<uintptr_t>(buf), 0.0f, (float)maxLen, 0.0f, sensitive
         };
     }
 
@@ -119,10 +134,22 @@ public:
     // Calls onUpdate(key) after the field is written.
     // Returns true if the key was found; false if unknown.
     // String controls are skipped (display-only; value is set directly by the module).
+    // EditStr controls expect a string variant; bool/float variants are ignored.
     bool setControl(const char* key, JsonVariantConst value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
             if (controls_[i].type == CtrlType::String) return false;
+            if (controls_[i].type == CtrlType::EditStr) {
+                const char* s = value.as<const char*>();
+                if (s) {
+                    char* buf = reinterpret_cast<char*>(controls_[i].ptr);
+                    size_t maxLen = static_cast<size_t>(controls_[i].maxVal);
+                    strncpy(buf, s, maxLen - 1);
+                    buf[maxLen - 1] = '\0';
+                }
+                onUpdate(key);
+                return true;
+            }
             writeThrough(controls_[i], value.as<float>());
             onUpdate(key);
             return true;
@@ -132,11 +159,12 @@ public:
 
     // Convenience overload for float values — avoids constructing a JsonDocument
     // at the call site (used in tests and by ModuleManager internally).
-    // Returns true if the key was found; false if unknown or String type.
+    // Returns true if the key was found; false if unknown, String, or EditStr type.
     bool setControl(const char* key, float value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
-            if (controls_[i].type == CtrlType::String) return false;
+            if (controls_[i].type == CtrlType::String)  return false;
+            if (controls_[i].type == CtrlType::EditStr) return false;
             writeThrough(controls_[i], value);
             onUpdate(key);
             return true;
@@ -194,15 +222,26 @@ public:
                     c["value"]   = *reinterpret_cast<const bool*>(d.ptr); break;
                 case CtrlType::String:
                     c["value"]   = reinterpret_cast<const char*>(d.ptr); break;
+                case CtrlType::EditStr: {
+                    const char* buf = reinterpret_cast<const char*>(d.ptr);
+                    c["maxLen"] = (int)d.maxVal;
+                    if (d.sensitive)
+                        c["setLen"] = (int)strlen(buf);  // length reveals "is set" and enables ••• placeholder without revealing value
+                    else
+                        c["value"] = buf;
+                    break;
+                }
             }
         }
     }
 
     // Write live control values as a flat JSON object {key: value, ...}.
     // Lighter alternative to getSchema() for frequent WebSocket state broadcasts.
+    // Sensitive controls (e.g. passwords) are excluded entirely.
     void getControlValues(JsonObject out) const {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             const ControlDescriptor& d = controls_[i];
+            if (d.sensitive) continue;  // never broadcast passwords or tokens
             switch (d.type) {
                 case CtrlType::Float:
                     out[d.key] = *reinterpret_cast<const float*>(d.ptr); break;
@@ -213,6 +252,8 @@ public:
                 case CtrlType::Bool:
                     out[d.key] = *reinterpret_cast<const bool*>(d.ptr); break;
                 case CtrlType::String:
+                    out[d.key] = reinterpret_cast<const char*>(d.ptr); break;
+                case CtrlType::EditStr:
                     out[d.key] = reinterpret_cast<const char*>(d.ptr); break;
             }
         }
@@ -278,6 +319,16 @@ public:
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runTeardown();
         teardown();
     }
+    void runHealthReport(char* buf, size_t len) const override {
+        // Print each child's health report, then recurse into grandchildren.
+        // Root module's own report is printed by Scheduler before calling this.
+        for (uint8_t i = 0; i < childCount_; ++i) {
+            children_[i]->healthReport(buf, len);
+            if (buf[0] != '\0')
+                LOG_HEALTH("HEALTH module=%s %s\n", children_[i]->name(), buf);
+            children_[i]->runHealthReport(buf, len);
+        }
+    }
 
     StatefulModule()  = default;
     ~StatefulModule() override {
@@ -326,7 +377,8 @@ private:
             case CtrlType::Bool:
                 *reinterpret_cast<bool*>(d.ptr) = (value != 0.0f); break;
             case CtrlType::String:
-                break;  // string display fields are never written via control mutation
+            case CtrlType::EditStr:
+                break;  // string fields are written via the JsonVariantConst overload
         }
     }
 };

@@ -3,8 +3,8 @@ site_url: https://ewowi.github.io/projectMM
 site_description: Cross-platform, open-source runtime for modular, loop-driven processes
 site_author: MoonModules
 
-repo_name: MoonModules/projectMM
-repo_url: https://github.com/MoonModules/projectMM
+repo_name: ewowi/projectMM
+repo_url: https://github.com/ewowi/projectMM
 
 docs_dir: docs
 site_dir: site

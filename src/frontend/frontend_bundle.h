@@ -307,9 +307,19 @@ function renderPixelFrame(buf) {
    ============================================================ */
 let wsConn = null;
 let wsRetryDelay = 1000;  // exponential backoff: 1s → 2s → 4s, capped at 5s
+let wsRetryTimer = null;  // pending setTimeout handle — cancel on tab-show
 let wsPaused    = false;  // true while tab is hidden — DOM updates skipped
 
 function connectWs() {
+    if (wsRetryTimer) { clearTimeout(wsRetryTimer); wsRetryTimer = null; }
+    // Detach handlers from the old socket before closing it.  If we close it
+    // with handlers still attached, its onclose fires after wsPaused is already
+    // false and schedules a 1-second retry that tears down the new connection.
+    if (wsConn) {
+        wsConn.onopen = wsConn.onclose = wsConn.onerror = wsConn.onmessage = null;
+        if (wsConn.readyState !== WebSocket.CLOSED) wsConn.close();
+        wsConn = null;
+    }
     const url = 'ws://' + location.hostname + ':81';
     wsConn = new WebSocket(url);
     wsConn.binaryType = 'arraybuffer';
@@ -320,9 +330,10 @@ function connectWs() {
     };
     wsConn.onclose = () => {
         setWsDot(false);
+        if (wsPaused) return;  // tab hidden — don't retry; visibilitychange will reconnect
         const delay = wsRetryDelay;
         wsRetryDelay = Math.min(wsRetryDelay * 2, 5000);
-        setTimeout(connectWs, delay);
+        wsRetryTimer = setTimeout(connectWs, delay);
     };
     wsConn.onerror = () => { wsConn.close(); };
     wsConn.onmessage = (evt) => {
@@ -361,13 +372,18 @@ function handleStateUpdate(state) {
                 const input = document.querySelector(
                     'input[data-mid="' + mid + '"][data-key="' + k + '"]');
                 if (input) {
-                    // Suppress if the user dragged this slider within the last 1 s.
-                    // activeElement is unreliable during pointer-drag on macOS/Chrome.
+                    // Suppress if the user interacted with this control within the last 1 s.
                     const lastDrag = dragTs[entry.id + ':' + key] || 0;
                     if (Date.now() - lastDrag > 1000) {
-                        input.value = value;
-                        const disp = input.nextElementSibling;
-                        if (disp) disp.textContent = fmt(value);
+                        if (input.dataset.toggle) {
+                            // Checkbox: set .checked, not .value
+                            input.checked = !!value;
+                        } else {
+                            input.value = value;
+                            // Update adjacent value display for sliders (not text inputs).
+                            const disp = input.nextElementSibling;
+                            if (disp && input.type !== 'text') disp.textContent = fmt(value);
+                        }
                     }
                 }
                 // Display span
@@ -639,6 +655,43 @@ function buildControl(moduleId, ctrl) {
         val.dataset.disp = '1';
         val.textContent = fmtDisplay(ctrl.value);
         row.appendChild(val);
+    } else if (ctrl.type === 'text' || ctrl.type === 'password') {
+        // Editable string — POSTs the raw string value (not parseFloat).
+        // 'password' type hides the value; sensitive controls have no value from server.
+        // ctrl.set (boolean) indicates the buffer is non-empty without revealing it.
+        const input = document.createElement('input');
+        input.type = ctrl.type === 'password' ? 'password' : 'text';
+        input.className = 'text-input';
+        input.placeholder = ctrl.type === 'password'
+            ? (ctrl.setLen > 0 ? '•'.repeat(ctrl.setLen) : '(not set)')
+            : '';
+        input.value = ctrl.value != null ? ctrl.value : '';
+        input.dataset.mid = moduleId;
+        input.dataset.key = ctrl.key;
+
+        let timer = null;
+        input.addEventListener('input', () => {
+            dragTs[moduleId + ':' + ctrl.key] = Date.now();
+            clearTimeout(timer);
+            timer = setTimeout(
+                () => postControl(moduleId, ctrl.key, input.value), 500);
+        });
+        row.appendChild(input);
+    } else if (ctrl.type === 'toggle') {
+        // Boolean toggle — POSTs 1 or 0.
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.className = 'toggle-input';
+        cb.checked = !!ctrl.value;
+        cb.dataset.mid = moduleId;
+        cb.dataset.key = ctrl.key;
+        cb.dataset.toggle = '1';
+
+        cb.addEventListener('change', () => {
+            dragTs[moduleId + ':' + ctrl.key] = Date.now();
+            postControl(moduleId, ctrl.key, cb.checked ? 1 : 0);
+        });
+        row.appendChild(cb);
     }
     return row;
 }
@@ -696,14 +749,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (wsConn) wsConn.close();  // signal ESP32 to stop sending
         } else {
             wsPaused = false;
-            wsRetryDelay = 1000;  // immediate reconnect on next close/open
-            if (!wsConn || wsConn.readyState === WebSocket.CLOSED ||
-                           wsConn.readyState === WebSocket.CLOSING) {
-                connectWs();
-            }
-            // Reload the module schema so we pick up any structural changes
-            // (add/remove) that happened while the tab was in the background.
-            loadModules();
+            wsRetryDelay = 1000;
+            connectWs();  // cancels any pending timer and reconnects immediately
+            // Do NOT call loadModules() here — the HTTP round-trip over WiFi
+            // clears and re-renders cards, dropping WS state messages in the
+            // gap.  Existing cards pick up live data within 20 ms of reconnect.
+            // For structural changes (add/remove module) the user can press F5.
         }
     });
 });

@@ -1543,3 +1543,99 @@ Key observations:
 - **Module sizes smaller on ESP32** — `ProducerLayer` 48 B vs 88 B on PC (`std::vector` absent), `ConsumerLayer` 68 B vs 128 B.
 - **RAM: 38.4% used** at 1000 ticks — headroom is healthy.
 - WS client connect/disconnect pairs in the log (from browser F5 refreshes) confirm the `WS_EVT_DISCONNECT` cleanup fix is active: no stale-slot accumulation across multiple reconnects.
+
+---
+
+## Sprint 8 — NetworkModule hierarchy
+
+### PC build and tests
+
+```
+cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
+```
+
+Build result: **clean** — 0 errors, 0 warnings.
+
+```
+build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
+```
+
+```
+[doctest] test cases: 161 | 161 passed | 0 failed | 0 skipped
+[doctest] assertions: 587 | 587 passed | 0 failed |
+[doctest] Status: SUCCESS!
+```
+
+New in Sprint 8: **~25 test cases** in `test_network.cpp` covering EditStr round-trip, sensitive control exclusion, NetworkModule device name, WifiStaModule/WifiApModule/EthernetModule lifecycle, saveState/loadState round-trips, healthReport format, `pendingConnect_` triggered by `setControl("ssid")`, and `password` control `uiType`.
+
+### ESP32 build
+
+```
+cd /path/to/projectMM
+pio run 2>&1 | tee build-logs/build-esp32.log
+```
+
+Build result: **clean** — 0 errors, 0 warnings.
+
+```
+RAM:   [=         ]  14.2% (used 46568 bytes from 327680 bytes)
+Flash: [========= ]  85.1% (used 1115507 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 3.84 seconds =========================
+```
+
+Flash grew by ~2% from Sprint 7 (4 new modules + EditStr/sensitive support + ESPAsyncWebServer v3.10.3). RAM footprint unchanged at boot.
+
+**Serial log (first 1000-tick timing table at ~40 s uptime, connected via STA):**
+
+```
+[WifiSta] connected ssid=MoonModules ip=192.168.1.234
+...
+HEALTH module=SystemInfoModule fps=25.1 heap_free_kb=194.4 uptime_s=39 temp=67.8
+HEALTH module=NetworkModule device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+HEALTH module=WifiStaModule sta=connected ssid=MoonModules ip=192.168.1.234
+
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    3.4360    0.3400    3.8220     291.0
+ProducerLayer                 1000    0.0010    0.0000    0.0130  1010101.0
+ConsumerLayer                 1000    0.1384    0.1330    0.6130    7226.2
+SystemInfoModule              1000    0.0222    0.0010    0.4640   45020.7
+NetworkModule                 1000    0.0017    0.0010    0.4620  591366.1
+--- tick ---                  1000    3.5992                         277.8
+
+Memory and Filesystem:
+  RAM:    130.2KB /  324.6KB ( 40.1% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes:
+  ProducerLayer                 48 B    1536 B
+  ProducerLayer                 48 B    1536 B
+  ConsumerLayer                 68 B     768 B
+  SystemInfoModule             280 B
+  NetworkModule                 68 B
+  --- total ---                512 B    3840 B
+```
+
+Loop rate: **~278 fps** (3.6 ms per tick). Actual wall-clock rate ~25 fps (measured by `SystemInfoModule`) due to WiFi stack + 20 ms WS broadcast overhead. Timing table prints every 10 s (time-based, not tick-based).
+
+**MAC bug and fix:** Initial run showed `HEALTH module=NetworkModule device=MM0000 mac=00:00:00:00:00:00` because `WiFi.macAddress()` returns zeros before `WiFi.begin()` is called. Fixed with `esp_efuse_mac_get_default()` (reads the burned-in eFuse MAC, available before WiFi init). The stale `"MM0000"` sentinel in persisted state is detected and overwritten on next boot.
+
+**Health check window:** `Scheduler::printHealthReports()` fires every 10 s for the first 60 s after boot. The boot-sequence HEALTH messages (including NetworkModule MAC/device-name) appear in the first minute of serial output after each flash.
+
+### Sprint 8 issues addressed
+
+| Issue | Fix |
+|-------|-----|
+| EditStr support (editable string controls) | `CtrlType::EditStr` + `bool sensitive` in `StatefulModule.h`; `setControl(JsonVariantConst)` handles string variant |
+| Sensitive controls broadcast over WS | `getControlValues()` skips `d.sensitive` controls; `getSchema()` omits `"value"` for sensitive |
+| NetworkModule parent + 3 child modules | `NetworkModule`, `WifiStaModule`, `WifiApModule`, `EthernetModule` added to registry |
+| WifiStaModule double-connect on boot | `main.cpp` checks `WiFi.status() != WL_CONNECTED` before fallback `WiFi.begin()` |
+| Frontend text/toggle controls | `buildControl()` handles `"text"` (POST raw string) and `"toggle"` (POST 0/1); WS update handles checkbox `.checked` |
+| Password field visible in browser | `CtrlType::EditStr sensitive` now renders as `<input type="password">` with `(not set)` placeholder |
+| WifiStaModule blocking connect drops AP | `pendingConnect_` flag: `onUpdate("ssid"/"password")` defers `WiFi.begin()` to `loop()`; HTTP/WS server stays alive |
+| WifiStaModule no IP shown in UI | Added `ip_address_[16]` display control; set on `WL_CONNECTED`, cleared on reconnect; shown in `healthReport()` |
+| Raw WiFi calls in `main.cpp` | All WiFi logic moved to modules; `ensureNetworkModules()` is pure module-management only |
+| ESPAsyncWebServer outdated | Upgraded to `ESP32Async/ESPAsyncWebServer#v3.10.3`; `lib_compat_mode = strict` prevents `ip_addr_t` RPAsyncTCP conflict |
+| WS reconnect delay on tab-show | Handler-detach pattern: old socket handlers nulled before close; `loadModules()` removed from tab-show path |
+| Timing table tied to tick count | Changed from `tick % 1000` to time-based 10 s interval on both platforms |

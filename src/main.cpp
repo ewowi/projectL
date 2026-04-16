@@ -14,23 +14,37 @@
 #ifdef ARDUINO
 #include <Arduino.h>
 #include <LittleFS.h>
-#include <WiFi.h>
-
-// WiFi credentials — keep in a local (git-ignored) header or set here.
-// Copy src/wifi_config.h.example to src/wifi_config.h and fill in your SSID/password.
-#if __has_include("wifi_config.h")
-#  include "wifi_config.h"
-#else
-#  define WIFI_SSID     "your-ssid"
-#  define WIFI_PASSWORD "your-password"
-#endif
 
 Scheduler     scheduler;
 ModuleManager mm(scheduler);
 HttpServer    server(80);
 WsServer      ws;
-uint32_t      tick = 0;
-uint32_t      lastWsMs = 0;
+uint32_t      tick         = 0;
+uint32_t      lastWsMs    = 0;
+uint32_t      lastPixMs   = 0;
+uint32_t      lastTimingMs = 0;
+
+// Ensures NetworkModule + WifiApModule (+ WifiStaModule) always exist.
+// Called on every boot: if the user deleted all network modules the device
+// would have no AP and be unreachable.  Adding the modules here lets the
+// modules themselves handle all WiFi — no raw WiFi calls in main.cpp.
+static void ensureNetworkModules(ModuleManager& mm) {
+    JsonDocument doc;
+    mm.getModulesJson(doc.to<JsonArray>());
+    for (JsonObjectConst m : doc.as<JsonArray>()) {
+        if (strcmp(m["type"] | "", "NetworkModule") == 0) return;  // already present
+    }
+    printf("[main] no NetworkModule found — adding network + AP + STA modules\n");
+    JsonDocument apInputs;
+    apInputs["network"] = "network1";
+    mm.addModule("NetworkModule", "network1",
+                 JsonObjectConst{}, JsonObjectConst{}, 1, "");
+    mm.addModule("WifiStaModule", "sta1",
+                 JsonObjectConst{}, JsonObjectConst{}, 1, "network1");
+    mm.addModule("WifiApModule", "ap1",
+                 JsonObjectConst{}, apInputs.as<JsonObjectConst>(), 1, "network1");
+    mm.saveAllState();
+}
 
 static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     server.onGet("/", [](const std::string&) {
@@ -112,25 +126,18 @@ void setup() {
     printf("projectMM hello\n");
 
     LittleFS.begin();
+
     mm.setup();
     scheduler.setup();
     mm.saveAllState();
 
-    // Start WiFi then HTTP server.
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-    printf("[WiFi] connecting");
-    for (int i = 0; i < 20 && WiFi.status() != WL_CONNECTED; ++i) {
-        delay(500);
-        printf(".");
-    }
-    if (WiFi.status() == WL_CONNECTED) {
-        printf("\n[WiFi] connected: %s\n", WiFi.localIP().toString().c_str());
-        registerRoutes(mm, server);
-        ws.begin();     // WS must start before HTTP so clients connecting after
-        server.begin(); // the HTTP server is up always find the WS port ready.
-    } else {
-        printf("\n[WiFi] failed — HTTP server not started\n");
-    }
+    // Guarantee the device is always reachable: add NetworkModule + WifiApModule
+    // if they are absent (fresh install, or user deleted all network modules).
+    ensureNetworkModules(mm);
+
+    registerRoutes(mm, server);
+    ws.begin();     // WS must start before HTTP so clients connecting after
+    server.begin(); // the HTTP server is up always find the WS port ready.
 }
 
 void loop() {
@@ -138,23 +145,30 @@ void loop() {
     mm.flushIfDirty();
     ws.tick();
 
-    // Broadcast state + pixels to WebSocket clients at most every 20 ms (~50 Hz).
+    // Broadcast state + pixels at 50 Hz (20 ms). AP overload is prevented by the
+    // visibilitychange handler in the frontend closing the WS when the tab is hidden.
     uint32_t now = millis();
-    if (ws.hasClients() && now - lastWsMs >= 20) {
-        lastWsMs = now;
-
-        JsonDocument doc;
-        mm.getStateJson(doc.to<JsonArray>());
-        std::string stateMsg;
-        serializeJson(doc, stateMsg);
-        ws.broadcastText(stateMsg);
-
-        static std::vector<uint8_t> pixBuf;
-        if (mm.pixelSnapshot("consumer1", pixBuf))
-            ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+    if (ws.hasClients()) {
+        if (now - lastWsMs >= 20) {
+            lastWsMs = now;
+            JsonDocument doc;
+            mm.getStateJson(doc.to<JsonArray>());
+            std::string stateMsg;
+            serializeJson(doc, stateMsg);
+            ws.broadcastText(stateMsg);
+        }
+        if (now - lastPixMs >= 20) {
+            lastPixMs = now;
+            static std::vector<uint8_t> pixBuf;
+            if (mm.pixelSnapshot("consumer1", pixBuf))
+                ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+        }
     }
 
-    if (++tick % 1000 == 0) {
+    ++tick;
+    // Print timings every 10 s (time-based so the interval is independent of fps).
+    if (now - lastTimingMs >= 10000) {
+        lastTimingMs = now;
         scheduler.printTimings();
         scheduler.printSizes();
     }
@@ -302,31 +316,38 @@ int main(int argc, char* argv[]) {
     printf("[main] HTTP on http://localhost:80  WS on ws://localhost:81\n");
     fflush(stdout);
 
-    uint32_t tick       = 0;
-    uint32_t lastWsMs   = 0;
+    uint32_t tick         = 0;
+    uint32_t lastWsMs     = 0;
+    uint32_t lastPixMs    = 0;
+    uint32_t lastTimingMs = 0;
 
     while (count == 0 || tick < count) {
         { auto lk = mm.beginTick(); scheduler.loop(); }
         mm.flushIfDirty();
 
-        // Broadcast WebSocket state at most every 20 ms (~50 Hz).
+        // State JSON + pixels at 50 Hz (20 ms).
         uint32_t now = nowMs();
-        if (ws.hasClients() && now - lastWsMs >= 20) {
-            lastWsMs = now;
-
-            JsonDocument doc;
-            mm.getStateJson(doc.to<JsonArray>());
-            std::string stateMsg;
-            serializeJson(doc, stateMsg);
-            ws.broadcastText(stateMsg);
-
-            static std::vector<uint8_t> pixBuf;
-            if (mm.pixelSnapshot("consumer1", pixBuf))
-                ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+        if (ws.hasClients()) {
+            if (now - lastWsMs >= 20) {
+                lastWsMs = now;
+                JsonDocument doc;
+                mm.getStateJson(doc.to<JsonArray>());
+                std::string stateMsg;
+                serializeJson(doc, stateMsg);
+                ws.broadcastText(stateMsg);
+            }
+            if (now - lastPixMs >= 20) {
+                lastPixMs = now;
+                static std::vector<uint8_t> pixBuf;
+                if (mm.pixelSnapshot("consumer1", pixBuf))
+                    ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+            }
         }
 
         ++tick;
-        if (verbose && tick % 1000 == 0) {
+        // Print timings every 10 s (time-based so the interval is independent of fps).
+        if (verbose && now - lastTimingMs >= 10000) {
+            lastTimingMs = now;
             scheduler.printTimings();
             scheduler.printSizes();
         }

@@ -12,6 +12,10 @@
 #include "modules/BrightnessModModule.h"
 #include "modules/PreviewModule.h"
 #include "modules/SystemInfoModule.h"
+#include "modules/NetworkModule.h"
+#include "modules/WifiStaModule.h"
+#include "modules/WifiApModule.h"
+#include "modules/EthernetModule.h"
 
 REGISTER_MODULE(ProducerLayer)
 REGISTER_MODULE(ConsumerLayer)
@@ -19,3 +23,7 @@ REGISTER_MODULE(SineEffectModule)
 REGISTER_MODULE(BrightnessModModule)
 REGISTER_MODULE(PreviewModule)
 REGISTER_MODULE(SystemInfoModule)
+REGISTER_MODULE(NetworkModule)
+REGISTER_MODULE(WifiStaModule)
+REGISTER_MODULE(WifiApModule)
+REGISTER_MODULE(EthernetModule)

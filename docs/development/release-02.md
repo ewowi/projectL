@@ -863,34 +863,162 @@ Minimum viable credential handling. Full encryption at rest is deferred.
 
 ### Result
 
-*To be completed after implementation.*
+| Metric | Value |
+|--------|-------|
+| Test cases | 161 (all pass) |
+| Assertions | 587 |
+| New test cases (Sprint 8) | ~25 in `test_network.cpp` |
+| PC binary | 709 KB |
+| ESP32 Flash | 85.1% (1,115,507 / 1,310,720 B) |
+| ESP32 RAM | 14.2% (46,568 / 327,680 B) |
+
+**Definition of Done verification:**
+
+- [x] `NetworkModule`, `WifiStaModule`, `WifiApModule`, `EthernetModule` in `src/modules/`; all registered in `ModuleRegistrations.cpp`
+- [x] `CtrlType::EditStr` + `bool sensitive` added to `StatefulModule.h`; `setControl()` handles string variant; `getControlValues()` skips sensitive; `getSchema()` omits `"value"` for sensitive
+- [x] `device_name` defaults to `"MM" + last4(MAC)` on ESP32, `"MM0000"` on PC; editable; persisted in `state/<id>.json`
+- [x] `WifiStaModule` seeds SSID/password from `wifi_config.h` on first boot; connects on `setup()` if enabled
+- [x] `WifiApModule` uses `NetworkModule::deviceName()` as AP SSID via `setInput("network")`
+- [x] `main.cpp` fallback: `WiFi.begin()` only if `WiFi.status() != WL_CONNECTED` after `scheduler.setup()`
+- [x] Sensitive password excluded from WS broadcasts and schema `"value"` field
+- [x] Frontend: "text" and "toggle" control types rendered; WS update handles checkboxes correctly
+- [x] Tests: EditStr round-trip, sensitive exclusion, device name default, all 4 module lifecycles
+- [x] PC build clean (0 errors, 0 warnings); ESP32 build clean; device boots and connects WiFi (`[WsServer] client #1 connected` observed in serial log)
+- [x] MAC bug fixed: `WiFi.macAddress()` returns zeros before connect; replaced with `esp_efuse_mac_get_default()` which reads eFuse hardware; stale `"MM0000"` sentinel overwritten on next boot
+- [x] `build-and-run-02.md` Sprint 8 section added
+- [x] `WifiStaModule` non-blocking connect: `pendingConnect_` flag defers `WiFi.begin()` to `loop()` so HTTP/WS servers stay alive during credential entry
+- [x] `WifiStaModule` `ip_address` display control: shows live IP after connect; included in `healthReport()`
+- [x] Password UI: frontend renders `CtrlType::EditStr sensitive` controls as `<input type="password">` with `(not set)` placeholder
+- [x] `main.cpp` cleaned of all raw WiFi calls: `ensureNetworkModules()` is pure module management; no `WiFi.*` in `main.cpp`
+- [x] Upgraded to `ESP32Async/ESPAsyncWebServer#v3.10.3`; fixed `ip_addr_t` RPAsyncTCP conflict with `lib_compat_mode = strict`
+- [x] WS reconnect: handler-detach pattern prevents stale retry; `loadModules()` removed from tab-show path (no HTTP round-trip delay on refocus)
+- [x] Timing table switched from tick-based (`tick % 1000`) to time-based (every 10 s) on both platforms
+
+**Note on DoD divergence:** The sprint scope said "children wired automatically in NetworkModule::setup()". In practice the parent-child relationship is established via `parent_id` in the module state, wired by `ModuleManager`. `NetworkModule` is the parent; `WifiStaModule`/`WifiApModule`/`EthernetModule` are added as children via `POST /api/modules` with `"parent_id": "network1"`. This matches the existing child-wiring pattern from Sprint 7 and is correct; the scope description was imprecise.
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What went well:**
+- `StatefulModule` extension (EditStr + sensitive) was clean and backward-compatible — existing initializers preserved because `sensitive = false` was added at the end of the struct.
+- The four network modules were simple to implement once the EditStr/sensitive foundation was in place. All PC-compatible (no Arduino crash on PC build).
+- Password sensitive exclusion from WS and schema is minimal but correct — passwords never travel over WebSocket, and the schema includes the key descriptor so the UI knows the control exists.
+- 22 new tests cover the full module surface: lifecycle, EditStr round-trip, sensitive exclusion, saveState/loadState, healthReport, category.
+
+**What was tricky:**
+- **`WiFi.macAddress()` returns zeros before WiFi connects.** `NetworkModule::setup()` calls `WiFi.mode(WIFI_AP_STA)` then immediately reads the MAC — but the WiFi stack isn't yet fully initialized at that point. Result: `device=MM0000 mac=00:00:00:00:00:00`. Fixed by replacing `WiFi.macAddress()` with `esp_efuse_mac_get_default()` (reads the burned-in eFuse MAC, available immediately at any point in firmware execution). The stale `"MM0000"` sentinel is detected in `setup()` and overwritten with the real auto-name.
+- `CtrlType::EditStr` vs float `setControl()` overload: the float path must explicitly `return false` for EditStr (not call `writeThrough`), otherwise a partial write could corrupt the buffer. Explicit type-guard added to both overloads.
+- `containsKey()` is deprecated in ArduinoJson 7; tests had to use `doc["key"].is<T>()` pattern instead.
+- `WiFi.mode(WIFI_AP_STA)` placement: must be called before any WiFi.begin() or softAP(), hence in `NetworkModule::setup()` before children run (parent-first lifecycle from Sprint 7 is the right model here).
+
+**Seeds for next sprint:**
+- NetworkModule is now a root parent. When the device boots and loads `state/modulemanager.json`, `WifiStaModule` will attempt to connect using saved credentials — the fallback in `main.cpp` handles the first-boot case gracefully.
+- ~~The `<input type="password">` rendering for sensitive controls is not yet implemented in the frontend (currently renders as plain `"text"`). A follow-up to change the uiType or add a `"password"` ui type would hide the password characters in the UI.~~ **Done:** `CtrlType::EditStr sensitive` controls now render as `<input type="password">` with `(not set)` placeholder.
+- `EthernetModule` is a placeholder; actual W5500/LAN8720 support is a Release 3 item.
+- `WifiApModule` currently starts an open AP (no password). A `password` control (sensitive) can be added in the next sprint.
+
+---
+
+## Sprint 9 — UI Polish + Network UX {#sprint-9}
+
+### Scope
+
+**Goal:** make the UI noticeably more polished and the network configuration flow complete. Small, high-value items that have accumulated across sprints.
+
+---
+
+**Part A — Help links on module cards:**
+
+- Add a `(?)` icon button in the top-right corner of every module card in the frontend
+- Links to the module's doc page: `https://ewowi.github.io/projectMM/modules/<slug>/` where `<slug>` is derived from the module `type` (e.g. `ProducerLayer` → `producer-layer`)
+- Opens in a new tab
+- No backend change needed; slug derivation is pure JS (camelCase/PascalCase → kebab-case)
+
+---
+
+**Part B — Progress bar control type:**
+
+- Add a `"progress"` UI type to the control schema (alongside `"display"`, `"slider"`, `"toggle"`, `"text"`, `"password"`)
+- Renders as an HTML `<progress>` bar with a `min`/`max` range and the raw value shown alongside
+- Use it in `SystemInfoModule` for: RAM used, FS used, Flash used (ESP32), PSRAM (if present)
+- Requires: new `uiType` in `ControlDescriptor` plus corresponding `addControl()` overload with min/max; frontend `renderControl()` handles `"progress"`
+
+---
+
+**Part C — Reboot button in SystemInfoModule:**
+
+- Add a `"button"` control type: a control with no value, just an action trigger
+- Frontend: renders as `<button>` that POSTs `{id, key, value: true}` to `/api/control`
+- `SystemInfoModule::onUpdate("reboot")` calls `ESP.restart()` on ESP32; no-op on PC (logs message)
+- Establishes the `"button"` pattern for other one-shot actions (e.g. `"clear_state"`, `"factory_reset"`)
+
+---
+
+**Part D — String display controls (frontend fix):**
+
+- `SystemInfoModule` registers `firmware_version`, `sdk_version`, `chip_model`, `platform_version` as `"display"` type, but frontend renders all `"display"` values with `toFixed(2)` — wrong for strings
+- Fix: `renderControl()` detects string value (not a number) and shows it as plain text
+- Low-hanging fruit: one-line frontend change
+
+---
+
+**Part E — WifiApModule AP password:**
+
+- Add a `password` sensitive control to `WifiApModule`
+- If set, pass it to `WiFi.softAP(ssid, password)`; otherwise start open AP (current behaviour)
+- Straightforward addition following the `WifiStaModule` sensitive-password pattern
+
+---
+
+**Part F — Integration test state contamination (housekeeping):**
+
+- `tests/test_integration.cpp` writes `frequency=3.77` to `state/sine1.json` which bleeds into production runs
+- Fix: save/restore fixture that snapshots and restores the state files around integration tests (or use `/dev/null` as the state path for tests)
+
+---
+
+**Part G — Integer control type (minimize floats in hot path):**
+
+- All slider controls currently use `float`. For DMX / Art-Net / LED work the natural range is 0–255 (`uint8_t`) or 0–65535 (`uint16_t`) — integer values avoid per-tick float↔int conversions in the pixel pipeline and align with protocol wire formats
+- Add an `int` variant to `ControlDescriptor`: typed as `int32_t*` target, `min`/`max`/`step` fields in the schema; `addControl()` overload taking `int32_t&` alongside the existing `float&` version
+- Update frontend slider rendering to use integer step/min/max from schema when present; POST value as integer (no decimal point)
+- Migrate `SineEffectModule` (frequency, amplitude) and `BrightnessModModule` (frequency) to integer controls as a proof-of-concept; leave float controls available for modules that genuinely need sub-integer precision (e.g. phase offsets)
+
+---
+
+**Part H — Hamburger menu with module navigation:**
+
+- Add a hamburger (☰) icon button in the top-left corner of the UI
+- Opens a side-drawer or drop-down listing the top-level module categories (Producers, Consumers, Network, System) derived from the loaded module set via the `category()` field
+- Clicking a category scrolls the page to the first card in that group
+- On narrow viewports (mobile, small browser window) the menu collapses automatically (responsive: hidden below e.g. 600 px wide, shown on wider screens as a persistent sidebar or top-bar); hamburger icon always visible on narrow screens
+- No backend change; pure frontend using the existing `category` field already present in the module schema
+
+---
+
+**Definition of Done:**
+- `(?)` help icon renders on all module cards; clicking opens the correct doc URL
+- `"progress"` control type renders for RAM/FS/Flash in SystemInfoModule on both PC and ESP32
+- Reboot button appears in SystemInfoModule; triggers `ESP.restart()` on device
+- String-valued `"display"` controls render as text (not `NaN` or `0.00`)
+- `WifiApModule` AP password field: AP starts with passphrase if set
+- Integration tests no longer contaminate `state/sine1.json`
+- `int32_t` control variant implemented; at least two existing float controls migrated to integer
+- Hamburger menu renders on all screen sizes; category links scroll to the correct module group; collapses on narrow viewports
 
 ---
 
 ## Release 2 Backlog
 
-Items raised during Release 2 planning that are deferred to a later release or a later sprint:
+Remaining items for Release 2 not yet assigned to a sprint. Cross-release and long-term items have been moved to the [global backlog](index.md#backlog).
 
-- **Developer onboarding guide and scaffold script.** *Moved to [Release 3 Sprint 1](release-03.md#sprint-1).*
-- **Multi-board test run (ESP32 classic + S3).** *Moved to [Release 3 Sprint 3](release-03.md#sprint-3). Prerequisite: USB hub assembled and second board available.*
-- **Reboot button (`type: "button"` control).** *Moved to [Release 3 Backlog](release-03.md#release-3-backlog).*
-- **Parent-driven loop execution.** *Moved to [Sprint 7](release-02.md#sprint-7) Part A — implemented via `StatefulModule::addChild()` + `children_`, no separate manager class needed.*
-- **Implicit parent injection via `setInput`.** *Stretch goal in [Sprint 7](release-02.md#sprint-7) Part A; slip to Release 3 if the rest of the sprint fills the box.*
-- **FastLED integration and real LED driver Module.** *Pick up in Release 3.*
-- **rPi and Linux/Windows builds in CI.** *Pick up when a rPi runner is available.*
-- **Hardware-in-the-loop testing (GitHub Actions).** *Pick up when the USB hub rig is stable.*
-- **Runtime add/remove of modules from the UI.** *Addressed in Sprint 5 (flat API and REST endpoints). Frontend child add/remove buttons moved to [Sprint 7](release-02.md#sprint-7) Part B.*
-- **REST and MQTT endpoints.** *Pick up in Release 3 once WiFiModule is stable.*
-- **Password / credential encryption at rest.** Sprint 8 marks passwords `sensitive`; encrypting state files requires a key management story. *Pick up when security requirements are clearer.*
-- **KvStore hash table.** Linear scan is fast enough for ≤16 entries. *Pick up when entry count exceeds 16.*
-- **Alternative frontend technologies** (Svelte 5, CDN widgets). *Pick up when module count makes the flat card list unwieldy.*
-- **Binary WebSocket frame regression test.** *Implemented in Sprint 4, Part D.*
-- **FreeRTOS Core 0 dispatch.** Sprint 4 stores `"core"` field; dispatch via `xTaskCreatePinnedToCore` deferred. *Pick up once multi-core sync model is validated.*
-- **Pending-writes queue (lock-free control updates).** Sprint 4 adds a `std::mutex` to `ModuleManager` protecting `setModuleControl` / `getStateJson`. The higher-performance approach — an HTTP handler pushing `{id, key, value}` into a lock-free queue drained at the top of each scheduler tick — is deferred. *Pick up when lock contention is observed under load.*
-- **Integration test state file contamination.** `tests/test_integration.cpp` Part D writes `frequency=3.77` to `state/sine1.json`, which persists to production runs. A save/restore fixture around integration tests would prevent this. *Pick up when the state file layout is more settled.*
-- **Slider hang — browser automation regression test.** The Sprint 3 slider fix (`dragTs` time-based suppression in `index.html`) prevents mid-drag WS state from overwriting the slider, but this is pure frontend JS and no automated test covers it. A Playwright or Puppeteer test that drags a range slider while WS is broadcasting and asserts the input value does not jump is the correct regression guard. REST cannot simulate drag gestures. *Pick up when a browser automation harness is in place.*
-- **ESP32 WS cold-start ordering — static or hardware regression test.** *Reconnect sequencing moved to [Sprint 7](release-02.md#sprint-7) Part C (REST-based reconnect test on PC). Hardware-in-the-loop test deferred to when the hardware CI rig is stable.*
+- **AP auto-shutdown policy.** Disable AP automatically N seconds after STA connects (reduces RF interference and power). *Pick up in Sprint 10 or Release 3.*
+- **ModuleManager rename to a more generic name.** Affects JSON schema key `"modules"` in state — a breaking change requiring a migration. *Pick up in Release 3 when a migration strategy is defined.*
+- **Implicit parent injection via `setInput`.** Stretch goal from Sprint 7; cleaner wiring for child modules. *Pick up in Release 3.*
+
+Items completed or moved:
+- ~~Parent-driven loop execution~~ → done Sprint 7
+- ~~Runtime add/remove from UI~~ → done Sprint 5 + 7
+- ~~Binary WS frame regression test~~ → done Sprint 4
+- ~~WifiStaModule non-blocking connect~~ → done Sprint 8
+- ~~`<input type="password">` rendering~~ → done Sprint 8
+- Multi-board test run, FastLED, REST/MQTT, developer onboarding, hardware-in-the-loop → [Release 3](release-03.md)

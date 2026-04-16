@@ -1,5 +1,9 @@
 Processing esp32dev (platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.37/platform-espressif32.zip; board: esp32dev; framework: arduino)
 --------------------------------------------------------------------------------
+Library Manager: Installing ESP32Async/ESPAsyncWebServer#v3.10.3
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ESPAsyncWebServer@3.10.3 has been installed!
+Library Manager: Resolving dependencies...
 Verbose mode can be enabled via `-v, --verbose` option
 Git hooks configured: .githooks
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
@@ -13,168 +17,22 @@ PACKAGES:
  - tool-esptoolpy @ 5.1.2 
  - toolchain-xtensa-esp-elf @ 14.2.0+20251107
 LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
-LDF Modes: Finder ~ chain, Compatibility ~ soft
-Found 47 compatible libraries
+LDF Modes: Finder ~ chain, Compatibility ~ strict
+Library Manager: Installing ESP32Async/ESPAsyncWebServer#v3.10.3
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ESPAsyncWebServer@3.10.3 has been installed!
+Library Manager: Resolving dependencies...
+Found 46 compatible libraries
 Scanning dependencies...
 Dependency Graph
 |-- ArduinoJson @ 7.4.3
-|-- ESPAsyncWebServer @ 3.6.0+sha.ad3741d
-|-- AsyncTCP @ 3.3.2+sha.ef448a8
 |-- LittleFS @ 3.3.7
+|-- ESPAsyncWebServer @ 3.10.3
 |-- WiFi @ 3.3.7
 Building in release mode
-Compiling .pio/build/esp32dev/lib286/Network/NetworkClient.cpp.o
-Compiling .pio/build/esp32dev/lib286/Network/NetworkEvents.cpp.o
-Compiling .pio/build/esp32dev/lib286/Network/NetworkInterface.cpp.o
-Compiling .pio/build/esp32dev/lib286/Network/NetworkManager.cpp.o
-Compiling .pio/build/esp32dev/lib286/Network/NetworkServer.cpp.o
-Compiling .pio/build/esp32dev/lib286/Network/NetworkUdp.cpp.o
-Compiling .pio/build/esp32dev/lib50e/AsyncTCP@src-7fb2940bccb78b8d2de6915ae328b7fc/AsyncTCP.cpp.o
-Compiling .pio/build/esp32dev/libf44/Hash/PBKDF2_HMACBuilder.cpp.o
-Compiling .pio/build/esp32dev/libf44/Hash/SHA1Builder.cpp.o
-Compiling .pio/build/esp32dev/libf44/Hash/SHA2Builder.cpp.o
-Compiling .pio/build/esp32dev/libf44/Hash/SHA3Builder.cpp.o
-Compiling .pio/build/esp32dev/libaaa/FS/FS.cpp.o
-Compiling .pio/build/esp32dev/libaaa/FS/vfs_api.cpp.o
-Compiling .pio/build/esp32dev/libe9e/WebServer/Parsing.cpp.o
-Compiling .pio/build/esp32dev/libe9e/WebServer/WebServer.cpp.o
-Compiling .pio/build/esp32dev/libe9e/WebServer/detail/mimetable.cpp.o
-Compiling .pio/build/esp32dev/libe9e/WebServer/middleware/AuthenticationMiddleware.cpp.o
-Compiling .pio/build/esp32dev/libe9e/WebServer/middleware/CorsMiddleware.cpp.o
-Compiling .pio/build/esp32dev/libe9e/WebServer/middleware/LoggingMiddleware.cpp.o
-Compiling .pio/build/esp32dev/libe9e/WebServer/middleware/MiddlewareChain.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/AP.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/STA.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFi.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiAP.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiGeneric.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiMulti.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiSTA.cpp.o
-Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiScan.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncEventSource.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncJson.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncMessagePack.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebHeader.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebSocket.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/BackPort_SHA1Builder.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/ChunkPrint.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/Middleware.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebAuthentication.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebHandlers.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebRequest.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebResponses.cpp.o
-Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebServer.cpp.o
-Compiling .pio/build/esp32dev/libbbe/LittleFS/LittleFS.cpp.o
-Compiling .pio/build/esp32dev/src/core/Logger.cpp.o
-Compiling .pio/build/esp32dev/src/core/ModuleManager.cpp.o
-Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
-Compiling .pio/build/esp32dev/src/core/TypeRegistry.cpp.o
-Compiling .pio/build/esp32dev/src/main.cpp.o
-Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
-Building .pio/build/esp32dev/bootloader.bin
-esptool v5.1.2
-Creating ESP32 image...
-Merged 2 ELF sections.
-Successfully created ESP32 image.
-Generating partitions .pio/build/esp32dev/partitions.bin
-Compiling .pio/build/esp32dev/FrameworkArduino/ColorFormat.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/HEXBuilder.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/HashBuilder.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/MD5Builder.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/MacAddress.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/Print.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/Stream.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/StreamString.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/chip-debug-report.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
-In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
-                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-bt.c:30:
-/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
-   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
-      |         ^~~~~~~
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-hosted.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-ng.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
-In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
-                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-misc.c:29:
-/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
-   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
-      |         ^~~~~~~
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch-ng.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/freertos_stats.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/idf_openthread_mpool_wrapper.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
-Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
-Archiving .pio/build/esp32dev/libFrameworkArduino.a
-Indexing .pio/build/esp32dev/libFrameworkArduino.a
-Linking .pio/build/esp32dev/firmware.elf
-                            Memory Type Usage Summary                             
-┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
-┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
-┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ Flash Code          │       778772 │          │                │               │
-│    .text            │       778772 │          │                │               │
-│ Flash Data          │       217272 │          │                │               │
-│    .rodata          │       217016 │          │                │               │
-│    .appdesc         │          256 │          │                │               │
-│ IRAM                │        84323 │    64.33 │          46749 │        131072 │
-│    .text            │        83295 │    63.55 │                │               │
-│    .vectors         │         1028 │     0.78 │                │               │
-│ DRAM                │        46608 │    37.41 │          77972 │        124580 │
-│    .data            │        24392 │    19.58 │                │               │
-│    .bss             │        22216 │    17.83 │                │               │
-└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
-Total image size: 1104759 bytes (.bin may be padded larger)
-Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [=         ]  14.2% (used 46608 bytes from 327680 bytes)
-Flash: [========  ]  84.3% (used 1104503 bytes from 1310720 bytes)
-Building .pio/build/esp32dev/firmware.bin
-esptool v5.1.2
-Creating ESP32 image...
-Merged 2 ELF sections.
-Successfully created ESP32 image.
-copy_firmware([".pio/build/esp32dev/firmware.bin"], [".pio/build/esp32dev/firmware.elf"])
-[copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.0.1.bin
-========================= [SUCCESS] Took 40.00 seconds =========================
+RAM:   [=         ]  14.2% (used 46568 bytes from 327680 bytes)
+Flash: [========= ]  85.1% (used 1115507 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 3.84 seconds =========================
