@@ -32,13 +32,13 @@ void Scheduler::setup() {
     healthChecksDone_ = 0;
     size_t n = modules_.size();  // snapshot: only call setup() on pre-existing modules
     for (size_t i = 0; i < n; ++i)
-        modules_[i]->setup();
+        modules_[i]->runSetup();  // recurses into children automatically
 }
 
 void Scheduler::loop() {
     for (size_t i = 0; i < modules_.size(); ++i) {
         int64_t t0      = timeMicros();
-        modules_[i]->loop();
+        modules_[i]->runLoop();  // recurses into children automatically
         int64_t elapsed = timeMicros() - t0;
 
         auto& t = timings_[i];
@@ -63,7 +63,7 @@ void Scheduler::loop() {
 
 void Scheduler::teardown() {
     for (auto* m : modules_)
-        m->teardown();
+        m->runTeardown();  // children teardown before parent (deepest-first)
     modules_.clear();
     timings_.clear();
     cores_.clear();

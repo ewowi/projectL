@@ -184,8 +184,9 @@ TEST_CASE("getStateJson returns one entry per module") {
     mm.getStateJson(doc.to<JsonArray>());
     JsonArray arr = doc.as<JsonArray>();
 
-    // ModuleManager itself is prepended as the first entry (not in scheduler).
-    CHECK(arr.size() == sched.moduleCount() + 1);
+    // getStateJson prepends ModuleManager (1 entry) then all owned modules.
+    // sched.moduleCount() counts only root modules; children are driven by parents.
+    CHECK(arr.size() == mm.ownedCount() + 1);
 
     sched.teardown();
     mm.teardown();
@@ -206,9 +207,12 @@ TEST_CASE("getStateJson entries have id, controls, and timing fields") {
     for (JsonObject obj : arr) {
         CHECK(obj["id"].is<const char*>());
         CHECK(obj["controls"].is<JsonObject>());
-        // ModuleManager is not in the scheduler — it has no timing entry.
-        // All other modules (scheduled) do have timing.
-        if (strcmp(obj["id"] | "", ModuleManager::kId) != 0)
+        // ModuleManager is not in the scheduler — no timing.
+        // Root modules (no parent_id) are in the scheduler and have timing.
+        // Child modules are driven by their parent; no individual timing entry.
+        const char* pid = obj["parent_id"] | "";
+        bool isRoot = strcmp(obj["id"] | "", ModuleManager::kId) != 0 && pid[0] == '\0';
+        if (isRoot)
             CHECK(obj["timing"].is<JsonObject>());
     }
 
@@ -297,6 +301,87 @@ TEST_CASE("pixelSnapshot returns false for unknown module id") {
 
     std::vector<uint8_t> buf;
     CHECK_FALSE(mm.pixelSnapshot("does_not_exist", buf));
+
+    sched.teardown();
+    mm.teardown();
+}
+
+// ---- WS reconnect regression: getStateJson remains valid after structural changes ---
+// Simulates the server-side aspect of a WS client reconnecting after add/remove:
+// the state JSON must be well-formed before and after the structural change.
+
+TEST_CASE("getStateJson valid before and after runtime addModule (root)") {
+    Scheduler sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+    mm.setup();
+    sched.setup();
+    sched.loop();
+
+    // Snapshot before add — all existing modules present.
+    size_t beforeOwned = mm.ownedCount();
+    {
+        JsonDocument doc;
+        mm.getStateJson(doc.to<JsonArray>());
+        CHECK(doc.as<JsonArray>().size() == beforeOwned + 1);
+    }
+
+    // Add a root module at runtime (no parent_id).
+    bool ok = mm.addModule("SystemInfoModule", "sysinfo_extra");
+    CHECK(ok);
+    sched.loop();
+
+    // Snapshot after add — new module present, all entries valid.
+    {
+        JsonDocument doc;
+        mm.getStateJson(doc.to<JsonArray>());
+        JsonArray arr = doc.as<JsonArray>();
+        CHECK(arr.size() == mm.ownedCount() + 1);
+
+        bool found = false;
+        for (JsonObject obj : arr) {
+            CHECK(obj["id"].is<const char*>());
+            if (strcmp(obj["id"] | "", "sysinfo_extra") == 0) found = true;
+        }
+        CHECK(found);
+    }
+
+    sched.teardown();
+    mm.teardown();
+}
+
+TEST_CASE("getStateJson valid before and after runtime removeModule (child)") {
+    Scheduler sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+    mm.setup();
+    sched.setup();
+    sched.loop();
+
+    size_t beforeOwned = mm.ownedCount();
+    {
+        JsonDocument doc;
+        mm.getStateJson(doc.to<JsonArray>());
+        CHECK(doc.as<JsonArray>().size() == beforeOwned + 1);
+    }
+
+    // Remove a child module (sine1, parent=producer1).
+    RemoveResult r = mm.removeModule("sine1");
+    CHECK(r == RemoveResult::Ok);
+    sched.loop();
+
+    {
+        JsonDocument doc;
+        mm.getStateJson(doc.to<JsonArray>());
+        JsonArray arr = doc.as<JsonArray>();
+        CHECK(arr.size() == mm.ownedCount() + 1);
+
+        // sine1 must be gone; all remaining entries must have valid ids.
+        for (JsonObject obj : arr) {
+            CHECK(obj["id"].is<const char*>());
+            CHECK_FALSE(strcmp(obj["id"] | "", "sine1") == 0);
+        }
+    }
 
     sched.teardown();
     mm.teardown();

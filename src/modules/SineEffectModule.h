@@ -54,6 +54,7 @@ public:
     }
 
     void loop() override {
+        if (!layer_) return;  // no input wired yet — skip silently
         Channel* buf = layer_->acquireWriteBuffer();
         const uint16_t w = layer_->width();
         const uint16_t h = layer_->height();
@@ -80,6 +81,7 @@ public:
     size_t classSize()   const override { return sizeof(*this); }
 
     void healthReport(char* buf, size_t len) const override {
+        if (!layer_) { if (len) buf[0] = '\0'; return; }
         Channel* ch = layer_->readyChannel();
         snprintf(buf, len, "tick=%u checksum=%u", tick_, ch ? ch->checksum() : 0u);
     }

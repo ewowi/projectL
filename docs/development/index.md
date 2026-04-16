@@ -51,7 +51,7 @@ Kick off the sprint with a standard prompt that includes:
 - After build-and-run: add Result, DoD verification, and Retrospective to the sprint section
 - If new modules were created: add a doc page in `docs/modules/` and register it in `mkdocs.yml`
 
-> *Prompt pattern:* "Implement Release X Sprint Y. Check previous retrospectives and the backlog for anything relevant. Ask me any questions and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update `build-and-run-02.md`, and prove the sprint issues are solved. Then add Result, DoD, and Retrospective."
+> *Prompt pattern:* "Implement Release X Sprint Y. Check previous retrospectives and the backlog for anything relevant. Ask me any questions (provide options and propose the simplest and backlog the rest by default ) and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update `build-and-run-0X.md`, and prove the sprint issues are solved. Then add Result, DoD, and Retrospective."
 
 ### Step 3 — Q&A
 

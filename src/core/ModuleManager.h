@@ -103,6 +103,10 @@ public:
     // Prepends the ModuleManager's own state as the first entry.
     void getStateJson(JsonArray out) const;
 
+    // Total number of owned modules (roots + children combined).
+    // Differs from Scheduler::moduleCount(), which counts only root modules.
+    size_t ownedCount() const { return owned_.size(); }
+
     // Fill `out` with all registered module type names (for GET /api/types).
     void getTypesJson(JsonArray out) const;
 
@@ -176,7 +180,7 @@ private:
     std::atomic<uint32_t> dirtyAtMs_{0};
 
     // Internal helpers
-    void   instantiateFromArray(JsonArrayConst arr);  // passes 1–3 of setup()
+    void   instantiateFromArray(JsonArrayConst arr);  // passes 1–5 of setup()
     void   saveManagerState();                         // write state/modulemanager.json
     static uint32_t nowMs();
 };

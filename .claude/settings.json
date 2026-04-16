@@ -19,14 +19,19 @@
       // Test runner
       "Bash(build/pc/tests/tests*)",
 
-      // PC binary run
+      // PC binary run — both from project root and after cd build/pc
       "Bash(build/pc/projectMM*)",
+      "Bash(cd build/pc && ./projectMM*)",
+      "Bash(./projectMM*)",
 
       // Project build scripts
       "Bash(scripts/*)",
 
       // Kill stale build processes (e.g. projectMM holding port 81)
       "Bash(kill *)",
+
+      // HTTP calls to local device or localhost for testing/verification
+      "Bash(curl *)",
 
       // Port/process diagnostics
       "Bash(lsof *)",
@@ -38,6 +43,8 @@
       "Bash(stty *)",
       "Bash(cat *)",
       "Bash(sed *)",
+      "Bash(perl *)",
+      "Bash(awk *)",
       "Bash(head *)",
       "Bash(tail *)",
 

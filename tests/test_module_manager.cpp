@@ -380,3 +380,107 @@ TEST_CASE("ModuleManager - parent_id round-tripped through getModulesJson") {
     mm.teardown();
     std::remove(kParentConfig);
 }
+
+// ---- Sprint 7: parent-driven lifecycle -----------------------------------------
+
+TEST_CASE("ModuleManager - child module NOT registered in Scheduler (roots-only)") {
+    writeParentConfig();  // root1 (ProducerLayer) + child1 (SineEffectModule, parent=root1)
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kParentConfig);
+    mm.setup();
+    sched.setup();
+
+    // Only the root module (root1) should be in the Scheduler.
+    // child1 is driven by root1's runLoop() — adding it to the Scheduler
+    // would execute it twice per tick.
+    CHECK(sched.moduleCount() == 1);
+    CHECK(mm.ownedCount()     == 2);  // root1 + child1 both owned
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kParentConfig);
+}
+
+TEST_CASE("ModuleManager - child wired into parent's children_ list") {
+    writeParentConfig();
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kParentConfig);
+    mm.setup();
+    sched.setup();
+
+    // root1 is a ProducerLayer (which is a StatefulModule); child1 should
+    // appear in root1's children_ list so runLoop() reaches it.
+    StatefulModule* root  = mm.findById("root1");
+    StatefulModule* child = mm.findById("child1");
+    REQUIRE(root  != nullptr);
+    REQUIRE(child != nullptr);
+    CHECK(root->childCount() == 1);
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kParentConfig);
+}
+
+TEST_CASE("ModuleManager - addModule child: added to parent, not Scheduler") {
+    writeParentConfig();  // pre-creates root1
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kParentConfig);
+    mm.setup();
+    sched.setup();
+
+    size_t schedBefore = sched.moduleCount();  // 1 (root1)
+    size_t ownedBefore = mm.ownedCount();      // 2 (root1 + child1)
+
+    // Add a second child to root1 at runtime.
+    JsonDocument propsDoc;
+    propsDoc["frequency"] = 2.0f;
+    propsDoc["amplitude"] = 0.5f;
+    JsonDocument inputsDoc;
+    inputsDoc["layer"] = "root1";
+    bool ok = mm.addModule("SineEffectModule", "child2",
+                           propsDoc.as<JsonObjectConst>(),
+                           inputsDoc.as<JsonObjectConst>(),
+                           1, "root1");
+    CHECK(ok);
+    CHECK(sched.moduleCount() == schedBefore);      // Scheduler unchanged
+    CHECK(mm.ownedCount()     == ownedBefore + 1);  // owned_ grew by 1
+
+    StatefulModule* root = mm.findById("root1");
+    REQUIRE(root != nullptr);
+    CHECK(root->childCount() == 2);  // child1 (from fixture) + child2 (just added)
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kParentConfig);
+}
+
+TEST_CASE("ModuleManager - removeModule child: detached from parent, not Scheduler") {
+    writeParentConfig();
+
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kParentConfig);
+    mm.setup();
+    sched.setup();
+
+    size_t schedBefore = sched.moduleCount();
+
+    RemoveResult r = mm.removeModule("child1");
+    CHECK(r == RemoveResult::Ok);
+    CHECK(sched.moduleCount() == schedBefore);  // Scheduler unchanged
+    CHECK(mm.ownedCount()     == 1);            // only root1 remains
+
+    StatefulModule* root = mm.findById("root1");
+    REQUIRE(root != nullptr);
+    CHECK(root->childCount() == 0);  // child detached from parent
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kParentConfig);
+}

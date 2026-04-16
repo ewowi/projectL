@@ -51,6 +51,7 @@ public:
     }
 
     void loop() override {
+        if (!layer_) return;  // no input wired yet — skip silently
         // Read brightness scalar published by SineEffectModule (default 1.0 if absent).
         float brightness = KvStore::instance().getFloat("brightness", 1.0f);
 
@@ -79,6 +80,7 @@ public:
     size_t classSize() const override { return sizeof(*this); }
 
     void healthReport(char* buf, size_t len) const override {
+        if (!layer_) { if (len) buf[0] = '\0'; return; }
         Channel* ch = layer_->readyChannel();
         snprintf(buf, len, "tick=%u brightness=%.2f checksum=%u",
                  tick_,

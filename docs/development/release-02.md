@@ -715,57 +715,151 @@ The observed symptom: on ESP32, alternating F5 page refreshes produce a work–f
 
 ### Result
 
-*To be completed after implementation.*
+**133 tests (131 pass / 2 updated / 6 new), 0 failures.**
+
+Part A complete. `runSetup / runLoop / runTeardown` dispatch wrappers landed in `Module` (defaults forward to own lifecycle) and `StatefulModule` overrides them to recurse into `children_`. The lazy `children_` array uses the same grow-by-4 pattern as `controls_` — childless modules pay 6 bytes and zero heap. `ModuleManager` now runs a 5-pass `instantiateFromArray`: Pass 4 wires `addChild`, Pass 5 registers only root modules with the Scheduler. Runtime `addModule`/`removeModule` updated for the child path. `Scheduler::timingFor(const Module*)` pointer-based overload added so `getStateJson` can safely look up timing for roots (children return `nullptr`). PC run with 300 ticks confirms: 4-row timing table (roots only), correct setup/teardown ordering:
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+ProducerLayer                  300    0.0008    0.0000    0.0020  1195219.1
+ProducerLayer                  300    0.0009    0.0000    0.0040  1136363.6
+ConsumerLayer                  300    0.0008    0.0000    0.0020  1271186.5
+SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
+--- tick ---                   300    0.0026                       391134.3
+```
+
+Children (SineEffectModule, BrightnessModModule, PreviewModule) absent from timing table — driven by parent `runLoop()`. Teardown log confirms children-first order.
+
+Part B complete. Top-level `#page-toolbar` "+ add module" button added to `index.html`, reusing `showTypePicker(null, ...)`. Root-module creation works end-to-end via REST. Per-card add-child and delete buttons were already in place from Sprint 6.
+
+Part C complete. ESP32 `WS_EVT_DISCONNECT` now calls `srv->cleanupClients(0)` immediately, fixing the alternating-F5 stale-slot bug. `visibilitychange` listener added: `wsPaused` flag suppresses DOM updates while tab is hidden; on show, resets backoff to 1s, reconnects if the socket is closed, and calls `loadModules()` to pick up any structural changes.
+
+WS reconnect regression tests added to `test_websocket.cpp`: `getStateJson` validity verified before/after `addModule` (root) and `removeModule` (child), covering the state-broadcast path a reconnecting client would see.
 
 ### Retrospective
 
-*To be completed after implementation.*
+- The "universal child delegation" design decision (all `StatefulModule` types, not just ProducerLayer/ConsumerLayer) was the right call — it required zero changes to existing concrete modules, and the teardown ordering constraint (children-first) was already the natural choice once framed correctly.
+- Lazy `children_` allocation mirrors `controls_` allocation perfectly — the grow-by-4 pattern was already proven. No special case needed for childless modules.
+- The index-based `timingFor(i)` in `getStateJson` was already fragile (it silently broke when module and scheduler vectors diverged). The pointer-based overload on `Scheduler` is the right fix; it also makes the distinction between "root (has timing)" and "child (no individual timing)" explicit in the API.
+- Implicit parent injection (auto-fill `inputs` from `parent_id`) was scoped as a stretch goal and was not needed — the test fixture and REST clients always supply explicit `inputs`. Deferred to Release 3 if there is user friction.
+- The `visibilitychange` fix is observer-testable on the browser but not automatable with doctest. The regression tests cover the server-side invariant (state JSON remains valid after structural changes); browser-automation testing remains in the backlog.
 
 **Seeds for Sprint 8 / Release 3:**
 - After this sprint, `ModuleManager` no longer manages the module lifecycle — roots drive their own trees. Its remaining responsibilities are: factory (TypeRegistry + JSON → instances), input/child wiring, `saveAllState`, runtime `addModule`/`removeModule`, and REST schema methods. The name "ModuleManager" is now a misnomer; renaming it to `ModuleFactory` or `ModuleRegistry` would better reflect what it actually does. Low-cost change, high clarity gain — pick up at the start of the next sprint that touches `ModuleManager`.
+- Release 3 should include a memory footprint and hot-path audit. The goal is the smallest possible per-module instance size with zero allocations in `loop()`. Candidates: replace `std::vector<Entry>` in `ModuleManager` with a fixed array, audit `std::string` fields in `Entry`, review if `controls_` / `children_` grow-by-4 is the right granularity on ESP32 heap.
 
 ---
 
-## Sprint 8 — WiFiModule {#sprint-8}
+## Sprint 8 — NetworkModule {#sprint-8}
 
 *Multi-board testing (former Part C) and the reboot button (former Part D) are deferred to [Release 3](release-03.md).*
 
 ### Scope
 
-**Goal:** make WiFi a first-class configurable module — SSID, password, and connection status exposed as controls, configurable from the UI without reflashing.
+**Goal:** make the full network stack a first-class module hierarchy — WiFi STA (connect to router), WiFi AP (device-hosted hotspot for bootstrapping), and a placeholder for future Ethernet. Device identity (name, MAC) lives in the parent. All credentials and status are configurable from the UI without reflashing.
 
-**Part A — WiFiModule:**
+---
 
-Currently WiFi credentials are baked into `wifi_config.h` (git-ignored) and connect logic lives in `main.cpp`. Extract this into a proper `WiFiModule`:
+**Architecture: `NetworkModule` (parent) + three child modules**
 
-- Subclass `StatefulModule`; registered via `REGISTER_MODULE(WiFiModule)` in `ModuleRegistrations.cpp`
+The parent-driven lifecycle from Sprint 7 fits naturally here. A single `NetworkModule` owns device identity and coordinates three transport children:
+
+```
+NetworkModule          ← device name, MAC, owns children
+  ├─ WifiStaModule     ← STA: connects to existing router
+  ├─ WifiApModule      ← AP:  creates hotspot for initial config
+  └─ EthernetModule    ← placeholder for future wired Ethernet
+```
+
+Why parent + children (not three independent root modules)?
+
+- **Device name is shared** across all transports (AP SSID, mDNS hostname, UDP/REST identity) — it belongs in the parent, not duplicated in each child.
+- **Startup ordering**: `NetworkModule::setup()` runs first (establishing identity and MAC), then children run in order. `main.cpp` adds `NetworkModule` first so the Scheduler calls it before the HTTP/WebSocket servers start — no special ordering hack needed.
+- **Coordination**: the parent can enforce policy (e.g. disable AP once STA has connected, or keep both live in dual-mode) without the children needing to know about each other.
+- **Extensibility**: adding MQTT or E1.31 transport modules later follows the same pattern.
+
+`NetworkModule` is added once via `POST /api/modules` (or the frontend) with `id: "network1"`. Its state persists to `state/network1.json` (via `saveState()`/`loadState()`); children persist to `state/wifista1.json`, `state/wifiap1.json`, `state/ethernet1.json`.  `ModuleManager` saves the full hierarchy to `state/modulemanager.json` and restores it in order on next boot — no manual `modules.json` editing required.
+
+---
+
+**Part A — NetworkModule (parent):**
+
+- Subclass `StatefulModule`; registered via `REGISTER_MODULE(NetworkModule)`
+- Creates and `addChild()`s its three children in `setup()` so they run through the parent-driven lifecycle
+- Controls (read-only display):
+  - `device_name` (string, editable) — persisted; default `"MM" + last4(MAC)` (e.g. `"MMA3B2"`). Computed once in `setup()` if the stored value is empty.  Used as AP SSID, mDNS hostname, and discovery identifier.
+  - `mac_address` (string, read-only display) — hardware MAC address, set once in `setup()`
+- Platform: ESP32 only; on PC, `device_name` defaults to `"MM-PC"`, `mac_address` to `"00:00:00:00:00:00"`
+
+Device name design notes:
+- `"MM" + last4(MAC)` gives a short, human-readable, collision-resistant default (e.g. `MMA3B2`)
+- Editable so users can rename devices in a multi-device setup (`"LivingRoom"`, `"Stage1"`)
+- mDNS: `device_name.local` — useful for browser access without knowing the IP
+- AP SSID: `device_name` — users see the device name in their WiFi list
+
+---
+
+**Part B — WifiStaModule (child of NetworkModule):**
+
+Replaces the current `wifi_config.h` + `main.cpp` connect logic:
+
 - Controls:
   - `ssid` (string, editable) — WiFi network name
-  - `password` (string, write-only / masked in UI) — persisted to `state/wifi1.json`; marked `sensitive: true` (see Part B)
+  - `password` (string, write-only / masked) — marked `sensitive: true` (see Part D)
   - `ip_address` (string, read-only display) — live IP after connect
-  - `signal_db` (slider read-only, −100..0 dBm) — RSSI, sampled every 5 s
-  - `status` (string display: `"disconnected"`, `"connecting"`, `"connected"`, `"failed"`)
-- `setup()` triggers the connect sequence (non-blocking via FreeRTOS task or ESPAsyncWebServer's async WiFi API); `loop()` updates `ip_address` and `signal_db`
-- `teardown()` disconnects and cleans up the task
-- Platform: ESP32 only (`#ifdef ARDUINO`); on PC, `setup()` logs "WiFi not available on PC" and leaves status as `"n/a"`
-- Wired first in `modules.json` (before any module that needs network), so the Scheduler calls its `setup()` before HTTP/WebSocket setup
-- `wifi_config.h` retained as an optional compile-time override for CI (where UI-based config is not practical); if present, its values are used as defaults for `ssid` / `password` controls
-- `onUpdate("ssid")` / `onUpdate("password")` trigger immediate reconnect (bypasses the 2 s debounce)
+  - `signal_dbm` (slider read-only, −100..0 dBm) — RSSI sampled every 5 s
+  - `status` (string display: `"disconnected"` / `"connecting"` / `"connected"` / `"failed"`)
+- `setup()` triggers the connect sequence (non-blocking); `loop()` updates `ip_address` and `signal_dbm`
+- `teardown()` disconnects
+- `wifi_config.h` retained as compile-time default for CI (where UI config is not practical); its values seed `ssid` / `password` if the controls have never been set
+- `onUpdate("ssid")` / `onUpdate("password")` trigger immediate reconnect
 
-**Part B — Sensitive control flag:**
+---
 
-Add `"sensitive": true` to the `ControlDescriptor` schema. Controls marked sensitive:
+**Part C — WifiApModule (child of NetworkModule):**
+
+AP mode is the **bootstrap path** — it is the mechanism by which a new device (or one with wiped state) can be configured without reflashing:
+
+- Controls:
+  - `ssid` (string, read-only display) — set to `NetworkModule::device_name`; read from parent in `setup()`
+  - `password` (string, editable, `sensitive: true`) — AP password; default empty (open network for easy initial access)
+  - `enabled` (bool, editable) — default `true`; can be turned off once STA is stable
+  - `ip_address` (string, read-only display) — AP gateway IP (`192.168.4.1` on ESP32)
+  - `status` (string display: `"inactive"` / `"active"`)
+- `setup()` starts the AP (non-blocking); `loop()` counts connected clients
+- ESP32 supports simultaneous STA+AP — both children can be active at the same time (useful during initial credential setup)
+- Automatic AP shutdown policy (e.g. disable AP 60 s after STA connects) is deferred to Release 3; for now `enabled` is fully manual
+
+---
+
+**Part D — EthernetModule (child of NetworkModule, placeholder):**
+
+- Controls: `enabled` (bool, default `false`), `status` (string display)
+- `setup()` on ESP32 classic: logs `"Ethernet not supported on ESP32-classic"` and sets `status = "unsupported"`
+- Schema and wiring are defined now; implementation fills in when an Ethernet-capable board is targeted
+- No functional code required this sprint — the placeholder establishes the pattern for future expansion
+
+---
+
+**Part E — Sensitive control flag:**
+
+Add `"sensitive": true` to `ControlDescriptor`. Controls marked sensitive:
 - Render as `<input type="password">` in the frontend
-- Are omitted from WebSocket state pushes (value is never sent to the browser after initial set)
-- Are written to state files but are excluded from `getModulesJson()` responses
+- Are omitted from WebSocket state pushes (value never sent to browser after initial set)
+- Are written to state files but excluded from `getModulesJson()` responses
 
-This is the minimum viable credential handling. Full encryption at rest is deferred.
+Minimum viable credential handling. Full encryption at rest is deferred.
+
+---
 
 **Definition of Done:**
-- `WiFiModule` in `src/modules/WiFiModule.h`; registered; wired in `modules.json`; SSID/password/status controls visible in UI
-- `onUpdate()` triggers reconnect when credentials change
-- `sensitive: true` flag implemented; password omitted from WebSocket push
-- Tests: WiFiModule unit test (mock connect path on PC); sensitive-control schema test
+- `NetworkModule`, `WifiStaModule`, `WifiApModule`, `EthernetModule` in `src/modules/`; all registered in `ModuleRegistrations.cpp`
+- `NetworkModule` added as root via `POST /api/modules`; children wired automatically in `NetworkModule::setup()`; full hierarchy visible in UI and persisted via `state/modulemanager.json`
+- `device_name` defaulting to `"MM" + last4(MAC)`; editable; used as AP SSID
+- STA connects on boot if credentials are set; AP starts alongside STA
+- `sensitive: true` flag implemented; passwords omitted from WebSocket push
+- `wifi_config.h` still works as compile-time seed (CI unaffected)
+- Tests: `NetworkModule` unit test (device name default, MAC parsing); `WifiStaModule` mock connect on PC; `WifiApModule` mock AP start on PC; sensitive-control schema test
 
 ### Result
 

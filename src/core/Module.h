@@ -17,6 +17,17 @@ public:
     virtual void loop()     = 0;  // do work, called every hot-path tick
     virtual void teardown() = 0;  // release every resource acquired in setup()
 
+    // Dispatch wrappers — Scheduler calls these instead of the raw virtuals.
+    // StatefulModule overrides them to recurse into child modules automatically,
+    // so child delegation is transparent to all concrete module implementations.
+    // Default: forward to own setup/loop/teardown (no children).
+    // runSetup: own setup first, then children (parent resources ready before children need them).
+    // runLoop:  own loop first, then children.
+    // runTeardown: children first (release references), then own teardown (free resources).
+    virtual void runSetup()    { setup(); }
+    virtual void runLoop()     { loop(); }
+    virtual void runTeardown() { teardown(); }
+
     // Health check — optional snapshot for automated correctness testing.
     // Writes a "key=value key=value ..." string into buf (nul-terminated).
     // Leave buf[0] == '\0' to opt out (default behaviour).

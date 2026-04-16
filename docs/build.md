@@ -126,8 +126,8 @@ Connect your ESP32 via USB, then:
 
 ```sh
 scripts/flash-and-monitor.sh                               # auto-detect port, capture 200 lines
-scripts/flash-and-monitor.sh /dev/cu.cu.usbserial-20213431,       # specify port, capture 200 lines
-scripts/flash-and-monitor.sh /dev/cu.cu.usbserial-20213431, 300   # specify port and line count
+scripts/flash-and-monitor.sh /dev/cu.usbserial-20213431       # specify port, capture 200 lines
+scripts/flash-and-monitor.sh /dev/cu.usbserial-20213431 300   # specify port and line count
 ```
 
 This flashes the firmware and saves the serial output to `build-logs/run-esp32.log`, which the pre-commit hook will stage automatically on your next commit.

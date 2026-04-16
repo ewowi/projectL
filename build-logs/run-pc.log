@@ -1,55 +1,49 @@
 projectMM hello
-[ModuleManager] first boot — loading from modules.json
-[ModuleManager] state state/sine1.json -> {"frequency":2.075,"amplitude":0.435}
-[ModuleManager] state state/brightness1.json -> {"frequency":0.925}
-[ModuleManager] state state/preview1.json -> {"logEveryN":1000}
+[ModuleManager] loading from state/modulemanager.json
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
 [ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=2.08 amp=0.44
+[SineEffectModule] setup freq=3.00 amp=1.00
 [ProducerLayer] setup 16x16
-[BrightnessModModule] setup freq=0.92
+[BrightnessModModule] setup freq=2.00
 [ConsumerLayer] setup 16x16 with 2 source(s)
 [PreviewModule] setup
 [SystemInfoModule] setup
 [HttpServer] listening on http://0.0.0.0:80
 [WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-HEALTH module=SineEffectModule tick=1 checksum=97443
-HEALTH module=BrightnessModModule tick=1 brightness=0.44 checksum=42897
-HEALTH module=PreviewModule tick=1 checksum=70014
 HEALTH module=SystemInfoModule fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[PreviewModule] tick 100 checksum 97491
+[PreviewModule] tick 200 checksum 97563
+[PreviewModule] tick 300 checksum 97233
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                  500    0.0000    0.0000    0.0010  45454544.0
-SineEffectModule               500    0.0008    0.0000    0.0020  1187648.5
-ProducerLayer                  500    0.0000    0.0000    0.0010  41666668.0
-BrightnessModModule            500    0.0009    0.0000    0.0020  1146789.0
-ConsumerLayer                  500    0.0007    0.0000    0.0010  1347708.9
-PreviewModule                  500    0.0000    0.0000    0.0010  29411764.0
-SystemInfoModule               500    0.0000    0.0000    0.0010  23809524.0
---- tick ---                   500    0.0026                      387897.6
+ProducerLayer                  300    0.0008    0.0000    0.0020  1195219.1
+ProducerLayer                  300    0.0009    0.0000    0.0040  1136363.6
+ConsumerLayer                  300    0.0008    0.0000    0.0020  1271186.5
+SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
+--- tick ---                   300    0.0026                      391134.3
 
 Memory and Filesystem:
-  FS:     358.2GB /  460.4GB ( 77.8% used)
+  FS:     357.4GB /  460.4GB ( 77.6% used)
 
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
-  ProducerLayer                 72 B    1536 B
-  SineEffectModule              48 B
-  ProducerLayer                 72 B    1536 B
-  BrightnessModModule           40 B
-  ConsumerLayer                112 B     768 B
-  PreviewModule                 48 B
-  SystemInfoModule             280 B
-  --- total ---                672 B    3840 B
-[ProducerLayer] teardown
+  ProducerLayer                 88 B    1536 B
+  ProducerLayer                 88 B    1536 B
+  ConsumerLayer                128 B     768 B
+  SystemInfoModule             296 B
+  --- total ---                600 B    3840 B
 [SineEffectModule] teardown
 [ProducerLayer] teardown
 [BrightnessModModule] teardown
+[ProducerLayer] teardown
+[PreviewModule] teardown after 300 ticks
 [ConsumerLayer] teardown
-[PreviewModule] teardown after 500 ticks
 [SystemInfoModule] teardown
-[ModuleManager] state state/sine1.json <- {"frequency":2.075,"amplitude":0.435}
-[ModuleManager] state state/brightness1.json <- {"frequency":0.925}
-[ModuleManager] state state/preview1.json <- {"logEveryN":1000}
-[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"producer1","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1.5,"amplitude":1},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"ProducerLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"ConsumerLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemInfoModule","core":1,"props":null,"inputs":null}]}

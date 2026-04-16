@@ -37,12 +37,18 @@ public:
     WsServer() : wsServer_(kWsPort), ws_("/") {}
 
     void begin() {
-        ws_.onEvent([](AsyncWebSocket* /*srv*/, AsyncWebSocketClient* client,
+        ws_.onEvent([](AsyncWebSocket* srv, AsyncWebSocketClient* client,
                        AwsEventType type, void* /*arg*/, uint8_t* /*data*/, size_t /*len*/) {
-            if (type == WS_EVT_CONNECT)
+            if (type == WS_EVT_CONNECT) {
                 printf("[WsServer] client #%u connected\n", client->id());
-            else if (type == WS_EVT_DISCONNECT)
+            } else if (type == WS_EVT_DISCONNECT) {
                 printf("[WsServer] client #%u disconnected\n", client->id());
+                // tick() calls ws_.cleanupClients() each loop iteration to
+                // reclaim closed slots.  No extra call needed here —
+                // cleanupClients(N) evicts live clients beyond N, so passing
+                // 0 would kill every currently-active connection.
+                (void)srv;
+            }
         });
         wsServer_.addHandler(&ws_);
         wsServer_.begin();
@@ -50,11 +56,18 @@ public:
     }
 
     void broadcastText(const std::string& msg) {
-        ws_.textAll(msg.c_str(), msg.size());
+        // Send only to clients whose queue is not full.  textAll() skips the
+        // check and can stall the lwIP task when a slow/hidden browser tab
+        // backs up; checking queueIsFull() per-client drops the frame instead.
+        for (auto& c : ws_.getClients())
+            if (c.status() == WS_CONNECTED && !c.queueIsFull())
+                c.text(msg.c_str(), msg.size());
     }
 
     void broadcastBinary(const uint8_t* data, size_t len) {
-        ws_.binaryAll(const_cast<uint8_t*>(data), len);
+        for (auto& c : ws_.getClients())
+            if (c.status() == WS_CONNECTED && !c.queueIsFull())
+                c.binary(const_cast<uint8_t*>(data), len);
     }
 
     bool hasClients() const { return ws_.count() > 0; }

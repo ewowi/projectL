@@ -230,8 +230,60 @@ public:
 
     uint8_t controlCount() const { return controlCount_; }
 
+    // --- Child module management -----------------------------------------------
+    // Called by ModuleManager during wiring when parent_id is set.
+    // StatefulModule does NOT own children — ModuleManager holds unique_ptrs.
+    // Lazy allocation (same pattern as controls_): children_ is null until the
+    // first addChild() call, so childless modules pay only 6 bytes (ptr + 2 counts).
+    void addChild(Module* child) {
+        if (childCount_ >= childCapacity_) {
+            uint8_t    newCap = childCapacity_ + 4;
+            Module**   buf    = new Module*[newCap];
+            if (children_) {
+                memcpy(buf, children_, childCount_ * sizeof(Module*));
+                delete[] children_;
+            }
+            children_       = buf;
+            childCapacity_  = newCap;
+        }
+        children_[childCount_++] = child;
+    }
+
+    // Remove a child from the list (called by ModuleManager on removeModule).
+    void removeChild(Module* child) {
+        for (uint8_t i = 0; i < childCount_; ++i) {
+            if (children_[i] != child) continue;
+            for (uint8_t j = i; j < childCount_ - 1; ++j)
+                children_[j] = children_[j + 1];
+            --childCount_;
+            return;
+        }
+    }
+
+    uint8_t childCount() const { return childCount_; }
+
+    // Dispatch overrides — recurse into children automatically.
+    // All concrete modules call their own setup/loop/teardown; child delegation
+    // is handled here without any change to existing module implementations.
+    void runSetup() override {
+        setup();
+        for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runSetup();
+    }
+    void runLoop() override {
+        loop();
+        for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
+    }
+    void runTeardown() override {
+        // Children release their references first (they may point into parent resources).
+        for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runTeardown();
+        teardown();
+    }
+
     StatefulModule()  = default;
-    ~StatefulModule() override { delete[] controls_; }
+    ~StatefulModule() override {
+        delete[] controls_;
+        delete[] children_;  // array only — modules are owned by ModuleManager
+    }
 
     // Modules are owned by unique_ptr and never copied or moved.
     StatefulModule(const StatefulModule&)            = delete;
@@ -241,6 +293,11 @@ protected:
     ControlDescriptor* controls_        = nullptr;
     uint8_t            controlCount_    = 0;
     uint8_t            controlCapacity_ = 0;
+
+    // Child modules — lazily allocated, not owned (ModuleManager owns via unique_ptr).
+    Module**  children_       = nullptr;
+    uint8_t   childCount_     = 0;
+    uint8_t   childCapacity_  = 0;
 
 private:
     // Grow controls_ buffer by 4 slots when full.

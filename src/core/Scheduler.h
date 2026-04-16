@@ -50,9 +50,18 @@ public:
     // Must be called before setup(). Defaults: 10 s interval, 60 s duration.
     void setHealthInterval(int64_t intervalUs, int64_t durationUs);
 
-    size_t             moduleCount()           const { return modules_.size(); }
+    size_t              moduleCount()           const { return modules_.size(); }
     const ModuleTiming& timingFor(size_t idx)  const { return timings_[idx]; }
-    uint32_t           healthChecksDone()       const { return healthChecksDone_; }
+    uint32_t            healthChecksDone()      const { return healthChecksDone_; }
+
+    // Look up timing by module pointer (for root modules only — children have no
+    // individual scheduler entry; their time is included in their parent's tick).
+    // Returns nullptr if the module is not directly registered with the Scheduler.
+    const ModuleTiming* timingFor(const Module* m) const {
+        for (size_t i = 0; i < modules_.size(); ++i)
+            if (modules_[i] == m) return &timings_[i];
+        return nullptr;
+    }
 
 private:
     std::vector<Module*>       modules_;

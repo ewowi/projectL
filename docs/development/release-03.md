@@ -12,6 +12,7 @@
 | WiFi credentials baked into firmware; not configurable from UI | Sprint 2 (WiFiModule — carried from Release 2) |
 | Build and test only proven on one ESP32 variant | Sprint 3 (Multi-board and Hardware-Expanded CI) |
 | Test results not visible in CI summary, docs site, or live UI | Sprint 4 (Test Visibility and Website Integration — carried from Release 2) |
+| Memory footprint and hot-path efficiency not formally audited | Backlog (pick up alongside any `ModuleManager`-touching sprint) |
 
 ---
 
@@ -187,6 +188,9 @@ A collapsible "Tests" panel in `index.html` shows live module health checks — 
 
 ## Release 3 Backlog
 
+- **Memory footprint and hot-path audit.** Two core requirements that must not be eroded: (1) smallest possible per-module instance size on ESP32 heap, (2) zero allocations in `loop()`. Candidates for Sprint 1 or 2: replace `std::vector<Entry>` in `ModuleManager` with a fixed-capacity array; audit `std::string` fields in `Entry` (each costs 24–32 bytes on the ESP32 heap); review grow-by-4 granularity for `controls_` / `children_` on devices with 520 KB RAM; profile any `std::function` captures in the hot path. *Seed from Release 2 Sprint 7 retrospective — pick up at the start of the sprint that next touches `ModuleManager`.*
+- **ModuleManager rename.** After Release 2 Sprint 7, `ModuleManager`'s remaining role is factory + REST API. "Manager" implies lifecycle ownership which it no longer has. Rename to `ModuleFactory` or `ModuleRegistry` for clarity. Low-risk, high-clarity change. *Pick up at the start of any sprint that modifies `ModuleManager`.*
+- **Implicit parent injection via `setInput`.** When a child is added with `parent_id`, and the parent declares a canonical output key (e.g. `ProducerLayer` declares `"layer"`), auto-fill `inputs` so the user does not need to specify it for standard parent-child pairs. *Deferred from Release 2 Sprint 7 stretch — pick up when user friction is confirmed.*
 - **Reboot button (`type: "button"` control).** A button control fires a one-shot action (no value). Frontend `buildControl()` adds a `<button>` branch; clicking POSTs to `/api/action`. `SystemInfoModule` exposes a `reboot` button (`ESP.restart()` on ESP32, `exit(0)` on PC). *Pick up after WiFiModule is stable — reboot is most useful as part of WiFi reconfiguration.*
 - **Password / credential encryption at rest.** Sprint 2 marks passwords as `sensitive`; encrypting the state file requires a key management story. *Pick up when security requirements are clearer.*
 - **rPi and Linux/Windows builds in CI.** *Pick up when a rPi runner is available.*

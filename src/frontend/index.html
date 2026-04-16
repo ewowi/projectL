@@ -206,6 +206,10 @@ h1 {
 <body>
 <h1>projectMM <span id="ws-dot" class="ws-dot disconnected">●</span></h1>
 <p id="status">Loading…</p>
+<div id="page-toolbar">
+  <button id="add-root-btn" class="add-btn" style="font-size:0.85rem;padding:0.3rem 0.7rem;">+ add module</button>
+  <div id="root-picker-area"></div>
+</div>
 
 <section id="preview-section">
   <canvas id="preview" width="16" height="16"></canvas>
@@ -297,6 +301,7 @@ function renderPixelFrame(buf) {
    ============================================================ */
 let wsConn = null;
 let wsRetryDelay = 1000;  // exponential backoff: 1s → 2s → 4s, capped at 5s
+let wsPaused    = false;  // true while tab is hidden — DOM updates skipped
 
 function connectWs() {
     const url = 'ws://' + location.hostname + ':81';
@@ -329,6 +334,7 @@ function setWsDot(connected) {
 }
 
 function handleStateUpdate(state) {
+    if (wsPaused) return;  // tab is hidden — skip DOM work until visible again
     for (const entry of state) {
         // Update timing display
         const timEl = document.getElementById('timing-' + entry.id);
@@ -666,6 +672,34 @@ document.addEventListener('DOMContentLoaded', () => {
     loadTypes();
     loadModules();
     connectWs();
+
+    // Top-level "+ add module" button creates a root module (no parent_id).
+    const addRootBtn     = document.getElementById('add-root-btn');
+    const rootPickerArea = document.getElementById('root-picker-area');
+    addRootBtn.onclick = () => showTypePicker(null, rootPickerArea, addRootBtn);
+
+    // When the tab hides, CLOSE the WebSocket connection (not just pause DOM
+    // work).  Keeping it open while hidden causes the ESP32's AsyncWebSocket
+    // send queue to fill up — the browser's receive buffer stops draining,
+    // the queue stalls the lwIP/AsyncWebServer task, and the HTTP server dies.
+    // Closing the socket lets ESP32 see 0 clients and stop broadcasting
+    // immediately.  On tab show, reconnect and reload the module schema.
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            wsPaused = true;
+            if (wsConn) wsConn.close();  // signal ESP32 to stop sending
+        } else {
+            wsPaused = false;
+            wsRetryDelay = 1000;  // immediate reconnect on next close/open
+            if (!wsConn || wsConn.readyState === WebSocket.CLOSED ||
+                           wsConn.readyState === WebSocket.CLOSING) {
+                connectWs();
+            }
+            // Reload the module schema so we pick up any structural changes
+            // (add/remove) that happened while the tab was in the background.
+            loadModules();
+        }
+    });
 });
 </script>
 </body>

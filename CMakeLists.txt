@@ -78,7 +78,7 @@ add_executable(projectMM
 )
 target_link_libraries(projectMM PRIVATE core httplib)
 add_dependencies(projectMM frontend_bundle)
-target_compile_definitions(projectMM PRIVATE FIRMWARE_VERSION="0.9.1" BUILD_TARGET="PC")
+target_compile_definitions(projectMM PRIVATE BUILD_TARGET="PC")
 
 # Tests
 enable_testing()

@@ -121,8 +121,16 @@ void ModuleManager::healthReport(char* buf, size_t len) const {
 // Internal helpers
 // ---------------------------------------------------------------------------
 
-// Three-pass instantiation from a JSON array of module configs.
+// Five-pass instantiation from a JSON array of module configs.
 // Each config entry: { "id", "type", "props"?, "inputs"?, "core"?, "parent_id"? }
+// Passes are ordered so that every dependency is satisfied before it is needed:
+//   Pass 1 — create instances and apply props (no cross-module references yet)
+//   Pass 2 — resolve input wiring (all instances exist)
+//   Pass 3 — load persisted state (all wiring is in place)
+//   Pass 4 — wire parent-child links (addChild on parent for each child entry)
+//   Pass 5 — register ONLY root modules with the Scheduler; children are driven
+//             by their parent's runLoop(), so adding them to the Scheduler would
+//             double-execute them.
 void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
     // Pass 1: create all modules and apply construction-time props.
     for (JsonObjectConst obj : arr) {
@@ -171,7 +179,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         }
     }
 
-    // Pass 3: load saved state then register with the scheduler.
+    // Pass 3: load persisted state for all modules.
     for (auto& entry : owned_) {
         std::string statePath = std::string("state/") + entry.id + ".json";
         std::string stateJson = readFile(statePath.c_str());
@@ -183,7 +191,25 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
                           statePath.c_str(), stateJson.c_str());
             }
         }
-        scheduler_.add(entry.module.get(), entry.core);
+    }
+
+    // Pass 4: wire parent-child relationships.
+    for (auto& entry : owned_) {
+        if (entry.parentId.empty()) continue;
+        StatefulModule* parent = findById(entry.parentId);
+        if (parent)
+            parent->addChild(entry.module.get());
+        else
+            LOG_SETUP("[ModuleManager] parent_id '%s' not found for '%s'\n",
+                      entry.parentId.c_str(), entry.id.c_str());
+    }
+
+    // Pass 5: register only root modules (no parent_id) with the Scheduler.
+    // Children are driven by their parent's runLoop() — registering them here
+    // would execute them twice per tick and double-count their timing.
+    for (auto& entry : owned_) {
+        if (entry.parentId.empty())
+            scheduler_.add(entry.module.get(), entry.core);
     }
 }
 
@@ -279,8 +305,20 @@ bool ModuleManager::addModule(const char* type, const char* id,
             m->loadState(stateDoc.as<JsonObjectConst>());
     }
 
-    m->setup();
-    scheduler_.add(m, core);  // safe: schedulerMutex_ held, loop() is blocked
+    // runSetup() instead of setup(): recursively sets up any children this
+    // module adds to itself during its own setup() call.
+    m->runSetup();
+
+    bool isChild = parentId && parentId[0];
+    if (isChild) {
+        // Child module: attach to parent; parent's runLoop() drives it each tick.
+        // Do NOT add to the Scheduler — that would double-execute it.
+        std::lock_guard<std::mutex> lk(controlMutex_);
+        StatefulModule* parent = findById(parentId);
+        if (parent) parent->addChild(m);
+    } else {
+        scheduler_.add(m, core);  // safe: schedulerMutex_ held, loop() is blocked
+    }
 
     std::string propsJson, inputsJson;
     serializeJson(props,  propsJson);
@@ -325,9 +363,21 @@ RemoveResult ModuleManager::removeModule(const char* id) {
             }
         }
 
-        StatefulModule* m = owned_[i].module.get();
-        m->teardown();
-        scheduler_.remove(m);   // safe: schedulerMutex_ held, loop() is blocked
+        StatefulModule* m        = owned_[i].module.get();
+        const std::string pid    = owned_[i].parentId;
+
+        // runTeardown() instead of teardown(): recursively tears down children
+        // (deepest-first) before the module itself releases its resources.
+        m->runTeardown();
+
+        if (!pid.empty()) {
+            // Child module: detach from parent's children_ list.
+            StatefulModule* parent = findById(pid);
+            if (parent) parent->removeChild(m);
+        } else {
+            scheduler_.remove(m);  // safe: schedulerMutex_ held, loop() is blocked
+        }
+
         owned_.erase(owned_.begin() + i);
         moduleCount_ = (uint32_t)owned_.size();
 
@@ -390,18 +440,22 @@ void ModuleManager::getStateJson(JsonArray out) const {
         getControlValues(obj["controls"].to<JsonObject>());
     }
 
-    for (size_t i = 0; i < owned_.size(); ++i) {
-        const auto& entry = owned_[i];
+    for (const auto& entry : owned_) {
         JsonObject  obj   = out.add<JsonObject>();
         obj["id"] = entry.id;
+        if (!entry.parentId.empty())
+            obj["parent_id"] = entry.parentId;
         entry.module->getControlValues(obj["controls"].to<JsonObject>());
-        if (i < scheduler_.moduleCount()) {
-            const ModuleTiming& t = scheduler_.timingFor(i);
-            JsonObject          tim = obj["timing"].to<JsonObject>();
-            tim["avgMs"] = t.avgMs();
-            tim["minMs"] = t.minMs();
-            tim["maxMs"] = t.maxMs();
-            tim["fps"]   = t.fps();
+        // Root modules are registered in the Scheduler and have per-tick timing.
+        // Child modules are driven by their parent's runLoop() — their timing is
+        // included in the parent's tick and they have no individual Scheduler entry.
+        const ModuleTiming* t = scheduler_.timingFor(entry.module.get());
+        if (t) {
+            JsonObject tim = obj["timing"].to<JsonObject>();
+            tim["avgMs"] = t->avgMs();
+            tim["minMs"] = t->minMs();
+            tim["maxMs"] = t->maxMs();
+            tim["fps"]   = t->fps();
         }
     }
 }

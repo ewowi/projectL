@@ -295,6 +295,98 @@ TEST_CASE("ModuleManager - flushIfDirty writes state file when debounce is 0") {
     std::remove("state/dbt1.json");
 }
 
+// ---- Part B2: runtime addModule / removeModule (REST POST / DELETE) ----------
+
+TEST_CASE("ModuleManager - addModule creates a root module at runtime") {
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+    mm.setup();
+    sched.setup();
+
+    const size_t before = mm.ownedCount();
+    const size_t schedBefore = sched.moduleCount();
+
+    // SineEffectModule without an input: loop() will silently skip (null guard).
+    bool ok = mm.addModule("SineEffectModule", "sine_rt_root");
+    CHECK(ok);
+    CHECK(mm.ownedCount()    == before + 1);
+    CHECK(sched.moduleCount() == schedBefore + 1);  // root → in Scheduler
+    CHECK(mm.findById("sine_rt_root") != nullptr);
+
+    // Duplicate id must fail.
+    CHECK_FALSE(mm.addModule("SineEffectModule", "sine_rt_root"));
+
+    CHECK(mm.removeModule("sine_rt_root") == RemoveResult::Ok);
+    CHECK(mm.ownedCount()    == before);
+    CHECK(sched.moduleCount() == schedBefore);
+
+    sched.teardown();
+    mm.teardown();
+}
+
+TEST_CASE("ModuleManager - addModule creates a child module with parent_id") {
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+    mm.setup();
+    sched.setup();
+
+    const size_t before      = mm.ownedCount();
+    const size_t schedBefore = sched.moduleCount();
+
+    // Wire the new SineEffectModule to producer1 and make it a child of producer1.
+    JsonDocument inputsDoc;
+    inputsDoc.to<JsonObject>()["layer"] = "producer1";
+    bool ok = mm.addModule("SineEffectModule", "sine_rt_child",
+                           JsonObjectConst{},
+                           inputsDoc.as<JsonObjectConst>(),
+                           /*core=*/1, /*parentId=*/"producer1");
+    CHECK(ok);
+    CHECK(mm.ownedCount()    == before + 1);
+    // Children are NOT registered in the Scheduler — parent drives them.
+    CHECK(sched.moduleCount() == schedBefore);
+    CHECK(mm.findById("sine_rt_child") != nullptr);
+
+    // Removing a child succeeds and does not affect Scheduler count.
+    CHECK(mm.removeModule("sine_rt_child") == RemoveResult::Ok);
+    CHECK(mm.ownedCount()    == before);
+    CHECK(sched.moduleCount() == schedBefore);
+
+    sched.teardown();
+    mm.teardown();
+}
+
+TEST_CASE("ModuleManager - removeModule returns HasChildren when children exist") {
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+    mm.setup();
+    sched.setup();
+
+    const size_t before = mm.ownedCount();
+
+    // producer1 already has sine1 as a child in test_modules.json.
+    CHECK(mm.removeModule("producer1") == RemoveResult::HasChildren);
+    CHECK(mm.ownedCount() == before);  // nothing was removed
+
+    sched.teardown();
+    mm.teardown();
+}
+
+TEST_CASE("ModuleManager - removeModule returns NotFound for unknown id") {
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+    mm.setup();
+    sched.setup();
+
+    CHECK(mm.removeModule("no_such_module") == RemoveResult::NotFound);
+
+    sched.teardown();
+    mm.teardown();
+}
+
 // ---- Part C: validateControls -----------------------------------------------
 
 TEST_CASE("ModuleManager - validateControls: all slider controls have valid min < max") {

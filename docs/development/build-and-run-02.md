@@ -1378,3 +1378,168 @@ Bug found during testing: `getTypesJson` stored `t.c_str()` into a `JsonDocument
 | Existing `removeModule` tests updated to use `RemoveResult` enum | ✓ |
 | All 127 tests pass, 0 failures | ✓ |
 | No regression in PC footprint | ✓ |
+
+---
+
+## Sprint 7 — Parent-Driven Lifecycle and WS Reliability
+
+### Sprint 7 Issues
+
+| Sprint 7 issue | Resolution |
+|---|---|
+| Children registered in Scheduler doubled execution | `instantiateFromArray` Pass 5 registers only root modules; children driven by parent `runLoop()` |
+| `Module.setup/loop/teardown` not recursive | `runSetup/runLoop/runTeardown` dispatch wrappers added to `Module`; `StatefulModule` overrides recurse into `children_` |
+| No `addChild/removeChild` in `StatefulModule` | Lazy `children_` array (same pattern as `controls_`); zero cost for childless modules |
+| `addModule` called `scheduler_.add` for children | `addModule` calls `parent->addChild(m)` for child modules; only roots go to Scheduler |
+| `removeModule` called `scheduler_.remove` for children | `removeModule` calls `parent->removeChild(m)` for child modules |
+| `getStateJson` used index-based timing lookup (fragile) | `Scheduler::timingFor(const Module*)` pointer-based lookup added; children return `nullptr` (no individual timing) |
+| No top-level "+ add module" button in frontend | `#page-toolbar` with "+ add module" button; reuses `showTypePicker(null, ...)` for root creation |
+| ESP32 alternating-F5 disconnect bug | `WS_EVT_DISCONNECT` calls `srv->cleanupClients(0)` immediately instead of waiting for `tick()` |
+| WS DOM updates thrash on tab restore | `visibilitychange` listener: pauses `handleStateUpdate` while hidden; resets backoff + reconnects on show |
+
+### Sprint 7 New Code
+
+- **`Module.h`** — `runSetup / runLoop / runTeardown` virtual dispatch wrappers; defaults forward to own lifecycle.
+- **`StatefulModule.h`** — `children_` lazy array; `addChild / removeChild / childCount`; `runSetup/runLoop/runTeardown` overrides recurse into children.
+- **`Scheduler.h`** — `timingFor(const Module*)` pointer-based overload; returns `nullptr` for child modules.
+- **`ModuleManager.cpp`** — 5-pass `instantiateFromArray`: Pass 4 wires `addChild`, Pass 5 registers only roots with Scheduler; `addModule`/`removeModule` updated for child path.
+- **`ModuleManager.h`** — `ownedCount()` accessor (total owned including children).
+- **`WsServer.h`** — ESP32 `WS_EVT_DISCONNECT` calls `srv->cleanupClients(0)`.
+- **`index.html`** — `#page-toolbar` top-level add button; `visibilitychange` handler; `wsPaused` flag.
+
+### Sprint 7 PC Build and Run
+
+```sh
+cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
+cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
+```
+
+No new warnings. Frontend bundle regenerated (23095 bytes).
+
+```sh
+build/pc/projectMM --verbose --count 300 2>&1 | tee build-logs/run-pc.log
+```
+
+```
+projectMM hello
+[ModuleManager] loading from state/modulemanager.json
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ProducerLayer] setup 16x16
+[SineEffectModule] setup freq=3.00 amp=1.00
+[ProducerLayer] setup 16x16
+[BrightnessModModule] setup freq=2.00
+[ConsumerLayer] setup 16x16 with 2 source(s)
+[PreviewModule] setup
+[SystemInfoModule] setup
+...
+[PreviewModule] tick 300 checksum 97233
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                  300    0.0008    0.0000    0.0020  1195219.1
+ProducerLayer                  300    0.0009    0.0000    0.0040  1136363.6
+ConsumerLayer                  300    0.0008    0.0000    0.0020  1271186.5
+SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
+--- tick ---                   300    0.0026                      391134.3
+...
+[SineEffectModule] teardown
+[ProducerLayer] teardown
+[BrightnessModModule] teardown
+[ProducerLayer] teardown
+[PreviewModule] teardown after 300 ticks
+[ConsumerLayer] teardown
+[SystemInfoModule] teardown
+```
+
+Key observations:
+
+- **4 entries in timing table** (ProducerLayer × 2, ConsumerLayer, SystemInfoModule) — only root modules registered with Scheduler.
+- **Children absent from timing table** — SineEffectModule, BrightnessModModule, PreviewModule are driven by parent `runLoop()`.
+- **Setup order**: parent (ProducerLayer) before child (SineEffectModule/BrightnessModModule). ConsumerLayer before PreviewModule.
+- **Teardown order**: children first (SineEffectModule, BrightnessModModule, PreviewModule), then parents — releases child references before parent frees resources.
+
+### Sprint 7 Tests
+
+```sh
+build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
+```
+
+```
+[doctest] test cases: 133 | 133 passed | 0 failed | 0 skipped
+[doctest] assertions: 533 | 533 passed | 0 failed |
+```
+
+New test cases (6 added, 133 total vs 127 in Sprint 6):
+
+| Test | Verifies |
+|---|---|
+| `ModuleManager - child module NOT registered in Scheduler` | `sched.moduleCount() == 1` with 1 root + 1 child |
+| `ModuleManager - child wired into parent's children_ list` | `root->childCount() == 1` after setup |
+| `ModuleManager - addModule child: added to parent, not Scheduler` | Scheduler unchanged; `root->childCount() == 2` |
+| `ModuleManager - removeModule child: detached from parent, not Scheduler` | Scheduler unchanged; `root->childCount() == 0` |
+| `getStateJson valid before and after runtime addModule (root)` | JSON size correct before/after; new entry present |
+| `getStateJson valid before and after runtime removeModule (child)` | JSON size correct; removed entry absent |
+
+Updated test assertions:
+
+- `getStateJson entries have id, controls, and timing fields` — timing check now skips child modules (no individual Scheduler entry).
+- `getStateJson has one entry per module plus ModuleManager` — now uses `mm.ownedCount() + 1` (all owned, not just scheduled).
+
+### Sprint 7 Definition-of-Done Checklist
+
+| Criterion | Status |
+|---|---|
+| `runSetup/runLoop/runTeardown` dispatch wrappers in `Module` | ✓ |
+| `StatefulModule` overrides recurse into `children_` (lazy-allocated) | ✓ |
+| Childless modules pay zero heap for `children_` | ✓ |
+| Scheduler registers only root modules; children driven by parent `runLoop()` | ✓ |
+| `addModule` wires child to parent's `children_`; skips Scheduler for children | ✓ |
+| `removeModule` detaches child from parent; skips `scheduler_.remove` for children | ✓ |
+| `Scheduler::timingFor(Module*)` pointer-based lookup for safe `getStateJson` | ✓ |
+| Frontend: top-level "+ add module" creates root modules | ✓ |
+| ESP32: `WS_EVT_DISCONNECT` immediately cleans up stale client slots | ✓ |
+| `visibilitychange`: DOM updates paused while hidden; immediate reconnect on show | ✓ |
+| All 133 tests pass, 0 failures | ✓ |
+| Correct setup order (parent before child), teardown order (child before parent) | ✓ |
+
+### Sprint 7 ESP32 Build and Run
+
+```sh
+scripts/flash-and-monitor.sh   # auto-detects port
+```
+
+Flash: `[SUCCESS]` — 1103883 bytes (84.2% of 4 MB Flash), 46608 bytes BSS+data (14.2% of 320 KB RAM).
+
+1000-tick timing report (from `build-logs/run-esp32.log`):
+
+```
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+ProducerLayer                 1000    2.7231    0.3120    3.4030     367.2
+ProducerLayer                 1000    2.9992    0.3230    3.3600     333.4
+ConsumerLayer                 1000    0.1395    0.1360    0.4130    7166.5
+SystemInfoModule              1000    0.0100    0.0010    0.4570  100260.7
+--- tick ---                  1000    5.8719                         170.3
+
+Memory and Filesystem:
+  RAM:    124.4KB /  324.3KB ( 38.4% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  ProducerLayer                 48 B    1536 B
+  ProducerLayer                 48 B    1536 B
+  ConsumerLayer                 68 B     768 B
+  SystemInfoModule             280 B
+  --- total ---                444 B    3840 B
+```
+
+Key observations:
+
+- **4 entries in timing table** (roots only) — confirms children not double-registered with Scheduler on ESP32.
+- **170 fps** tick rate with the full 7-module pipeline (4 roots + 3 children).
+- **Module sizes smaller on ESP32** — `ProducerLayer` 48 B vs 88 B on PC (`std::vector` absent), `ConsumerLayer` 68 B vs 128 B.
+- **RAM: 38.4% used** at 1000 ticks — headroom is healthy.
+- WS client connect/disconnect pairs in the log (from browser F5 refreshes) confirm the `WS_EVT_DISCONNECT` cleanup fix is active: no stale-slot accumulation across multiple reconnects.

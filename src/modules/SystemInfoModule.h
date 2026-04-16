@@ -11,11 +11,7 @@
 #  include <esp_chip_info.h> // esp_chip_info_t, esp_chip_info() — split out in ESP-IDF 5.x
 #endif
 
-// If not set by the build system, default to "dev".
-// Override via: CMake target_compile_definitions or PlatformIO build_flags.
-#ifndef FIRMWARE_VERSION
-#  define FIRMWARE_VERSION "dev"
-#endif
+#include "core/AppVersion.h"
 
 // SystemInfoModule — exposes runtime system metrics as live display controls.
 //
@@ -79,7 +75,7 @@ public:
 #endif
 
         // --- Populate string identity fields (all platforms) -----------------
-        snprintf(firmwareVersion_, sizeof(firmwareVersion_), "%s", FIRMWARE_VERSION);
+        snprintf(firmwareVersion_, sizeof(firmwareVersion_), "%s", APP_VERSION);
         buildDateToYYYYMMDD(firmwareDate_);
 
 #ifdef ARDUINO

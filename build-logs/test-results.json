@@ -1,6 +1,6 @@
 {
-  "total": 127,
-  "passed": 127,
+  "total": 137,
+  "passed": 137,
   "failed": 0,
   "cases": [
     {"name": "BrightnessModModule - setup registers frequency control", "suite": "", "status": "passed"},
@@ -55,6 +55,10 @@
     {"name": "ModuleManager - flushIfDirty does not flush before debounce window", "suite": "", "status": "passed"},
     {"name": "ModuleManager - getModulesJson reflects live value after setModuleControl", "suite": "", "status": "passed"},
     {"name": "ModuleManager - flushIfDirty writes state file when debounce is 0", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - addModule creates a root module at runtime", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - addModule creates a child module with parent_id", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - removeModule returns HasChildren when children exist", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - removeModule returns NotFound for unknown id", "suite": "", "status": "passed"},
     {"name": "ModuleManager - validateControls: all slider controls have valid min < max", "suite": "", "status": "passed"},
     {"name": "integration/A: GET /api/modules returns 200 with a JSON array", "suite": "", "status": "passed"},
     {"name": "integration/A: POST /api/control with valid id+key returns 200 ok:true", "suite": "", "status": "passed"},
@@ -97,6 +101,10 @@
     {"name": "ModuleManager - addModule with invalid parent_id rejected", "suite": "", "status": "passed"},
     {"name": "ModuleManager - removeModule with children returns HasChildren", "suite": "", "status": "passed"},
     {"name": "ModuleManager - parent_id round-tripped through getModulesJson", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - child module NOT registered in Scheduler (roots-only)", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - child wired into parent's children_ list", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - addModule child: added to parent, not Scheduler", "suite": "", "status": "passed"},
+    {"name": "ModuleManager - removeModule child: detached from parent, not Scheduler", "suite": "", "status": "passed"},
     {"name": "phase 1 sanity", "suite": "", "status": "passed"},
     {"name": "SineEffectModule - deterministic output for fixed frequency/amplitude", "suite": "", "status": "passed"},
     {"name": "SineEffectModule - zero residue after teardown", "suite": "", "status": "passed"},
@@ -129,6 +137,8 @@
     {"name": "getStateJson timing fps is positive after one tick", "suite": "", "status": "passed"},
     {"name": "getStateJson control values reflect live state", "suite": "", "status": "passed"},
     {"name": "pixelSnapshot returns true for consumer1 after one tick", "suite": "", "status": "passed"},
-    {"name": "pixelSnapshot returns false for unknown module id", "suite": "", "status": "passed"}
+    {"name": "pixelSnapshot returns false for unknown module id", "suite": "", "status": "passed"},
+    {"name": "getStateJson valid before and after runtime addModule (root)", "suite": "", "status": "passed"},
+    {"name": "getStateJson valid before and after runtime removeModule (child)", "suite": "", "status": "passed"}
   ]
 }

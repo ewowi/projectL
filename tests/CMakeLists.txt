@@ -36,6 +36,6 @@ target_include_directories(tests PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"  # ws_test_client.h and other test helpers
 )
 target_link_libraries(tests PRIVATE core httplib)
-target_compile_definitions(tests PRIVATE FIRMWARE_VERSION="dev" BUILD_TARGET="PC")
+target_compile_definitions(tests PRIVATE BUILD_TARGET="PC")
 
 add_test(NAME tests COMMAND tests)
