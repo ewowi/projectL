@@ -74,7 +74,8 @@ SineEffectModule → ProducerLayer (pixel buffer) → ConsumerLayer (blends) →
 - `state/modulemanager.json` — persistent module list: id, type, props, inputs, parent_id, core (auto-written on first structural change; gitignored)
 - `state/<id>.json` — persisted controls per module (auto-written on teardown or control change; gitignored)
 - `tests/test_modules.json` — test fixture: reference pipeline used by integration/HTTP/WS tests
-- `docs/` — architecture.md, design.md, standards-and-guidelines.md, build.md, implementation.md
+- `docs/developer-guide/` — architecture.md (merged arch+design), api.md, build.md, standards.md, add-a-module.md
+- `docs/user-guide/` — getting-started.md, ui.md, modules/index.md
 - `docs/development/` — development history: process, backlog, release documents (release-01.md, ...)
 
 ## Module Development
@@ -129,7 +130,7 @@ Test rules from `standards-and-guidelines.md`:
 
 ## Key Design Decisions
 
-See `docs/design.md` for rationale. Highlights:
+See `docs/developer-guide/architecture.md` for rationale. Highlights:
 - Modules are **default-constructible only** — dependency injection is data-driven via `setInput()`, not constructors
 - `ModuleManager` owns all modules (`unique_ptr`); `Scheduler` only executes them
 - `TypeRegistry` enables hot-reload and runtime instantiation without source modification

@@ -105,7 +105,7 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ---
 
-### Runtime and infrastructure
+### Runtime and infrastructure {#deferred-features}
 
 - **Supersync.** Multi-instance synchronization (passive mirror → active control → group control → shared processing with synchronized clocks). Includes discovery (mDNS / MQTT / explicit config) and clock sync. See [architecture.md](../architecture.md#inter-instance-synchronization-supersync).
   *When:* single-instance runtime is stable on all three platforms and real users run more than one device together.
@@ -166,7 +166,7 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ---
 
-### Frontend
+### Frontend {#deferred-frontend-improvements}
 
 - ~~**Navigation beyond flat list**~~ — *Picked up in [Release 2 Sprint 9 Part H](release-02.md#sprint-9): hamburger menu with category-based scroll navigation, responsive collapse on mobile.*
 

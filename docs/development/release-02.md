@@ -1113,10 +1113,152 @@ Minimum viable credential handling. Full encryption at rest is deferred.
 - KvStore brightness normalisation: after migrating amplitude to uint8_t 0–255, the downstream `BrightnessModModule` would have read 0–255 instead of 0–1. Fixed by normalising: `KvStore.setFloat("brightness", amplitude_ / 255.0f)`.
 - Safari WS delay was harder to pin down than expected — the "close on hide, reconnect on show" strategy looked correct but introduced a slow path on Safari that Chrome didn't show. The fix (keep alive, pause rendering) is simpler and faster.
 
-**Seeds for Sprint 10 / Release 3:**
+**Seeds for Sprint 10:**
 - `SystemInfoModule` has 22+ controls — the card is very tall. A collapsible section or a `"details"` uiType would improve readability.
 - `WifiApModule` auto-shutdown (disable AP N seconds after STA connects) remains in the release backlog.
 - The `enabled` flag currently gates only `loop()`. Future actions (e.g. skip `setup()` on boot, fold the card in the UI) can be added to the same `enabled_` check in `runSetup()`/`runLoop()` without changing any concrete module.
+- Documentation structure has grown into five overlapping top-level files with no end-user section. See Sprint 10 below.
+
+---
+
+## Sprint 10 — Documentation Restructure {#sprint-10}
+
+### Scope
+
+**Goal:** replace the current flat, overlapping doc structure with a layered, audience-driven one. Every page has one clear audience. No concept is described in two places. End users have a path that does not require reading architecture docs.
+
+---
+
+#### Problem statement
+
+The current top-level docs are:
+
+| File | Intended audience | Actual problem |
+|---|---|---|
+| `architecture.md` | core contributors | Overlaps with `design.md` (both describe the same system concepts) and with `implementation.md` (HTTP/WS, frontend serving, platform) |
+| `design.md` | core contributors | Rationale for decisions that belong *inside* the architecture doc, not alongside it. Also overlaps with `standards-and-guidelines.md` on coding conventions |
+| `implementation.md` | contributors | Three things at once: library choices (→ architecture), build/CI how-to (→ build), and open questions (→ backlog). No coherent audience |
+| `build.md` | developers | Duplicates the "Build and Cross-compilation" section of `implementation.md` |
+| `standards-and-guidelines.md` | contributors | Small overlap with `design.md` "Anti-Debt" section |
+| `modules/` | contributors | No user-facing content; assumes code familiarity |
+| *(missing)* | **end users** | No getting-started guide, no UI walkthrough, no module-user reference |
+
+The core rule being violated: **one concept, one home**. When the same topic appears in two files, both become stale at different rates and neither is authoritative.
+
+---
+
+#### Proposed structure
+
+```
+index.md                      ← 30-second pitch, audience quick links
+│
+├── user-guide/               audience: end users
+│   ├── getting-started.md   flash firmware, connect WiFi, open UI
+│   ├── ui.md                navigation, controls, device name, WebSocket indicator
+│   └── modules/             what each module does (controls, no code)
+│
+├── developer-guide/          audience: module developers + core contributors
+│   ├── architecture.md      merged: current arch + design + impl concepts
+│   │                        one home for every system concept AND its rationale
+│   ├── add-a-module.md      step-by-step (carried from Release 3 Sprint 1 scope)
+│   ├── api.md               REST + WebSocket reference (extracted from impl.md)
+│   ├── build.md             keep current build.md unchanged
+│   └── standards.md         keep current standards-and-guidelines.md unchanged
+│
+└── development/              audience: maintainers + AI assistants (unchanged)
+    ├── index.md             process + backlog
+    └── release-0N.md / build-and-run-0N.md
+```
+
+**What disappears as standalone files:** `design.md` and `implementation.md`. Their content is redistributed — nothing is deleted, only re-homed:
+- `design.md` → each section moves to the nearest relevant section in `developer-guide/architecture.md` (rationale lives alongside the component it explains)
+- `implementation.md` → concepts → architecture; build/CI how-to → build.md; open questions → backlog; API details → api.md
+
+---
+
+**Part A — New mkdocs.yml nav:**
+
+Update `mkdocs.yml` with the new structure. All existing anchors and links must remain valid (use `{#anchor}` on moved headings or update links). Run `mkdocs build` with zero new INFO warnings as the gate.
+
+**Part B — `developer-guide/architecture.md` (merge):**
+
+Merge `architecture.md` + `design.md` + conceptual sections of `implementation.md` into a single `developer-guide/architecture.md`. Organisation within the file:
+- *System overview* — high-level components (from current arch)
+- *Module lifecycle* — setup/loop/teardown, controls, hierarchy (from design)
+- *Data flow* — ProducerLayer/ConsumerLayer, pixel pipeline, KvStore (from arch + design)
+- *Concurrency and state* — dual-core model, spinlocks, persistence (from arch)
+- *Frontend and API* — schema, WebSocket, REST (from arch + design + impl)
+- *Platform* — abstraction layer, library choices (from arch + impl)
+- *Design decisions* — rationale for each key decision, inline where relevant (replaces standalone design.md)
+
+Rule: every section includes both *what* (current arch) and *why* (current design). No separate "design" doc needed.
+
+**Part C — `developer-guide/api.md` (extract):**
+
+Extract all REST and WebSocket API contracts from `implementation.md` and `architecture.md` into a single `developer-guide/api.md`. Format: endpoint → method, path, request body, response body, example. This is the reference a client developer or integration author needs without reading system internals.
+
+**Part D — `user-guide/` (new):**
+
+Create three new pages:
+- `user-guide/getting-started.md` — flash firmware (link to build.md for from-source path), connect to AP or known WiFi, open UI in browser, verify live updates
+- `user-guide/ui.md` — status bar (device name, WS dot, reconnect), hamburger nav, module cards, sliders, toggles, progress bars, enabled checkbox, reboot button
+- `user-guide/modules/index.md` — overview: what a module is, how they chain (producer → consumer → preview), add/remove from UI
+
+**Part E — Retire `design.md` and `implementation.md`:**
+
+After Parts B–D, both files should be empty of unique content. Replace each with a one-line redirect stub pointing to the new home, then remove them from `mkdocs.yml`. Keep them as stubs (not deleted from git) for one sprint to allow external links to catch up, then remove.
+
+**Part F — Update all cross-links:**
+
+Run `mkdocs build` after each part. Target: zero INFO warnings about missing anchors (except the known `attr_list` false-positive on `architecture.md#dynamic-module-management`).
+
+---
+
+**Definition of Done:**
+
+| # | Item | Done? |
+|---|---|---|
+| 1 | `mkdocs build` produces no new anchor warnings | ✅ |
+| 2 | `user-guide/getting-started.md` covers flash → WiFi → UI in under 10 steps | ✅ |
+| 3 | `user-guide/ui.md` covers all UI elements | ✅ |
+| 4 | `user-guide/modules/index.md` explains the module concept and pipeline | ✅ |
+| 5 | `developer-guide/architecture.md` merges arch + design + impl concepts | ✅ |
+| 6 | `developer-guide/api.md` documents all REST endpoints and WS message formats | ✅ |
+| 7 | `developer-guide/build.md` covers PC + ESP32 build, flash, and CI | ✅ |
+| 8 | `developer-guide/standards.md` covers coding standards + DoD | ✅ |
+| 9 | `developer-guide/add-a-module.md` gives a step-by-step module creation guide | ✅ |
+| 10 | `design.md` and `implementation.md` are stubs pointing to new homes | ✅ |
+| 11 | All existing anchors used across the codebase still resolve | ✅ |
+| 12 | `mkdocs.yml` nav updated: User Guide + Developer Guide + Development sections | ✅ |
+| 13 | `CLAUDE.md` updated to point to new doc paths | ✅ |
+
+---
+
+### Result
+
+All 13 DoD items complete. New structure:
+
+```
+docs/
+  user-guide/          getting-started, ui, modules overview
+  developer-guide/     architecture (merged), api, build, standards, add-a-module
+  development/         unchanged — process, backlog, release history
+  modules/             unchanged — per-module detail pages
+```
+
+Retired as standalone pages (now stubs): `architecture.md`, `design.md`, `implementation.md`, `build.md`, `standards-and-guidelines.md`. All existing anchor links still resolve via legacy-anchor headings in each stub. Stubs to be deleted in Release 3 Sprint 1.
+
+`mkdocs build` result: 1 known INFO line (LICENSE link in index.md); no anchor warnings; no new warnings.
+
+---
+
+### Retrospective
+
+**What went well.** The "one concept, one home" rule made the merge surprisingly clean — architecture.md and design.md described the same concepts from complementary angles, and combining them produced a coherent document rather than a pile of duplicate sections. The stub approach (keep old files with legacy anchor headings) meant zero broken links with zero changes to the historical release docs.
+
+**What was harder than expected.** `implementation.md` was three documents in one: library choices (→ architecture), build how-to (→ build), and open questions (→ backlog). The right split was not obvious until reading it front-to-back.
+
+**Seeds for Release 3.** The stubs (`architecture.md`, `design.md`, `implementation.md`, `build.md`, `standards-and-guidelines.md`) should be deleted once external links are known to be updated — add to Release 3 Sprint 1. The `add-a-module.md` guide is a stub; flesh it out when the first external contributor needs it. The user-guide pages are functional but thin — `getting-started.md` uses `curl` examples which are unfriendly for non-developers; a web flasher link and simpler screenshots would help.
 
 ---
 

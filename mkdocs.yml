@@ -34,27 +34,31 @@ theme:
 
 nav:
   - Home: index.md
-  - Architecture: architecture.md
-  - Design: design.md
-  - Implementation: implementation.md
-  - Build: build.md
-  - Standards and Guidelines: standards-and-guidelines.md
-  - Modules:
-    - Overview: modules/index.md
-    - StatefulModule: modules/stateful-module.md
-    - ModuleManager: modules/module-manager.md
-    - ProducerLayer: modules/producer-layer.md
-    - ConsumerLayer: modules/consumer-layer.md
-    - SineEffectModule: modules/sine-effect-module.md
-    - PreviewModule: modules/preview-module.md
-    - BrightnessModModule: modules/brightness-mod-module.md
-    - Key-Value Store: modules/key-value.md
-    - SystemInfoModule: modules/system-info-module.md
+  - User Guide:
+    - Getting Started: user-guide/getting-started.md
+    - UI Reference: user-guide/ui.md
+    - Modules:
+      - Overview: user-guide/modules/index.md
+      - StatefulModule: modules/stateful-module.md
+      - ModuleManager: modules/module-manager.md
+      - ProducerLayer: modules/producer-layer.md
+      - ConsumerLayer: modules/consumer-layer.md
+      - SineEffectModule: modules/sine-effect-module.md
+      - PreviewModule: modules/preview-module.md
+      - BrightnessModModule: modules/brightness-mod-module.md
+      - Key-Value Store: modules/key-value.md
+      - SystemInfoModule: modules/system-info-module.md
+  - Developer Guide:
+    - Architecture: developer-guide/architecture.md
+    - Add a Module: developer-guide/add-a-module.md
+    - API Reference: developer-guide/api.md
+    - Build: developer-guide/build.md
+    - Standards and Guidelines: developer-guide/standards.md
   - Development:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md
     - Release 1 — Build and Runtime Results: development/build-and-run-01.md
-    - Release 2 — Observable, Testable, and Contributor-Ready: development/release-02.md
+    - Release 2 — Observable, Hierarchical, and Network-Ready: development/release-02.md
     - Release 2 — Build and Runtime Results: development/build-and-run-02.md
     - Release 3 — Contributor-Ready and Hardware-Expanded: development/release-03.md
 
