@@ -744,7 +744,7 @@
   <span class="md-ellipsis">
     
   
-    BrightnessModModule
+    BrightnessModifierModule
   
 
     
@@ -1633,34 +1633,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../development/build-and-run-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../development/release-02/" class="md-nav__link">
         
   
@@ -1669,34 +1641,6 @@
     
   
     Release 2 — Observable, Hierarchical, and Network-Ready
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../development/build-and-run-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Build and Runtime Results
   
 
     
@@ -2455,12 +2399,12 @@
 </table>
 <p><strong>Rules:</strong></p>
 <ol>
-<li><strong>Start small, stay small.</strong> Every new module is measured at implementation time via <code>classSize()</code> (static) and <code>heapSize()</code> (dynamic). <code>SineEffectModule</code> (28 B) and <code>BrightnessModModule</code> (24 B) are the reference points.</li>
+<li><strong>Start small, stay small.</strong> Every new module is measured at implementation time via <code>classSize()</code> (static) and <code>heapSize()</code> (dynamic). <code>SineEffectModule</code> (28 B) and <code>BrightnessModifierModule</code> (24 B) are the reference points.</li>
 <li><strong>Lazy allocation over embedded arrays.</strong> Fixed embedded arrays in structs are forbidden unless the size is strictly 1. The <code>controls_</code> refactor (Release 2 Sprint 1c) is the canonical example: 16-slot embedded array → heap pointer grown on demand.</li>
 <li><strong>Control count is a footprint cost.</strong> Each <code>addControl()</code> allocates one <code>ControlDescriptor</code> (28 B on 32-bit). Keep effect and modifier modules to ≤ 4 controls where possible.</li>
 <li><strong>String buffers belong in PROGMEM or are shared.</strong> Use <code>const char*</code> pointing to a string literal for labels and category strings.</li>
 <li><strong>No hot-path allocations, ever.</strong> <code>loop()</code> runs up to 50+ Hz. Allocate everything in <code>setup()</code>; free in <code>teardown()</code>.</li>
-<li><strong>Footprint is measured, not estimated.</strong> Every sprint that adds or changes modules records the footprint impact in <code>build-and-run-02.md</code>. CI enforces this via the ESP32 footprint report on every PR.</li>
+<li><strong>Footprint is measured, not estimated.</strong> Every sprint that adds or changes modules records the footprint impact in the sprint's Result section. CI enforces this via the ESP32 footprint report on every PR.</li>
 </ol>
 <p><strong>Scaling checkpoints:</strong></p>
 <table>
@@ -2492,12 +2436,12 @@
 <ul>
 <li><strong>ModuleManager is the sole owner.</strong> Even child modules live in ModuleManager's <code>owned_</code> list. A parent module never holds a <code>unique_ptr</code> to a child — it holds the child's <code>id</code> string and requests lifecycle operations through the ModuleManager API.</li>
 <li><strong>Parent modules request, ModuleManager executes.</strong> A parent calls <code>mm.addModule(type, id, props)</code> to create a child and <code>mm.removeModule(id)</code> to destroy it.</li>
-<li><strong>Permanence is per-module, not per-category.</strong> <code>SystemInfoModule</code> is permanently required on every platform. <code>WiFiModule</code> is only relevant on hardware that has WiFi. A module declares its own <code>permanent</code> flag.</li>
+<li><strong>Permanence is per-module, not per-category.</strong> <code>SystemStatusModule</code> is permanently required on every platform. <code>WiFiModule</code> is only relevant on hardware that has WiFi. A module declares its own <code>permanent</code> flag.</li>
 <li><strong>Child lifecycle follows parent lifecycle.</strong> When a parent module is torn down, it removes its children from ModuleManager before its own teardown completes.</li>
 </ul>
 <p><strong>Illustrative hierarchy:</strong></p>
-<div class="highlight"><pre><span></span><code>SystemInfoModule          (permanent on all platforms)
-NetworkModule             (present only on WiFi-capable hardware)
+<div class="highlight"><pre><span></span><code>SystemStatusModule          (permanent on all platforms)
+NetworkModule       (present only on WiFi-capable hardware)
   └─ WifiStaModule        (child: station connection)
   └─ WifiApModule         (child: access point)
 ProducerLayer &quot;producer1&quot; (parent, application)

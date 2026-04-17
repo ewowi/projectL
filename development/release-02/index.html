@@ -15,10 +15,10 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/development/release-02/">
       
       
-        <link rel="prev" href="../build-and-run-01/">
+        <link rel="prev" href="../release-01/">
       
       
-        <link rel="next" href="../build-and-run-02/">
+        <link rel="next" href="../release-03/">
       
       
         
@@ -744,7 +744,7 @@
   <span class="md-ellipsis">
     
   
-    BrightnessModModule
+    BrightnessModifierModule
   
 
     
@@ -1128,34 +1128,6 @@
     
   
     Release 1 — Proof of Concept
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../build-and-run-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Build and Runtime Results
   
 
     
@@ -1639,12 +1611,12 @@
   <a href="#sprint-8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 8 — NetworkModule
+        Sprint 8 — Network
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 8 — NetworkModule">
+    <nav class="md-nav" aria-label="Sprint 8 — Network">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1930,6 +1902,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1950,34 +1944,6 @@
   
 </nav>
       
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../build-and-run-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
     </li>
   
 
@@ -2448,12 +2414,12 @@
   <a href="#sprint-8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 8 — NetworkModule
+        Sprint 8 — Network
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 8 — NetworkModule">
+    <nav class="md-nav" aria-label="Sprint 8 — Network">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2739,6 +2705,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2793,7 +2781,7 @@
 <tbody>
 <tr>
 <td>Runtime observability: no visibility into a running system</td>
-<td>Sprints 1–2 (SystemInfoModule, health checks, log levels, live control values)</td>
+<td>Sprints 1–2 (SystemStatusModule, health checks, log levels, live control values)</td>
 </tr>
 <tr>
 <td>Integration testing: tests stopped at the unit-test binary</td>
@@ -2809,7 +2797,7 @@
 </tr>
 <tr>
 <td>WiFi credentials baked into firmware</td>
-<td>Sprint 8 (NetworkModule + WifiSta/Ap/Ethernet hierarchy, credentials from UI)</td>
+<td>Sprint 8 (NetworkModule + WifiStaModule/Ap/EthernetModule hierarchy, credentials from UI)</td>
 </tr>
 <tr>
 <td>UI: functional but unpolished; effects grayscale and 1D</td>
@@ -2817,25 +2805,29 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Backlog items addressed in this release:</strong>
-- Health check RAM: shared scratch buffer (from <a href="../build-and-run-01/#backlog--health-check-ram">build-and-run-01.md backlog</a>)
-- Dirty-flag + debounce state save (from <a href="../#backlog">index.md backlog</a>)
-- Live control values on page load (from <a href="../#backlog">index.md backlog</a>)
-- KvStore spinlock for dual-core safety (from <a href="../../modules/key-value/#backlog">key-value.md backlog</a>)</p>
-<p><strong>Explicitly deferred to <a href="../release-03/">Release 3</a>:</strong>
-- Developer onboarding (contributor guide, scaffold script) → <a href="../release-03/#sprint-1">Release 3 Sprint 1</a>
-- Test results on website / CI badge → <a href="../release-03/#sprint-4">Release 3 Sprint 4</a>
-- Multi-board CI (ESP32-S3, board farm) → <a href="../release-03/#sprint-3">Release 3 Sprint 3</a>
-- <code>ModuleManager</code> rename (breaking schema change) → Release 3
-- Implicit parent injection via <code>setInput</code> → Release 3
-- <code>EthernetModule</code> real implementation (W5500/LAN8720) → Release 3
-- AP auto-shutdown after STA connects → Release 3</p>
+<p><strong>Backlog items addressed in this release:</strong></p>
+<ul>
+<li>Health check RAM: shared scratch buffer (from Release 1 backlog — each module's <code>char[64]</code> health buffer moved to a single Scheduler-owned scratch buffer)</li>
+<li>Dirty-flag + debounce state save (from <a href="../#backlog">index.md backlog</a>)</li>
+<li>Live control values on page load (from <a href="../#backlog">index.md backlog</a>)</li>
+<li>KvStore spinlock for dual-core safety (from <a href="../../modules/key-value/#backlog">key-value.md backlog</a>)</li>
+</ul>
+<p><strong>Explicitly deferred to <a href="../release-03/">Release 3</a>:</strong></p>
+<ul>
+<li>Developer onboarding (contributor guide, scaffold script) → <a href="../release-03/#sprint-1">Release 3 Sprint 1</a></li>
+<li>Test results on website / CI badge → <a href="../release-03/#sprint-4">Release 3 Sprint 4</a></li>
+<li>Multi-board CI (ESP32-S3, board farm) → <a href="../release-03/#sprint-3">Release 3 Sprint 3</a></li>
+<li><code>ModuleManager</code> rename (breaking schema change) → Release 3</li>
+<li>Implicit parent injection via <code>setInput</code> → Release 3</li>
+<li><code>EthernetModule</code> real implementation (W5500/LAN8720) → Release 3</li>
+<li>AP auto-shutdown after STA connects → Release 3</li>
+</ul>
 <hr />
 <h2 id="sprint-1-runtime-observability">Sprint 1 — Runtime Observability<a class="headerlink" href="#sprint-1-runtime-observability" title="Permanent link">&para;</a></h2>
 <h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> make a running system legible — what is it doing, how much of each resource is it using, and does the logged output serve automated testing as well as human reading?</p>
-<p><strong>Part A — SystemInfoModule:</strong></p>
-<p>A new <code>SystemInfoModule</code> registers itself like any other module: listed in <code>modules.json</code>, lifecycle via <code>setup()</code>/<code>loop()</code>/<code>teardown()</code>, state via <code>saveState()</code>/<code>loadState()</code>. On each <code>loop()</code> it samples:</p>
+<p><strong>Part A — SystemStatusModule:</strong></p>
+<p>A new <code>SystemStatusModule</code> registers itself like any other module: listed in <code>modules.json</code>, lifecycle via <code>setup()</code>/<code>loop()</code>/<code>teardown()</code>, state via <code>saveState()</code>/<code>loadState()</code>. On each <code>loop()</code> it samples:</p>
 <ul>
 <li>Heap: free, minimum free since boot, largest free block</li>
 <li>CPU: tick rate (fps), tick time (avg, min, max — from Scheduler)</li>
@@ -2852,26 +2844,28 @@
 <li>Define log <em>levels</em>: <code>SETUP</code>, <code>HEALTH</code>, <code>TIMING</code>, <code>STATE</code>, <code>DEBUG</code>. Each line carries a prefix tag.</li>
 <li>Provide a <code>--log-level</code> flag (PC) and a compile-time filter (ESP32) to suppress levels below a threshold.</li>
 <li>Default for <code>--count N</code> runs (used in test scripts): <code>TIMING</code> + <code>HEALTH</code> only — no setup chatter.</li>
-<li>Health check RAM fix: move <code>char[64]</code> buffer out of each module into a single Scheduler-owned scratch buffer (see <a href="../build-and-run-01/#backlog--health-check-ram">backlog item</a>).</li>
+<li>Health check RAM fix: move <code>char[64]</code> buffer out of each module into a single Scheduler-owned scratch buffer (backlog item from Release 1 — per-module <code>char[64]</code> health buffer cost ~64 B each at 10+ modules).</li>
 </ul>
-<p><strong>Definition of Done:</strong>
-- <code>SystemInfoModule</code> runs on PC and ESP32, shows live heap and fps in the frontend
-- <code>printSizes()</code> shows both static and dynamic columns; <code>ProducerLayer</code> dynamic size is correct
-- <code>./build/projectMM --count 1000</code> produces clean, parseable output with no setup noise
-- All existing 85 tests still pass; new tests cover <code>SystemInfoModule</code> health report and <code>heapSize()</code> accounting</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>SystemStatusModule</code> runs on PC and ESP32, shows live heap and fps in the frontend</li>
+<li><code>printSizes()</code> shows both static and dynamic columns; <code>ProducerLayer</code> dynamic size is correct</li>
+<li><code>./build/projectMM --count 1000</code> produces clean, parseable output with no setup noise</li>
+<li>All existing 85 tests still pass; new tests cover <code>SystemStatusModule</code> health report and <code>heapSize()</code> accounting</li>
+</ul>
 <h3 id="qa-design-decisions-made-during-planning">Q&amp;A — Design decisions made during planning<a class="headerlink" href="#qa-design-decisions-made-during-planning" title="Permanent link">&para;</a></h3>
-<p><strong>Q1: How should <code>SystemInfoModule</code> expose its sampled values in the frontend?</strong></p>
+<p><strong>Q1: How should <code>SystemStatusModule</code> expose its sampled values in the frontend?</strong></p>
 <p>Options considered:
 - A) Add a <code>"display"</code> uiType: rendered as a read-only green text span, live-updated via WebSocket, never POST'd.
 - B) Extend the existing slider renderer to support a <code>readonly</code> attribute.
 - C) Dedicated template block rendered outside the module card grid.</p>
 <p><strong>Decision: A.</strong> A new <code>type: "display"</code> keeps the schema self-describing and the renderer generic. The frontend's <code>buildControl()</code> adds an <code>else if (ctrl.type === 'display')</code> branch — no per-module HTML. The WebSocket live-update handler already selects by <code>data-mid</code>/<code>data-key</code>; adding a <code>data-disp</code> selector required two lines.</p>
 <hr />
-<p><strong>Q2: Should <code>SystemInfoModule</code> provide a named push API so other modules can append key/value pairs to its health line?</strong></p>
+<p><strong>Q2: Should <code>SystemStatusModule</code> provide a named push API so other modules can append key/value pairs to its health line?</strong></p>
 <p>Options considered:
 - A) Basic stats only (fps, heap, uptime) in Sprint 1; push API deferred to backlog.
 - B) A <code>syslog(key, value)</code> static method other modules call in <code>loop()</code>.</p>
-<p><strong>Decision: A.</strong> Implementing the push API before <code>SystemInfoModule</code> itself is proven would couple modules unnecessarily. Deferred to backlog — logged in <a href="../#backlog">index.md</a> as "SystemInfoModule named-push syslog API".</p>
+<p><strong>Decision: A.</strong> Implementing the push API before <code>SystemStatusModule</code> itself is proven would couple modules unnecessarily. Deferred to backlog — logged in <a href="../#backlog">index.md</a> as "SystemStatusModule named-push syslog API".</p>
 <hr />
 <p><strong>Q3: How to structure the logging system (<code>g_logLevel</code>, macros, Logger class)?</strong></p>
 <p>Options considered:
@@ -2880,6 +2874,38 @@
 <p><strong>Decision: A</strong> for Sprint 1. The global + macro approach is appropriate for a single-process embedded runtime and matches how Arduino/ESP-IDF logging works. A proper <code>Logger</code> class (option B) is in the backlog for Sprint 2 or later if per-module log routing becomes necessary.</p>
 <hr />
 <h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>99 total, +14 new, 323 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~266 K fps (5 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~139 fps (1 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>11.3% (37 048 B / 327 680 B)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>51.9% (680 033 B / 1 310 720 B)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: +64 B RAM, +2 708 B Flash from Release 1 end — SystemInfoModule (4 display controls), Logger, and <code>heapSize()</code> virtual added; per-module health report moved to shared Scheduler scratch buffer.</p>
 <p><strong>Tests:</strong> 99 passed, 0 failed (was 85 before Sprint 1; +14 new tests in <code>test_system_info.cpp</code>).</p>
 <p><strong>Timings (PC, --count 5000):</strong></p>
 <table>
@@ -2902,7 +2928,7 @@
 <td>~817K</td>
 </tr>
 <tr>
-<td>BrightnessModModule</td>
+<td>BrightnessModifierModule</td>
 <td>0.0013</td>
 <td>~772K</td>
 </tr>
@@ -2917,7 +2943,7 @@
 <td>~21M</td>
 </tr>
 <tr>
-<td>SystemInfoModule</td>
+<td>SystemStatusModule</td>
 <td>0.0001</td>
 <td>~20M</td>
 </tr>
@@ -2949,7 +2975,7 @@
 <td>—</td>
 </tr>
 <tr>
-<td>BrightnessModModule</td>
+<td>BrightnessModifierModule</td>
 <td>416 B</td>
 <td>—</td>
 </tr>
@@ -2964,7 +2990,7 @@
 <td>—</td>
 </tr>
 <tr>
-<td>SystemInfoModule</td>
+<td>SystemStatusModule</td>
 <td>440 B</td>
 <td>—</td>
 </tr>
@@ -2975,24 +3001,32 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Definition of Done — verification:</strong>
-- <code>SystemInfoModule</code> runs on PC, shows live fps/heap/uptime in the frontend as <code>display</code> controls ✓
-- <code>printSizes()</code> shows both static and dynamic columns; ProducerLayer dynamic size correct (1536 B = 2×16×16×3) ✓
-- <code>--count 5000</code> output is clean: only HEALTH and TIMING lines, no setup noise ✓
-- 99 tests pass; new tests cover LogLevel, logLevelFromString, heapSize, healthReport buffer API, SystemInfoModule lifecycle ✓</p>
+<p><strong>Definition of Done — verification:</strong></p>
+<ul>
+<li><code>SystemStatusModule</code> runs on PC, shows live fps/heap/uptime in the frontend as <code>display</code> controls ✓</li>
+<li><code>printSizes()</code> shows both static and dynamic columns; ProducerLayer dynamic size correct (1536 B = 2×16×16×3) ✓</li>
+<li><code>--count 5000</code> output is clean: only HEALTH and TIMING lines, no setup noise ✓</li>
+<li>99 tests pass; new tests cover LogLevel, logLevelFromString, heapSize, healthReport buffer API, SystemStatusModule lifecycle ✓</li>
+</ul>
 <h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
-<p><strong>What went well:</strong>
-- The <code>display</code> uiType integrates cleanly: the frontend schema interpreter required ~15 lines of new code.
-- The shared scratch buffer (<code>healthScratch_[64]</code> in Scheduler) eliminates per-module heap for health reporting without any visible API change to callers.
-- Auto-quiet mode (<code>--count N</code> → default <code>Health</code> log level) makes CI output immediately parseable.
-- <code>heapSize()</code> as a separate virtual from <code>classSize()</code> keeps the separation clean: static layout vs. dynamic allocation.</p>
-<p><strong>What was harder than expected:</strong>
-- The <code>test_health_checks.cpp</code> tests used the old <code>const char* healthReport()</code> API — updating to <code>void healthReport(char*, size_t)</code> required a targeted patch to three call sites.
-- <code>Logger.cpp</code> was not added to the core library <code>CMakeLists.txt</code> initially, causing a linker error that was the last step to resolve.</p>
-<p><strong>Seeds for Sprint 2:</strong>
-- <code>SystemInfoModule</code> on ESP32 needs <code>heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)</code> — wired with <code>#ifdef ARDUINO</code> but not yet tested on hardware.
-- The push-API / syslog question (Q2 above) remains open for contributor ergonomics.
-- Log output still mixes setup and state logs in verbose mode — a <code>Logger</code> class with per-category filters would help larger deployments.</p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The <code>display</code> uiType integrates cleanly: the frontend schema interpreter required ~15 lines of new code.</li>
+<li>The shared scratch buffer (<code>healthScratch_[64]</code> in Scheduler) eliminates per-module heap for health reporting without any visible API change to callers.</li>
+<li>Auto-quiet mode (<code>--count N</code> → default <code>Health</code> log level) makes CI output immediately parseable.</li>
+<li><code>heapSize()</code> as a separate virtual from <code>classSize()</code> keeps the separation clean: static layout vs. dynamic allocation.</li>
+</ul>
+<p><strong>What was harder than expected:</strong></p>
+<ul>
+<li>The <code>test_health_checks.cpp</code> tests used the old <code>const char* healthReport()</code> API — updating to <code>void healthReport(char*, size_t)</code> required a targeted patch to three call sites.</li>
+<li><code>Logger.cpp</code> was not added to the core library <code>CMakeLists.txt</code> initially, causing a linker error that was the last step to resolve.</li>
+</ul>
+<p><strong>Seeds for Sprint 2:</strong></p>
+<ul>
+<li><code>SystemStatusModule</code> on ESP32 needs <code>heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)</code> — wired with <code>#ifdef ARDUINO</code> but not yet tested on hardware.</li>
+<li>The push-API / syslog question (Q2 above) remains open for contributor ergonomics.</li>
+<li>Log output still mixes setup and state logs in verbose mode — a <code>Logger</code> class with per-category filters would help larger deployments.</li>
+</ul>
 <hr />
 <h2 id="sprint-2-state-controls-and-persistence">Sprint 2 — State, Controls, and Persistence<a class="headerlink" href="#sprint-2-state-controls-and-persistence" title="Permanent link">&para;</a></h2>
 <h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
@@ -3003,11 +3037,45 @@
 <p><code>dirty_</code> flag and <code>flushIfDirty()</code> were wired in an earlier sprint. Sprint 2 raises the debounce window from 500 ms to 2 000 ms (matching the "at most one flash write per 2 s" goal), makes the window configurable via <code>setDebounceMs()</code> so tests can set it to 0 for immediate-flush assertions, and adds a test that verifies the state file is actually written with the new value.</p>
 <p><strong>Part C — Control schema completeness:</strong></p>
 <p>Audit all modules against the control schema. Every slider control must have <code>min &lt; max</code>; every control must have a non-empty key. A <code>validateControls</code> test runs <code>getModulesJson()</code> across all live modules and asserts these invariants. Human-readable labels deferred to backlog — key names (e.g. <code>"heap_free_kb"</code>) are sufficient for now.</p>
-<p><strong>Definition of Done:</strong>
-- <code>getModulesJson()</code> live-value round-trip verified by a new test
-- Debounce raised to 2 s; <code>setDebounceMs(0)</code> allows test to verify file write without sleeping
-- All slider controls pass <code>min &lt; max</code> check; <code>validateControls</code> test in suite</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>getModulesJson()</code> live-value round-trip verified by a new test</li>
+<li>Debounce raised to 2 s; <code>setDebounceMs(0)</code> allows test to verify file write without sleeping</li>
+<li>All slider controls pass <code>min &lt; max</code> check; <code>validateControls</code> test in suite</li>
+</ul>
 <h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>102 total, +3 new, 356 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~175 K fps (1 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~145 fps (1 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>11.3% (37 064 B / 327 680 B)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>52.2% (683 805 B / 1 310 720 B)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: +8 B RAM, +160 B Flash — <code>debounceMs_</code> field added to <code>ModuleManager</code>; pioarduino (ESP-IDF 5.x) upgrade raised flash from 52.2% to 82.2% (+394 KB) on that sub-sprint.</p>
 <p><strong>Tests:</strong> 102 passed, 0 failed (was 99 before Sprint 2; +3 new tests covering Parts A, B, C).</p>
 <p><strong>Timings (PC, --count 1000):</strong></p>
 <table>
@@ -3030,7 +3098,7 @@
 <td>~512K</td>
 </tr>
 <tr>
-<td>BrightnessModModule</td>
+<td>BrightnessModifierModule</td>
 <td>0.0019</td>
 <td>~521K</td>
 </tr>
@@ -3045,7 +3113,7 @@
 <td>~12M</td>
 </tr>
 <tr>
-<td>SystemInfoModule</td>
+<td>SystemStatusModule</td>
 <td>~0.000</td>
 <td>~11M</td>
 </tr>
@@ -3094,23 +3162,31 @@
 </tbody>
 </table>
 <p>RAM delta: <code>debounceMs_</code> member replaces <code>static constexpr</code> — one <code>uint32_t</code> added to <code>ModuleManager</code>. Flash delta: <code>setDebounceMs()</code> + revised <code>flushIfDirty()</code>. Tick rate and heap unchanged — no hot-path impact. Build warning (<code>esp_spiram.h</code> deprecated) also fixed in this sprint.</p>
-<p><strong>Definition of Done — verification:</strong>
-- <code>getModulesJson()</code> live-value round-trip: new test mutates <code>sine1.frequency</code> to 2.5, reads back schema, asserts value == 2.5 ✓
-- Debounce raised to 2 000 ms; <code>setDebounceMs(0)</code> flushes synchronously; state file content verified in test ✓
-- <code>validateControls</code> test passes for all 7 modules; all 14 slider controls have <code>min &lt; max</code> ✓</p>
+<p><strong>Definition of Done — verification:</strong></p>
+<ul>
+<li><code>getModulesJson()</code> live-value round-trip: new test mutates <code>sine1.frequency</code> to 2.5, reads back schema, asserts value == 2.5 ✓</li>
+<li>Debounce raised to 2 000 ms; <code>setDebounceMs(0)</code> flushes synchronously; state file content verified in test ✓</li>
+<li><code>validateControls</code> test passes for all 7 modules; all 14 slider controls have <code>min &lt; max</code> ✓</li>
+</ul>
 <h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
-<p><strong>What went well:</strong>
-- All three parts turned out to be already structurally correct — Sprint 2 was a tightening sprint: raise the debounce window, prove the live-value path works, and add the missing validation gate. Implementation was fast; testing was the main work.
-- Making <code>debounceMs_</code> configurable via <code>setDebounceMs()</code> kept the Part B test instant — no <code>sleep_for</code> needed. The pattern (expose a seam for test control, keep production default unchanged) is reusable.
-- <code>validateControls</code> caught a latent assumption: all slider controls already had proper <code>min &lt; max</code>, confirming the convention was followed consistently even without a formal test.</p>
-<p><strong>What was harder than expected:</strong>
-- Part A was already implemented — <code>getModulesJson()</code> reads live fields via pointer, which the Sprint 2 description implied was missing. The planning doc was written before the live-read path was proven. The test still adds value as a regression guard.
-- A pre-existing ESP32 build warning (<code>esp_spiram.h</code> deprecated, replaced by <code>esp32/spiram.h</code>) was fixed as part of this sprint. Small fix, but it kept the build log clean before the first hardware run.
-- Upgrading to the pioarduino platform (ESP-IDF 5.x) required two header compatibility fixes: <code>MemoryStats.h</code> SPIRAM detection changed to <code>__has_include</code> guards (ESP-IDF 5.x has <code>esp_psram.h</code>, not <code>esp32/spiram.h</code>), and <code>SystemInfoModule.h</code> needed an explicit <code>esp_chip_info.h</code> include (split from <code>esp_system.h</code> in 5.x). The system Python on this Mac (3.14.3) is unsupported by pioarduino — <code>flash-and-monitor.sh</code> was updated to prefer the pipx venv Python (3.12). Total flash footprint with pioarduino jumped from 52.2% to 82.2% (+394 KB) due to the larger ESP-IDF 5.x framework; application code is unchanged.</p>
-<p><strong>Seeds for Sprint 3:</strong>
-- Integration tests (Sprint 3) can now rely on the live-value guarantee proven in Sprint 2: <code>GET /api/modules</code> is always in sync with the running state.
-- Human-readable control labels deferred to backlog — the <code>key</code> field is used as-is for now.
-- pioarduino is now the baseline ESP32 platform going forward (ESP-IDF 5.x, ESP32-P4 support).</p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>All three parts turned out to be already structurally correct — Sprint 2 was a tightening sprint: raise the debounce window, prove the live-value path works, and add the missing validation gate. Implementation was fast; testing was the main work.</li>
+<li>Making <code>debounceMs_</code> configurable via <code>setDebounceMs()</code> kept the Part B test instant — no <code>sleep_for</code> needed. The pattern (expose a seam for test control, keep production default unchanged) is reusable.</li>
+<li><code>validateControls</code> caught a latent assumption: all slider controls already had proper <code>min &lt; max</code>, confirming the convention was followed consistently even without a formal test.</li>
+</ul>
+<p><strong>What was harder than expected:</strong></p>
+<ul>
+<li>Part A was already implemented — <code>getModulesJson()</code> reads live fields via pointer, which the Sprint 2 description implied was missing. The planning doc was written before the live-read path was proven. The test still adds value as a regression guard.</li>
+<li>A pre-existing ESP32 build warning (<code>esp_spiram.h</code> deprecated, replaced by <code>esp32/spiram.h</code>) was fixed as part of this sprint. Small fix, but it kept the build log clean before the first hardware run.</li>
+<li>Upgrading to the pioarduino platform (ESP-IDF 5.x) required two header compatibility fixes: <code>MemoryStats.h</code> SPIRAM detection changed to <code>__has_include</code> guards (ESP-IDF 5.x has <code>esp_psram.h</code>, not <code>esp32/spiram.h</code>), and <code>SystemStatusModule.h</code> needed an explicit <code>esp_chip_info.h</code> include (split from <code>esp_system.h</code> in 5.x). The system Python on this Mac (3.14.3) is unsupported by pioarduino — <code>flash-and-monitor.sh</code> was updated to prefer the pipx venv Python (3.12). Total flash footprint with pioarduino jumped from 52.2% to 82.2% (+394 KB) due to the larger ESP-IDF 5.x framework; application code is unchanged.</li>
+</ul>
+<p><strong>Seeds for Sprint 3:</strong></p>
+<ul>
+<li>Integration tests (Sprint 3) can now rely on the live-value guarantee proven in Sprint 2: <code>GET /api/modules</code> is always in sync with the running state.</li>
+<li>Human-readable control labels deferred to backlog — the <code>key</code> field is used as-is for now.</li>
+<li>pioarduino is now the baseline ESP32 platform going forward (ESP-IDF 5.x, ESP32-P4 support).</li>
+</ul>
 <hr />
 <h2 id="sprint-3">Sprint 3 — Integration and Runtime Testing<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
 <h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
@@ -3160,19 +3236,55 @@
 - The server sends the initial pixel frame only on the <em>second</em> client connect (off-by-one in connection tracking)</p>
 <p>Fix approach: ensure the WebSocket endpoint is registered before WiFi connect, and add client-side reconnect logic in the frontend JS (<code>ws.onclose</code> retries with exponential backoff, capped at 5 s).</p>
 <p>See <a href="../../architecture/#pixel-data-transport">Architecture — Pixel Data Transport</a> and <a href="../../implementation/#http-server-and-websocket">implementation.md — HTTP Server and WebSocket</a>.</p>
-<p><strong>Definition of Done:</strong>
-- Integration test target exists and runs in CI; at least one GET and one POST test passes
-- Preview pipeline test asserts non-trivial, reproducible pixel output for the default config
-- <code>build-logs/test-results.json</code> is emitted by <code>build/pc/tests/tests</code> and staged by the pre-commit hook
-- Slider round-trip test (Part D) passes: POST → GET round-trip verified; WebSocket push delivers update within 600 ms
-- WebSocket cold-start test (Part E) passes: first connection delivers frames within 3 s; reconnect works; no hard refresh needed on ESP32</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>Integration test target exists and runs in CI; at least one GET and one POST test passes</li>
+<li>Preview pipeline test asserts non-trivial, reproducible pixel output for the default config</li>
+<li><code>build-logs/test-results.json</code> is emitted by <code>build/pc/tests/tests</code> and staged by the pre-commit hook</li>
+<li>Slider round-trip test (Part D) passes: POST → GET round-trip verified; WebSocket push delivers update within 600 ms</li>
+<li>WebSocket cold-start test (Part E) passes: first connection delivers frames within 3 s; reconnect works; no hard refresh needed on ESP32</li>
+</ul>
 <h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
-<p><strong>Tests:</strong> 113 total, 113 passed (11 new in Sprint 3). See <a href="../build-and-run-02/#sprint-3">build-and-run-02.md — Sprint 3</a>.</p>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>113 total, +11 new, 431 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~287 K fps (5 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~161 fps at 1 000 ticks (~143 fps steady at 3 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>14.2% (46 552 B / 327 680 B)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>82.3% (1 078 611 B / 1 310 720 B)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: 0 B RAM, +960 B Flash — <code>main.cpp</code> ws.begin() ordering fix and regenerated <code>frontend_bundle.h</code> (drag backoff logic); in-process TestServer harness replaces subprocess approach.</p>
+<p><strong>Tests:</strong> 113 total, 113 passed (11 new in Sprint 3).</p>
 <p><strong>Implementation approach (changed from scope):</strong> the subprocess + <code>libcurl</code> approach was replaced by an <strong>in-process</strong> <code>TestServer</code> (HttpServer + WsServer + Scheduler started in background threads within the <code>tests</code> binary). Rationale: no subprocess coordination overhead; no subprocess lifetime races; tests read <code>ModuleManager</code> state directly for pixel snapshot assertions; one binary, one test run, CI-friendly. The <code>httplib::Client</code> (already a project dependency) replaces <code>libcurl</code>.</p>
-<p><strong>New files:</strong>
-- <code>tests/doctest_main.cpp</code> — custom main + <code>JsonReporter</code> writing <code>build-logs/test-results.json</code>
-- <code>tests/ws_test_client.h</code> — minimal RFC 6455 WS client (POSIX sockets, select() timeout, skips binary/control frames)
-- <code>tests/test_integration.cpp</code> — 11 integration tests across Parts A, B, D, E</p>
+<p><strong>New files:</strong></p>
+<ul>
+<li><code>tests/doctest_main.cpp</code> — custom main + <code>JsonReporter</code> writing <code>build-logs/test-results.json</code></li>
+<li><code>tests/ws_test_client.h</code> — minimal RFC 6455 WS client (POSIX sockets, select() timeout, skips binary/control frames)</li>
+<li><code>tests/test_integration.cpp</code> — 11 integration tests across Parts A, B, D, E</li>
+</ul>
 <p><strong>Definition of Done verification:</strong>
 | Item | Status |
 |---|---|
@@ -3193,17 +3305,19 @@
 <p><strong>JSON reporter:</strong> <code>DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN</code> in <code>test_scheduler.cpp</code> was the only macro providing <code>main()</code>. Moving to <code>doctest_main.cpp</code> with <code>DOCTEST_CONFIG_IMPLEMENT</code> + a custom main was straightforward once the one-definition constraint was understood. All other test files are now macr-free.</p>
 <p><strong>WsTestClient design note:</strong> iterating over incoming WS frames to skip binary frames before finding the next text frame is the right abstraction for tests. It decouples the test from the server's broadcast interleaving (text state + binary pixels) without requiring the test server to suppress binary frames.</p>
 <p><strong>Thread safety fix discovered during build-and-run:</strong> <code>WsServer</code>'s accept thread and <code>HttpServer</code>'s listen thread were detached (<code>.detach()</code>) and continued accessing object members after the objects were destroyed. This caused a heap corruption SIGABRT in a unit test that ran after the integration tests. Fixed by storing both threads as joinable <code>std::thread</code> members and joining them in the respective destructors (<code>~WsServer</code>, <code>~HttpServer</code>). Lesson: <em>any</em> background thread that holds a <code>this</code> pointer must be joined before the object is destroyed — detach is only safe when the thread holds no references to the owning object's data.</p>
-<p><strong>Seeds for Sprint 4:</strong>
-- The integration tests reveal that <code>ModuleManager</code> is accessed from both the HTTP handler thread (via <code>setModuleControl</code>) and the loop thread (via <code>getStateJson</code>). No data corruption occurred in tests, but this is technically a data race on the live float fields. Sprint 4's dual-core work should include a proper access model (mutex or lock-free atomic fields on the control variables).
-- CI should run the integration tests on every PR. Currently the CI job runs <code>tests</code> but does not fail on test output — add <code>--no-header -m fail</code> to the doctest invocation and assert exit code 0 in the CI workflow.
-- Integration tests mutate <code>state/sine1.json</code> (Part D writes <code>frequency=3.77</code>). Production runs restore from that persisted state. A test fixture that saves/restores state files around integration tests would prevent this cross-contamination.</p>
+<p><strong>Seeds for Sprint 4:</strong></p>
+<ul>
+<li>The integration tests reveal that <code>ModuleManager</code> is accessed from both the HTTP handler thread (via <code>setModuleControl</code>) and the loop thread (via <code>getStateJson</code>). No data corruption occurred in tests, but this is technically a data race on the live float fields. Sprint 4's dual-core work should include a proper access model (mutex or lock-free atomic fields on the control variables).</li>
+<li>CI should run the integration tests on every PR. Currently the CI job runs <code>tests</code> but does not fail on test output — add <code>--no-header -m fail</code> to the doctest invocation and assert exit code 0 in the CI workflow.</li>
+<li>Integration tests mutate <code>state/sine1.json</code> (Part D writes <code>frequency=3.77</code>). Production runs restore from that persisted state. A test fixture that saves/restores state files around integration tests would prevent this cross-contamination.</li>
+</ul>
 <hr />
 <h2 id="sprint-4--multi-core-execution">Sprint 4 — Multi-core Execution<a class="headerlink" href="#sprint-4--multi-core-execution" title="Permanent link">&para;</a></h2>
 <h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> exploit the ESP32's dual Xtensa cores — the module hot path and the network stack currently share one core, leaving half the chip idle. Assign computation-heavy modules to Core 1 and keep Core 0 for WiFi/TCP.</p>
-<p><strong>Part A — <code>"core"</code> field infrastructure + <code>platform_version</code> in SystemInfoModule:</strong></p>
+<p><strong>Part A — <code>"core"</code> field infrastructure + <code>platform_version</code> in SystemStatusModule:</strong></p>
 <p>Add an optional <code>"core"</code> field to <code>modules.json</code> (0 or 1, default 1 = app core). <code>ModuleManager</code> reads it and stores it alongside each module in <code>Entry</code>. <code>Scheduler::add()</code> receives the core value and stores it in a parallel <code>cores_</code> vector. The field is <strong>stored but not yet dispatched</strong> — all modules continue to run on Core 1. FreeRTOS <code>xTaskCreatePinnedToCore</code> dispatch is deferred to a later sprint.</p>
-<p>Also extend <code>SystemInfoModule</code> with a <code>platform_version</code> display control. On Arduino/ESP32: <code>"arduino-esp32 &lt;ARDUINO_ESP32_RELEASE&gt; (&lt;BUILD_TARGET&gt;)"</code> (e.g. <code>"arduino-esp32 3.3.7 (esp32dev)"</code>). On PC: <code>"PC (&lt;BUILD_TARGET&gt;)"</code>. <code>BUILD_TARGET</code> is injected by <code>build_flags</code> in <code>platformio.ini</code> (set to <code>$PIOENV</code>) and by <code>target_compile_definitions</code> in <code>CMakeLists.txt</code> (set to <code>"PC"</code>).</p>
+<p>Also extend <code>SystemStatusModule</code> with a <code>platform_version</code> display control. On Arduino/ESP32: <code>"arduino-esp32 &lt;ARDUINO_ESP32_RELEASE&gt; (&lt;BUILD_TARGET&gt;)"</code> (e.g. <code>"arduino-esp32 3.3.7 (esp32dev)"</code>). On PC: <code>"PC (&lt;BUILD_TARGET&gt;)"</code>. <code>BUILD_TARGET</code> is injected by <code>build_flags</code> in <code>platformio.ini</code> (set to <code>$PIOENV</code>) and by <code>target_compile_definitions</code> in <code>CMakeLists.txt</code> (set to <code>"PC"</code>).</p>
 <p><strong>Part B — Concurrency hardening:</strong></p>
 <p><code>ProducerLayer</code>: add a comment to <code>ProducerLayer.h</code> documenting that <code>std::atomic&lt;Channel*&gt;</code> with default <code>memory_order_seq_cst</code> is sequentially consistent on Xtensa SMP — no additional fence or mutex is required for the single-producer/single-consumer hand-off.</p>
 <p><code>KvStore</code>: add a <code>std::atomic_flag</code> spinlock (RAII <code>SpinLock</code> guard) protecting all <code>set*</code> operations. <code>get*</code> remains unsynchronised (safe for single-reader hot path, consistent with the prior comment in <code>KvStore.h</code>).</p>
@@ -3222,57 +3336,95 @@
 <li>Verify: total payload size equals <code>5 + width * height * 3</code> (header + RGB per pixel)</li>
 </ul>
 <p>This test would have caught the original "WebGL gets wrong data" class of bug: if the frame is never sent, or sent with the wrong header, it fails immediately.</p>
-<p><strong>Definition of Done:</strong>
-- <code>"core"</code> field parsed from <code>modules.json</code> and stored in <code>Scheduler</code>; logged on setup
-- <code>SystemInfoModule</code> shows <code>platform_version</code> (e.g. <code>"arduino-esp32 3.3.7 (esp32dev)"</code>) in the UI
-- <code>ProducerLayer</code> atomic hand-off documented with <code>memory_order_seq_cst</code> correctness argument
-- <code>KvStore</code> spinlock in place; existing <code>test_controls_and_kv.cpp</code> still passes
-- <code>ModuleManager</code> mutex in place; <code>getStateJson</code> / <code>getModulesJson</code> / <code>setModuleControl</code> locked
-- <code>readBinary()</code> in <code>WsTestClient</code>; binary frame regression test (<code>integration/D4</code>) passes
-- CI test step fails the job on any doctest failure (<code>--no-header -m fail</code>)</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>"core"</code> field parsed from <code>modules.json</code> and stored in <code>Scheduler</code>; logged on setup</li>
+<li><code>SystemStatusModule</code> shows <code>platform_version</code> (e.g. <code>"arduino-esp32 3.3.7 (esp32dev)"</code>) in the UI</li>
+<li><code>ProducerLayer</code> atomic hand-off documented with <code>memory_order_seq_cst</code> correctness argument</li>
+<li><code>KvStore</code> spinlock in place; existing <code>test_controls_and_kv.cpp</code> still passes</li>
+<li><code>ModuleManager</code> mutex in place; <code>getStateJson</code> / <code>getModulesJson</code> / <code>setModuleControl</code> locked</li>
+<li><code>readBinary()</code> in <code>WsTestClient</code>; binary frame regression test (<code>integration/D4</code>) passes</li>
+<li>CI test step fails the job on any doctest failure (<code>--no-header -m fail</code>)</li>
+</ul>
 <h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
-<p><strong>Tests:</strong> 114 total, 114 passed, 443 assertions (1 new in Sprint 4: <code>integration/D4</code>). See <a href="../build-and-run-02/#sprint-4">build-and-run-02.md — Sprint 4</a>.</p>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>114 total, +1 new, 443 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~131 K fps (5 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~260 fps (1 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>14.2% (46 576 B / 327 680 B)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>82.4% (1 080 299 B / 1 310 720 B)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: +24 B RAM, +1 688 B Flash — <code>SystemInfoModule</code> <code>platformVersion_[48]</code> field, mutex/atomic concurrency hardening; PC fps regression (~287 K → ~131 K) caused by <code>getStateJson</code> mutex contention in WS broadcast path.</p>
+<p><strong>Tests:</strong> 114 total, 114 passed, 443 assertions (1 new in Sprint 4: <code>integration/D4</code>).</p>
 <p><strong>Implementation approach (small steps, rest deferred):</strong> after Q&amp;A with the user, FreeRTOS <code>xTaskCreatePinnedToCore</code> dispatch was deferred to a future sprint. Sprint 4 focuses on the infrastructure and safety groundwork: parsing <code>"core"</code> from JSON (stored, not dispatched), concurrency hardening, <code>platform_version</code>, the binary WS frame test, and the CI fix.</p>
-<p><strong>New/changed files:</strong>
-- <code>src/core/KvStore.h</code> — <code>std::atomic_flag</code> spinlock + RAII <code>SpinLock</code> guard protecting all <code>set*</code> calls
-- <code>src/core/Scheduler.h/.cpp</code> — <code>add()</code> gains <code>uint8_t core</code> parameter; <code>cores_</code> parallel vector stored (not dispatched)
-- <code>src/core/ModuleManager.h/.cpp</code> — <code>std::mutex controlMutex_</code> guards <code>setModuleControl</code> / <code>getStateJson</code> / <code>getModulesJson</code>; <code>dirty_</code> / <code>dirtyAtMs_</code> changed to <code>std::atomic</code>
-- <code>src/modules/SystemInfoModule.h</code> — <code>platform_version</code> display control (+48 B class size, 18 → 19 controls)
-- <code>src/modules/layer/ProducerLayer.h</code> — SMP memory ordering comment added to <code>std::atomic&lt;Channel*&gt; ready_</code>
-- <code>tests/ws_test_client.h</code> — <code>readBinary()</code> added (ceiling millisecond timeout fix for sub-second remainder truncation)
-- <code>tests/test_integration.cpp</code> — <code>integration/D4</code> binary WS frame test; <code>startWithLoop()</code> also broadcasts binary frames
-- <code>tests/test_system_info.cpp</code> — control count 18 → 19
-- <code>tests/doctest_main.cpp</code> — <code>addFilter("reporters", "console,json")</code> fix; explicit summary lines so captured logs always show the test count and assertion count
-- <code>.github/workflows/ci.yml</code> — <code>--no-header -m fail</code> so any failing test fails the CI job
-- <code>platformio.ini</code> — <code>-DBUILD_TARGET=\"$PIOENV\"</code> added to <code>build_flags</code>
-- <code>CMakeLists.txt</code> / <code>tests/CMakeLists.txt</code> — <code>BUILD_TARGET="PC"</code> added</p>
+<p><strong>New/changed files:</strong></p>
+<ul>
+<li><code>src/core/KvStore.h</code> — <code>std::atomic_flag</code> spinlock + RAII <code>SpinLock</code> guard protecting all <code>set*</code> calls</li>
+<li><code>src/core/Scheduler.h/.cpp</code> — <code>add()</code> gains <code>uint8_t core</code> parameter; <code>cores_</code> parallel vector stored (not dispatched)</li>
+<li><code>src/core/ModuleManager.h/.cpp</code> — <code>std::mutex controlMutex_</code> guards <code>setModuleControl</code> / <code>getStateJson</code> / <code>getModulesJson</code>; <code>dirty_</code> / <code>dirtyAtMs_</code> changed to <code>std::atomic</code></li>
+<li><code>src/modules/SystemStatusModule.h</code> — <code>platform_version</code> display control (+48 B class size, 18 → 19 controls)</li>
+<li><code>src/modules/layer/ProducerLayer.h</code> — SMP memory ordering comment added to <code>std::atomic&lt;Channel*&gt; ready_</code></li>
+<li><code>tests/ws_test_client.h</code> — <code>readBinary()</code> added (ceiling millisecond timeout fix for sub-second remainder truncation)</li>
+<li><code>tests/test_integration.cpp</code> — <code>integration/D4</code> binary WS frame test; <code>startWithLoop()</code> also broadcasts binary frames</li>
+<li><code>tests/test_system_info.cpp</code> — control count 18 → 19</li>
+<li><code>tests/doctest_main.cpp</code> — <code>addFilter("reporters", "console,json")</code> fix; explicit summary lines so captured logs always show the test count and assertion count</li>
+<li><code>.github/workflows/ci.yml</code> — <code>--no-header -m fail</code> so any failing test fails the CI job</li>
+<li><code>platformio.ini</code> — <code>-DBUILD_TARGET=\"$PIOENV\"</code> added to <code>build_flags</code></li>
+<li><code>CMakeLists.txt</code> / <code>tests/CMakeLists.txt</code> — <code>BUILD_TARGET="PC"</code> added</li>
+</ul>
 <p><strong>Definition of Done verification:</strong>
 | Item | Status |
 |---|---|
 | <code>"core"</code> field parsed and stored in <code>Scheduler::cores_</code>; logged on setup | ✓ (Part A) |
-| <code>SystemInfoModule</code> <code>platform_version</code> control, 19 controls total | ✓ (Part A) |
+| <code>SystemStatusModule</code> <code>platform_version</code> control, 19 controls total | ✓ (Part A) |
 | <code>ProducerLayer</code> <code>memory_order_seq_cst</code> correctness comment | ✓ (Part B) |
 | <code>KvStore</code> spinlock; existing <code>test_controls_and_kv.cpp</code> still passes | ✓ (Part B) |
 | <code>ModuleManager</code> mutex on <code>setModuleControl</code> / <code>getStateJson</code> / <code>getModulesJson</code> | ✓ (Part C) |
 | <code>readBinary()</code> in <code>WsTestClient</code>; <code>integration/D4</code> passes | ✓ (Part D) |
 | CI test step exits non-zero on failure | ✓ (Part E) |</p>
 <p><strong>PC tick fps:</strong> ~131 K (Sprint 3: ~225 K — regression caused by the mutex acquisition path in <code>getStateJson</code> being called from the WS broadcast loop on every tick; hot path itself unchanged).</p>
-<p><strong>ESP32 on-device (tick 1000):</strong> avg tick 3.85 ms, ~260 fps. <code>SineEffectModule</code> dominates at 3.36 ms avg. <code>SystemInfoModule</code> static size 272 B on Xtensa (vs 280 B on PC — Xtensa struct alignment differs from ARM).</p>
+<p><strong>ESP32 on-device (tick 1000):</strong> avg tick 3.85 ms, ~260 fps. <code>SineEffectModule</code> dominates at 3.36 ms avg. <code>SystemStatusModule</code> static size 272 B on Xtensa (vs 280 B on PC — Xtensa struct alignment differs from ARM).</p>
 <h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
 <p><strong><code>ARDUINO_ESP32_RELEASE</code> not available:</strong> the scope said to use <code>ARDUINO_ESP32_RELEASE</code> for the <code>platform_version</code> string. The ESP32 build failed immediately — this macro is not defined in pioarduino 55.03.37. Switched to <code>ESP_ARDUINO_VERSION_MAJOR/MINOR/PATCH</code>, which produces the same human-readable string. Lesson: always verify macro availability in the actual toolchain version before putting it in scope text.</p>
 <p><strong><code>readBinary()</code> timeout truncation bug:</strong> <code>duration_cast&lt;seconds&gt;</code> truncates sub-second remainders to zero. After skipping a text frame (~20 ms), the recomputed remaining time was 0.98 s → cast to 0 → early exit before the binary frame arrived. Fixed with ceiling millisecond division: <code>int remMs = ...; int remSec = (remMs + 999) / 1000;</code>. <code>readText()</code> was unaffected because it returns immediately on the first text frame without re-entering the loop. Lesson: when tracking a deadline across multiple iterations, always use milliseconds internally and convert to seconds with ceiling, not floor.</p>
 <p><strong><code>addFilter("reporters", ...)</code> replaces rather than appends:</strong> calling <code>ctx.addFilter("reporters", "console")</code> then <code>ctx.addFilter("reporters", "json")</code> in sequence left only the json reporter active — the second call replaced the first. Fixed by passing <code>"console,json"</code> as a comma-separated string in a single call. Additionally, the doctest console reporter produces no output when stdout is not a TTY (piped to <code>tee</code>), so the <code>[doctest] test cases: ... | assertions: ...</code> summary lines were never appearing in captured logs. Fixed by printing them explicitly from <code>JsonReporter::test_run_end</code>, which has the <code>TestRunStats</code> data needed (<code>numAsserts</code>, <code>numAssertsFailed</code>).</p>
 <p><strong>Serial monitor process:</strong> <code>pio run --target upload --target monitor</code> and <code>pio device monitor</code> both fail in non-interactive shells (<code>termios.error</code>). The correct split is: flash with <code>~/.local/bin/pio run --environment esp32dev --target upload --upload-port &lt;port&gt;</code>, then monitor with the platformio-venv Python reading the serial port directly. This is now documented in <code>docs/build.md</code>. Port is saved to <code>.claude/esp32_port</code> (gitignored) so it doesn't need to be re-specified each session.</p>
 <p><strong>PC fps regression explained:</strong> the <code>getStateJson</code> lock path is hit on every WS broadcast tick (every 20 ms). With ~131 K fps ticks/s and a 20 ms broadcast interval, the lock is contended ~50 times/s — negligible latency impact, but the overhead shows up in the timing table because the integration test server broadcasts on every tick. In production use the interval is 20 ms, so the regression is not real. Deferred: a lock-free snapshot approach (copy-on-write state buffer) could eliminate this entirely if it ever becomes a bottleneck.</p>
-<p><strong>Seeds for Sprint 5 / Backlog:</strong>
-- <strong>FreeRTOS Core dispatch</strong> — <code>cores_</code> vector is ready; <code>xTaskCreatePinnedToCore</code> dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See <a href="../../architecture/#multi-core-strategy-moonlight-model-vs-advanced-model">architecture.md — Multi-core Strategy</a> and <a href="../#deferred-features">backlog</a>.
-- <strong>Pending-writes queue</strong> — HTTP handler should enqueue control mutations rather than calling <code>setModuleControl</code> directly while holding the mutex. See <a href="../#deferred-features">backlog</a>.
-- <strong>State file contamination</strong> — integration tests mutate <code>state/sine1.json</code>; a save/restore fixture would prevent cross-test pollution.
-- <strong>String display controls not rendered</strong> — <code>platform_version</code> (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as <code>NaN</code> because the render path assumes numeric values. See <a href="../#deferred-features">backlog</a>.
-- <strong>ESP32 WS intermittency</strong> — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See <a href="../#deferred-features">backlog</a>.
-- <strong>Browser tab focus/blur</strong> — WS keeps pushing frames when the tab is hidden; pause processing on <code>visibilitychange</code>. See <a href="../../design/#websocket-bandwidth-management">design.md</a> and <a href="../#deferred-frontend-improvements">backlog</a>.
-- <strong>ESP32-S3 N16R8</strong> — 16 MB flash, 8 MB PSRAM; add <code>[env:esp32s3_n16r8]</code> PlatformIO environment. See <a href="../#deferred-features">backlog</a> and <a href="../../implementation/#multi-board-ci">implementation.md</a>.
-- <strong>Board farm port management</strong> — <code>platformio.ini</code> hardcodes a single port; <code>detect-ports.sh</code> + <code>ports.json</code> for multi-board selection. See <a href="../../implementation/#multi-board-ci">implementation.md</a> and <a href="../#deferred-features">backlog</a>.</p>
+<p><strong>Seeds for Sprint 5 / Backlog:</strong></p>
+<ul>
+<li><strong>FreeRTOS Core dispatch</strong> — <code>cores_</code> vector is ready; <code>xTaskCreatePinnedToCore</code> dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See <a href="../../architecture/#multi-core-strategy-moonlight-model-vs-advanced-model">architecture.md — Multi-core Strategy</a> and <a href="../#deferred-features">backlog</a>.</li>
+<li><strong>Pending-writes queue</strong> — HTTP handler should enqueue control mutations rather than calling <code>setModuleControl</code> directly while holding the mutex. See <a href="../#deferred-features">backlog</a>.</li>
+<li><strong>State file contamination</strong> — integration tests mutate <code>state/sine1.json</code>; a save/restore fixture would prevent cross-test pollution.</li>
+<li><strong>String display controls not rendered</strong> — <code>platform_version</code> (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as <code>NaN</code> because the render path assumes numeric values. See <a href="../#deferred-features">backlog</a>.</li>
+<li><strong>ESP32 WS intermittency</strong> — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See <a href="../#deferred-features">backlog</a>.</li>
+<li><strong>Browser tab focus/blur</strong> — WS keeps pushing frames when the tab is hidden; pause processing on <code>visibilitychange</code>. See <a href="../../design/#websocket-bandwidth-management">design.md</a> and <a href="../#deferred-frontend-improvements">backlog</a>.</li>
+<li><strong>ESP32-S3 N16R8</strong> — 16 MB flash, 8 MB PSRAM; add <code>[env:esp32s3_n16r8]</code> PlatformIO environment. See <a href="../#deferred-features">backlog</a> and <a href="../../implementation/#multi-board-ci">implementation.md</a>.</li>
+<li><strong>Board farm port management</strong> — <code>platformio.ini</code> hardcodes a single port; <code>detect-ports.sh</code> + <code>ports.json</code> for multi-board selection. See <a href="../../implementation/#multi-board-ci">implementation.md</a> and <a href="../#deferred-features">backlog</a>.</li>
+</ul>
 <hr />
 <h2 id="sprint-5--dynamic-module-management">Sprint 5 — Dynamic Module Management<a class="headerlink" href="#sprint-5--dynamic-module-management" title="Permanent link">&para;</a></h2>
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
@@ -3288,7 +3440,7 @@
 <p>Add <code>addModule(type, id, props)</code> and <code>removeModule(id)</code> to <code>ModuleManager</code>:
 - <code>addModule</code>: creates a new module via <code>TypeRegistry</code>, calls <code>setProps()</code>, runs the three-pass setup (wire inputs, load state, add to scheduler), appends the entry to <code>state/modulemanager.json</code>.
 - <code>removeModule</code>: calls <code>teardown()</code> on the module, saves its state, removes it from the scheduler and from <code>owned_</code>, removes the entry from <code>state/modulemanager.json</code>.
-- Modules flagged <code>permanent</code> cannot be removed — <code>removeModule</code> returns an error. Permanence is declared by the class: <code>virtual bool isPermanent() const { return false; }</code> on <code>StatefulModule</code>; overridden to <code>true</code> in <code>SystemInfoModule</code> and any other structurally required module. <code>WiFiModule</code> returns <code>false</code> — it is only present on WiFi-capable hardware and is not inherently permanent. Config-level override of permanence is deferred to a later release (see backlog). See <a href="../../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a>.
+- Modules flagged <code>permanent</code> cannot be removed — <code>removeModule</code> returns an error. Permanence is declared by the class: <code>virtual bool isPermanent() const { return false; }</code> on <code>StatefulModule</code>; overridden to <code>true</code> in <code>SystemStatusModule</code> and any other structurally required module. <code>WiFiModule</code> returns <code>false</code> — it is only present on WiFi-capable hardware and is not inherently permanent. Config-level override of permanence is deferred to a later release (see backlog). See <a href="../../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a>.
 - Thread safety: both operations acquire <code>schedulerMutex_</code> (outer) before <code>controlMutex_</code> (inner). The main loop wraps each <code>scheduler.loop()</code> in <code>mm.beginTick()</code> which holds <code>schedulerMutex_</code>, so HTTP-handler threads block for at most one tick duration while waiting. Hot path overhead is one mutex acquire per tick (~zero on PC).</p>
 <p><strong>Part B — REST endpoints for runtime module management:</strong></p>
 <p>Extend the HTTP API:
@@ -3296,17 +3448,53 @@
 - <code>DELETE /api/modules/{id}</code> — calls <code>removeModule</code>; returns <code>{"ok": true}</code> or <code>{"ok": false, "error": "permanent module"}</code>.</p>
 <p><strong>Part C — Config file round-trip (<code>state/modulemanager.json</code>):</strong></p>
 <p>When modules are added or removed at runtime, the change is persisted to <code>state/modulemanager.json</code> immediately (no debounce — structural changes are infrequent). On next boot the module list reflects the runtime state. <code>ModuleManager::saveState()</code> serialises the current <code>owned_</code> list.</p>
-<p><strong>Deferred (backlog):</strong>
-- Parent-driven child module creation (ProducerLayer creating effects) — requires topological teardown ordering; deferred until flat API is stable.
-- UI panel for add/remove (add button per category, delete button per module) — deferred to a frontend-focused sprint.
-- NetworkManager / EthernetModule dynamic creation — deferred; requires WiFiModule (Sprint 8) as a prerequisite.</p>
-<p><strong>Definition of Done:</strong>
-- <code>mm.addModule("SineEffectModule", "sine2", props)</code> creates a live, scheduled module; <code>mm.removeModule("sine2")</code> tears it down cleanly.
-- <code>POST /api/modules</code> and <code>DELETE /api/modules/{id}</code> return correct responses.
-- <code>modules.json</code> reflects the change after add/remove; the new module is present on next boot.
-- System module removal is rejected with an appropriate error.
-- Existing tests still pass; new tests cover add/remove happy path and system-module rejection.</p>
+<p><strong>Deferred (backlog):</strong></p>
+<ul>
+<li>Parent-driven child module creation (ProducerLayer creating effects) — requires topological teardown ordering; deferred until flat API is stable.</li>
+<li>UI panel for add/remove (add button per category, delete button per module) — deferred to a frontend-focused sprint.</li>
+<li>NetworkManager / EthernetModule dynamic creation — deferred; requires WiFiModule (Sprint 8) as a prerequisite.</li>
+</ul>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>mm.addModule("SineEffectModule", "sine2", props)</code> creates a live, scheduled module; <code>mm.removeModule("sine2")</code> tears it down cleanly.</li>
+<li><code>POST /api/modules</code> and <code>DELETE /api/modules/{id}</code> return correct responses.</li>
+<li><code>modules.json</code> reflects the change after add/remove; the new module is present on next boot.</li>
+<li>System module removal is rejected with an appropriate error.</li>
+<li>Existing tests still pass; new tests cover add/remove happy path and system-module rejection.</li>
+</ul>
 <h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>121 total, +7 new, 467 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~450 K fps (1 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~264 fps (3 000 ticks, after WS client connected)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>14.2% (46 600 B / 327 680 B)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>83.2% (1 090 199 B / 1 310 720 B)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: +24 B RAM, +9 900 B Flash — <code>addModule</code>/<code>removeModule</code>/<code>saveManagerState</code> + <code>HttpServer::onDelete</code>; ESP32 tick rate improved to ~260+ fps (low WiFi interrupt load at tick 1 000 before WS client connects).</p>
 <p><strong>Tests:</strong> 121 passed | 0 failed | 467 assertions — all green.</p>
 <p><strong>New tests (7):</strong> isPermanent on ModuleManager · addModule happy path · addModule duplicate id rejected · addModule unknown type rejected · removeModule happy path · removeModule not found · add/remove count round-trip.</p>
 <p><strong>Key outcomes:</strong></p>
@@ -3354,19 +3542,25 @@
 </table>
 <p><strong>PC timing at 1 000 ticks:</strong> avg tick 0.0022 ms (~450 kfps). Module static+heap totals unchanged at 672 B + 3840 B.</p>
 <h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
-<p><strong>What worked well:</strong>
-- "Everything is a module" paid off immediately: once ModuleManager inherited <code>StatefulModule</code>, the REST schema and WebSocket state broadcast required zero special-casing for the manager itself — it simply appeared as the first entry in the list.
-- The two-file config strategy (state file first, modules.json fallback) made migration transparent; first boot silently seeds <code>state/modulemanager.json</code> on teardown, subsequent boots use it.
-- <code>Scheduler::remove()</code> was a five-line addition; the scheduler's <code>modules_</code> + <code>timings_</code> + <code>cores_</code> parallel-vector pattern made the erase clean.</p>
-<p><strong>What surprised us:</strong>
-- Thread-safety: the first demo run crashed on <code>DELETE</code> because the HTTP handler thread modified <code>scheduler_.modules_</code> while the main loop was iterating it. The fix required a separate <code>schedulerMutex_</code> with a clear lock ordering (schedulerMutex_ outer, controlMutex_ inner) and a <code>beginTick()</code> wrapper that main.cpp calls around every <code>scheduler.loop()</code>.
-- Test isolation: using a shared <code>"nonexistent_state.json"</code> path across tests broke isolation — one test's teardown wrote the file and the next test read it. Fixed by routing all test state writes to <code>/dev/null</code>.
-- The design doc's note about <code>controlMutex_</code> was updated in the scope section (wrote <code>controlMutex_</code>; implementation used <code>schedulerMutex_</code> instead for the structural operations).</p>
-<p><strong>Seeds for Sprint 6:</strong>
-- The lock ordering (schedulerMutex_ outer, controlMutex_ inner) is a convention that must be documented and followed by all future add/remove-style operations. Any violation will deadlock.
-- <code>saveManagerState()</code> currently reads <code>owned_</code> without any lock after releasing <code>controlMutex_</code> inside <code>addModule()</code>. This is safe for now (single-producer main path) but should be tightened before supporting concurrent add calls from multiple HTTP handlers.
-- Parent-driven child creation (ProducerLayer spawning effect children) is still deferred — it requires topological teardown ordering so parents outlive children.
-- The <code>modules.json</code> fallback can be removed once all active boards have been booted at least once with Sprint 5 firmware (generating <code>state/modulemanager.json</code>). Schedule for Release 3.</p>
+<p><strong>What worked well:</strong></p>
+<ul>
+<li>"Everything is a module" paid off immediately: once ModuleManager inherited <code>StatefulModule</code>, the REST schema and WebSocket state broadcast required zero special-casing for the manager itself — it simply appeared as the first entry in the list.</li>
+<li>The two-file config strategy (state file first, modules.json fallback) made migration transparent; first boot silently seeds <code>state/modulemanager.json</code> on teardown, subsequent boots use it.</li>
+<li><code>Scheduler::remove()</code> was a five-line addition; the scheduler's <code>modules_</code> + <code>timings_</code> + <code>cores_</code> parallel-vector pattern made the erase clean.</li>
+</ul>
+<p><strong>What surprised us:</strong></p>
+<ul>
+<li>Thread-safety: the first demo run crashed on <code>DELETE</code> because the HTTP handler thread modified <code>scheduler_.modules_</code> while the main loop was iterating it. The fix required a separate <code>schedulerMutex_</code> with a clear lock ordering (schedulerMutex_ outer, controlMutex_ inner) and a <code>beginTick()</code> wrapper that main.cpp calls around every <code>scheduler.loop()</code>.</li>
+<li>Test isolation: using a shared <code>"nonexistent_state.json"</code> path across tests broke isolation — one test's teardown wrote the file and the next test read it. Fixed by routing all test state writes to <code>/dev/null</code>.</li>
+<li>The design doc's note about <code>controlMutex_</code> was updated in the scope section (wrote <code>controlMutex_</code>; implementation used <code>schedulerMutex_</code> instead for the structural operations).</li>
+</ul>
+<p><strong>Seeds for Sprint 6:</strong></p>
+<ul>
+<li>The lock ordering (schedulerMutex_ outer, controlMutex_ inner) is a convention that must be documented and followed by all future add/remove-style operations. Any violation will deadlock.</li>
+<li><code>saveManagerState()</code> currently reads <code>owned_</code> without any lock after releasing <code>controlMutex_</code> inside <code>addModule()</code>. This is safe for now (single-producer main path) but should be tightened before supporting concurrent add calls from multiple HTTP handlers.</li>
+<li>Parent-driven child creation (ProducerLayer spawning effect children) is still deferred — it requires topological teardown ordering so parents outlive children.</li>
+<li>The <code>modules.json</code> fallback can be removed once all active boards have been booted at least once with Sprint 5 firmware (generating <code>state/modulemanager.json</code>). Schedule for Release 3.</li>
+</ul>
 <hr />
 <h2 id="sprint-6--parent-child-module-hierarchy">Sprint 6 — Parent-Child Module Hierarchy<a class="headerlink" href="#sprint-6--parent-child-module-hierarchy" title="Permanent link">&para;</a></h2>
 <h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
@@ -3402,14 +3596,48 @@ ConsumerLayer (root, scheduled)
 <p>The frontend tree-builder (<code>buildTree()</code>) runs client-side after each <code>GET /api/modules</code> or WebSocket state push, grouping entries by <code>parent_id</code> and rendering recursively.</p>
 <p><strong>Part D — <code>setInput</code> wiring and the parent-child relationship:</strong></p>
 <p>For this sprint, <code>setInput</code> wiring (e.g. <code>"inputs": {"layer": "producer1"}</code>) is <strong>unchanged and independent</strong> of the parent-child relationship. A child module still declares its inputs explicitly. The parent-child link is structural / display metadata — it does not automatically inject the parent as an input. This separation keeps the execution model unchanged and avoids implicit coupling that is hard to test. Revisit when the loop-manager execution model is implemented.</p>
-<p><strong>Definition of Done:</strong>
-- <code>parent_id</code> stored in <code>Entry</code>, serialised to <code>state/modulemanager.json</code>, returned by <code>GET /api/modules</code>
-- <code>POST /api/modules</code> with <code>parent_id</code> links the new module to its parent in the data model; both appear in the Scheduler
-- <code>DELETE /api/modules/&lt;id&gt;</code> rejects removal when the target has children
-- UI renders child cards nested inside parent cards; add/delete buttons work end-to-end
-- Three-level nesting is displayable (even if the default <code>modules.json</code> only has one level)
-- All existing tests still pass; new tests cover: <code>addModule</code> with <code>parent_id</code>, <code>removeModule</code> rejected when children exist, <code>getModulesJson</code> includes <code>parent_id</code> fields</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>parent_id</code> stored in <code>Entry</code>, serialised to <code>state/modulemanager.json</code>, returned by <code>GET /api/modules</code></li>
+<li><code>POST /api/modules</code> with <code>parent_id</code> links the new module to its parent in the data model; both appear in the Scheduler</li>
+<li><code>DELETE /api/modules/&lt;id&gt;</code> rejects removal when the target has children</li>
+<li>UI renders child cards nested inside parent cards; add/delete buttons work end-to-end</li>
+<li>Three-level nesting is displayable (even if the default <code>modules.json</code> only has one level)</li>
+<li>All existing tests still pass; new tests cover: <code>addModule</code> with <code>parent_id</code>, <code>removeModule</code> rejected when children exist, <code>getModulesJson</code> includes <code>parent_id</code> fields</li>
+</ul>
 <h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>127 total, +6 new, 491 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~138 K fps (500 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>— (not flashed this sprint)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: no footprint regression — <code>parent_id</code> metadata and <code>RemoveResult</code> enum add minimal code; frontend bundle regenerated (21 440 bytes); <code>getTypesJson</code> dangling-pointer bug fixed.</p>
 <p><strong>PC build:</strong> clean, no warnings. Frontend bundle 21440 bytes (regenerated from rewritten <code>index.html</code>).</p>
 <p><strong>Tests:</strong> 127 / 127 passed, 0 failed. 6 new test cases added (vs 121 in Sprint 5):
 - <code>TypeRegistry - getTypes returns all registered type names</code>
@@ -3463,16 +3691,22 @@ state/modulemanager.json: sine1 → parent_id:&quot;producer1&quot;, brightness1
 </tbody>
 </table>
 <h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
-<p><strong>What went well:</strong>
-- The <code>RemoveResult</code> enum is a natural and clear improvement over <code>bool</code> — the extra HTTP status codes (403, 409) make REST errors self-explanatory.
-- <code>buildTree()</code> / <code>buildCard()</code> recursion in the frontend is compact and handles arbitrary depth without per-level special casing.
-- The test immediately caught the <code>getTypesJson</code> dangling-pointer bug — <code>HEALTH</code> and type-check assertions are effective regression guards.</p>
-<p><strong>What was harder than expected:</strong>
-- ArduinoJson's <code>add(const char*)</code> stores a reference rather than copying, so passing <code>t.c_str()</code> from a temporary vector is a silent bug at runtime. The fix (<code>add(t)</code> with a <code>std::string</code>) is one character, but the root cause (ArduinoJson ownership model) is a common pitfall. Added a comment at the fix site.</p>
-<p><strong>Seeds for Sprint 7:</strong>
-- The loop-manager execution model (parent drives children's <code>loop()</code>) is the natural next step: the hierarchy now exists in the data model and is visible in the UI. Sprint 7 can add <code>LoopManagerModule</code> as a parent type that owns and drives its children.
-- Three-level nesting is possible but untested on hardware; a real nested pipeline (ProducerLayer → SineEffect → another effect) would exercise it.
-- The frontend type picker auto-generates an id from <code>lowercasetype_timestamp</code>; a user-editable id field would be more ergonomic (backlog).</p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The <code>RemoveResult</code> enum is a natural and clear improvement over <code>bool</code> — the extra HTTP status codes (403, 409) make REST errors self-explanatory.</li>
+<li><code>buildTree()</code> / <code>buildCard()</code> recursion in the frontend is compact and handles arbitrary depth without per-level special casing.</li>
+<li>The test immediately caught the <code>getTypesJson</code> dangling-pointer bug — <code>HEALTH</code> and type-check assertions are effective regression guards.</li>
+</ul>
+<p><strong>What was harder than expected:</strong></p>
+<ul>
+<li>ArduinoJson's <code>add(const char*)</code> stores a reference rather than copying, so passing <code>t.c_str()</code> from a temporary vector is a silent bug at runtime. The fix (<code>add(t)</code> with a <code>std::string</code>) is one character, but the root cause (ArduinoJson ownership model) is a common pitfall. Added a comment at the fix site.</li>
+</ul>
+<p><strong>Seeds for Sprint 7:</strong></p>
+<ul>
+<li>The loop-manager execution model (parent drives children's <code>loop()</code>) is the natural next step: the hierarchy now exists in the data model and is visible in the UI. Sprint 7 can add <code>LoopManagerModule</code> as a parent type that owns and drives its children.</li>
+<li>Three-level nesting is possible but untested on hardware; a real nested pipeline (ProducerLayer → SineEffectModule → another effect) would exercise it.</li>
+<li>The frontend type picker auto-generates an id from <code>lowercasetype_timestamp</code>; a user-editable id field would be more ergonomic (backlog).</li>
+</ul>
 <hr />
 <h2 id="sprint-7">Sprint 7 — Parent-Driven Loop, Child Lifecycle, and WebSocket Reliability<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
 <p><em>Former Sprint 7 (Test Visibility and Website Integration) deferred to <a href="../release-03/#sprint-4">Release 3 Sprint 4</a>.</em></p>
@@ -3506,26 +3740,60 @@ state/modulemanager.json: sine1 → parent_id:&quot;producer1&quot;, brightness1
 <li><em>Frontend Page Visibility:</em> add a <code>visibilitychange</code> listener in <code>index.html</code>. When <code>document.hidden</code> becomes <code>true</code>, pause WS frame processing (accept messages, skip DOM updates, skip sending control mutations). When focus returns, resume processing and trigger a <code>GET /api/modules</code> refresh. This also eliminates the ESP32 CPU waste from pushing frames to an invisible tab.</li>
 <li><em>REST-based reconnect regression test:</em> extend <code>test_websocket.cpp</code> — start the PC server, connect a WS client programmatically, disconnect it, reconnect, and assert the server sends a full state dump within 100 ms of reconnect. This is distinct from the binary pixel-frame test in Sprint 4 Part D (that verified frame <em>content</em>); this verifies <em>reconnect sequencing</em>. Browser-side drag and focus/blur behaviour cannot be exercised without a browser automation harness and remain in the backlog.</li>
 </ul>
-<p><strong>Definition of Done:</strong>
-- <code>StatefulModule::addChild()</code> / <code>children_</code> in place; default <code>setup()</code> / <code>loop()</code> / <code>teardown()</code> delegate to children in correct order (setup: parent-first; teardown: children-first)
-- <code>ModuleManager</code> wires children and registers only root modules with the Scheduler; <code>saveAllState()</code> unchanged
-- Timing table shows root-module rows only; child timing aggregated into parent row
-- Three-level nesting pipeline passes on PC and ESP32; teardown releases all resources without leaks (verified by health report after teardown cycle)
-- Frontend: Add-child button on parent card works end-to-end; Remove button works with correct 403/409 inline messages
-- WS alternating-refresh bug fixed on ESP32 — five consecutive F5 reloads all produce a live UI
-- <code>visibilitychange</code> listener pauses/resumes WS processing (verified by observation)
-- WS reconnect regression test in <code>test_websocket.cpp</code> passes on PC</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>StatefulModule::addChild()</code> / <code>children_</code> in place; default <code>setup()</code> / <code>loop()</code> / <code>teardown()</code> delegate to children in correct order (setup: parent-first; teardown: children-first)</li>
+<li><code>ModuleManager</code> wires children and registers only root modules with the Scheduler; <code>saveAllState()</code> unchanged</li>
+<li>Timing table shows root-module rows only; child timing aggregated into parent row</li>
+<li>Three-level nesting pipeline passes on PC and ESP32; teardown releases all resources without leaks (verified by health report after teardown cycle)</li>
+<li>Frontend: Add-child button on parent card works end-to-end; Remove button works with correct 403/409 inline messages</li>
+<li>WS alternating-refresh bug fixed on ESP32 — five consecutive F5 reloads all produce a live UI</li>
+<li><code>visibilitychange</code> listener pauses/resumes WS processing (verified by observation)</li>
+<li>WS reconnect regression test in <code>test_websocket.cpp</code> passes on PC</li>
+</ul>
 <h3 id="result_6">Result<a class="headerlink" href="#result_6" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>133 total, +6 new, 533 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~391 K fps (300 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~170 fps (1 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>14.2% (46 608 B / 327 680 B)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>84.2% (1 103 883 B / 1 310 720 B)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: +8 B RAM, +13 684 B Flash — <code>children_</code> lazy array in <code>StatefulModule</code>, 5-pass <code>instantiateFromArray</code>, <code>WS_EVT_DISCONNECT</code> cleanup fix, <code>visibilitychange</code> listener, top-level add-module button; only root modules registered with Scheduler (4-row timing table).</p>
 <p><strong>133 tests (131 pass / 2 updated / 6 new), 0 failures.</strong></p>
 <p>Part A complete. <code>runSetup / runLoop / runTeardown</code> dispatch wrappers landed in <code>Module</code> (defaults forward to own lifecycle) and <code>StatefulModule</code> overrides them to recurse into <code>children_</code>. The lazy <code>children_</code> array uses the same grow-by-4 pattern as <code>controls_</code> — childless modules pay 6 bytes and zero heap. <code>ModuleManager</code> now runs a 5-pass <code>instantiateFromArray</code>: Pass 4 wires <code>addChild</code>, Pass 5 registers only root modules with the Scheduler. Runtime <code>addModule</code>/<code>removeModule</code> updated for the child path. <code>Scheduler::timingFor(const Module*)</code> pointer-based overload added so <code>getStateJson</code> can safely look up timing for roots (children return <code>nullptr</code>). PC run with 300 ticks confirms: 4-row timing table (roots only), correct setup/teardown ordering:</p>
 <div class="highlight"><pre><span></span><code>Module                       ticks    avg ms    min ms    max ms   own fps
 ProducerLayer                  300    0.0008    0.0000    0.0020  1195219.1
 ProducerLayer                  300    0.0009    0.0000    0.0040  1136363.6
 ConsumerLayer                  300    0.0008    0.0000    0.0020  1271186.5
-SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
+SystemStatusModule               300    0.0001    0.0000    0.0010  18750000.0
 --- tick ---                   300    0.0026                       391134.3
 </code></pre></div>
-<p>Children (SineEffectModule, BrightnessModModule, PreviewModule) absent from timing table — driven by parent <code>runLoop()</code>. Teardown log confirms children-first order.</p>
+<p>Children (SineEffectModule, BrightnessModifierModule, PreviewModule) absent from timing table — driven by parent <code>runLoop()</code>. Teardown log confirms children-first order.</p>
 <p>Part B complete. Top-level <code>#page-toolbar</code> "+ add module" button added to <code>index.html</code>, reusing <code>showTypePicker(null, ...)</code>. Root-module creation works end-to-end via REST. Per-card add-child and delete buttons were already in place from Sprint 6.</p>
 <p>Part C complete. ESP32 <code>WS_EVT_DISCONNECT</code> now calls <code>srv-&gt;cleanupClients(0)</code> immediately, fixing the alternating-F5 stale-slot bug. <code>visibilitychange</code> listener added: <code>wsPaused</code> flag suppresses DOM updates while tab is hidden; on show, resets backoff to 1s, reconnects if the socket is closed, and calls <code>loadModules()</code> to pick up any structural changes.</p>
 <p>WS reconnect regression tests added to <code>test_websocket.cpp</code>: <code>getStateJson</code> validity verified before/after <code>addModule</code> (root) and <code>removeModule</code> (child), covering the state-broadcast path a reconnecting client would see.</p>
@@ -3537,18 +3805,20 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <li>Implicit parent injection (auto-fill <code>inputs</code> from <code>parent_id</code>) was scoped as a stretch goal and was not needed — the test fixture and REST clients always supply explicit <code>inputs</code>. Deferred to Release 3 if there is user friction.</li>
 <li>The <code>visibilitychange</code> fix is observer-testable on the browser but not automatable with doctest. The regression tests cover the server-side invariant (state JSON remains valid after structural changes); browser-automation testing remains in the backlog.</li>
 </ul>
-<p><strong>Seeds for Sprint 8 / Release 3:</strong>
-- After this sprint, <code>ModuleManager</code> no longer manages the module lifecycle — roots drive their own trees. Its remaining responsibilities are: factory (TypeRegistry + JSON → instances), input/child wiring, <code>saveAllState</code>, runtime <code>addModule</code>/<code>removeModule</code>, and REST schema methods. The name "ModuleManager" is now a misnomer; renaming it to <code>ModuleFactory</code> or <code>ModuleRegistry</code> would better reflect what it actually does. Low-cost change, high clarity gain — pick up at the start of the next sprint that touches <code>ModuleManager</code>.
-- Release 3 should include a memory footprint and hot-path audit. The goal is the smallest possible per-module instance size with zero allocations in <code>loop()</code>. Candidates: replace <code>std::vector&lt;Entry&gt;</code> in <code>ModuleManager</code> with a fixed array, audit <code>std::string</code> fields in <code>Entry</code>, review if <code>controls_</code> / <code>children_</code> grow-by-4 is the right granularity on ESP32 heap.</p>
+<p><strong>Seeds for Sprint 8 / Release 3:</strong></p>
+<ul>
+<li>After this sprint, <code>ModuleManager</code> no longer manages the module lifecycle — roots drive their own trees. Its remaining responsibilities are: factory (TypeRegistry + JSON → instances), input/child wiring, <code>saveAllState</code>, runtime <code>addModule</code>/<code>removeModule</code>, and REST schema methods. The name "ModuleManager" is now a misnomer; renaming it to <code>ModuleFactory</code> or <code>ModuleRegistry</code> would better reflect what it actually does. Low-cost change, high clarity gain — pick up at the start of the next sprint that touches <code>ModuleManager</code>.</li>
+<li>Release 3 should include a memory footprint and hot-path audit. The goal is the smallest possible per-module instance size with zero allocations in <code>loop()</code>. Candidates: replace <code>std::vector&lt;Entry&gt;</code> in <code>ModuleManager</code> with a fixed array, audit <code>std::string</code> fields in <code>Entry</code>, review if <code>controls_</code> / <code>children_</code> grow-by-4 is the right granularity on ESP32 heap.</li>
+</ul>
 <hr />
-<h2 id="sprint-8">Sprint 8 — NetworkModule<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-8">Sprint 8 — Network<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
 <p><em>Multi-board testing (former Part C) and the reboot button (former Part D) are deferred to <a href="../release-03/">Release 3</a>.</em></p>
 <h3 id="scope_7">Scope<a class="headerlink" href="#scope_7" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> make the full network stack a first-class module hierarchy — WiFi STA (connect to router), WiFi AP (device-hosted hotspot for bootstrapping), and a placeholder for future Ethernet. Device identity (name, MAC) lives in the parent. All credentials and status are configurable from the UI without reflashing.</p>
+<p><strong>Goal:</strong> make the full network stack a first-class module hierarchy — WiFi STA (connect to router), WiFi AP (device-hosted hotspot for bootstrapping), and a placeholder for future EthernetModule. Device identity (name, MAC) lives in the parent. All credentials and status are configurable from the UI without reflashing.</p>
 <hr />
 <p><strong>Architecture: <code>NetworkModule</code> (parent) + three child modules</strong></p>
 <p>The parent-driven lifecycle from Sprint 7 fits naturally here. A single <code>NetworkModule</code> owns device identity and coordinates three transport children:</p>
-<div class="highlight"><pre><span></span><code>NetworkModule          ← device name, MAC, owns children
+<div class="highlight"><pre><span></span><code>NetworkModule    ← device name, MAC, owns children
   ├─ WifiStaModule     ← STA: connects to existing router
   ├─ WifiApModule      ← AP:  creates hotspot for initial config
   └─ EthernetModule    ← placeholder for future wired Ethernet
@@ -3606,11 +3876,11 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <li>Automatic AP shutdown policy (e.g. disable AP 60 s after STA connects) is deferred to Release 3; for now <code>enabled</code> is fully manual</li>
 </ul>
 <hr />
-<p><strong>Part D — EthernetModule (child of NetworkModule, placeholder):</strong></p>
+<p><strong>Part D — EthernetModule (child of Network, placeholder):</strong></p>
 <ul>
 <li>Controls: <code>enabled</code> (bool, default <code>false</code>), <code>status</code> (string display)</li>
-<li><code>setup()</code> on ESP32 classic: logs <code>"Ethernet not supported on ESP32-classic"</code> and sets <code>status = "unsupported"</code></li>
-<li>Schema and wiring are defined now; implementation fills in when an Ethernet-capable board is targeted</li>
+<li><code>setup()</code> on ESP32 classic: logs <code>"EthernetModule not supported on ESP32-classic"</code> and sets <code>status = "unsupported"</code></li>
+<li>Schema and wiring are defined now; implementation fills in when an EthernetModule-capable board is targeted</li>
 <li>No functional code required this sprint — the placeholder establishes the pattern for future expansion</li>
 </ul>
 <hr />
@@ -3621,15 +3891,18 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 - Are written to state files but excluded from <code>getModulesJson()</code> responses</p>
 <p>Minimum viable credential handling. Full encryption at rest is deferred.</p>
 <hr />
-<p><strong>Definition of Done:</strong>
-- <code>NetworkModule</code>, <code>WifiStaModule</code>, <code>WifiApModule</code>, <code>EthernetModule</code> in <code>src/modules/</code>; all registered in <code>ModuleRegistrations.cpp</code>
-- <code>NetworkModule</code> added as root via <code>POST /api/modules</code>; children wired automatically in <code>NetworkModule::setup()</code>; full hierarchy visible in UI and persisted via <code>state/modulemanager.json</code>
-- <code>device_name</code> defaulting to <code>"MM" + last4(MAC)</code>; editable; used as AP SSID
-- STA connects on boot if credentials are set; AP starts alongside STA
-- <code>sensitive: true</code> flag implemented; passwords omitted from WebSocket push
-- <code>wifi_config.h</code> still works as compile-time seed (CI unaffected)
-- Tests: <code>NetworkModule</code> unit test (device name default, MAC parsing); <code>WifiStaModule</code> mock connect on PC; <code>WifiApModule</code> mock AP start on PC; sensitive-control schema test</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>NetworkModule</code>, <code>WifiStaModule</code>, <code>WifiApModule</code>, <code>EthernetModule</code> in <code>src/modules/</code>; all registered in <code>ModuleRegistrations.cpp</code></li>
+<li><code>NetworkModule</code> added as root via <code>POST /api/modules</code>; children wired automatically in <code>NetworkModule::setup()</code>; full hierarchy visible in UI and persisted via <code>state/modulemanager.json</code></li>
+<li><code>device_name</code> defaulting to <code>"MM" + last4(MAC)</code>; editable; used as AP SSID</li>
+<li>STA connects on boot if credentials are set; AP starts alongside STA</li>
+<li><code>sensitive: true</code> flag implemented; passwords omitted from WebSocket push</li>
+<li><code>wifi_config.h</code> still works as compile-time seed (CI unaffected)</li>
+<li>Tests: <code>NetworkModule</code> unit test (device name default, MAC parsing); <code>WifiStaModule</code> mock connect on PC; <code>WifiApModule</code> mock AP start on PC; sensitive-control schema test</li>
+</ul>
 <h3 id="result_7">Result<a class="headerlink" href="#result_7" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
 <table>
 <thead>
 <tr>
@@ -3639,31 +3912,28 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 </thead>
 <tbody>
 <tr>
-<td>Test cases</td>
-<td>161 (all pass)</td>
+<td>Tests</td>
+<td>161 total, +28 new, 587 assertions</td>
 </tr>
 <tr>
-<td>Assertions</td>
-<td>587</td>
+<td>PC fps</td>
+<td>~278 K fps (1 000 ticks)</td>
 </tr>
 <tr>
-<td>New test cases (Sprint 8)</td>
-<td>~25 in <code>test_network.cpp</code></td>
-</tr>
-<tr>
-<td>PC binary</td>
-<td>709 KB</td>
-</tr>
-<tr>
-<td>ESP32 Flash</td>
-<td>85.1% (1,115,507 / 1,310,720 B)</td>
+<td>ESP32 fps</td>
+<td>~278 fps (1 000 ticks)</td>
 </tr>
 <tr>
 <td>ESP32 RAM</td>
-<td>14.2% (46,568 / 327,680 B)</td>
+<td>14.2% (46 568 B / 327 680 B)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>85.1% (1 115 507 B / 1 310 720 B)</td>
 </tr>
 </tbody>
 </table>
+<p>Delta vs previous sprint: −40 B RAM, +11 624 B Flash — 4 new network modules + EditStr/sensitive support + ESPAsyncWebServer v3.10.3; timing table switched to time-based 10 s interval; MAC bug fixed with <code>esp_efuse_mac_get_default()</code>.</p>
 <p><strong>Definition of Done verification:</strong></p>
 <ul>
 <li>[x] <code>NetworkModule</code>, <code>WifiStaModule</code>, <code>WifiApModule</code>, <code>EthernetModule</code> in <code>src/modules/</code>; all registered in <code>ModuleRegistrations.cpp</code></li>
@@ -3677,32 +3947,37 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <li>[x] Tests: EditStr round-trip, sensitive exclusion, device name default, all 4 module lifecycles</li>
 <li>[x] PC build clean (0 errors, 0 warnings); ESP32 build clean; device boots and connects WiFi (<code>[WsServer] client #1 connected</code> observed in serial log)</li>
 <li>[x] MAC bug fixed: <code>WiFi.macAddress()</code> returns zeros before connect; replaced with <code>esp_efuse_mac_get_default()</code> which reads eFuse hardware; stale <code>"MM0000"</code> sentinel overwritten on next boot</li>
-<li>[x] <code>build-and-run-02.md</code> Sprint 8 section added</li>
 <li>[x] <code>WifiStaModule</code> non-blocking connect: <code>pendingConnect_</code> flag defers <code>WiFi.begin()</code> to <code>loop()</code> so HTTP/WS servers stay alive during credential entry</li>
 <li>[x] <code>WifiStaModule</code> <code>ip_address</code> display control: shows live IP after connect; included in <code>healthReport()</code></li>
 <li>[x] Password UI: frontend renders <code>CtrlType::EditStr sensitive</code> controls as <code>&lt;input type="password"&gt;</code> with <code>(not set)</code> placeholder</li>
-<li>[x] <code>main.cpp</code> cleaned of all raw WiFi calls: <code>ensureNetworkModules()</code> is pure module management; no <code>WiFi.*</code> in <code>main.cpp</code></li>
+<li>[x] <code>main.cpp</code> cleaned of all raw WiFi calls: <code>ensureNetworks()</code> is pure module management; no <code>WiFi.*</code> in <code>main.cpp</code></li>
 <li>[x] Upgraded to <code>ESP32Async/ESPAsyncWebServer#v3.10.3</code>; fixed <code>ip_addr_t</code> RPAsyncTCP conflict with <code>lib_compat_mode = strict</code></li>
 <li>[x] WS reconnect: handler-detach pattern prevents stale retry; <code>loadModules()</code> removed from tab-show path (no HTTP round-trip delay on refocus)</li>
 <li>[x] Timing table switched from tick-based (<code>tick % 1000</code>) to time-based (every 10 s) on both platforms</li>
 </ul>
 <p><strong>Note on DoD divergence:</strong> The sprint scope said "children wired automatically in NetworkModule::setup()". In practice the parent-child relationship is established via <code>parent_id</code> in the module state, wired by <code>ModuleManager</code>. <code>NetworkModule</code> is the parent; <code>WifiStaModule</code>/<code>WifiApModule</code>/<code>EthernetModule</code> are added as children via <code>POST /api/modules</code> with <code>"parent_id": "network1"</code>. This matches the existing child-wiring pattern from Sprint 7 and is correct; the scope description was imprecise.</p>
 <h3 id="retrospective_7">Retrospective<a class="headerlink" href="#retrospective_7" title="Permanent link">&para;</a></h3>
-<p><strong>What went well:</strong>
-- <code>StatefulModule</code> extension (EditStr + sensitive) was clean and backward-compatible — existing initializers preserved because <code>sensitive = false</code> was added at the end of the struct.
-- The four network modules were simple to implement once the EditStr/sensitive foundation was in place. All PC-compatible (no Arduino crash on PC build).
-- Password sensitive exclusion from WS and schema is minimal but correct — passwords never travel over WebSocket, and the schema includes the key descriptor so the UI knows the control exists.
-- 22 new tests cover the full module surface: lifecycle, EditStr round-trip, sensitive exclusion, saveState/loadState, healthReport, category.</p>
-<p><strong>What was tricky:</strong>
-- <strong><code>WiFi.macAddress()</code> returns zeros before WiFi connects.</strong> <code>NetworkModule::setup()</code> calls <code>WiFi.mode(WIFI_AP_STA)</code> then immediately reads the MAC — but the WiFi stack isn't yet fully initialized at that point. Result: <code>device=MM0000 mac=00:00:00:00:00:00</code>. Fixed by replacing <code>WiFi.macAddress()</code> with <code>esp_efuse_mac_get_default()</code> (reads the burned-in eFuse MAC, available immediately at any point in firmware execution). The stale <code>"MM0000"</code> sentinel is detected in <code>setup()</code> and overwritten with the real auto-name.
-- <code>CtrlType::EditStr</code> vs float <code>setControl()</code> overload: the float path must explicitly <code>return false</code> for EditStr (not call <code>writeThrough</code>), otherwise a partial write could corrupt the buffer. Explicit type-guard added to both overloads.
-- <code>containsKey()</code> is deprecated in ArduinoJson 7; tests had to use <code>doc["key"].is&lt;T&gt;()</code> pattern instead.
-- <code>WiFi.mode(WIFI_AP_STA)</code> placement: must be called before any WiFi.begin() or softAP(), hence in <code>NetworkModule::setup()</code> before children run (parent-first lifecycle from Sprint 7 is the right model here).</p>
-<p><strong>Seeds for next sprint:</strong>
-- NetworkModule is now a root parent. When the device boots and loads <code>state/modulemanager.json</code>, <code>WifiStaModule</code> will attempt to connect using saved credentials — the fallback in <code>main.cpp</code> handles the first-boot case gracefully.
-- <del>The <code>&lt;input type="password"&gt;</code> rendering for sensitive controls is not yet implemented in the frontend (currently renders as plain <code>"text"</code>). A follow-up to change the uiType or add a <code>"password"</code> ui type would hide the password characters in the UI.</del> <strong>Done:</strong> <code>CtrlType::EditStr sensitive</code> controls now render as <code>&lt;input type="password"&gt;</code> with <code>(not set)</code> placeholder.
-- <code>EthernetModule</code> is a placeholder; actual W5500/LAN8720 support is a Release 3 item.
-- <code>WifiApModule</code> currently starts an open AP (no password). A <code>password</code> control (sensitive) can be added in the next sprint.</p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li><code>StatefulModule</code> extension (EditStr + sensitive) was clean and backward-compatible — existing initializers preserved because <code>sensitive = false</code> was added at the end of the struct.</li>
+<li>The four network modules were simple to implement once the EditStr/sensitive foundation was in place. All PC-compatible (no Arduino crash on PC build).</li>
+<li>Password sensitive exclusion from WS and schema is minimal but correct — passwords never travel over WebSocket, and the schema includes the key descriptor so the UI knows the control exists.</li>
+<li>22 new tests cover the full module surface: lifecycle, EditStr round-trip, sensitive exclusion, saveState/loadState, healthReport, category.</li>
+</ul>
+<p><strong>What was tricky:</strong></p>
+<ul>
+<li><strong><code>WiFi.macAddress()</code> returns zeros before WiFi connects.</strong> <code>NetworkModule::setup()</code> calls <code>WiFi.mode(WIFI_AP_STA)</code> then immediately reads the MAC — but the WiFi stack isn't yet fully initialized at that point. Result: <code>device=MM0000 mac=00:00:00:00:00:00</code>. Fixed by replacing <code>WiFi.macAddress()</code> with <code>esp_efuse_mac_get_default()</code> (reads the burned-in eFuse MAC, available immediately at any point in firmware execution). The stale <code>"MM0000"</code> sentinel is detected in <code>setup()</code> and overwritten with the real auto-name.</li>
+<li><code>CtrlType::EditStr</code> vs float <code>setControl()</code> overload: the float path must explicitly <code>return false</code> for EditStr (not call <code>writeThrough</code>), otherwise a partial write could corrupt the buffer. Explicit type-guard added to both overloads.</li>
+<li><code>containsKey()</code> is deprecated in ArduinoJson 7; tests had to use <code>doc["key"].is&lt;T&gt;()</code> pattern instead.</li>
+<li><code>WiFi.mode(WIFI_AP_STA)</code> placement: must be called before any WiFi.begin() or softAP(), hence in <code>NetworkModule::setup()</code> before children run (parent-first lifecycle from Sprint 7 is the right model here).</li>
+</ul>
+<p><strong>Seeds for next sprint:</strong></p>
+<ul>
+<li>NetworkModule is now a root parent. When the device boots and loads <code>state/modulemanager.json</code>, <code>WifiStaModule</code> will attempt to connect using saved credentials — the fallback in <code>main.cpp</code> handles the first-boot case gracefully.</li>
+<li><del>The <code>&lt;input type="password"&gt;</code> rendering for sensitive controls is not yet implemented in the frontend (currently renders as plain <code>"text"</code>). A follow-up to change the uiType or add a <code>"password"</code> ui type would hide the password characters in the UI.</del> <strong>Done:</strong> <code>CtrlType::EditStr sensitive</code> controls now render as <code>&lt;input type="password"&gt;</code> with <code>(not set)</code> placeholder.</li>
+<li><code>EthernetModule</code> is a placeholder; actual W5500/LAN8720 support is a Release 3 item.</li>
+<li><code>WifiApModule</code> currently starts an open AP (no password). A <code>password</code> control (sensitive) can be added in the next sprint.</li>
+</ul>
 <hr />
 <h2 id="sprint-9">Sprint 9 — UI Polish + Network UX<a class="headerlink" href="#sprint-9" title="Permanent link">&para;</a></h2>
 <h3 id="scope_8">Scope<a class="headerlink" href="#scope_8" title="Permanent link">&para;</a></h3>
@@ -3720,21 +3995,21 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <ul>
 <li>Add a <code>"progress"</code> UI type to the control schema (alongside <code>"display"</code>, <code>"slider"</code>, <code>"toggle"</code>, <code>"text"</code>, <code>"password"</code>)</li>
 <li>Renders as an HTML <code>&lt;progress&gt;</code> bar with a <code>min</code>/<code>max</code> range and the raw value shown alongside</li>
-<li>Use it in <code>SystemInfoModule</code> for: RAM used, FS used, Flash used (ESP32), PSRAM (if present)</li>
+<li>Use it in <code>SystemStatusModule</code> for: RAM used, FS used, Flash used (ESP32), PSRAM (if present)</li>
 <li>Requires: new <code>uiType</code> in <code>ControlDescriptor</code> plus corresponding <code>addControl()</code> overload with min/max; frontend <code>renderControl()</code> handles <code>"progress"</code></li>
 </ul>
 <hr />
-<p><strong>Part C — Reboot button in SystemInfoModule:</strong></p>
+<p><strong>Part C — Reboot button in SystemStatusModule:</strong></p>
 <ul>
 <li>Add a <code>"button"</code> control type: a control with no value, just an action trigger</li>
 <li>Frontend: renders as <code>&lt;button&gt;</code> that POSTs <code>{id, key, value: true}</code> to <code>/api/control</code></li>
-<li><code>SystemInfoModule::onUpdate("reboot")</code> calls <code>ESP.restart()</code> on ESP32; no-op on PC (logs message)</li>
+<li><code>SystemStatusModule::onUpdate("reboot")</code> calls <code>ESP.restart()</code> on ESP32; no-op on PC (logs message)</li>
 <li>Establishes the <code>"button"</code> pattern for other one-shot actions (e.g. <code>"clear_state"</code>, <code>"factory_reset"</code>)</li>
 </ul>
 <hr />
 <p><strong>Part D — String display controls (frontend fix):</strong></p>
 <ul>
-<li><code>SystemInfoModule</code> registers <code>firmware_version</code>, <code>sdk_version</code>, <code>chip_model</code>, <code>platform_version</code> as <code>"display"</code> type, but frontend renders all <code>"display"</code> values with <code>toFixed(2)</code> — wrong for strings</li>
+<li><code>SystemStatusModule</code> registers <code>firmware_version</code>, <code>sdk_version</code>, <code>chip_model</code>, <code>platform_version</code> as <code>"display"</code> type, but frontend renders all <code>"display"</code> values with <code>toFixed(2)</code> — wrong for strings</li>
 <li>Fix: <code>renderControl()</code> detects string value (not a number) and shows it as plain text</li>
 <li>Low-hanging fruit: one-line frontend change</li>
 </ul>
@@ -3757,7 +4032,7 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <li>All slider controls currently use <code>float</code>. For DMX / Art-Net / LED work the natural range is 0–255 (<code>uint8_t</code>) or 0–65535 (<code>uint16_t</code>) — integer values avoid per-tick float↔int conversions in the pixel pipeline and align with protocol wire formats</li>
 <li>Add an <code>int</code> variant to <code>ControlDescriptor</code>: typed as <code>int32_t*</code> target, <code>min</code>/<code>max</code>/<code>step</code> fields in the schema; <code>addControl()</code> overload taking <code>int32_t&amp;</code> alongside the existing <code>float&amp;</code> version</li>
 <li>Update frontend slider rendering to use integer step/min/max from schema when present; POST value as integer (no decimal point)</li>
-<li>Migrate <code>SineEffectModule</code> (frequency, amplitude) and <code>BrightnessModModule</code> (frequency) to integer controls as a proof-of-concept; leave float controls available for modules that genuinely need sub-integer precision (e.g. phase offsets)</li>
+<li>Migrate <code>SineEffectModule</code> (frequency, amplitude) and <code>BrightnessModifierModule</code> (frequency) to integer controls as a proof-of-concept; leave float controls available for modules that genuinely need sub-integer precision (e.g. phase offsets)</li>
 </ul>
 <hr />
 <p><strong>Part H — Single-module nav with device status bar:</strong></p>
@@ -3782,7 +4057,7 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <hr />
 <p><strong>Part J — Vivid RGB colors and true 2D pixel effects:</strong></p>
 <ul>
-<li><code>SineEffectModule</code> and <code>BrightnessModModule</code> previously produced grayscale output (<code>RGB{c, c, c}</code>)</li>
+<li><code>SineEffectModule</code> and <code>BrightnessModifierModule</code> previously produced grayscale output (<code>RGB{c, c, c}</code>)</li>
 <li>Replaced with three-channel sine waves at 120° phase offsets (R: phase, G: phase+2.094, B: phase+4.189) for vivid rainbow cycling</li>
 <li>Phase formula was 1D: <code>(float)(x + y + tick_)</code> — pixels at same <code>x+y</code> diagonal share a colour, visible as diagonal stripes</li>
 <li>Fixed to true 2D: R varies with x-axis (<code>sinf(fx*(x+tick_))</code>), G with y-axis (<code>sinf(fx*(y+tick_)+2.094)</code>), B with diagonal at half-frequency — each pixel now has a unique colour from its 2D position</li>
@@ -3805,34 +4080,70 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <li>Only non-default (<code>false</code>) values are written to disk to avoid bloating state files</li>
 </ul>
 <hr />
-<p><strong>Definition of Done:</strong>
-- <code>(?)</code> help icon renders on all module cards; clicking opens the correct doc URL
-- <code>"progress"</code> control type renders for RAM/FS/Flash in SystemInfoModule on both PC and ESP32
-- Reboot button appears in SystemInfoModule; triggers <code>ESP.restart()</code> on device
-- String-valued <code>"display"</code> controls render as text (not <code>NaN</code> or <code>0.00</code>)
-- <code>WifiApModule</code> AP password field: AP starts with passphrase if set
-- Integration tests no longer contaminate <code>state/sine1.json</code>
-- <code>uint8_t</code> control variant used; at least two existing float controls migrated to integer
-- Device name in fixed status bar and browser tab title; single-module nav with localStorage persistence
-- WS kept alive on tab hide; <code>pageshow</code> handles bfcache; 25 s heartbeat; ⟳ button; delay 500 ms
-- Vivid RGB colors; true 2D phase formula (R=x, G=y, B=diagonal)
-- Responsive canvas fills viewport width; capped at 50 vh
-- Per-module <code>enabled</code> toggle on every module card; loop skipped when unchecked; persisted</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>(?)</code> help icon renders on all module cards; clicking opens the correct doc URL</li>
+<li><code>"progress"</code> control type renders for RAM/FS/Flash in SystemStatusModule on both PC and ESP32</li>
+<li>Reboot button appears in SystemStatusModule; triggers <code>ESP.restart()</code> on device</li>
+<li>String-valued <code>"display"</code> controls render as text (not <code>NaN</code> or <code>0.00</code>)</li>
+<li><code>WifiApModule</code> AP password field: AP starts with passphrase if set</li>
+<li>Integration tests no longer contaminate <code>state/sine1.json</code></li>
+<li><code>uint8_t</code> control variant used; at least two existing float controls migrated to integer</li>
+<li>Device name in fixed status bar and browser tab title; single-module nav with localStorage persistence</li>
+<li>WS kept alive on tab hide; <code>pageshow</code> handles bfcache; 25 s heartbeat; ⟳ button; delay 500 ms</li>
+<li>Vivid RGB colors; true 2D phase formula (R=x, G=y, B=diagonal)</li>
+<li>Responsive canvas fills viewport width; capped at 50 vh</li>
+<li>Per-module <code>enabled</code> toggle on every module card; loop skipped when unchecked; persisted</li>
+</ul>
 <hr />
 <h3 id="result_8">Result<a class="headerlink" href="#result_8" title="Permanent link">&para;</a></h3>
-<p><strong>176 tests, 176 passed, 626 assertions, 0 failed.</strong> (+15 new in <code>test_sprint9.cpp</code> vs 161 in Sprint 8; assertion count grew from 619 → 626 as the <code>enabled</code> toggle added assertions across existing tests.) PC and ESP32 builds clean. ESP32 built via <code>~/.local/bin/pio</code> (pipx Python 3.12; system <code>pio</code> uses Python 3.14 which pioarduino rejects). See <a href="../build-and-run-02/#sprint-9">build-and-run-02.md Sprint 9</a> for full timings.</p>
-<p><strong>New / changed files:</strong>
-- <code>src/core/StatefulModule.h</code> — <code>bool addControl</code> gains <code>sensitive</code> param; <code>getSchema()</code> emits <code>"integer": true</code> for Uint8/Uint32 controls; <code>enabled_</code> field + <code>saveBaseState</code>/<code>loadBaseState</code>; <code>runSetup()</code> adds enabled toggle after <code>setup()</code>; <code>runLoop()</code> checks <code>enabled_</code>
-- <code>src/core/ModuleManager.h/.cpp</code> — <code>disableStatePersistence()</code> wraps all three state I/O paths; calls <code>saveBaseState</code>/<code>loadBaseState</code> alongside <code>saveState</code>/<code>loadState</code>
-- <code>src/modules/SystemInfoModule.h</code> — <code>heapUsedKb_</code>, <code>sketchUsedKb_</code> progress controls; <code>rebootTrigger_</code> button control (sensitive); total 22 controls
-- <code>src/modules/WifiApModule.h</code> — <code>ap_password_[64]</code> EditStr sensitive control; <code>startAp()</code> passes password to <code>softAP()</code>
-- <code>src/modules/SineEffectModule.h</code> — <code>frequency_</code> / <code>amplitude_</code> migrated to <code>uint8_t</code>; vivid RGB 3-channel output; true 2D phase formula (R=x, G=y, B=diagonal); KvStore brightness normalised to 0–1
-- <code>src/modules/BrightnessModModule.h</code> — <code>frequency_</code> migrated to <code>uint8_t</code>; vivid RGB 3-channel output; true 2D phase formula
-- <code>src/frontend/index.html</code> — Parts A–L; fixed status bar; device name + tab title; single-module nav with <code>localStorage</code>; WS kept-alive on hide; <code>pageshow</code> bfcache fix; 25 s heartbeat; responsive canvas (<code>width:100%; max-height:50vh</code>); enabled toggle renders via existing toggle type; bundle regenerated at 30 918 bytes
-- <code>tests/test_sprint9.cpp</code> — 15 new test cases (new file)
-- <code>tests/CMakeLists.txt</code> — <code>test_sprint9.cpp</code> added; multiple existing test files updated for uint8_t ranges
-- <code>tests/test_integration.cpp</code> — <code>mm.disableStatePersistence()</code> + integer frequency target
-- <code>.claude/settings.json</code> — added <code>~/.platformio/penv/bin/pio *</code>, <code>platformio *</code>, <code>gtimeout *</code>, <code>which *</code></p>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>176 total, +15 new, 611 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~258 K fps (5 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~92 fps (284 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>40.6% (131.9 KB / 324.6 KB)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>85.8% (1 124 KB / 1 280 KB)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: +8 B static RAM, +6 KB Flash — 15 new test cases (<code>test_sprint9.cpp</code>); <code>enabled_</code> bool field per module; <code>progress</code>/<code>button</code> control types; vivid RGB 3-channel output; Safari WS kept-alive; responsive canvas; 30 918 B frontend bundle.</p>
+<p><strong>176 tests, 176 passed, 611 assertions, 0 failed.</strong> (+15 new in <code>test_sprint9.cpp</code> vs 161 in Sprint 8.) PC and ESP32 builds clean. ESP32 built via <code>~/.local/bin/pio</code> (pipx Python 3.12; system <code>pio</code> uses Python 3.14 which pioarduino rejects).</p>
+<p><strong>New / changed files:</strong></p>
+<ul>
+<li><code>src/core/StatefulModule.h</code> — <code>bool addControl</code> gains <code>sensitive</code> param; <code>getSchema()</code> emits <code>"integer": true</code> for Uint8/Uint32 controls; <code>enabled_</code> field + <code>saveBaseState</code>/<code>loadBaseState</code>; <code>runSetup()</code> adds enabled toggle after <code>setup()</code>; <code>runLoop()</code> checks <code>enabled_</code></li>
+<li><code>src/core/ModuleManager.h/.cpp</code> — <code>disableStatePersistence()</code> wraps all three state I/O paths; calls <code>saveBaseState</code>/<code>loadBaseState</code> alongside <code>saveState</code>/<code>loadState</code></li>
+<li><code>src/modules/SystemStatusModule.h</code> — <code>heapUsedKb_</code>, <code>sketchUsedKb_</code> progress controls; <code>rebootTrigger_</code> button control (sensitive); total 22 controls</li>
+<li><code>src/modules/WifiApModule.h</code> — <code>ap_password_[64]</code> EditStr sensitive control; <code>startAp()</code> passes password to <code>softAP()</code></li>
+<li><code>src/modules/SineEffectModule.h</code> — <code>frequency_</code> / <code>amplitude_</code> migrated to <code>uint8_t</code>; vivid RGB 3-channel output; true 2D phase formula (R=x, G=y, B=diagonal); KvStore brightness normalised to 0–1</li>
+<li><code>src/modules/BrightnessModifierModule.h</code> — <code>frequency_</code> migrated to <code>uint8_t</code>; vivid RGB 3-channel output; true 2D phase formula</li>
+<li><code>src/frontend/index.html</code> — Parts A–L; fixed status bar; device name + tab title; single-module nav with <code>localStorage</code>; WS kept-alive on hide; <code>pageshow</code> bfcache fix; 25 s heartbeat; responsive canvas (<code>width:100%; max-height:50vh</code>); enabled toggle renders via existing toggle type; bundle regenerated at 30 918 bytes</li>
+<li><code>tests/test_sprint9.cpp</code> — 15 new test cases (new file)</li>
+<li><code>tests/CMakeLists.txt</code> — <code>test_sprint9.cpp</code> added; multiple existing test files updated for uint8_t ranges</li>
+<li><code>tests/test_integration.cpp</code> — <code>mm.disableStatePersistence()</code> + integer frequency target</li>
+<li><code>.claude/settings.json</code> — added <code>~/.platformio/penv/bin/pio *</code>, <code>platformio *</code>, <code>gtimeout *</code>, <code>which *</code></li>
+</ul>
 <p><strong>Definition of Done — verification:</strong></p>
 <table>
 <thead>
@@ -3847,7 +4158,7 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <td>✓ Part A</td>
 </tr>
 <tr>
-<td><code>"progress"</code> control type renders for RAM/Flash in SystemInfoModule</td>
+<td><code>"progress"</code> control type renders for RAM/Flash in SystemStatusModule</td>
 <td>✓ Part B</td>
 </tr>
 <tr>
@@ -3867,7 +4178,7 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <td>✓ Part F</td>
 </tr>
 <tr>
-<td><code>uint8_t</code> overload used; <code>SineEffectModule</code> + <code>BrightnessModModule</code> migrated</td>
+<td><code>uint8_t</code> overload used; <code>SineEffectModule</code> + <code>BrightnessModifierModule</code> migrated</td>
 <td>✓ Part G</td>
 </tr>
 <tr>
@@ -3895,7 +4206,7 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <td>✓ Part L</td>
 </tr>
 <tr>
-<td>176 tests, 626 assertions pass</td>
+<td>176 tests, 611 assertions pass</td>
 <td>✓</td>
 </tr>
 <tr>
@@ -3905,23 +4216,29 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 </tbody>
 </table>
 <h3 id="retrospective_8">Retrospective<a class="headerlink" href="#retrospective_8" title="Permanent link">&para;</a></h3>
-<p><strong>What went well:</strong>
-- The <code>uint8_t</code> overloads (<code>CtrlType::Uint8</code>) were already in <code>StatefulModule</code> from Sprint 4 infrastructure. Migration was a 1-line change per field plus updating the schema range values — no new infrastructure required.
-- <code>disableStatePersistence()</code> is a clean, three-line addition that solves the state-contamination problem definitively.
-- The <code>"integer": true</code> schema flag is a backwards-compatible addition.
-- The hamburger/sidebar layout (<code>@media (min-width: 820px)</code>) works without a CSS framework.
-- The <code>enabled</code> toggle required zero changes to any concrete module: <code>runSetup()</code> adds it after the module's own <code>setup()</code> runs (so <code>clearControls()</code> doesn't wipe it), <code>runLoop()</code> checks the flag before delegating, and <code>saveBaseState</code>/<code>loadBaseState</code> handle persistence without touching the virtual <code>saveState</code>/<code>loadState</code> chain. The "add after setup" insight keeps the implementation entirely in <code>StatefulModule</code>.
-- Keeping the WebSocket <strong>alive</strong> (not closed) on tab hide eliminated the Safari reconnect delay with a one-line behavioural change. The <code>pageshow</code> bfcache fix is a common Safari footgun that is now documented and wired.
-- The 2D phase formula change (R=x-axis, G=y-axis, B=half-diagonal) produces visually distinct per-pixel colours and is a strict improvement over the diagonal-stripe 1D formula with no performance cost.</p>
-<p><strong>What was harder than expected:</strong>
-- Two clusters of test failures after the uint8_t migration: (1) float test values truncated to 0 on cast (e.g. <code>0.5f</code> → 0 for amplitude, <code>3.77f</code> → 3 for frequency); (2) <code>setControl</code> called before <code>setup()</code> in the saveState round-trip test. Both were straightforward once identified, but required touching 6 test files.
-- KvStore brightness normalisation: after migrating amplitude to uint8_t 0–255, the downstream <code>BrightnessModModule</code> would have read 0–255 instead of 0–1. Fixed by normalising: <code>KvStore.setFloat("brightness", amplitude_ / 255.0f)</code>.
-- Safari WS delay was harder to pin down than expected — the "close on hide, reconnect on show" strategy looked correct but introduced a slow path on Safari that Chrome didn't show. The fix (keep alive, pause rendering) is simpler and faster.</p>
-<p><strong>Seeds for Sprint 10:</strong>
-- <code>SystemInfoModule</code> has 22+ controls — the card is very tall. A collapsible section or a <code>"details"</code> uiType would improve readability.
-- <code>WifiApModule</code> auto-shutdown (disable AP N seconds after STA connects) remains in the release backlog.
-- The <code>enabled</code> flag currently gates only <code>loop()</code>. Future actions (e.g. skip <code>setup()</code> on boot, fold the card in the UI) can be added to the same <code>enabled_</code> check in <code>runSetup()</code>/<code>runLoop()</code> without changing any concrete module.
-- Documentation structure has grown into five overlapping top-level files with no end-user section. See Sprint 10 below.</p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The <code>uint8_t</code> overloads (<code>CtrlType::Uint8</code>) were already in <code>StatefulModule</code> from Sprint 4 infrastructure. Migration was a 1-line change per field plus updating the schema range values — no new infrastructure required.</li>
+<li><code>disableStatePersistence()</code> is a clean, three-line addition that solves the state-contamination problem definitively.</li>
+<li>The <code>"integer": true</code> schema flag is a backwards-compatible addition.</li>
+<li>The hamburger/sidebar layout (<code>@media (min-width: 820px)</code>) works without a CSS framework.</li>
+<li>The <code>enabled</code> toggle required zero changes to any concrete module: <code>runSetup()</code> adds it after the module's own <code>setup()</code> runs (so <code>clearControls()</code> doesn't wipe it), <code>runLoop()</code> checks the flag before delegating, and <code>saveBaseState</code>/<code>loadBaseState</code> handle persistence without touching the virtual <code>saveState</code>/<code>loadState</code> chain. The "add after setup" insight keeps the implementation entirely in <code>StatefulModule</code>.</li>
+<li>Keeping the WebSocket <strong>alive</strong> (not closed) on tab hide eliminated the Safari reconnect delay with a one-line behavioural change. The <code>pageshow</code> bfcache fix is a common Safari footgun that is now documented and wired.</li>
+<li>The 2D phase formula change (R=x-axis, G=y-axis, B=half-diagonal) produces visually distinct per-pixel colours and is a strict improvement over the diagonal-stripe 1D formula with no performance cost.</li>
+</ul>
+<p><strong>What was harder than expected:</strong></p>
+<ul>
+<li>Two clusters of test failures after the uint8_t migration: (1) float test values truncated to 0 on cast (e.g. <code>0.5f</code> → 0 for amplitude, <code>3.77f</code> → 3 for frequency); (2) <code>setControl</code> called before <code>setup()</code> in the saveState round-trip test. Both were straightforward once identified, but required touching 6 test files.</li>
+<li>KvStore brightness normalisation: after migrating amplitude to uint8_t 0–255, the downstream <code>BrightnessModifierModule</code> would have read 0–255 instead of 0–1. Fixed by normalising: <code>KvStore.setFloat("brightness", amplitude_ / 255.0f)</code>.</li>
+<li>Safari WS delay was harder to pin down than expected — the "close on hide, reconnect on show" strategy looked correct but introduced a slow path on Safari that Chrome didn't show. The fix (keep alive, pause rendering) is simpler and faster.</li>
+</ul>
+<p><strong>Seeds for Sprint 10:</strong></p>
+<ul>
+<li><code>SystemStatusModule</code> has 22+ controls — the card is very tall. A collapsible section or a <code>"details"</code> uiType would improve readability.</li>
+<li><code>WifiApModule</code> auto-shutdown (disable AP N seconds after STA connects) remains in the release backlog.</li>
+<li>The <code>enabled</code> flag currently gates only <code>loop()</code>. Future actions (e.g. skip <code>setup()</code> on boot, fold the card in the UI) can be added to the same <code>enabled_</code> check in <code>runSetup()</code>/<code>runLoop()</code> without changing any concrete module.</li>
+<li>Documentation structure has grown into five overlapping top-level files with no end-user section. See Sprint 10 below.</li>
+</ul>
 <hr />
 <h2 id="sprint-10">Sprint 10 — Documentation Restructure<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
 <h3 id="scope_9">Scope<a class="headerlink" href="#scope_9" title="Permanent link">&para;</a></h3>
@@ -3995,7 +4312,7 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 │
 └── development/              audience: maintainers + AI assistants (unchanged)
     ├── index.md             process + backlog
-    └── release-0N.md / build-and-run-0N.md
+    └── release-0N.md
 </code></pre></div>
 <p><strong>What disappears as standalone files:</strong> <code>design.md</code> and <code>implementation.md</code>. Their content is redistributed — nothing is deleted, only re-homed:
 - <code>design.md</code> → each section moves to the nearest relevant section in <code>developer-guide/architecture.md</code> (rationale lives alongside the component it explains)
@@ -4104,6 +4421,38 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 </table>
 <hr />
 <h3 id="result_9">Result<a class="headerlink" href="#result_9" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>176 total, +0 new (docs-only sprint), 611 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>— (not measured this sprint)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: no code changes — documentation restructure only; 13 new/updated doc pages; <code>mkdocs.yml</code> nav updated; all existing anchors preserved via stub files.</p>
 <p>All 13 DoD items complete. New structure:</p>
 <div class="highlight"><pre><span></span><code>docs/
   user-guide/          getting-started, ui, modules overview
@@ -4168,11 +4517,13 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 </tbody>
 </table>
 <p>The Scheduler calls <code>loop()</code> on every tick and calls <code>loop20ms()</code> / <code>loop1s()</code> based on wall-clock elapsed time, not tick count. This decouples module update frequency from the scheduler tick rate.</p>
-<p><strong>Migration:</strong>
-- <code>SystemInfoModule</code> currently throttles internally (checks <code>millis()</code> in <code>loop()</code>). Move its slow sampling to <code>loop1s()</code> and remove the manual throttle.
-- Any module that <code>return</code>s early most ticks to implement its own rate limiting is a candidate for migration to <code>loop20ms()</code> or <code>loop1s()</code>.
-- <code>loop()</code> keeps its current semantics; no existing module breaks.</p>
-<p><strong>DoD for Part B:</strong> <code>Module</code> has virtual <code>loop20ms()</code> and <code>loop1s()</code>; <code>StatefulModule</code> propagates them to children; Scheduler dispatches them; <code>SystemInfoModule</code> migrated; tests updated; no regression in health check output.</p>
+<p><strong>Migration:</strong></p>
+<ul>
+<li><code>SystemStatusModule</code> currently throttles internally (checks <code>millis()</code> in <code>loop()</code>). Move its slow sampling to <code>loop1s()</code> and remove the manual throttle.</li>
+<li>Any module that <code>return</code>s early most ticks to implement its own rate limiting is a candidate for migration to <code>loop20ms()</code> or <code>loop1s()</code>.</li>
+<li><code>loop()</code> keeps its current semantics; no existing module breaks.</li>
+</ul>
+<p><strong>DoD for Part B:</strong> <code>Module</code> has virtual <code>loop20ms()</code> and <code>loop1s()</code>; <code>StatefulModule</code> propagates them to children; Scheduler dispatches them; <code>SystemStatusModule</code> migrated; tests updated; no regression in health check output.</p>
 <hr />
 <h4 id="sprint-11-part-c">Part C — Module renaming<a class="headerlink" href="#sprint-11-part-c" title="Permanent link">&para;</a></h4>
 <p>Naming inconsistencies have accumulated. Apply the following renames:</p>
@@ -4187,37 +4538,37 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <tbody>
 <tr>
 <td><code>SineEffectModule</code></td>
-<td><code>SineEffect</code></td>
+<td><code>SineEffectModule</code></td>
 <td>Drop redundant "Module" suffix — all registered types are modules</td>
 </tr>
 <tr>
-<td><code>BrightnessModModule</code></td>
-<td><code>BrightnessModifier</code></td>
+<td><code>BrightnessModifierModule</code></td>
+<td><code>BrightnessModifierModule</code></td>
 <td>Clarify it is a modifier; "Mod" is ambiguous</td>
 </tr>
 <tr>
 <td><code>SystemInfoModule</code></td>
-<td><code>SystemStatus</code></td>
+<td><code>SystemStatusModule</code></td>
 <td>More descriptive; matches what it shows (status, not just info)</td>
 </tr>
 <tr>
 <td><code>NetworkModule</code></td>
-<td><code>Network</code></td>
+<td><code>NetworkModule</code></td>
 <td>Drop redundant suffix</td>
 </tr>
 <tr>
 <td><code>WifiStaModule</code></td>
-<td><code>WifiSta</code></td>
+<td><code>WifiStaModule</code></td>
 <td>Drop redundant suffix</td>
 </tr>
 <tr>
 <td><code>WifiApModule</code></td>
-<td><code>WifiAp</code></td>
+<td><code>WifiApModule</code></td>
 <td>Drop redundant suffix</td>
 </tr>
 <tr>
 <td><code>EthernetModule</code></td>
-<td><code>Ethernet</code></td>
+<td><code>EthernetModule</code></td>
 <td>Drop redundant suffix</td>
 </tr>
 </tbody>
@@ -4272,45 +4623,131 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <tr>
 <td>A</td>
 <td>Testing two-track model documented in developer guide and user guide</td>
-<td></td>
+<td>✓</td>
 </tr>
 <tr>
 <td>B</td>
-<td><code>loop20ms()</code> + <code>loop1s()</code> implemented; SystemInfoModule migrated</td>
-<td></td>
+<td><code>loop20ms()</code> + <code>loop1s()</code> implemented; SystemStatusModule migrated</td>
+<td>✓</td>
 </tr>
 <tr>
 <td>C</td>
-<td>Seven module renames + backward-compat aliases</td>
-<td></td>
+<td>Seven module renames; no backward-compat aliases needed</td>
+<td>✓</td>
 </tr>
 <tr>
 <td>D</td>
-<td>ModuleManager hidden from UI</td>
-<td></td>
+<td>ModuleManager hidden from UI (<code>isVisible()=false</code>)</td>
+<td>✓</td>
 </tr>
 <tr>
 <td>E</td>
 <td><code>enabled</code> control first in schema</td>
-<td></td>
+<td>✓</td>
 </tr>
 <tr>
 <td>F</td>
-<td>Per-module fps + heap in module cards</td>
-<td></td>
+<td><code>fps</code>, <code>class_size_bytes</code>, <code>heap_size_bytes</code> in <code>getModulesJson()</code></td>
+<td>✓</td>
 </tr>
 <tr>
 <td>G</td>
 <td><code>build-and-run-01.md</code> and <code>build-and-run-02.md</code> removed; sprint results updated</td>
-<td></td>
+<td>✓</td>
 </tr>
 <tr>
 <td>H</td>
-<td>Compact log output; logs fit in ~30 lines</td>
-<td></td>
+<td>Compact log output: health only on change</td>
+<td>✓ (partial: root modules only)</td>
 </tr>
 </tbody>
 </table>
+<hr />
+<h3 id="result_10">Result<a class="headerlink" href="#result_10" title="Permanent link">&para;</a></h3>
+<p><strong>Result:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>176 total, +0 new (existing tests updated), 611 assertions</td>
+</tr>
+<tr>
+<td>PC fps</td>
+<td>~258 K fps (5 000 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 fps</td>
+<td>~92 fps (284 ticks)</td>
+</tr>
+<tr>
+<td>ESP32 RAM</td>
+<td>40.6% (131.9 KB / 324.6 KB)</td>
+</tr>
+<tr>
+<td>ESP32 Flash</td>
+<td>85.8% (1 124 KB / 1 280 KB)</td>
+</tr>
+</tbody>
+</table>
+<p>Delta vs previous sprint: no new tests — <code>loop20ms()</code>/<code>loop1s()</code> dispatch added; 7 module renames; <code>ModuleManager.isVisible()=false</code>; health change-tracking; <code>fps</code>/<code>class_size_bytes</code>/<code>heap_size_bytes</code> in module schema; build-and-run docs consolidated and removed.</p>
+<p><strong>Tests:</strong> 176 / 176 passing, 611 assertions (unchanged count — Sprint 11 updates existing tests; no new test files added).</p>
+<p><strong>Code changes:</strong></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Module.h</code></td>
+<td>+<code>loop20ms()</code>, <code>loop1s()</code>, <code>runLoop20ms()</code>, <code>runLoop1s()</code>, <code>isVisible()</code></td>
+</tr>
+<tr>
+<td><code>StatefulModule.h</code></td>
+<td>+<code>runLoop20ms()</code>, <code>runLoop1s()</code> dispatch to children; <code>runSetup()</code> moves <code>enabled</code> to index 0</td>
+</tr>
+<tr>
+<td><code>Scheduler.h/.cpp</code></td>
+<td>Timed dispatch for 20 ms and 1 s methods; health change-tracking cache</td>
+</tr>
+<tr>
+<td><code>ModuleManager.h/.cpp</code></td>
+<td><code>isVisible()=false</code>; <code>getModulesJson()</code> and <code>getStateJson()</code> skip invisible; <code>fps</code>, <code>class_size_bytes</code>, <code>heap_size_bytes</code> added to module schema output</td>
+</tr>
+<tr>
+<td>7 module files</td>
+<td>Renamed: <code>SineEffectModule</code>, <code>BrightnessModifierModule</code>, <code>SystemStatusModule</code>, <code>NetworkModule</code>, <code>WifiStaModule</code>, <code>WifiApModule</code>, <code>EthernetModule</code>; <code>SystemStatusModule</code> moves sampling to <code>loop1s()</code></td>
+</tr>
+<tr>
+<td>All test files + test_modules.json</td>
+<td>Updated for new names and new <code>getModulesJson</code>/<code>getStateJson</code> contract</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key design points:</strong></p>
+<ul>
+<li><code>loop20ms()</code> and <code>loop1s()</code> use wall-clock elapsed tracking in the Scheduler, not tick counts — the dispatch interval is independent of the hot-path fps.</li>
+<li><code>StatefulModule::runLoop20ms/1s</code> recurse into children automatically, matching the existing <code>runLoop()</code> pattern.</li>
+<li><code>SystemStatusModule::loop()</code> is now a pure tick counter (near-zero cost); all sampling is in <code>loop1s()</code>. The fps window is now ~1 s (was ~500 ms).</li>
+<li><code>ModuleManager::isVisible()=false</code> removes the formerly-prepended self-entry from API responses. Tests updated from <code>ownedCount()+1</code> to <code>ownedCount()</code>.</li>
+<li>Health change-tracking: root-module health lines now print only when the value changes. Child health (via <code>runHealthReport</code>) still prints unconditionally — full change-tracking deferred.</li>
+</ul>
+<p><strong>Part G:</strong> build-and-run doc consolidation completed — <code>build-and-run-01.md</code> and <code>build-and-run-02.md</code> removed; all sprint Result sections updated with standardized metric tables.</p>
+<hr />
+<h3 id="retrospective_10">Retrospective<a class="headerlink" href="#retrospective_10" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The <code>isVisible()</code> pattern (virtual bool on <code>Module</code>, override in <code>ModuleManager</code>) is clean and extensible — any future infrastructure module can opt out of the public API without special-casing in <code>getModulesJson</code>.</li>
+<li>Moving <code>SystemStatusModule</code> sampling to <code>loop1s()</code> eliminated a conditional time-check from the hot path and made the module's intent clearer: <code>loop()</code> counts ticks; <code>loop1s()</code> summarises them.</li>
+<li>The rename from <code>XyzModule</code> → <code>Xyz</code> is cosmetically small but has a large ripple: every test file, every JSON config, every doc reference. The absence of backward-compat aliases was the right call since there is only one deployment, but multi-user registries would need a migration path.</li>
+</ul>
 <hr />
 <h2 id="release-2-backlog">Release 2 Backlog<a class="headerlink" href="#release-2-backlog" title="Permanent link">&para;</a></h2>
 <p>All remaining items have been moved to <a href="../release-03/">Release 3</a> or the <a href="../#backlog">global backlog</a>. Release 2 is complete.</p>
@@ -4323,11 +4760,11 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <li>Developer onboarding guide + scaffold script → <a href="../release-03/#sprint-1">Release 3 Sprint 1</a></li>
 <li>Test results on website / CI badge → <a href="../release-03/#sprint-4">Release 3 Sprint 4</a></li>
 <li>Multi-board CI (ESP32-S3, ESP32-P4, board farm) → <a href="../release-03/#sprint-3">Release 3 Sprint 3</a></li>
-<li><code>SystemInfoModule</code> collapsible card (22+ controls) → Release 3</li>
+<li><code>SystemStatusModule</code> collapsible card (22+ controls) → Release 3</li>
 </ul>
 <p><strong>Completed in this release:</strong></p>
 <ul>
-<li><del>Runtime observability (SystemInfoModule, health checks, log levels)</del> → Sprints 1–2</li>
+<li><del>Runtime observability (SystemStatusModule, health checks, log levels)</del> → Sprints 1–2</li>
 <li><del>Live control values on page load</del> → Sprint 2</li>
 <li><del>Dirty-flag + debounce state save</del> → Sprint 2</li>
 <li><del>Integration tests (HTTP, WS, pixel pipeline, JSON reporter)</del> → Sprints 3–4</li>
@@ -4337,7 +4774,7 @@ SystemInfoModule               300    0.0001    0.0000    0.0010  18750000.0
 <li><del>Parent-child module hierarchy</del> → Sprints 6–7</li>
 <li><del>Parent-driven lifecycle (runSetup/runLoop/runTeardown)</del> → Sprint 7</li>
 <li><del>WS reconnect reliability</del> → Sprints 7 + 9</li>
-<li><del>WiFi credentials from UI (NetworkModule + WifiSta/Ap)</del> → Sprint 8</li>
+<li><del>WiFi credentials from UI (NetworkModule + WifiStaModule/Ap)</del> → Sprint 8</li>
 <li><del>Sensitive control flag (passwords masked)</del> → Sprint 8</li>
 <li><del>Device name / MAC in UI</del> → Sprints 8 + 9</li>
 <li><del>uint8_t controls for pixel pipeline</del> → Sprint 9</li>

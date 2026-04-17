@@ -29,7 +29,7 @@
     
     
       
-        <title>BrightnessModModule - projectMM</title>
+        <title>BrightnessModifierModule - projectMM</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#brightnessmodmodule" class="md-skip">
+        <a href="#brightnessmodifiermodule" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              BrightnessModModule
+              BrightnessModifierModule
             
           </span>
         </div>
@@ -763,7 +763,7 @@
   <span class="md-ellipsis">
     
   
-    BrightnessModModule
+    BrightnessModifierModule
   
 
     
@@ -781,7 +781,7 @@
   <span class="md-ellipsis">
     
   
-    BrightnessModModule
+    BrightnessModifierModule
   
 
     
@@ -1277,34 +1277,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../development/build-and-run-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../development/release-02/" class="md-nav__link">
         
   
@@ -1313,34 +1285,6 @@
     
   
     Release 2 — Observable, Hierarchical, and Network-Ready
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../development/build-and-run-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Build and Runtime Results
   
 
     
@@ -1512,10 +1456,10 @@
   
 
 
-<h1 id="brightnessmodmodule">BrightnessModModule<a class="headerlink" href="#brightnessmodmodule" title="Permanent link">&para;</a></h1>
-<p><code>BrightnessModModule</code> is a <strong>modifier</strong> — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the <a href="../key-value/">Key/Value Store</a> each tick. Modifiers read from one source and write a modified version into their own ProducerLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via <code>ConsumerLayer</code>.</p>
+<h1 id="brightnessmodifiermodule">BrightnessModifierModule<a class="headerlink" href="#brightnessmodifiermodule" title="Permanent link">&para;</a></h1>
+<p><code>BrightnessModifierModule</code> is a <strong>modifier</strong> — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the <a href="../key-value/">Key/Value Store</a> each tick. Modifiers read from one source and write a modified version into their own ProducerLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via <code>ConsumerLayer</code>.</p>
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
-<p><code>SineEffectModule</code> publishes its current amplitude as a float under the key <code>"brightness"</code> after each <code>loop()</code>. <code>BrightnessModModule</code> reads that scalar and applies it as a multiplier to its own sine output. The two effects run at independent frequencies; their pixels are blended pixel-wise in a shared <code>ConsumerLayer</code>.</p>
+<p><code>SineEffectModule</code> publishes its current amplitude as a float under the key <code>"brightness"</code> after each <code>loop()</code>. <code>BrightnessModifierModule</code> reads that scalar and applies it as a multiplier to its own sine output. The two effects run at independent frequencies; their pixels are blended pixel-wise in a shared <code>ConsumerLayer</code>.</p>
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1551,7 +1495,7 @@
 <h2 id="wiring">Wiring<a class="headerlink" href="#wiring" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;brightness1&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;BrightnessModModule&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;BrightnessModifierModule&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;frequency&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;ProducerLayer id&gt;&quot;</span><span class="w"> </span><span class="p">}</span>
 <span class="p">}</span>
@@ -1578,14 +1522,14 @@
 </table>
 <p>Published by <code>SineEffectModule::loop()</code>. Absent on the first tick if <code>SineEffectModule</code> has not yet run.</p>
 <h2 id="multi-producer-blending">Multi-producer blending<a class="headerlink" href="#multi-producer-blending" title="Permanent link">&para;</a></h2>
-<p>To blend <code>BrightnessModModule</code> output with <code>SineEffectModule</code> output, wire both their <code>ProducerLayer</code>s to a single <code>ConsumerLayer</code> using distinct input key names:</p>
+<p>To blend <code>BrightnessModifierModule</code> output with <code>SineEffectModule</code> output, wire both their <code>ProducerLayer</code>s to a single <code>ConsumerLayer</code> using distinct input key names:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ConsumerLayer&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w">  </span><span class="s2">&quot;&lt;producer for SineEffectModule&gt;&quot;</span><span class="p">,</span>
-<span class="w">    </span><span class="nt">&quot;source2&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;producer for BrightnessModModule&gt;&quot;</span>
+<span class="w">    </span><span class="nt">&quot;source2&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;producer for BrightnessModifierModule&gt;&quot;</span>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1599,7 +1543,7 @@ pixel      = (uint8_t)(scaled * 255.0f)
 <p>When <code>brightness == 0</code> all pixels are black. When <code>brightness == 1</code> the output is a full-range sine wave.</p>
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/BrightnessModModule.h">src/modules/BrightnessModModule.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/BrightnessModifierModule.h">src/modules/BrightnessModifierModule.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_brightness_mod.cpp">tests/test_brightness_mod.cpp</a></li>
 </ul>
 

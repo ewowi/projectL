@@ -738,7 +738,7 @@
   <span class="md-ellipsis">
     
   
-    BrightnessModModule
+    BrightnessModifierModule
   
 
     
@@ -1137,34 +1137,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../development/build-and-run-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../development/release-02/" class="md-nav__link">
         
   
@@ -1173,34 +1145,6 @@
     
   
     Release 2 — Observable, Hierarchical, and Network-Ready
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../development/build-and-run-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Build and Runtime Results
   
 
     
@@ -1377,21 +1321,21 @@
 <li><strong><a href="producer-layer/">ProducerLayer</a></strong> — owns a double-buffered pixel array that effect modules write into. Child modules (effects) are registered under a ProducerLayer via <code>parent_id</code> and have their <code>loop()</code> triggered by the parent's dispatch.</li>
 <li><strong><a href="consumer-layer/">ConsumerLayer</a></strong> — blends all registered ProducerLayers into its own buffer each tick. Drivers and preview modules read from a ConsumerLayer.</li>
 <li><strong><a href="sine-effect-module/">SineEffectModule</a></strong> (<code>effect</code>) — a 2D sine wave that writes colored RGB values (R=x-axis, G=y-axis, B=diagonal) into a ProducerLayer. Controls: <code>frequency</code>, <code>amplitude</code>.</li>
-<li><strong><a href="brightness-mod-module/">BrightnessModModule</a></strong> (<code>modifier</code>, will be renamed <code>BrightnessModifier</code> in Sprint 11) — reads a brightness scalar from the KvStore and applies it to a sine-wave pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.</li>
+<li><strong><a href="brightness-mod-module/">BrightnessModifierModule</a></strong> (<code>modifier</code>, will be renamed <code>BrightnessModifierModule</code> in Sprint 11) — reads a brightness scalar from the KvStore and applies it to a sine-wave pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.</li>
 <li><strong><a href="preview-module/">PreviewModule</a></strong> — reads the blended output from a ConsumerLayer and streams it to the browser's WebGL canvas via WebSocket binary frames.</li>
 </ul>
 <hr />
 <h2 id="system-modules">System modules<a class="headerlink" href="#system-modules" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><a href="system-info-module/">SystemInfoModule</a></strong> (<code>system</code>, permanent) — samples heap usage, tick fps, core temperature, uptime, and device name every 500 ms; exposes them as live read-only display controls.</li>
+<li><strong><a href="system-info-module/">SystemStatusModule</a></strong> (<code>system</code>, permanent) — samples heap usage, tick fps, core temperature, uptime, and device name every 500 ms; exposes them as live read-only display controls.</li>
 </ul>
 <hr />
 <h2 id="network-modules-esp32">Network modules (ESP32)<a class="headerlink" href="#network-modules-esp32" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>NetworkModule</strong> (<code>network</code>, permanent on WiFi-capable ESP32) — top-level parent module for all network transports. Owns <code>WifiStaModule</code>, <code>WifiApModule</code>, and optionally <code>EthernetModule</code> as children. Manages the overall connection state.</li>
-<li><strong>WifiStaModule</strong> (<code>network</code>, child of NetworkModule) — manages the ESP32 station (STA) connection to a known Wi-Fi network. Credentials (SSID, password) are entered via the UI and stored in LittleFS.</li>
-<li><strong>WifiApModule</strong> (<code>network</code>, child of NetworkModule) — manages the ESP32 soft access point (AP). Active by default; gives the device its own <code>MM-XXXX</code> network and the <code>http://4.3.2.1</code> entry point.</li>
-<li><strong>EthernetModule</strong> (<code>network</code>, child of NetworkModule, stub) — placeholder for a future W5500/LAN8720 wired Ethernet connection. Real implementation deferred to Release 3.</li>
+<li><strong>Network</strong> (<code>network</code>, permanent on WiFi-capable ESP32) — top-level parent module for all network transports. Owns <code>WifiStaModule</code>, <code>WifiApModule</code>, and optionally <code>EthernetModule</code> as children. Manages the overall connection state.</li>
+<li><strong>WifiStaModule</strong> (<code>network</code>, child of Network) — manages the ESP32 station (STA) connection to a known Wi-Fi network. Credentials (SSID, password) are entered via the UI and stored in LittleFS.</li>
+<li><strong>WifiApModule</strong> (<code>network</code>, child of Network) — manages the ESP32 soft access point (AP). Active by default; gives the device its own <code>MM-XXXX</code> network and the <code>http://4.3.2.1</code> entry point.</li>
+<li><strong>EthernetModule</strong> (<code>network</code>, child of Network, stub) — placeholder for a future W5500/LAN8720 wired EthernetModule connection. Real implementation deferred to Release 3.</li>
 </ul>
 <hr />
 <h2 id="shared-infrastructure">Shared infrastructure<a class="headerlink" href="#shared-infrastructure" title="Permanent link">&para;</a></h2>

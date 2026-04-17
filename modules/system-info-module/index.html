@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#systeminfomodule" class="md-skip">
+        <a href="#systemstatusmodule" class="md-skip">
           Skip to content
         </a>
       
@@ -754,7 +754,7 @@
   <span class="md-ellipsis">
     
   
-    BrightnessModModule
+    BrightnessModifierModule
   
 
     
@@ -886,10 +886,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#dynamic-updated-every-500-ms" class="md-nav__link">
+  <a href="#dynamic-updated-every-1-s-via-loop1s" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dynamic — updated every ~500 ms
+        Dynamic — updated every ~1 s (via loop1s())
       
     </span>
   </a>
@@ -935,10 +935,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-cannot-be-matched-from-moonlights-systemstatus" class="md-nav__link">
+  <a href="#what-cannot-be-matched-from-moonlights-systemstatusmodule" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What cannot be matched from MoonLight's SystemStatus
+        What cannot be matched from MoonLight's SystemStatusModule
       
     </span>
   </a>
@@ -1316,34 +1316,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../development/build-and-run-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../development/release-02/" class="md-nav__link">
         
   
@@ -1352,34 +1324,6 @@
     
   
     Release 2 — Observable, Hierarchical, and Network-Ready
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../development/build-and-run-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Build and Runtime Results
   
 
     
@@ -1478,10 +1422,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#dynamic-updated-every-500-ms" class="md-nav__link">
+  <a href="#dynamic-updated-every-1-s-via-loop1s" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Dynamic — updated every ~500 ms
+        Dynamic — updated every ~1 s (via loop1s())
       
     </span>
   </a>
@@ -1527,10 +1471,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-cannot-be-matched-from-moonlights-systemstatus" class="md-nav__link">
+  <a href="#what-cannot-be-matched-from-moonlights-systemstatusmodule" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What cannot be matched from MoonLight's SystemStatus
+        What cannot be matched from MoonLight's SystemStatusModule
       
     </span>
   </a>
@@ -1590,18 +1534,18 @@
   
 
 
-<h1 id="systeminfomodule">SystemInfoModule<a class="headerlink" href="#systeminfomodule" title="Permanent link">&para;</a></h1>
+<h1 id="systemstatusmodule">SystemStatusModule<a class="headerlink" href="#systemstatusmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
 <p>Exposes runtime system metrics as live display controls in the frontend. Introduced in <a href="../../development/release-02/#sprint-1-runtime-observability">Release 2, Sprint 1</a>.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p>On each <code>loop()</code> call, <code>SystemInfoModule</code> checks whether 500 ms have elapsed since the last sample. When they have, it queries heap usage and computes a live fps value from the tick counter delta, then updates four read-only display controls that the frontend renders as green text.</p>
+<p><code>SystemStatusModule</code> counts hot-path ticks in <code>loop()</code> and samples system metrics in <code>loop1s()</code> (called by the Scheduler at ~1 Hz). Each sample queries heap usage and computes a live fps value from the tick counter delta since the previous sample, then updates read-only display controls that the frontend renders as green text.</p>
 <p>No state is persisted — all values are runtime-only metrics.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <p>All controls are <code>display</code> type — rendered as read-only green text in the frontend, live-updated via WebSocket, never POST'd.</p>
-<h3 id="dynamic-updated-every-500-ms">Dynamic — updated every ~500 ms<a class="headerlink" href="#dynamic-updated-every-500-ms" title="Permanent link">&para;</a></h3>
+<h3 id="dynamic-updated-every-1-s-via-loop1s">Dynamic — updated every ~1 s (via <code>loop1s()</code>)<a class="headerlink" href="#dynamic-updated-every-1-s-via-loop1s" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -1613,7 +1557,7 @@
 <tbody>
 <tr>
 <td><code>fps</code></td>
-<td>Tick rate over the last 500 ms sample window</td>
+<td>Tick rate over the last ~1 s sample window</td>
 <td>✓</td>
 </tr>
 <tr>
@@ -1729,11 +1673,11 @@
 </table>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p><strong>ESP32:</strong> <code>heap_min_kb</code> uses <code>heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)</code> — this is an ESP-IDF heap scan that walks the free-block list. It takes ~10 ms on the very first call (during startup), settling to ~0.3 ms avg thereafter. This causes a <code>max_ms</code> spike of ~10 ms for <code>SystemInfoModule</code> in the first timing report, which is expected and not a concern.</p>
+<p><strong>ESP32:</strong> <code>heap_min_kb</code> uses <code>heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)</code> — this is an ESP-IDF heap scan that walks the free-block list. It takes ~10 ms on the very first call (during startup), settling to ~0.3 ms avg thereafter. This causes a <code>max_ms</code> spike of ~10 ms for <code>SystemStatusModule</code> in the first timing report, which is expected and not a concern.</p>
 <p><strong>PC:</strong> <code>heap_min_kb</code> is always 0.0 — reliable minimum-free tracking is not available cross-platform.</p>
 <hr />
-<h2 id="what-cannot-be-matched-from-moonlights-systemstatus">What cannot be matched from MoonLight's SystemStatus<a class="headerlink" href="#what-cannot-be-matched-from-moonlights-systemstatus" title="Permanent link">&para;</a></h2>
-<p>The following fields from <code>MoonLight/lib/framework/SystemStatus.cpp</code> are <strong>not</strong> included because they are framework-specific or require data not available at runtime:</p>
+<h2 id="what-cannot-be-matched-from-moonlights-systemstatusmodule">What cannot be matched from MoonLight's SystemStatusModule<a class="headerlink" href="#what-cannot-be-matched-from-moonlights-systemstatusmodule" title="Permanent link">&para;</a></h2>
+<p>The following fields from <code>MoonLight/lib/framework/SystemStatusModule.cpp</code> are <strong>not</strong> included because they are framework-specific or require data not available at runtime:</p>
 <table>
 <thead>
 <tr>
@@ -1811,11 +1755,11 @@
 <h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
 <p><strong>ESP32 (Sprint 1c, 16×16, 18 controls):</strong> avg 0.011 ms, max 0.41 ms (500 ms sample gate), ~88 K fps own. Tick rate with all modules: ~145 fps at 1 000 ticks, ~133 fps at 2 000 ticks.</p>
 <p><strong>PC (Sprint 1c, 16×16, <code>--count 5000</code>, 18 controls):</strong> avg 0.0001 ms, ~14 M fps own. Adds negligible overhead.</p>
-<p>See <a href="../../development/build-and-run-02/">Release 2 build and runtime results</a> for full tables and sprint-by-sprint comparison.</p>
+<p>See <a href="../../development/release-02/">Release 2 — Observable, Hierarchical, and Network-Ready</a> for sprint-by-sprint results and comparisons.</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/SystemInfoModule.h">src/modules/SystemInfoModule.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/SystemStatusModule.h">src/modules/SystemStatusModule.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/core/MemoryStats.h">src/core/MemoryStats.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/core/Logger.h">src/core/Logger.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_system_info.cpp">tests/test_system_info.cpp</a></li>

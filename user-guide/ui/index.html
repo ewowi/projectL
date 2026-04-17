@@ -948,7 +948,7 @@
   <span class="md-ellipsis">
     
   
-    BrightnessModModule
+    BrightnessModifierModule
   
 
     
@@ -1347,34 +1347,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../development/build-and-run-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Build and Runtime Results
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../development/release-02/" class="md-nav__link">
         
   
@@ -1383,34 +1355,6 @@
     
   
     Release 2 — Observable, Hierarchical, and Network-Ready
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../development/build-and-run-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Build and Runtime Results
   
 
     
@@ -1671,7 +1615,7 @@
 <tbody>
 <tr>
 <td><strong>Device name</strong></td>
-<td>The name set in SystemInfoModule (<code>name</code> control). Defaults to <code>projectMM</code>.</td>
+<td>The name set in SystemStatusModule (<code>name</code> control). Defaults to <code>projectMM</code>.</td>
 </tr>
 <tr>
 <td><strong>WebSocket dot</strong></td>
@@ -1756,11 +1700,11 @@
 <ol>
 <li>Sends <code>DELETE /api/modules/&lt;id&gt;</code> to the server.</li>
 <li>If the module has children, the request fails — remove children first.</li>
-<li>If the module is permanent (e.g. <code>SystemInfoModule</code>), the request fails.</li>
+<li>If the module is permanent (e.g. <code>SystemStatusModule</code>), the request fails.</li>
 </ol>
 <hr />
 <h2 id="reboot-button">Reboot Button<a class="headerlink" href="#reboot-button" title="Permanent link">&para;</a></h2>
-<p>The SystemInfoModule card includes a <strong>Reboot</strong> button. On ESP32 this triggers a hardware reset; on PC it exits the process.</p>
+<p>The SystemStatusModule card includes a <strong>Reboot</strong> button. On ESP32 this triggers a hardware reset; on PC it exits the process.</p>
 <hr />
 <h2 id="websocket-reconnect-behaviour">WebSocket reconnect behaviour<a class="headerlink" href="#websocket-reconnect-behaviour" title="Permanent link">&para;</a></h2>
 <ul>
