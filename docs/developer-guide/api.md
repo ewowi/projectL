@@ -8,7 +8,7 @@
 
 | Platform | HTTP base | WebSocket |
 |---|---|---|
-| ESP32 in AP mode | `http://192.168.4.1` (port 80) | `ws://192.168.4.1:81` |
+| ESP32 in AP mode | `http://4.3.2.1` (port 80) | `ws://4.3.2.1:81` |
 | ESP32 after STA joins | `http://<device-ip>` (port 80) | `ws://<device-ip>:81` |
 | PC / rPi | `http://localhost:80` | `ws://localhost:81` |
 

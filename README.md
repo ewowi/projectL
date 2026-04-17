@@ -83,4 +83,4 @@ The people starting projectMM maintain two existing repositories under [MoonModu
 
 ## License
 
-[GPL-3.0](LICENSE)
+[GPL-3.0](https://github.com/ewowi/projectMM/blob/main/LICENSE)

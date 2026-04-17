@@ -1,6 +1,6 @@
 # BrightnessModModule
 
-`BrightnessModModule` is a second effect module that generates a sine-wave pixel pattern modulated by a brightness scalar it reads from the [Key/Value Store](key-value.md) each tick. It demonstrates cross-module communication via KvStore and multi-producer blending via `ConsumerLayer`.
+`BrightnessModModule` is a **modifier** — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the [Key/Value Store](key-value.md) each tick. Modifiers read from one source and write a modified version into their own ProducerLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via `ConsumerLayer`.
 
 ## Purpose
 
@@ -10,7 +10,8 @@
 
 | Key | UI type | Min | Max | Default | Description |
 |---|---|---|---|---|---|
-| `frequency` | slider | 0.0 | 5.0 | 2.0 | Sine wave spatial frequency (rad/pixel) |
+| `frequency` | slider | 0 | 5 | 2 | Sine wave spatial frequency |
+| `enabled` | toggle | — | — | true | When false, loop() is skipped |
 
 State is persisted to `state/<id>.json` across reboots.
 
@@ -20,7 +21,7 @@ State is persisted to `state/<id>.json` across reboots.
 {
   "id": "brightness1",
   "type": "BrightnessModModule",
-  "props": { "frequency": 2.0 },
+  "props": { "frequency": 2 },
   "inputs": { "layer": "<ProducerLayer id>" }
 }
 ```
@@ -64,21 +65,7 @@ pixel      = (uint8_t)(scaled * 255.0f)
 
 When `brightness == 0` all pixels are black. When `brightness == 1` the output is a full-range sine wave.
 
-## Footprint
+## Source
 
-| Platform | `sizeof` |
-|---|---|
-| PC (64-bit) | 480 B |
-| ESP32 | 308 B |
-
-The `controls_[8]` array in `StatefulModule` dominates the difference between PC and ESP32 pointer widths.
-
-## Health report
-
-```
-tick=42 brightness=0.75 checksum=12345
-```
-
-- `tick` — loop count since last `setup()`
-- `brightness` — last value read from KvStore
-- `checksum` — sum of all pixel R values in the ready channel
+- [src/modules/BrightnessModModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/BrightnessModModule.h)
+- [tests/test_brightness_mod.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_brightness_mod.cpp)

@@ -40,7 +40,7 @@ Connect your phone or laptop to this network.
 
 ### Step 4 — Open the UI
 
-Navigate to **`http://192.168.4.1`** in your browser. You should see the projectMM control panel.
+Navigate to **`http://4.3.2.1`** in your browser. You should see the projectMM control panel.
 
 ### Step 5 — (Optional) Connect to your home Wi-Fi
 

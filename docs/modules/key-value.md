@@ -1,6 +1,6 @@
 # Key/Value Store
 
-The `KvStore` is a fixed-capacity, typed key/value table for inter-module communication beyond Layer references. It lives in `src/core/KvStore.h` and is accessed through a singleton.
+The `KvStore` is a fixed-capacity, typed key/value table for inter-module communication beyond Layer references. It lives in `src/core/KvStore.h` and is accessed through a singleton. The read path is **hot-path optimized**: no heap allocation after `setup()`, constant-time with an FNV-1a hash pre-filter over ≤ 16 entries, and no locking on the single-producer / single-consumer path.
 
 ## Purpose
 

@@ -1262,11 +1262,155 @@ Retired as standalone pages (now stubs): `architecture.md`, `design.md`, `implem
 
 ---
 
+## Sprint 11 — Runtime Quality and Documentation Consolidation {#sprint-11}
+
+### Scope
+
+**Goal:** tighten four areas that accumulated technical debt across sprints: the single-speed `loop()` forcing all modules onto the hot path; inconsistent module naming; verbose and overlapping build-and-run docs; and the absence of an explicit testing philosophy in the documentation.
+
+---
+
+#### Part A — Testing documentation {#sprint-11-part-a}
+
+Add a dedicated testing section to both the user guide and the developer guide that explains our approach as a first-class engineering practice.
+
+**Two distinct testing modes:**
+
+1. **Codebase tests (automated, every commit)** — doctest cases covering module lifecycle, state transitions, output correctness, and boundary conditions. Run as part of CI on every push. These are guardrails: they catch regressions immediately, at every step, before a human reviews the change. The test suite is deliberately non-trivial — tests that only verify compilation are rejected. See [developer-guide/standards.md — Testing](../developer-guide/standards.md#testing).
+
+2. **Runtime tests (device-in-the-loop, per release)** — tests that run against a live projectMM instance (PC or ESP32) by issuing REST API calls for both read and write operations and asserting on the JSON responses. These cover things the unit tests cannot: HTTP server correctness, WebSocket frame delivery, module lifecycle under real timing pressure, and hardware-specific behaviour. Targets: PC (always), ESP32 (per sprint), rPi (future).
+
+The developer guide (`developer-guide/architecture.md` and `developer-guide/standards.md`) should make this two-track model explicit. The user guide should tell end users what to expect: the system is continuously tested, and a health check is visible in the frontend.
+
+**DoD for Part A:** both the developer guide standards.md and the user guide modules/index.md reference the two-track testing model; no duplicate text between them.
+
+---
+
+#### Part B — loop() split: hot path and timed loops {#sprint-11-part-b}
+
+Currently every module's `loop()` runs on the hot path, as fast as possible. This is correct for pixel-producing effects but wrong for modules that do lightweight periodic work (sampling heap, printing health reports, blinking an LED indicator).
+
+**Proposed change:**
+
+Add virtual methods to `Module` (and default no-ops to `StatefulModule`):
+
+| Method | Typical rate | Purpose |
+|---|---|---|
+| `loop()` | As fast as possible (~140K fps on PC, ~109 fps on ESP32) | Hot path: pixel production, sensor reads that must be fresh every frame |
+| `loop20ms()` | ~50 Hz (every 20 ms) | UI-rate work: health report updates, LED blink, debounced state |
+| `loop1s()` | ~1 Hz | Slow polling: temperature sampling, uptime counter, WiFi status |
+
+The Scheduler calls `loop()` on every tick and calls `loop20ms()` / `loop1s()` based on wall-clock elapsed time, not tick count. This decouples module update frequency from the scheduler tick rate.
+
+**Migration:**
+- `SystemInfoModule` currently throttles internally (checks `millis()` in `loop()`). Move its slow sampling to `loop1s()` and remove the manual throttle.
+- Any module that `return`s early most ticks to implement its own rate limiting is a candidate for migration to `loop20ms()` or `loop1s()`.
+- `loop()` keeps its current semantics; no existing module breaks.
+
+**DoD for Part B:** `Module` has virtual `loop20ms()` and `loop1s()`; `StatefulModule` propagates them to children; Scheduler dispatches them; `SystemInfoModule` migrated; tests updated; no regression in health check output.
+
+---
+
+#### Part C — Module renaming {#sprint-11-part-c}
+
+Naming inconsistencies have accumulated. Apply the following renames:
+
+| Old name | New name | Reason |
+|---|---|---|
+| `SineEffectModule` | `SineEffect` | Drop redundant "Module" suffix — all registered types are modules |
+| `BrightnessModModule` | `BrightnessModifier` | Clarify it is a modifier; "Mod" is ambiguous |
+| `SystemInfoModule` | `SystemStatus` | More descriptive; matches what it shows (status, not just info) |
+| `NetworkModule` | `Network` | Drop redundant suffix |
+| `WifiStaModule` | `WifiSta` | Drop redundant suffix |
+| `WifiApModule` | `WifiAp` | Drop redundant suffix |
+| `EthernetModule` | `Ethernet` | Drop redundant suffix |
+
+**DoD for Part C:** all seven renames done in code (class names, `typeName()` return values, file names, `REGISTER_MODULE` calls, tests, docs); `mkdocs build` no new warnings. No backward-compat aliases needed — state files on active devices should be wiped when updating.
+
+---
+
+#### Part D — ModuleManager visibility {#sprint-11-part-d}
+
+`ModuleManager` appears in the frontend module list alongside user-facing modules. It should be hidden — it is infrastructure, not a controllable effect.
+
+**Change:** `ModuleManager` overrides a new virtual `isVisible()` method (default `true`) returning `false`. `getModulesJson()` skips modules where `isVisible()` is false. `getStateJson()` likewise excludes invisible modules from the WebSocket push.
+
+**DoD for Part D:** ModuleManager absent from `GET /api/modules` response and from WS state pushes; it can still be introspected via a dedicated `GET /api/system` endpoint or direct `printSizes()` call; tests updated.
+
+---
+
+#### Part E — Enabled control ordering {#sprint-11-part-e}
+
+Currently `enabled` is registered after `setup()` (to survive the `clearControls()` call inside `setup()`). It therefore appears last in the module's control list, making it easy to miss.
+
+**Change:** after `setup()`, reorder the `controls_` array so the `enabled` entry is moved to position 0. This does not affect any control-access path (all lookups are by key, not index) but changes the serialisation order in `getSchema()`, which the frontend renders top-to-bottom.
+
+**DoD for Part E:** `enabled` is the first control in the JSON schema for every module; tests verify ordering; no behavioral regression.
+
+---
+
+#### Part F — Per-module fps and heap in UI {#sprint-11-part-f}
+
+Each module card should show:
+- **fps** — the module's own tick rate (already available from `Scheduler::getTimings()`). Shown as a compact label, not a full progress bar.
+- **classSize** — static `sizeof` of the module class (from `classSize()`). Reflects the struct cost baked into the binary.
+- **heapSize** — dynamic heap allocated in `setup()` (from `heapSize()`). Reflects buffers, controls side-table, and any other runtime allocation. Both together give the full per-instance cost.
+
+**Change:** add `fps`, `class_size_bytes`, and `heap_size_bytes` to the `getModulesJson()` schema output per module. Frontend renders them as small read-only metadata fields in the module card header, not as controls.
+
+**DoD for Part F:** fps, classSize, and heapSize visible in the module card header for every module; shown live via WS push; not editable.
+
+---
+
+#### Part G — Build-and-run doc consolidation {#sprint-11-part-g}
+
+`build-and-run-01.md` (816 lines) and `build-and-run-02.md` (1786 lines) were created to preserve detailed build output per sprint. Over time they have become verbose and overlap with the Result sections in the release files.
+
+**Change:**
+1. For each sprint in `release-01.md` and `release-02.md` that currently has a thin Result section: condense the key numbers from the corresponding `build-and-run-*.md` section into a single table (assertions, PC fps, ESP32 fps, Flash, RAM) plus one short qualitative paragraph that includes the **deltas** versus the previous sprint (e.g. "+3 KB flash, −0 B RAM, +12 assertions") and a one-sentence interpretation of what drove the change.
+2. Remove `build-and-run-01.md` and `build-and-run-02.md` from `docs/development/` and from `mkdocs.yml`.
+3. Update all cross-links.
+
+The principle: **one table of numbers, one paragraph of analysis, per sprint**. No raw log dumps in the docs.
+
+---
+
+#### Part H — Compact runtime log output {#sprint-11-part-h}
+
+The current `run-pc.log` and `run-esp32.log` files capture verbose output: full timing tables every N ticks, health lines every tick, setup noise for every module. This makes the logs too long to scan and the build-and-run docs feel necessary to explain them.
+
+**Change:** reduce default log verbosity:
+- Health lines: print only when a value changes by more than a threshold (e.g. fps changes by >10%, heap changes by >5%), or on first boot.
+- Timing table: only on explicit `--count` shutdown or on `--verbose`.
+- Module setup lines: only on `--verbose`.
+
+The goal: a clean `run-pc.log` that fits in ~20 lines for a normal startup + steady-state run.
+
+**DoD for Part H:** `run-pc.log` and `run-esp32.log` fit in ~20–30 lines for a standard 1000-tick run; `--verbose` still produces full output; existing tests that match on HEALTH lines still pass.
+
+---
+
+**Definition of Done — Sprint 11:**
+
+| # | Item | Done? |
+|---|---|---|
+| A | Testing two-track model documented in developer guide and user guide | |
+| B | `loop20ms()` + `loop1s()` implemented; SystemInfoModule migrated | |
+| C | Seven module renames + backward-compat aliases | |
+| D | ModuleManager hidden from UI | |
+| E | `enabled` control first in schema | |
+| F | Per-module fps + heap in module cards | |
+| G | `build-and-run-01.md` and `build-and-run-02.md` removed; sprint results updated | |
+| H | Compact log output; logs fit in ~30 lines | |
+
+---
+
 ## Release 2 Backlog
 
 All remaining items have been moved to [Release 3](release-03.md) or the [global backlog](index.md#backlog). Release 2 is complete.
 
 **Moved to Release 3:**
+
 - AP auto-shutdown (disable AP N s after STA connects) → Release 3
 - `ModuleManager` rename (breaking schema key change; migration required) → Release 3
 - Implicit parent injection via `setInput` → Release 3
@@ -1277,6 +1421,7 @@ All remaining items have been moved to [Release 3](release-03.md) or the [global
 - `SystemInfoModule` collapsible card (22+ controls) → Release 3
 
 **Completed in this release:**
+
 - ~~Runtime observability (SystemInfoModule, health checks, log levels)~~ → Sprints 1–2
 - ~~Live control values on page load~~ → Sprint 2
 - ~~Dirty-flag + debounce state save~~ → Sprint 2

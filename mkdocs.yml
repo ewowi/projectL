@@ -72,6 +72,15 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  - pymdownx.tilde
+
+not_in_nav: |
+  architecture.md
+  build.md
+  design.md
+  implementation.md
+  standards-and-guidelines.md
+  modules/index.md
 
 plugins:
   - search

@@ -1,35 +1,44 @@
 # projectMM — Modules
 
-> This section documents each Module: what it does, its controls, and any platform constraints. The module system is described in [architecture.md](../architecture.md); the Module lifecycle in [design.md](../design.md#module-lifecycle).
+> This section documents each Module: what it does, its controls, and any platform constraints. The module system is described in [developer-guide/architecture.md](../developer-guide/architecture.md); the Module lifecycle in the same document under [Module Lifecycle](../developer-guide/architecture.md#module-lifecycle).
 
 ---
 
-## Release 1, Sprint 4 — Pixel Pipeline
+## Core infrastructure
 
-- **[SineEffectModule](sine-effect-module.md)** — a 2D sine effect that writes greyscale RGB values into a ProducerLayer. Controls: `frequency`, `amplitude`.
-- **[PreviewModule](preview-module.md)** — reads the blended output from a ConsumerLayer and logs a frame checksum.
-
-## Release 1, Sprint 5 — Layer Refactor
-
-- **[ProducerLayer](producer-layer.md)** — owns a double-buffered channels array that effects write into.
-- **[ConsumerLayer](consumer-layer.md)** — blends all registered ProducerLayers into its own buffer.
-
-## Release 1, Sprint 9 — Key-Value Store
-
-- **[Key-Value Store](key-value.md)** — a lightweight in-memory key/value store for inter-module communication. Used by `SineEffectModule` to publish `brightness` for downstream modules.
-
-## Release 1, Sprint 10 — BrightnessModModule
-
-- **[BrightnessModModule](brightness-mod-module.md)** — reads a brightness scalar from the KvStore and modulates a ProducerLayer's pixel output.
-
-## Release 2, Sprint 1 — Runtime Observability
-
-- **[SystemInfoModule](system-info-module.md)** — samples heap usage, tick fps, and uptime every 500 ms; exposes them as live read-only display controls in the frontend.
-
-## Release 1, Sprint 7 — ModuleManager and Persistence
-
-- **[StatefulModule](stateful-module.md)** — base class for all modules. Defines the `setProps` / `setInput` / `loadState` / `saveState` contract. All four modules above were migrated to this base in Release 1, Sprint 7.
+- **[StatefulModule](stateful-module.md)** — base class for all modules. Defines the `setProps` / `setInput` / `loadState` / `saveState` / `addControl` contract.
 - **[ModuleManager](module-manager.md)** — runtime orchestrator. Reads `state/modulemanager.json`, instantiates modules via the TypeRegistry, wires data-flow inputs, restores and persists state, and registers modules with the Scheduler.
+
+---
+
+## Pixel pipeline (lights domain)
+
+- **[ProducerLayer](producer-layer.md)** — owns a double-buffered pixel array that effect modules write into. Child modules (effects) are registered under a ProducerLayer via `parent_id` and have their `loop()` triggered by the parent's dispatch.
+- **[ConsumerLayer](consumer-layer.md)** — blends all registered ProducerLayers into its own buffer each tick. Drivers and preview modules read from a ConsumerLayer.
+- **[SineEffectModule](sine-effect-module.md)** (`effect`) — a 2D sine wave that writes colored RGB values (R=x-axis, G=y-axis, B=diagonal) into a ProducerLayer. Controls: `frequency`, `amplitude`.
+- **[BrightnessModModule](brightness-mod-module.md)** (`modifier`, will be renamed `BrightnessModifier` in Sprint 11) — reads a brightness scalar from the KvStore and applies it to a sine-wave pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.
+- **[PreviewModule](preview-module.md)** — reads the blended output from a ConsumerLayer and streams it to the browser's WebGL canvas via WebSocket binary frames.
+
+---
+
+## System modules
+
+- **[SystemInfoModule](system-info-module.md)** (`system`, permanent) — samples heap usage, tick fps, core temperature, uptime, and device name every 500 ms; exposes them as live read-only display controls.
+
+---
+
+## Network modules (ESP32)
+
+- **NetworkModule** (`network`, permanent on WiFi-capable ESP32) — top-level parent module for all network transports. Owns `WifiStaModule`, `WifiApModule`, and optionally `EthernetModule` as children. Manages the overall connection state.
+- **WifiStaModule** (`network`, child of NetworkModule) — manages the ESP32 station (STA) connection to a known Wi-Fi network. Credentials (SSID, password) are entered via the UI and stored in LittleFS.
+- **WifiApModule** (`network`, child of NetworkModule) — manages the ESP32 soft access point (AP). Active by default; gives the device its own `MM-XXXX` network and the `http://4.3.2.1` entry point.
+- **EthernetModule** (`network`, child of NetworkModule, stub) — placeholder for a future W5500/LAN8720 wired Ethernet connection. Real implementation deferred to Release 3.
+
+---
+
+## Shared infrastructure
+
+- **[Key-Value Store](key-value.md)** — hot-path-optimized, fixed-capacity typed key/value table for scalar inter-module communication (brightness levels, beat flags, sensor readings). No wiring required; modules read and write by key name.
 
 ---
 
@@ -42,4 +51,4 @@ Every Module requires, before it can be merged:
 3. A JSON UI schema (`id`, `name`, control definitions).
 4. A footprint report showing it fits within the ESP32 classic budget.
 
-See [Standards and Guidelines](../standards-and-guidelines.md#definition-of-done-for-a-module) for the full checklist.
+See [developer-guide/standards.md — Definition of Done](../developer-guide/standards.md#definition-of-done-for-a-module) for the full checklist.

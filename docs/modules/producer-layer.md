@@ -8,7 +8,7 @@
 
 `ProducerLayer` is a `Module` that owns two `Channel` buffers (the double buffer). An effect calls `acquireWriteBuffer()` to get the current write slot, fills it with pixels, then calls `publish()` to make it visible atomically. A consumer (typically a `ConsumerLayer`) calls `readyChannel()` to get the latest completed frame without a lock.
 
-`ProducerLayer::loop()` is a no-op — the effect that writes into it drives all activity.
+`ProducerLayer::loop()` itself is a no-op. However, because child modules (e.g. `SineEffectModule`) are registered as children of a `ProducerLayer` via `parent_id`, the Scheduler's parent-child dispatch calls each child's `loop()` immediately after the parent. The net effect: the parent's loop costs nothing, and children run in parent-first order within the same tick.
 
 ---
 
