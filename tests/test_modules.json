@@ -18,8 +18,8 @@
   },
   {
     "id": "brightness1",
-    "type": "BrightnessModModule",
-    "props": { "frequency": 2.0 },
+    "type": "BrightnessModifierModule",
+    "props": { "frequency": 2 },
     "inputs": { "layer": "producer2" },
     "parent_id": "producer2"
   },
@@ -38,6 +38,6 @@
   },
   {
     "id": "sysinfo1",
-    "type": "SystemInfoModule"
+    "type": "SystemStatusModule"
   }
 ]

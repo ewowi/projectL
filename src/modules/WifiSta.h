@@ -1,16 +1,12 @@
-// WifiStaModule.h — Sprint 8: WiFi STA (station) mode connection.
+// WifiSta.h — Sprint 8: WiFi STA (station) mode connection.
 //
 // Responsibilities:
 //   - Stores SSID and password (password is sensitive — never broadcast via WS).
 //   - Connects automatically whenever credentials (ssid) are non-empty.
-//     No separate enable toggle: presence of an SSID implies intent to connect.
-//   - Non-blocking connect: WiFi.begin() is called from loop(), status is polled
-//     each tick. No blocking delay — the AP and HTTP server stay alive during
-//     the connect attempt.
-//   - onUpdate("ssid"|"password") sets status to "connecting..." immediately
-//     so the next WS broadcast reflects the change before the WiFi stack resolves.
+//   - Non-blocking connect: WiFi.begin() is called from loop(), status polled each tick.
+//   - onUpdate("ssid"|"password") sets status to "connecting..." immediately.
 //
-// Parent: NetworkModule.
+// Parent: Network.
 // PC build: no-op connect, status_ = "PC (no WiFi)".
 
 #pragma once
@@ -24,7 +20,7 @@
 
 class WifiStaModule : public StatefulModule {
 public:
-    const char* name()     const override { return "WifiStaModule"; }
+    const char* name()     const override { return "WifiSta"; }
     const char* category() const override { return "network"; }
 
     void setup() override {
@@ -43,7 +39,6 @@ public:
             startConnect();
         }
 #ifdef ARDUINO
-        // Poll connection state each tick — non-blocking.
         if (connecting_) {
             if (WiFi.status() == WL_CONNECTED) {
                 strncpy(status_, "connected", sizeof(status_) - 1);
@@ -65,8 +60,6 @@ public:
 
     void onUpdate(const char* key) override {
         if (strcmp(key, "ssid") == 0 || strcmp(key, "password") == 0) {
-            // Immediate user feedback — WS will broadcast this on the next tick
-            // before the actual connect resolves.
             if (ssid_[0] != '\0')
                 strncpy(status_, "connecting...", sizeof(status_) - 1);
             pendingConnect_ = true;
@@ -82,7 +75,7 @@ public:
 
     void saveState(JsonObject state) const override {
         state["ssid"]     = ssid_;
-        state["password"] = password_;  // stored in LittleFS, never broadcast over WS
+        state["password"] = password_;
     }
 
     void healthReport(char* buf, size_t len) const override {
@@ -122,8 +115,6 @@ private:
         WiFi.begin(ssid_, password_);
         connecting_   = true;
         connectStart_ = millis();
-        // status already set to "connecting..." by onUpdate(); set it here too
-        // for the initial connect on setup() before onUpdate() is ever called.
         strncpy(status_, "connecting...", sizeof(status_) - 1);
 #else
         strncpy(status_, "PC (no WiFi)", sizeof(status_) - 1);

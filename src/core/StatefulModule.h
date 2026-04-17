@@ -323,6 +323,12 @@ public:
         setup();
         // Register enabled_ AFTER setup() so module's clearControls() call doesn't wipe it.
         addControl(enabled_, "enabled", "toggle");
+        // Move enabled_ to index 0 so it is always the first control in the UI card.
+        if (controlCount_ > 1) {
+            ControlDescriptor enabledDesc = controls_[controlCount_ - 1];
+            memmove(&controls_[1], &controls_[0], (controlCount_ - 1) * sizeof(ControlDescriptor));
+            controls_[0] = enabledDesc;
+        }
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runSetup();
     }
     void runLoop() override {
@@ -334,6 +340,14 @@ public:
         // Children release their references first (they may point into parent resources).
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runTeardown();
         teardown();
+    }
+    void runLoop20ms() override {
+        loop20ms();
+        for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop20ms();
+    }
+    void runLoop1s() override {
+        loop1s();
+        for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop1s();
     }
     void runHealthReport(char* buf, size_t len) const override {
         // Print each child's health report, then recurse into grandchildren.

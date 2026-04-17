@@ -8,21 +8,21 @@
 #include "core/TypeRegistry.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffectModule.h"
-#include "modules/BrightnessModModule.h"
+#include "modules/SineEffect.h"
+#include "modules/BrightnessModifier.h"
 #include "modules/PreviewModule.h"
-#include "modules/SystemInfoModule.h"
-#include "modules/NetworkModule.h"
-#include "modules/WifiStaModule.h"
-#include "modules/WifiApModule.h"
-#include "modules/EthernetModule.h"
+#include "modules/SystemStatus.h"
+#include "modules/Network.h"
+#include "modules/WifiSta.h"
+#include "modules/WifiAp.h"
+#include "modules/Ethernet.h"
 
 REGISTER_MODULE(ProducerLayer)
 REGISTER_MODULE(ConsumerLayer)
 REGISTER_MODULE(SineEffectModule)
-REGISTER_MODULE(BrightnessModModule)
+REGISTER_MODULE(BrightnessModifierModule)
 REGISTER_MODULE(PreviewModule)
-REGISTER_MODULE(SystemInfoModule)
+REGISTER_MODULE(SystemStatusModule)
 REGISTER_MODULE(NetworkModule)
 REGISTER_MODULE(WifiStaModule)
 REGISTER_MODULE(WifiApModule)

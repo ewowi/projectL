@@ -9,7 +9,7 @@
 #include "core/ModuleManager.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffectModule.h"
+#include "modules/SineEffect.h"
 #include "modules/PreviewModule.h"
 
 // ---- TypeRegistry -----------------------------------------------------------
@@ -52,7 +52,7 @@ TEST_CASE("ProducerLayer - setProps sets width and height") {
     CHECK(layer.height() == 4);
 }
 
-TEST_CASE("SineEffectModule - setProps and saveState/loadState round-trip") {
+TEST_CASE("SineEffect - setProps and saveState/loadState round-trip") {
     SineEffectModule m;
     // Apply construction-time props
     {
@@ -98,7 +98,7 @@ TEST_CASE("ModuleManager - loads config and registers all modules") {
     mm.setConfigPaths("/dev/null", kTmpConfig);
     mm.setup();
 
-    // 4 modules registered (ProducerLayer, SineEffectModule, ConsumerLayer, PreviewModule)
+    // 4 modules registered (ProducerLayer, SineEffect, ConsumerLayer, PreviewModule)
     REQUIRE(sched.moduleCount() == 4);
 
     sched.setup();
@@ -384,7 +384,7 @@ TEST_CASE("ModuleManager - parent_id round-tripped through getModulesJson") {
 // ---- Sprint 7: parent-driven lifecycle -----------------------------------------
 
 TEST_CASE("ModuleManager - child module NOT registered in Scheduler (roots-only)") {
-    writeParentConfig();  // root1 (ProducerLayer) + child1 (SineEffectModule, parent=root1)
+    writeParentConfig();  // root1 (ProducerLayer) + child1 (SineEffect, parent=root1)
 
     Scheduler     sched;
     ModuleManager mm(sched);

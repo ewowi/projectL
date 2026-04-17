@@ -58,7 +58,7 @@ void loop() override {
     // ... write pixels as normal
 }
 
-// Consumer (e.g. BrightnessModModule, phase 9)
+// Consumer (e.g. BrightnessModifierModule, phase 9)
 void loop() override {
     float b = KvStore::instance().getFloat("brightness", 1.0f);
     // ... apply b to pixel output

@@ -5,12 +5,12 @@
 #include <doctest/doctest.h>
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffectModule.h"
+#include "modules/SineEffect.h"
 #include "modules/PreviewModule.h"
 
 TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude") {
-    ProducerLayer    layer(4, 4);
-    SineEffectModule m(&layer, 1.0f, 1.0f);
+    ProducerLayer layer(4, 4);
+    SineEffectModule    m(&layer, 1.0f, 1.0f);
 
     layer.setup();
     m.setup();

@@ -17,7 +17,7 @@
 
 #include "core/StatefulModule.h"
 #include "core/KvStore.h"
-#include "modules/SineEffectModule.h"
+#include "modules/SineEffect.h"
 #include "modules/PreviewModule.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
@@ -206,7 +206,7 @@ TEST_CASE("SineEffectModule - getSchema exposes frequency and amplitude") {
     JsonDocument doc;
     m.getSchema(doc.to<JsonObject>());
 
-    CHECK(strcmp(doc["name"] | "", "SineEffectModule") == 0);
+    CHECK(strcmp(doc["name"] | "", "SineEffect") == 0);
     CHECK(strcmp(doc["schema"] | "", "0.1") == 0);
 
     JsonArray controls = doc["controls"].as<JsonArray>();

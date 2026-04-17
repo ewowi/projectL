@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <string>
 #include <vector>
 #include "Module.h"
 #include "MemoryStats.h"
@@ -74,6 +75,13 @@ private:
     uint32_t healthChecksDone_ = 0;
     int64_t  healthIntervalUs_ = 10000000LL;  // 10 s
     int64_t  healthDurationUs_ = 60000000LL;  // 60 s
+
+    // Timed-dispatch wall-clock tracking — initialised in setup().
+    int64_t  last20msUs_ = 0;
+    int64_t  last1sUs_   = 0;
+
+    // Per-module last-printed health strings — only print on change (Part H).
+    mutable std::vector<std::string> lastHealthReport_;
 
     // Shared scratch buffer passed to healthReport() — one allocation, not one per module.
     mutable char healthScratch_[64] = {};

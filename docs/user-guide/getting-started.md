@@ -107,7 +107,7 @@ The configuration is saved automatically to `state/modulemanager.json` and survi
 
 - Move the **frequency** slider on the SineEffectModule card — the WebGL preview should update immediately.
 - The WebSocket connection indicator (dot in the top bar) should be green.
-- The device name appears in the top bar (set it in the SystemInfoModule card).
+- The device name appears in the top bar (set it in the SystemStatusModule card).
 
 ---
 

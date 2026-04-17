@@ -70,7 +70,7 @@ Returns the latest blended frame, or `nullptr` before the first `loop()`.
 
 ## Build and run results
 
-See [build-and-run-01.md](../development/build-and-run-01.md) for consolidated timings across all phases.
+See [Release 1 — Proof of Concept](../development/release-01.md) for consolidated timings across all sprints.
 
 **Sprint 5 summary — PC:** ~1.17 M fps own (0.9 µs blend of 16×16 pixels, 1 source). **ESP32:** ~12.7 K fps own (78 µs blend); the blend loop is O(pixels × sources) and scales linearly.
 

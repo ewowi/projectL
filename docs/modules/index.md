@@ -16,23 +16,23 @@
 - **[ProducerLayer](producer-layer.md)** — owns a double-buffered pixel array that effect modules write into. Child modules (effects) are registered under a ProducerLayer via `parent_id` and have their `loop()` triggered by the parent's dispatch.
 - **[ConsumerLayer](consumer-layer.md)** — blends all registered ProducerLayers into its own buffer each tick. Drivers and preview modules read from a ConsumerLayer.
 - **[SineEffectModule](sine-effect-module.md)** (`effect`) — a 2D sine wave that writes colored RGB values (R=x-axis, G=y-axis, B=diagonal) into a ProducerLayer. Controls: `frequency`, `amplitude`.
-- **[BrightnessModModule](brightness-mod-module.md)** (`modifier`, will be renamed `BrightnessModifier` in Sprint 11) — reads a brightness scalar from the KvStore and applies it to a sine-wave pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.
+- **[BrightnessModifierModule](brightness-mod-module.md)** (`modifier`, will be renamed `BrightnessModifierModule` in Sprint 11) — reads a brightness scalar from the KvStore and applies it to a sine-wave pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.
 - **[PreviewModule](preview-module.md)** — reads the blended output from a ConsumerLayer and streams it to the browser's WebGL canvas via WebSocket binary frames.
 
 ---
 
 ## System modules
 
-- **[SystemInfoModule](system-info-module.md)** (`system`, permanent) — samples heap usage, tick fps, core temperature, uptime, and device name every 500 ms; exposes them as live read-only display controls.
+- **[SystemStatusModule](system-info-module.md)** (`system`, permanent) — samples heap usage, tick fps, core temperature, uptime, and device name every 500 ms; exposes them as live read-only display controls.
 
 ---
 
 ## Network modules (ESP32)
 
-- **NetworkModule** (`network`, permanent on WiFi-capable ESP32) — top-level parent module for all network transports. Owns `WifiStaModule`, `WifiApModule`, and optionally `EthernetModule` as children. Manages the overall connection state.
-- **WifiStaModule** (`network`, child of NetworkModule) — manages the ESP32 station (STA) connection to a known Wi-Fi network. Credentials (SSID, password) are entered via the UI and stored in LittleFS.
-- **WifiApModule** (`network`, child of NetworkModule) — manages the ESP32 soft access point (AP). Active by default; gives the device its own `MM-XXXX` network and the `http://4.3.2.1` entry point.
-- **EthernetModule** (`network`, child of NetworkModule, stub) — placeholder for a future W5500/LAN8720 wired Ethernet connection. Real implementation deferred to Release 3.
+- **Network** (`network`, permanent on WiFi-capable ESP32) — top-level parent module for all network transports. Owns `WifiStaModule`, `WifiApModule`, and optionally `EthernetModule` as children. Manages the overall connection state.
+- **WifiStaModule** (`network`, child of Network) — manages the ESP32 station (STA) connection to a known Wi-Fi network. Credentials (SSID, password) are entered via the UI and stored in LittleFS.
+- **WifiApModule** (`network`, child of Network) — manages the ESP32 soft access point (AP). Active by default; gives the device its own `MM-XXXX` network and the `http://4.3.2.1` entry point.
+- **EthernetModule** (`network`, child of Network, stub) — placeholder for a future W5500/LAN8720 wired EthernetModule connection. Real implementation deferred to Release 3.
 
 ---
 

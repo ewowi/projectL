@@ -39,10 +39,10 @@ ConsumerLayer (blends all ProducerLayers)
 | Category | Examples | Purpose |
 |---|---|---|
 | `effect` | SineEffectModule | Generates pixel data, writes into a ProducerLayer |
-| `modifier` | BrightnessModModule | Reads pixel data, modifies it in-place |
+| `modifier` | BrightnessModifierModule | Reads pixel data, modifies it in-place |
 | `layout` | ProducerLayer, ConsumerLayer | Owns pixel buffers, mediates data flow |
 | `driver` | *(future)* | Sends pixel data to real hardware |
-| `system` | SystemInfoModule | Reports device health; permanent on all platforms |
+| `system` | SystemStatusModule | Reports device health; permanent on all platforms |
 | `network` | NetworkModule, WifiStaModule, WifiApModule, EthernetModule | Network connectivity; permanent on ESP32 |
 
 ---
@@ -56,9 +56,9 @@ Detailed per-module documentation:
 - [ProducerLayer](../../modules/producer-layer.md) — pixel buffer owner
 - [ConsumerLayer](../../modules/consumer-layer.md) — blends producers
 - [SineEffectModule](../../modules/sine-effect-module.md) — RGB 2D sine effect
-- [BrightnessModModule](../../modules/brightness-mod-module.md) — per-pixel brightness modifier
+- [BrightnessModifierModule](../../modules/brightness-mod-module.md) — per-pixel brightness modifier
 - [PreviewModule](../../modules/preview-module.md) — WebGL canvas preview
-- [SystemInfoModule](../../modules/system-info-module.md) — heap, CPU, and health reporting
+- [SystemStatusModule](../../modules/system-info-module.md) — heap, CPU, and health reporting
 - [Key-Value Store](../../modules/key-value.md) — generic typed key-value store
 
 ---

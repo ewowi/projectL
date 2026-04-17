@@ -1,10 +1,10 @@
-# BrightnessModModule
+# BrightnessModifierModule
 
-`BrightnessModModule` is a **modifier** — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the [Key/Value Store](key-value.md) each tick. Modifiers read from one source and write a modified version into their own ProducerLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via `ConsumerLayer`.
+`BrightnessModifierModule` is a **modifier** — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the [Key/Value Store](key-value.md) each tick. Modifiers read from one source and write a modified version into their own ProducerLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via `ConsumerLayer`.
 
 ## Purpose
 
-`SineEffectModule` publishes its current amplitude as a float under the key `"brightness"` after each `loop()`. `BrightnessModModule` reads that scalar and applies it as a multiplier to its own sine output. The two effects run at independent frequencies; their pixels are blended pixel-wise in a shared `ConsumerLayer`.
+`SineEffectModule` publishes its current amplitude as a float under the key `"brightness"` after each `loop()`. `BrightnessModifierModule` reads that scalar and applies it as a multiplier to its own sine output. The two effects run at independent frequencies; their pixels are blended pixel-wise in a shared `ConsumerLayer`.
 
 ## Controls
 
@@ -20,7 +20,7 @@ State is persisted to `state/<id>.json` across reboots.
 ```json
 {
   "id": "brightness1",
-  "type": "BrightnessModModule",
+  "type": "BrightnessModifierModule",
   "props": { "frequency": 2 },
   "inputs": { "layer": "<ProducerLayer id>" }
 }
@@ -38,7 +38,7 @@ Published by `SineEffectModule::loop()`. Absent on the first tick if `SineEffect
 
 ## Multi-producer blending
 
-To blend `BrightnessModModule` output with `SineEffectModule` output, wire both their `ProducerLayer`s to a single `ConsumerLayer` using distinct input key names:
+To blend `BrightnessModifierModule` output with `SineEffectModule` output, wire both their `ProducerLayer`s to a single `ConsumerLayer` using distinct input key names:
 
 ```json
 {
@@ -47,7 +47,7 @@ To blend `BrightnessModModule` output with `SineEffectModule` output, wire both 
   "props": { "width": 16, "height": 16 },
   "inputs": {
     "source":  "<producer for SineEffectModule>",
-    "source2": "<producer for BrightnessModModule>"
+    "source2": "<producer for BrightnessModifierModule>"
   }
 }
 ```
@@ -67,5 +67,5 @@ When `brightness == 0` all pixels are black. When `brightness == 1` the output i
 
 ## Source
 
-- [src/modules/BrightnessModModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/BrightnessModModule.h)
+- [src/modules/BrightnessModifierModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/BrightnessModifierModule.h)
 - [tests/test_brightness_mod.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_brightness_mod.cpp)

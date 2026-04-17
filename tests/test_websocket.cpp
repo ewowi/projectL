@@ -8,7 +8,7 @@
 #include "core/Scheduler.h"
 #include "modules/layer/ConsumerLayer.h"
 #include "modules/layer/ProducerLayer.h"
-#include "modules/SineEffectModule.h"
+#include "modules/SineEffect.h"
 #include <ArduinoJson.h>
 #include <cstdlib>
 
@@ -146,7 +146,7 @@ TEST_CASE("snapshot payload size matches width * height * 3") {
 }
 
 TEST_CASE("snapshot pixel values are non-zero after SineEffectModule runs") {
-    ProducerLayer pl;
+    ProducerLayer pl(16, 16);
     pl.setup();
     SineEffectModule se;
     se.setInput("layer", &pl);
@@ -185,9 +185,9 @@ TEST_CASE("getStateJson returns one entry per module") {
     mm.getStateJson(doc.to<JsonArray>());
     JsonArray arr = doc.as<JsonArray>();
 
-    // getStateJson prepends ModuleManager (1 entry) then all owned modules.
-    // sched.moduleCount() counts only root modules; children are driven by parents.
-    CHECK(arr.size() == mm.ownedCount() + 1);
+    // getStateJson returns one entry per owned visible module.
+    // ModuleManager is not visible (isVisible()==false) and is excluded.
+    CHECK(arr.size() == mm.ownedCount());
 
     sched.teardown();
     mm.teardown();
@@ -208,11 +208,10 @@ TEST_CASE("getStateJson entries have id, controls, and timing fields") {
     for (JsonObject obj : arr) {
         CHECK(obj["id"].is<const char*>());
         CHECK(obj["controls"].is<JsonObject>());
-        // ModuleManager is not in the scheduler — no timing.
         // Root modules (no parent_id) are in the scheduler and have timing.
         // Child modules are driven by their parent; no individual timing entry.
         const char* pid = obj["parent_id"] | "";
-        bool isRoot = strcmp(obj["id"] | "", ModuleManager::kId) != 0 && pid[0] == '\0';
+        bool isRoot = pid[0] == '\0';
         if (isRoot)
             CHECK(obj["timing"].is<JsonObject>());
     }
@@ -324,11 +323,11 @@ TEST_CASE("getStateJson valid before and after runtime addModule (root)") {
     {
         JsonDocument doc;
         mm.getStateJson(doc.to<JsonArray>());
-        CHECK(doc.as<JsonArray>().size() == beforeOwned + 1);
+        CHECK(doc.as<JsonArray>().size() == beforeOwned);
     }
 
     // Add a root module at runtime (no parent_id).
-    bool ok = mm.addModule("SystemInfoModule", "sysinfo_extra");
+    bool ok = mm.addModule("SystemStatusModule", "sysinfo_extra");
     CHECK(ok);
     sched.loop();
 
@@ -337,7 +336,7 @@ TEST_CASE("getStateJson valid before and after runtime addModule (root)") {
         JsonDocument doc;
         mm.getStateJson(doc.to<JsonArray>());
         JsonArray arr = doc.as<JsonArray>();
-        CHECK(arr.size() == mm.ownedCount() + 1);
+        CHECK(arr.size() == mm.ownedCount());
 
         bool found = false;
         for (JsonObject obj : arr) {
@@ -363,7 +362,7 @@ TEST_CASE("getStateJson valid before and after runtime removeModule (child)") {
     {
         JsonDocument doc;
         mm.getStateJson(doc.to<JsonArray>());
-        CHECK(doc.as<JsonArray>().size() == beforeOwned + 1);
+        CHECK(doc.as<JsonArray>().size() == beforeOwned);
     }
 
     // Remove a child module (sine1, parent=producer1).
@@ -375,7 +374,7 @@ TEST_CASE("getStateJson valid before and after runtime removeModule (child)") {
         JsonDocument doc;
         mm.getStateJson(doc.to<JsonArray>());
         JsonArray arr = doc.as<JsonArray>();
-        CHECK(arr.size() == mm.ownedCount() + 1);
+        CHECK(arr.size() == mm.ownedCount());
 
         // sine1 must be gone; all remaining entries must have valid ids.
         for (JsonObject obj : arr) {

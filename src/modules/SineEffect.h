@@ -7,24 +7,21 @@
 #include "core/KvStore.h"
 #include "modules/layer/ProducerLayer.h"
 
-// SineEffectModule — writes a 2D sine pattern into a ProducerLayer each loop().
+// SineEffect — writes a 2D sine pattern into a ProducerLayer each loop().
 // The module owns no pixel buffers; the ProducerLayer it is wired to owns them.
 // Wiring: injected by ModuleManager via setInput("layer", ...) before setup().
 //
-// frequency: uint8_t 1–20 (integer slider, Sprint 9 Part G).
+// frequency: uint8_t 1–20 (integer slider).
 // amplitude: uint8_t 0–255 (DMX-aligned; 255 = full, 0 = black).
 // See docs/modules/sine-effect-module.md.
 class SineEffectModule : public StatefulModule {
 public:
-    // Default constructor for ModuleManager (wiring via setProps/setInput).
     SineEffectModule() : layer_(nullptr), frequency_(1), amplitude_(255) {}
 
-    // Direct constructor — kept for backward-compatible use in tests and main.cpp.
     SineEffectModule(ProducerLayer* layer,
-                     uint8_t frequency = 1, uint8_t amplitude = 255)
+               uint8_t frequency = 1, uint8_t amplitude = 255)
         : layer_(layer), frequency_(frequency), amplitude_(amplitude) {}
 
-    // StatefulModule interface ------------------------------------------------
     void setProps(JsonObjectConst props) override {
         if (!props["frequency"].isNull()) frequency_ = (uint8_t)(int)props["frequency"];
         if (!props["amplitude"].isNull()) amplitude_ = (uint8_t)(int)props["amplitude"];
@@ -45,7 +42,7 @@ public:
         state["amplitude"] = (int)amplitude_;
     }
 
-    const char* name()     const override { return "SineEffectModule"; }
+    const char* name()     const override { return "SineEffect"; }
     const char* category() const override { return "effect"; }
 
     void setup() override {
@@ -53,11 +50,11 @@ public:
         addControl(frequency_, "frequency", "slider", 1, 20);
         addControl(amplitude_, "amplitude", "slider", 0, 255);
         tick_ = 0;
-        LOG_SETUP("[%s] setup freq=%u amp=%u\n", name(), frequency_, amplitude_);
+        LOG_SETUP("[SineEffect] setup freq=%u amp=%u\n", frequency_, amplitude_);
     }
 
     void loop() override {
-        if (!layer_) return;  // no input wired yet — skip silently
+        if (!layer_) return;
         Channel* buf = layer_->acquireWriteBuffer();
         const uint16_t w = layer_->width();
         const uint16_t h = layer_->height();
@@ -80,7 +77,7 @@ public:
 
     void teardown() override {
         tick_ = 0;
-        LOG_SETUP("[%s] teardown\n", name());
+        LOG_SETUP("[SineEffect] teardown\n");
     }
 
     uint8_t frequency()   const { return frequency_; }

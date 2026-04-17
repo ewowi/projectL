@@ -186,12 +186,12 @@ The system is designed to host **many modules simultaneously** — a production 
 
 **Rules:**
 
-1. **Start small, stay small.** Every new module is measured at implementation time via `classSize()` (static) and `heapSize()` (dynamic). `SineEffectModule` (28 B) and `BrightnessModModule` (24 B) are the reference points.
+1. **Start small, stay small.** Every new module is measured at implementation time via `classSize()` (static) and `heapSize()` (dynamic). `SineEffectModule` (28 B) and `BrightnessModifierModule` (24 B) are the reference points.
 2. **Lazy allocation over embedded arrays.** Fixed embedded arrays in structs are forbidden unless the size is strictly 1. The `controls_` refactor (Release 2 Sprint 1c) is the canonical example: 16-slot embedded array → heap pointer grown on demand.
 3. **Control count is a footprint cost.** Each `addControl()` allocates one `ControlDescriptor` (28 B on 32-bit). Keep effect and modifier modules to ≤ 4 controls where possible.
 4. **String buffers belong in PROGMEM or are shared.** Use `const char*` pointing to a string literal for labels and category strings.
 5. **No hot-path allocations, ever.** `loop()` runs up to 50+ Hz. Allocate everything in `setup()`; free in `teardown()`.
-6. **Footprint is measured, not estimated.** Every sprint that adds or changes modules records the footprint impact in `build-and-run-02.md`. CI enforces this via the ESP32 footprint report on every PR.
+6. **Footprint is measured, not estimated.** Every sprint that adds or changes modules records the footprint impact in the sprint's Result section. CI enforces this via the ESP32 footprint report on every PR.
 
 **Scaling checkpoints:**
 
@@ -211,14 +211,14 @@ Modules are not all equal peers. Some modules *own* others: a ProducerLayer owns
 
 - **ModuleManager is the sole owner.** Even child modules live in ModuleManager's `owned_` list. A parent module never holds a `unique_ptr` to a child — it holds the child's `id` string and requests lifecycle operations through the ModuleManager API.
 - **Parent modules request, ModuleManager executes.** A parent calls `mm.addModule(type, id, props)` to create a child and `mm.removeModule(id)` to destroy it.
-- **Permanence is per-module, not per-category.** `SystemInfoModule` is permanently required on every platform. `WiFiModule` is only relevant on hardware that has WiFi. A module declares its own `permanent` flag.
+- **Permanence is per-module, not per-category.** `SystemStatusModule` is permanently required on every platform. `WiFiModule` is only relevant on hardware that has WiFi. A module declares its own `permanent` flag.
 - **Child lifecycle follows parent lifecycle.** When a parent module is torn down, it removes its children from ModuleManager before its own teardown completes.
 
 **Illustrative hierarchy:**
 
 ```
-SystemInfoModule          (permanent on all platforms)
-NetworkModule             (present only on WiFi-capable hardware)
+SystemStatusModule          (permanent on all platforms)
+NetworkModule       (present only on WiFi-capable hardware)
   └─ WifiStaModule        (child: station connection)
   └─ WifiApModule         (child: access point)
 ProducerLayer "producer1" (parent, application)

@@ -4,12 +4,12 @@
 //   - Logger log level enum and logLevelFromString()
 //   - heapSize() on ProducerLayer and ConsumerLayer
 //   - healthReport() writes into a caller-provided buffer (no per-module alloc)
-//   - SystemInfoModule lifecycle and health report
+//   - SystemStatusModule lifecycle and health report
 
 #include <doctest/doctest.h>
 #include <string>
 #include "core/Logger.h"
-#include "modules/SystemInfoModule.h"
+#include "modules/SystemStatus.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
 
@@ -86,38 +86,38 @@ TEST_CASE("healthReport respects buffer length limit") {
     CHECK(nulFound);
 }
 
-// ---- SystemInfoModule -------------------------------------------------------
+// ---- SystemStatusModule -------------------------------------------------------
 
-TEST_CASE("SystemInfoModule lifecycle: setup / loop / teardown") {
-    SystemInfoModule si;
+TEST_CASE("SystemStatusModule lifecycle: setup / loop / teardown") {
+    SystemStatusModule si;
     si.setup();
     for (int i = 0; i < 5; ++i) si.loop();
     si.teardown();
     // No crash = pass.
 }
 
-TEST_CASE("SystemInfoModule registers 22 controls (Sprint 9: +2 progress, +1 button)") {
-    SystemInfoModule si;
+TEST_CASE("SystemStatusModule registers 22 controls (Sprint 9: +2 progress, +1 button)") {
+    SystemStatusModule si;
     si.setup();
     CHECK(si.controlCount() == 22);
     si.teardown();
 }
 
-TEST_CASE("SystemInfoModule has no heap allocation") {
-    SystemInfoModule si;
+TEST_CASE("SystemStatusModule has no heap allocation") {
+    SystemStatusModule si;
     si.setup();
     CHECK(si.heapSize() == 0u);
     si.teardown();
 }
 
-TEST_CASE("SystemInfoModule classSize is sizeof(SystemInfoModule)") {
-    SystemInfoModule si;
-    CHECK(si.classSize() == sizeof(SystemInfoModule));
+TEST_CASE("SystemStatusModule classSize is sizeof(SystemStatusModule)") {
+    SystemStatusModule si;
+    CHECK(si.classSize() == sizeof(SystemStatusModule));
     CHECK(si.classSize() > 0u);
 }
 
-TEST_CASE("SystemInfoModule healthReport writes non-empty string") {
-    SystemInfoModule si;
+TEST_CASE("SystemStatusModule healthReport writes non-empty string") {
+    SystemStatusModule si;
     si.setup();
     char buf[64] = {};
     si.healthReport(buf, sizeof(buf));
@@ -125,11 +125,12 @@ TEST_CASE("SystemInfoModule healthReport writes non-empty string") {
     si.teardown();
 }
 
-TEST_CASE("SystemInfoModule healthReport contains expected keys after sampling") {
-    SystemInfoModule si;
+TEST_CASE("SystemStatusModule healthReport contains expected keys after loop1s sampling") {
+    SystemStatusModule si;
     si.setup();
-    // Drive enough ticks to cross the 500 ms sampling window on any machine.
-    for (int i = 0; i < 200000; ++i) si.loop();
+    // Advance tick counter, then trigger the 1s sample directly via loop1s().
+    for (int i = 0; i < 100; ++i) si.loop();
+    si.loop1s();
     char buf[64] = {};
     si.healthReport(buf, sizeof(buf));
     std::string report(buf);

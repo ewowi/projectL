@@ -1,31 +1,31 @@
-// test_sprint9.cpp — Release 2, Sprint 9: UI Polish + Network UX
+// test_sprint9.cpp — Release 2, Sprint 9: UI Polish + NetworkModule UX
 //
 // Covers:
-//   Part B — SystemInfoModule exposes "progress" type controls for heap/flash
-//   Part C — SystemInfoModule exposes a "button" type control for reboot
+//   Part B — SystemStatusModule exposes "progress" type controls for heap/flash
+//   Part C — SystemStatusModule exposes a "button" type control for reboot
 //   Part D — String display controls: getSchema returns string value (not NaN)
 //   Part E — WifiApModule AP password: loadState/saveState round-trip
 //   Part F — ModuleManager disableStatePersistence: no state written on teardown
 //   Part G — SineEffectModule frequency/amplitude are uint8_t; integer schema flag set
-//            BrightnessModModule frequency is uint8_t
+//            BrightnessModifierModule frequency is uint8_t
 //   Part I — (mobile WS) frontend-only change; no C++ test applicable
 
 #include <doctest/doctest.h>
 #include <ArduinoJson.h>
 #include <cstring>
-#include "modules/SystemInfoModule.h"
-#include "modules/WifiApModule.h"
-#include "modules/SineEffectModule.h"
-#include "modules/BrightnessModModule.h"
+#include "modules/SystemStatus.h"
+#include "modules/WifiAp.h"
+#include "modules/SineEffect.h"
+#include "modules/BrightnessModifier.h"
 #include "modules/layer/ProducerLayer.h"
 #include "core/StatefulModule.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"
 
-// ---- Part B: SystemInfoModule progress controls --------------------------------
+// ---- Part B: SystemStatusModule progress controls --------------------------------
 
-TEST_CASE("sprint9/B: SystemInfoModule has 'progress' type controls") {
-    SystemInfoModule si;
+TEST_CASE("sprint9/B: SystemStatusModule has 'progress' type controls") {
+    SystemStatusModule si;
     si.setup();
 
     JsonDocument doc;
@@ -45,8 +45,8 @@ TEST_CASE("sprint9/B: SystemInfoModule has 'progress' type controls") {
     si.teardown();
 }
 
-TEST_CASE("sprint9/B: SystemInfoModule progress controls have min=0 and max>0") {
-    SystemInfoModule si;
+TEST_CASE("sprint9/B: SystemStatusModule progress controls have min=0 and max>0") {
+    SystemStatusModule si;
     si.setup();
 
     JsonDocument doc;
@@ -61,10 +61,10 @@ TEST_CASE("sprint9/B: SystemInfoModule progress controls have min=0 and max>0") 
     si.teardown();
 }
 
-// ---- Part C: SystemInfoModule reboot button ------------------------------------
+// ---- Part C: SystemStatusModule reboot button ------------------------------------
 
-TEST_CASE("sprint9/C: SystemInfoModule has 'button' type control for reboot") {
-    SystemInfoModule si;
+TEST_CASE("sprint9/C: SystemStatusModule has 'button' type control for reboot") {
+    SystemStatusModule si;
     si.setup();
 
     JsonDocument doc;
@@ -82,8 +82,8 @@ TEST_CASE("sprint9/C: SystemInfoModule has 'button' type control for reboot") {
     si.teardown();
 }
 
-TEST_CASE("sprint9/C: SystemInfoModule reboot button is sensitive (absent from getControlValues)") {
-    SystemInfoModule si;
+TEST_CASE("sprint9/C: SystemStatusModule reboot button is sensitive (absent from getControlValues)") {
+    SystemStatusModule si;
     si.setup();
 
     JsonDocument doc;
@@ -94,8 +94,8 @@ TEST_CASE("sprint9/C: SystemInfoModule reboot button is sensitive (absent from g
 
 // ---- Part D: String display controls ----------------------------------------
 
-TEST_CASE("sprint9/D: SystemInfoModule string controls have string value in schema") {
-    SystemInfoModule si;
+TEST_CASE("sprint9/D: SystemStatusModule string controls have string value in schema") {
+    SystemStatusModule si;
     si.setup();
 
     JsonDocument doc;
@@ -238,16 +238,16 @@ TEST_CASE("sprint9/G: SineEffectModule saveState/loadState round-trips integer f
     CHECK(m2.amplitude() == 200);
 }
 
-TEST_CASE("sprint9/G: BrightnessModModule frequency is uint8_t") {
-    BrightnessModModule m;
+TEST_CASE("sprint9/G: BrightnessModifierModule frequency is uint8_t") {
+    BrightnessModifierModule m;
     CHECK(sizeof(m.frequency()) == 1u);
 }
 
-TEST_CASE("sprint9/G: BrightnessModModule setControl with integer value") {
+TEST_CASE("sprint9/G: BrightnessModifierModule setControl with integer value") {
     ProducerLayer layer(4, 4);
     layer.setup();
 
-    BrightnessModModule m;
+    BrightnessModifierModule m;
     m.setInput("layer", &layer);
     m.setup();
 
@@ -261,9 +261,9 @@ TEST_CASE("sprint9/G: BrightnessModModule setControl with integer value") {
 // ---- bool addControl with sensitive flag (StatefulModule infra) ---------------
 
 TEST_CASE("sprint9: bool addControl with sensitive=true excludes value from getControlValues") {
-    // Use SystemInfoModule's reboot button as a proxy for this test —
+    // Use SystemStatus's reboot button as a proxy for this test —
     // the reboot trigger is a bool with sensitive=true.
-    SystemInfoModule si;
+    SystemStatusModule si;
     si.setup();
 
     // reboot must appear in getSchema (UI needs to render the button).

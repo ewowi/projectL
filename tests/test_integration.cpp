@@ -293,7 +293,7 @@ TEST_CASE("integration/B: pixel snapshot header is stable across consecutive tic
     CHECK(snap1[4] == snap2[4]);      // height hi
 }
 
-TEST_CASE("integration/B: pixel snapshot contains non-zero pixels after SineEffect runs") {
+TEST_CASE("integration/B: pixel snapshot contains non-zero pixels after SineEffectModule runs") {
     TestServer srv;
     srv.start();
     srv.tick(5);

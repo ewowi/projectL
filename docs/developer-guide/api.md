@@ -84,8 +84,8 @@ Returns the list of registered module type names. Used by the frontend's "add mo
 **Response:** `200 application/json`
 
 ```json
-["ProducerLayer", "ConsumerLayer", "SineEffectModule", "BrightnessModModule",
- "PreviewModule", "SystemInfoModule", "NetworkModule", "WifiStaModule",
+["ProducerLayer", "ConsumerLayer", "SineEffectModule", "BrightnessModifierModule",
+ "PreviewModule", "SystemStatusModule", "Network", "WifiStaModule",
  "WifiApModule", "EthernetModule"]
 ```
 

@@ -1,33 +1,33 @@
-// test_network.cpp — Sprint 8: NetworkModule, WifiStaModule, WifiApModule, EthernetModule.
+// test_network.cpp — Sprint 8: Network, WifiSta, WifiAp, Ethernet.
 //
 // Covers:
-//   - NetworkModule: default device_name is "MM" + 4 chars on PC (MM0000)
-//   - NetworkModule: setProps overrides device_name
-//   - NetworkModule: loadState/saveState round-trip for device_name
-//   - NetworkModule: getSchema includes device_name (EditStr) and mac_address controls
-//   - NetworkModule: category is "network"
-//   - NetworkModule: healthReport contains device= and mac=
+//   - Network: default device_name is "MM" + 4 chars on PC (MM0000)
+//   - Network: setProps overrides device_name
+//   - Network: loadState/saveState round-trip for device_name
+//   - Network: getSchema includes device_name (EditStr) and mac_address controls
+//   - Network: category is "network"
+//   - Network: healthReport contains device= and mac=
 //   - EditStr: setControl round-trip via JsonVariant (string value written to buffer)
 //   - EditStr: setControl returns false for float overload (wrong type)
-//   - WifiStaModule: lifecycle on PC does not crash
-//   - WifiStaModule: password control is sensitive (absent from getControlValues)
-//   - WifiStaModule: password absent from getControlValues, present in getSchema without "value"
-//   - WifiStaModule: ssid present in getControlValues (not sensitive)
-//   - WifiStaModule: saveState/loadState round-trip for ssid and enabled
-//   - WifiApModule: lifecycle on PC does not crash
-//   - WifiApModule: setInput("network") accepted without crash
-//   - EthernetModule: lifecycle does not crash
-//   - EthernetModule: status is "unsupported" after setup
-//   - EthernetModule: category is "network"
+//   - WifiSta: lifecycle on PC does not crash
+//   - WifiSta: password control is sensitive (absent from getControlValues)
+//   - WifiSta: password absent from getControlValues, present in getSchema without "value"
+//   - WifiSta: ssid present in getControlValues (not sensitive)
+//   - WifiSta: saveState/loadState round-trip for ssid and enabled
+//   - WifiAp: lifecycle on PC does not crash
+//   - WifiAp: setInput("network") accepted without crash
+//   - Ethernet: lifecycle does not crash
+//   - Ethernet: status is "unsupported" after setup
+//   - Ethernet: category is "network"
 //   - Sensitive flag: controls with sensitive=true are excluded from getControlValues
 
 #include <doctest/doctest.h>
 #include <ArduinoJson.h>
 #include <cstring>
-#include "modules/NetworkModule.h"
-#include "modules/WifiStaModule.h"
-#include "modules/WifiApModule.h"
-#include "modules/EthernetModule.h"
+#include "modules/Network.h"
+#include "modules/WifiSta.h"
+#include "modules/WifiAp.h"
+#include "modules/Ethernet.h"
 
 // ---- NetworkModule -----------------------------------------------------------
 

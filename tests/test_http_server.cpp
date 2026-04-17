@@ -18,8 +18,8 @@
 
 #include "core/ModuleManager.h"
 #include "core/Scheduler.h"
-#include "modules/SineEffectModule.h"
-#include "modules/BrightnessModModule.h"
+#include "modules/SineEffect.h"
+#include "modules/BrightnessModifier.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
 
@@ -43,18 +43,18 @@ TEST_CASE("SineEffectModule - getSchema includes category 'effect'") {
     layer.teardown();
 }
 
-TEST_CASE("BrightnessModModule - getSchema includes category 'effect'") {
+TEST_CASE("BrightnessModifierModule - getSchema includes category 'modifier'") {
     ProducerLayer layer(4, 4);
     layer.setup();
 
-    BrightnessModModule m;
+    BrightnessModifierModule m;
     m.setInput("layer", &layer);
     m.setup();
 
     JsonDocument doc;
     m.getSchema(doc.to<JsonObject>());
 
-    CHECK(strcmp(doc["category"] | "", "effect") == 0);
+    CHECK(strcmp(doc["category"] | "", "modifier") == 0);
 
     m.teardown();
     layer.teardown();

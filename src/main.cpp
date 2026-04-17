@@ -24,7 +24,7 @@ uint32_t      lastWsMs    = 0;
 uint32_t      lastPixMs   = 0;
 uint32_t      lastTimingMs = 0;
 
-// Ensures NetworkModule + WifiApModule (+ WifiStaModule) always exist.
+// Ensures Network + WifiAp (+ WifiSta) always exist.
 // Called on every boot: if the user deleted all network modules the device
 // would have no AP and be unreachable.  Adding the modules here lets the
 // modules themselves handle all WiFi — no raw WiFi calls in main.cpp.
@@ -34,7 +34,7 @@ static void ensureNetworkModules(ModuleManager& mm) {
     for (JsonObjectConst m : doc.as<JsonArray>()) {
         if (strcmp(m["type"] | "", "NetworkModule") == 0) return;  // already present
     }
-    printf("[main] no NetworkModule found — adding network + AP + STA modules\n");
+    printf("[main] no Network found — adding network + AP + STA modules\n");
     JsonDocument apInputs;
     apInputs["network"] = "network1";
     mm.addModule("NetworkModule", "network1",
@@ -81,7 +81,7 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     });
 
     // POST /api/modules — add a module at runtime.
-    // Body: { "type": "SineEffectModule", "id": "sine2", "parent_id": "producer1",
+    // Body: { "type": "SineEffect", "id": "sine2", "parent_id": "producer1",
     //         "props": {...}, "inputs": {...} }
     server.onPost("/api/modules", [&mm](const std::string& body) {
         JsonDocument doc;
@@ -131,7 +131,7 @@ void setup() {
     scheduler.setup();
     mm.saveAllState();
 
-    // Guarantee the device is always reachable: add NetworkModule + WifiApModule
+    // Guarantee the device is always reachable: add Network + WifiAp
     // if they are absent (fresh install, or user deleted all network modules).
     ensureNetworkModules(mm);
 
@@ -222,7 +222,7 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     });
 
     // POST /api/modules — add a module at runtime.
-    // Body: { "type": "SineEffectModule", "id": "sine2", "parent_id": "producer1",
+    // Body: { "type": "SineEffect", "id": "sine2", "parent_id": "producer1",
     //         "props": {...}, "inputs": {...} }
     server.onPost("/api/modules", [&mm](const std::string& body) {
         JsonDocument doc;

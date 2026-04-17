@@ -45,6 +45,9 @@ public:
 
     const char* name()      const override { return "ModuleManager"; }
     bool isPermanent()      const override { return true; }
+    // ModuleManager hides itself from REST API listings — its controls are
+    // internal bookkeeping, not user-facing module configuration.
+    bool isVisible()        const override { return false; }
     // ModuleManager is not in the Scheduler hot path; loop() is a no-op.
     void loop()             override {}
     size_t classSize()      const override { return sizeof(*this); }

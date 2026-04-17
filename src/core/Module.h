@@ -17,6 +17,13 @@ public:
     virtual void loop()     = 0;  // do work, called every hot-path tick
     virtual void teardown() = 0;  // release every resource acquired in setup()
 
+    // Timed lifecycle methods — called by the Scheduler at lower frequencies than loop().
+    // loop20ms() fires at ~50 Hz (every 20 ms); suitable for UI-rate work.
+    // loop1s()   fires at ~1 Hz (every 1 s); suitable for slow polling (health, stats).
+    // Default implementations are no-ops; override only the rate(s) needed.
+    virtual void loop20ms() {}
+    virtual void loop1s()   {}
+
     // Dispatch wrappers — Scheduler calls these instead of the raw virtuals.
     // StatefulModule overrides them to recurse into child modules automatically,
     // so child delegation is transparent to all concrete module implementations.
@@ -27,6 +34,14 @@ public:
     virtual void runSetup()    { setup(); }
     virtual void runLoop()     { loop(); }
     virtual void runTeardown() { teardown(); }
+
+    // Dispatch wrappers for timed methods — StatefulModule overrides to recurse into children.
+    virtual void runLoop20ms() { loop20ms(); }
+    virtual void runLoop1s()   { loop1s(); }
+
+    // Visibility — false hides the module from REST API listings.
+    // ModuleManager overrides this to exclude itself from its own output.
+    virtual bool isVisible() const { return true; }
 
     // Health check — optional snapshot for automated correctness testing.
     // Writes a "key=value key=value ..." string into buf (nul-terminated).

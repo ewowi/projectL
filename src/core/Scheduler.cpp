@@ -29,6 +29,8 @@ void Scheduler::setHealthInterval(int64_t intervalUs, int64_t durationUs) {
 
 void Scheduler::setup() {
     setupUs_          = timeMicros();
+    last20msUs_       = setupUs_;
+    last1sUs_         = setupUs_;
     healthChecksDone_ = 0;
     size_t n = modules_.size();  // snapshot: only call setup() on pre-existing modules
     for (size_t i = 0; i < n; ++i)
@@ -49,6 +51,19 @@ void Scheduler::loop() {
     }
     // Collect memory stats snapshot on each tick.
     memStats_ = getMemoryStats();
+
+    // Dispatch timed methods based on elapsed wall-clock time.
+    int64_t nowUs = timeMicros();
+    if (nowUs - last20msUs_ >= 20000LL) {
+        last20msUs_ = nowUs;
+        for (size_t i = 0; i < modules_.size(); ++i)
+            modules_[i]->runLoop20ms();
+    }
+    if (nowUs - last1sUs_ >= 1000000LL) {
+        last1sUs_ = nowUs;
+        for (size_t i = 0; i < modules_.size(); ++i)
+            modules_[i]->runLoop1s();
+    }
 
     // Periodic health checks: every healthIntervalUs_ for the first healthDurationUs_.
     int64_t elapsed = timeMicros() - setupUs_;
@@ -143,11 +158,19 @@ void Scheduler::printTimings() const {
 }
 
 void Scheduler::printHealthReports() const {
+    // Resize cache to match current module count.
+    if (lastHealthReport_.size() != modules_.size())
+        lastHealthReport_.assign(modules_.size(), "");
+
     for (size_t i = 0; i < modules_.size(); ++i) {
-        // Root module's own report.
+        // Root module's own report — only print when value changes.
         modules_[i]->healthReport(healthScratch_, sizeof(healthScratch_));
-        if (healthScratch_[0] != '\0')
-            LOG_HEALTH("HEALTH module=%s %s\n", modules_[i]->name(), healthScratch_);
+        if (healthScratch_[0] != '\0') {
+            if (lastHealthReport_[i] != healthScratch_) {
+                LOG_HEALTH("HEALTH module=%s %s\n", modules_[i]->name(), healthScratch_);
+                lastHealthReport_[i] = healthScratch_;
+            }
+        }
         // Children's reports — StatefulModule::runHealthReport() recurses automatically.
         modules_[i]->runHealthReport(healthScratch_, sizeof(healthScratch_));
     }

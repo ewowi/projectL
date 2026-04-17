@@ -1,31 +1,31 @@
-// Phase 9 tests — BrightnessModModule and multi-producer ConsumerLayer wiring.
+// Phase 9 tests — BrightnessModifierModule and multi-producer ConsumerLayer wiring.
 //
 // Tests cover:
-//   - BrightnessModModule: setup registers frequency control.
-//   - BrightnessModModule: loop() reads "brightness" from KvStore; output scales with it.
-//   - BrightnessModModule: setControl updates live frequency.
-//   - BrightnessModModule: healthReport includes tick and brightness.
+//   - BrightnessModifier: setup registers frequency control.
+//   - BrightnessModifier: loop() reads "brightness" from KvStore; output scales with it.
+//   - BrightnessModifier: setControl updates live frequency.
+//   - BrightnessModifier: healthReport includes tick and brightness.
 //   - ConsumerLayer: setInput("source", ...) and setInput("source2", ...) both register sources.
 //   - ConsumerLayer: blend of two ProducerLayers produces pixel-wise average.
-//   - SineEffectModule: loop() publishes "brightness" == amplitude to KvStore.
-//   - KvStore integration: SineEffectModule → KvStore → BrightnessModModule pipeline.
+//   - SineEffect: loop() publishes "brightness" == amplitude to KvStore.
+//   - KvStore integration: SineEffectModule → KvStore → BrightnessModifierModule pipeline.
 
 #include <doctest/doctest.h>
 #include <ArduinoJson.h>
 
 #include "core/KvStore.h"
-#include "modules/BrightnessModModule.h"
-#include "modules/SineEffectModule.h"
+#include "modules/BrightnessModifier.h"
+#include "modules/SineEffect.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
 
-// ---- BrightnessModModule: control schema ------------------------------------
+// ---- BrightnessModifier: control schema ------------------------------------
 
-TEST_CASE("BrightnessModModule - setup registers frequency control") {
+TEST_CASE("BrightnessModifierModule - setup registers frequency control") {
     ProducerLayer layer(4, 4);
     layer.setup();
 
-    BrightnessModModule m;
+    BrightnessModifierModule m;
     m.setInput("layer", &layer);
     m.setup();
 
@@ -33,7 +33,7 @@ TEST_CASE("BrightnessModModule - setup registers frequency control") {
 
     JsonDocument doc;
     m.getSchema(doc.to<JsonObject>());
-    CHECK(strcmp(doc["name"] | "", "BrightnessModModule") == 0);
+    CHECK(strcmp(doc["name"] | "", "BrightnessModifier") == 0);
     JsonArray controls = doc["controls"].as<JsonArray>();
     REQUIRE(controls.size() == 1);
     CHECK(strcmp(controls[0]["key"] | "", "frequency") == 0);
@@ -45,11 +45,11 @@ TEST_CASE("BrightnessModModule - setup registers frequency control") {
     layer.teardown();
 }
 
-TEST_CASE("BrightnessModModule - setControl updates live frequency") {
+TEST_CASE("BrightnessModifierModule - setControl updates live frequency") {
     ProducerLayer layer(4, 4);
     layer.setup();
 
-    BrightnessModModule m;
+    BrightnessModifierModule m;
     m.setInput("layer", &layer);
     m.setup();
 
@@ -60,16 +60,16 @@ TEST_CASE("BrightnessModModule - setControl updates live frequency") {
     layer.teardown();
 }
 
-// ---- BrightnessModModule: KvStore interaction --------------------------------
+// ---- BrightnessModifier: KvStore interaction --------------------------------
 
-TEST_CASE("BrightnessModModule - loop() output scales with brightness from KvStore") {
+TEST_CASE("BrightnessModifierModule - loop() output scales with brightness from KvStore") {
     KvStore& kv = KvStore::instance();
     kv.clear();
 
     ProducerLayer layer(4, 4);
     layer.setup();
 
-    BrightnessModModule m(&layer, 0.0f);  // frequency 0 → sin(0) == 0 at all pixels; output = brightness * 0.5
+    BrightnessModifierModule m(&layer, 0.0f);  // frequency 0 → sin(0) == 0 at all pixels; output = brightness * 0.5
     m.setup();
 
     // With brightness == 0.0 → all pixels should be 0.
@@ -105,14 +105,14 @@ TEST_CASE("BrightnessModModule - loop() output scales with brightness from KvSto
     kv.clear();
 }
 
-TEST_CASE("BrightnessModModule - loop() uses KvStore default when key absent") {
+TEST_CASE("BrightnessModifierModule - loop() uses KvStore default when key absent") {
     KvStore& kv = KvStore::instance();
     kv.clear();
 
     ProducerLayer layer(4, 4);
     layer.setup();
 
-    BrightnessModModule m(&layer, 0.0f);  // frequency 0 → sin=0 at all pixels
+    BrightnessModifierModule m(&layer, 0.0f);  // frequency 0 → sin=0 at all pixels
     m.setup();
 
     // No "brightness" key → default 1.0 → midrange output (~127).
@@ -194,7 +194,7 @@ TEST_CASE("ConsumerLayer - setInput source only still works (single source)") {
     p1.teardown();
 }
 
-// ---- SineEffectModule: KvStore publish --------------------------------------
+// ---- SineEffect: KvStore publish --------------------------------------
 
 TEST_CASE("SineEffectModule - loop() publishes amplitude as KvStore 'brightness'") {
     KvStore& kv = KvStore::instance();
@@ -219,9 +219,9 @@ TEST_CASE("SineEffectModule - loop() publishes amplitude as KvStore 'brightness'
     kv.clear();
 }
 
-// ---- Full pipeline: SineEffectModule → KvStore → BrightnessModModule -------
+// ---- Full pipeline: SineEffectModule → KvStore → BrightnessModifierModule -------
 
-TEST_CASE("Phase 9 pipeline - SineEffect publishes brightness, BrightnessMod reads it") {
+TEST_CASE("Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessMod reads it") {
     KvStore& kv = KvStore::instance();
     kv.clear();
 
@@ -237,8 +237,8 @@ TEST_CASE("Phase 9 pipeline - SineEffect publishes brightness, BrightnessMod rea
     sine.setup();
     sine.setControl("amplitude", 0.0f);
 
-    // BrightnessModModule writing into producer2, frequency 0.
-    BrightnessModModule bmod(&p2, 0.0f);
+    // BrightnessModifierModule writing into producer2, frequency 0.
+    BrightnessModifierModule bmod(&p2, 0.0f);
     bmod.setup();
 
     // ConsumerLayer blending both producers.

@@ -5,7 +5,7 @@
 #include "core/Scheduler.h"
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffectModule.h"
+#include "modules/SineEffect.h"
 #include "modules/PreviewModule.h"
 
 // ---- healthReport() format ---------------------------------------------------
@@ -50,7 +50,7 @@ TEST_CASE("PreviewModule - healthReport format after one tick") {
 
 // ---- pipeline correctness ---------------------------------------------------
 
-TEST_CASE("Health check - SineEffect and Preview checksums match") {
+TEST_CASE("Health check - SineEffectModule and Preview checksums match") {
     ProducerLayer    producer(8, 8);
     ConsumerLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
@@ -63,7 +63,7 @@ TEST_CASE("Health check - SineEffect and Preview checksums match") {
     consumer.loop();
     preview.loop();
 
-    // SineEffect publishes into the producer; consumer blends it (single source
+    // SineEffectModule publishes into the producer; consumer blends it (single source
     // so no change); preview reads the consumer. The checksums should agree.
     CHECK(preview.lastChecksum() == consumer.readyChannel()->checksum());
 

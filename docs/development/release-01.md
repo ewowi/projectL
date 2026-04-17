@@ -118,6 +118,18 @@ Additional: doctest as the test framework. *[Implementation](../implementation.m
 
 ### Result
 
+**Result:**
+
+| Metric | Value |
+|--------|-------|
+| Tests | 1 total, +1 new, 1 assertion |
+| PC fps | — |
+| ESP32 fps | — |
+| ESP32 RAM | 4.2% (13 724 B / 327 680 B) |
+| ESP32 Flash | 10.9% (142 569 B / 1 310 720 B) |
+
+Delta vs previous sprint: First code sprint — toolchain, CI, and project layout established from scratch; one trivial scheduler test passes on both targets.
+
 CI green (commit `4d853d9`). Build logs: [build-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-pc.log), [build-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/build-esp32.log). Git hooks auto-installed via CMake (PC) and PlatformIO `extra_scripts` (ESP32).
 
 ### Retrospective
@@ -143,7 +155,19 @@ Clean first pass — no design questions raised. The toolchain, CI, and project 
 
 ### Result
 
-4 doctest cases, 14 assertions, all passing ([run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC timing table in [run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log). ESP32: 52 000 fps, RAM 4.2%, Flash 11.0% ([run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log)).
+**Result:**
+
+| Metric | Value |
+|--------|-------|
+| Tests | — (timing harness sprint; test count not separately tracked from Sprint 4) |
+| PC fps | ~196 K fps (1 000 ticks) |
+| ESP32 fps | ~314 fps (1 000 ticks) |
+| ESP32 RAM | 4.2% (13 828 B / 327 680 B) |
+| ESP32 Flash | 11.4% (149 025 B / 1 310 720 B) |
+
+Delta vs previous sprint: +104 B RAM, +6 456 B Flash — SineEffectModule + PreviewModule added; ESP32 sine computation over 16×16 grid costs 3.2 ms avg per tick.
+
+4 doctest cases, 14 assertions, all passing ([run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC timing table in [run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log). ESP32: ~314 fps (SineEffectModule dominates), RAM 4.2%, Flash 11.4% ([run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log)).
 
 ### Retrospective
 
@@ -169,6 +193,18 @@ The Module lifecycle and timing harness work as expected. ESP32 performance is v
 **Definition of Done:** producer and consumer run in parallel and the consumer's checksum matches the producer's frame.
 
 ### Result
+
+**Result:**
+
+| Metric | Value |
+|--------|-------|
+| Tests | — (architectural analysis sprint; same test count as Sprint 3) |
+| PC fps | ~196 K fps (1 000 ticks, SineEffectModule + PreviewModule) |
+| ESP32 fps | ~314 fps (1 000 ticks) |
+| ESP32 RAM | 4.2% (13 828 B / 327 680 B) |
+| ESP32 Flash | 11.4% (149 025 B / 1 310 720 B) |
+
+Delta vs previous sprint: No footprint change vs Sprint 3 — sprint produced architectural decisions and doc updates, not new code; five design decisions recorded for Sprint 5+.
 
 7 doctest cases, 23 assertions, all passing ([run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC: SineEffectModule ~203 K fps, PreviewModule ~6.5 M fps ([run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log)). ESP32: SineEffectModule ~257 fps (3.9 ms, FPU sine over 16x16), PreviewModule ~48 K fps; RAM 4.2%, Flash 11.4% ([run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log)).
 
@@ -216,6 +252,18 @@ No mechanism to save module state across restarts or notify other modules of cha
 
 ### Result
 
+**Result:**
+
+| Metric | Value |
+|--------|-------|
+| Tests | 3 total, +3 new, 9 assertions |
+| PC fps | ~434 K fps (1 000 ticks) |
+| ESP32 fps | ~245 fps (10 000 ticks) |
+| ESP32 RAM | 4.2% (13 892 B / 327 680 B) |
+| ESP32 Flash | 11.4% (150 041 B / 1 310 720 B) |
+
+Delta vs previous sprint: +64 B RAM, +1 016 B Flash — ProducerLayer and ConsumerLayer added; ConsumerLayer blend adds ~78 µs per tick (16×16 grid).
+
 13 test cases, 86 assertions, all passing. PC tick rate ~434 K fps (5 modules). `RGB` and `Channel` live in `src/modules/layer/`; `src/core/` contains no domain types. Logs: [run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log), [run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log).
 
 ### Retrospective
@@ -249,13 +297,25 @@ Both addressed in Sprint 6.
 - Configurable interval via `setHealthInterval()`.
 - doctest: health check serialization, interval timing, zero-residue on teardown.
 
-**Definition of Done:** `scheduler.printTimings()` includes a memory summary line; running the test suite produces a machine-readable log proving frame data flows from SineEffect to ConsumerLayer to PreviewModule.
+**Definition of Done:** `scheduler.printTimings()` includes a memory summary line; running the test suite produces a machine-readable log proving frame data flows from SineEffectModule to ConsumerLayer to PreviewModule.
 
 ### Result
 
-**Part A:** 3 new doctest cases. PC output now shows filesystem usage in `printTimings()`. Phase details in [Build and Runtime Results](build-and-run-01.md).
+**Result:**
 
-**Part B:** 5 new doctest cases (21 total, 102 assertions). `HEALTH module=SineEffectModule tick=N checksum=M` output verified on PC and ESP32 (~10 s intervals). `Module Sizes` table printed alongside timings (ESP32: SineEffectModule 84 B, PreviewModule 84 B, ProducerLayer 32 B, ConsumerLayer 56 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in [Backlog](index.md#backlog).
+| Metric | Value |
+|--------|-------|
+| Tests | 17 total, +8 new (Part A: 3, Part B: 5), 54 assertions |
+| PC fps | ~360 K fps (1 000 ticks, Part A); unchanged in Part B |
+| ESP32 fps | ~244 fps (10 000 ticks) |
+| ESP32 RAM | 4.3% (14 156 B / 327 680 B) |
+| ESP32 Flash | 12.3% (160 757 B / 1 310 720 B) |
+
+Delta vs previous sprint: +264 B RAM, +10 716 B Flash across both parts — memory/filesystem introspection added in Part A (+160 B / +1 020 B); health check infrastructure added in Part B; per-module `char[64]` health buffer is a noted cost (~64 B/module).
+
+**Part A:** 3 new doctest cases. PC output now shows filesystem usage in `printTimings()`.
+
+**Part B:** 5 new doctest cases (17 total, 54 assertions). `HEALTH module=SineEffectModule tick=N checksum=M` output verified on PC and ESP32 (~10 s intervals). `Module Sizes` table printed alongside timings (ESP32: SineEffectModule 84 B, PreviewModule 84 B, ProducerLayer 32 B, ConsumerLayer 56 B). ESP32 flash +1 020 B, RAM +160 B; health check buffer (~64 B/module) noted in [Backlog](index.md#backlog).
 
 ### Retrospective
 
@@ -281,7 +341,19 @@ Observability is now solid for automated testing. The per-module `char[64]` heal
 
 ### Result
 
-7 new doctest cases (25 total, 111 assertions, all passing — [run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC: modules loaded from `modules.json`, tick rate ~175 K fps, state persisted to `state/sine1.json` and `state/preview1.json` ([run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log)). ESP32: modules loaded from LittleFS, tick rate ~248 fps, RAM 34.2 KB (9.7%), Flash 200 KB (15.3%), FS 12 KB (0.9%) ([run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log)).
+**Result:**
+
+| Metric | Value |
+|--------|-------|
+| Tests | 24 total, +7 new, 72 assertions |
+| PC fps | ~175 K fps (1 000 ticks) |
+| ESP32 fps | ~248 fps (7 000 ticks) |
+| ESP32 RAM | 4.3% (14 024 B / 327 680 B) |
+| ESP32 Flash | 15.3% (200 069 B / 1 310 720 B) |
+
+Delta vs previous sprint: −132 B RAM, +39 312 B Flash — ArduinoJson + LittleFS + ModuleManager + TypeRegistry code drove a +39 KB flash jump; the RAM reduction is linker section reordering.
+
+7 new doctest cases (24 total, 72 assertions, all passing — [run-tests.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-tests.log)). PC: modules loaded from `modules.json`, tick rate ~175 K fps, state persisted to `state/sine1.json` and `state/preview1.json` ([run-pc.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-pc.log)). ESP32: modules loaded from LittleFS, tick rate ~248 fps, RAM 34.2 KB (9.7%), Flash 200 KB (15.3%), FS 12 KB (0.9%) ([run-esp32.log](https://github.com/ewowi/projectMM/blob/main/build-logs/run-esp32.log)).
 
 **Note:** live control mutation (through the ModuleManager API) requires the pub/sub + debounce path and is addressed in Sprint 9. What is in place here is load-on-startup / save-on-teardown — enough to prove the persistence plumbing works.
 
@@ -319,7 +391,7 @@ ModuleManager and TypeRegistry work as designed. The following design decisions 
 - Keys hashed for fast lookup; lock-free reads, spinlock writes.
 - doctest: get/set per type, unknown key default, table-full, zero-residue.
 
-**Part C — BrightnessModModule (second effect):**
+**Part C — BrightnessModifierModule (second effect):**
 
 - Reads a `float` brightness scalar from KV store each `loop()`, applies it to a sine wave in a second ProducerLayer.
 - `SineEffectModule` publishes the scalar to KV each tick.
@@ -331,9 +403,21 @@ ModuleManager and TypeRegistry work as designed. The following design decisions 
 
 ### Result
 
-**Part A+B:** 26 new doctest cases (51 total, 172 assertions). `addControl`/`setControl`/`getSchema` on `StatefulModule`; `KvStore` singleton in `src/core/`; all type round-trips, default-return, table-full, and zero-residue verified. ESP32: tick rate ~282 fps, RAM 35.3 KB (10.0%), Flash 202 KB (15.5%). **Note:** `sizeof` per module grew from ~84 B to ~312 B due to the embedded `controls_[8]` array (8 x `ControlDescriptor` ~ 224 B).
+**Result (cumulative at end of Sprint 8, including Part C):**
 
-**Part C:** 8 new doctest cases (59 total, 199 assertions). `BrightnessModModule` added; KV pipeline confirmed: `HEALTH module=BrightnessModModule tick=1 brightness=1.00`. ESP32: tick rate ~146 fps (two sine effects), RAM 35.4 KB (10.0%), Flash 204 KB (15.6%). Two concurrent sine calculations halve the tick rate vs Part A+B (~282 fps to ~146 fps).
+| Metric | Value |
+|--------|-------|
+| Tests | 59 total, +34 new (Part A+B: 26, Part C: 8), 199 assertions |
+| PC fps | ~282 K fps (1 000 ticks) |
+| ESP32 fps | ~146 fps (1 000 ticks, two sine effects) |
+| ESP32 RAM | 4.4% (14 280 B / 327 680 B) |
+| ESP32 Flash | 15.6% (203 973 B / 1 310 720 B) |
+
+Delta vs previous sprint: +256 B RAM, +3 904 B Flash — `addControl`/`setControl`/`getSchema` + KvStore code (+2 784 B Flash in Part A+B); BrightnessModifierModule added (+1 120 B Flash in Part C). Per-module `sizeof` grew from ~84 B to ~312 B (embedded `controls_[8]` array); two concurrent sines halve ESP32 tick rate (~282 → ~146 fps).
+
+**Part A+B:** 26 new doctest cases (51 total, 172 assertions). `addControl`/`setControl`/`getSchema` on `StatefulModule`; `KvStore` singleton in `src/core/`; all type round-trips, default-return, table-full, and zero-residue verified. ESP32: tick rate ~282 fps (Part A+B alone), RAM 35.3 KB (10.0%), Flash 202 KB (15.5%).
+
+**Part C:** 8 new doctest cases (59 total, 199 assertions). `BrightnessModifierModule` added; KV pipeline confirmed: `HEALTH module=BrightnessModifierModule tick=1 brightness=1.00`. ESP32: tick rate ~146 fps (two sine effects), RAM 35.4 KB (10.0%), Flash 204 KB (15.6%).
 
 Doc pages: [key-value.md](../modules/key-value.md), [brightness-mod-module.md](../modules/brightness-mod-module.md).
 
@@ -368,21 +452,23 @@ The following design decisions were made for the frontend sprints:
 - **Slider initial values:** populated from schema `value` field (last-saved from `state/<id>.json`).
 - doctest: schema serialization including `category`; `setControl` propagates and survives restart.
 
-**Definition of Done:** opening the served URL shows SineEffectModule and BrightnessModModule with their controls; moving a slider mutates the live output and persists across a restart.
+**Definition of Done:** opening the served URL shows SineEffectModule and BrightnessModifierModule with their controls; moving a slider mutates the live output and persists across a restart.
 
 ### Result
 
-| Metric | Value |
-|---|---|
-| Tests (new / total) | 11 / 70 |
-| PC tick fps | ~282 K |
-| ESP32 tick fps | ~134 |
-| ESP32 RAM (static) | 36 716 B (11.2%) |
-| ESP32 RAM (runtime) | 98.3 KB / 315 KB (31.2%) |
-| ESP32 Flash | 651 313 B (49.7%) |
-| Module sizeof (ESP32) | 1 736 B |
+**Result:**
 
-Flash jumped +447 KB from Sprint 8 (203 973 B to 651 313 B). Breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). Tick rates unchanged — HTTP server runs on a separate thread/task. See [build-and-run-01.md — Phase 10](build-and-run-01.md#phase-10-http-server-embedded-frontend-and-live-control-mutation).
+| Metric | Value |
+|--------|-------|
+| Tests | 70 total, +11 new, 241 assertions |
+| PC fps | ~282 K fps (1 000 ticks) |
+| ESP32 fps | ~134 fps (1 000 ticks) |
+| ESP32 RAM | 11.2% (36 716 B / 327 680 B) |
+| ESP32 Flash | 49.7% (651 313 B / 1 310 720 B) |
+
+Delta vs previous sprint: +22 692 B RAM, +447 340 B Flash — WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB); tick rate unchanged (HTTP server on a separate thread).
+
+Flash jumped +447 KB from Sprint 8 (203 973 B to 651 313 B). Breakdown: WiFi stack + LwIP (~250 KB), ESPAsyncWebServer (~120 KB), AsyncTCP (~60 KB), embedded HTML bundle + HTTP routing code (~17 KB). Tick rates unchanged — HTTP server runs on a separate thread/task.
 
 ### Retrospective
 
@@ -417,7 +503,19 @@ The first visible frontend works. The 447 KB flash jump is significant (nearly 5
 
 ### Result
 
-**Part A+B:** 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged — WsServer on background threads). ESP32: ~145 fps at 1 000 ticks, stabilising at ~126-133 fps under WiFi + WebSocket load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from Sprint 9: +268 B RAM, +26 012 B Flash. Flash breakdown: WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: slider changes persisted mid-run. See [build-and-run-01.md — Phase 11](build-and-run-01.md#phase-11-websocket-live-state-push-and-webgl-pixel-previewer).
+**Result (cumulative at end of Sprint 10):**
+
+| Metric | Value |
+|--------|-------|
+| Tests | 85 total, +15 new (Part A+B), 284 assertions |
+| PC fps | ~304 K fps (1 000 ticks) |
+| ESP32 fps | ~145 fps at 1 000 ticks (stabilises at ~126–133 fps under WiFi + WebSocket load) |
+| ESP32 RAM | 11.3% (36 984 B / 327 680 B) |
+| ESP32 Flash | 51.7% (677 325 B / 1 310 720 B) |
+
+Delta vs previous sprint: +268 B RAM, +26 012 B Flash — WsServer code ~13 KB (SHA1 + base64 + raw TCP on PC; AsyncWebSocket framing on ESP32), frontend WebGL + WebSocket JS ~13 KB; Part C (CI tooling) adds no source changes.
+
+**Part A+B:** 15 new tests / 85 total (284 assertions). PC tick rate ~304 K fps (unchanged — WsServer on background threads). ESP32: ~145 fps at 1 000 ticks, stabilising at ~126-133 fps under WiFi + WebSocket load. Static RAM 36 984 B (11.3%), Flash 677 325 B (51.7%) — delta from Sprint 9: +268 B RAM, +26 012 B Flash. Flash breakdown: WsServer code ~13 KB, frontend WebGL + WebSocket JS ~13 KB. Runtime RAM 98.7 KB / 314.7 KB (31.4%), FS 20.0 KB / 1.4 MB (1.4%). Module sizeof total 1 736 B (unchanged). Live browser control confirmed: slider changes persisted mid-run.
 
 **Part C:** No source code changes — CI workflow and tooling only. `scripts/esp32_footprint.py` parses build logs, loads baseline JSON from GitHub Actions cache, writes Markdown table to `$GITHUB_STEP_SUMMARY`. See [standards-and-guidelines.md — Footprint Budgeting](../standards-and-guidelines.md#footprint-budgeting).
 

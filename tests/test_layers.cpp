@@ -5,7 +5,7 @@
 #include <doctest/doctest.h>
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffectModule.h"
+#include "modules/SineEffect.h"
 #include "modules/PreviewModule.h"
 
 TEST_CASE("ProducerLayer - zero residue after teardown") {

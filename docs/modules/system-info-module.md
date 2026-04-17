@@ -1,4 +1,4 @@
-# SystemInfoModule
+# SystemStatusModule
 
 > Exposes runtime system metrics as live display controls in the frontend. Introduced in [Release 2, Sprint 1](../development/release-02.md#sprint-1-runtime-observability).
 
@@ -6,7 +6,7 @@
 
 ## What it does
 
-On each `loop()` call, `SystemInfoModule` checks whether 500 ms have elapsed since the last sample. When they have, it queries heap usage and computes a live fps value from the tick counter delta, then updates four read-only display controls that the frontend renders as green text.
+`SystemStatusModule` counts hot-path ticks in `loop()` and samples system metrics in `loop1s()` (called by the Scheduler at ~1 Hz). Each sample queries heap usage and computes a live fps value from the tick counter delta since the previous sample, then updates read-only display controls that the frontend renders as green text.
 
 No state is persisted — all values are runtime-only metrics.
 
@@ -16,11 +16,11 @@ No state is persisted — all values are runtime-only metrics.
 
 All controls are `display` type — rendered as read-only green text in the frontend, live-updated via WebSocket, never POST'd.
 
-### Dynamic — updated every ~500 ms
+### Dynamic — updated every ~1 s (via `loop1s()`)
 
 | Key | Description | PC |
 |---|---|---|
-| `fps` | Tick rate over the last 500 ms sample window | ✓ |
+| `fps` | Tick rate over the last ~1 s sample window | ✓ |
 | `uptime_s` | Seconds elapsed since `setup()` | ✓ |
 | `heap_free_kb` | Current free internal heap (KB) | ✓ (via `statvfs`) |
 | `heap_min_kb` | Minimum free internal heap since boot (KB) | 0 (not available) |
@@ -53,15 +53,15 @@ All controls are `display` type — rendered as read-only green text in the fron
 
 ## Platform notes
 
-**ESP32:** `heap_min_kb` uses `heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)` — this is an ESP-IDF heap scan that walks the free-block list. It takes ~10 ms on the very first call (during startup), settling to ~0.3 ms avg thereafter. This causes a `max_ms` spike of ~10 ms for `SystemInfoModule` in the first timing report, which is expected and not a concern.
+**ESP32:** `heap_min_kb` uses `heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL)` — this is an ESP-IDF heap scan that walks the free-block list. It takes ~10 ms on the very first call (during startup), settling to ~0.3 ms avg thereafter. This causes a `max_ms` spike of ~10 ms for `SystemStatusModule` in the first timing report, which is expected and not a concern.
 
 **PC:** `heap_min_kb` is always 0.0 — reliable minimum-free tracking is not available cross-platform.
 
 ---
 
-## What cannot be matched from MoonLight's SystemStatus
+## What cannot be matched from MoonLight's SystemStatusModule
 
-The following fields from `MoonLight/lib/framework/SystemStatus.cpp` are **not** included because they are framework-specific or require data not available at runtime:
+The following fields from `MoonLight/lib/framework/SystemStatusModule.cpp` are **not** included because they are framework-specific or require data not available at runtime:
 
 | Field | Reason |
 |---|---|
@@ -93,13 +93,13 @@ Sprint 1b embedded `controls_[16]` in the struct (+448 B vs Sprint 1a). Sprint 1
 
 **PC (Sprint 1c, 16×16, `--count 5000`, 18 controls):** avg 0.0001 ms, ~14 M fps own. Adds negligible overhead.
 
-See [Release 2 build and runtime results](../development/build-and-run-02.md) for full tables and sprint-by-sprint comparison.
+See [Release 2 — Observable, Hierarchical, and Network-Ready](../development/release-02.md) for sprint-by-sprint results and comparisons.
 
 ---
 
 ## Source
 
-- [src/modules/SystemInfoModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/SystemInfoModule.h)
+- [src/modules/SystemStatusModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/SystemStatusModule.h)
 - [src/core/MemoryStats.h](https://github.com/ewowi/projectMM/blob/main/src/core/MemoryStats.h)
 - [src/core/Logger.h](https://github.com/ewowi/projectMM/blob/main/src/core/Logger.h)
 - [tests/test_system_info.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_system_info.cpp)

@@ -7,7 +7,7 @@
 #include "core/KvStore.h"
 #include "modules/layer/ProducerLayer.h"
 
-// BrightnessModModule — writes a sine wave into a ProducerLayer each loop(),
+// BrightnessModifierModule — writes a sine wave into a ProducerLayer each loop(),
 // scaled by a brightness scalar read from the KV store each tick.
 // The scalar is published by SineEffectModule under the key "brightness".
 // This module also exposes its own frequency control so the two effects can
@@ -16,11 +16,11 @@
 // frequency: uint8_t 1–20 (integer slider, Sprint 9 Part G).
 // Wiring: setInput("layer", <ProducerLayer*>) must be called before setup().
 // See docs/modules/brightness-mod-module.md.
-class BrightnessModModule : public StatefulModule {
+class BrightnessModifierModule : public StatefulModule {
 public:
-    BrightnessModModule() : layer_(nullptr), frequency_(2) {}
+    BrightnessModifierModule() : layer_(nullptr), frequency_(2) {}
 
-    BrightnessModModule(ProducerLayer* layer, uint8_t frequency = 2)
+    BrightnessModifierModule(ProducerLayer* layer, uint8_t frequency = 2)
         : layer_(layer), frequency_(frequency) {}
 
     // StatefulModule interface ------------------------------------------------
@@ -41,7 +41,7 @@ public:
         state["frequency"] = (int)frequency_;
     }
 
-    const char* name()     const override { return "BrightnessModModule"; }
+    const char* name()     const override { return "BrightnessModifierModule"; }
     const char* category() const override { return "effect"; }
 
     void setup() override {

@@ -10,7 +10,7 @@ The status bar runs across the top of the page on every screen.
 
 | Element | What it shows |
 |---|---|
-| **Device name** | The name set in SystemInfoModule (`name` control). Defaults to `projectMM`. |
+| **Device name** | The name set in SystemStatusModule (`name` control). Defaults to `projectMM`. |
 | **WebSocket dot** | Connection state: green = connected, grey = connecting / disconnected. |
 | **Reconnect** | Click the dot when grey to trigger an immediate reconnect attempt. |
 | **Hamburger menu (☰)** | Opens the navigation panel (see below). |
@@ -106,13 +106,13 @@ Each non-permanent module card has a **×** (remove) button. Clicking it:
 
 1. Sends `DELETE /api/modules/<id>` to the server.
 2. If the module has children, the request fails — remove children first.
-3. If the module is permanent (e.g. `SystemInfoModule`), the request fails.
+3. If the module is permanent (e.g. `SystemStatusModule`), the request fails.
 
 ---
 
 ## Reboot Button
 
-The SystemInfoModule card includes a **Reboot** button. On ESP32 this triggers a hardware reset; on PC it exits the process.
+The SystemStatusModule card includes a **Reboot** button. On ESP32 this triggers a hardware reset; on PC it exits the process.
 
 ---
 

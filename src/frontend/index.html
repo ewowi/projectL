@@ -165,6 +165,12 @@ body {
     color: #6b7280;
     margin-top: 0.2rem;
 }
+.module-stats {
+    font-size: 0.7rem;
+    color: #4b5563;
+    margin-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+}
 .help-link {
     font-size: 0.72rem;
     color: #4b5563;
@@ -507,13 +513,15 @@ function handleStateUpdate(state) {
             document.title = name;
         }
 
-        const timEl = document.getElementById('timing-' + entry.id);
-        if (timEl && entry.timing) {
+        if (entry.timing) {
             const t = entry.timing;
-            const fps = t.fps >= 1e6 ? (t.fps / 1e6).toFixed(1) + 'M fps'
-                      : t.fps >= 1e3 ? (t.fps / 1e3).toFixed(1) + 'K fps'
-                      : t.fps.toFixed(0) + ' fps';
-            timEl.textContent = 'avg ' + t.avgMs.toFixed(3) + 'ms  ' + fps;
+            const fpsStr = t.fps >= 1e6 ? (t.fps / 1e6).toFixed(1) + 'M fps'
+                         : t.fps >= 1e3 ? (t.fps / 1e3).toFixed(1) + 'K fps'
+                         : t.fps.toFixed(0) + ' fps';
+            const fpsEl = document.getElementById('fps-' + entry.id);
+            if (fpsEl) fpsEl.textContent = fpsStr;
+            const timEl = document.getElementById('timing-' + entry.id);
+            if (timEl) timEl.textContent = 'avg ' + t.avgMs.toFixed(3) + 'ms  max ' + t.maxMs.toFixed(3) + 'ms';
         }
         if (entry.controls) {
             for (const [key, value] of Object.entries(entry.controls)) {
@@ -619,6 +627,11 @@ function updateNav(roots) {
     }
 }
 
+function fmtBytes(n) {
+    if (!n) return '0 B';
+    return n >= 1024 ? (n / 1024).toFixed(1) + ' KB' : n + ' B';
+}
+
 function renderSelected(roots) {
     const container = document.getElementById('modules');
     container.innerHTML = '';
@@ -659,10 +672,14 @@ function buildCard(mod) {
 
     const hdrText = document.createElement('div');
     hdrText.className = 'module-header-text';
+    const classSz = fmtBytes(mod.class_size_bytes || 0);
+    const heapSz  = fmtBytes(mod.heap_size_bytes  || 0);
     hdrText.innerHTML =
         '<div class="module-name">' + esc(mod.name) + '</div>' +
         '<div class="module-meta">' + esc(mod.id) +
-        ' &middot; ' + esc(mod.category) + '</div>';
+        ' &middot; ' + esc(mod.category) + '</div>' +
+        '<div class="module-stats"><span id="fps-' + esc(mod.id) + '">—</span>' +
+        ' &middot; ' + classSz + ' &middot; ' + heapSz + ' heap</div>';
     hdr.appendChild(hdrText);
 
     const helpLink = document.createElement('a');

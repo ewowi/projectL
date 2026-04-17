@@ -412,22 +412,19 @@ StatefulModule* ModuleManager::findById(const std::string& id) const {
 void ModuleManager::getModulesJson(JsonArray out) const {
     std::lock_guard<std::mutex> lk(controlMutex_);
 
-    // Prepend ModuleManager itself (always a root, always permanent).
-    {
-        JsonObject obj = out.add<JsonObject>();
-        obj["id"]        = kId;
-        obj["type"]      = "ModuleManager";
-        obj["permanent"] = true;
-        getSchema(obj);
-    }
-
     for (const auto& entry : owned_) {
+        if (!entry.module->isVisible()) continue;
         JsonObject obj = out.add<JsonObject>();
         obj["id"]        = entry.id;
         obj["type"]      = entry.type;
         obj["permanent"] = entry.module->isPermanent();
         if (!entry.parentId.empty())
             obj["parent_id"] = entry.parentId;
+        obj["class_size_bytes"] = (unsigned)entry.module->classSize();
+        obj["heap_size_bytes"]  = (unsigned)entry.module->heapSize();
+        // fps from scheduler timing (root modules only; children have no individual entry).
+        const ModuleTiming* t = scheduler_.timingFor(entry.module.get());
+        if (t) obj["fps"] = t->fps();
         entry.module->getSchema(obj);
     }
 }
@@ -441,15 +438,9 @@ void ModuleManager::getTypesJson(JsonArray out) const {
 void ModuleManager::getStateJson(JsonArray out) const {
     std::lock_guard<std::mutex> lk(controlMutex_);
 
-    // Prepend ModuleManager itself (no timing — not in scheduler).
-    {
-        JsonObject obj = out.add<JsonObject>();
-        obj["id"] = kId;
-        getControlValues(obj["controls"].to<JsonObject>());
-    }
-
     for (const auto& entry : owned_) {
-        JsonObject  obj   = out.add<JsonObject>();
+        if (!entry.module->isVisible()) continue;
+        JsonObject obj = out.add<JsonObject>();
         obj["id"] = entry.id;
         if (!entry.parentId.empty())
             obj["parent_id"] = entry.parentId;
