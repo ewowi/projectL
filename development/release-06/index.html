@@ -1,0 +1,2845 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cross-platform, open-source runtime for modular, loop-driven processes">
+      
+      
+        <meta name="author" content="MoonModules">
+      
+      
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/release-06/">
+      
+      
+        <link rel="prev" href="../release-05/">
+      
+      
+        <link rel="next" href="../release-07/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Release 6 — Parallel Drivers and Scale - projectMM</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#release-6-parallel-drivers-scale" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            projectMM
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Release 6 — Parallel Drivers and Scale
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ewowi/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ewowi/projectMM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user-guide/getting-started/" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developer-guide/architecture/" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    projectMM
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ewowi/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ewowi/projectMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/stateful-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/producer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ProducerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/consumer-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ConsumerLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModifierModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/add-a-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Hierarchical, and Network-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Pixel Pipeline Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 — 2D Effects and Layered Composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 — Modifiers and 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 — Parallel Drivers and Scale
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 — Parallel Drivers and Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#release-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 4 — Multi-Pin Board Presets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 4 — Multi-Pin Board Presets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 5 — Multi-Board CI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 5 — Multi-Board CI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 6 — Power Budget Enforcement
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 6 — Power Budget Enforcement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — ESP32-P4 Board Support
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — ESP32-P4 Board Support">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 9 — APA102 via FastLED v4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 9 — APA102 via FastLED v4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 10 — PWM Channels: CW/WW/CCT/IRGB
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 10 — PWM Channels: CW/WW/CCT/IRGB">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-6-backlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 6 Backlog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 7 — Network Protocols and Multi-Device
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 8 — Audio-Reactive and Live Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 9 — DMX and Professional Lighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 10 — Operator UX and System Quality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#release-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 4 — Multi-Pin Board Presets
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 4 — Multi-Pin Board Presets">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 5 — Multi-Board CI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 5 — Multi-Board CI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 6 — Power Budget Enforcement
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 6 — Power Budget Enforcement">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — ESP32-P4 Board Support
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — ESP32-P4 Board Support">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 9 — APA102 via FastLED v4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 9 — APA102 via FastLED v4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 10 — PWM Channels: CW/WW/CCT/IRGB
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 10 — PWM Channels: CW/WW/CCT/IRGB">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-6-backlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 6 Backlog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="release-6-parallel-drivers-scale">Release 6 — Parallel Drivers &amp; Scale<a class="headerlink" href="#release-6-parallel-drivers-scale" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Theme:</strong> Releases 3–5 ran on one data pin at a time, topping out around ~500 LEDs before frame time suffers. Release 6 unlocks MoonLight's headline number: 12 K LEDs at 100 FPS on ESP32-S3, 16 K+ on ESP32-P4. Parallel driver backends per chip family, new board presets, and the first serious multi-board CI.</p>
+</blockquote>
+<hr />
+<h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Addressed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FastLED single-pin driver blocks scale beyond ~500 LEDs</td>
+<td>Sprints 1–3 (parallel drivers per MCU family)</td>
+</tr>
+<tr>
+<td>Multi-pin board variants (Dig-Quad, Dig-Octa, SE16) have no presets</td>
+<td>Sprint 4</td>
+</tr>
+<tr>
+<td>CI only covers classic ESP32 build</td>
+<td>Sprint 5 (multi-board CI)</td>
+</tr>
+<tr>
+<td><code>maxPower</code> envelope exists but doesn't clamp anything</td>
+<td>Sprint 6</td>
+</tr>
+<tr>
+<td>No ESP32-P4 support; P4 is MoonLight's highest-end target</td>
+<td>Sprint 7</td>
+</tr>
+<tr>
+<td>WS2812 is the only supported chip</td>
+<td>Sprints 8–9 (SK6812 RGBW, WS2815, APA102)</td>
+</tr>
+<tr>
+<td>Brightness is RGB-only; CW/WW/CCT PWM channels unsupported</td>
+<td>Sprint 10</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sprint-1">Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
+<h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> drive up to 8 LED strips in parallel on classic ESP32 using the I2S peripheral in clockless mode.</p>
+<p><strong>Part A — <code>ParallelLedDriverClassic</code>.</strong> ESP32-classic-only; Arduino framework. Replaces <code>FastLedDriverModule</code> when selected. Claims N <code>led_data</code> pins (configurable, max 8).</p>
+<p><strong>Part B — Per-pin length.</strong> Pins can have different strip lengths. The driver handles zero-padding internally — shorter strips get padded to the longest length; the padding isn't written out.</p>
+<p><strong>Part C — Frame-sync with Core 1 driver task.</strong> Uses the existing semaphore from R3 S4; buffer swap happens between I2S DMA completions.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>4 × 256-LED strips drive in parallel at 50 Hz on ESP32 classic</li>
+<li>Per-strip content independent — test pattern <code>R, G, B, W</code> on 4 strips visually verified</li>
+<li>Footprint: I2S driver adds ≤ 4 KB RAM, ≤ 30 KB flash over FastLED baseline</li>
+</ul>
+<h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-2">Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
+<h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> ESP32-S3 equivalent using the LCD_CAM peripheral — the highest-bandwidth output on S3.</p>
+<p><strong>Part A — <code>ParallelLedDriverS3</code>.</strong> Up to 16 strips, DMA-driven. Implementation pattern from MoonLight's <code>VirtualDriverS3</code> port.</p>
+<p><strong>Part B — PSRAM buffer option.</strong> If PSRAM is detected, allocate <code>channelsD</code> and per-strip transpose buffers in PSRAM. Allows 12 K LEDs at 100 FPS per MoonLight's benchmark.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>8 × 256-LED strips at 100 FPS on ESP32-S3 DevKit</li>
+<li>12 K total LEDs (16 strips × 768 LEDs) at 100 FPS with PSRAM</li>
+<li>Unit test validates transpose correctness on PC (no hardware needed) by reading the DMA-bound buffer</li>
+</ul>
+<h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-3">Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
+<h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> ESP32-P4's PARLIO peripheral — 16 strips, variable lengths handled natively without zero-padding penalty.</p>
+<p><strong>Part A — <code>ParallelLedDriverP4</code>.</strong> Uses <code>esp_driver_parlio</code> component from ESP-IDF. Up to 16 parallel outputs.</p>
+<p><strong>Part B — Variable strip length.</strong> PARLIO's per-strip length register avoids the zero-padding overhead of I2S/LCD_CAM. 16 strips with dramatically different lengths all complete in the time of the longest.</p>
+<p><strong>Part C — Bench target: 98 K LEDs.</strong> MoonLight's published ceiling. Unrealistic in this sprint; record what we actually achieve, document the gap.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>16 parallel strips driving on ESP32-P4-Nano</li>
+<li>Variable length verified: <code>[100, 500, 1000, 2000] × 4 groups</code> driven without underrun</li>
+<li>Achievable peak LED count captured in Result table</li>
+</ul>
+<h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-4">Sprint 4 — Multi-Pin Board Presets<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
+<h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> board presets for the common multi-output boards — Dig-Quad, Dig-Octa, SE16 — plus the board-picker UI updates to handle many-pin boards.</p>
+<p><strong>Part A — Board presets.</strong></p>
+<ul>
+<li><code>quinled_dig_quad_v3.json</code> — 4 LED outputs, GPIO 16/17/21/22</li>
+<li><code>quinled_dig_octa_v2.json</code> — 8 LED outputs</li>
+<li><code>se16_v1.json</code> — 16 outputs via the SE16 shift-register board</li>
+</ul>
+<p>Each preset specifies the chip family → which parallel driver to auto-select.</p>
+<p><strong>Part B — UI support for many pins.</strong> Board picker shows output count; pin list collapses to a summary ("8 LED outputs, pins 16–23") when all pins are default.</p>
+<p><strong>Part C — Preset-driven driver selection.</strong> When a board preset is applied, the correct driver (classic I2S / S3 LCD_CAM / P4 PARLIO / FastLED single) is auto-instantiated.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>All 3 presets apply cleanly</li>
+<li>Driver auto-selection verified per board</li>
+<li><code>modded</code> flag still respected — user-edited pins survive preset reapplication</li>
+</ul>
+<h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-5">Sprint 5 — Multi-Board CI<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
+<p><em>Carried from the original Release 3 plan — pulled forward to here where it fits the parallel-driver theme.</em></p>
+<h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> CI runs the full build + test cycle on multiple ESP32 variants.</p>
+<p><strong>Part A — PlatformIO environments.</strong></p>
+<ul>
+<li><code>[env:esp32dev]</code> — existing</li>
+<li><code>[env:esp32s3]</code> — added</li>
+<li><code>[env:esp32p4]</code> — added (compile only; PARLIO headers must be available)</li>
+</ul>
+<p><strong>Part B — Multi-board scripts.</strong></p>
+<ul>
+<li><code>scripts/flash-and-monitor.sh</code> gains <code>--board &lt;env&gt;</code> argument</li>
+<li><code>scripts/multi-board-run.sh</code> iterates a port list (<code>ports.json</code>) and captures per-board output into <code>build-logs/run-&lt;env&gt;.log</code></li>
+</ul>
+<p><strong>Part C — GitHub Actions matrix.</strong> <code>.github/workflows/ci.yml</code> adds a matrix over the three envs; compile-only in CI (no hardware flash). A nightly job on a self-hosted runner (when available) flashes and captures output.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>All 3 envs compile in CI on every push</li>
+<li><code>multi-board-run.sh</code> works locally when 2+ boards are connected</li>
+<li>Nightly workflow documented (even if runner isn't provisioned yet)</li>
+</ul>
+<h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-6">Sprint 6 — Power Budget Enforcement<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
+<h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> the <code>maxPower</code> control introduced in R3 actually clamps brightness instead of just warning.</p>
+<p><strong>Part A — Per-frame power estimate.</strong> Before the driver writes, <code>PhysicalLayer::clamp()</code> sums <code>channelsD</code> weighted by a per-chip <code>mA-per-channel-at-full</code> constant. Default WS2812: 20 mA per channel at 255 = ~60 mA per pixel at white.</p>
+<p><strong>Part B — Proportional scaling.</strong> If estimated draw &gt; <code>maxPower</code> (converted to mA at the configured voltage), scale the entire buffer by the ratio. Single multiplication, SIMD-friendly.</p>
+<p><strong>Part C — Power telemetry.</strong> <code>LightsControlModule</code> exposes <code>estimated_power_w</code> as a read-only display control, updated each frame.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>maxPower=5 W</code> on a 256-LED WS2812 strip at full white → brightness clamps to ~15% of target</li>
+<li>Effective brightness scales smoothly with <code>maxPower</code> slider</li>
+<li>Test: <code>estimated_power_w</code> reported value within 5% of measured current on a bench PSU</li>
+</ul>
+<h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-7">Sprint 7 — ESP32-P4 Board Support<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
+<h3 id="scope_6">Scope<a class="headerlink" href="#scope_6" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> first-class support for ESP32-P4 variants, including the one with on-board Ethernet and the Wi-Fi coprocessor setup.</p>
+<p><strong>Part A — PlatformIO env hardening.</strong> <code>[env:esp32p4]</code> and <code>[env:esp32p4_eth]</code> with correct partition tables, flash budgets, and PSRAM configuration.</p>
+<p><strong>Part B — Board presets.</strong> <code>esp32_p4_nano.json</code>, <code>esp32_p4_eth.json</code>, <code>mhc_p4_nano_shield.json</code>.</p>
+<p><strong>Part C — Wi-Fi coprocessor bootstrap.</strong> P4 uses an external Wi-Fi coprocessor via SDIO; <code>NetworkModule</code> needs a platform-specific bootstrap that initializes ESP-Hosted before Wi-Fi STA/AP attempt to connect.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>All 3 presets apply cleanly on an ESP32-P4-Nano board</li>
+<li>Wi-Fi STA connects via the coprocessor</li>
+<li>Ethernet working on P4-eth variant</li>
+</ul>
+<h3 id="result_6">Result<a class="headerlink" href="#result_6" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_6">Retrospective<a class="headerlink" href="#retrospective_6" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-8">Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
+<h3 id="scope_7">Scope<a class="headerlink" href="#scope_7" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> support chips beyond WS2812.</p>
+<p><strong>Part A — SK6812 RGBW.</strong> 4 channels per pixel (R, G, B, W). <code>VirtualLayer</code> gains <code>channels_per_light</code> derived from chip config. Effects that care (palette-driven) gain an optional <code>white_blend</code> control; effects that don't care auto-duplicate max(R,G,B) to W or leave W=0 per chip default.</p>
+<p><strong>Part B — WS2815 (12V, dual-wire data+backup).</strong> Same protocol as WS2812 but 12V supply + redundant data wiring. Driver change is config-only; documentation covers the wiring differences.</p>
+<p><strong>Part C — Per-layer chip independence.</strong> Different strips can run different chips simultaneously — <code>LayoutPanel</code> on WS2812, <code>LayoutRings</code> on SK6812 RGBW on separate pins.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>RGBW strip driven with visible white — <code>SolidEffect(white=255)</code> lights only the W channel</li>
+<li>WS2815 driven on a bench 12V strip</li>
+<li>Mixed-chip test: two layouts, two pins, two chips — both correct</li>
+</ul>
+<h3 id="result_7">Result<a class="headerlink" href="#result_7" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_7">Retrospective<a class="headerlink" href="#retrospective_7" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-9">Sprint 9 — APA102 via FastLED v4<a class="headerlink" href="#sprint-9" title="Permanent link">&para;</a></h2>
+<h3 id="scope_8">Scope<a class="headerlink" href="#scope_8" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> SPI-based LEDs (APA102/SK9822) for high-refresh, HD-capable fixtures.</p>
+<p><strong>Part A — APA102 driver.</strong> Uses FastLED v4 Channels API. SPI pins (SCK + MOSI) claimed via <code>IoModule</code>. Global brightness register exposed (higher dynamic range than PWM).</p>
+<p><strong>Part B — HD mode.</strong> FastLED v4 "HD" path with temporal dithering — useful for low-brightness gradients without stepping.</p>
+<p><strong>Part C — SPI bus coexistence.</strong> If W5500 Ethernet is active on SPI (from R7), add a bus-arbitration note + test.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>APA102 strip driven from SPI; HD mode visibly smoother at low brightness</li>
+<li>No SPI bus conflict when W5500 + APA102 share the bus on separate CS lines</li>
+<li>Footprint: APA102 path ≤ 10 KB flash over WS2812</li>
+</ul>
+<h3 id="result_8">Result<a class="headerlink" href="#result_8" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_8">Retrospective<a class="headerlink" href="#retrospective_8" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-10">Sprint 10 — PWM Channels: CW/WW/CCT/IRGB<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
+<h3 id="scope_9">Scope<a class="headerlink" href="#scope_9" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> non-addressable LED types — constant-current PWM strips and bulbs.</p>
+<p><strong>Part A — <code>PwmDriverModule</code>.</strong> Drives individual PWM channels. <code>IoModule</code> pin types: <code>pwm_cw</code>, <code>pwm_ww</code>, <code>pwm_r</code>, <code>pwm_g</code>, <code>pwm_b</code>.</p>
+<p><strong>Part B — Light-type presets.</strong></p>
+<ul>
+<li><code>IRGB</code> — intensity + R + G + B (4 channels per light, brightness * color)</li>
+<li><code>CW+WW</code> — cool white + warm white (2-channel CCT)</li>
+<li><code>CCT</code> — a single control (0–255) that linearly mixes CW and WW</li>
+</ul>
+<p><strong>Part C — PWM channels as <code>VirtualLayer</code> targets.</strong> Effects write normally via <code>setPixel(RGB)</code>; the driver resolves color → CCT or IRGB as the config dictates.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>CW/WW strip drivable, CCT control slider mixes temperature smoothly</li>
+<li>Mixed-fixture demo: one RGB strip + one CCT bulb + one IRGB strip driven from the same effect stack</li>
+<li>All three PWM light types documented in <code>docs/modules/drivers.md</code></li>
+</ul>
+<h3 id="result_9">Result<a class="headerlink" href="#result_9" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_9">Retrospective<a class="headerlink" href="#retrospective_9" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="release-6-backlog">Release 6 Backlog<a class="headerlink" href="#release-6-backlog" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Virtual Driver (shift-register 120 outputs).</strong> Planned in MoonLight roadmap; deferred to R11.</li>
+<li><strong>SDI/HDMI out.</strong> Professional-video-style output for stage use. Very out of scope for now.</li>
+<li><strong>HUB75 panel support.</strong> Large RGB matrix panels via a separate driver. Deferred to R11.</li>
+<li><strong>DMA completion metrics.</strong> Per-driver per-frame DMA cost in the Timing module. Pick up when profiling surfaces contention.</li>
+<li><strong>Output group brightness curves.</strong> Gamma + white-balance per pin. Pick up when field calibration needs it.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
