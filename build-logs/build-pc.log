@@ -1,6 +1,10 @@
 [ 19%] Built target core
 [ 23%] Built target frontend_bundle
-[ 26%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 26%] Building CXX object CMakeFiles/projectMM.dir/src/modules/ModuleRegistrations.cpp.o
 [ 30%] Linking CXX executable projectMM
 [ 34%] Built target projectMM
+[ 38%] Building CXX object tests/CMakeFiles/tests.dir/test_system_info.cpp.o
+[ 42%] Building CXX object tests/CMakeFiles/tests.dir/test_sprint9.cpp.o
+[ 46%] Building CXX object tests/CMakeFiles/tests.dir/__/src/modules/ModuleRegistrations.cpp.o
+[ 50%] Linking CXX executable tests
 [100%] Built target tests

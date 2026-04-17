@@ -8,7 +8,7 @@ The entry domain is light control — LEDs and other light sources, driven direc
 
 **Full docs:** [projectMM](https://ewowi.github.io/projectMM)
 
-![projectMM v1.0.0 — live frontend with WebGL pixel preview and module controls](assets/screenshot-v1.0.0.png)
+![projectMM v1.1.0 — dynamic modules, parent-child hierarchy, WiFi/Ethernet, live state push](docs/assets/screenshot-v1.1.0.gif)
 
 ## Documentation
 

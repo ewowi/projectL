@@ -94,7 +94,7 @@ The dedicated [Standards and Guidelines](../standards-and-guidelines.md) documen
 | Release | Theme | Status | Tag |
 |---|---|---|---|
 | [Release 1](release-01.md) | Proof of Concept | Complete | [v1.0.0](https://github.com/ewowi/projectMM/releases/tag/v1.0.0) |
-| [Release 2](release-02.md) | Observable, Testable, and Module-Managed | In Progress | — |
+| [Release 2](release-02.md) | Observable, Hierarchical, and Network-Ready | Complete | [v1.1.0](https://github.com/ewowi/projectMM/releases/tag/v1.1.0) |
 | [Release 3](release-03.md) | Pixel Pipeline Foundations | Planning | — |
 | [Release 4](release-04.md) | 2D Effects and Layered Composition | Planning | — |
 | [Release 5](release-05.md) | Modifiers and 3D | Planning | — |
