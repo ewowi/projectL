@@ -95,7 +95,16 @@ The dedicated [Standards and Guidelines](../standards-and-guidelines.md) documen
 |---|---|---|---|
 | [Release 1](release-01.md) | Proof of Concept | Complete | [v1.0.0](https://github.com/ewowi/projectMM/releases/tag/v1.0.0) |
 | [Release 2](release-02.md) | Observable, Testable, and Module-Managed | In Progress | — |
-| [Release 3](release-03.md) | Contributor-Ready and Hardware-Expanded | Planning | — |
+| [Release 3](release-03.md) | Pixel Pipeline Foundations | Planning | — |
+| [Release 4](release-04.md) | 2D Effects and Layered Composition | Planning | — |
+| [Release 5](release-05.md) | Modifiers and 3D | Planning | — |
+| [Release 6](release-06.md) | Parallel Drivers and Scale | Planning | — |
+| [Release 7](release-07.md) | Network Protocols and Multi-Device | Planning | — |
+| [Release 8](release-08.md) | Audio-Reactive and Live Scripts | Planning | — |
+| [Release 9](release-09.md) | DMX and Professional Lighting | Planning | — |
+| [Release 10](release-10.md) | Operator UX and System Quality | Planning | — |
+
+Releases 3–10 rebuild [MoonLight](https://moonmodules.org/MoonLight/)'s capabilities on projectMM's new architecture, layered from foundational pixel output (R3) through operator-ready polish (R10). See each release's overview for the gap it closes.
 
 ---
 

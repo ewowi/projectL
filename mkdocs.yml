@@ -58,7 +58,14 @@ nav:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md
     - Release 2 — Observable, Hierarchical, and Network-Ready: development/release-02.md
-    - Release 3 — Contributor-Ready and Hardware-Expanded: development/release-03.md
+    - Release 3 — Pixel Pipeline Foundations: development/release-03.md
+    - Release 4 — 2D Effects and Layered Composition: development/release-04.md
+    - Release 5 — Modifiers and 3D: development/release-05.md
+    - Release 6 — Parallel Drivers and Scale: development/release-06.md
+    - Release 7 — Network Protocols and Multi-Device: development/release-07.md
+    - Release 8 — Audio-Reactive and Live Scripts: development/release-08.md
+    - Release 9 — DMX and Professional Lighting: development/release-09.md
+    - Release 10 — Operator UX and System Quality: development/release-10.md
 
 markdown_extensions:
   - admonition
