@@ -15,10 +15,6 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/architecture/">
       
       
-        <link rel="prev" href="..">
-      
-      
-        <link rel="next" href="../design/">
       
       
         
@@ -29,7 +25,7 @@
     
     
       
-        <title>Architecture - projectMM</title>
+        <title>Architecture → Moved - projectMM</title>
       
     
     
@@ -80,7 +76,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#projectmm-architecture" class="md-skip">
+        <a href="#architecture-moved" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +110,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Architecture
+              Architecture → Moved
             
           </span>
         </div>
@@ -244,96 +240,19 @@
   
   
   
-    
-  
-  
-    <li class="md-tabs__item md-tabs__item--active">
-      <a href="./" class="md-tabs__link">
-        
-  
   
     
-  
-  Architecture
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="../design/" class="md-tabs__link">
-        
-  
-  
     
+      <li class="md-tabs__item">
+        <a href="../user-guide/getting-started/" class="md-tabs__link">
+          
   
-  Design
+  
+  User Guide
 
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="../implementation/" class="md-tabs__link">
-        
-  
-  
+        </a>
+      </li>
     
-  
-  Implementation
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="../build/" class="md-tabs__link">
-        
-  
-  
-    
-  
-  Build
-
-      </a>
-    </li>
-  
-
-      
-        
-  
-  
-  
-  
-    <li class="md-tabs__item">
-      <a href="../standards-and-guidelines/" class="md-tabs__link">
-        
-  
-  
-    
-  
-  Standards and Guidelines
-
-      </a>
-    </li>
   
 
       
@@ -345,11 +264,11 @@
     
     
       <li class="md-tabs__item">
-        <a href="../modules/" class="md-tabs__link">
+        <a href="../developer-guide/architecture/" class="md-tabs__link">
           
   
   
-  Modules
+  Developer Guide
 
         </a>
       </li>
@@ -453,26 +372,33 @@
       
   
   
+  
+  
     
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+    
+    
+    
       
       
         
       
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
           
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
   
   
   <span class="md-ellipsis">
     
   
-    Architecture
+    User Guide
   
 
     
@@ -480,352 +406,35 @@
   
   
 
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="./" class="md-nav__link md-nav__link--active">
+            <span class="md-nav__icon md-icon"></span>
+          </label>
         
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
   
-  
-  <span class="md-ellipsis">
-    
-  
-    Architecture
+    User Guide
   
 
-    
-  </span>
-  
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#scope" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scope
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#high-level-components" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        High-level Components
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="High-level Components">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#module-runtime-core" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Runtime (Core)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#modules" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Modules
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#module-kinds-and-the-modulemanager" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module kinds and the ModuleManager
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#module-footprint-budget" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Footprint Budget
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#hot-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Hot Path
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Hot Path">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#tick-rate-and-budget" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Tick rate and budget
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#module-ordering-and-connections" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Module Ordering and Connections
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#inter-module-communication" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Inter-module Communication
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Inter-module Communication">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#layers--producerlayer-and-consumerlayer" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Layers — ProducerLayer and ConsumerLayer
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#double-buffer-layout" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Double-buffer layout
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#platform-abstraction" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Platform Abstraction
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#control-interfaces" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Control Interfaces
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#frontend" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Frontend
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pixel-data-transport" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Pixel Data Transport
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#platform-targets" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Platform Targets
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#inter-instance-synchronization-supersync" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Inter-instance Synchronization (Supersync)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#concurrency-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Concurrency Model
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Concurrency Model">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#multi-core-strategy-moonlight-model-vs-advanced-model" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Multi-core Strategy: MoonLight model vs. advanced model
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#state-persistence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        State Persistence
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#related-projects" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Related Projects
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#integration-with-home-automation-ecosystems" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Integration with Home Automation Ecosystems
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#open-architectural-questions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Open Architectural Questions
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-    
-      
-      
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
   
   
   
   
     <li class="md-nav__item">
-      <a href="../design/" class="md-nav__link">
+      <a href="../user-guide/getting-started/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Design
+    Getting Started
   
 
     
@@ -837,22 +446,23 @@
     </li>
   
 
-    
-      
-      
+              
+            
+              
+                
   
   
   
   
     <li class="md-nav__item">
-      <a href="../implementation/" class="md-nav__link">
+      <a href="../user-guide/ui/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Implementation
+    UI Reference
   
 
     
@@ -864,63 +474,10 @@
     </li>
   
 
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../build/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Build
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../standards-and-guidelines/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Standards and Guidelines
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
+              
+            
+              
+                
   
   
   
@@ -939,10 +496,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3" >
         
           
-          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
             
   
   
@@ -960,8 +517,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -978,7 +535,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/" class="md-nav__link">
+      <a href="../user-guide/modules/" class="md-nav__link">
         
   
   
@@ -1257,6 +814,14 @@
     </li>
   
 
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
     
       
       
@@ -1278,10 +843,209 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
         
           
-          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/add-a-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer-guide/standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
             
   
   
@@ -1299,8 +1063,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_8">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -1408,7 +1172,7 @@
   <span class="md-ellipsis">
     
   
-    Release 2 — Observable, Testable, and Contributor-Ready
+    Release 2 — Observable, Hierarchical, and Network-Ready
   
 
     
@@ -1531,10 +1295,9 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="High-level Components">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
+</li>
+      
+        <li class="md-nav__item">
   <a href="#module-runtime-core" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1544,19 +1307,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#modules" class="md-nav__link">
-    <span class="md-ellipsis">
       
-        Modules
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
+        <li class="md-nav__item">
   <a href="#module-kinds-and-the-modulemanager" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1566,8 +1318,19 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
+  <a href="#dynamic-module-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamic Module Management
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#module-footprint-budget" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1577,8 +1340,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#hot-path" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1605,8 +1368,8 @@
     </nav>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#module-ordering-and-connections" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1616,8 +1379,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#inter-module-communication" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1655,8 +1418,8 @@
     </nav>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#platform-abstraction" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1666,8 +1429,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#control-interfaces" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1677,8 +1440,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#frontend" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1688,8 +1451,8 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
+      
+        <li class="md-nav__item">
   <a href="#pixel-data-transport" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1697,11 +1460,6 @@
       
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1743,7 +1501,7 @@
   <a href="#multi-core-strategy-moonlight-model-vs-advanced-model" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Multi-core Strategy: MoonLight model vs. advanced model
+        Multi-core Strategy
       
     </span>
   </a>
@@ -1819,433 +1577,38 @@
   
 
 
-<h1 id="projectmm-architecture">projectMM — Architecture<a class="headerlink" href="#projectmm-architecture" title="Permanent link">&para;</a></h1>
+<h1 id="architecture-moved">Architecture → Moved<a class="headerlink" href="#architecture-moved" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>This document describes the <em>structure</em> of the system: its components, their boundaries, and how they fit together across platforms. Decisions about <em>how</em> a component is implemented live in <a href="../design/">design.md</a>; decisions about <em>how we build and ship</em> live in <a href="../implementation/">implementation.md</a>.</p>
+<p><strong>This page has moved.</strong> All content is now in <a href="../developer-guide/architecture/">developer-guide/architecture.md</a>.
+This stub will be removed in the next sprint once external links have been updated.</p>
 </blockquote>
 <hr />
+<!-- Legacy anchors — links from other docs resolve here and redirect. -->
+
 <h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
-<p>projectMM is a module runtime. Its job is to schedule small units of work (Modules) and move their output to real-world I/O as fast as possible, on platforms ranging from a classic ESP32 to a desktop PC.</p>
-<hr />
 <h2 id="high-level-components">High-level Components<a class="headerlink" href="#high-level-components" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>+--------------------------------------------------------------+
-|                         Frontend                             |
-|  (HTML/CSS/JS, renders JSON UI descriptions from Modules)    |
-+----------------------------^---------------------------------+
-                             | HTTP / WebSocket
-+----------------------------v---------------------------------+
-|                      Control Interfaces                      |
-|           REST  |  MQTT  |  WebSocket  |  (future)           |
-+----------------------------^---------------------------------+
-                             |
-+----------------------------v---------------------------------+
-|                      Module Runtime (Core)                   |
-|                                                              |
-|   Scheduler  |  Module Registry  |  UI Description Store     |
-|                                                              |
-|                        Hot Path                              |
-|   [ Module A .loop() ] -&gt; [ Module B .loop() ] -&gt; [ I/O ]    |
-+----------------------------^---------------------------------+
-                             |
-+----------------------------v---------------------------------+
-|                    Platform Abstraction                      |
-|  GPIO  |  Net (Art-NET / DDP / E1.31)  |  FS  |  Audio  |  Light drivers  |
-+----+-----------------------+-----------------------+---------+
-     |                       |                       |
-+----v------+         +------v-----+         +-------v------+
-|  ESP32    |         |    rPi     |         |     PC       |
-+-----------+         +------------+         +--------------+
-</code></pre></div>
-<h3 id="module-runtime-core">Module Runtime (Core)<a class="headerlink" href="#module-runtime-core" title="Permanent link">&para;</a></h3>
-<p>The core is small, portable C/C++. It owns:</p>
-<ul>
-<li>The <strong>Scheduler</strong> — walks a registered list of Modules each tick, calls <code>setup()</code> once on load, <code>loop()</code> repeatedly while active, and <code>teardown()</code> on unload. Records per-Module timings. Knows nothing about JSON, persistence, or module kinds — configuration is handled by the <a href="#module-kinds-and-the-modulemanager">ModuleManager</a>, which is itself a Module that uses the Scheduler's public API.</li>
-<li>The <strong>hot path</strong> — the deterministic sequence that runs every tick.</li>
-<li>The <strong>UI description store</strong> — collects and serves the JSON UI descriptions that Modules publish.</li>
-</ul>
-<p><strong>Strict domain-agnostic rule.</strong> The core knows nothing about LEDs, audio, or sensors. Domain knowledge — including types like <code>RGB</code> and <code>Channel</code> — lives in domain-specific Modules (for lights, in <a href="#layers--producerlayer-and-consumerlayer">Layer</a> modules), not in <code>src/core/</code>.</p>
-<h3 id="modules">Modules<a class="headerlink" href="#modules" title="Permanent link">&para;</a></h3>
-<p>A Module is the unit of extensibility. Each Module:</p>
-<ul>
-<li>Implements <code>setup()</code>, <code>loop()</code>, and <code>teardown()</code>.</li>
-<li>Is <strong>default-constructible</strong> — configuration is injected via <a href="../design/#module-controls-and-data-flow">controls and data-flow inputs</a> before <code>setup()</code>, never via constructor arguments.</li>
-<li>Publishes a JSON description of its controls and state.</li>
-<li>May declare inputs and outputs that connect it to other Modules (see <a href="#inter-module-communication">Inter-module Communication</a> below).</li>
-<li><strong>Owns its state.</strong> Each Module has a JSON-serializable state blob — controls plus any runtime fields the Module chooses to expose. The runtime persists this blob to the filesystem on change and restores it on load, and propagates changes to subscribers (the frontend, other Modules, external transports) through a lightweight <a href="#state-persistence">publish/subscribe mechanism</a>. Modules do not read or write the filesystem directly for their own state, and do not call subscribers directly — they mutate their state field and the runtime does the rest.</li>
-</ul>
-<p>Light effects, light layouts and drivers (GPIO-based and network), audio processors, sensor readers, and network bridges are all Modules. The runtime treats them identically.</p>
-<h3 id="module-kinds-and-the-modulemanager">Module kinds and the ModuleManager<a class="headerlink" href="#module-kinds-and-the-modulemanager" title="Permanent link">&para;</a></h3>
-<p>Modules come in two lifecycle kinds. The distinction is a <strong>scheduling and configuration property</strong>, not a subclass — both kinds implement the same <code>Module</code> interface.</p>
-<ul>
-<li><strong>System modules</strong> are loaded automatically after initial flash, regardless of user configuration. Examples: AP/WiFi bring-up, system status, firmware update, and the <code>ModuleManager</code> itself. These are always present, and a freshly-flashed device must be usable with only system modules running.</li>
-<li><strong>Application modules</strong> are the user-configurable set: light effects, Layers, drivers, sensors. Their presence and ordering is controlled by a persistent configuration document, not by source code.</li>
-</ul>
-<p>The <strong>ModuleManager</strong> is a system module that owns the persistent application configuration (JSON document on the filesystem), instantiates application modules from it via a type registry, injects their controls from storage, wires their data-flow inputs (see <a href="#inter-module-communication">Inter-module Communication</a>), and calls <code>scheduler.add()</code> on each during its own <code>setup()</code>. Runtime add/remove is a later concern; initial scope is boot-time configuration.</p>
-<p><strong>Implemented in <a href="../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a>.</strong> <a href="https://github.com/ewowi/projectMM/blob/main/src/core/ModuleManager.h"><code>src/core/ModuleManager.h</code></a> drives a three-pass <code>setup()</code>:</p>
-<ol>
-<li><strong>Create</strong> — parse <code>state/modulemanager.json</code>; for each entry call <code>TypeRegistry::create(type)</code> then <code>setProps(props)</code>.</li>
-<li><strong>Wire</strong> — resolve <code>"inputs"</code> references by id; call <code>setInput(key, sourceModule)</code> for each connection.</li>
-<li><strong>State + register</strong> — load <code>state/&lt;id&gt;.json</code> if present (calls <code>loadState()</code>), then <code>scheduler.add()</code>.</li>
-</ol>
-<p><code>teardown()</code> serialises each module's state to <code>state/&lt;id&gt;.json</code> (via <code>saveState()</code>), then keeps the <code>owned_</code> unique_ptr list alive until the Scheduler finishes calling teardown on each module. <code>owned_.clear()</code> happens at the start of the next <code>setup()</code>.</p>
-<p><strong>TypeRegistry</strong> (<a href="https://github.com/ewowi/projectMM/blob/main/src/core/TypeRegistry.h"><code>src/core/TypeRegistry.h</code></a>) maps type-name strings to zero-argument factory functions. Modules self-register via the <code>REGISTER_MODULE(TypeName)</code> macro in <a href="https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp"><code>src/modules/ModuleRegistrations.cpp</code></a>, which is compiled directly into each executable (not into the <code>core</code> static library) to prevent the linker from dead-stripping the static initializers.</p>
-<p><strong>Config file format</strong> (<code>state/modulemanager.json</code>): a JSON object with a <code>"modules"</code> array. Each entry has <code>"id"</code>, <code>"type"</code>, optional <code>"props"</code> (construction-time parameters), optional <code>"inputs"</code> (data-flow wiring by module id), optional <code>"parent_id"</code>, and optional <code>"core"</code>. Array order is the scheduler execution order. The file is written automatically on first structural change (add/remove module) and on shutdown; on a fresh device it does not pre-exist and the module list starts empty.</p>
-<p><div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;modules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ProducerLayer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;core&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">}},</span>
-<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;sine1&quot;</span><span class="p">,</span><span class="w">     </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SineEffectModule&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;core&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;parent_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">,</span>
-<span class="w">   </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;frequency&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">},</span><span class="w"> </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">}},</span>
-<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ConsumerLayer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;core&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">},</span>
-<span class="w">   </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">}},</span>
-<span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;preview1&quot;</span><span class="p">,</span><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PreviewModule&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;core&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;parent_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="p">,</span>
-<span class="w">   </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;consumer1&quot;</span><span class="p">}}</span>
-<span class="p">]}</span>
-
-<span class="err">**S</span><span class="kc">tate</span><span class="w"> </span><span class="kc">f</span><span class="err">iles**</span><span class="w"> </span><span class="err">live</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="err">`s</span><span class="kc">tate</span><span class="err">/&lt;id&gt;.jso</span><span class="kc">n</span><span class="err">`</span><span class="w"> </span><span class="err">alo</span><span class="kc">n</span><span class="err">gside</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">ru</span><span class="kc">nn</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">bi</span><span class="kc">nar</span><span class="err">y</span><span class="w"> </span><span class="err">(or</span><span class="w"> </span><span class="err">i</span><span class="kc">n</span><span class="w"> </span><span class="err">Li</span><span class="kc">ttle</span><span class="err">FS</span><span class="w"> </span><span class="err">roo</span><span class="kc">t</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="w"> </span><span class="err">ESP</span><span class="mi">32</span><span class="err">).</span><span class="w"> </span><span class="err">The</span><span class="w"> </span><span class="err">`s</span><span class="kc">tate</span><span class="err">/`</span><span class="w"> </span><span class="err">direc</span><span class="kc">t</span><span class="err">ory</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">crea</span><span class="kc">te</span><span class="err">d</span><span class="w"> </span><span class="err">au</span><span class="kc">t</span><span class="err">oma</span><span class="kc">t</span><span class="err">ically</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="w"> </span><span class="kc">f</span><span class="err">irs</span><span class="kc">t</span><span class="w"> </span><span class="err">wri</span><span class="kc">te</span><span class="err">.</span>
-
-<span class="err">**ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">Scheduler</span><span class="w"> </span><span class="err">are</span><span class="w"> </span><span class="err">kep</span><span class="kc">t</span><span class="w"> </span><span class="err">separa</span><span class="kc">te</span><span class="err">.**</span><span class="w"> </span><span class="err">The</span><span class="w"> </span><span class="p">[</span><span class="err">Scheduler</span><span class="p">]</span><span class="err">(#module</span><span class="mi">-</span><span class="err">ru</span><span class="kc">nt</span><span class="err">ime</span><span class="mi">-</span><span class="err">core)</span><span class="w"> </span><span class="err">s</span><span class="kc">ta</span><span class="err">ys</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">mi</span><span class="kc">n</span><span class="err">imal</span><span class="w"> </span><span class="err">execu</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">e</span><span class="kc">n</span><span class="err">gi</span><span class="kc">ne</span><span class="w"> </span><span class="kc">t</span><span class="err">ha</span><span class="kc">t</span><span class="w"> </span><span class="err">k</span><span class="kc">n</span><span class="err">ows</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="err">hi</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">abou</span><span class="kc">t</span><span class="w"> </span><span class="err">JSON</span><span class="p">,</span><span class="w"> </span><span class="err">persis</span><span class="kc">ten</span><span class="err">ce</span><span class="p">,</span><span class="w"> </span><span class="err">or</span><span class="w"> </span><span class="err">module</span><span class="w"> </span><span class="err">ki</span><span class="kc">n</span><span class="err">ds.</span><span class="w"> </span><span class="err">The</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">Module</span><span class="w"> </span><span class="err">like</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">y</span><span class="w"> </span><span class="err">o</span><span class="kc">t</span><span class="err">her</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">uses</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">Scheduler&#39;s</span><span class="w"> </span><span class="err">public</span><span class="w"> </span><span class="err">`add()`</span><span class="w"> </span><span class="err">/</span><span class="w"> </span><span class="err">remove</span><span class="w"> </span><span class="err">API.</span><span class="w"> </span><span class="err">This</span><span class="w"> </span><span class="err">layeri</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="w"> </span><span class="err">explici</span><span class="kc">t</span><span class="w"> </span><span class="err">decisio</span><span class="kc">n</span><span class="p">,</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="w"> </span><span class="err">accide</span><span class="kc">nt</span><span class="p">:</span><span class="w"> </span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">keeps</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">Scheduler</span><span class="w"> </span><span class="kc">tr</span><span class="err">ivially</span><span class="w"> </span><span class="kc">testa</span><span class="err">ble</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">makes</span><span class="w"> </span><span class="s2">&quot;modules managing modules&quot;</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">module</span><span class="mi">-</span><span class="err">level</span><span class="w"> </span><span class="err">co</span><span class="kc">n</span><span class="err">cer</span><span class="kc">n</span><span class="err">.</span><span class="w"> </span><span class="err">Whe</span><span class="kc">t</span><span class="err">her</span><span class="w"> </span><span class="kc">t</span><span class="err">o</span><span class="w"> </span><span class="err">la</span><span class="kc">ter</span><span class="w"> </span><span class="err">co</span><span class="kc">ns</span><span class="err">olida</span><span class="kc">te</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="kc">t</span><span class="err">wo</span><span class="p">,</span><span class="w"> </span><span class="err">or</span><span class="w"> </span><span class="kc">t</span><span class="err">o</span><span class="w"> </span><span class="err">le</span><span class="kc">t</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="kc">full</span><span class="err">y</span><span class="w"> </span><span class="err">replace</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">Scheduler</span><span class="p">,</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">de</span><span class="kc">ferre</span><span class="err">d</span><span class="w"> </span><span class="err">u</span><span class="kc">nt</span><span class="err">il</span><span class="w"> </span><span class="err">real</span><span class="w"> </span><span class="err">workloads</span><span class="w"> </span><span class="err">give</span><span class="w"> </span><span class="err">us</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">reaso</span><span class="kc">n</span><span class="err">.</span><span class="w"> </span><span class="err">See</span><span class="w"> </span><span class="p">[</span><span class="err">Release</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="err">Spri</span><span class="kc">nt</span><span class="w"> </span><span class="mi">4</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="err">Re</span><span class="kc">tr</span><span class="err">ospec</span><span class="kc">t</span><span class="err">ive</span><span class="p">]</span><span class="err">(developme</span><span class="kc">nt</span><span class="err">/release</span><span class="mf">-01.</span><span class="err">md#spri</span><span class="kc">nt</span><span class="mi">-4-</span><span class="err">pixel</span><span class="mi">-</span><span class="err">pipeli</span><span class="kc">ne</span><span class="err">).</span>
-
-<span class="err">**Ope</span><span class="kc">n</span><span class="w"> </span><span class="err">desig</span><span class="kc">n</span><span class="w"> </span><span class="err">ques</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="err">should</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">be</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">S</span><span class="kc">tateful</span><span class="err">Module?**</span><span class="w"> </span><span class="err">Curre</span><span class="kc">ntl</span><span class="err">y</span><span class="w"> </span><span class="err">`ModuleMa</span><span class="kc">na</span><span class="err">ger`</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">plai</span><span class="kc">n</span><span class="w"> </span><span class="err">class</span><span class="p">,</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">`S</span><span class="kc">tateful</span><span class="err">Module`</span><span class="w"> </span><span class="err">subclass.</span><span class="w"> </span><span class="err">Maki</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">o</span><span class="kc">ne</span><span class="w"> </span><span class="err">would</span><span class="w"> </span><span class="err">mea</span><span class="kc">n</span><span class="p">:</span>
-<span class="mi">-</span><span class="w"> </span><span class="s2">&quot;Everything is a module&quot;</span><span class="w"> </span><span class="err">holds</span><span class="w"> </span><span class="err">u</span><span class="kc">n</span><span class="err">iversally</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">visible</span><span class="w"> </span><span class="err">i</span><span class="kc">n</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">UI</span><span class="w"> </span><span class="err">like</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">y</span><span class="w"> </span><span class="err">o</span><span class="kc">t</span><span class="err">her</span><span class="w"> </span><span class="err">module</span>
-<span class="mi">-</span><span class="w"> </span><span class="err">I</span><span class="kc">ts</span><span class="w"> </span><span class="err">co</span><span class="kc">ntr</span><span class="err">ols</span><span class="w"> </span><span class="err">could</span><span class="w"> </span><span class="err">i</span><span class="kc">n</span><span class="err">clude</span><span class="w"> </span><span class="err">`module_cou</span><span class="kc">nt</span><span class="err">`</span><span class="w"> </span><span class="err">(display)</span><span class="p">,</span><span class="w"> </span><span class="err">add/remove</span><span class="w"> </span><span class="err">bu</span><span class="kc">tt</span><span class="err">o</span><span class="kc">ns</span><span class="p">,</span><span class="w"> </span><span class="err">ho</span><span class="kc">t</span><span class="mi">-</span><span class="err">reload</span><span class="w"> </span><span class="kc">t</span><span class="err">oggle</span>
-<span class="mi">-</span><span class="w"> </span><span class="err">I</span><span class="kc">ts</span><span class="w"> </span><span class="err">co</span><span class="kc">nf</span><span class="err">ig</span><span class="w"> </span><span class="err">lives</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="err">`s</span><span class="kc">tate</span><span class="err">/modulema</span><span class="kc">na</span><span class="err">ger.jso</span><span class="kc">n</span><span class="err">`</span><span class="p">,</span><span class="w"> </span><span class="err">co</span><span class="kc">ns</span><span class="err">is</span><span class="kc">tent</span><span class="w"> </span><span class="err">wi</span><span class="kc">t</span><span class="err">h</span><span class="w"> </span><span class="err">all</span><span class="w"> </span><span class="err">o</span><span class="kc">t</span><span class="err">her</span><span class="w"> </span><span class="err">s</span><span class="kc">tate</span><span class="w"> </span><span class="kc">f</span><span class="err">iles</span>
-<span class="mi">-</span><span class="w"> </span><span class="err">Boo</span><span class="kc">tstra</span><span class="err">ppi</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">u</span><span class="kc">n</span><span class="err">cha</span><span class="kc">n</span><span class="err">ged</span><span class="p">:</span><span class="w"> </span><span class="err">`mai</span><span class="kc">n</span><span class="err">.cpp`</span><span class="w"> </span><span class="err">crea</span><span class="kc">tes</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">direc</span><span class="kc">tl</span><span class="err">y</span><span class="w"> </span><span class="err">(</span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="w"> </span><span class="err">via</span><span class="w"> </span><span class="err">TypeRegis</span><span class="kc">tr</span><span class="err">y)</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">calls</span><span class="w"> </span><span class="err">`mm.se</span><span class="kc">tu</span><span class="err">p()`</span><span class="p">,</span><span class="w"> </span><span class="err">which</span><span class="w"> </span><span class="err">sel</span><span class="kc">f</span><span class="mi">-</span><span class="err">regis</span><span class="kc">ters</span><span class="w"> </span><span class="err">i</span><span class="kc">nt</span><span class="err">o</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">Scheduler</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">same</span><span class="w"> </span><span class="err">pa</span><span class="kc">ttern</span><span class="w"> </span><span class="err">as</span><span class="w"> </span><span class="kc">t</span><span class="err">oday</span>
-
-<span class="err">The</span><span class="w"> </span><span class="err">mai</span><span class="kc">n</span><span class="w"> </span><span class="kc">tens</span><span class="err">io</span><span class="kc">n</span><span class="p">:</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">*crea</span><span class="kc">tes</span><span class="err">*</span><span class="w"> </span><span class="err">all</span><span class="w"> </span><span class="err">modules;</span><span class="w"> </span><span class="err">maki</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">peer</span><span class="w"> </span><span class="err">o</span><span class="kc">f</span><span class="w"> </span><span class="err">wha</span><span class="kc">t</span><span class="w"> </span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">ma</span><span class="kc">na</span><span class="err">ges</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">co</span><span class="kc">n</span><span class="err">cep</span><span class="kc">tuall</span><span class="err">y</span><span class="w"> </span><span class="err">recursive.</span><span class="w"> </span><span class="err">I</span><span class="kc">n</span><span class="w"> </span><span class="err">prac</span><span class="kc">t</span><span class="err">ice</span><span class="w"> </span><span class="kc">t</span><span class="err">his</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">resolved</span><span class="w"> </span><span class="err">clea</span><span class="kc">nl</span><span class="err">y</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="err">`mai</span><span class="kc">n</span><span class="err">.cpp`</span><span class="w"> </span><span class="err">co</span><span class="kc">nstru</span><span class="err">c</span><span class="kc">ts</span><span class="w"> </span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">be</span><span class="kc">f</span><span class="err">ore</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">y</span><span class="kc">t</span><span class="err">hi</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">else</span><span class="p">,</span><span class="w"> </span><span class="err">so</span><span class="w"> </span><span class="kc">t</span><span class="err">here</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="w"> </span><span class="err">circular</span><span class="w"> </span><span class="err">depe</span><span class="kc">n</span><span class="err">de</span><span class="kc">n</span><span class="err">cy</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="err">ru</span><span class="kc">nt</span><span class="err">ime.</span>
-
-<span class="err">**Decisio</span><span class="kc">n</span><span class="w"> </span><span class="err">(co</span><span class="kc">nf</span><span class="err">irmed)</span><span class="p">:</span><span class="w"> </span><span class="err">make</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">S</span><span class="kc">tateful</span><span class="err">Module</span><span class="w"> </span><span class="err">i</span><span class="kc">n</span><span class="w"> </span><span class="err">Spri</span><span class="kc">nt</span><span class="w"> </span><span class="mf">5.</span><span class="err">**</span><span class="w"> </span><span class="err">The</span><span class="w"> </span><span class="err">co</span><span class="kc">ns</span><span class="err">is</span><span class="kc">ten</span><span class="err">cy</span><span class="w"> </span><span class="err">be</span><span class="kc">nef</span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">(</span><span class="s2">&quot;everything is a module&quot;</span><span class="p">,</span><span class="w"> </span><span class="err">UI</span><span class="w"> </span><span class="err">visibili</span><span class="kc">t</span><span class="err">y</span><span class="p">,</span><span class="w"> </span><span class="err">u</span><span class="kc">n</span><span class="err">i</span><span class="kc">f</span><span class="err">orm</span><span class="w"> </span><span class="err">s</span><span class="kc">tate</span><span class="w"> </span><span class="kc">f</span><span class="err">ile</span><span class="w"> </span><span class="err">layou</span><span class="kc">t</span><span class="err">)</span><span class="w"> </span><span class="err">ou</span><span class="kc">t</span><span class="err">weighs</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">mild</span><span class="w"> </span><span class="err">co</span><span class="kc">n</span><span class="err">cep</span><span class="kc">tual</span><span class="w"> </span><span class="err">awkward</span><span class="kc">ness</span><span class="err">.</span><span class="w"> </span><span class="err">See</span><span class="w"> </span><span class="p">[</span><span class="err">desig</span><span class="kc">n</span><span class="err">.md</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="err">Module</span><span class="w"> </span><span class="err">Hierarchy</span><span class="p">]</span><span class="err">(desig</span><span class="kc">n</span><span class="err">.md#module</span><span class="mi">-</span><span class="err">hierarchy</span><span class="mi">-</span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="mi">-</span><span class="err">mas</span><span class="kc">ter</span><span class="mi">-</span><span class="err">de</span><span class="kc">ta</span><span class="err">il)</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="p">[</span><span class="err">Release</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="err">Spri</span><span class="kc">nt</span><span class="w"> </span><span class="mi">5</span><span class="p">]</span><span class="err">(developme</span><span class="kc">nt</span><span class="err">/release</span><span class="mf">-02.</span><span class="err">md#spri</span><span class="kc">nt</span><span class="mi">-5--</span><span class="err">dy</span><span class="kc">na</span><span class="err">mic</span><span class="mi">-</span><span class="err">module</span><span class="mi">-</span><span class="err">ma</span><span class="kc">na</span><span class="err">geme</span><span class="kc">nt</span><span class="err">).</span>
-
-<span class="err">###</span><span class="w"> </span><span class="err">Dy</span><span class="kc">na</span><span class="err">mic</span><span class="w"> </span><span class="err">Module</span><span class="w"> </span><span class="err">Ma</span><span class="kc">na</span><span class="err">geme</span><span class="kc">nt</span><span class="w"> </span><span class="err">(Ru</span><span class="kc">nt</span><span class="err">ime</span><span class="w"> </span><span class="err">Add/Remove)</span><span class="w"> </span><span class="p">{</span><span class="err">#dy</span><span class="kc">na</span><span class="err">mic</span><span class="mi">-</span><span class="err">module</span><span class="mi">-</span><span class="err">ma</span><span class="kc">na</span><span class="err">geme</span><span class="kc">nt</span><span class="p">}</span>
-
-<span class="err">`s</span><span class="kc">tate</span><span class="err">/modulema</span><span class="kc">na</span><span class="err">ger.jso</span><span class="kc">n</span><span class="err">`</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">**persis</span><span class="kc">tent</span><span class="w"> </span><span class="err">co</span><span class="kc">nf</span><span class="err">igura</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">**</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">describes</span><span class="w"> </span><span class="err">which</span><span class="w"> </span><span class="err">modules</span><span class="w"> </span><span class="err">exis</span><span class="kc">t</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="mi">-</span><span class="err">disk</span><span class="w"> </span><span class="err">mirror</span><span class="w"> </span><span class="err">o</span><span class="kc">f</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">ru</span><span class="kc">nn</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">module</span><span class="w"> </span><span class="err">lis</span><span class="kc">t</span><span class="err">.</span><span class="w"> </span><span class="err">I</span><span class="kc">t</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">o</span><span class="kc">nl</span><span class="err">y</span><span class="w"> </span><span class="err">mecha</span><span class="kc">n</span><span class="err">ism</span><span class="w"> </span><span class="kc">f</span><span class="err">or</span><span class="w"> </span><span class="err">cha</span><span class="kc">n</span><span class="err">gi</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">co</span><span class="kc">nf</span><span class="err">igura</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">.</span><span class="w"> </span><span class="err">A</span><span class="kc">t</span><span class="w"> </span><span class="err">ru</span><span class="kc">nt</span><span class="err">ime</span><span class="p">,</span><span class="w"> </span><span class="err">modules</span><span class="w"> </span><span class="err">ca</span><span class="kc">n</span><span class="w"> </span><span class="err">be</span><span class="w"> </span><span class="err">added</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">removed</span><span class="w"> </span><span class="err">wi</span><span class="kc">t</span><span class="err">hou</span><span class="kc">t</span><span class="w"> </span><span class="err">re</span><span class="kc">flas</span><span class="err">hi</span><span class="kc">n</span><span class="err">g.</span>
-
-<span class="err">**Why</span><span class="w"> </span><span class="kc">t</span><span class="err">his</span><span class="w"> </span><span class="err">ma</span><span class="kc">tters</span><span class="p">:</span><span class="err">**</span>
-<span class="mi">-</span><span class="w"> </span><span class="err">Users</span><span class="w"> </span><span class="err">should</span><span class="w"> </span><span class="err">be</span><span class="w"> </span><span class="err">able</span><span class="w"> </span><span class="kc">t</span><span class="err">o</span><span class="w"> </span><span class="err">add</span><span class="w"> </span><span class="err">or</span><span class="w"> </span><span class="err">remove</span><span class="w"> </span><span class="err">e</span><span class="kc">ffe</span><span class="err">c</span><span class="kc">ts</span><span class="p">,</span><span class="w"> </span><span class="err">layou</span><span class="kc">ts</span><span class="p">,</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">drivers</span><span class="w"> </span><span class="kc">fr</span><span class="err">om</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">UI</span><span class="w"> </span><span class="err">wi</span><span class="kc">t</span><span class="err">hou</span><span class="kc">t</span><span class="w"> </span><span class="err">edi</span><span class="kc">t</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">JSON.</span>
-<span class="mi">-</span><span class="w"> </span><span class="err">Some</span><span class="w"> </span><span class="err">modules</span><span class="w"> </span><span class="err">are</span><span class="w"> </span><span class="err">i</span><span class="kc">n</span><span class="err">here</span><span class="kc">ntl</span><span class="err">y</span><span class="w"> </span><span class="err">dy</span><span class="kc">na</span><span class="err">mic</span><span class="p">:</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">ProducerLayer</span><span class="w"> </span><span class="err">(pare</span><span class="kc">nt</span><span class="err">)</span><span class="w"> </span><span class="err">should</span><span class="w"> </span><span class="err">be</span><span class="w"> </span><span class="err">able</span><span class="w"> </span><span class="kc">t</span><span class="err">o</span><span class="w"> </span><span class="err">crea</span><span class="kc">te</span><span class="w"> </span><span class="err">or</span><span class="w"> </span><span class="err">des</span><span class="kc">tr</span><span class="err">oy</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">e</span><span class="kc">ffe</span><span class="err">c</span><span class="kc">t</span><span class="w"> </span><span class="err">modules</span><span class="w"> </span><span class="err">(childre</span><span class="kc">n</span><span class="err">)</span><span class="w"> </span><span class="err">i</span><span class="kc">t</span><span class="w"> </span><span class="err">drives.</span><span class="w"> </span><span class="err">A</span><span class="w"> </span><span class="err">Co</span><span class="kc">nsu</span><span class="err">merLayer</span><span class="w"> </span><span class="err">should</span><span class="w"> </span><span class="err">co</span><span class="kc">ntr</span><span class="err">ol</span><span class="w"> </span><span class="err">i</span><span class="kc">ts</span><span class="w"> </span><span class="err">layou</span><span class="kc">t</span><span class="err">/driver</span><span class="w"> </span><span class="err">childre</span><span class="kc">n</span><span class="err">.</span><span class="w"> </span><span class="err">A</span><span class="w"> </span><span class="err">Ne</span><span class="kc">t</span><span class="err">workMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">should</span><span class="w"> </span><span class="err">be</span><span class="w"> </span><span class="err">able</span><span class="w"> </span><span class="kc">t</span><span class="err">o</span><span class="w"> </span><span class="err">bri</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">up</span><span class="w"> </span><span class="err">or</span><span class="w"> </span><span class="kc">tear</span><span class="w"> </span><span class="err">dow</span><span class="kc">n</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="w"> </span><span class="err">E</span><span class="kc">t</span><span class="err">her</span><span class="kc">net</span><span class="err">Module</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="err">ru</span><span class="kc">nt</span><span class="err">ime.</span>
-<span class="mi">-</span><span class="w"> </span><span class="err">Some</span><span class="w"> </span><span class="err">modules</span><span class="w"> </span><span class="err">are</span><span class="w"> </span><span class="err">perma</span><span class="kc">nentl</span><span class="err">y</span><span class="w"> </span><span class="err">required</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">give</span><span class="kc">n</span><span class="w"> </span><span class="err">pla</span><span class="kc">tf</span><span class="err">orm</span><span class="w"> </span><span class="err">(e.g.</span><span class="w"> </span><span class="err">`Sys</span><span class="kc">te</span><span class="err">mI</span><span class="kc">nf</span><span class="err">oModule`</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="w"> </span><span class="err">all</span><span class="w"> </span><span class="err">pla</span><span class="kc">tf</span><span class="err">orms);</span><span class="w"> </span><span class="err">o</span><span class="kc">t</span><span class="err">hers</span><span class="w"> </span><span class="err">are</span><span class="w"> </span><span class="err">pla</span><span class="kc">tf</span><span class="err">orm</span><span class="mi">-</span><span class="w"> </span><span class="err">or</span><span class="w"> </span><span class="err">hardware</span><span class="mi">-</span><span class="err">co</span><span class="kc">n</span><span class="err">di</span><span class="kc">t</span><span class="err">io</span><span class="kc">nal</span><span class="w"> </span><span class="err">(e.g.</span><span class="w"> </span><span class="err">`WiFiModule`</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">irreleva</span><span class="kc">nt</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="w"> </span><span class="err">PC</span><span class="p">,</span><span class="w"> </span><span class="err">rPi</span><span class="p">,</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">ESP</span><span class="mi">32</span><span class="w"> </span><span class="err">boards</span><span class="w"> </span><span class="err">wi</span><span class="kc">t</span><span class="err">hou</span><span class="kc">t</span><span class="w"> </span><span class="err">WiFi).</span><span class="w"> </span><span class="err">Perma</span><span class="kc">nen</span><span class="err">ce</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">per</span><span class="mi">-</span><span class="err">module</span><span class="w"> </span><span class="err">proper</span><span class="kc">t</span><span class="err">y</span><span class="p">,</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">per</span><span class="mi">-</span><span class="err">ca</span><span class="kc">te</span><span class="err">gory</span><span class="w"> </span><span class="err">rule.</span>
-
-<span class="err">**Ow</span><span class="kc">ners</span><span class="err">hip</span><span class="w"> </span><span class="err">model</span><span class="p">:</span><span class="err">**</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">always</span><span class="w"> </span><span class="err">ow</span><span class="kc">ns</span><span class="w"> </span><span class="err">all</span><span class="w"> </span><span class="err">modules</span><span class="w"> </span><span class="err">via</span><span class="w"> </span><span class="err">`u</span><span class="kc">n</span><span class="err">ique_p</span><span class="kc">tr</span><span class="err">`.</span><span class="w"> </span><span class="err">Ru</span><span class="kc">nt</span><span class="err">ime</span><span class="w"> </span><span class="err">addi</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">d</span><span class="w"> </span><span class="err">removal</span><span class="w"> </span><span class="err">go</span><span class="w"> </span><span class="kc">t</span><span class="err">hrough</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">—</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="w"> </span><span class="err">module</span><span class="w"> </span><span class="err">crea</span><span class="kc">tes</span><span class="w"> </span><span class="err">a</span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="err">her</span><span class="w"> </span><span class="err">module</span><span class="w"> </span><span class="err">by</span><span class="w"> </span><span class="err">direc</span><span class="kc">tl</span><span class="err">y</span><span class="w"> </span><span class="err">calli</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">`</span><span class="kc">ne</span><span class="err">w`.</span><span class="w"> </span><span class="err">Pare</span><span class="kc">nt</span><span class="w"> </span><span class="err">modules</span><span class="w"> </span><span class="err">reques</span><span class="kc">t</span><span class="w"> </span><span class="err">child</span><span class="w"> </span><span class="err">crea</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="err">/des</span><span class="kc">tru</span><span class="err">c</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="w"> </span><span class="kc">t</span><span class="err">hrough</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">ModuleMa</span><span class="kc">na</span><span class="err">ger</span><span class="w"> </span><span class="err">API.</span>
-
-<span class="err">**`s</span><span class="kc">tate</span><span class="err">/modulema</span><span class="kc">na</span><span class="err">ger.jso</span><span class="kc">n</span><span class="err">`</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">persis</span><span class="kc">ten</span><span class="err">ce</span><span class="w"> </span><span class="err">layer.**</span><span class="w"> </span><span class="err">Whe</span><span class="kc">n</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">module</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">added</span><span class="w"> </span><span class="err">or</span><span class="w"> </span><span class="err">removed</span><span class="w"> </span><span class="err">a</span><span class="kc">t</span><span class="w"> </span><span class="err">ru</span><span class="kc">nt</span><span class="err">ime</span><span class="p">,</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">cha</span><span class="kc">n</span><span class="err">ge</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="err">wri</span><span class="kc">tten</span><span class="w"> </span><span class="kc">t</span><span class="err">o</span><span class="w"> </span><span class="err">`s</span><span class="kc">tate</span><span class="err">/modulema</span><span class="kc">na</span><span class="err">ger.jso</span><span class="kc">n</span><span class="err">`</span><span class="w"> </span><span class="err">immedia</span><span class="kc">tel</span><span class="err">y.</span><span class="w"> </span><span class="err">The</span><span class="w"> </span><span class="kc">f</span><span class="err">ile</span><span class="w"> </span><span class="err">is</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">o</span><span class="kc">n</span><span class="mi">-</span><span class="err">disk</span><span class="w"> </span><span class="err">view</span><span class="w"> </span><span class="err">o</span><span class="kc">f</span><span class="w"> </span><span class="kc">t</span><span class="err">he</span><span class="w"> </span><span class="err">ru</span><span class="kc">nn</span><span class="err">i</span><span class="kc">n</span><span class="err">g</span><span class="w"> </span><span class="err">co</span><span class="kc">nf</span><span class="err">igura</span><span class="kc">t</span><span class="err">io</span><span class="kc">n</span><span class="p">,</span><span class="w"> </span><span class="kc">n</span><span class="err">o</span><span class="kc">t</span><span class="w"> </span><span class="err">a</span><span class="w"> </span><span class="err">read</span><span class="mi">-</span><span class="err">o</span><span class="kc">n</span><span class="err">ce</span><span class="w"> </span><span class="err">s</span><span class="kc">tartu</span><span class="err">p</span><span class="w"> </span><span class="err">scrip</span><span class="kc">t</span><span class="err">.</span>
-
-<span class="err">**Mas</span><span class="kc">ter</span><span class="mi">-</span><span class="err">de</span><span class="kc">ta</span><span class="err">il</span><span class="w"> </span><span class="err">rela</span><span class="kc">t</span><span class="err">io</span><span class="kc">ns</span><span class="err">hips</span><span class="w"> </span><span class="err">(Moo</span><span class="kc">n</span><span class="err">Ligh</span><span class="kc">t</span><span class="w"> </span><span class="err">pa</span><span class="kc">ttern</span><span class="err">)</span><span class="p">:</span><span class="err">**</span><span class="w"> </span><span class="err">I</span><span class="kc">n</span><span class="w"> </span><span class="p">[</span><span class="err">Moo</span><span class="kc">n</span><span class="err">Ligh</span><span class="kc">t</span><span class="p">]</span><span class="err">(h</span><span class="kc">tt</span><span class="err">ps</span><span class="p">:</span><span class="c1">//moonmodules.org/MoonLight/develop/architecture/), a Layer module owns one or more effect modules, and each effect can own one or more sub-effects. The parent module defines the child&#39;s props and wiring; the parent&#39;s `setup()` / `teardown()` drives the children&#39;s lifecycle. projectMM carries this pattern forward:</span>
-</code></pre></div>
-ProducerLayer (parent)
-  └─ SineEffectModule (child, created by parent)
-  └─ AnotherEffect   (child, created by parent)</p>
-<p>ConsumerLayer (parent)
-  └─ LEDDriverModule (child, created by parent)</p>
-<p>NetworkManager (parent)
-  └─ EthernetModule  (child, created on demand)
-```</p>
-<p><strong>Implementation status:</strong> <code>state/modulemanager.json</code> is loaded at boot (Release 2, Sprint 5). Runtime <code>addModule()</code> / <code>removeModule()</code> API on <code>ModuleManager</code> is implemented with REST endpoints (<code>POST /api/modules</code>, <code>DELETE /api/modules/&lt;id&gt;</code>). The <code>permanent</code> flag (set by module self-declaration) gates <code>removeModule</code> — permanent modules cannot be removed at runtime. <code>parent_id</code> support for hierarchy display is implemented (Release 2, Sprint 6). Parent-driven child lifecycle (parent drives children's <code>loop()</code>) is a later step. See also <a href="../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a>.</p>
-<h3 id="module-footprint-budget">Module Footprint Budget<a class="headerlink" href="#module-footprint-budget" title="Permanent link">&para;</a></h3>
-<p>projectMM is designed for a system where <strong>the module count grows without bound</strong> — tens or hundreds of modules, each with a UI, each persisted, each contributing to flash and heap. The per-module footprint must stay minimal so the platform can support that scale.</p>
-<p><strong>Design targets per module (ESP32 classic as the tightest platform):</strong></p>
-<table>
-<thead>
-<tr>
-<th>Resource</th>
-<th>Target</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Static sizeof</td>
-<td>≤ 64 B (base) + owned buffers</td>
-<td>Base struct cost after lazy <code>controls_</code> allocation (Release 2 Sprint 1c). Buffer-owning modules (ProducerLayer, ConsumerLayer) add their pixel arrays, but that cost is proportional to pixel count, not module count.</td>
-</tr>
-<tr>
-<td><code>controls_</code> side-table</td>
-<td><code>n_controls × 28 B</code> (32-bit), allocated once in <code>setup()</code>, freed in <code>teardown()</code></td>
-<td>Allocated lazily in steps of 4. A module with 2 controls costs 4 × 28 B = 112 B.</td>
-</tr>
-<tr>
-<td>Flash per module</td>
-<td>≤ 2 KB typical</td>
-<td>Effect module: ~1–2 KB. System module (SystemInfoModule with 18 controls): ~1–3 KB.</td>
-</tr>
-<tr>
-<td>Hot-path allocation</td>
-<td>0 B</td>
-<td>Strictly enforced. All allocations in <code>setup()</code>, not <code>loop()</code>.</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Scalability principles:</strong>
-- Modules that hold no buffers (pure effect, modifier, system) should have a static sizeof under 64 B on 32-bit. <code>SineEffectModule</code> is 28 B; <code>BrightnessModModule</code> is 24 B — use these as reference points.
-- The <code>controls_</code> side-table is the main variable cost per module. Minimize control count; prefer a few composable controls over many fine-grained ones.
-- String identity fields (<code>char[]</code> buffers baked into the struct) are expensive. Prefer <code>const char*</code> pointing to PROGMEM / string literals where the string is static.
-- When the module count exceeds ~10, audit the cumulative <code>controls_</code> heap cost via the Scheduler's <code>printSizes()</code> output.</p>
-<p>See <a href="../design/#module-footprint-and-scalability">Design — Module Footprint and Scalability</a> for the design rules and <a href="../development/build-and-run-02/">build-and-run-02.md</a> for measured values at each sprint.</p>
-<h3 id="hot-path">Hot Path<a class="headerlink" href="#hot-path" title="Permanent link">&para;</a></h3>
-<p>The hot path is the sequence executed every scheduler tick:</p>
-<ol>
-<li>Run <code>loop()</code> for each active Module, in a defined order.</li>
-<li>Flush output drivers (e.g. push pixel buffers to LED strips or network light controllers (Art-NET, DDP, E1.31), write audio frames to an audio device).</li>
-</ol>
-<p>The hot path is <strong>measured and budgeted</strong>. A Module that blows its budget is a bug, not a feature request. Timings are exposed to the frontend so regressions are visible.</p>
-<h4 id="tick-rate-and-budget">Tick rate and budget<a class="headerlink" href="#tick-rate-and-budget" title="Permanent link">&para;</a></h4>
-<p><strong>Tick rate</strong> is the frequency at which the hot path completes one full cycle — all active Module <code>loop()</code> calls plus flushing output drivers — expressed in Hz (cycles per second) or equivalently as a frame time in milliseconds. For light output this maps directly to frame rate; for audio it maps to buffer processing rate.</p>
-<p><strong>Default policy: run as fast as possible.</strong> MoonLight's experience sets the working target: roughly <strong>20 ms per frame (50 Hz)</strong> is the threshold at which lights look smooth to the eye and is easily met in most cases. projectMM inherits this as a soft target rather than a scheduled rate. There is no enforced per-Module time slice yet.</p>
-<p><strong>Measurement.</strong> Each Module's <code>loop()</code> is timed with a high-resolution timer (<code>esp_timer_get_time()</code> on ESP-IDF, <code>std::chrono</code> on PC). The scheduler accumulates min/max/average per Module per second and publishes these as part of each Module's state JSON, so the frontend can show a live performance panel. Regressions become visible without a debugger.</p>
-<p><strong>Enforcement is deliberately deferred.</strong> Log-only is the current default. Skip-on-overrun, soft caps, and hard caps are tracked as options for a later cycle once we have real workloads to measure against — see <a href="#open-architectural-questions">Open Architectural Questions</a>.</p>
-<h3 id="module-ordering-and-connections">Module Ordering and Connections<a class="headerlink" href="#module-ordering-and-connections" title="Permanent link">&para;</a></h3>
-<p>Modules execute in a defined order each tick. The initial model is a <strong>sequential ordered list</strong> — the same approach used in MoonLight, with the order reorderable from the UI.</p>
-<p>Each Module may additionally declare a small table of <strong>successors</strong> (Modules that must run after it) and/or <strong>predecessors</strong> (Modules that must run before it). The scheduler uses these to refine the sequential order into a valid execution sequence. The tables are fixed-size and small, keeping the scheduler's ordering pass cheap enough for the hot path.</p>
-<p>This is a minimum viable ordering mechanism. A richer dependency-graph model is possible later if it is needed — see <a href="#open-architectural-questions">Open Architectural Questions</a>.</p>
-<h3 id="inter-module-communication">Inter-module Communication<a class="headerlink" href="#inter-module-communication" title="Permanent link">&para;</a></h3>
-<p>Modules exchange two kinds of data:</p>
-<ul>
-<li><strong>Hot-path bulk data</strong> (pixel buffers, audio frames, sensor windows) — passed through <strong>Layer modules</strong> (see below). A Layer owns a channels array and is itself a Module. Producers write into a ProducerLayer; consumers read from a ConsumerLayer, which blends all ProducerLayers during its own <code>loop()</code>. This replaces the earlier "every module owns a channels array" sketch and is the model carried forward from MoonLight in refined form.</li>
-<li><strong>Generic typed values</strong> (control parameters, shared scalars, small structs) — passed through a <strong>typed key/value table</strong> with fixed-size slots. This is the minimum viable replacement for MoonLight's ad-hoc <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonBase/Nodes.h#L175">SharedData</a>: rich enough to cover known cases, small and predictable enough for the hot path. A richer mechanism is only added if a real Module proves it is needed.</li>
-</ul>
-<p><strong>Constraint:</strong> fast and small, hot-path compatible. No dynamic allocation on the hot path itself; allocation happens in <code>setup()</code>.</p>
-<h4 id="layers--producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer<a class="headerlink" href="#layers--producerlayer-and-consumerlayer" title="Permanent link">&para;</a></h4>
-<p>A <strong>Layer</strong> is a Module whose job is to own a channels array and mediate bulk data between other Modules. Effects never hold pointers to each other and never allocate their own pixel buffers; they write into, or read from, a Layer. The Layer concept replaces the phase 3 design where every effect module owned its own double buffer and consumers held pointers to specific producers.</p>
-<p>Two concrete subtypes (working names, subject to rename):</p>
-<ul>
-<li><strong>ProducerLayer</strong> — the destination for an effect's output. An effect declares which ProducerLayer it writes into; the ProducerLayer owns the pixel buffer. Multiple ProducerLayers can coexist — e.g. one per effect, or one per functional group of effects.</li>
-<li><strong>ConsumerLayer</strong> — the source for a driver or preview module. A ConsumerLayer owns its own channels array and, during its <code>loop()</code>, blends the channels of all active ProducerLayers into it. Drivers and preview modules read from a ConsumerLayer. Multiple ConsumerLayers can coexist — for example one for RGB output and one for RGBW, if the same effect set needs to be rendered into different output formats.</li>
-</ul>
-<p><strong>Why blending lives on the ConsumerLayer.</strong> It keeps the Scheduler agnostic (no special "blend step" phase) and co-locates the blending logic with the layer that owns the output buffer. The alternative — a dedicated Blender module — is kept as an option if blending ever needs cross-layer awareness.</p>
-<p><strong>Domain scope.</strong> Layers are a lights-domain concept. <code>RGB</code> and <code>Channel</code> live in the Layer module's files, not in <code>src/core/</code>. A future audio or sensor domain introduces its own equivalent (e.g. <code>AudioLayer</code> with a sample buffer) — the runtime stays domain-agnostic.</p>
-<p><strong>Hierarchy (parked).</strong> Whether a Layer can contain other Modules — an effect-tree rather than a flat list — is tracked as a future question. Not needed for the minimum viable set.</p>
-<h4 id="double-buffer-layout">Double-buffer layout<a class="headerlink" href="#double-buffer-layout" title="Permanent link">&para;</a></h4>
-<p>The buffer shared between producers and consumers is <strong>dynamically sized at startup</strong>, based on the active configuration (e.g. the declared pixel count). Dynamic sizing lets small devices with few LEDs keep as much heap free as possible, while larger installations scale up without recompilation.</p>
-<p>The producer/consumer double-buffer (see <a href="#concurrency-model">Concurrency Model</a>) is owned by the Layer, not by individual effects or drivers.</p>
-<h3 id="platform-abstraction">Platform Abstraction<a class="headerlink" href="#platform-abstraction" title="Permanent link">&para;</a></h3>
-<p>A thin layer that exposes GPIO, networking, filesystem, audio I/O, and light output drivers (GPIO-based and network) with the same API across platforms where possible. Modules depend on this layer, not on the raw platform.</p>
-<h3 id="control-interfaces">Control Interfaces<a class="headerlink" href="#control-interfaces" title="Permanent link">&para;</a></h3>
-<p>External tools control a projectMM instance through:</p>
-<ul>
-<li><strong>REST</strong> for request/response control and introspection.</li>
-<li><strong>MQTT</strong> for pub/sub, including inter-instance coordination.</li>
-<li><strong>WebSocket</strong> for the frontend's live state stream.</li>
-</ul>
-<h3 id="frontend">Frontend<a class="headerlink" href="#frontend" title="Permanent link">&para;</a></h3>
-<p>A static HTML/CSS/JS bundle served by the runtime. It fetches each active Module's JSON UI description and renders controls from it. The frontend is not per-Module code — it is a generic interpreter. See <a href="../design/">design.md</a> for the rationale.</p>
-<p>The frontend can also be hosted externally (e.g. a desktop companion that talks to one or more projectMM instances over REST/MQTT). This is a design-time option, not a runtime mode.</p>
-<h3 id="pixel-data-transport">Pixel Data Transport<a class="headerlink" href="#pixel-data-transport" title="Permanent link">&para;</a></h3>
-<p>For bulk pixel data (ConsumerLayer → frontend WebGL previewer), the runtime sends <strong>binary WebSocket frames</strong> — raw RGB bytes with a small fixed header:</p>
-<table>
-<thead>
-<tr>
-<th>Offset</th>
-<th>Size</th>
-<th>Content</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>0</td>
-<td>1 byte</td>
-<td>Frame type (0x01 = pixel frame)</td>
-</tr>
-<tr>
-<td>1</td>
-<td>2 bytes</td>
-<td>Width (little-endian uint16)</td>
-</tr>
-<tr>
-<td>3</td>
-<td>2 bytes</td>
-<td>Height (little-endian uint16)</td>
-</tr>
-<tr>
-<td>5</td>
-<td>width × height × 3 bytes</td>
-<td>RGB pixels, row-major</td>
-</tr>
-</tbody>
-</table>
-<p>At 16×16 = 256 pixels the frame is 773 bytes. At 128×128 = 16 384 pixels it is 49 157 bytes — well within a single WebSocket frame and fast enough to sustain 50 Hz on both ESP32 (ESPAsyncWebServer) and PC (cpp-httplib).</p>
-<p><strong>Rationale:</strong> JSON encoding of the same data is 3–5× larger on the wire and requires parsing before upload to a WebGL texture. A typed binary frame maps directly to a <code>Uint8Array</code> → <code>gl.texImage2D</code> call in JS with no intermediate conversion. This scales to future resolutions (e.g. 512×512) without a protocol change — only the frame payload grows.</p>
-<hr />
+<h2 id="module-runtime-core">Module Runtime (Core)<a class="headerlink" href="#module-runtime-core" title="Permanent link">&para;</a></h2>
+<h2 id="module-kinds-and-the-modulemanager">Module kinds and the ModuleManager<a class="headerlink" href="#module-kinds-and-the-modulemanager" title="Permanent link">&para;</a></h2>
+<h2 id="dynamic-module-management">Dynamic Module Management<a class="headerlink" href="#dynamic-module-management" title="Permanent link">&para;</a></h2>
+<h2 id="module-footprint-budget">Module Footprint Budget<a class="headerlink" href="#module-footprint-budget" title="Permanent link">&para;</a></h2>
+<h2 id="hot-path">Hot Path<a class="headerlink" href="#hot-path" title="Permanent link">&para;</a></h2>
+<h3 id="tick-rate-and-budget">Tick rate and budget<a class="headerlink" href="#tick-rate-and-budget" title="Permanent link">&para;</a></h3>
+<h2 id="module-ordering-and-connections">Module Ordering and Connections<a class="headerlink" href="#module-ordering-and-connections" title="Permanent link">&para;</a></h2>
+<h2 id="inter-module-communication">Inter-module Communication<a class="headerlink" href="#inter-module-communication" title="Permanent link">&para;</a></h2>
+<h3 id="layers--producerlayer-and-consumerlayer">Layers — ProducerLayer and ConsumerLayer<a class="headerlink" href="#layers--producerlayer-and-consumerlayer" title="Permanent link">&para;</a></h3>
+<h3 id="double-buffer-layout">Double-buffer layout<a class="headerlink" href="#double-buffer-layout" title="Permanent link">&para;</a></h3>
+<h2 id="platform-abstraction">Platform Abstraction<a class="headerlink" href="#platform-abstraction" title="Permanent link">&para;</a></h2>
+<h2 id="control-interfaces">Control Interfaces<a class="headerlink" href="#control-interfaces" title="Permanent link">&para;</a></h2>
+<h2 id="frontend">Frontend<a class="headerlink" href="#frontend" title="Permanent link">&para;</a></h2>
+<h2 id="pixel-data-transport">Pixel Data Transport<a class="headerlink" href="#pixel-data-transport" title="Permanent link">&para;</a></h2>
 <h2 id="platform-targets">Platform Targets<a class="headerlink" href="#platform-targets" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th>Role</th>
-<th>Notes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PC (Linux/macOS/Windows)</td>
-<td>Primary development and iteration target</td>
-<td>Fast build/test loop; no flashing</td>
-</tr>
-<tr>
-<td>Raspberry Pi</td>
-<td>Production target when ESP32 CPU is insufficient</td>
-<td>Same binary shape as PC where possible</td>
-</tr>
-<tr>
-<td>ESP32 classic (D0WDQ5)</td>
-<td>Tightest embedded target — budget baseline</td>
-<td>320 KB heap, 1.3 MB app flash. Every feature is costed against this.</td>
-</tr>
-<tr>
-<td>ESP32-S3 (N16R8)</td>
-<td>Primary production embedded target</td>
-<td>PSRAM support, USB-OTG, faster CPU. Same core binary as classic. First physical S3 board: N16R8 (16 MB flash, 8 MB PSRAM).</td>
-</tr>
-<tr>
-<td>ESP32-P4</td>
-<td>High-performance embedded target</td>
-<td>Dual-core Xtensa LX9 @ 400 MHz, hardware JPEG/H264. Requires ESP-IDF 5.x (pioarduino platform).</td>
-</tr>
-</tbody>
-</table>
-<p>All three are peer targets. A Module that only makes sense on one platform (e.g. a GPIO driver on ESP32) declares that constraint; the runtime skips it on others.</p>
-<p><strong>Classic ESP32 as the budget floor.</strong> Every new feature is measured against the classic ESP32's budget. A feature that fits on classic fits everywhere. Modules that require PSRAM or ESP32-S3/P4 specifics declare so in their manifest (future: <code>"platforms"</code> field in the module schema). The CI matrix (see <a href="../implementation/#multi-board-ci">implementation.md</a>) tests at minimum one classic ESP32; S3 and P4 are added as runners become available.</p>
-<hr />
 <h2 id="inter-instance-synchronization-supersync">Inter-instance Synchronization (Supersync)<a class="headerlink" href="#inter-instance-synchronization-supersync" title="Permanent link">&para;</a></h2>
-<p><em>Architectural placeholder — detailed design deferred.</em></p>
-<p>Multiple projectMM instances can discover each other and coordinate at several levels:</p>
-<ul>
-<li><strong>Mirror</strong> — one instance passively follows another's output.</li>
-<li><strong>Control</strong> — one instance issues control changes to others.</li>
-<li><strong>Group control</strong> — one instance controls a group of instances as a unit.</li>
-<li><strong>Shared processing</strong> — instances divide work across a synchronized clock domain, inspired by drone swarms.</li>
-</ul>
-<p>Open questions:</p>
-<ul>
-<li>Discovery: mDNS, MQTT broker, explicit config?</li>
-<li>Clock sync: PTP, NTP, or a custom lightweight scheme?</li>
-<li>Failure handling: what happens when a member of a synchronized group drops out mid-frame?</li>
-<li>Security: authentication between instances.</li>
-</ul>
-<hr />
 <h2 id="concurrency-model">Concurrency Model<a class="headerlink" href="#concurrency-model" title="Permanent link">&para;</a></h2>
-<p>projectMM adopts a <strong>producer/consumer</strong> model for the hot path:</p>
-<ul>
-<li><strong>Producers</strong> (effect Modules) run their <code>loop()</code> on one core/thread and write into a shared output buffer.</li>
-<li><strong>Consumers</strong> (driver Modules) flush that buffer to real-world I/O on another core/thread.</li>
-<li>A <strong>double buffer</strong> between producers and consumers lets both sides run in parallel without blocking each other.</li>
-</ul>
-<p>On ESP32 (dual-core), the goal is to exploit both Xtensa LX6 cores — the WiFi/BLE stack occupies Core 0 by default, leaving Core 1 for the application. The question is how to split Module work across them.</p>
-<h3 id="multi-core-strategy-moonlight-model-vs-advanced-model">Multi-core Strategy: MoonLight model vs. advanced model<a class="headerlink" href="#multi-core-strategy-moonlight-model-vs-advanced-model" title="Permanent link">&para;</a></h3>
-<p><strong>MoonLight's approach (proven, simpler):</strong> all producer (effect) Modules run on Core 1; all consumer (driver/output) Modules run on Core 0. The atomic <code>Channel*</code> hand-off between ProducerLayer and ConsumerLayer provides the synchronisation point. This is what <a href="https://moonmodules.org/MoonLight/develop/architecture/">MoonLight does in practice</a> — see also <a href="https://github.com/MoonModules/MoonLight/blob/main/src/main.cpp">MoonLight main.cpp</a> for the <code>xTaskCreatePinnedToCore</code> calls. On PC and rPi the same split maps to two threads.</p>
-<p><strong>Advanced model (our target):</strong> per-Module <code>"core"</code> assignment in <code>state/modulemanager.json</code> — any Module can be pinned to any core. This allows finer-grained load balancing as Module count grows (e.g. pin a compute-heavy SineEffectModule to Core 1 and a fast BrightnessModModule to Core 0 to avoid head-of-line blocking). The <code>Scheduler</code> already stores a <code>cores_</code> vector alongside <code>modules_</code>; dispatch via <code>xTaskCreatePinnedToCore</code> is the missing piece.</p>
-<p><strong>Current state (Release 2, Sprint 4):</strong> <code>"core"</code> is parsed and stored but not yet dispatched — all Modules run on Core 1. The infrastructure is in place; FreeRTOS dispatch is the next step. See <a href="../development/#deferred-features">Release 2 backlog</a> and <a href="../development/release-02/#sprint-4--multi-core-execution">Sprint 4 retrospective</a>.</p>
-<p><strong>Pragmatic path forward:</strong> start with the MoonLight producer/consumer split (proven, two tasks, simple hand-off), then generalise to per-Module core assignment once the simpler model runs stably. Do not try to solve the general case first.</p>
-<p>On PC and rPi, <code>std::thread</code> with one thread per <code>"core"</code> group replaces <code>xTaskCreatePinnedToCore</code>. The <code>cores_</code> vector is the same on all platforms; only the dispatch mechanism differs.</p>
-<hr />
+<h3 id="multi-core-strategy-moonlight-model-vs-advanced-model">Multi-core Strategy<a class="headerlink" href="#multi-core-strategy-moonlight-model-vs-advanced-model" title="Permanent link">&para;</a></h3>
 <h2 id="state-persistence">State Persistence<a class="headerlink" href="#state-persistence" title="Permanent link">&para;</a></h2>
-<p>Module state (settings, presets, runtime values a Module chooses to expose) must survive restarts on all platforms and must be observable by other parts of the system as it changes.</p>
-<ul>
-<li><strong>Filesystem:</strong> LittleFS on ESP32; standard filesystem paths on rPi and PC. One JSON document per Module (or a consolidated document owned by the ModuleManager — decided in implementation).</li>
-<li><strong>Ownership.</strong> Each Module owns its state blob. The runtime (via the <a href="#module-kinds-and-the-modulemanager">ModuleManager</a>) is responsible for loading the blob before <code>setup()</code>, persisting changes to disk, and notifying subscribers. Modules never touch the filesystem directly for their own state.</li>
-<li><strong>State change notification:</strong> a lightweight publish/subscribe mechanism propagates changes from any source (UI, REST, MQTT, another Module, the Module itself) to all subscribers. Subscribers include the frontend (via WebSocket), other Modules that depend on the value, and external transports. The prior implementation in MoonLight relied on ESP32-sveltekit's StatefulService (see <a href="https://moonmodules.org/MoonLight/statefulservice/#stateful-service">MoonLight StatefulService</a>), which was correct but resource-heavy. A lighter-weight replacement is an open design task.</li>
-<li><strong>Write coalescing.</strong> Rapid mutations (e.g. a slider drag) must not produce one filesystem write per tick. The runtime batches writes with a short debounce; the exact policy is decided alongside the first real UI-driven change in iteration 7 phase 6.</li>
-</ul>
-<hr />
 <h2 id="related-projects">Related Projects<a class="headerlink" href="#related-projects" title="Permanent link">&para;</a></h2>
-<p>projectMM is not the only open-source runtime for modular work on small devices. The table below maps the overlap and the gap we think justifies a new project.</p>
-<table>
-<thead>
-<tr>
-<th>Project</th>
-<th>Primary domain</th>
-<th>Platforms</th>
-<th>Extensibility model</th>
-<th>Overlap with projectMM</th>
-<th>Where they differ</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>projectMM</strong></td>
-<td>Light control (entry), generic loop-driven processes</td>
-<td>ESP32, rPi, PC</td>
-<td>Modules with <code>setup</code>/<code>loop</code>/<code>teardown</code>, JSON-described UI, hot-path scheduler</td>
-<td>—</td>
-<td>Cross-platform peer targets from day one; runtime is domain-agnostic</td>
-</tr>
-<tr>
-<td><a href="https://github.com/arendst/tasmota">Tasmota</a></td>
-<td>Home automation firmware for ESP-based devices</td>
-<td>ESP8266, ESP32</td>
-<td>Drivers and "commands" compiled in; rules engine for behavior</td>
-<td>JSON / MQTT control surface, component-style extensibility, ESP focus</td>
-<td>MCU-only; firmware-per-device model; no PC/rPi peer runtime; home-automation-shaped</td>
-</tr>
-<tr>
-<td><a href="https://github.com/Atuline/WLED">WLED</a> / <a href="https://github.com/MoonModules/WLED-MM">WLED-MM</a></td>
-<td>LED effects on ESP32</td>
-<td>ESP8266, ESP32</td>
-<td>Usermods</td>
-<td>Effect Modules, JSON UI</td>
-<td>LED-specific; MCU-only</td>
-</tr>
-<tr>
-<td><a href="https://github.com/MoonModules/MoonLight">MoonLight</a></td>
-<td>LED effects + Nodes runtime</td>
-<td>ESP32 (S3, P4)</td>
-<td>Nodes on a hot path</td>
-<td>Node/Module concept, schema-driven UI — <strong>direct predecessor</strong></td>
-<td>MCU-only; bound to ESP32-sveltekit; separate Module and Node concepts</td>
-</tr>
-<tr>
-<td><a href="https://esphome.io/">ESPHome</a></td>
-<td>Home automation firmware, YAML-generated</td>
-<td>ESP8266, ESP32</td>
-<td>YAML config generating C++ at build time</td>
-<td>Device-side modularity</td>
-<td>YAML-generated build, not a runtime Module system; no PC/rPi</td>
-</tr>
-</tbody>
-</table>
-<p><strong>The gap we address:</strong> a runtime whose Module shape is generic enough to cover lights, audio, and sensors, with <strong>PC, rPi, and ESP32 as peer targets</strong> from commit #1, and a frontend that scales from an MCU serving its own UI up to a desktop companion. Tasmota and ESPHome are excellent firmware generators for home automation; WLED and MoonLight are excellent LED runtimes; none of them are both.</p>
 <h2 id="integration-with-home-automation-ecosystems">Integration with Home Automation Ecosystems<a class="headerlink" href="#integration-with-home-automation-ecosystems" title="Permanent link">&para;</a></h2>
-<p>projectMM is a runtime, not a home-automation hub. Integration with the wider IoT world happens at the <strong>Control Interfaces</strong> layer and through Modules, keeping the core untouched.</p>
-<table>
-<thead>
-<tr>
-<th>Ecosystem</th>
-<th>Integration path</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Home Assistant</strong></td>
-<td>MQTT (native HA discovery topics) and/or REST endpoints. A projectMM instance appears as a device with entities per Module.</td>
-<td>Target — first integration</td>
-</tr>
-<tr>
-<td><strong>Matter</strong></td>
-<td>A Matter bridge Module, or a separate bridge process, exposing projectMM Modules as Matter endpoints. Matter's device-type model maps well to Module JSON schemas.</td>
-<td>Exploratory</td>
-</tr>
-<tr>
-<td><strong>Zigbee</strong></td>
-<td>Out of scope for the runtime itself. A companion bridge (e.g. Zigbee2MQTT) feeds data into projectMM over MQTT.</td>
-<td>Via MQTT only</td>
-</tr>
-<tr>
-<td><strong>Art-NET / DDP / E1.31</strong></td>
-<td>First-class light output protocols, handled by driver Modules in the platform abstraction layer.</td>
-<td>Core scope</td>
-</tr>
-<tr>
-<td><strong>Generic REST / WebSocket</strong></td>
-<td>Always available — every Module's JSON state is addressable.</td>
-<td>Core scope</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Principle:</strong> protocols live in Modules or in Control Interfaces, never in Module business logic. A lighting effect Module does not know whether it is driven by a web UI, Home Assistant, or another projectMM instance. This is the same separation that makes the runtime testable on PC without hardware.</p>
-<hr />
 <h2 id="open-architectural-questions">Open Architectural Questions<a class="headerlink" href="#open-architectural-questions" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong>Richer module dependency graph.</strong> The successors/predecessors table covers the minimum viable case. Whether we need a full dependency graph with implicit data-flow ordering is an open question, to be answered by real workloads.</li>
-<li><strong>Hot path budget enforcement.</strong> Log-only is the default. Whether to add skip-on-overrun, soft caps, or hard caps depends on whether real workloads produce misbehaving Modules we cannot fix at the source.</li>
-<li><strong>State pub/sub implementation.</strong> Parked until we hit real constraints — see <a href="../development/#backlog">Backlog</a>.</li>
-</ul>
 
 
 
