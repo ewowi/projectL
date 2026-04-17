@@ -1951,7 +1951,7 @@ If complete, ask AI rdo the commit with a descriptive commit message.</p>
   <em>When:</em> entry count exceeds 16 and profiling shows KvStore in the hot path.</p>
 </li>
 <li>
-<p>~~<strong>Minimize floats in the hot path.</strong>~~ <em>Picked up in <a href="release-02/#sprint-9">Release 2 Sprint 9</a> Part G.</em> Integer <code>ControlDescriptor</code> variant with <code>min</code>/<code>max</code>/<code>step</code>; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.</p>
+<p><del><strong>Minimize floats in the hot path.</strong></del> <em>Picked up in <a href="release-02/#sprint-9">Release 2 Sprint 9</a> Part G.</em> Integer <code>ControlDescriptor</code> variant with <code>min</code>/<code>max</code>/<code>step</code>; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.</p>
 </li>
 <li>
 <p><strong>Consolidating ModuleManager and Scheduler</strong> — or letting one implement the other.
@@ -1998,7 +1998,7 @@ If complete, ask AI rdo the commit with a descriptive commit message.</p>
 <h3 id="deferred-frontend-improvements">Frontend<a class="headerlink" href="#deferred-frontend-improvements" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
-<p>~~<strong>Navigation beyond flat list</strong>~~ — <em>Picked up in <a href="release-02/#sprint-9">Release 2 Sprint 9 Part H</a>: hamburger menu with category-based scroll navigation, responsive collapse on mobile.</em></p>
+<p><del><strong>Navigation beyond flat list</strong></del> — <em>Picked up in <a href="release-02/#sprint-9">Release 2 Sprint 9 Part H</a>: hamburger menu with category-based scroll navigation, responsive collapse on mobile.</em></p>
 </li>
 <li>
 <p><strong>Human-readable control labels.</strong> Separate <code>"label"</code> field in <code>ControlDescriptor</code> (e.g. <code>"heap_free_kb"</code> → <code>"Heap Free (KB)"</code>). Schema change; all <code>addControl()</code> call sites need updating.
@@ -2063,12 +2063,12 @@ If complete, ask AI rdo the commit with a descriptive commit message.</p>
 <hr />
 <h3 id="resolved-kept-for-reference">Resolved (kept for reference)<a class="headerlink" href="#resolved-kept-for-reference" title="Permanent link">&para;</a></h3>
 <ul>
-<li>~~<code>controls_[]</code> embedded cost~~ → resolved Release 2 Sprint 1c (lazy heap allocation)</li>
-<li>~~WiFiModule as StatefulModule~~ → done Release 2 Sprint 8</li>
-<li>~~Sensitive control flag~~ → done Release 2 Sprint 8</li>
-<li>~~Layer hierarchy (parent-child modules)~~ → done Release 2 Sprint 6</li>
-<li>~~Runtime add/remove of modules from UI~~ → done Release 2 Sprint 5 + 7</li>
-<li>~~WebSocket pause when tab hidden~~ → done Release 2 Sprint 8 (close on hide, reconnect on show)</li>
+<li><del><code>controls_[]</code> embedded cost</del> → resolved Release 2 Sprint 1c (lazy heap allocation)</li>
+<li><del>WiFiModule as StatefulModule</del> → done Release 2 Sprint 8</li>
+<li><del>Sensitive control flag</del> → done Release 2 Sprint 8</li>
+<li><del>Layer hierarchy (parent-child modules)</del> → done Release 2 Sprint 6</li>
+<li><del>Runtime add/remove of modules from UI</del> → done Release 2 Sprint 5 + 7</li>
+<li><del>WebSocket pause when tab hidden</del> → done Release 2 Sprint 8 (close on hide, reconnect on show)</li>
 </ul>
 
 

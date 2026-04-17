@@ -1491,7 +1491,7 @@
 
 
 <h1 id="keyvalue-store">Key/Value Store<a class="headerlink" href="#keyvalue-store" title="Permanent link">&para;</a></h1>
-<p>The <code>KvStore</code> is a fixed-capacity, typed key/value table for inter-module communication beyond Layer references. It lives in <code>src/core/KvStore.h</code> and is accessed through a singleton.</p>
+<p>The <code>KvStore</code> is a fixed-capacity, typed key/value table for inter-module communication beyond Layer references. It lives in <code>src/core/KvStore.h</code> and is accessed through a singleton. The read path is <strong>hot-path optimized</strong>: no heap allocation after <code>setup()</code>, constant-time with an FNV-1a hash pre-filter over ≤ 16 entries, and no locking on the single-producer / single-consumer path.</p>
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
 <p>Layers move bulk pixel data between effects and drivers. The key/value store moves scalar signals — a brightness level, a beat flag, a sensor reading — between any two modules without coupling them by type. A producer writes a value; a consumer reads it. No wiring in <code>state/modulemanager.json</code> is required.</p>
 <h2 id="api">API<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>

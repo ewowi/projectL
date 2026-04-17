@@ -873,21 +873,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#footprint" class="md-nav__link">
+  <a href="#source" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Footprint
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-report" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health report
+        Source
       
     </span>
   </a>
@@ -1493,21 +1482,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#footprint" class="md-nav__link">
+  <a href="#source" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Footprint
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#health-report" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Health report
+        Source
       
     </span>
   </a>
@@ -1535,7 +1513,7 @@
 
 
 <h1 id="brightnessmodmodule">BrightnessModModule<a class="headerlink" href="#brightnessmodmodule" title="Permanent link">&para;</a></h1>
-<p><code>BrightnessModModule</code> is a second effect module that generates a sine-wave pixel pattern modulated by a brightness scalar it reads from the <a href="../key-value/">Key/Value Store</a> each tick. It demonstrates cross-module communication via KvStore and multi-producer blending via <code>ConsumerLayer</code>.</p>
+<p><code>BrightnessModModule</code> is a <strong>modifier</strong> — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the <a href="../key-value/">Key/Value Store</a> each tick. Modifiers read from one source and write a modified version into their own ProducerLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via <code>ConsumerLayer</code>.</p>
 <h2 id="purpose">Purpose<a class="headerlink" href="#purpose" title="Permanent link">&para;</a></h2>
 <p><code>SineEffectModule</code> publishes its current amplitude as a float under the key <code>"brightness"</code> after each <code>loop()</code>. <code>BrightnessModModule</code> reads that scalar and applies it as a multiplier to its own sine output. The two effects run at independent frequencies; their pixels are blended pixel-wise in a shared <code>ConsumerLayer</code>.</p>
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
@@ -1554,10 +1532,18 @@
 <tr>
 <td><code>frequency</code></td>
 <td>slider</td>
-<td>0.0</td>
-<td>5.0</td>
-<td>2.0</td>
-<td>Sine wave spatial frequency (rad/pixel)</td>
+<td>0</td>
+<td>5</td>
+<td>2</td>
+<td>Sine wave spatial frequency</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>toggle</td>
+<td>—</td>
+<td>—</td>
+<td>true</td>
+<td>When false, loop() is skipped</td>
 </tr>
 </tbody>
 </table>
@@ -1566,7 +1552,7 @@
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;brightness1&quot;</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;BrightnessModModule&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;frequency&quot;</span><span class="p">:</span><span class="w"> </span><span class="mf">2.0</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;frequency&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="p">},</span>
 <span class="w">  </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;layer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&lt;ProducerLayer id&gt;&quot;</span><span class="w"> </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
@@ -1611,33 +1597,10 @@ scaled     = brightness * (v + 1.0f) * 0.5f    // [0, brightness]
 pixel      = (uint8_t)(scaled * 255.0f)
 </code></pre></div>
 <p>When <code>brightness == 0</code> all pixels are black. When <code>brightness == 1</code> the output is a full-range sine wave.</p>
-<h2 id="footprint">Footprint<a class="headerlink" href="#footprint" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th>Platform</th>
-<th><code>sizeof</code></th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PC (64-bit)</td>
-<td>480 B</td>
-</tr>
-<tr>
-<td>ESP32</td>
-<td>308 B</td>
-</tr>
-</tbody>
-</table>
-<p>The <code>controls_[8]</code> array in <code>StatefulModule</code> dominates the difference between PC and ESP32 pointer widths.</p>
-<h2 id="health-report">Health report<a class="headerlink" href="#health-report" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>tick=42 brightness=0.75 checksum=12345
-</code></pre></div>
+<h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>tick</code> — loop count since last <code>setup()</code></li>
-<li><code>brightness</code> — last value read from KvStore</li>
-<li><code>checksum</code> — sum of all pixel R values in the ready channel</li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/BrightnessModModule.h">src/modules/BrightnessModModule.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_brightness_mod.cpp">tests/test_brightness_mod.cpp</a></li>
 </ul>
 
 

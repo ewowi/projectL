@@ -1276,10 +1276,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#release-1-sprint-4-pixel-pipeline" class="md-nav__link">
+  <a href="#core-infrastructure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 1, Sprint 4 — Pixel Pipeline
+        Core infrastructure
       
     </span>
   </a>
@@ -1287,10 +1287,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-1-sprint-5-layer-refactor" class="md-nav__link">
+  <a href="#pixel-pipeline-lights-domain" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 1, Sprint 5 — Layer Refactor
+        Pixel pipeline (lights domain)
       
     </span>
   </a>
@@ -1298,10 +1298,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-1-sprint-9-key-value-store" class="md-nav__link">
+  <a href="#system-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 1, Sprint 9 — Key-Value Store
+        System modules
       
     </span>
   </a>
@@ -1309,10 +1309,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-1-sprint-10-brightnessmodmodule" class="md-nav__link">
+  <a href="#network-modules-esp32" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 1, Sprint 10 — BrightnessModModule
+        Network modules (ESP32)
       
     </span>
   </a>
@@ -1320,21 +1320,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-2-sprint-1-runtime-observability" class="md-nav__link">
+  <a href="#shared-infrastructure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 2, Sprint 1 — Runtime Observability
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#release-1-sprint-7-modulemanager-and-persistence" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Release 1, Sprint 7 — ModuleManager and Persistence
+        Shared infrastructure
       
     </span>
   </a>
@@ -1374,35 +1363,40 @@
 
 <h1 id="projectmm-modules">projectMM — Modules<a class="headerlink" href="#projectmm-modules" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>This section documents each Module: what it does, its controls, and any platform constraints. The module system is described in <a href="../architecture/">architecture.md</a>; the Module lifecycle in <a href="../design/#module-lifecycle">design.md</a>.</p>
+<p>This section documents each Module: what it does, its controls, and any platform constraints. The module system is described in <a href="../developer-guide/architecture/">developer-guide/architecture.md</a>; the Module lifecycle in the same document under <a href="../developer-guide/architecture/#module-lifecycle">Module Lifecycle</a>.</p>
 </blockquote>
 <hr />
-<h2 id="release-1-sprint-4-pixel-pipeline">Release 1, Sprint 4 — Pixel Pipeline<a class="headerlink" href="#release-1-sprint-4-pixel-pipeline" title="Permanent link">&para;</a></h2>
+<h2 id="core-infrastructure">Core infrastructure<a class="headerlink" href="#core-infrastructure" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><a href="sine-effect-module/">SineEffectModule</a></strong> — a 2D sine effect that writes greyscale RGB values into a ProducerLayer. Controls: <code>frequency</code>, <code>amplitude</code>.</li>
-<li><strong><a href="preview-module/">PreviewModule</a></strong> — reads the blended output from a ConsumerLayer and logs a frame checksum.</li>
-</ul>
-<h2 id="release-1-sprint-5-layer-refactor">Release 1, Sprint 5 — Layer Refactor<a class="headerlink" href="#release-1-sprint-5-layer-refactor" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong><a href="producer-layer/">ProducerLayer</a></strong> — owns a double-buffered channels array that effects write into.</li>
-<li><strong><a href="consumer-layer/">ConsumerLayer</a></strong> — blends all registered ProducerLayers into its own buffer.</li>
-</ul>
-<h2 id="release-1-sprint-9-key-value-store">Release 1, Sprint 9 — Key-Value Store<a class="headerlink" href="#release-1-sprint-9-key-value-store" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong><a href="key-value/">Key-Value Store</a></strong> — a lightweight in-memory key/value store for inter-module communication. Used by <code>SineEffectModule</code> to publish <code>brightness</code> for downstream modules.</li>
-</ul>
-<h2 id="release-1-sprint-10-brightnessmodmodule">Release 1, Sprint 10 — BrightnessModModule<a class="headerlink" href="#release-1-sprint-10-brightnessmodmodule" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong><a href="brightness-mod-module/">BrightnessModModule</a></strong> — reads a brightness scalar from the KvStore and modulates a ProducerLayer's pixel output.</li>
-</ul>
-<h2 id="release-2-sprint-1-runtime-observability">Release 2, Sprint 1 — Runtime Observability<a class="headerlink" href="#release-2-sprint-1-runtime-observability" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong><a href="system-info-module/">SystemInfoModule</a></strong> — samples heap usage, tick fps, and uptime every 500 ms; exposes them as live read-only display controls in the frontend.</li>
-</ul>
-<h2 id="release-1-sprint-7-modulemanager-and-persistence">Release 1, Sprint 7 — ModuleManager and Persistence<a class="headerlink" href="#release-1-sprint-7-modulemanager-and-persistence" title="Permanent link">&para;</a></h2>
-<ul>
-<li><strong><a href="stateful-module/">StatefulModule</a></strong> — base class for all modules. Defines the <code>setProps</code> / <code>setInput</code> / <code>loadState</code> / <code>saveState</code> contract. All four modules above were migrated to this base in Release 1, Sprint 7.</li>
+<li><strong><a href="stateful-module/">StatefulModule</a></strong> — base class for all modules. Defines the <code>setProps</code> / <code>setInput</code> / <code>loadState</code> / <code>saveState</code> / <code>addControl</code> contract.</li>
 <li><strong><a href="module-manager/">ModuleManager</a></strong> — runtime orchestrator. Reads <code>state/modulemanager.json</code>, instantiates modules via the TypeRegistry, wires data-flow inputs, restores and persists state, and registers modules with the Scheduler.</li>
+</ul>
+<hr />
+<h2 id="pixel-pipeline-lights-domain">Pixel pipeline (lights domain)<a class="headerlink" href="#pixel-pipeline-lights-domain" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="producer-layer/">ProducerLayer</a></strong> — owns a double-buffered pixel array that effect modules write into. Child modules (effects) are registered under a ProducerLayer via <code>parent_id</code> and have their <code>loop()</code> triggered by the parent's dispatch.</li>
+<li><strong><a href="consumer-layer/">ConsumerLayer</a></strong> — blends all registered ProducerLayers into its own buffer each tick. Drivers and preview modules read from a ConsumerLayer.</li>
+<li><strong><a href="sine-effect-module/">SineEffectModule</a></strong> (<code>effect</code>) — a 2D sine wave that writes colored RGB values (R=x-axis, G=y-axis, B=diagonal) into a ProducerLayer. Controls: <code>frequency</code>, <code>amplitude</code>.</li>
+<li><strong><a href="brightness-mod-module/">BrightnessModModule</a></strong> (<code>modifier</code>, will be renamed <code>BrightnessModifier</code> in Sprint 11) — reads a brightness scalar from the KvStore and applies it to a sine-wave pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.</li>
+<li><strong><a href="preview-module/">PreviewModule</a></strong> — reads the blended output from a ConsumerLayer and streams it to the browser's WebGL canvas via WebSocket binary frames.</li>
+</ul>
+<hr />
+<h2 id="system-modules">System modules<a class="headerlink" href="#system-modules" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="system-info-module/">SystemInfoModule</a></strong> (<code>system</code>, permanent) — samples heap usage, tick fps, core temperature, uptime, and device name every 500 ms; exposes them as live read-only display controls.</li>
+</ul>
+<hr />
+<h2 id="network-modules-esp32">Network modules (ESP32)<a class="headerlink" href="#network-modules-esp32" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>NetworkModule</strong> (<code>network</code>, permanent on WiFi-capable ESP32) — top-level parent module for all network transports. Owns <code>WifiStaModule</code>, <code>WifiApModule</code>, and optionally <code>EthernetModule</code> as children. Manages the overall connection state.</li>
+<li><strong>WifiStaModule</strong> (<code>network</code>, child of NetworkModule) — manages the ESP32 station (STA) connection to a known Wi-Fi network. Credentials (SSID, password) are entered via the UI and stored in LittleFS.</li>
+<li><strong>WifiApModule</strong> (<code>network</code>, child of NetworkModule) — manages the ESP32 soft access point (AP). Active by default; gives the device its own <code>MM-XXXX</code> network and the <code>http://4.3.2.1</code> entry point.</li>
+<li><strong>EthernetModule</strong> (<code>network</code>, child of NetworkModule, stub) — placeholder for a future W5500/LAN8720 wired Ethernet connection. Real implementation deferred to Release 3.</li>
+</ul>
+<hr />
+<h2 id="shared-infrastructure">Shared infrastructure<a class="headerlink" href="#shared-infrastructure" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><a href="key-value/">Key-Value Store</a></strong> — hot-path-optimized, fixed-capacity typed key/value table for scalar inter-module communication (brightness levels, beat flags, sensor readings). No wiring required; modules read and write by key name.</li>
 </ul>
 <hr />
 <h2 id="adding-a-module">Adding a Module<a class="headerlink" href="#adding-a-module" title="Permanent link">&para;</a></h2>
@@ -1413,7 +1407,7 @@
 <li>A JSON UI schema (<code>id</code>, <code>name</code>, control definitions).</li>
 <li>A footprint report showing it fits within the ESP32 classic budget.</li>
 </ol>
-<p>See <a href="../standards-and-guidelines/#definition-of-done-for-a-module">Standards and Guidelines</a> for the full checklist.</p>
+<p>See <a href="../developer-guide/standards/#definition-of-done-for-a-module">developer-guide/standards.md — Definition of Done</a> for the full checklist.</p>
 
 
 

@@ -784,28 +784,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#footprint-delta-sprint-4-esp32dev-1616" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Footprint delta (Sprint 4, esp32dev, 16×16)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-and-run-results" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build and run results
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1438,28 +1416,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#footprint-delta-sprint-4-esp32dev-1616" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Footprint delta (Sprint 4, esp32dev, 16×16)
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#build-and-run-results" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Build and run results
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1492,15 +1448,17 @@
 
 <h1 id="sineeffectmodule">SineEffectModule<a class="headerlink" href="#sineeffectmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A 2D sine-wave effect producer. Writes greyscale RGB values into a ProducerLayer each loop(). Introduced in <a href="../../development/release-01/#sprint-4-pixel-pipeline">Release 1, Sprint 4</a>; refactored in <a href="../../development/release-01/#sprint-5-layer-refactor">Release 1, Sprint 5</a> to write through a Layer instead of owning its own buffers. <a href="../../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a> adds ModuleManager wiring and state persistence.</p>
+<p>A 2D sine-wave effect producer. Writes colored RGB values into a ProducerLayer each loop(). Introduced in <a href="../../development/release-01/#sprint-4-pixel-pipeline">Release 1, Sprint 4</a>; refactored in <a href="../../development/release-01/#sprint-5-layer-refactor">Release 1, Sprint 5</a> to write through a Layer instead of owning its own buffers. <a href="../../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a> adds ModuleManager wiring and state persistence. Updated to full-color RGB in <a href="../../development/release-02/#sprint-9">Release 2, Sprint 9</a>.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p>On each <code>loop()</code> call, <code>SineEffectModule</code> fills a 2D pixel grid with a greyscale sine pattern:</p>
-<div class="highlight"><pre><span></span><code>v = amplitude × sin(frequency × (x + y + tick))
-pixel = RGB{ v→[0,255], same, same }
+<p>On each <code>loop()</code> call, <code>SineEffectModule</code> fills a 2D pixel grid with a colored sine pattern. Each color channel responds to a different spatial axis:</p>
+<div class="highlight"><pre><span></span><code>R = amplitude × sin(frequency × (x + tick))
+G = amplitude × sin(frequency × (y + tick) + 2π/3)
+B = amplitude × sin(frequency × (x+y + tick) × 0.5 + 4π/3)
 </code></pre></div>
-<p><code>tick</code> increments every loop, so the pattern animates smoothly. The module writes directly into the <code>ProducerLayer</code> it was wired to — it calls <code>acquireWriteBuffer()</code>, fills the pixels, then calls <code>publish()</code>. The ProducerLayer owns the double buffer and the atomic hand-off; <code>SineEffectModule</code> owns no pixel memory.</p>
+<p>Three sine waves at 120° phase offsets produce vivid cycling rainbow colours. Every pixel is unique (R depends on x only, G on y only, B on diagonal). <code>tick</code> increments every loop, animating the pattern smoothly.</p>
+<p>The module writes directly into the <code>ProducerLayer</code> it was wired to — it calls <code>acquireWriteBuffer()</code>, fills the pixels, then calls <code>publish()</code>. The ProducerLayer owns the double buffer and the atomic hand-off; <code>SineEffectModule</code> owns no pixel memory.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
@@ -1522,63 +1480,33 @@ pixel = RGB{ v→[0,255], same, same }
 <tr>
 <td><code>frequency</code></td>
 <td><code>setProps</code> / <code>loadState</code></td>
-<td>1.0</td>
-<td>Spatial + temporal frequency of the sine wave</td>
+<td>1</td>
+<td>Spatial + temporal frequency of the sine wave (0–8)</td>
 </tr>
 <tr>
 <td><code>amplitude</code></td>
 <td><code>setProps</code> / <code>loadState</code></td>
-<td>1.0</td>
-<td>Amplitude (1.0 = full range 0–255)</td>
+<td>255</td>
+<td>Output amplitude (0–255)</td>
+</tr>
+<tr>
+<td><code>enabled</code></td>
+<td>auto (StatefulModule)</td>
+<td>true</td>
+<td>When false, loop() is skipped</td>
 </tr>
 </tbody>
 </table>
-<p><code>layer</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> field in <code>state/modulemanager.json</code>. <code>frequency</code> and <code>amplitude</code> are controls set by <code>setProps()</code> (from the <code>"props"</code> field in <code>state/modulemanager.json</code>) and/or <code>loadState()</code> (from <code>state/sine1.json</code>). <code>loadState</code> wins over <code>setProps</code> when a persisted value exists.</p>
-<p>Both are persisted: <code>saveState()</code> writes <code>{"frequency": ..., "amplitude": ...}</code> to <code>state/&lt;id&gt;.json</code>.</p>
+<p><code>layer</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> field in <code>state/modulemanager.json</code>. <code>frequency</code> and <code>amplitude</code> are persisted controls saved to <code>state/&lt;id&gt;.json</code>.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p>Uses <code>sinf()</code>. The module owns no pixel memory — allocation is in <code>ProducerLayer</code>. On ESP32, <code>sinf</code> uses the hardware FPU; a 16×16 grid takes ~3.9 ms/frame (~316 fps including layer write). On PC the same grid takes ~0.0014 ms/frame (~714 K fps) — Clang vectorises the inner loop automatically.</p>
-<hr />
-<h2 id="footprint-delta-sprint-4-esp32dev-1616">Footprint delta (Sprint 4, <code>esp32dev</code>, 16×16)<a class="headerlink" href="#footprint-delta-sprint-4-esp32dev-1616" title="Permanent link">&para;</a></h2>
-<table>
-<thead>
-<tr>
-<th></th>
-<th>Sprint 3</th>
-<th>Sprint 4</th>
-<th>Delta</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>RAM</td>
-<td>13 764 B (4.2%)</td>
-<td>13 828 B (4.2%)</td>
-<td>+64 B</td>
-</tr>
-<tr>
-<td>Flash</td>
-<td>144 241 B (11.0%)</td>
-<td>149 025 B (11.4%)</td>
-<td>+4 784 B</td>
-</tr>
-</tbody>
-</table>
-<p>The heap allocation for the two pixel buffers (2 × 16 × 16 × 3 = 1 536 bytes) is not reflected in the static RAM figure — it is drawn from the heap at <code>setup()</code> and freed at <code>teardown()</code>.</p>
-<hr />
-<h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
-<p>See <a href="../../development/build-and-run-01/">build-and-run-01.md</a> for consolidated timings across all phases.</p>
-<p><strong>Sprint 4 summary — PC:</strong> ~203 K fps own (0.005 ms avg). <strong>ESP32:</strong> ~316 fps own (3.16 ms avg, 0.32–3.93 ms spread). <strong>Sprint 5 summary — PC:</strong> ~734 K fps own (0.0014 ms avg). <strong>ESP32:</strong> ~251 fps own (3.98 ms avg).</p>
+<p>Uses <code>sinf()</code>. The module owns no pixel memory — allocation is in <code>ProducerLayer</code>. On ESP32, <code>sinf</code> uses the hardware FPU. On PC, Clang vectorises the inner loop automatically.</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/SineEffectModule.h">src/modules/SineEffectModule.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h">src/modules/layer/ProducerLayer.h</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/Channel.h">src/modules/layer/Channel.h</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/layer/RGB.h">src/modules/layer/RGB.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp">tests/test_sine_effect.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp">tests/test_layers.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp">tests/test_module_manager.cpp</a></li>
 </ul>
 
 
