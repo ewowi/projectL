@@ -10,6 +10,7 @@
 #  include <Arduino.h>
 #  include <esp_system.h>
 #  include <esp_chip_info.h>
+#  include <LittleFS.h>
 #endif
 
 #include "core/AppVersion.h"
@@ -48,6 +49,9 @@ public:
         sketchKb_      = ESP.getSketchSize() / 1024.0f;
         freeSketchKb_  = ESP.getFreeSketchSpace() / 1024.0f;
         resetReason_   = (float)esp_reset_reason();
+        totalPsramKb_  = ESP.getPsramSize() / 1024.0f;
+        totalFsKb_     = LittleFS.totalBytes() / 1024.0f;
+        fsUsedKb_      = LittleFS.usedBytes()  / 1024.0f;
 #endif
 
         snprintf(firmwareVersion_, sizeof(firmwareVersion_), "%s", APP_VERSION);
@@ -77,10 +81,18 @@ public:
         addControl(maxAllocKb_,  "max_alloc_kb", "display", 0.0f,   524288.0f);
         addControl(coreTemp_,    "core_temp",    "display", -40.0f, 125.0f);
 
-        float heapMax  = totalHeapKb_ > 0 ? totalHeapKb_ : 520.0f;
-        float flashMax = (sketchKb_ + freeSketchKb_) > 0 ? (sketchKb_ + freeSketchKb_) : 1024.0f;
+        float heapMax   = totalHeapKb_ > 0 ? totalHeapKb_ : 520.0f;
+        float flashMax  = (sketchKb_ + freeSketchKb_) > 0 ? (sketchKb_ + freeSketchKb_) : 1024.0f;
+        float psramMax  = totalPsramKb_ > 0 ? totalPsramKb_ : 8192.0f;
+        float fsMax     = totalFsKb_    > 0 ? totalFsKb_    : 8192.0f;
         addControl(heapUsedKb_,   "heap_used_kb",    "progress", 0.0f, heapMax);
         addControl(sketchUsedKb_, "sketch_used_kb",  "progress", 0.0f, flashMax);
+        addControl(psramUsedKb_,  "psram_used_kb",   "progress", 0.0f, psramMax);
+        addControl(totalPsramKb_, "total_psram_kb",  "display",  0.0f, psramMax);
+        addControl(psramFreeKb_,  "psram_free_kb",   "display",  0.0f, psramMax);
+        addControl(fsUsedKb_,     "fs_used_kb",      "progress", 0.0f, fsMax);
+        addControl(totalFsKb_,    "total_fs_kb",     "display",  0.0f, fsMax);
+        addControl(fsFreeKb_,     "fs_free_kb",      "display",  0.0f, fsMax);
 
         addControl(cpuFreqMhz_,   "cpu_freq_mhz",    "display", 0.0f, 1000.0f);
         addControl(cpuCores_,     "cpu_cores",        "display", 0.0f, 8.0f);
@@ -124,6 +136,12 @@ public:
         heapMinKb_   = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
         coreTemp_    = temperatureRead();
         heapUsedKb_  = totalHeapKb_ - heapFreeKb_;
+        if (totalPsramKb_ > 0) {
+            psramFreeKb_ = ESP.getFreePsram() / 1024.0f;
+            psramUsedKb_ = totalPsramKb_ - psramFreeKb_;
+        }
+        fsUsedKb_ = LittleFS.usedBytes() / 1024.0f;
+        fsFreeKb_ = totalFsKb_ - fsUsedKb_;
 #else
         MemoryStats ms = getMemoryStats();
         heapFreeKb_  = ms.ram_free / 1024.0f;
@@ -172,6 +190,12 @@ private:
     float    freeSketchKb_ = 0.0f;
     float    sketchUsedKb_ = 0.0f;
     float    resetReason_  = 0.0f;
+    float    totalPsramKb_ = 0.0f;
+    float    psramFreeKb_  = 0.0f;
+    float    psramUsedKb_  = 0.0f;
+    float    totalFsKb_    = 0.0f;
+    float    fsUsedKb_     = 0.0f;
+    float    fsFreeKb_     = 0.0f;
 
     char     firmwareVersion_[16] = {};
     char     firmwareDate_[10]    = {};

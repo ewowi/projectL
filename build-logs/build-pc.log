@@ -1,10 +1,10 @@
-[ 19%] Built target core
-[ 23%] Built target frontend_bundle
-[ 26%] Building CXX object CMakeFiles/projectMM.dir/src/modules/ModuleRegistrations.cpp.o
-[ 30%] Linking CXX executable projectMM
-[ 34%] Built target projectMM
-[ 38%] Building CXX object tests/CMakeFiles/tests.dir/test_system_info.cpp.o
-[ 42%] Building CXX object tests/CMakeFiles/tests.dir/test_sprint9.cpp.o
-[ 46%] Building CXX object tests/CMakeFiles/tests.dir/__/src/modules/ModuleRegistrations.cpp.o
-[ 50%] Linking CXX executable tests
+-- Git hooks configured: .githooks
+-- Configuring done (1.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/pc
+[ 18%] Built target core
+[ 22%] Built target frontend_bundle
+[ 25%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
+[ 29%] Linking CXX executable projectMM
+[ 33%] Built target projectMM
 [100%] Built target tests

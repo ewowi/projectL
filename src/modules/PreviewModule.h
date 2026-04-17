@@ -49,6 +49,7 @@ public:
     }
 
     void loop() override {
+        if (!source_) return;
         Channel* ch = source_->readyChannel();
         if (!ch) return;
         lastChecksum_ = ch->checksum();

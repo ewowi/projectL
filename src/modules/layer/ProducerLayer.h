@@ -75,8 +75,8 @@ public:
     size_t   heapSize()  const override { return 2u * width_ * height_ * sizeof(RGB); }
 
 private:
-    uint16_t width_  = 0;
-    uint16_t height_ = 0;
+    uint16_t width_  = 8;
+    uint16_t height_ = 8;
 
     Channel  buffers_[2];
     int      writeIdx_ = 0;

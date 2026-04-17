@@ -122,8 +122,8 @@ public:
     }
 
 private:
-    uint16_t width_;
-    uint16_t height_;
+    uint16_t width_  = 8;
+    uint16_t height_ = 8;
     uint8_t  sourceCount_ = 0;
 
     ProducerLayer* sources_[kMaxConsumerSources] = {};

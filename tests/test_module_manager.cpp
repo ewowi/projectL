@@ -38,9 +38,9 @@ TEST_CASE("TypeRegistry - create returns nullptr for unknown type") {
 
 TEST_CASE("ProducerLayer - setProps sets width and height") {
     ProducerLayer layer;
-    // Before setProps, width and height are default (0)
-    CHECK(layer.width()  == 0);
-    CHECK(layer.height() == 0);
+    // Before setProps, width and height are the default (8×8).
+    CHECK(layer.width()  == 8);
+    CHECK(layer.height() == 8);
 
     // Apply props via JSON
     JsonDocument doc;

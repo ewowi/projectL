@@ -317,7 +317,7 @@ Root cause hypotheses to investigate:
 - The WebSocket push loop does not wake immediately after a `setModuleControl()` call — it only pushes on the next 500 ms timer tick
 - The JS `fetch()` call for the POST and the WebSocket `onmessage` handler are racing in the browser event loop
 
-See [Design — Control Declaration](../design.md#control-declaration-and-direct-pointer-access) and [Architecture — Control Interfaces](../architecture.md#control-interfaces) for the relevant component boundaries.
+See [Design — Control Declaration](../developer-guide/architecture.md#control-declaration-and-direct-pointer-access) and [Architecture — Control Interfaces](../developer-guide/architecture.md#control-interfaces) for the relevant component boundaries.
 
 **Part E — WebSocket cold-start test (ESP32 hard-refresh issue):**
 
@@ -337,7 +337,7 @@ Root cause hypotheses to investigate:
 
 Fix approach: ensure the WebSocket endpoint is registered before WiFi connect, and add client-side reconnect logic in the frontend JS (`ws.onclose` retries with exponential backoff, capped at 5 s).
 
-See [Architecture — Pixel Data Transport](../architecture.md#pixel-data-transport) and [implementation.md — HTTP Server and WebSocket](../implementation.md#http-server-and-websocket).
+See [Architecture — Pixel Data Transport](../developer-guide/architecture.md#pixel-data-transport) and [implementation.md — HTTP Server and WebSocket](../developer-guide/architecture.md#http-server-and-websocket).
 
 **Definition of Done:**
 
@@ -519,14 +519,14 @@ Delta vs previous sprint: +24 B RAM, +1 688 B Flash — `SystemInfoModule` `plat
 
 **Seeds for Sprint 5 / Backlog:**
 
-- **FreeRTOS Core dispatch** — `cores_` vector is ready; `xTaskCreatePinnedToCore` dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See [architecture.md — Multi-core Strategy](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model) and [backlog](index.md#deferred-features).
+- **FreeRTOS Core dispatch** — `cores_` vector is ready; `xTaskCreatePinnedToCore` dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See [architecture.md — Multi-core Strategy](../developer-guide/architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model) and [backlog](index.md#deferred-features).
 - **Pending-writes queue** — HTTP handler should enqueue control mutations rather than calling `setModuleControl` directly while holding the mutex. See [backlog](index.md#deferred-features).
 - **State file contamination** — integration tests mutate `state/sine1.json`; a save/restore fixture would prevent cross-test pollution.
 - **String display controls not rendered** — `platform_version` (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as `NaN` because the render path assumes numeric values. See [backlog](index.md#deferred-features).
 - **ESP32 WS intermittency** — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See [backlog](index.md#deferred-features).
-- **Browser tab focus/blur** — WS keeps pushing frames when the tab is hidden; pause processing on `visibilitychange`. See [design.md](../design.md#websocket-bandwidth-management) and [backlog](index.md#deferred-frontend-improvements).
-- **ESP32-S3 N16R8** — 16 MB flash, 8 MB PSRAM; add `[env:esp32s3_n16r8]` PlatformIO environment. See [backlog](index.md#deferred-features) and [implementation.md](../implementation.md#multi-board-ci).
-- **Board farm port management** — `platformio.ini` hardcodes a single port; `detect-ports.sh` + `ports.json` for multi-board selection. See [implementation.md](../implementation.md#multi-board-ci) and [backlog](index.md#deferred-features).
+- **Browser tab focus/blur** — WS keeps pushing frames when the tab is hidden; pause processing on `visibilitychange`. See [design.md](../developer-guide/architecture.md#websocket-bandwidth-management) and [backlog](index.md#deferred-frontend-improvements).
+- **ESP32-S3 N16R8** — 16 MB flash, 8 MB PSRAM; add `[env:esp32s3_n16r8]` PlatformIO environment. See [backlog](index.md#deferred-features) and [implementation.md](../developer-guide/build.md#ci).
+- **Board farm port management** — `platformio.ini` hardcodes a single port; `detect-ports.sh` + `ports.json` for multi-board selection. See [implementation.md](../developer-guide/build.md#ci) and [backlog](index.md#deferred-features).
 
 ---
 
@@ -536,7 +536,7 @@ Delta vs previous sprint: +24 B RAM, +1 688 B Flash — `SystemInfoModule` `plat
 
 **Goal:** modules can be added and removed at runtime from the UI, without reflashing or manually editing `modules.json`. Lay the foundation for parent modules creating and destroying child modules (effects, drivers, network transports).
 
-Background and architectural rationale: see [architecture.md — Dynamic Module Management](../architecture.md#dynamic-module-management) and [design.md — Module Hierarchy and Master-Detail](../design.md#module-hierarchy-and-master-detail).
+Background and architectural rationale: see [architecture.md — Dynamic Module Management](../developer-guide/architecture.md#dynamic-module-management) and [design.md — Module Hierarchy and Master-Detail](../developer-guide/architecture.md#module-hierarchy-and-master-detail).
 
 **Part A — ModuleManager as a StatefulModule + runtime API:**
 
@@ -546,12 +546,12 @@ Background and architectural rationale: see [architecture.md — Dynamic Module 
 - `main.cpp` continues to construct ModuleManager directly (not via TypeRegistry) and call `mm.setup()` — bootstrapping is unchanged.
 - "Everything is a (stateful) module" holds universally.
 
-See [architecture.md — Open design question](../architecture.md#module-kinds-and-the-modulemanager) for the rationale.
+See [architecture.md — Open design question](../developer-guide/architecture.md#module-kinds-and-the-modulemanager) for the rationale.
 
 Add `addModule(type, id, props)` and `removeModule(id)` to `ModuleManager`:
 - `addModule`: creates a new module via `TypeRegistry`, calls `setProps()`, runs the three-pass setup (wire inputs, load state, add to scheduler), appends the entry to `state/modulemanager.json`.
 - `removeModule`: calls `teardown()` on the module, saves its state, removes it from the scheduler and from `owned_`, removes the entry from `state/modulemanager.json`.
-- Modules flagged `permanent` cannot be removed — `removeModule` returns an error. Permanence is declared by the class: `virtual bool isPermanent() const { return false; }` on `StatefulModule`; overridden to `true` in `SystemStatusModule` and any other structurally required module. `WiFiModule` returns `false` — it is only present on WiFi-capable hardware and is not inherently permanent. Config-level override of permanence is deferred to a later release (see backlog). See [design.md — Module Hierarchy](../design.md#module-hierarchy-and-master-detail).
+- Modules flagged `permanent` cannot be removed — `removeModule` returns an error. Permanence is declared by the class: `virtual bool isPermanent() const { return false; }` on `StatefulModule`; overridden to `true` in `SystemStatusModule` and any other structurally required module. `WiFiModule` returns `false` — it is only present on WiFi-capable hardware and is not inherently permanent. Config-level override of permanence is deferred to a later release (see backlog). See [design.md — Module Hierarchy](../developer-guide/architecture.md#module-hierarchy-and-master-detail).
 - Thread safety: both operations acquire `schedulerMutex_` (outer) before `controlMutex_` (inner). The main loop wraps each `scheduler.loop()` in `mm.beginTick()` which holds `schedulerMutex_`, so HTTP-handler threads block for at most one tick duration while waiting. Hot path overhead is one mutex acquire per tick (~zero on PC).
 
 **Part B — REST endpoints for runtime module management:**
@@ -642,7 +642,7 @@ Delta vs previous sprint: +24 B RAM, +9 900 B Flash — `addModule`/`removeModul
 
 This sprint is the prerequisite for the "loop manager" execution model: once the hierarchy exists in the data model and UI, a subsequent sprint can change *how* the runtime calls children (parent drives children's loop rather than the Scheduler driving all modules independently).
 
-Background: see [design.md — Module Hierarchy](../design.md#module-hierarchy-and-master-detail) and [architecture.md — Dynamic Module Management](../architecture.md#dynamic-module-management).
+Background: see [design.md — Module Hierarchy](../developer-guide/architecture.md#module-hierarchy-and-master-detail) and [architecture.md — Dynamic Module Management](../developer-guide/architecture.md#dynamic-module-management).
 
 ---
 

@@ -85,7 +85,7 @@ This section uses **we** throughout (not "I"). projectMM is intended as a commun
 
 ## Standards and Guidelines
 
-The dedicated [Standards and Guidelines](../standards-and-guidelines.md) document covers coding standards for C/C++ and JS, the anti-debt checklist, the human/AI readability rule, non-trivial testing, AI workflow rules, and the contribution workflow.
+The dedicated [Standards and Guidelines](../developer-guide/standards.md) document covers coding standards for C/C++ and JS, the anti-debt checklist, the human/AI readability rule, non-trivial testing, AI workflow rules, and the contribution workflow.
 
 ---
 
@@ -116,16 +116,16 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ### Runtime and infrastructure {#deferred-features}
 
-- **Supersync.** Multi-instance synchronization (passive mirror → active control → group control → shared processing with synchronized clocks). Includes discovery (mDNS / MQTT / explicit config) and clock sync. See [architecture.md](../architecture.md#inter-instance-synchronization-supersync).
+- **Supersync.** Multi-instance synchronization (passive mirror → active control → group control → shared processing with synchronized clocks). Includes discovery (mDNS / MQTT / explicit config) and clock sync. See [architecture.md](../developer-guide/architecture.md#inter-instance-synchronization-supersync).
   *When:* single-instance runtime is stable on all three platforms and real users run more than one device together.
 
-- **REST and MQTT endpoints.** External control surface. See [architecture.md](../architecture.md#control-interfaces).
+- **REST and MQTT endpoints.** External control surface. See [architecture.md](../developer-guide/architecture.md#control-interfaces).
   *When:* WiFiModule is stable (done Release 2 Sprint 8); REST first, MQTT when Home Assistant integration is on the table.
 
-- **State pub/sub.** Lightweight publish/subscribe to replace direct reads. Candidates: callback list, observer pattern, event queue. See [architecture.md](../architecture.md#state-persistence).
+- **State pub/sub.** Lightweight publish/subscribe to replace direct reads. Candidates: callback list, observer pattern, event queue. See [architecture.md](../developer-guide/architecture.md#state-persistence).
   *When:* a Module needs to react to state changes from two independent sources.
 
-- **FreeRTOS Core 0 dispatch.** `cores_` vector is populated but `xTaskCreatePinnedToCore` dispatch is not yet wired. Start with the MoonLight producer/consumer split; generalise once stable. See [architecture.md](../architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model).
+- **FreeRTOS Core 0 dispatch.** `cores_` vector is populated but `xTaskCreatePinnedToCore` dispatch is not yet wired. Start with the MoonLight producer/consumer split; generalise once stable. See [architecture.md](../developer-guide/architecture.md#multi-core-strategy-moonlight-model-vs-advanced-model).
   *When:* WiFiModule is stable (Core 0 is used by WiFi; priorities need tuning).
 
 - **Pending-writes queue.** Replace `controlMutex_` in the HTTP→scheduler hot path with a lock-free queue drained at the top of each tick.
@@ -161,7 +161,7 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Hardware-in-the-loop testing.** Automated flash + boot-output assertion on real devices.
   *When:* PC/simulator tests stop catching hardware regressions.
 
-- **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `scripts/multi-board-run.sh` flashes each variant, captures boot output, asserts health. See [implementation.md](../implementation.md#multi-board-ci).
+- **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `scripts/multi-board-run.sh` flashes each variant, captures boot output, asserts health. See [implementation.md](../developer-guide/build.md#ci).
   *When:* USB hub assembled and at least two board variants available.
 
 - **ESP32-S3 N16R8 board support.** New `[env:esp32s3_n16r8]` PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
@@ -170,7 +170,7 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Board farm port management.** `scripts/detect-ports.sh` enumerates boards by USB descriptor → `ports.json`; flash/monitor select by name or index.
   *When:* second board added to the farm.
 
-- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../implementation.md#esp-idf-vs-arduino-framework).
+- **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../developer-guide/architecture.md#esp-idf-vs-arduino-framework).
   *When:* first ESP32 LED driver Module is needed.
 
 ---

@@ -61,9 +61,9 @@ TEST_CASE("ConsumerLayer heapSize equals width * height * sizeof(RGB)") {
     pl.teardown();
 }
 
-TEST_CASE("ProducerLayer heapSize is 0 for default-constructed (0x0) instance") {
-    ProducerLayer pl;  // width=0, height=0
-    CHECK(pl.heapSize() == 0u);
+TEST_CASE("ProducerLayer heapSize is non-zero for default-constructed (8x8) instance") {
+    ProducerLayer pl;  // width=8, height=8 by default
+    CHECK(pl.heapSize() == 2u * 8 * 8 * sizeof(RGB));
 }
 
 // ---- healthReport() caller-provided buffer ----------------------------------
@@ -96,10 +96,10 @@ TEST_CASE("SystemStatusModule lifecycle: setup / loop / teardown") {
     // No crash = pass.
 }
 
-TEST_CASE("SystemStatusModule registers 22 controls (Sprint 9: +2 progress, +1 button)") {
+TEST_CASE("SystemStatusModule registers 28 controls (Sprint 9: +2 progress, +1 button; +6 PSRAM/FS)") {
     SystemStatusModule si;
     si.setup();
-    CHECK(si.controlCount() == 22);
+    CHECK(si.controlCount() == 28);
     si.teardown();
 }
 

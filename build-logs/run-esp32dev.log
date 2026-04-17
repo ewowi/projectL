@@ -1,0 +1,85 @@
+[WifiSta] connected ssid=MoonModules ip=192.168.1.234
+[WsServer] client #1 connected
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                        618    0.0103    0.0050    0.5230   96638.0
+--- tick ---                   618    0.0103                       96638.0
+Memory and Filesystem:
+  RAM:    131.3KB /  324.6KB ( 40.5% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+[WsServer] client #2 connected
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+HEALTH module=WifiAp ap=active
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                       1294    0.0148    0.0050    0.5230   67720.3
+--- tick ---                  1294    0.0148                       67720.3
+Memory and Filesystem:
+  RAM:    139.3KB /  324.6KB ( 42.9% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+HEALTH module=WifiAp ap=active
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                       1971    0.0161    0.0050    0.5230   62074.8
+--- tick ---                  1971    0.0161                       62074.8
+Memory and Filesystem:
+  RAM:    132.8KB /  324.6KB ( 40.9% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+HEALTH module=WifiAp ap=active
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                       2647    0.0168    0.0050    0.5230   59641.3
+--- tick ---                  2647    0.0168                       59641.3
+Memory and Filesystem:
+  RAM:    127.4KB /  324.6KB ( 39.2% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+HEALTH module=WifiAp ap=active
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                       3322    0.0172    0.0050    0.5230   58208.2
+--- tick ---                  3322    0.0172                       58208.2
+Memory and Filesystem:
+  RAM:    131.6KB /  324.6KB ( 40.5% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+HEALTH module=WifiAp ap=active
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                       3999    0.0174    0.0050    0.5230   57377.8
+--- tick ---                  3999    0.0174                       57377.8
+Memory and Filesystem:
+  RAM:    142.1KB /  324.6KB ( 43.8% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B

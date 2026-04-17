@@ -1,6 +1,7 @@
 # Developer Guide — Build
 
-> How to build and run projectMM from source. Architecture and design rationale is in [architecture.md](architecture.md); the development history is in [../development/](../development/index.md).
+> How to build, run, and test projectMM from source on PC and ESP32.
+> Architecture and design rationale is in [architecture.md](architecture.md); the development history is in [../development/](../development/index.md).
 
 ---
 
@@ -11,9 +12,9 @@ Git hooks are installed automatically:
 - **PC:** `cmake -B build/pc` (the configure step) installs the hooks.
 - **ESP32:** `platformio run` installs the hooks via `scripts/install_hooks.py`.
 
-The pre-commit hook stages any existing build and run logs before each commit, so logs travel with the code automatically. The build itself is never run by the hook — run it manually first, then commit.
+The pre-commit hook stages any existing build and run logs before each commit, so logs travel with the code automatically. The build is never run by the hook — run it manually first, then commit.
 
-If you need to install the hooks without building (e.g. documentation-only work):
+If you need to install hooks without building (e.g. documentation-only work):
 
 ```sh
 git config core.hooksPath .githooks
@@ -29,183 +30,229 @@ git config core.hooksPath .githooks
 - A C++17-capable compiler (Clang, GCC, or MSVC)
 - Git (used by CMake to download [doctest](https://github.com/doctest/doctest) at configure time)
 
-### ESP32 (`esp32dev`)
+### ESP32
 
-- [PlatformIO Core CLI](https://docs.platformio.org/en/latest/core/installation/) or PlatformIO IDE — requires Python 3.10–3.13 (see [PlatformIO Python version](#platformio-python-version) below)
+- [PlatformIO Core CLI](https://docs.platformio.org/en/latest/core/installation/) — self-managed penv at `~/.platformio/penv/bin/pio`; requires Python 3.10–3.13 (see [below](#platformio-python-version))
 - USB cable to flash
 
 ---
 
-## PC Build
+## PC workflow
+
+### Build and test
+
+```sh
+scripts/build-pc.sh
+```
+
+This runs CMake configure + build, then the full doctest suite. Logs go to:
+
+- `build-logs/build-pc.log` — compiler output
+- `build-logs/run-pc-tests.log` — test results
+
+Expected test output:
+
+```
+[doctest] test cases: 179 | 179 passed | 0 failed | 0 skipped
+[doctest] Status: SUCCESS!
+```
+
+### Build, test, and run the server
+
+```sh
+scripts/build-pc.sh --run
+```
+
+Starts the HTTP server on port 80 after tests pass. Output goes to `build-logs/run-pc.log`.
+
+Open `http://localhost:80` in a browser to use the module control UI.
+
+### Run tests only (no build)
+
+```sh
+build/pc/tests/tests 2>&1 | tee build-logs/run-pc-tests.log
+```
+
+### Manual build steps
+
+If you need to run steps individually:
 
 ```sh
 cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
 cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
+build/pc/tests/tests 2>&1 | tee build-logs/run-pc-tests.log
 ```
 
-### Run and capture output
+### Run the PC server
 
-On first boot the binary starts with an empty module list. Use `POST /api/modules` (REST) or the frontend UI to add modules; the running configuration is persisted to `state/modulemanager.json` automatically. Always run the binary **from the `build/pc/` directory** so state files land in `build/pc/state/`:
+Always run from the repo root so the server finds its state files:
 
 ```sh
-cd build/pc && ./projectMM 2>&1 | tee ../../build-logs/run-pc.log
+build/pc/projectMM 2>&1 | tee build-logs/run-pc.log
 ```
 
-By default the binary runs quietly (no per-tick logging). Pass `--verbose` (or `-v`) to enable setup messages, health reports, and the timing table printed after every 1 000 ticks:
+Pass `--verbose` / `-v` to enable lifecycle and health logging:
 
 ```sh
-cd build/pc && ./projectMM --verbose 2>&1 | tee ../../build-logs/run-pc.log
+build/pc/projectMM --verbose 2>&1 | tee build-logs/run-pc.log
 ```
 
-Pass `--count N` to stop after exactly N ticks (calls teardown and saves state cleanly):
+Pass `--count N` to stop after N ticks (teardown + state save):
 
 ```sh
-cd build/pc && ./projectMM --verbose --count 1000 2>&1 | tee ../../build-logs/run-pc.log
+build/pc/projectMM --verbose --count 1000 2>&1 | tee build-logs/run-pc.log
 ```
 
 Expected verbose output:
 
 ```
-projectMM hello
+projectMM hello [pc]
 [ProducerLayer] setup 16x16
-[SineEffectModule] setup freq=1.00 amp=1.00
+[SineEffectModule] setup freq=1 amp=255
 [ConsumerLayer] setup 16x16 with 1 source(s)
 [PreviewModule] setup
-HEALTH module=SineEffectModule tick=1 checksum=98628
-HEALTH module=PreviewModule tick=1 checksum=98628
 
-Module                       ticks    avg ms    min ms    max ms   own fps
-...
---- tick ---                  1000    ~0.0035                    ~282 000
-```
-
-The HTTP server starts on port 80 (PC: `http://0.0.0.0:80`). Open it in a browser to see the module control UI.
-
-### Run tests and capture output
-
-```sh
-build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
-```
-
-Expected output:
-
-```
-[doctest] test cases: 70 | 70 passed | 0 failed | 0 skipped
-[doctest] assertions: 241 | 241 passed | 0 failed |
-[doctest] Status: SUCCESS!
+Module                ticks    avg ms    min ms    max ms   fps
+---                   1000    ~0.004                        ~250 000
 ```
 
 ---
 
-## ESP32 Build
+## ESP32 workflow
 
-### WiFi credentials
+### Board registry — `secrets/ports.json`
 
-WiFi credentials are configured at runtime via the UI — no compile-time file needed. After flashing:
-
-1. Connect to the device's AP (`MM-XXXX` where `XXXX` is the last 4 chars of the MAC)
-2. Open `http://4.3.2.1` in a browser
-3. Enter SSID and password in the `WifiStaModule` card
-
-Credentials are stored in LittleFS (`state/wifistamodule_*.json`) and survive reflashing. CI builds require no credentials — the firmware compiles and boots without them.
-
-### Build
+`secrets/ports.json` (gitignored) is the single source of truth for connected boards.
+It is port-path-keyed and maintained by `scripts/discover-boards.sh`. Copy the template to get started:
 
 ```sh
-~/.platformio/penv/bin/pio run 2>&1 | tee build-logs/build-esp32.log
-grep -E "^(RAM|Flash):" build-logs/build-esp32.log
+cp secrets/ports.json.template secrets/ports.json
 ```
 
-These numbers grow as Modules are added. The CI step summary shows them on every run for easy tracking.
+Key fields per entry:
 
-### Flash and run on a device
+| Field | Meaning |
+|---|---|
+| `_default` | Port used when no `--board` is given to flash scripts |
+| `env` | PlatformIO environment name (e.g. `esp32s3_n16r8`) |
+| `firmware` | `"projectmm"` if confirmed, `"unknown"` if not yet flashed |
+| `test` | `true` = include this board in `test-esp32.sh` compile + flash runs |
+| `mac`, `ip`, `device_name`, `ssid` | Populated automatically by `discover-boards.sh` |
 
-Connect your ESP32 via USB, then:
+Example:
+
+```json
+{
+  "_default": "/dev/cu.usbmodem2021401",
+  "/dev/cu.usbmodem2021401": {
+    "env": "esp32s3_n16r8",
+    "firmware": "projectmm",
+    "test": true,
+    "device_name": "MM-70BC",
+    "ip": "192.168.1.156",
+    "mac": "24:58:7C:DE:70:BC",
+    "ssid": "MoonModules",
+    "last_seen": "2026-04-17T21:37:03"
+  },
+  "/dev/cu.usbmodem11201": {
+    "firmware": "unknown"
+  }
+}
+```
+
+### Discover connected boards
 
 ```sh
-scripts/flash-and-monitor.sh                               # auto-detect port, capture 200 lines
-scripts/flash-and-monitor.sh /dev/cu.usbserial-20213431       # specify port, capture 200 lines
-scripts/flash-and-monitor.sh /dev/cu.usbserial-20213431 300   # specify port and line count
+scripts/discover-boards.sh
 ```
 
-This flashes the firmware and saves the serial output to `build-logs/run-esp32.log`, which the pre-commit hook will stage automatically on your next commit.
-
-> **Note:** `flash-and-monitor.sh` auto-detects the upload port. If it picks the wrong one, pass the port explicitly as the first argument.
-
-To flash and monitor interactively (VS Code / PlatformIO IDE style), use two separate steps:
+Enumerates all USB serial ports via OS glob (`/dev/cu.usb*`, `/dev/cu.usbmodem*` on macOS; `/dev/ttyUSB*`, `/dev/ttyACM*` on Linux). Every port is added to `secrets/ports.json` — boards running projectMM are identified via their serial output; others are recorded as `firmware: "unknown"` inventory for future flashing.
 
 ```sh
-# Step 1 — flash only (matches what VS Code "Upload" does)
-~/.platformio/penv/bin/pio run --environment esp32dev --target upload --upload-port /dev/cu.usbserial-XXXXX
-
-# Step 2 — capture serial output
-/Users/ewoud/.local/pipx/venvs/platformio/bin/python3 - <<'EOF'
-import serial, time
-with serial.Serial('/dev/cu.usbserial-XXXXX', 115200, timeout=1) as s:
-    s.setDTR(False); s.setRTS(True); time.sleep(0.1)
-    s.setRTS(False); time.sleep(0.1)
-    s.reset_input_buffer()
-    deadline = time.time() + 15
-    while time.time() < deadline:
-        line = s.readline()
-        if line:
-            print(line.decode('utf-8', errors='replace').rstrip(), flush=True)
-EOF
+scripts/discover-boards.sh --reset            # DTR-reset each device to capture the hello line
+scripts/discover-boards.sh --timeout 20       # listen 20 s per port (default: 15 s)
+scripts/discover-boards.sh --set-default      # update _default to first confirmed projectMM board
 ```
 
-> **Why not `pio device monitor`?**
-> `pio device monitor` requires an interactive TTY and fails with `termios.error: (19, Operation not supported)` in non-interactive shells. The `python3 -c serial` approach works in all contexts.
+After flashing projectMM onto a new board, run with `--reset` to promote its entry from `firmware: "unknown"` to `firmware: "projectmm"` with full identity.
+
+### Compile and test all `test: true` boards
+
+```sh
+scripts/test-esp32.sh
+```
+
+Reads `secrets/ports.json` and compiles for every board entry where `"test": true`. Logs per board to `build-logs/build-<env>.log`.
+
+```sh
+scripts/test-esp32.sh --flash    # also flash + capture serial output after compile
+```
+
+With `--flash`, each board is compiled then flashed sequentially. Serial output (200 lines) goes to `build-logs/run-<env>.log`.
+
+To target a single board explicitly:
+
+```sh
+scripts/test-esp32.sh --board esp32dev
+scripts/test-esp32.sh --board esp32dev --flash
+scripts/test-esp32.sh --board esp32dev --flash --port /dev/cu.usbserial-20213431
+```
+
+### Flash a single board
+
+```sh
+scripts/flash-and-monitor.sh
+```
+
+Reads `_default` from `secrets/ports.json` to determine board and port. Builds, flashes, and captures 200 serial lines to `build-logs/run-<board>.log`.
+
+```sh
+scripts/flash-and-monitor.sh --board esp32dev
+scripts/flash-and-monitor.sh --board esp32s3_n16r8 --port /dev/cu.usbmodem2021401
+scripts/flash-and-monitor.sh --lines 500
+```
+
+**WiFi credential injection** — if `secrets/wifi.json` exists, credentials are injected into the LittleFS image and flashed alongside the firmware in a two-pass esptool sequence (avoids the re-bootloader and stub-timeout issues on USB-CDC boards):
+
+```sh
+cp secrets/wifi.json.template secrets/wifi.json
+# edit with your SSID and password
+scripts/flash-and-monitor.sh --board esp32s3_n16r8
+```
+
+Without `secrets/wifi.json`, credentials can be entered at runtime via the web UI (connect to the AP `MM-XXXX`, open `http://4.3.2.1`).
+
+### Chip detection
+
+`flash-and-monitor.sh` automatically detects the chip type (`esp32`, `esp32s3`, `esp32p4`, …) from the PlatformIO board definition in `~/.platformio/boards/<board>.json`. The `--chip` flag passed to esptool is always correct for the target — no hardcoding.
 
 ### Resetting stale LittleFS state
 
-Flashing new firmware does **not** clear the LittleFS filesystem partition. If `state/modulemanager.json` was written by an older firmware, the running binary will load that stale file and behave unexpectedly.
+Flashing new firmware does **not** clear the LittleFS partition. If the running binary loads stale state from a previous firmware version, wipe the filesystem:
 
-**Symptom:** modules appear without `parent_id`, hierarchy is wrong, or the UI shows modules from a previous session.
-
-**Fix:** upload a blank LittleFS image to wipe all state files.
-
-1. Ensure `data/` contains only `.gitkeep` (no JSON files).
+1. Ensure `data/` contains only `.gitkeep`.
 2. Upload a blank filesystem image:
    ```sh
-   ~/.platformio/penv/bin/pio run \
-     --target uploadfs \
+   ~/.platformio/penv/bin/pio run --target uploadfs \
      --environment esp32dev \
      --upload-port /dev/cu.usbserial-XXXXX
    ```
-3. Flash the firmware and re-add modules via REST or the frontend UI.
-
-### PlatformIO Python version {#platformio-python-version}
-
-PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), the build will fail.
-
-**Quick fix — prefix PATH with PlatformIO's own Python:**
-
-```sh
-PATH=~/.platformio/python3/bin:~/.platformio/penv/bin:$PATH platformio run
-```
-
-**Permanent fix — install PlatformIO via `pipx` with a pinned Python version:**
-
-```sh
-brew install pipx && pipx ensurepath
-brew install python@3.12
-pipx uninstall platformio 2>/dev/null || true
-pipx install --python $(which python3.12) platformio
-```
+3. Flash firmware and re-add modules via the UI or REST.
 
 ---
 
 ## Log files
 
-All logs live in `build-logs/` and are committed alongside the code.
+All logs live in `build-logs/` and are committed alongside the code by the pre-commit hook.
 
 | File | Contents |
 |---|---|
-| `build-pc.log` | CMake PC build output |
-| `build-esp32.log` | PlatformIO build + RAM/Flash footprint |
-| `run-pc.log` | PC runtime output (timing table) |
-| `run-tests.log` | doctest results |
-| `run-esp32.log` | ESP32 serial output |
+| `build-pc.log` | CMake configure + build output |
+| `build-<env>.log` | PlatformIO build output per board env (RAM/Flash footprint) |
+| `run-pc-tests.log` | doctest results |
+| `run-pc.log` | PC server output |
+| `run-<env>.log` | ESP32 serial output per board env |
+| `test-results.json` | Machine-readable doctest results (CI) |
 
 ---
 
@@ -215,8 +262,9 @@ GitHub Actions runs on every push to `main` and every pull request:
 
 | Job | Runner | What it does |
 |---|---|---|
-| PC (macOS) | `macos-latest` | CMake build → run binary → run tests |
-| ESP32 (`esp32dev`) | `ubuntu-latest` | PlatformIO compile; build log in step summary |
+| PC (macOS) | `macos-latest` | `build-pc.sh` — CMake build + doctest suite |
+| ESP32 (`esp32dev`) | `ubuntu-latest` | PlatformIO compile; footprint in step summary |
+| ESP32 (`esp32s3_n16r8`) | `ubuntu-latest` | PlatformIO compile; footprint in step summary |
 
 See [`.github/workflows/ci.yml`](https://github.com/ewowi/projectMM/blob/main/.github/workflows/ci.yml).
 
@@ -227,7 +275,28 @@ See [`.github/workflows/ci.yml`](https://github.com/ewowi/projectMM/blob/main/.g
 Every CI run appends an ESP32 flash/RAM report to the job summary. To run locally:
 
 ```sh
-python3 scripts/esp32_footprint.py --log build-logs/build-esp32.log
+python3 scripts/esp32_footprint.py --log build-logs/build-esp32dev.log
 ```
 
 Budget caps and thresholds are in [standards.md — Footprint Budgeting](standards.md#footprint-budgeting).
+
+---
+
+## PlatformIO Python version {#platformio-python-version}
+
+PlatformIO requires Python 3.10–3.13. If your system Python is newer (e.g. Homebrew upgraded to 3.14+), the build will fail.
+
+**Quick fix — prefix PATH with PlatformIO's own Python:**
+
+```sh
+PATH=~/.platformio/python3/bin:~/.platformio/penv/bin:$PATH platformio run
+```
+
+**Permanent fix — install PlatformIO via `pipx` with a pinned Python:**
+
+```sh
+brew install pipx && pipx ensurepath
+brew install python@3.12
+pipx uninstall platformio 2>/dev/null || true
+pipx install --python $(which python3.12) platformio
+```

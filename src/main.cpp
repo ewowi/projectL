@@ -123,12 +123,15 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
 void setup() {
     Serial.begin(115200);
     delay(1500);
-    printf("projectMM hello\n");
+    printf("projectMM hello [" BUILD_TARGET "]\n");
 
-    LittleFS.begin();
+    // format_on_fail=true: auto-format on first boot with a new partition table.
+    bool fsOk = LittleFS.begin(true);
+    printf("LittleFS: %s\n", fsOk ? "mounted" : "mount+format failed");
 
     mm.setup();
     scheduler.setup();
+    printf("Scheduler setup complete\n");
     mm.saveAllState();
 
     // Guarantee the device is always reachable: add Network + WifiAp
@@ -138,6 +141,8 @@ void setup() {
     registerRoutes(mm, server);
     ws.begin();     // WS must start before HTTP so clients connecting after
     server.begin(); // the HTTP server is up always find the WS port ready.
+    printf("HTTP listening on :80\n");
+    printf("WS listening on :81\n");
 }
 
 void loop() {
@@ -160,7 +165,7 @@ void loop() {
         if (now - lastPixMs >= 20) {
             lastPixMs = now;
             static std::vector<uint8_t> pixBuf;
-            if (mm.pixelSnapshot("consumer1", pixBuf))
+            if (mm.pixelSnapshot(pixBuf))
                 ws.broadcastBinary(pixBuf.data(), pixBuf.size());
         }
     }
@@ -294,7 +299,7 @@ int main(int argc, char* argv[]) {
         g_logLevel = LogLevel::None;
     }
 
-    printf("projectMM hello\n");
+    printf("projectMM hello [" BUILD_TARGET "]\n");
 
     Scheduler     scheduler;
     ModuleManager mm(scheduler);
@@ -339,7 +344,7 @@ int main(int argc, char* argv[]) {
             if (now - lastPixMs >= 20) {
                 lastPixMs = now;
                 static std::vector<uint8_t> pixBuf;
-                if (mm.pixelSnapshot("consumer1", pixBuf))
+                if (mm.pixelSnapshot(pixBuf))
                     ws.broadcastBinary(pixBuf.data(), pixBuf.size());
             }
         }

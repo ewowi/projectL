@@ -116,6 +116,10 @@ public:
     // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
     bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
 
+    // Scan all owned modules and return the first non-empty pixel snapshot found.
+    // Used when no specific id is known (e.g. user-added ConsumerLayer with auto id).
+    bool pixelSnapshot(std::vector<uint8_t>& buf) const;
+
     // Apply a control update received via REST POST.
     bool setModuleControl(const char* id, const char* key, JsonVariantConst value);
 

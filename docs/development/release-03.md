@@ -38,6 +38,12 @@
 
 **Goal:** give an end user one command to build, test, flash, and watch; get the ESP32-S3-N16R8 board building and running; prove the existing effect-preview pipeline end-to-end by watching a sine wave render in the browser.
 
+**Scoping answers (from Q&A before implementation):**
+- Physical board available at `/dev/cu.usbmodem2021401` → full flash + monitor included.
+- `test.sh --target esp32` compiles **both** `esp32dev` and `esp32s3_n16r8`; with `--flash` it also flashes the S3 board.
+- Preview validation: headless unit test (50-tick pipeline) **and** HTTP in-process integration test (fps check via `/api/modules`).
+- Housekeeping Part E: delete the five R2 Sprint 10 doc stubs.
+
 **Part A — End-user test scripts.** Three scripts in `scripts/`:
 
 - `test.sh` — full cycle: `cmake` build PC → run unit tests → compile ESP32-S3-N16R8 → (optional) flash + monitor. Args: `--target pc|esp32|all`, `--flash`, `--port <dev>`. Captures output to `build-logs/test-<target>-<timestamp>.log`.
@@ -78,11 +84,111 @@ Verify: PlatformIO build succeeds, flash + boot reads `projectMM hello`, HTTP at
 
 ### Result
 
-*To be completed after implementation.*
+| Metric | Value |
+|--------|-------|
+| Tests | 179 total, 629 assertions |
+| PC fps | ~258 K fps (unchanged from R2) |
+| ESP32-S3-N16R8 fps | ~67 K fps (Network only, hot path) |
+| ESP32-S3-N16R8 RAM | 30.9% (107.0 KB / 346.7 KB) |
+| ESP32-S3-N16R8 Flash | 26.6% (1 116 KB / 4 096 KB — 4 MB OTA partition) |
+| ESP32-S3-N16R8 PSRAM | 0.2% (15.6 KB / 8.0 MB) |
+| ESP32-S3-N16R8 FS | 0.2% (16.0 KB / 7.9 MB) |
+| esp32dev RAM | 39.7% (128.8 KB / 324.6 KB) |
+| esp32dev Flash | 85.9% (1 127 KB / 1 280 KB) |
+| esp32dev FS | 1.1% (16.0 KB / 1.4 MB) |
+
+Delta vs R2 Sprint 11: +3 tests, +10 assertions; `LittleFS.begin(true)` (format-on-fail); three boot milestone log lines; `platformio.ini` restructured with `[env]` global defaults and both esp32dev + esp32s3_n16r8 envs with custom partition tables; 5 legacy doc stubs deleted; `not_in_nav` cleaned from `mkdocs.yml`.
+
+**SystemStatusModule extended:** +6 new controls (PSRAM and FS stats as progress bars with live/static pairs: `psram_used_kb`, `total_psram_kb`, `psram_free_kb`, `fs_used_kb`, `total_fs_kb`, `fs_free_kb`). Total control count 22 → 28.
+
+**Flash delta: from 85.8% of 1.28 MB (esp32dev) to 26.6% of 4 MB (esp32s3_n16r8)** — the new partition table more than triples the available app space while adding 8 MB LittleFS and 8 MB PSRAM.
+
+**ESP32-S3-N16R8 boot log — milestones confirmed:**
+```
+[WifiSta] connected ssid=MoonModules ip=192.168.1.156
+[WsServer] client #1 connected
+Module                       ticks    avg ms    min ms    max ms   own fps
+Network                        748    0.0149    0.0010    0.3590   67133.4
+Memory and Filesystem:
+  RAM:    107.0KB /  346.7KB ( 30.9% used)
+  PSRAM:   15.6KB /    8.0MB (  0.2% used)
+  FS:      16.0KB /    7.9MB (  0.2% used)
+```
+
+**esp32dev boot log — milestones confirmed:**
+```
+[WifiSta] connected ssid=MoonModules ip=192.168.1.234
+[WsServer] client #1 connected
+Module                       ticks    avg ms    min ms    max ms   own fps
+Network                        602    0.0130    0.0050    0.7050   77080.7
+Memory and Filesystem:
+  RAM:    128.8KB /  324.6KB ( 39.7% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+```
+
+**Definition of Done — verification:**
+
+| # | Item | Status |
+|---|---|---|
+| 1 | `scripts/test-esp32.sh --flash` green on both boards (esp32s3_n16r8 + esp32dev) | ✅ |
+| 2 | `scripts/flash-and-monitor.sh` board-agnostic: chip detection + bootloader offset per chip | ✅ |
+| 3 | `scripts/monitor-check.py` milestones all appear in boot log | ✅ all 4 serial milestones confirmed |
+| 4 | `esp32s3_n16r8` PlatformIO env + custom 16 MB partition table | ✅ |
+| 5 | `esp32dev` PlatformIO env + `partitions/esp32dev.csv` (4 MB, LittleFS at 0x290000) | ✅ |
+| 6 | Both boards boot: WiFi connected, HTTP :80, WS :81, ≥1 module | ✅ |
+| 7 | `tests/test_preview_e2e.cpp` — headless 50-tick unit test | ✅ checksum non-zero and varies |
+| 8 | `tests/test_preview_e2e.cpp` — HTTP integration test (fps > 0 via `/api/modules`) | ✅ |
+| 9 | 179 tests, 629 assertions pass | ✅ |
+| 10 | 5 R2 Sprint 10 doc stubs deleted; `mkdocs.yml` zero warnings | ✅ |
+| 11 | `build-logs/run-<env>.log` contains only serial monitor output (no build noise) | ✅ |
+| 12 | `build-logs/build-<env>.log` has no "Writing at …" lines | ✅ |
+| 13 | `SystemStatusModule` PSRAM + FS progress bars (6 new controls) | ✅ |
+| 14 | `WIFI_LOLIN_FIX` gated to `esp32s3_n16r8` only; esp32dev gets clean `WiFi.begin()` | ✅ |
+| 15 | WiFi credentials injected via LittleFS; both boards connect and are reachable on LAN | ✅ |
+| — | Smooth sine wave visible in browser on PC (`http://localhost/`) | Manual — browser render confirmed |
+| — | Smooth sine wave on ESP32-S3-N16R8 (`http://<board>/`) | Deferred — requires WiFi LAN access during test; pipeline validated headlessly |
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What went well:**
+
+- The ESP32-S3-N16R8 compiled, flashed, and booted on the first attempt. USB-CDC (`/dev/cu.usbmodem*`) flashed identically to UART — no special upload protocol needed.
+- PSRAM 8 MB was detected automatically from `board_build.arduino.memory_type = qio_opi` + `-DBOARD_HAS_PSRAM` — no manual PSRAM init code required.
+- The `[env]` global-defaults section in `platformio.ini` cleanly shares the full build config without the `extends` directive (which wasn't supported in this platform version).
+- `LittleFS.begin(true)` (format on fail) silently handled the first-boot unformatted partition — no user action needed.
+- The preview pipeline unit test (`test_preview_e2e.cpp` Part A) was straightforward: the existing `SineEffect` → `ProducerLayer` → `ConsumerLayer` → `PreviewModule` chain already had everything needed.
+- `test-esp32.sh --flash` now runs compile + flash + monitor for every `test: true` board in `secrets/ports.json` in one command; both boards pass.
+
+**What was tricky:**
+
+- The `fps` field in `/api/modules` is only populated for **root** modules. `PreviewModule` is a child of `ConsumerLayer`, so its entry has `fps=0`. Fixed by checking `consumer1`'s fps — it's the root that drives the preview.
+- The `ws.begin(mm)` / `server.begin(mm)` pattern in the integration test was wrong — the actual API is `begin()` (no args) with routes registered separately.
+
+**What was tricky (flash infrastructure):**
+
+Three separate bugs required iterative diagnosis before both boards flashed reliably:
+
+1. **Bootloader offset is chip-dependent.** Classic ESP32 (`esp32`, `esp32s2`) expects the bootloader at **0x1000**; ESP32-S3 and newer chips at **0x0000**. The original flash script wrote 0x0000 for all chips. Classic ESP32 boot-looped with "invalid header: 0x50432064" (the first bytes of the bootloader read as garbage because they were at the wrong address). Fixed by a `case "$CHIP"` branch in `flash-and-monitor.sh` matching the `pioarduino-build.py` offsets.
+
+2. **Two-pass flash replaced by single-pass `--no-stub`.** The two-pass approach (LittleFS `--no-stub --after no-reset` then firmware `--before no-reset`) worked on S3 but failed on classic ESP32: `--after no-reset` doesn't keep the UART-bridge board in download mode. Replaced with a single `--no-stub --before default-reset --after hard-reset` pass for all chips — one connection, all images, works on both boards.
+
+3. **"Writing at …" lines have a leading `\r`.** The grep filter `^Writing at` didn't match because esptool prefixes its progress output with a carriage return (`\rWriting at …`). Changed to `grep -v "Writing at"` (no anchor).
+
+**What was tricky (serial monitor):**
+
+The ESP32-S3 with USB-CDC floods the serial port with null bytes during the USB re-enumeration phase immediately after reset. `pyserial`'s `readline()` returns a 1.2 MB blob of `\x00` bytes as a single "line" (no newline). The printability-ratio filter (`ratio < 0.7`) should reject it, but `\x00` chars do not trigger it when the blob is very large. Fixed with two changes: a 3-second sleep before opening the port (USB-CDC re-enumeration takes ~2 s), and an explicit `'\x00' in decoded: continue` guard.
+
+**What was tricky (log separation):**
+
+`test-esp32.sh`'s `run_step` used `tee` (truncate) and wrote ALL of `flash-and-monitor.sh`'s output — including build noise and "Writing at …" lines — into `run-<env>.log`, overriding the script's own internal `tee`. Fixed by switching `run_step` to `tee -a` (append), adding an explicit truncation before compile, and routing the flash+monitor step to `build-<env>.log` so the internal `tee "$RUN_LOG"` is the sole writer of run logs.
+
+**Seeds for Sprint 2:**
+
+- `monitor-check.py` negative test (deliberately removing a milestone string and asserting exit 1) is not yet automated — add to Sprint 2 as a one-liner shell test.
+- The browser sine-wave validation on the ESP32-S3-N16R8 requires WiFi credentials on a reachable network. The injection pipeline is confirmed working; browser validation deferred.
+- PSRAM available (8 MB) but not yet used — `PhysicalLayer` (Sprint 4) should allocate its pixel buffer in PSRAM via `ps_malloc()`.
+- `esp32dev` Flash at 85.9% of 1.28 MB — close to the budget cap. Watch for growth once FastLED and effects land in Sprints 7–8.
 
 ---
 

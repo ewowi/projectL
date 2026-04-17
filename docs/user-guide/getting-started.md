@@ -19,7 +19,7 @@
 
 **From a release (recommended):** download the latest `.bin` from the [GitHub Releases page](https://github.com/ewowi/projectMM/releases).
 
-**From source:** follow the [build guide](../developer-guide/build.md#esp32-build) then come back here.
+**From source:** follow the [build guide](../developer-guide/build.md#esp32-workflow) then come back here.
 
 ### Step 2 — Flash
 

@@ -179,6 +179,30 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         }
     }
 
+    // Pass 2b: auto-wire when no explicit inputs were saved.
+    // Mirrors the addModule() auto-wiring so reloads from state produce the same
+    // topology as a fresh UI-driven add with inputs:null.
+    for (auto& entry : owned_) {
+        bool hasInputs = (entry.inputsJson != "null" &&
+                          entry.inputsJson != "{}"   &&
+                          !entry.inputsJson.empty());
+        if (hasInputs) continue;
+
+        if (!entry.parentId.empty()) {
+            StatefulModule* parent = findById(entry.parentId);
+            if (parent) {
+                entry.module->setInput("layer",  parent);
+                entry.module->setInput("source", parent);
+            }
+        }
+        if (entry.type == "ConsumerLayer") {
+            for (auto& other : owned_) {
+                if (other.type == "ProducerLayer")
+                    entry.module->setInput("source", other.module.get());
+            }
+        }
+    }
+
     // Pass 3: load persisted state for all modules (skipped when inhibitState_ is set).
     if (!inhibitState_) {
         for (auto& entry : owned_) {
@@ -299,6 +323,26 @@ bool ModuleManager::addModule(const char* type, const char* id,
             else
                 LOG_SETUP("[ModuleManager] addModule: input '%s' unknown id '%s'\n",
                           key, sourceId);
+        }
+    } else {
+        // No explicit inputs: apply automatic wiring conventions.
+        // Wire parent as "layer" (effects) and "source" (consumers/preview).
+        // Each module ignores keys it doesn't handle, so calling both is safe.
+        if (parentId && parentId[0]) {
+            std::lock_guard<std::mutex> lk(controlMutex_);
+            StatefulModule* parent = findById(parentId);
+            if (parent) {
+                m->setInput("layer",  parent);
+                m->setInput("source", parent);
+            }
+        }
+        // ConsumerLayer: wire any existing ProducerLayers as sources.
+        if (strcmp(type, "ConsumerLayer") == 0) {
+            std::lock_guard<std::mutex> lk(controlMutex_);
+            for (const auto& e : owned_) {
+                if (e.type == "ProducerLayer")
+                    m->setInput("source", e.module.get());
+            }
         }
     }
 
@@ -463,6 +507,12 @@ bool ModuleManager::pixelSnapshot(const std::string& id,
                                   std::vector<uint8_t>& buf) const {
     StatefulModule* m = findById(id);
     return m && m->snapshot(buf);
+}
+
+bool ModuleManager::pixelSnapshot(std::vector<uint8_t>& buf) const {
+    for (const auto& entry : owned_)
+        if (entry.module->snapshot(buf)) return true;
+    return false;
 }
 
 bool ModuleManager::setModuleControl(const char* id, const char* key,

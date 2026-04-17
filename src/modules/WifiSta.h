@@ -111,7 +111,12 @@ private:
 #ifdef ARDUINO
         ip_address_[0] = '\0';
         printf("[WifiSta] starting connect ssid=%s\n", ssid_);
-        WiFi.disconnect(false);
+        WiFi.mode(WIFI_STA);
+#ifdef WIFI_LOLIN_FIX
+        WiFi.disconnect(true);  // Lolin S3: full disconnect + NVS clear before reconnect
+        delay(100);
+        WiFi.setTxPower(WIFI_POWER_8_5dBm);  // Lolin S3: reduce TX power to stabilise connection
+#endif
         WiFi.begin(ssid_, password_);
         connecting_   = true;
         connectStart_ = millis();
