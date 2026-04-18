@@ -709,6 +709,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../../modules/ripples-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RipplesEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/lines-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LinesEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../modules/preview-module/" class="md-nav__link">
         
   
@@ -981,10 +1037,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#minimal-interface" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Minimal interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-pattern-controls-state-and-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Full pattern — controls, state, and inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optional-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional metadata
       
     </span>
   </a>
@@ -1047,10 +1125,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow-inputs-setinput" class="md-nav__link">
+  <a href="#setprops-for-construction-time-parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data-flow inputs (setInput)
+        setProps for construction-time parameters
       
     </span>
   </a>
@@ -1058,10 +1136,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#setprops-for-construction-time-parameters" class="md-nav__link">
+  <a href="#setinput-for-data-flow-wiring" class="md-nav__link">
     <span class="md-ellipsis">
       
-        setProps for construction-time parameters
+        setInput for data-flow wiring
       
     </span>
   </a>
@@ -1678,10 +1756,32 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#overview" class="md-nav__link">
+  <a href="#minimal-interface" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Overview
+        Minimal interface
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#full-pattern-controls-state-and-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Full pattern — controls, state, and inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#optional-metadata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional metadata
       
     </span>
   </a>
@@ -1744,10 +1844,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-flow-inputs-setinput" class="md-nav__link">
+  <a href="#setprops-for-construction-time-parameters" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data-flow inputs (setInput)
+        setProps for construction-time parameters
       
     </span>
   </a>
@@ -1755,10 +1855,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#setprops-for-construction-time-parameters" class="md-nav__link">
+  <a href="#setinput-for-data-flow-wiring" class="md-nav__link">
     <span class="md-ellipsis">
       
-        setProps for construction-time parameters
+        setInput for data-flow wiring
       
     </span>
   </a>
@@ -1790,20 +1890,48 @@
 <p>Step-by-step guide to creating a new Module in projectMM. For the architecture behind modules, see <a href="../architecture/">architecture.md</a>. For the full Module definition-of-done checklist, see <a href="../standards/#definition-of-done-for-a-module">standards.md — Definition of Done</a>.</p>
 </blockquote>
 <hr />
-<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
-<p>A Module is a C++ class that extends <code>StatefulModule</code> and implements three lifecycle methods: <code>setup()</code>, <code>loop()</code>, and <code>teardown()</code>. You register it once with a macro; the runtime handles instantiation, wiring, persistence, and UI.</p>
-<hr />
-<h2 id="step-1-create-the-header">Step 1 — Create the header<a class="headerlink" href="#step-1-create-the-header" title="Permanent link">&para;</a></h2>
-<p>Create <code>src/modules/MyModule.h</code>:</p>
+<h2 id="minimal-interface">Minimal interface<a class="headerlink" href="#minimal-interface" title="Permanent link">&para;</a></h2>
+<p>A module must implement exactly <strong>two</strong> methods: <code>name()</code> and <code>loop()</code>. Everything else is opt-in.</p>
 <div class="highlight"><pre><span></span><code><span class="cp">#pragma once</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/StatefulModule.h&quot;</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">MyModule</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
 <span class="k">public</span><span class="o">:</span>
-<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">typeName</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;MyModule&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">name</span><span class="p">()</span><span class="w">     </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;MyModule&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">category</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;effect&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loop</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">// hot path — no allocations, no blocking</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Register it, build, and it is usable at runtime. <code>setup()</code> and <code>teardown()</code> default to no-ops; override them only when the module allocates resources.</p>
+<blockquote>
+<p><strong>category()</strong> should be one of <code>"effect"</code>, <code>"modifier"</code>, <code>"layout"</code>, <code>"driver"</code>, <code>"layer"</code>, <code>"system"</code>. It controls the UI group and the folder where the header lives (see <a href="#step-1--create-the-header">Step 1</a>).</p>
+</blockquote>
+<hr />
+<h2 id="full-pattern-controls-state-and-inputs">Full pattern — controls, state, and inputs<a class="headerlink" href="#full-pattern-controls-state-and-inputs" title="Permanent link">&para;</a></h2>
+<p>Most modules also manage controls and persistence:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#pragma once</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/StatefulModule.h&quot;</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyModule</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">name</span><span class="p">()</span><span class="w">     </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;MyModule&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">category</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;effect&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 
+<span class="w">    </span><span class="c1">// Called with props from modulemanager.json before setup().</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setProps</span><span class="p">(</span><span class="n">JsonObjectConst</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">speed_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="c1">// Called to wire data-flow inputs (e.g. a ProducerLayer).</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;layer&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">ProducerLayer</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">src</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
 <span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setup</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">clearControls</span><span class="p">();</span><span class="w">  </span><span class="c1">// required when setup() may be called more than once (hot-reload)</span>
 <span class="w">        </span><span class="n">addControl</span><span class="p">(</span><span class="n">speed_</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;speed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;slider&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 
@@ -1811,40 +1939,83 @@
 <span class="w">        </span><span class="c1">// hot path — no allocations, no blocking</span>
 <span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">teardown</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">teardown</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loadState</span><span class="p">(</span><span class="n">JsonObjectConst</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="n">speed_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">saveState</span><span class="p">(</span><span class="n">JsonObject</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="n">s</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span>
-<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loadState</span><span class="p">(</span><span class="n">JsonObjectConst</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">speed_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">saveState</span><span class="p">(</span><span class="n">JsonObject</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">classSize</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="k">this</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
 
 <span class="k">private</span><span class="o">:</span>
+<span class="w">    </span><span class="n">ProducerLayer</span><span class="o">*</span><span class="w"> </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
 <span class="w">    </span><span class="kt">uint8_t</span><span class="w"> </span><span class="n">speed_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">128</span><span class="p">;</span>
 <span class="p">};</span>
 </code></pre></div>
 <p><strong>Rules:</strong>
-- Default constructor only — no arguments.
+- Default constructor only — no arguments. Config arrives via <code>setProps()</code> / <code>setInput()</code>.
 - All memory allocated in <code>setup()</code>, freed in <code>teardown()</code>.
-- No allocations or blocking calls in <code>loop()</code>.</p>
+- No allocations or blocking calls in <code>loop()</code>.
+- Call <code>clearControls()</code> at the start of <code>setup()</code> to support hot-reload.</p>
+<hr />
+<h2 id="optional-metadata">Optional metadata<a class="headerlink" href="#optional-metadata" title="Permanent link">&para;</a></h2>
+<p>Override these to enable UI filtering and future dimension validation:</p>
+<div class="highlight"><pre><span></span><code><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="nf">tags</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;🌊🆕&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">  </span><span class="c1">// emoji shown in the add-module picker</span>
+<span class="kt">uint8_t</span><span class="w">     </span><span class="nf">dim</span><span class="p">()</span><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">DIM_3D</span><span class="p">;</span><span class="w"> </span><span class="p">}</span><span class="w">   </span><span class="c1">// DIM_ANY, DIM_1D, DIM_2D, DIM_3D</span>
+</code></pre></div>
+<hr />
+<h2 id="step-1-create-the-header">Step 1 — Create the header<a class="headerlink" href="#step-1-create-the-header" title="Permanent link">&para;</a></h2>
+<p>Place the header in the subfolder matching its category:</p>
+<table>
+<thead>
+<tr>
+<th>category</th>
+<th>folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"effect"</code></td>
+<td><code>src/modules/effects/</code></td>
+</tr>
+<tr>
+<td><code>"modifier"</code></td>
+<td><code>src/modules/modifiers/</code></td>
+</tr>
+<tr>
+<td><code>"layout"</code></td>
+<td><code>src/modules/layers/</code></td>
+</tr>
+<tr>
+<td><code>"driver"</code></td>
+<td><code>src/modules/drivers/</code></td>
+</tr>
+<tr>
+<td><code>"system"</code></td>
+<td><code>src/modules/system/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Create <code>src/modules/effects/MyModule.h</code> with the pattern above.</p>
 <hr />
 <h2 id="step-2-register-the-module">Step 2 — Register the module<a class="headerlink" href="#step-2-register-the-module" title="Permanent link">&para;</a></h2>
 <p>Add one line to <code>src/modules/ModuleRegistrations.cpp</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">MyModule</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;modules/effects/MyModule.h&quot;</span>
+<span class="c1">// ...</span>
+<span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">MyModule</span><span class="p">)</span>
 </code></pre></div>
-<p>This maps the type-name string <code>"MyModule"</code> to a factory function. The macro must be in <code>ModuleRegistrations.cpp</code> (compiled into the executable, not into the static library) to prevent the linker from dead-stripping it.</p>
+<p>The macro maps the string <code>"MyModule"</code> to a factory. It must be in <code>ModuleRegistrations.cpp</code> (compiled into the executable, not the static library) to prevent the linker from dead-stripping it.</p>
 <hr />
 <h2 id="step-3-write-a-test">Step 3 — Write a test<a class="headerlink" href="#step-3-write-a-test" title="Permanent link">&para;</a></h2>
-<p>Add a test case to an existing test file (or create <code>tests/test_my_module.cpp</code>):</p>
 <div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;doctest.h&quot;</span>
-<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;modules/MyModule.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;modules/effects/MyModule.h&quot;</span>
 
-<span class="n">TEST_CASE</span><span class="p">(</span><span class="s">&quot;MyModule — setup and teardown&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="n">TEST_CASE</span><span class="p">(</span><span class="s">&quot;MyModule — loop runs without crash&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">MyModule</span><span class="w"> </span><span class="n">m</span><span class="p">;</span>
-<span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">setup</span><span class="p">();</span>
-<span class="w">    </span><span class="c1">// assert something meaningful about state</span>
-<span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">teardown</span><span class="p">();</span>
+<span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">runSetup</span><span class="p">();</span>
+<span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">runLoop</span><span class="p">();</span>
+<span class="w">    </span><span class="n">m</span><span class="p">.</span><span class="n">runTeardown</span><span class="p">();</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>Run with <code>build/pc/tests/tests</code>. See <a href="../build/">build.md</a> for build instructions.</p>
@@ -1866,18 +2037,6 @@
 </code></pre></div>
 <p>Or use the <strong>+</strong> button in the frontend UI. The module appears immediately and its state is persisted to <code>state/my1.json</code>.</p>
 <hr />
-<h2 id="data-flow-inputs-setinput">Data-flow inputs (<code>setInput</code>)<a class="headerlink" href="#data-flow-inputs-setinput" title="Permanent link">&para;</a></h2>
-<p>If your module reads from another module (e.g. a ProducerLayer), override <code>setInput</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;layer&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
-<span class="w">        </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">ProducerLayer</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">src</span><span class="p">);</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>Then wire it at runtime:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:80/api/modules<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;type&quot;:&quot;MyModule&quot;,&quot;id&quot;:&quot;my1&quot;,&quot;inputs&quot;:{&quot;layer&quot;:&quot;producer1&quot;}}&#39;</span>
-</code></pre></div>
-<hr />
 <h2 id="setprops-for-construction-time-parameters"><code>setProps</code> for construction-time parameters<a class="headerlink" href="#setprops-for-construction-time-parameters" title="Permanent link">&para;</a></h2>
 <p>Props are set before <code>setup()</code> and are not user-editable. Use them for fixed parameters like buffer dimensions:</p>
 <div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">setProps</span><span class="p">(</span><span class="n">JsonObjectConst</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
@@ -1886,6 +2045,18 @@
 <span class="p">}</span>
 </code></pre></div>
 <p>Props are stored in <code>state/modulemanager.json</code> and restored on every boot.</p>
+<hr />
+<h2 id="setinput-for-data-flow-wiring"><code>setInput</code> for data-flow wiring<a class="headerlink" href="#setinput-for-data-flow-wiring" title="Permanent link">&para;</a></h2>
+<p>If your module reads from another module (e.g. a <code>ProducerLayer</code>), override <code>setInput</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;layer&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">        </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">ProducerLayer</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">src</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Wire it at add-time:</p>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span>http://localhost:80/api/modules<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-d<span class="w"> </span><span class="s1">&#39;{&quot;type&quot;:&quot;MyModule&quot;,&quot;id&quot;:&quot;my1&quot;,&quot;inputs&quot;:{&quot;layer&quot;:&quot;producer1&quot;}}&#39;</span>
+</code></pre></div>
 
 
 
