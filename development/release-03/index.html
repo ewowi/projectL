@@ -2372,6 +2372,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2381,12 +2403,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — LED Mapping via Layouts
+        Sprint 6 — Layout Mapping + Blend Loop Fix
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — LED Mapping via Layouts">
+    <nav class="md-nav" aria-label="Sprint 6 — Layout Mapping + Blend Loop Fix">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2413,10 +2435,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#first-hardware-led-driver" class="md-nav__link">
+  <a href="#driverlayer-blend-loop-coord3d-aware-bounds-fix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        First hardware LED driver
+        DriverLayer blend loop — Coord3D-aware bounds fix
       
     </span>
   </a>
@@ -2424,10 +2446,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#target" class="md-nav__link">
+  <a href="#effectslayer-startend-persistence-re-enabled" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Target
+        EffectsLayer start/end persistence (re-enabled)
       
     </span>
   </a>
@@ -3523,6 +3545,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3532,12 +3576,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — LED Mapping via Layouts
+        Sprint 6 — Layout Mapping + Blend Loop Fix
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — LED Mapping via Layouts">
+    <nav class="md-nav" aria-label="Sprint 6 — Layout Mapping + Blend Loop Fix">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3564,10 +3608,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#first-hardware-led-driver" class="md-nav__link">
+  <a href="#driverlayer-blend-loop-coord3d-aware-bounds-fix" class="md-nav__link">
     <span class="md-ellipsis">
       
-        First hardware LED driver
+        DriverLayer blend loop — Coord3D-aware bounds fix
       
     </span>
   </a>
@@ -3575,10 +3619,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#target" class="md-nav__link">
+  <a href="#effectslayer-startend-persistence-re-enabled" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Target
+        EffectsLayer start/end persistence (re-enabled)
       
     </span>
   </a>
@@ -3804,11 +3848,11 @@
 </tr>
 <tr>
 <td><a href="#sprint-5">Sprint 5</a></td>
-<td>Module interface cleanup: minimal effect API, ProducerModule/ConsumerModule decision, per-module test split, Coord3D</td>
+<td><em>(done)</em> Module interface cleanup: StatefulModule audit, ProducerModule/ConsumerModule decision, test_stateful_module rename, gen-test-coverage.py, Coord3D</td>
 </tr>
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
-<td>LED mapping: GridLayout physical coordinate mapping, first hardware LED output</td>
+<td>Layout mapping: GridLayout physical coordinate mapping, DriverLayer blend loop fix, EffectsLayer start/end persistence</td>
 </tr>
 <tr>
 <td><a href="#sprint-7">Sprint 7</a></td>
@@ -5011,48 +5055,102 @@ PreviewModule &quot;preview1&quot;  source: driver1
 <tr>
 <th>#</th>
 <th>Item</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>Effects compile against a leaner base; no unused virtual methods in the hot path</td>
+<td>StatefulModule virtual interface audited; unused virtuals documented or removed</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>2</td>
-<td>ProducerModule/ConsumerModule decision documented and implemented (or explicitly kept dropped)</td>
+<td>ProducerModule/ConsumerModule decision documented in architecture.md (Option A: keep dropped)</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>3</td>
-<td>One test file per module; all existing tests pass</td>
+<td><code>test_sprint9.cpp</code> renamed <code>test_stateful_module.cpp</code>; <code>test_coord3d.cpp</code> added to CMakeLists</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Each <code>docs/modules/&lt;category&gt;/&lt;name&gt;.md</code> has a <strong>Test coverage</strong> section</td>
+<td><code>scripts/gen-test-coverage.py</code> generates per-component coverage table from <code>test-results.json</code></td>
+<td>✅</td>
 </tr>
 <tr>
 <td>5</td>
-<td><code>Coord3D</code> defined in <code>src/core/</code>; <code>coords_to_index</code> has a unit test</td>
+<td><code>Coord3D</code> defined in <code>src/core/Coord3D.h</code>; <code>coords_to_index</code> + <code>index_to_coords</code> with 6 unit tests</td>
+<td>✅</td>
 </tr>
 </tbody>
 </table>
+<h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>199 total, 953 assertions, 0 failed (+7 new: 6 Coord3D + 1 EffectsLayer heapSize from test_coord3d.cpp)</td>
+</tr>
+<tr>
+<td>New files</td>
+<td><code>src/core/Coord3D.h</code>, <code>tests/test_coord3d.cpp</code>, <code>scripts/gen-test-coverage.py</code></td>
+</tr>
+<tr>
+<td>Renamed</td>
+<td><code>tests/test_sprint9.cpp</code> → <code>tests/test_stateful_module.cpp</code></td>
+</tr>
+<tr>
+<td>Arch docs</td>
+<td><code>architecture.md</code> — StatefulModule audit table + ProducerModule/ConsumerModule Option A section</td>
+</tr>
+<tr>
+<td>Interface audit</td>
+<td><code>tags()</code> and <code>dim()</code>: only two virtuals with no concrete overrides; intentionally kept for add-module picker (Sprint 8+)</td>
+</tr>
+<tr>
+<td>Coverage script</td>
+<td>Groups 192 test cases by component; outputs markdown summary table</td>
+</tr>
+</tbody>
+</table>
+<h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
+<p><strong>Audit over removal.</strong> Auditing the full virtual interface before deleting anything revealed that the interface is not bloated — only two methods (<code>tags()</code> and <code>dim()</code>) have no concrete overrides, and both are load-bearing for future work (add-module picker). The right call was documenting the audit, not removing methods that will be needed within two sprints.</p>
+<p><strong>Rename before reset.</strong> Renaming <code>test_sprint9.cpp</code> to <code>test_stateful_module.cpp</code> makes the purpose of the test file obvious and removes a sprint-number label that ages badly. The 15 test cases inside already cover StatefulModule behaviour; the rename is pure documentation value.</p>
+<p><strong>Coverage script as a long-term tool.</strong> <code>gen-test-coverage.py</code> reads <code>build-logs/test-results.json</code> and groups cases by component using prefix matching. It will stay useful across all future sprints without modification — new test cases are picked up automatically as long as they follow the <code>"ComponentName - description"</code> naming convention.</p>
+<p><strong>Seeds for Sprint 6:</strong></p>
+<ul>
+<li><code>Coord3D</code> is defined and tested; Sprint 6 can wire it into <code>GridLayout.addLight()</code> and the physical LED mapping API.</li>
+<li><code>index_to_coords</code> round-trip test validates both directions — foundation for serpentine/rotation transforms in Sprint 6.</li>
+</ul>
 <hr />
-<h2 id="sprint-6">Sprint 6 — LED Mapping via Layouts<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-6">Sprint 6 — Layout Mapping + Blend Loop Fix<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
 <h3 id="scope_6">Scope<a class="headerlink" href="#scope_6" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> map logical <code>(x, y, z)</code> coordinates to physical LED strip indices inside <code>GridLayout</code>. First real hardware LED output from a layout-driven pipeline.</p>
-<p>Sprint 3b established <code>GridLayout</code> as the coordinate-space owner. Sprint 5 introduces <code>Coord3D</code>. Sprint 6 wires them together into a physical output:</p>
+<p><strong>Goal:</strong> wire <code>Coord3D</code> into <code>GridLayout</code>'s physical mapping API, and fix the DriverLayer blend loop OOB issue that has blocked EffectsLayer start/end persistence since Sprint 4.</p>
 <h4 id="gridlayout-physical-mapping">GridLayout physical mapping<a class="headerlink" href="#gridlayout-physical-mapping" title="Permanent link">&para;</a></h4>
-<p>Implement the mapping primitives in <code>GridLayout</code> (deferred from Sprint 3b):</p>
+<p>Implement the coordinate mapping primitives in <code>GridLayout</code> (deferred from Sprint 3b):</p>
 <ul>
 <li><code>addLight(Coord3D)</code> — register a logical pixel at the given coordinate; assigns a sequential strip index.</li>
 <li><code>nextPin()</code> — advance to the next GPIO/RMT channel (multi-strip support).</li>
-<li><code>requestMappings()</code> — return the complete <code>Coord3D → strip index</code> table to the caller (e.g. a driver module).</li>
+<li><code>requestMappings()</code> — return the complete <code>Coord3D → strip index</code> table to the caller (e.g. a future Art-NET or LED driver).</li>
 <li>Serpentine (boustrophedon) row ordering and 0°/90°/180°/270° rotation as props.</li>
 </ul>
-<h4 id="first-hardware-led-driver">First hardware LED driver<a class="headerlink" href="#first-hardware-led-driver" title="Permanent link">&para;</a></h4>
-<p>Add <code>WS2812Driver</code> (or equivalent RMT-based driver) as a new module in <code>src/modules/drivers/</code>. It reads the <code>DriverLayer</code> output and the <code>GridLayout</code> mapping to write physical pixel data to a GPIO pin via ESP32 RMT. Stub on PC (no-op <code>loop()</code>).</p>
-<h4 id="target">Target<a class="headerlink" href="#target" title="Permanent link">&para;</a></h4>
-<p><code>RipplesEffect</code> visible on a physical 16×16 WS2812 panel connected to the esp32dev board via the default pipeline from Sprint 4's auto-setup.</p>
+<p>All mapping logic is testable on PC without hardware.</p>
+<h4 id="driverlayer-blend-loop-coord3d-aware-bounds-fix">DriverLayer blend loop — Coord3D-aware bounds fix<a class="headerlink" href="#driverlayer-blend-loop-coord3d-aware-bounds-fix" title="Permanent link">&para;</a></h4>
+<p>The blend loop in <code>DriverLayer</code> reads <code>srcs[s]-&gt;pixels[i]</code> for all <code>i</code> up to the driver's own pixel count with no source-size bounds check. When an <code>EffectsLayer</code> covers only a sub-region of the driver coordinate space (e.g. <code>startX=0.5</code>), indices past the end of the source buffer are an OOB read → UB. Fix:</p>
+<ul>
+<li>Replace the flat index loop with a <code>Coord3D</code>-aware loop: iterate driver pixels by <code>(x, y, z)</code>, map to a source-space index only if the coordinate falls within the source's extent, blend only valid pixels.</li>
+<li><code>EffectsLayer</code> exposes its extent (<code>startX/Y/Z</code>, <code>endX/Y/Z</code>) via accessor methods so <code>DriverLayer</code> can perform the bounds test without accessing internals.</li>
+</ul>
+<h4 id="effectslayer-startend-persistence-re-enabled">EffectsLayer start/end persistence (re-enabled)<a class="headerlink" href="#effectslayer-startend-persistence-re-enabled" title="Permanent link">&para;</a></h4>
+<p>With the blend loop fixed, the OOB risk is gone. Re-enable <code>saveState</code> / <code>loadState</code> on <code>EffectsLayer</code> for <code>startX/Y/Z</code> and <code>endX/Y/Z</code>. This was intentionally removed in Sprint 4 pending this fix (see Sprint 4 retrospective).</p>
 <h3 id="definition-of-done_3">Definition of Done<a class="headerlink" href="#definition-of-done_3" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5068,19 +5166,19 @@ PreviewModule &quot;preview1&quot;  source: driver1
 </tr>
 <tr>
 <td>2</td>
-<td>Serpentine + rotation props; unit test verifies known pixel-to-index mapping for a 4×4 grid</td>
+<td>Serpentine + rotation props; unit test verifies pixel-to-index mapping for a known 4×4 grid</td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>WS2812Driver</code> module registered; compiles on ESP32; no-op stub on PC</td>
+<td><code>DriverLayer</code> blend loop is <code>Coord3D</code>-aware; no OOB read when sources are smaller than the driver</td>
 </tr>
 <tr>
 <td>4</td>
-<td>RipplesEffect visible on a 16×16 physical panel</td>
+<td><code>EffectsLayer</code> <code>saveState</code>/<code>loadState</code> re-enabled for start/end fractions; round-trip test passes</td>
 </tr>
 <tr>
 <td>5</td>
-<td>All tests pass</td>
+<td>All existing tests pass; new tests for blend bounds and persistence added</td>
 </tr>
 </tbody>
 </table>

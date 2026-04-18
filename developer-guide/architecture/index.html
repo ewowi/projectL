@@ -1568,6 +1568,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#statefulmodule-interface-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StatefulModule virtual interface — audit (Sprint 5)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1623,6 +1634,17 @@
     <span class="md-ellipsis">
       
         Multi-core Strategy: MoonLight model vs. advanced model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#producermodule-consumermodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProducerModule / ConsumerModule — decision (Sprint 5)
       
     </span>
   </a>
@@ -2643,6 +2665,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#statefulmodule-interface-audit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        StatefulModule virtual interface — audit (Sprint 5)
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2698,6 +2731,17 @@
     <span class="md-ellipsis">
       
         Multi-core Strategy: MoonLight model vs. advanced model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#producermodule-consumermodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProducerModule / ConsumerModule — decision (Sprint 5)
       
     </span>
   </a>
@@ -3178,6 +3222,93 @@
 - Control metadata (label, min, max, type) lives only in the schema; it is not duplicated alongside the field.
 - <code>saveState</code> / <code>loadState</code> iterate the registered control descriptors automatically, so modules do not manage serialisation by hand.</p>
 <p><strong>Debounce and write coalescing.</strong> Slider drags produce many rapid <code>setControl</code> calls. Writing a JSON file per call would wear flash. The debounce timer lives in <strong>ModuleManager</strong> — after each <code>setControl</code> the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call.</p>
+<h3 id="statefulmodule-interface-audit">StatefulModule virtual interface — audit (Sprint 5)<a class="headerlink" href="#statefulmodule-interface-audit" title="Permanent link">&para;</a></h3>
+<p>Every virtual on <code>StatefulModule</code> was audited against concrete module implementations to identify dead weight. Summary:</p>
+<table>
+<thead>
+<tr>
+<th>Virtual</th>
+<th>Default</th>
+<th>Overridden by</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setProps()</code></td>
+<td>no-op</td>
+<td>EffectsLayer, GridLayout, SineEffect, Ripples, Lines, BrightnessMod</td>
+<td>Widely used — keep</td>
+</tr>
+<tr>
+<td><code>setInput()</code></td>
+<td>no-op</td>
+<td>EffectsLayer, DriverLayer, BrightnessMod, PreviewModule, SineEffect</td>
+<td>Widely used — keep</td>
+</tr>
+<tr>
+<td><code>loadState()</code> / <code>saveState()</code></td>
+<td>no-op</td>
+<td>GridLayout, SineEffect, WifiSta, WifiAp, Network, SystemStatus</td>
+<td>Core persistence — keep</td>
+</tr>
+<tr>
+<td><code>onUpdate()</code></td>
+<td>no-op</td>
+<td>GridLayout (live resize), SineEffect (derived LUT)</td>
+<td>Targeted use — keep</td>
+</tr>
+<tr>
+<td><code>onSizeChanged()</code></td>
+<td>no-op</td>
+<td>EffectsLayer (reallocates on driver resize)</td>
+<td>Single concrete use — keep; Sprint 6 will add more</td>
+</tr>
+<tr>
+<td><code>onChildrenReady()</code></td>
+<td>no-op</td>
+<td>DriverLayer (allocates after layout extent is known)</td>
+<td>Correct hook — keep</td>
+</tr>
+<tr>
+<td><code>fillSystemJson()</code></td>
+<td>no-op</td>
+<td>SystemStatusModule (contributes metrics to <code>/api/system</code>)</td>
+<td>Single concrete use — keep</td>
+</tr>
+<tr>
+<td><code>isPermanent()</code></td>
+<td>false</td>
+<td>SystemStatusModule, ModuleManager</td>
+<td>Keep; used by REST to block deletion</td>
+</tr>
+<tr>
+<td><code>snapshot()</code></td>
+<td>false</td>
+<td>DriverLayer (binary pixel frame for WebSocket)</td>
+<td>Keep; essential for preview</td>
+</tr>
+<tr>
+<td><code>healthReport()</code></td>
+<td>empty</td>
+<td>SineEffect, PreviewModule, DriverLayer, WifiSta, WifiAp</td>
+<td>Keep; drives automated testing</td>
+</tr>
+<tr>
+<td><code>tags()</code></td>
+<td><code>""</code></td>
+<td><strong>none</strong></td>
+<td>Reserved for add-module picker UI — keep, no overrides yet</td>
+</tr>
+<tr>
+<td><code>dim()</code></td>
+<td><code>DIM_ANY</code></td>
+<td><strong>none</strong></td>
+<td>Reserved for dimension filtering in add-module UI — keep, no overrides yet</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusion:</strong> <code>tags()</code> and <code>dim()</code> are the only virtuals with no concrete overrides. They are intentionally kept — both are reserved for the add-module picker UI (Sprint 8+) where effects can declare their emoji tags and their minimum grid dimensionality. Removing them now would require re-adding them within one or two sprints. Every other virtual is overridden by at least one concrete module and earns its place.</p>
 <hr />
 <h2 id="module-footprint-and-scalability">Module Footprint and Scalability<a class="headerlink" href="#module-footprint-and-scalability" title="Permanent link">&para;</a></h2>
 <p>The system is designed to host <strong>many modules simultaneously</strong> — a production light rig may have 20–100 active modules. Footprint decisions made at module count = 7 must still be correct at module count = 100.</p>
@@ -3288,6 +3419,13 @@ DriverLayer &quot;consumer1&quot; (parent, application)
 <p><strong>Advanced model (our target):</strong> per-Module <code>"core"</code> assignment in <code>state/modulemanager.json</code> — any Module can be pinned to any core. The <code>Scheduler</code> already stores a <code>cores_</code> vector alongside <code>modules_</code>; dispatch via <code>xTaskCreatePinnedToCore</code> is the next step.</p>
 <p><strong>Current state (Release 2, Sprint 4):</strong> <code>"core"</code> is parsed and stored but not yet dispatched — all Modules run on Core 1. See <a href="../../development/#deferred-features">Release 2 backlog</a>.</p>
 <p>On PC and rPi, <code>std::thread</code> with one thread per <code>"core"</code> group replaces <code>xTaskCreatePinnedToCore</code>.</p>
+<h3 id="producermodule-consumermodule">ProducerModule / ConsumerModule — decision (Sprint 5)<a class="headerlink" href="#producermodule-consumermodule" title="Permanent link">&para;</a></h3>
+<p>Sprint 3b dropped <code>ProducerModule</code> and <code>ConsumerModule</code> as inheritance layers. Sprint 5 confirmed the decision: <strong>they stay dropped (Option A)</strong>.</p>
+<p>Rationale:
+- Core affinity (<code>"core": 0</code> or <code>"core": 1</code>) is already a per-entry field in <code>modulemanager.json</code> and stored in <code>Scheduler::cores_</code>. No marker base class is needed to convey this.
+- <code>EffectsLayer</code> and <code>DriverLayer</code> already carry all semantics that <code>ProducerModule</code> / <code>ConsumerModule</code> would have provided — ownership of the pixel buffer, double-buffering, and the atomic <code>Channel*</code> handoff.
+- Reintroducing empty marker bases adds inheritance depth with no behaviour, which makes <code>dynamic_cast</code>-free code harder to read and future base-class changes more impactful.
+- If <code>xTaskCreatePinnedToCore</code> dispatch is ever wired (see <a href="../../development/#deferred-features">backlog</a>), the <code>"core"</code> JSON field is the right place to declare affinity, not a C++ class hierarchy.</p>
 <h3 id="module-ordering-and-connections">Module Ordering and Connections<a class="headerlink" href="#module-ordering-and-connections" title="Permanent link">&para;</a></h3>
 <p>Modules execute in a defined order each tick. The initial model is a <strong>sequential ordered list</strong> — the same approach used in MoonLight. Each Module may additionally declare <strong>successors</strong> (Modules that must run after it) and/or <strong>predecessors</strong>. The scheduler uses these to refine the sequential order into a valid execution sequence.</p>
 <hr />

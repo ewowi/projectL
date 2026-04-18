@@ -2730,8 +2730,16 @@ If complete, ask AI rdo the commit with a descriptive commit message.</p>
 <h3 id="hardware-and-ci">Hardware and CI<a class="headerlink" href="#hardware-and-ci" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
-<p><strong>FastLED integration</strong> and a real LED driver Module.
-  <em>When:</em> Release 3; ESP-IDF vs Arduino framework question resolved.</p>
+<p><strong>WS2812Driver</strong> — GPIO LED driver module using FastLED (or ESP-IDF RMT directly). Reads <code>DriverLayer</code> output and <code>GridLayout</code> mapping to write physical pixel data. Stub on PC. Art-NET out is the higher-priority output path; this is deferred until the Art-NET driver story is clearer.
+  <em>When:</em> Art-NET out is shipping and a GPIO hardware test rig is available.</p>
+</li>
+<li>
+<p><strong>Art-NET output driver</strong> — <code>ArtNetDriver</code> module that sends <code>DriverLayer</code> pixels as Art-NET UDP frames. Requires <code>GridLayout.requestMappings()</code> (Sprint 6) and a UDP send PAL call.
+  <em>When:</em> Sprint 7 PAL is in place (UDP send is a PAL function).</p>
+</li>
+<li>
+<p><strong>FastLED integration</strong> — required by WS2812Driver (see above). ESP-IDF vs Arduino framework question affects this.
+  <em>When:</em> WS2812Driver is picked up.</p>
 </li>
 <li>
 <p><strong>rPi and Linux/Windows builds in CI.</strong>
