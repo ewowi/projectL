@@ -1,6 +1,6 @@
 // Release 3 Sprint 1 — preview pipeline end-to-end tests.
 //
-// Part A (unit): runs the SineEffect → ProducerLayer → ConsumerLayer → PreviewModule
+// Part A (unit): runs the SineEffect → EffectsLayer → DriverLayer → PreviewModule
 //   pipeline for 50 headless ticks and asserts non-zero, time-varying frames.
 // Part B (integration): starts an in-process TestServer with the standard
 //   test_modules.json pipeline, runs it for a short time, and asserts via
@@ -18,8 +18,8 @@
 #include <cstring>
 #include <thread>
 
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/drivers/PreviewModule.h"
 
@@ -31,8 +31,8 @@
 // ── Part A — headless unit test ───────────────────────────────────────────
 
 TEST_CASE("Preview pipeline - non-zero output after 50 ticks") {
-    ProducerLayer    producer(16, 16);
-    ConsumerLayer    consumer(16, 16);
+    EffectsLayer    producer(16, 16);
+    DriverLayer    consumer(16, 16);
     SineEffectModule effect(&producer, /*frequency=*/1, /*amplitude=*/255);
     PreviewModule    preview(&consumer);
 
@@ -58,8 +58,8 @@ TEST_CASE("Preview pipeline - non-zero output after 50 ticks") {
 }
 
 TEST_CASE("Preview pipeline - checksum varies across ticks") {
-    ProducerLayer    producer(16, 16);
-    ConsumerLayer    consumer(16, 16);
+    EffectsLayer    producer(16, 16);
+    DriverLayer    consumer(16, 16);
     SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer);
 
@@ -173,7 +173,7 @@ TEST_CASE("Preview pipeline - PreviewModule listed with fps>0 via HTTP") {
         const char* t  = mod["type"] | "";
         const char* id = mod["id"]   | "";
         if (strcmp(t, "PreviewModule") == 0)  previewFound = true;
-        // ConsumerLayer is the root that drives PreviewModule; check its fps.
+        // DriverLayer is the root that drives PreviewModule; check its fps.
         if (strcmp(id, "consumer1") == 0)      consumerFps  = mod["fps"] | 0.0f;
     }
 

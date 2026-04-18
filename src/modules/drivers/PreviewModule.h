@@ -3,11 +3,11 @@
 #include <cstring>
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/DriverLayer.h"
 
 // PreviewModule — consumer.
-// Reads the blended output from a ConsumerLayer each loop() and logs a checksum
-// of the frame. Knows nothing about specific effect modules — the ConsumerLayer
+// Reads the blended output from a DriverLayer each loop() and logs a checksum
+// of the frame. Knows nothing about specific effect modules — the DriverLayer
 // is the only dependency.
 // See docs/modules/preview-module.md.
 class PreviewModule : public StatefulModule {
@@ -16,7 +16,7 @@ public:
     PreviewModule() : source_(nullptr), logEveryN_(100) {}
 
     // Direct constructor — kept for backward-compatible use in tests and main.cpp.
-    explicit PreviewModule(ConsumerLayer* source, uint32_t logEveryN = 100)
+    explicit PreviewModule(DriverLayer* source, uint32_t logEveryN = 100)
         : source_(source), logEveryN_(logEveryN) {}
 
     // StatefulModule interface ------------------------------------------------
@@ -26,7 +26,7 @@ public:
 
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "source") == 0)
-            source_ = static_cast<ConsumerLayer*>(source);
+            source_ = static_cast<DriverLayer*>(source);
     }
 
     void loadState(JsonObjectConst state) override {
@@ -73,7 +73,7 @@ public:
     }
 
 private:
-    ConsumerLayer* source_;
+    DriverLayer* source_;
     uint32_t       logEveryN_;
     uint32_t       counter_      = 0;
     uint32_t       lastChecksum_ = 0;

@@ -6,8 +6,9 @@
 // See CMakeLists.txt for how this is wired for the main binary and tests.
 
 #include "core/TypeRegistry.h"
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
+#include "modules/layouts/GridLayout.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/effects/RipplesEffect.h"
 #include "modules/effects/LinesEffect.h"
@@ -19,8 +20,9 @@
 #include "modules/system/WifiAp.h"
 #include "modules/system/Ethernet.h"
 
-REGISTER_MODULE(ProducerLayer)
-REGISTER_MODULE(ConsumerLayer)
+REGISTER_MODULE(EffectsLayer)
+REGISTER_MODULE(DriverLayer)
+REGISTER_MODULE(GridLayout)
 REGISTER_MODULE(SineEffectModule)
 REGISTER_MODULE(RipplesEffectModule)
 REGISTER_MODULE(LinesEffectModule)

@@ -4,7 +4,7 @@
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
 #include "core/Timing.h"
-#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/EffectsLayer.h"
 
 // LinesEffectModule — 3D animated crossing planes, direct port of MoonLight's Lines effect.
 //
@@ -28,7 +28,7 @@ public:
 
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<ProducerLayer*>(source);
+            layer_ = static_cast<EffectsLayer*>(source);
     }
 
     void loadState(JsonObjectConst state) override {
@@ -99,7 +99,7 @@ public:
     }
 
 private:
-    ProducerLayer* layer_;
+    EffectsLayer* layer_;
     uint8_t        bpm_;
 
     // FastLED-compatible beat16: sawtooth 0→65535 at the given BPM.

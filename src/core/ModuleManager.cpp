@@ -211,10 +211,18 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
                 entry.module->setInput("source", parent);
             }
         }
-        if (entry.type == "ConsumerLayer") {
+        if (entry.type == "DriverLayer") {
             for (auto& other : owned_) {
-                if (other.type == "ProducerLayer")
+                if (other.type == "EffectsLayer")
                     entry.module->setInput("source", other.module.get());
+            }
+        }
+        if (entry.type == "EffectsLayer") {
+            for (auto& other : owned_) {
+                if (other.type == "DriverLayer") {
+                    entry.module->setInput("driver", other.module.get());
+                    break;  // wire to first DriverLayer only
+                }
             }
         }
     }
@@ -352,12 +360,22 @@ bool ModuleManager::addModule(const char* type, const char* id,
                 m->setInput("source", parent);
             }
         }
-        // ConsumerLayer: wire any existing ProducerLayers as sources.
-        if (strcmp(type, "ConsumerLayer") == 0) {
+        // DriverLayer: wire any existing EffectsLayers as sources.
+        if (strcmp(type, "DriverLayer") == 0) {
             std::lock_guard<std::mutex> lk(controlMutex_);
             for (const auto& e : owned_) {
-                if (e.type == "ProducerLayer")
+                if (e.type == "EffectsLayer")
                     m->setInput("source", e.module.get());
+            }
+        }
+        // EffectsLayer: wire to first existing DriverLayer for driver-size propagation.
+        if (strcmp(type, "EffectsLayer") == 0) {
+            std::lock_guard<std::mutex> lk(controlMutex_);
+            for (const auto& e : owned_) {
+                if (e.type == "DriverLayer") {
+                    m->setInput("driver", e.module.get());
+                    break;
+                }
             }
         }
     }
@@ -383,7 +401,10 @@ bool ModuleManager::addModule(const char* type, const char* id,
         // Do NOT add to the Scheduler — that would double-execute it.
         std::lock_guard<std::mutex> lk(controlMutex_);
         StatefulModule* parent = findById(parentId);
-        if (parent) parent->addChild(m);
+        if (parent) {
+            parent->addChild(m);
+            parent->onChildrenReady();  // let parent react to new child (e.g. DriverLayer resizes from Layout)
+        }
     } else {
         scheduler_.add(m, core);  // safe: schedulerMutex_ held, loop() is blocked
     }

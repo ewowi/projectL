@@ -2,7 +2,7 @@
 //
 // Covers:
 //   - Logger log level enum and logLevelFromString()
-//   - heapSize() on ProducerLayer and ConsumerLayer
+//   - heapSize() on EffectsLayer and DriverLayer
 //   - healthReport() writes into a caller-provided buffer (no per-module alloc)
 //   - SystemStatusModule lifecycle and health report
 
@@ -10,8 +10,8 @@
 #include <string>
 #include "core/Logger.h"
 #include "modules/system/SystemStatus.h"
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 
 // ---- Logger -----------------------------------------------------------------
 
@@ -43,16 +43,16 @@ TEST_CASE("logLevelFromString rejects unknown names and nullptr") {
 
 // ---- heapSize() on layer modules --------------------------------------------
 
-TEST_CASE("ProducerLayer heapSize equals 2 * width * height * sizeof(RGB)") {
-    ProducerLayer pl(8, 4);
+TEST_CASE("EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)") {
+    EffectsLayer pl(8, 4);
     pl.setup();
     CHECK(pl.heapSize() == 2u * 8u * 4u * sizeof(RGB));
     pl.teardown();
 }
 
-TEST_CASE("ConsumerLayer heapSize equals width * height * sizeof(RGB)") {
-    ProducerLayer pl(8, 4);
-    ConsumerLayer cl(8, 4);
+TEST_CASE("DriverLayer heapSize equals width * height * sizeof(RGB)") {
+    EffectsLayer pl(8, 4);
+    DriverLayer cl(8, 4);
     cl.addSource(&pl);
     pl.setup();
     cl.setup();
@@ -61,8 +61,8 @@ TEST_CASE("ConsumerLayer heapSize equals width * height * sizeof(RGB)") {
     pl.teardown();
 }
 
-TEST_CASE("ProducerLayer heapSize is non-zero for default-constructed (10x10x10) instance") {
-    ProducerLayer pl;  // width=10, height=10, depth=10 by default
+TEST_CASE("EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance") {
+    EffectsLayer pl;  // width=10, height=10, depth=10 by default
     CHECK(pl.heapSize() == 2u * 10 * 10 * 10 * sizeof(RGB));
 }
 
@@ -71,14 +71,14 @@ TEST_CASE("ProducerLayer heapSize is non-zero for default-constructed (10x10x10)
 TEST_CASE("healthReport default writes empty string into buffer") {
     char buf[64];
     buf[0] = 'X';  // pre-fill to detect no-write
-    ProducerLayer pl(4, 4);  // ProducerLayer has no healthReport override
+    EffectsLayer pl(4, 4);  // EffectsLayer has no healthReport override
     pl.healthReport(buf, sizeof(buf));
     CHECK(buf[0] == '\0');
 }
 
 TEST_CASE("healthReport respects buffer length limit") {
     char buf[8] = {};
-    ProducerLayer pl(4, 4);
+    EffectsLayer pl(4, 4);
     pl.healthReport(buf, sizeof(buf));
     // Must remain nul-terminated within the given length.
     bool nulFound = false;

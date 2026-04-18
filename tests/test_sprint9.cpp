@@ -17,7 +17,7 @@
 #include "modules/system/WifiAp.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/modifiers/BrightnessModifier.h"
-#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/EffectsLayer.h"
 #include "core/StatefulModule.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"
@@ -177,7 +177,7 @@ TEST_CASE("sprint9/G: SineEffectModule frequency and amplitude are uint8_t") {
 }
 
 TEST_CASE("sprint9/G: SineEffectModule getSchema includes integer=true for frequency") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;
@@ -202,7 +202,7 @@ TEST_CASE("sprint9/G: SineEffectModule getSchema includes integer=true for frequ
 }
 
 TEST_CASE("sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;
@@ -244,7 +244,7 @@ TEST_CASE("sprint9/G: BrightnessModifierModule frequency is uint8_t") {
 }
 
 TEST_CASE("sprint9/G: BrightnessModifierModule setControl with integer value") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     BrightnessModifierModule m;

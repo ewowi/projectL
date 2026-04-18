@@ -1,6 +1,6 @@
 # SineEffectModule
 
-> A 2D sine-wave effect producer. Writes colored RGB values into a ProducerLayer each loop(). Introduced in [Release 1, Sprint 4](../development/release-01.md#sprint-4-pixel-pipeline); refactored in [Release 1, Sprint 5](../development/release-01.md#sprint-5-layer-refactor) to write through a Layer instead of owning its own buffers. [Release 1, Sprint 7](../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring and state persistence. Updated to full-color RGB in [Release 2, Sprint 9](../development/release-02.md#sprint-9).
+> A 2D sine-wave effect producer. Writes colored RGB values into a EffectsLayer each loop(). Introduced in [Release 1, Sprint 4](../../development/release-01.md#sprint-4-pixel-pipeline); refactored in [Release 1, Sprint 5](../../development/release-01.md#sprint-5-layer-refactor) to write through a Layer instead of owning its own buffers. [Release 1, Sprint 7](../../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring and state persistence. Updated to full-color RGB in [Release 2, Sprint 9](../../development/release-02.md#sprint-9).
 
 ---
 
@@ -16,7 +16,7 @@ B = amplitude × sin(frequency × (x+y + tick) × 0.5 + 4π/3)
 
 Three sine waves at 120° phase offsets produce vivid cycling rainbow colours. Every pixel is unique (R depends on x only, G on y only, B on diagonal). `tick` increments every loop, animating the pattern smoothly.
 
-The module writes directly into the `ProducerLayer` it was wired to — it calls `acquireWriteBuffer()`, fills the pixels, then calls `publish()`. The ProducerLayer owns the double buffer and the atomic hand-off; `SineEffectModule` owns no pixel memory.
+The module writes directly into the `EffectsLayer` it was wired to — it calls `acquireWriteBuffer()`, fills the pixels, then calls `publish()`. The EffectsLayer owns the double buffer and the atomic hand-off; `SineEffectModule` owns no pixel memory.
 
 ---
 
@@ -24,7 +24,7 @@ The module writes directly into the `ProducerLayer` it was wired to — it calls
 
 | Parameter | Source | Default | Description |
 |---|---|---|---|
-| `layer` | `setInput("layer", ...)` | — | `ProducerLayer*` to write into; width/height come from the layer |
+| `layer` | `setInput("layer", ...)` | — | `EffectsLayer*` to write into; width/height come from the layer |
 | `frequency` | `setProps` / `loadState` | 1 | Spatial + temporal frequency of the sine wave (0–8) |
 | `amplitude` | `setProps` / `loadState` | 255 | Output amplitude (0–255) |
 | `enabled` | auto (StatefulModule) | true | When false, loop() is skipped |
@@ -35,12 +35,12 @@ The module writes directly into the `ProducerLayer` it was wired to — it calls
 
 ## Platform notes
 
-Uses `sinf()`. The module owns no pixel memory — allocation is in `ProducerLayer`. On ESP32, `sinf` uses the hardware FPU. On PC, Clang vectorises the inner loop automatically.
+Uses `sinf()`. The module owns no pixel memory — allocation is in `EffectsLayer`. On ESP32, `sinf` uses the hardware FPU. On PC, Clang vectorises the inner loop automatically.
 
 ---
 
 ## Source
 
 - [src/modules/SineEffectModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/SineEffectModule.h)
-- [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
+- [src/modules/layer/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/EffectsLayer.h)
 - [tests/test_sine_effect.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp)

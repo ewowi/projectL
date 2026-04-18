@@ -1,12 +1,12 @@
-// Phase 9 tests — BrightnessModifierModule and multi-producer ConsumerLayer wiring.
+// Phase 9 tests — BrightnessModifierModule and multi-producer DriverLayer wiring.
 //
 // Tests cover:
 //   - BrightnessModifier: setup registers frequency control.
 //   - BrightnessModifier: loop() reads "brightness" from KvStore; output scales with it.
 //   - BrightnessModifier: setControl updates live frequency.
 //   - BrightnessModifier: healthReport includes tick and brightness.
-//   - ConsumerLayer: setInput("source", ...) and setInput("source2", ...) both register sources.
-//   - ConsumerLayer: blend of two ProducerLayers produces pixel-wise average.
+//   - DriverLayer: setInput("source", ...) and setInput("source2", ...) both register sources.
+//   - DriverLayer: blend of two EffectsLayers produces pixel-wise average.
 //   - SineEffect: loop() publishes "brightness" == amplitude to KvStore.
 //   - KvStore integration: SineEffectModule → KvStore → BrightnessModifierModule pipeline.
 
@@ -16,13 +16,13 @@
 #include "core/KvStore.h"
 #include "modules/modifiers/BrightnessModifier.h"
 #include "modules/effects/SineEffect.h"
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 
 // ---- BrightnessModifier: control schema ------------------------------------
 
 TEST_CASE("BrightnessModifierModule - setup registers frequency control") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     BrightnessModifierModule m;
@@ -46,7 +46,7 @@ TEST_CASE("BrightnessModifierModule - setup registers frequency control") {
 }
 
 TEST_CASE("BrightnessModifierModule - setControl updates live frequency") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     BrightnessModifierModule m;
@@ -66,7 +66,7 @@ TEST_CASE("BrightnessModifierModule - loop() output scales with brightness from 
     KvStore& kv = KvStore::instance();
     kv.clear();
 
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     BrightnessModifierModule m(&layer, 0.0f);  // frequency 0 → sin(0) == 0 at all pixels; output = brightness * 0.5
@@ -109,7 +109,7 @@ TEST_CASE("BrightnessModifierModule - loop() uses KvStore default when key absen
     KvStore& kv = KvStore::instance();
     kv.clear();
 
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     BrightnessModifierModule m(&layer, 0.0f);  // frequency 0 → sin=0 at all pixels
@@ -130,15 +130,15 @@ TEST_CASE("BrightnessModifierModule - loop() uses KvStore default when key absen
     kv.clear();
 }
 
-// ---- ConsumerLayer: multi-source wiring -------------------------------------
+// ---- DriverLayer: multi-source wiring -------------------------------------
 
-TEST_CASE("ConsumerLayer - setInput source2 registers a second producer") {
-    ProducerLayer p1(4, 4);
-    ProducerLayer p2(4, 4);
+TEST_CASE("DriverLayer - setInput source2 registers a second producer") {
+    EffectsLayer p1(4, 4);
+    EffectsLayer p2(4, 4);
     p1.setup();
     p2.setup();
 
-    ConsumerLayer consumer(4, 4);
+    DriverLayer consumer(4, 4);
     consumer.setInput("source",  &p1);
     consumer.setInput("source2", &p2);
     consumer.setup();
@@ -169,11 +169,11 @@ TEST_CASE("ConsumerLayer - setInput source2 registers a second producer") {
     p2.teardown();
 }
 
-TEST_CASE("ConsumerLayer - setInput source only still works (single source)") {
-    ProducerLayer p1(4, 4);
+TEST_CASE("DriverLayer - setInput source only still works (single source)") {
+    EffectsLayer p1(4, 4);
     p1.setup();
 
-    ConsumerLayer consumer(4, 4);
+    DriverLayer consumer(4, 4);
     consumer.setInput("source", &p1);
     consumer.setup();
 
@@ -200,7 +200,7 @@ TEST_CASE("SineEffectModule - loop() publishes amplitude as KvStore 'brightness'
     KvStore& kv = KvStore::instance();
     kv.clear();
 
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;
@@ -226,8 +226,8 @@ TEST_CASE("Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessM
     kv.clear();
 
     // Two producer layers.
-    ProducerLayer p1(4, 4);
-    ProducerLayer p2(4, 4);
+    EffectsLayer p1(4, 4);
+    EffectsLayer p2(4, 4);
     p1.setup();
     p2.setup();
 
@@ -241,8 +241,8 @@ TEST_CASE("Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessM
     BrightnessModifierModule bmod(&p2, 0.0f);
     bmod.setup();
 
-    // ConsumerLayer blending both producers.
-    ConsumerLayer consumer(4, 4);
+    // DriverLayer blending both producers.
+    DriverLayer consumer(4, 4);
     consumer.setInput("source",  &p1);
     consumer.setInput("source2", &p2);
     consumer.setup();

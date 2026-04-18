@@ -19,8 +19,8 @@
 #include "core/KvStore.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/drivers/PreviewModule.h"
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 
 // ---- Helpers -----------------------------------------------------------------
 
@@ -196,7 +196,7 @@ TEST_CASE("StatefulModule - getSchema reflects current field value after setCont
 // ---- Schema round-trip for SineEffectModule ----------------------------------
 
 TEST_CASE("SineEffectModule - getSchema exposes frequency and amplitude") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;
@@ -232,7 +232,7 @@ TEST_CASE("SineEffectModule - getSchema exposes frequency and amplitude") {
 }
 
 TEST_CASE("SineEffectModule - setControl updates live frequency") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;
@@ -249,8 +249,8 @@ TEST_CASE("SineEffectModule - setControl updates live frequency") {
 // ---- Schema round-trip for PreviewModule -------------------------------------
 
 TEST_CASE("PreviewModule - getSchema exposes logEveryN") {
-    ConsumerLayer consumer(4, 4);
-    ProducerLayer producer(4, 4);
+    DriverLayer consumer(4, 4);
+    EffectsLayer producer(4, 4);
     producer.setup();
     consumer.setInput("source", &producer);
     consumer.setup();

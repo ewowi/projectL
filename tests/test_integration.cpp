@@ -258,9 +258,9 @@ TEST_CASE("integration/A: GET /api/types returns array of known type names") {
     for (JsonVariant v : arr) {
         const char* t = v.as<const char*>();
         if (!t) continue;
-        if (strcmp(t, "ProducerLayer")    == 0) hasProducer = true;
+        if (strcmp(t, "EffectsLayer")    == 0) hasProducer = true;
         if (strcmp(t, "SineEffectModule") == 0) hasSine     = true;
-        if (strcmp(t, "ConsumerLayer")    == 0) hasConsumer = true;
+        if (strcmp(t, "DriverLayer")    == 0) hasConsumer = true;
     }
     CHECK(hasProducer);
     CHECK(hasSine);

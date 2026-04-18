@@ -958,7 +958,6 @@ function buildCard(mod, parentId = null) {
     const card = document.createElement('div');
     card.className = 'module-card';
     if (parentId !== null) {
-        card.draggable = true;
         card.dataset.id = mod.id;
     }
 
@@ -1019,11 +1018,16 @@ function buildCard(mod, parentId = null) {
         let dragSrc = null;
         const appendKid = (child) => {
             const cc = buildCard(child, mod.id);
-            cc.addEventListener('dragstart', e => {
-                dragSrc = cc;
-                e.dataTransfer.effectAllowed = 'move';
-                e.stopPropagation();
-            });
+            const handle = cc.querySelector('.drag-handle');
+            if (handle) {
+                handle.draggable = true;
+                handle.addEventListener('dragstart', e => {
+                    dragSrc = cc;
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setDragImage(cc, 20, 20);
+                    e.stopPropagation();
+                });
+            }
             cc.addEventListener('dragover', e => {
                 e.preventDefault();
                 e.stopPropagation();

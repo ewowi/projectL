@@ -1,15 +1,15 @@
 // Phase 3 tests — updated for phase 4 layer API.
-// SineEffectModule now writes into a ProducerLayer; PreviewModule reads from a ConsumerLayer.
+// SineEffectModule now writes into a EffectsLayer; PreviewModule reads from a DriverLayer.
 // The same behaviors are verified: determinism, zero residue, producer→consumer checksum.
 
 #include <doctest/doctest.h>
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/drivers/PreviewModule.h"
 
 TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     SineEffectModule    m(&layer, 1.0f, 1.0f);
 
     layer.setup();
@@ -36,7 +36,7 @@ TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude
 }
 
 TEST_CASE("SineEffectModule - zero residue after teardown") {
-    ProducerLayer    layer(8, 8);
+    EffectsLayer    layer(8, 8);
     SineEffectModule m(&layer, 1.0f, 1.0f);
 
     layer.setup();
@@ -48,8 +48,8 @@ TEST_CASE("SineEffectModule - zero residue after teardown") {
 }
 
 TEST_CASE("PreviewModule - consumer sees producer frame checksum via layers") {
-    ProducerLayer    producer(8, 8);
-    ConsumerLayer    consumer(8, 8);
+    EffectsLayer    producer(8, 8);
+    DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1.0f, 1.0f);
     PreviewModule    preview(&consumer, 9999);  // suppress logging
 

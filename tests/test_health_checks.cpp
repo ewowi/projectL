@@ -3,15 +3,15 @@
 #include <doctest/doctest.h>
 #include <cstring>
 #include "core/Scheduler.h"
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/drivers/PreviewModule.h"
 
 // ---- healthReport() format ---------------------------------------------------
 
 TEST_CASE("SineEffectModule - healthReport format after one tick") {
-    ProducerLayer    producer(8, 8);
+    EffectsLayer    producer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
 
     producer.setup();
@@ -28,8 +28,8 @@ TEST_CASE("SineEffectModule - healthReport format after one tick") {
 }
 
 TEST_CASE("PreviewModule - healthReport format after one tick") {
-    ProducerLayer    producer(8, 8);
-    ConsumerLayer    consumer(8, 8);
+    EffectsLayer    producer(8, 8);
+    DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);  // suppress tick logging
 
@@ -51,8 +51,8 @@ TEST_CASE("PreviewModule - healthReport format after one tick") {
 // ---- pipeline correctness ---------------------------------------------------
 
 TEST_CASE("Health check - SineEffectModule and Preview checksums match") {
-    ProducerLayer    producer(8, 8);
-    ConsumerLayer    consumer(8, 8);
+    EffectsLayer    producer(8, 8);
+    DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);
 
@@ -90,8 +90,8 @@ TEST_CASE("Health check - SineEffectModule and Preview checksums match") {
 // ---- zero-residue after teardown --------------------------------------------
 
 TEST_CASE("Health check - zero-residue: PreviewModule state reset after teardown") {
-    ProducerLayer    producer(8, 8);
-    ConsumerLayer    consumer(8, 8);
+    EffectsLayer    producer(8, 8);
+    DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);
 
@@ -112,8 +112,8 @@ TEST_CASE("Health check - zero-residue: PreviewModule state reset after teardown
 // ---- Scheduler health check wiring ------------------------------------------
 
 TEST_CASE("Scheduler - printHealthReports fires for participating modules") {
-    ProducerLayer    producer(8, 8);
-    ConsumerLayer    consumer(8, 8);
+    EffectsLayer    producer(8, 8);
+    DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
     PreviewModule    preview(&consumer, 9999);
 

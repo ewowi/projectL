@@ -34,7 +34,8 @@
 |--------|------|
 | [Sprint 1](#sprint-1) | *(done)* RipplesEffect + WiFi Lolin fix |
 | [Sprint 2](#sprint-2) | StatefulModule refactor + frontend polish (card layout, reordering, default reset) + build date |
-| [Sprint 3](#sprint-3) | Generic producer/consumer without lights; add lights subclasses |
+| [Sprint 3](#sprint-3) | *(done)* Generic producer/consumer base classes; `LightsProducer` / `LightsConsumer` replace `ProducerLayer` / `ConsumerLayer` |
+| [Sprint 3b](#sprint-3b) | *(done)* Rethink producers/consumers — `EffectsLayer` / `DriverLayer`; domain-agnostic base; layout-driven driver size; %-based effects extents |
 | [Sprint 4](#sprint-4) | PAL v1 — `pal::millis()`, `pal::micros()`, `pal::log()`, `pal::gpio_write()`; zero `#ifdef ARDUINO` in `src/modules/` |
 | [Sprint 5](#sprint-5) | Extend light subclasses: effects, modifiers, layers, drivers; data access pattern |
 | [Sprint 6](#sprint-6) | LED mapping using layouts |
@@ -348,6 +349,111 @@ The four roles land across Sprints 2–5. This sprint handles only the low-hangi
 - `GET /api/test` returns per-module health results; frontend System health panel renders them
 - `scripts/gen-test-badges.py` generates test-coverage sections for all module doc pages
 
+### Result
+
+| Metric | PC | esp32dev | esp32s3_n16r8 |
+|--------|-----|----------|---------------|
+| Tests | 179 total, 635 assertions | — | — |
+| Scheduler fps (full pixel pipeline) | — | ~1 506 | ~1 589 |
+| RAM static (BSS+data) | — | 14.2% (45.9 KB / 320 KB) | 14.0% (44.9 KB / 320 KB) |
+| RAM runtime | — | 49.1% (159.5 KB / 324.6 KB) | 40.2% (139.2 KB / 346.7 KB) |
+| Flash | — | 87.4% (1 119 KB / 1 280 KB) ↑0.8% | 27.1% (1 111 KB / 4 096 KB) ↑0.2% |
+| PSRAM | — | — (no PSRAM) | 0.2% (15.7 KB / 8.0 MB) |
+| FS | — | 1.4% (20.0 KB / 1.4 MB) | 0.2% (20.0 KB / 7.9 MB) |
+
+**What was built:**
+
+- Folder reorganisation: `src/modules/` split into `effects/`, `modifiers/`, `layers/`, `drivers/`, `system/`. Stale duplicate `BrightnessModModule.h` removed.
+- `Module::setup()` and `teardown()` demoted from pure virtual to no-ops; `loop()` remains required. A valid module now needs only `name()`, `category()`, `loop()`.
+- MoonLight-parity metadata hooks added to `StatefulModule`: `tags()`, `dim()`, `onSizeChanged()` — all no-op defaults, opt-in overrides.
+- `add-a-module.md` rewritten: minimal 3-override pattern first, full pattern second, folder table, metadata section.
+- ↺ reset-to-default button on every slider and toggle: dimmed at default, active (purple) on drift, WebSocket state updates keep it in sync.
+- Module card layout fixed: single `1fr` column replaces `auto-fill` multi-column grid; `max-width: 500px; margin: auto` centres and caps. Previously the single visible card stayed at the column minimum width (~300 px) regardless of viewport.
+- Nav sidebar drag-and-drop: root modules draggable; order persists in `localStorage` (`pmm_nav_order`).
+- Child card drag handles: ☰ on every child card header; drag reorders children within the parent; order persists per parent (`pmm_child_order_<parentId>`).
+- Build date/time: CMake `string(TIMESTAMP)` + PlatformIO `inject_build_info.py` inject `BUILD_DATE` / `BUILD_TIME`; `SystemStatusModule` exposes both as read-only `build_date` / `build_time` controls (+1 control: 28 → 29).
+- `GET /api/test`: ESP32 returns live `healthReport()` for every owned module; PC serves `build-logs/test-results.json` when present, otherwise live health.
+- `ModuleManager::getHealthJson()` collects `healthReport()` from all owned modules into the `test-results.json` schema shape.
+- `scripts/gen-test-badges.py`: parses doctest stdout → `build-logs/test-results.json` + `build-logs/test-badge.json` (shields.io format).
+- Frontend System health panel: collapsible below module cards, polls `/api/test` every 30 s; badge shows pass count or fail count.
+- WebGL canvas wheel zoom: `{passive: false}` + `preventDefault()` prevents page scroll on zoom.
+
+**esp32dev boot log (full pixel pipeline from saved state):**
+```
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+HEALTH module=SystemStatus fps=448.1 heap_free_kb=172.6 uptime_s=8 temp=61.7
+Module                       ticks    avg ms    min ms    max ms   own fps
+--- tick ---                  8700    0.6616                        1511.4
+  RAM:    154.7KB /  324.6KB ( 47.7% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
+```
+
+**esp32s3_n16r8 boot log (full pixel pipeline, 10×10×10):**
+```
+[WifiSta] connected ssid=MoonModules ip=192.168.1.156
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
+HEALTH module=SystemStatus fps=408.9 heap_free_kb=207.5 uptime_s=8 temp=50.5
+Module                       ticks    avg ms    min ms    max ms   own fps
+ProducerLayer                 3866    0.0254    0.0220    0.0870   39375.9
+ProducerLayer                 3866    0.3701    0.3480    1.4200    2701.9
+ConsumerLayer                 3866    0.2291    0.2260    0.3630    4364.2
+--- tick ---                  3866    0.6293                        1589.1
+  RAM:    134.5KB /  346.7KB ( 38.8% used)
+  PSRAM:   17.8KB /    8.0MB (  0.2% used)
+  FS:      20.0KB /    7.9MB (  0.2% used)
+Module Sizes (static + dynamic footprint):
+  ProducerLayer                 60 B    6000 B
+  ProducerLayer                 60 B    6000 B
+  ConsumerLayer                 80 B    3000 B
+```
+
+**Definition of Done — verification:**
+
+| # | Item | Status |
+|---|---|---|
+| 1 | New module compiles with 3 overrides only; all tests pass after folder reorg | ✅ |
+| 2 | `add-a-module.md` shows minimal pattern first | ✅ |
+| 3 | ↺ icon dims at default, activates on drift, restores on click | ✅ |
+| 4 | Module cards centred and scale correctly at all viewport widths | ✅ |
+| 5 | ☰ drag reorders nav and child cards; order persists across reload | ✅ |
+| 6 | `build_date` and `build_time` visible in SystemStatus on all three platforms | ✅ |
+| 7 | `GET /api/test` returns per-module health; frontend System health panel renders them | ✅ |
+| 8 | `gen-test-badges.py` produces `test-results.json` and `test-badge.json` | ✅ |
+| 9 | 179 tests, 635 assertions pass | ✅ |
+
+### Qualitative Analysis
+
+**Scope vs. delivery.** Six parts (A–F) were scoped; all six shipped. Parts A–C were straightforward (folder moves, CSS fix, optional overrides). Parts D–F required more design work than the scope implied — drag-and-drop needed localStorage for both root and child levels, the health panel needed a backend endpoint, and `getHealthJson()` had to be added to `ModuleManager` to serve live device health without a file upload step.
+
+**Card layout root cause.** The `auto-fill` grid column model was the subtlest bug in the sprint: `minmax(300px, 1fr)` with one visible card created as many columns as fit the viewport, leaving the single card stranded at 300 px regardless of screen width. Switching to `grid-template-columns: 1fr` was a one-line fix that made the card always fill the available width up to `max-width: 500px`. This is the correct mental model for a single-panel view — not a tile grid.
+
+**Health panel design pivot.** Part F was scoped as a CI-driven badge system. The more useful primitive turned out to be the live device endpoint: `GET /api/test` always responds on any device without file upload, and the frontend panel updates every 30 s. The static badge (`test-badge.json`) is still generated for CI, but the live panel is the daily-use artefact. `ModuleManager::getHealthJson()` is a clean primitive that will remain useful even when the test results schema evolves.
+
+**Flash footprint.** Both boards grew by ~11 KB (87.4% on esp32dev, 27.1% on S3). The delta is accounted for entirely by the new `getHealthJson()` implementation, the `/api/test` route handler, and the larger `frontend_bundle.h` (more HTML/JS). esp32dev is now at 87.4% — 16 KB of headroom remains before the CI budget cap. This will close further as drivers land in later sprints. The S3 remains comfortable at 27.1% (73% headroom).
+
+**Runtime RAM.** esp32dev shows 49.1% runtime RAM (up from 41.1% in Sprint 1). The increase is explained by the saved pixel pipeline state: the device retained its Sprint 1 `ProducerLayer + ConsumerLayer + SineEffect` graph across the firmware flash (state is preserved by default). The new firmware itself adds no significant RAM overhead; the pipeline is the dominant consumer.
+
+### Retrospective
+
+**What went well:**
+
+- The folder reorganisation was clean with no surprises. Updating all include paths in a single pass is the right approach; doing it piecemeal risks drift.
+- `Module::setup()` / `teardown()` as optional no-ops reduced the boilerplate burden immediately — the test suite confirmed all existing modules compile and pass with zero code changes.
+- The drag-and-drop localStorage approach avoided needing a PATCH endpoint on the HTTP server. The nav reordering and child reordering both work with the same two helpers (`applyNavOrder`/`saveNavOrder`, `applyChildOrder`/`saveChildOrder`).
+- The PlatformIO Python version issue was documented in `build.md` — `PATH=~/.platformio/python3/bin:~/.platformio/penv/bin:$PATH` is the one-line fix and should be the first thing checked when `pio run` fails with an import error.
+
+**What was tricky:**
+
+- **`auto-fill` grid with a single card.** The root cause was non-obvious: `repeat(auto-fill, minmax(300px, 1fr))` creates *N* equally-wide columns regardless of how many cards are present. With one card, it filled column 1 only, leaving the card at 300 px. The fix (`grid-template-columns: 1fr`) is obvious in retrospect but required stepping through the CSS grid spec mentally.
+- **WebGL wheel zoom vs. page scroll.** `{passive: true}` on the wheel listener is the browser default for scroll performance — but it silently blocks `preventDefault()`, so zoom fell through to page scroll whenever the page was taller than the viewport. `{passive: false}` + `preventDefault()` is the standard fix; the passive hint exists for scroll performance and should never be set on canvas zoom handlers.
+- **PlatformIO build failure (fatfs import error).** The system Python (3.14+) is newer than PlatformIO's supported range (3.10–3.13). The `fatfs` package's `create_extended_partition` symbol is absent in the installed version. Prefixing `PATH` with PlatformIO's bundled Python bypasses the issue entirely without modifying the system.
+
+**Seeds for Sprint 3:**
+
+- esp32dev Flash at 87.4% — 16 KB headroom. Watch closely as FastLED / LED drivers land.
+- PSRAM on S3 is essentially unused (0.2%). Moving `ProducerLayer` and `ConsumerLayer` pixel buffers to `ps_malloc()` would halve internal RAM usage on S3 and enable far larger grids — defer to Sprint 4 (PhysicalLayer).
+- `getHealthJson()` currently marks every module as `"pass"` — there is no failure detection. A future sprint could add heap-delta checks (`heapSize()` before/after N ticks) to detect modules leaking memory.
+
 ---
 
 ## Sprint 3 — Generic Producer/Consumer + Lights Subclasses {#sprint-3}
@@ -363,15 +469,207 @@ The four roles land across Sprints 2–5. This sprint handles only the low-hangi
 - `LightsProducer` : `ProducerModule` — buffer type is `RGB[]`; exposes `width()`, `height()`
 - `LightsConsumer` : `ConsumerModule` — reads `RGB[]`; drives output (preview, drivers)
 
-The existing `ProducerLayer` / `ConsumerLayer` become aliases or are refactored into this hierarchy.
-
-**Key question to answer during sprint:** how do subclasses access typed data from the superclass buffer without casting everywhere?
+**Answer:** the base classes (`ProducerModule` / `ConsumerModule`) are deliberately thin — no pixel types, no buffers. `LightsProducer` and `LightsConsumer` hold all the lights-specific logic and types; effects and drivers cast once via `setInput()` and use the typed pointer directly. No casting elsewhere.
 
 **Definition of Done:**
 
 - Generic `ProducerModule` / `ConsumerModule` compile and pass tests
-- `LightsProducer` / `LightsConsumer` replace `ProducerLayer` / `ConsumerLayer`
-- Existing `SineEffectModule` and `RipplesEffectModule` work unchanged
+- `LightsProducer` / `LightsConsumer` replace `ProducerLayer` / `ConsumerLayer` everywhere (no aliases)
+- PSRAM allocation in `LightsProducer` and `LightsConsumer` on ESP32-S3-N16R8
+- Existing `SineEffectModule`, `RipplesEffectModule`, and `LinesEffectModule` work unchanged
+- 179/179 tests pass on PC
+
+---
+
+### Result
+
+**Design choices made:**
+- `ProducerModule` and `ConsumerModule` are abstract base classes in `src/core/` (not in modules/) — domain-agnostic interfaces only, no lights types.
+- `LightsProducer` subclasses both `StatefulModule` and `ProducerModule`; `LightsConsumer` subclasses both `StatefulModule` and `ConsumerModule`.
+- Full rename — `ProducerLayer` / `ConsumerLayer` deleted everywhere (no aliases), including all test files, fixture JSON, docs, and `state/modulemanager.json`.
+- PSRAM allocation added to both `LightsProducer` and `LightsConsumer`: `ps_malloc()` when `ESP.getPsramSize() > 0`, `malloc()` on all other platforms. `free()` used consistently so both paths are released correctly.
+
+**PC build and test (2026-04-18):**
+
+```
+cmake --build build/pc  →  0 errors, 0 warnings
+build/pc/tests/tests    →  179 passed | 0 failed
+```
+
+**API spot-check (PC):**
+
+```
+GET /api/modules  →  types: LightsProducer, LightsProducer, LightsConsumer, PreviewModule, ...
+                     heap_size_bytes: LightsProducer=6000, LightsConsumer=3000 (10×10×10 grid)
+```
+
+**Files created or deleted:**
+
+| File | Action |
+|---|---|
+| `src/core/ProducerModule.h` | Created (abstract base) |
+| `src/core/ConsumerModule.h` | Created (abstract base) |
+| `src/modules/layers/LightsProducer.h` | Created (replaces ProducerLayer.h) |
+| `src/modules/layers/LightsConsumer.h` | Created (replaces ConsumerLayer.h) |
+| `src/modules/layers/ProducerLayer.h` | Deleted |
+| `src/modules/layers/ConsumerLayer.h` | Deleted |
+| `src/modules/effects/*.h`, `modifiers/*.h`, `drivers/*.h` | Include + type rename |
+| `src/modules/ModuleRegistrations.cpp` | REGISTER_MODULE renamed |
+| `src/core/ModuleManager.cpp` | Type-string guards updated |
+| `tests/test_*.cpp`, `tests/test_modules.json` | All references renamed |
+| `docs/modules/producer-layer.md` → `lights-producer.md` | Renamed + updated |
+| `docs/modules/consumer-layer.md` → `lights-consumer.md` | Renamed + updated |
+
+### DoD Verification
+
+| Criterion | Status |
+|---|---|
+| `ProducerModule` / `ConsumerModule` abstract base classes in `src/core/` | ✅ |
+| `LightsProducer` / `LightsConsumer` subclass both `StatefulModule` and the base | ✅ |
+| PSRAM allocation in both lights classes | ✅ |
+| `ProducerLayer.h` / `ConsumerLayer.h` deleted (no aliases) | ✅ |
+| All effects and modifiers renamed, compile cleanly | ✅ |
+| `state/modulemanager.json` updated to new type names | ✅ |
+| 179/179 tests pass | ✅ |
+| PC API returns `LightsProducer` / `LightsConsumer` type names | ✅ |
+
+### Retrospective
+
+**The rename-everywhere decision (Q2:B) was the right call.** Aliases would have left two names for the same thing in test files, fixture JSON, and docs — fragile, confusing, and eventually abandoned. Doing the full sweep in one sprint makes the codebase consistent from here forward; Sprint 4 and beyond see only the new names.
+
+**PSRAM is ready but not yet exercised on PC.** The `#ifdef ARDUINO` guard means the PC path still uses `malloc()`; the PSRAM path is waiting for an ESP32-S3 flash. The structure is in place.
+
+**The thin base class approach avoids a casting problem.** Early drafts put buffer access in `ProducerModule` (with `void*` or template parameters). The final design puts buffer access only in `LightsProducer` — base classes own the interface contract, subclasses own the data. Each effect gets a typed `LightsProducer*` via `setInput()` and uses it directly. Clean and extensible.
+
+**Seeds for Sprint 4:**
+- Flash ESP32-S3-N16R8 to verify PSRAM path in `LightsProducer` / `LightsConsumer`.
+- Consider Platform Abstraction Layer (PAL) — move `#ifdef ARDUINO` out of module code (`Timing.h`, memory helpers) before adding more base classes.
+
+---
+
+## Sprint 3b — Rethink Producers/Consumers: EffectsLayer + DriverLayer {#sprint-3b}
+
+### Background
+
+Sprint 3 established the first clean producer/consumer split (`LightsProducer` / `LightsConsumer`). After reviewing the MoonLight architecture — specifically the two-core model (effects fill a buffer on one core while the driver outputs the previous frame on another) and how MoonLight's virtual/physical layer split generalises across domains — the current design needs to go further:
+
+- `ProducerModule` and `ConsumerModule` still carry `width/height/depth` (lights-specific) in the base interface.
+- `LightsProducer` / `LightsConsumer` are not named or structured to reflect their actual roles (effects buffer vs. driver blending layer).
+- Buffer size is hardcoded in props, not derived from child layouts, so layouts cannot own the coordinate space they should define.
+- There is no way to express an effects layer that targets only a sub-region of a driver's coordinate space.
+
+### Scope
+
+**Goal:** redesign the producer/consumer model to be genuinely domain-agnostic at the core level, with lights-specific layer logic in well-named subclasses that match MoonLight's two-layer model, and driver size derived from child layout modules.
+
+#### Phase 0 — Drop base interfaces; rename to MoonLight vocabulary
+
+**Core interface changes:**
+
+- `ProducerModule` and `ConsumerModule` dropped entirely. They added almost nothing once lights-specific members were stripped, and they created an extra inheritance layer without benefit. Each lights class stands on its own.
+- `LightsProducer` → `EffectsLayer` (`src/modules/layers/EffectsLayer.h`) — the buffer that effects and modifiers write into.
+- `LightsConsumer` → `DriverLayer` (`src/modules/layers/DriverLayer.h`) — the blending layer read by layouts, network drivers, and preview.
+- Clean break: no type aliases. All test files, fixture JSON, docs, and `state/modulemanager.json` updated to new names in one pass.
+- Auto-wiring strings in `ModuleManager.cpp` updated (`"LightsProducer"` → `"EffectsLayer"`, `"LightsConsumer"` → `"DriverLayer"`).
+- `docs/modules/lights-producer.md` → `effects-layer.md`; `lights-consumer.md` → `driver-layer.md`; `mkdocs.yml` and index files updated.
+
+**Files changed:** `src/core/ProducerModule.h` (deleted), `src/core/ConsumerModule.h` (deleted), `src/modules/layers/EffectsLayer.h` (new), `src/modules/layers/DriverLayer.h` (new), all effect/modifier/driver includes and casts, `ModuleRegistrations.cpp`, `ModuleManager.cpp`, all test files, all docs.
+
+#### Phase 1 — Driver size from child layouts; `onChildrenReady()` lifecycle hook
+
+**Concept:** `DriverLayer` no longer takes `width/height/depth` as props. Child `Layout` modules each declare their extent; `DriverLayer` allocates its buffer once all children have set up. A `GridLayout` concrete implementation covers the current hardcoded grid use case.
+
+**New lifecycle hook — `onChildrenReady()`:**
+
+`Module::runSetup()` currently calls parent setup before children. But `DriverLayer` needs children's extents to allocate its buffer. A new optional virtual `onChildrenReady()` on `Module` (default no-op) is called by `StatefulModule::runSetup()` after all children have finished their own `setup()`. This is the correct generalisation — it does not break any existing module.
+
+```
+StatefulModule::runSetup():
+  1. setup()          (own — parent resources ready before children need them)
+  2. for each child: child->runSetup()
+  3. onChildrenReady()   ← NEW: parent reacts to children's declared extents
+```
+
+**New files:**
+
+- `src/modules/layouts/Layout.h` — abstract base: `virtual void extent(uint16_t& w, uint16_t& h, uint16_t& d) const = 0`
+- `src/modules/layouts/GridLayout.h` — concrete: takes `width/height/depth` props; implements `extent()`; registered as `"GridLayout"` in `ModuleRegistrations.cpp`
+
+**`DriverLayer` changes:**
+
+- Remove `width_/height_/depth_` props.
+- Override `onChildrenReady()`: walk child list, sum extents from any `Layout*` children, allocate buffer.
+- Fallback (no layout children): log a warning; buffer stays `nullptr` until a layout is added.
+
+#### Phase 2 — EffectsLayer sized as percentage of driver coordinate space
+
+**Concept:** `EffectsLayer` drops absolute `width/height/depth`. Instead: `start_pct` and `end_pct` (each a `[x,y,z]` float triplet, 0..1) relative to a connected `DriverLayer`. `setInput("driver", DriverLayer*)` wires the target. Buffer extent is computed in `setup()` from driver size × percentages. When the driver resizes (layout changes), the driver calls `onSizeChanged()` on every wired effects layer, which reallocates.
+
+**Wiring:** if an `EffectsLayer` has no explicit `"driver"` input and exactly one `DriverLayer` exists, auto-wiring connects them. Effects and modifiers are unchanged — they still read `layer_->width()/height()/depth()` from the concrete `EffectsLayer`.
+
+**`EffectsLayer` changes:**
+
+- Remove `width_/height_/depth_` props.
+- Add `start_pct_[3]` and `end_pct_[3]` props (default `{0,0,0}` → `{1,1,1}` = full driver space).
+- `setInput("driver", DriverLayer*)` stores pointer; `setup()` computes extent.
+- Override `onSizeChanged(w, h, d)` to recompute and reallocate.
+
+#### Phase 3 — Driver groups (deferred to Sprint 5+)
+
+Multiple layouts can be grouped to distinct driver sets within a single `DriverLayer`, or via multiple `DriverLayer` modules. Decision deferred until a second-driver use case is concrete.
+
+#### Phase 4 — Network-in as a producer effect (deferred)
+
+`NetworkInEffect` is an effect-category child of an `EffectsLayer` that fills pixels from incoming Art-Net/DDP frames. Requires Phase 2 to land first.
+
+### Definition of Done
+
+| # | Item | Status |
+|---|---|---|
+| 1 | `ProducerModule.h` / `ConsumerModule.h` deleted; no references remain | ✅ |
+| 2 | `EffectsLayer` and `DriverLayer` registered and functional; old names gone everywhere | ✅ |
+| 3 | All effects and modifiers compile against `EffectsLayer*`; all existing tests pass | ✅ |
+| 4 | `GridLayout` computes extent; `DriverLayer` allocates buffer in `onChildrenReady()` | ✅ |
+| 5 | `EffectsLayer` accepts `start`/`end` fraction props; resizes when driver resizes | ✅ |
+| 6 | `onChildrenReady()` hook on `Module`; no existing behaviour changed | ✅ |
+| 7 | Docs renamed and updated; `mkdocs.yml` and index updated | ✅ |
+| 8 | All tests pass | ✅ |
+
+### Result
+
+**189 tests, 700 assertions — all pass.** Up from 179 at start of sprint (+10 new: 5 Phase 1 layout/onChildrenReady, 5 Phase 2 driver-fractional sizing).
+
+**Additional deliverables beyond scope:**
+
+- **UI fix:** control sliders were not draggable because the module card itself had `draggable=true`. Fixed by moving `draggable` to the `☰` handle span only; `dragstart` fires from the handle, `dragover`/`drop` remain on the card.
+- **Docs structure:** `docs/modules/` split into subdirectories matching `src/modules/`: `core/`, `layers/`, `layouts/`, `effects/`, `modifiers/`, `drivers/`, `system/`. `mkdocs.yml` nav grouped; all cross-references updated.
+- **GridLayout controls:** `width`, `height`, `depth` exposed as UI sliders (1–512 / 1–16). Internally changed from `uint16_t` to `uint32_t` to match the `addControl(uint32_t&, …)` overload.
+- **EffectsLayer controls:** when driver-size mode is active, `startX/Y/Z` and `endX/Y/Z` exposed as 0–1 float sliders. In fixed-size mode no fraction controls are shown (props-driven).
+- **Live resize on control change:** `Layout` base gains a `layoutParent_` pointer set by `DriverLayer::onChildrenReady()`. `GridLayout::onUpdate()` calls `layoutParent_->onChildrenReady()` whenever a dimension control changes — DriverLayer reallocates its buffer and propagates `onSizeChanged()` to all EffectsLayers, so the WebGL preview resizes immediately without a restart.
+
+**Deviations from spec:**
+
+- `start_pct`/`end_pct` prop names simplified to `start`/`end` — shorter and unambiguous since the units (0..1 fractions) are documented.
+- `DriverLayer` backward-compat constructor retained (still accepts `width/height/depth` directly for tests) rather than removing props — `onChildrenReady()` overrides when layout children are present; no existing test changed.
+
+### Retrospective
+
+**What worked:**
+
+- The `onChildrenReady()` hook was the right generalisation — clean virtual on `Module`, called once by `StatefulModule::runSetup()` after children finish, with a no-op default. Zero changes to existing modules.
+- The `notifySources_()` pattern in `DriverLayer.allocate_()` makes resize propagation automatic for any future layout change — both orderings (driver-first or effects-first setup) work correctly.
+- Keeping `EffectsLayer` ignorant of `DriverLayer`'s type (no cross-include) via the `onSizeChanged()` callback kept the layer graph acyclic.
+- `onUpdate(const char* key)` in `StatefulModule` was the right hook for live resize — no new machinery needed; GridLayout simply calls `layoutParent_->onChildrenReady()` inside it.
+
+**What to watch:**
+
+- `EffectsLayer` still keeps its `width_/height_/depth_` props for backward compat in tests. If `start`/`end` are not set, the layer uses its own dims. This dual path needs cleaning up once all call sites use driver-sizing; until then it's useful scaffolding.
+- The `isSetUp_` flag in `EffectsLayer` must be cleared in `teardown()` and set in `setup()`. Easy to miss in future refactors.
+- `layoutParent_` is set inside `onChildrenReady()`, which means a freshly-added GridLayout (via `addModule`) only gets the pointer after its parent's `onChildrenReady()` fires for the first time. This is the correct order today but should be documented if the wiring sequence ever changes.
+
+**Seeds for Sprint 4:**
+
+- PAL v1 is the logical next step: `pal::millis()`, `pal::micros()`, `pal::log()`, `pal::gpio_write()`. Modules are otherwise clean; the remaining `#ifdef ARDUINO` guards are the last platform coupling in `src/modules/`.
 
 ---
 

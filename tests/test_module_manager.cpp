@@ -7,25 +7,25 @@
 #include "core/TypeRegistry.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/drivers/PreviewModule.h"
 
 // ---- TypeRegistry -----------------------------------------------------------
 
 TEST_CASE("TypeRegistry - registered types are findable") {
-    CHECK(TypeRegistry::instance().hasType("ProducerLayer"));
-    CHECK(TypeRegistry::instance().hasType("ConsumerLayer"));
+    CHECK(TypeRegistry::instance().hasType("EffectsLayer"));
+    CHECK(TypeRegistry::instance().hasType("DriverLayer"));
     CHECK(TypeRegistry::instance().hasType("SineEffectModule"));
     CHECK(TypeRegistry::instance().hasType("PreviewModule"));
     CHECK_FALSE(TypeRegistry::instance().hasType("NoSuchModule"));
 }
 
 TEST_CASE("TypeRegistry - create returns correct type") {
-    StatefulModule* m = TypeRegistry::instance().create("ProducerLayer");
+    StatefulModule* m = TypeRegistry::instance().create("EffectsLayer");
     REQUIRE(m != nullptr);
-    CHECK(strcmp(m->name(), "ProducerLayer") == 0);
+    CHECK(strcmp(m->name(), "EffectsLayer") == 0);
     delete m;
 }
 
@@ -36,8 +36,8 @@ TEST_CASE("TypeRegistry - create returns nullptr for unknown type") {
 
 // ---- StatefulModule setProps ------------------------------------------------
 
-TEST_CASE("ProducerLayer - setProps sets width and height") {
-    ProducerLayer layer;
+TEST_CASE("EffectsLayer - setProps sets width and height") {
+    EffectsLayer layer;
     // Before setProps, width and height are the default (10×10).
     CHECK(layer.width()  == 10);
     CHECK(layer.height() == 10);
@@ -83,9 +83,9 @@ static const char* kTmpConfig = "test_mm_config_tmp.json";
 static void writeTmpConfig() {
     std::ofstream f(kTmpConfig);
     f << R"([
-  {"id":"p1","type":"ProducerLayer","props":{"width":4,"height":4}},
+  {"id":"p1","type":"EffectsLayer","props":{"width":4,"height":4}},
   {"id":"s1","type":"SineEffectModule","props":{"frequency":2.0,"amplitude":0.5},"inputs":{"layer":"p1"}},
-  {"id":"c1","type":"ConsumerLayer","props":{"width":4,"height":4},"inputs":{"source":"p1"}},
+  {"id":"c1","type":"DriverLayer","props":{"width":4,"height":4},"inputs":{"source":"p1"}},
   {"id":"pv1","type":"PreviewModule","props":{"logEveryN":9999},"inputs":{"source":"c1"}}
 ])";
 }
@@ -98,7 +98,7 @@ TEST_CASE("ModuleManager - loads config and registers all modules") {
     mm.setConfigPaths("/dev/null", kTmpConfig);
     mm.setup();
 
-    // 4 modules registered (ProducerLayer, SineEffect, ConsumerLayer, PreviewModule)
+    // 4 modules registered (EffectsLayer, SineEffect, DriverLayer, PreviewModule)
     REQUIRE(sched.moduleCount() == 4);
 
     sched.setup();
@@ -150,11 +150,11 @@ TEST_CASE("ModuleManager - addModule happy path") {
 
     size_t before = sched.moduleCount();
 
-    // Add a new ProducerLayer at runtime.
+    // Add a new EffectsLayer at runtime.
     JsonDocument propsDoc;
     propsDoc["width"]  = 4;
     propsDoc["height"] = 4;
-    bool ok = mm.addModule("ProducerLayer", "p_runtime",
+    bool ok = mm.addModule("EffectsLayer", "p_runtime",
                            propsDoc.as<JsonObjectConst>());
     REQUIRE(ok);
     CHECK(sched.moduleCount() == before + 1);
@@ -178,7 +178,7 @@ TEST_CASE("ModuleManager - addModule duplicate id rejected") {
     sched.setup();
 
     // "p1" already exists from kTmpConfig.
-    bool ok = mm.addModule("ProducerLayer", "p1");
+    bool ok = mm.addModule("EffectsLayer", "p1");
     CHECK_FALSE(ok);
 
     sched.teardown();
@@ -245,7 +245,7 @@ TEST_CASE("ModuleManager - removeModule permanent module rejected") {
 
     uint32_t countBefore = (uint32_t)sched.moduleCount();
 
-    mm.addModule("ProducerLayer", "p_tmp");
+    mm.addModule("EffectsLayer", "p_tmp");
     CHECK(sched.moduleCount() == countBefore + 1);
 
     CHECK(mm.removeModule("p_tmp") == RemoveResult::Ok);
@@ -266,9 +266,9 @@ TEST_CASE("TypeRegistry - getTypes returns all registered type names") {
     // All known types from the test config must appear.
     bool hasProducer = false, hasSine = false, hasConsumer = false;
     for (const auto& t : types) {
-        if (t == "ProducerLayer")    hasProducer = true;
+        if (t == "EffectsLayer")    hasProducer = true;
         if (t == "SineEffectModule") hasSine     = true;
-        if (t == "ConsumerLayer")    hasConsumer = true;
+        if (t == "DriverLayer")    hasConsumer = true;
     }
     CHECK(hasProducer);
     CHECK(hasSine);
@@ -288,7 +288,7 @@ TEST_CASE("ModuleManager - addModule with valid parent_id succeeds") {
     JsonDocument propsDoc;
     propsDoc["width"]  = 4;
     propsDoc["height"] = 4;
-    bool ok = mm.addModule("ProducerLayer", "p_child",
+    bool ok = mm.addModule("EffectsLayer", "p_child",
                            propsDoc.as<JsonObjectConst>(),
                            JsonObjectConst{}, 1, "p1");
     REQUIRE(ok);
@@ -308,7 +308,7 @@ TEST_CASE("ModuleManager - addModule with invalid parent_id rejected") {
     mm.setup();
     sched.setup();
 
-    bool ok = mm.addModule("ProducerLayer", "p_orphan",
+    bool ok = mm.addModule("EffectsLayer", "p_orphan",
                            JsonObjectConst{}, JsonObjectConst{}, 1, "no_such_parent");
     CHECK_FALSE(ok);
     CHECK(mm.findById("p_orphan") == nullptr);
@@ -328,7 +328,7 @@ TEST_CASE("ModuleManager - removeModule with children returns HasChildren") {
     sched.setup();
 
     // Add a child of p1.
-    mm.addModule("ProducerLayer", "p_kid",
+    mm.addModule("EffectsLayer", "p_kid",
                  JsonObjectConst{}, JsonObjectConst{}, 1, "p1");
     REQUIRE(mm.findById("p_kid") != nullptr);
 
@@ -349,7 +349,7 @@ static const char* kParentConfig = "test_mm_parent_tmp.json";
 static void writeParentConfig() {
     std::ofstream f(kParentConfig);
     f << R"([
-  {"id":"root1","type":"ProducerLayer","props":{"width":4,"height":4}},
+  {"id":"root1","type":"EffectsLayer","props":{"width":4,"height":4}},
   {"id":"child1","type":"SineEffectModule","props":{"frequency":1.0,"amplitude":1.0},"inputs":{"layer":"root1"},"parent_id":"root1"}
 ])";
 }
@@ -384,7 +384,7 @@ TEST_CASE("ModuleManager - parent_id round-tripped through getModulesJson") {
 // ---- Sprint 7: parent-driven lifecycle -----------------------------------------
 
 TEST_CASE("ModuleManager - child module NOT registered in Scheduler (roots-only)") {
-    writeParentConfig();  // root1 (ProducerLayer) + child1 (SineEffect, parent=root1)
+    writeParentConfig();  // root1 (EffectsLayer) + child1 (SineEffect, parent=root1)
 
     Scheduler     sched;
     ModuleManager mm(sched);
@@ -412,7 +412,7 @@ TEST_CASE("ModuleManager - child wired into parent's children_ list") {
     mm.setup();
     sched.setup();
 
-    // root1 is a ProducerLayer (which is a StatefulModule); child1 should
+    // root1 is a EffectsLayer (which is a StatefulModule); child1 should
     // appear in root1's children_ list so runLoop() reaches it.
     StatefulModule* root  = mm.findById("root1");
     StatefulModule* child = mm.findById("child1");

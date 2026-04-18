@@ -107,9 +107,9 @@ Expected verbose output:
 
 ```
 projectMM hello [pc]
-[ProducerLayer] setup 16x16
+[EffectsLayer] setup 16x16
 [SineEffectModule] setup freq=1 amp=255
-[ConsumerLayer] setup 16x16 with 1 source(s)
+[DriverLayer] setup 16x16 with 1 source(s)
 [PreviewModule] setup
 
 Module                ticks    avg ms    min ms    max ms   fps

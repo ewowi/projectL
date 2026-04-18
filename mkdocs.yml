@@ -39,17 +39,25 @@ nav:
     - UI Reference: user-guide/ui.md
     - Modules:
       - Overview: user-guide/modules/index.md
-      - StatefulModule: modules/stateful-module.md
-      - ModuleManager: modules/module-manager.md
-      - ProducerLayer: modules/producer-layer.md
-      - ConsumerLayer: modules/consumer-layer.md
-      - SineEffectModule: modules/sine-effect-module.md
-      - RipplesEffectModule: modules/ripples-effect-module.md
-      - LinesEffectModule: modules/lines-effect-module.md
-      - PreviewModule: modules/preview-module.md
-      - BrightnessModifierModule: modules/brightness-mod-module.md
-      - Key-Value Store: modules/key-value.md
-      - SystemInfoModule: modules/system-info-module.md
+      - Core:
+        - StatefulModule: modules/core/stateful-module.md
+        - ModuleManager: modules/core/module-manager.md
+        - Key-Value Store: modules/core/key-value.md
+      - Layers:
+        - EffectsLayer: modules/layers/effects-layer.md
+        - DriverLayer: modules/layers/driver-layer.md
+      - Layouts:
+        - GridLayout: modules/layouts/grid-layout.md
+      - Effects:
+        - SineEffectModule: modules/effects/sine-effect-module.md
+        - RipplesEffectModule: modules/effects/ripples-effect-module.md
+        - LinesEffectModule: modules/effects/lines-effect-module.md
+      - Modifiers:
+        - BrightnessModifierModule: modules/modifiers/brightness-mod-module.md
+      - Drivers:
+        - PreviewModule: modules/drivers/preview-module.md
+      - System:
+        - SystemInfoModule: modules/system/system-info-module.md
   - Developer Guide:
     - Architecture: developer-guide/architecture.md
     - Add a Module: developer-guide/add-a-module.md

@@ -1,7 +1,7 @@
 [
   {
     "id": "producer1",
-    "type": "ProducerLayer",
+    "type": "EffectsLayer",
     "props": { "width": 16, "height": 16 }
   },
   {
@@ -13,7 +13,7 @@
   },
   {
     "id": "producer2",
-    "type": "ProducerLayer",
+    "type": "EffectsLayer",
     "props": { "width": 16, "height": 16 }
   },
   {
@@ -25,7 +25,7 @@
   },
   {
     "id": "consumer1",
-    "type": "ConsumerLayer",
+    "type": "DriverLayer",
     "props": { "width": 16, "height": 16 },
     "inputs": { "source": "producer1", "source2": "producer2" }
   },

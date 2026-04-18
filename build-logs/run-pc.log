@@ -1,38 +1,20 @@
-projectMM hello
+projectMM hello [PC]
 [HttpServer] listening on http://0.0.0.0:80
 [WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-HEALTH module=SineEffect tick=1 checksum=35584
-HEALTH module=PreviewModule tick=1 checksum=35584
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
 HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
 HEALTH module=WifiSta sta=no credentials ssid=
-[PreviewModule] tick 448 checksum 34315
-[PreviewModule] tick 896 checksum 34630
-[PreviewModule] tick 1344 checksum 34975
-[PreviewModule] tick 1792 checksum 35346
-[PreviewModule] tick 2240 checksum 35570
-[PreviewModule] tick 2688 checksum 35524
-[PreviewModule] tick 3136 checksum 35297
-[PreviewModule] tick 3584 checksum 34975
-[PreviewModule] tick 4032 checksum 34579
-[PreviewModule] tick 4480 checksum 34331
-[PreviewModule] tick 4928 checksum 34245
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-ProducerLayer                 5000    0.0024    0.0020    0.0110  409936.9
-ProducerLayer                 5000    0.0000    0.0000    0.0010  57471264.0
-ConsumerLayer                 5000    0.0007    0.0000    0.0090  1366120.2
-Network                       5000    0.0000    0.0000    0.0010  56179776.0
---- tick ---                  5000    0.0032                      311856.8
+Network                        500    0.0000    0.0000    0.0010  62500000.0
+--- tick ---                   500    0.0000                      62500000.0
 
 Memory and Filesystem:
-  FS:     358.5GB /  460.4GB ( 77.9% used)
+  FS:     359.2GB /  460.4GB ( 78.0% used)
 
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
-  ProducerLayer                 96 B    1536 B
-  ProducerLayer                 96 B    1536 B
-  ConsumerLayer                136 B     768 B
   Network                       96 B
-  --- total ---                424 B    3840 B
+  --- total ---                 96 B

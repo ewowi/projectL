@@ -285,7 +285,7 @@ public:
     // Pack current pixel output into a binary frame buffer.
     // Returns true and fills buf with [0x01][width LE 2B][height LE 2B][R G B ...]
     // Default: returns false (module has no pixel output).
-    // ConsumerLayer overrides this to expose the blended pixel buffer.
+    // DriverLayer overrides this to expose the blended pixel buffer.
     virtual bool snapshot(std::vector<uint8_t>& /*buf*/) const { return false; }
 
     // Clear all registered controls. Call at the start of setup() when the same
@@ -350,6 +350,7 @@ public:
             controls_[0] = enabledDesc;
         }
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runSetup();
+        onChildrenReady();
     }
     void runLoop() override {
         // Each module controls its own loop independently; children always run their own check.

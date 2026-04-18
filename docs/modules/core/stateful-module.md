@@ -40,7 +40,7 @@ public:
 
     void setInput(const char* key, Module* src) override {
         if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<ProducerLayer*>(src);
+            layer_ = static_cast<EffectsLayer*>(src);
     }
 
     void loadState(JsonObjectConst state) override {
@@ -54,7 +54,7 @@ public:
     // ... setup() / loop() / teardown() as usual
 private:
     uint16_t        width_ = 0;
-    ProducerLayer*  layer_ = nullptr;
+    EffectsLayer*  layer_ = nullptr;
     float           speed_ = 1.0f;
 };
 ```
@@ -91,4 +91,4 @@ Or use the frontend UI's **+ add child** button on any parent card.
 
 - [src/core/StatefulModule.h](https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h)
 - [src/core/Module.h](https://github.com/ewowi/projectMM/blob/main/src/core/Module.h)
-- [docs/design.md — Module Controls and Data Flow](../developer-guide/architecture.md#module-controls-and-data-flow)
+- [docs/design.md — Module Controls and Data Flow](../../developer-guide/architecture.md#module-controls-and-data-flow)

@@ -34,8 +34,8 @@ Returns the full module list: identity, schema (controls with current values), p
 [
   {
     "id": "producer1",
-    "type": "ProducerLayer",
-    "name": "ProducerLayer",
+    "type": "EffectsLayer",
+    "name": "EffectsLayer",
     "category": "layout",
     "parent_id": "",
     "permanent": false,
@@ -84,7 +84,7 @@ Returns the list of registered module type names. Used by the frontend's "add mo
 **Response:** `200 application/json`
 
 ```json
-["ProducerLayer", "ConsumerLayer", "SineEffectModule", "BrightnessModifierModule",
+["EffectsLayer", "DriverLayer", "SineEffectModule", "BrightnessModifierModule",
  "PreviewModule", "SystemStatusModule", "Network", "WifiStaModule",
  "WifiApModule", "EthernetModule"]
 ```

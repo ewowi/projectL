@@ -24,7 +24,7 @@ Release 2 addressed six interconnected gaps across nine sprints:
 - Health check RAM: shared scratch buffer (from Release 1 backlog — each module's `char[64]` health buffer moved to a single Scheduler-owned scratch buffer)
 - Dirty-flag + debounce state save (from [index.md backlog](index.md#backlog))
 - Live control values on page load (from [index.md backlog](index.md#backlog))
-- KvStore spinlock for dual-core safety (from [key-value.md backlog](../modules/key-value.md#backlog))
+- KvStore spinlock for dual-core safety (from [key-value.md backlog](../modules/core/key-value.md#backlog))
 
 **Explicitly deferred to [Release 3](release-03.md):**
 

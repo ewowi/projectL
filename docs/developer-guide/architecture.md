@@ -46,7 +46,7 @@
 src/
   core/        # Scheduler, Module base class, platform-agnostic runtime only
   modules/     # All Modules — both system and application
-    layer/     # Lights-domain: ProducerLayer, ConsumerLayer, RGB, Channel
+    layer/     # Lights-domain: EffectsLayer, DriverLayer, RGB, Channel
     ...        # effects, drivers, previewers, future audio/sensor domains
   platform/    # Platform abstraction layer (PAL)
 ```
@@ -82,10 +82,10 @@ Modules come in two lifecycle kinds — a **scheduling and configuration propert
 
 ```json
 {"modules": [
-  {"id": "producer1", "type": "ProducerLayer",    "core": 1, "props": {"width": 16, "height": 16}},
+  {"id": "producer1", "type": "EffectsLayer",    "core": 1, "props": {"width": 16, "height": 16}},
   {"id": "sine1",     "type": "SineEffectModule", "core": 1, "parent_id": "producer1",
    "props": {"frequency": 1.0}, "inputs": {"layer": "producer1"}},
-  {"id": "consumer1", "type": "ConsumerLayer",    "core": 1, "props": {"width": 16, "height": 16},
+  {"id": "consumer1", "type": "DriverLayer",    "core": 1, "props": {"width": 16, "height": 16},
    "inputs": {"source": "producer1"}},
   {"id": "preview1",  "type": "PreviewModule",    "core": 1, "parent_id": "consumer1",
    "inputs": {"source": "consumer1"}}
@@ -148,7 +148,7 @@ A Module's runtime-configurable state has two sources, kept distinct:
 | Method | Called by | Purpose |
 |---|---|---|
 | `setProps(JsonObjectConst)` | ModuleManager, before `setup()` | Inject construction-time parameters from the `"props"` field |
-| `setInput(key, Module*)` | ModuleManager, before `setup()` | Wire a named data-flow input (e.g. `"layer"` → `ProducerLayer*`) |
+| `setInput(key, Module*)` | ModuleManager, before `setup()` | Wire a named data-flow input (e.g. `"layer"` → `EffectsLayer*`) |
 | `loadState(JsonObjectConst)` | ModuleManager, before `setup()` | Restore persisted controls from `state/<id>.json` |
 | `saveState(JsonObject)` | ModuleManager, on `teardown()` | Serialise current controls to `state/<id>.json` |
 
@@ -205,7 +205,7 @@ The system is designed to host **many modules simultaneously** — a production 
 
 ## Module Hierarchy and Master-Detail {#module-hierarchy-and-master-detail}
 
-Modules are not all equal peers. Some modules *own* others: a ProducerLayer owns its effect modules, a ConsumerLayer owns its drivers, a NetworkManager owns transport modules. This is the **master-detail pattern** carried forward from [MoonLight](https://moonmodules.org/MoonLight/develop/architecture/).
+Modules are not all equal peers. Some modules *own* others: a EffectsLayer owns its effect modules, a DriverLayer owns its drivers, a NetworkManager owns transport modules. This is the **master-detail pattern** carried forward from [MoonLight](https://moonmodules.org/MoonLight/develop/architecture/).
 
 **Design decisions:**
 
@@ -221,22 +221,22 @@ SystemStatusModule          (permanent on all platforms)
 NetworkModule       (present only on WiFi-capable hardware)
   └─ WifiStaModule        (child: station connection)
   └─ WifiApModule         (child: access point)
-ProducerLayer "producer1" (parent, application)
+EffectsLayer "producer1" (parent, application)
   └─ SineEffectModule "sine1"
-ConsumerLayer "consumer1" (parent, application)
+DriverLayer "consumer1" (parent, application)
   └─ PreviewModule "preview1"
 ```
 
 ---
 
-## Layers — ProducerLayer and ConsumerLayer {#layers--producerlayer-and-consumerlayer}
+## Layers — EffectsLayer and DriverLayer {#layers--producerlayer-and-consumerlayer}
 
 A **Layer** is a Module whose job is to own a channels array and mediate bulk data between other Modules. Effects never hold pointers to each other and never allocate their own pixel buffers; they write into, or read from, a Layer.
 
-- **ProducerLayer** — the destination for an effect's output. Owns the pixel buffer. Multiple ProducerLayers can coexist.
-- **ConsumerLayer** — the source for a driver or preview module. Owns its own channels array and, during its `loop()`, blends the channels of all active ProducerLayers into it.
+- **EffectsLayer** — the destination for an effect's output. Owns the pixel buffer. Multiple EffectsLayers can coexist.
+- **DriverLayer** — the source for a driver or preview module. Owns its own channels array and, during its `loop()`, blends the channels of all active EffectsLayers into it.
 
-**Why blending lives on the ConsumerLayer.** It keeps the Scheduler agnostic (no special "blend step" phase) and co-locates the blending logic with the layer that owns the output buffer.
+**Why blending lives on the DriverLayer.** It keeps the Scheduler agnostic (no special "blend step" phase) and co-locates the blending logic with the layer that owns the output buffer.
 
 **Domain scope.** Layers are a lights-domain concept. `RGB` and `Channel` live in the Layer module's files, not in `src/core/`. A future audio or sensor domain introduces its own equivalent.
 
@@ -254,7 +254,7 @@ projectMM adopts a **producer/consumer** model for the hot path:
 
 ### Multi-core Strategy: MoonLight model vs. advanced model {#multi-core-strategy-moonlight-model-vs-advanced-model}
 
-**MoonLight's approach (proven, simpler):** all producer Modules run on Core 1; all consumer Modules run on Core 0. The atomic `Channel*` hand-off between ProducerLayer and ConsumerLayer provides the synchronisation point.
+**MoonLight's approach (proven, simpler):** all producer Modules run on Core 1; all consumer Modules run on Core 0. The atomic `Channel*` hand-off between EffectsLayer and DriverLayer provides the synchronisation point.
 
 **Advanced model (our target):** per-Module `"core"` assignment in `state/modulemanager.json` — any Module can be pinned to any core. The `Scheduler` already stores a `cores_` vector alongside `modules_`; dispatch via `xTaskCreatePinnedToCore` is the next step.
 
@@ -347,7 +347,7 @@ A 25-second heartbeat ping keeps the socket alive and prevents idle-timeout disc
 
 ## Pixel Data Transport {#pixel-data-transport}
 
-For bulk pixel data (ConsumerLayer → frontend WebGL previewer), the runtime sends **binary WebSocket frames**:
+For bulk pixel data (DriverLayer → frontend WebGL previewer), the runtime sends **binary WebSocket frames**:
 
 | Offset | Size | Content |
 |---|---|---|

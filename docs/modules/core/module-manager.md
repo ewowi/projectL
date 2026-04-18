@@ -26,10 +26,10 @@ On `teardown()` it calls `saveAllState()` and keeps modules alive — the Schedu
 
 ```json
 {"modules": [
-  { "id": "producer1", "type": "ProducerLayer",    "core": 1, "props": { "width": 16, "height": 16 } },
+  { "id": "producer1", "type": "EffectsLayer",    "core": 1, "props": { "width": 16, "height": 16 } },
   { "id": "sine1",     "type": "SineEffectModule", "core": 1, "parent_id": "producer1",
     "props": { "frequency": 1.0, "amplitude": 1.0 }, "inputs": { "layer": "producer1" } },
-  { "id": "consumer1", "type": "ConsumerLayer",    "core": 1, "props": { "width": 16, "height": 16 },
+  { "id": "consumer1", "type": "DriverLayer",    "core": 1, "props": { "width": 16, "height": 16 },
     "inputs": { "source": "producer1" } },
   { "id": "preview1",  "type": "PreviewModule",    "core": 1, "parent_id": "consumer1",
     "inputs": { "source": "consumer1" } }
@@ -66,7 +66,7 @@ Log convention: `state/sine1.json -> {...}` means loaded; `state/sine1.json <- {
 
 ```cpp
 // src/modules/ModuleRegistrations.cpp
-REGISTER_MODULE(ProducerLayer)
+REGISTER_MODULE(EffectsLayer)
 REGISTER_MODULE(SineEffectModule)
 // etc.
 ```

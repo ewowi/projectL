@@ -21,6 +21,12 @@ public:
     virtual void loop()     = 0; // required: hot-path work each tick
     virtual void teardown() {}   // override to release resources acquired in setup()
 
+    // Called by StatefulModule::runSetup() after all children have finished their own setup().
+    // Override in parent modules that need to react to children's declared properties
+    // (e.g. DriverLayer reads Layout extents to size its pixel buffer).
+    // Default: no-op.
+    virtual void onChildrenReady() {}
+
     // Timed lifecycle methods — called by the Scheduler at lower frequencies than loop().
     // loop20ms() fires at ~50 Hz (every 20 ms); suitable for UI-rate work.
     // loop1s()   fires at ~1 Hz (every 1 s); suitable for slow polling (health, stats).
@@ -64,7 +70,7 @@ public:
     virtual size_t classSize() const { return 0; }
 
     // Dynamic (heap) footprint allocated in setup() and freed in teardown().
-    // Override in modules that allocate buffers (e.g. ProducerLayer pixel arrays).
+    // Override in modules that allocate buffers (e.g. EffectsLayer pixel arrays).
     // Default returns 0 (no heap allocations).
     virtual size_t heapSize() const { return 0; }
 };

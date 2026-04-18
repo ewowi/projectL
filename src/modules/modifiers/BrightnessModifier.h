@@ -5,22 +5,22 @@
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
 #include "core/KvStore.h"
-#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/EffectsLayer.h"
 
-// BrightnessModifier — writes a sine wave into a ProducerLayer each loop(),
+// BrightnessModifier — writes a sine wave into a EffectsLayer each loop(),
 // scaled by a brightness scalar read from the KV store each tick.
 // The scalar is published by SineEffect under the key "brightness".
 // This module also exposes its own frequency control so the two effects can
 // run at independent rates.
 //
 // frequency: uint8_t 1–20 (integer slider).
-// Wiring: setInput("layer", <ProducerLayer*>) must be called before setup().
+// Wiring: setInput("layer", <EffectsLayer*>) must be called before setup().
 // See docs/modules/brightness-mod-module.md.
 class BrightnessModifierModule : public StatefulModule {
 public:
     BrightnessModifierModule() : layer_(nullptr), frequency_(2) {}
 
-    BrightnessModifierModule(ProducerLayer* layer, uint8_t frequency = 2)
+    BrightnessModifierModule(EffectsLayer* layer, uint8_t frequency = 2)
         : layer_(layer), frequency_(frequency) {}
 
     void setProps(JsonObjectConst props) override {
@@ -29,7 +29,7 @@ public:
 
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<ProducerLayer*>(source);
+            layer_ = static_cast<EffectsLayer*>(source);
     }
 
     void loadState(JsonObjectConst state) override {
@@ -90,7 +90,7 @@ public:
     }
 
 private:
-    ProducerLayer* layer_;
+    EffectsLayer* layer_;
     uint8_t        frequency_;
     uint32_t       tick_ = 0;
 };

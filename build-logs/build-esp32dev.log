@@ -31,26 +31,180 @@ Dependency Graph
 |-- ESPAsyncWebServer @ 3.10.3
 |-- WiFi @ 3.3.7
 Building in release mode
+Compiling .pio/build/esp32dev/libaaa/FS/FS.cpp.o
+Compiling .pio/build/esp32dev/libaaa/FS/vfs_api.cpp.o
+Compiling .pio/build/esp32dev/libbbe/LittleFS/LittleFS.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/PBKDF2_HMACBuilder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA2Builder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA3Builder.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkClient.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkEvents.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkInterface.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkManager.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkServer.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkUdp.cpp.o
+Compiling .pio/build/esp32dev/lib9c8/AsyncTCP/AsyncTCP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/AP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/STA.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFi.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiAP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiGeneric.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiMulti.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiSTA.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiScan.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncEventSource.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncJson.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebHeader.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebServerRequest.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebSocket.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/BackPort_SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/ChunkPrint.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/Middleware.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebAuthentication.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebHandlers.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebRequest.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebResponses.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebServer.cpp.o
+Compiling .pio/build/esp32dev/src/core/Logger.cpp.o
+Compiling .pio/build/esp32dev/src/core/ModuleManager.cpp.o
+Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
+Compiling .pio/build/esp32dev/src/core/TypeRegistry.cpp.o
+Compiling .pio/build/esp32dev/src/main.cpp.o
+Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/ColorFormat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HEXBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HashBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MD5Builder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MacAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/StreamString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/chip-debug-report.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
+In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
+                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-bt.c:30:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
+   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
+      |         ^~~~~~~
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-hosted.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
+In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
+                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-misc.c:29:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
+   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
+      |         ^~~~~~~
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/freertos_stats.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/idf_openthread_mpool_wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
+Archiving .pio/build/esp32dev/libFrameworkArduino.a
+Indexing .pio/build/esp32dev/libFrameworkArduino.a
+Linking .pio/build/esp32dev/firmware.elf
+                            Memory Type Usage Summary                             
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ Flash Code          │       798928 │          │                │               │
+│    .text            │       798928 │          │                │               │
+│ Flash Data          │       242640 │          │                │               │
+│    .rodata          │       242384 │          │                │               │
+│    .appdesc         │          256 │          │                │               │
+│ IRAM                │        83983 │    64.07 │          47089 │        131072 │
+│    .text            │        82955 │    63.29 │                │               │
+│    .vectors         │         1028 │     0.78 │                │               │
+│ DRAM                │        46592 │     37.4 │          77988 │        124580 │
+│    .data            │        24440 │    19.62 │                │               │
+│    .bss             │        22152 │    17.78 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 1149991 bytes (.bin may be padded larger)
+Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
 RAM:   [=         ]  14.2% (used 46592 bytes from 327680 bytes)
-Flash: [========= ]  86.6% (used 1135135 bytes from 1310720 bytes)
-========================= [SUCCESS] Took 3.67 seconds =========================
+Flash: [========= ]  87.7% (used 1149735 bytes from 1310720 bytes)
+Building .pio/build/esp32dev/firmware.bin
+esptool v5.1.2
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+copy_firmware([".pio/build/esp32dev/firmware.bin"], [".pio/build/esp32dev/firmware.elf"])
+[copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
+========================= [SUCCESS] Took 17.04 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:03.666
-========================= 1 succeeded in 00:00:03.666 =========================
-======= [SUCCESS] Took 3.67 seconds =========================
+esp32dev       SUCCESS   00:00:17.045
+========================= 1 succeeded in 00:00:17.045 =========================
+
+│    .vectors         │         1028 │     0.78 │                │               │
+│ DRAM                │        46592 │     37.4 │          77988 │        124580 │
+│    .data            │        24440 │    19.62 │                │               │
+│    .bss             │        22152 │    17.78 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 1149991 bytes (.bin may be padded larger)
+Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  14.2% (used 46592 bytes from 327680 bytes)
+Flash: [========= ]  87.7% (used 1149735 bytes from 1310720 bytes)
+Building .pio/build/esp32dev/firmware.bin
+esptool v5.1.2
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+copy_firmware([".pio/build/esp32dev/firmware.bin"], [".pio/build/esp32dev/firmware.elf"])
+[copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
+========================= [SUCCESS] Took 17.04 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:03.666
-========================= 1 succeeded in 00:00:03.666 =========================
-==> injecting WiFi credentials from secrets/wifi.json
-  ssid: MoonModules
-==> build LittleFS image [esp32dev]
+esp32dev       SUCCESS   00:00:17.045
+========================= 1 succeeded in 00:00:17.045 =========================
+==> flash firmware [esp32dev on /dev/cu.usbserial-20213431]
 Processing esp32dev (board: esp32dev; platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.37/platform-espressif32.zip; framework: arduino)
 --------------------------------------------------------------------------------
 Processing esp32dev (board: esp32dev; platform: https://github.com/pioarduino/platform-espressif32/releases/download/55.03.37/platform-espressif32.zip; framework: arduino)
@@ -70,29 +224,29 @@ Git hooks configured: .githooks
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
 PLATFORM: Espressif 32 (55.3.37) > Espressif ESP32 Dev Module
 HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
+PACKAGES: 
+ - contrib-piohome @ 3.4.4 
 PLATFORM: Espressif 32 (55.3.37) > Espressif ESP32 Dev Module
 HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
 DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
 PACKAGES: 
  - contrib-piohome @ 3.4.4 
  - framework-arduinoespressif32 @ 3.3.7 
-DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
-PACKAGES: 
- - contrib-piohome @ 3.4.4 
+ - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
+ - tool-esp-rom-elfs @ 2024.10.11 
+ - tool-esptoolpy @ 5.1.2 
  - framework-arduinoespressif32 @ 3.3.7 
  - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
  - tool-esp-rom-elfs @ 2024.10.11 
  - tool-esptoolpy @ 5.1.2 
  - toolchain-xtensa-esp-elf @ 14.2.0+20251107
- - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
- - tool-esp-rom-elfs @ 2024.10.11 
- - tool-esptoolpy @ 5.1.2 
  - toolchain-xtensa-esp-elf @ 14.2.0+20251107
 LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
-LDF Modes: Finder ~ off, Compatibility ~ strict
+LDF Modes: Finder ~ chain, Compatibility ~ strict
 LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
-LDF Modes: Finder ~ off, Compatibility ~ strict
+LDF Modes: Finder ~ chain, Compatibility ~ strict
 Library Manager: Installing ESP32Async/ESPAsyncWebServer#v3.10.3
 Library Manager: Installing ESP32Async/ESPAsyncWebServer#v3.10.3
 Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
@@ -109,203 +263,752 @@ Dependency Graph
 Dependency Graph
 |-- ArduinoJson @ 7.4.3
 |-- ArduinoJson @ 7.4.3
+|-- LittleFS @ 3.3.7
+|-- LittleFS @ 3.3.7
+|-- ESPAsyncWebServer @ 3.10.3
+|-- ESPAsyncWebServer @ 3.10.3
+|-- WiFi @ 3.3.7
+|-- WiFi @ 3.3.7
 Building in release mode
 Building in release mode
-Building FS image from 'data' directory to .pio/build/esp32dev/littlefs.bin
-Building FS image from 'data' directory to .pio/build/esp32dev/littlefs.bin
-========================= [SUCCESS] Took 1.28 seconds =========================
-========================= [SUCCESS] Took 1.28 seconds =========================
-
-
-Environment    Status    Duration
--------------  --------  ------------
-esp32dev       SUCCESS   00:00:01.276
-Environment    Status    Duration
--------------  --------  ------------
-esp32dev       SUCCESS   00:00:01.276
-========================= 1 succeeded in 00:00:01.276 =========================
-========================= 1 succeeded in 00:00:01.276 =========================
-==> detected chip: esp32
-==> flash LittleFS + firmware [esp32dev on /dev/cu.usbserial-20213431] (no-stub, BL=0x1000)
-Warning: DEPRECATED: 'esptool.py' is deprecated. Please use 'esptool' instead. The '.py' suffix will be removed in a future major release.
+Compiling .pio/build/esp32dev/libaaa/FS/FS.cpp.o
+Compiling .pio/build/esp32dev/libaaa/FS/FS.cpp.o
+Compiling .pio/build/esp32dev/libaaa/FS/vfs_api.cpp.o
+Compiling .pio/build/esp32dev/libaaa/FS/vfs_api.cpp.o
+Compiling .pio/build/esp32dev/libbbe/LittleFS/LittleFS.cpp.o
+Compiling .pio/build/esp32dev/libbbe/LittleFS/LittleFS.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/PBKDF2_HMACBuilder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/PBKDF2_HMACBuilder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA2Builder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA2Builder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA3Builder.cpp.o
+Compiling .pio/build/esp32dev/libf44/Hash/SHA3Builder.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkClient.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkClient.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkEvents.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkEvents.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkInterface.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkInterface.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkManager.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkManager.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkServer.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkServer.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkUdp.cpp.o
+Compiling .pio/build/esp32dev/lib286/Network/NetworkUdp.cpp.o
+Compiling .pio/build/esp32dev/lib9c8/AsyncTCP/AsyncTCP.cpp.o
+Compiling .pio/build/esp32dev/lib9c8/AsyncTCP/AsyncTCP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/AP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/AP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/STA.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/STA.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFi.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFi.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiAP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiAP.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiGeneric.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiGeneric.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiMulti.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiMulti.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiSTA.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiSTA.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiScan.cpp.o
+Compiling .pio/build/esp32dev/lib2e3/WiFi/WiFiScan.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncEventSource.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncEventSource.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncJson.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncJson.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebHeader.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebHeader.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebServerRequest.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebServerRequest.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebSocket.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/AsyncWebSocket.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/BackPort_SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/BackPort_SHA1Builder.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/ChunkPrint.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/ChunkPrint.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/Middleware.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/Middleware.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebAuthentication.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebAuthentication.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebHandlers.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebHandlers.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebRequest.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebRequest.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebResponses.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebResponses.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebServer.cpp.o
+Compiling .pio/build/esp32dev/lib92b/ESPAsyncWebServer/WebServer.cpp.o
+Compiling .pio/build/esp32dev/src/core/Logger.cpp.o
+Compiling .pio/build/esp32dev/src/core/Logger.cpp.o
+Compiling .pio/build/esp32dev/src/core/ModuleManager.cpp.o
+Compiling .pio/build/esp32dev/src/core/ModuleManager.cpp.o
+Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
+Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
+Compiling .pio/build/esp32dev/src/core/TypeRegistry.cpp.o
+Compiling .pio/build/esp32dev/src/core/TypeRegistry.cpp.o
+Compiling .pio/build/esp32dev/src/main.cpp.o
+Compiling .pio/build/esp32dev/src/main.cpp.o
+Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
+Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/ColorFormat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/ColorFormat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HEXBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HEXBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HWCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HardwareSerial.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HashBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/HashBuilder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/IPAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MD5Builder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MD5Builder.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MacAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/MacAddress.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/StreamString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/StreamString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USB.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBCDC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/USBMSC.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WMath.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/WString.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/base64.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/cbuf.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/chip-debug-report.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/chip-debug-report.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
+In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
+                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-bt.c:30:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
+   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
+      |         ^~~~~~~
+In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
+                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-bt.c:30:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
+   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
+      |         ^~~~~~~
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-hosted.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-hosted.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-slave.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-ledc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
+In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
+                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-misc.c:29:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
+   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
+      |         ^~~~~~~
+In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
+                 from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-misc.c:29:
+/Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
+   18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
+      |         ^~~~~~~
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-time.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-timer.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-tinyusb.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch-ng.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-touch.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-uart.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/firmware_msc_fat.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/freertos_stats.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/freertos_stats.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/idf_openthread_mpool_wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/idf_openthread_mpool_wrapper.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cdecode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/libb64/cencode.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/main.cpp.o
+Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/stdlib_noniso.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_pulse.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/wiring_shift.c.o
+Archiving .pio/build/esp32dev/libFrameworkArduino.a
+Archiving .pio/build/esp32dev/libFrameworkArduino.a
+Indexing .pio/build/esp32dev/libFrameworkArduino.a
+Indexing .pio/build/esp32dev/libFrameworkArduino.a
+Linking .pio/build/esp32dev/firmware.elf
+Linking .pio/build/esp32dev/firmware.elf
+                            Memory Type Usage Summary                             
+                            Memory Type Usage Summary                             
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ Flash Code          │       798928 │          │                │               │
+│    .text            │       798928 │          │                │               │
+┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
+┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ Flash Code          │       798928 │          │                │               │
+│    .text            │       798928 │          │                │               │
+│ Flash Data          │       242640 │          │                │               │
+│ Flash Data          │       242640 │          │                │               │
+│    .rodata          │       242384 │          │                │               │
+│    .appdesc         │          256 │          │                │               │
+│ IRAM                │        83983 │    64.07 │          47089 │        131072 │
+│    .text            │        82955 │    63.29 │                │               │
+│    .vectors         │         1028 │     0.78 │                │               │
+│ DRAM                │        46592 │     37.4 │          77988 │        124580 │
+│    .data            │        24440 │    19.62 │                │               │
+│    .bss             │        22152 │    17.78 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+│    .rodata          │       242384 │          │                │               │
+│    .appdesc         │          256 │          │                │               │
+│ IRAM                │        83983 │    64.07 │          47089 │        131072 │
+│    .text            │        82955 │    63.29 │                │               │
+│    .vectors         │         1028 │     0.78 │                │               │
+│ DRAM                │        46592 │     37.4 │          77988 │        124580 │
+│    .data            │        24440 │    19.62 │                │               │
+│    .bss             │        22152 │    17.78 │                │               │
+└─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
+Total image size: 1149991 bytes (.bin may be padded larger)
+Total image size: 1149991 bytes (.bin may be padded larger)
+Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
+Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Retrieving maximum program size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Checking size .pio/build/esp32dev/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  14.2% (used 46592 bytes from 327680 bytes)
+RAM:   [=         ]  14.2% (used 46592 bytes from 327680 bytes)
+Flash: [========= ]  87.7% (used 1149735 bytes from 1310720 bytes)
+Flash: [========= ]  87.7% (used 1149735 bytes from 1310720 bytes)
+Building .pio/build/esp32dev/firmware.bin
+Building .pio/build/esp32dev/firmware.bin
+esptool v5.1.2
+Creating ESP32 image...
+esptool v5.1.2
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+copy_firmware([".pio/build/esp32dev/firmware.bin"], [".pio/build/esp32dev/firmware.elf"])
+copy_firmware([".pio/build/esp32dev/firmware.bin"], [".pio/build/esp32dev/firmware.elf"])
+[copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
+[copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
+Configuring upload protocol...
+Configuring upload protocol...
+AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
+AVAILABLE: cmsis-dap, esp-bridge, esp-prog, espota, esptool, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+CURRENT: upload_protocol = esptool
+Looking for upload port...
+Uploading .pio/build/esp32dev/firmware.bin
+Uploading .pio/build/esp32dev/firmware.bin
 esptool v5.1.2
 Serial port /dev/cu.usbserial-20213431:
-Connecting......
+esptool v5.1.2
+Serial port /dev/cu.usbserial-20213431:
+Connecting....
+Connecting....
 Connected to ESP32 on /dev/cu.usbserial-20213431:
 Chip type:          ESP32-D0WD-V3 (revision v3.1)
+Connected to ESP32 on /dev/cu.usbserial-20213431:
+Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
+Chip type:          ESP32-D0WD-V3 (revision v3.1)
+Crystal frequency:  40MHz
+MAC:                24:dc:c3:a0:c1:bc
+
+Uploading stub flasher...
 Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 Crystal frequency:  40MHz
 MAC:                24:dc:c3:a0:c1:bc
 
+Uploading stub flasher...
+Running stub flasher...
+Running stub flasher...
+Stub flasher running.
 Changing baud rate to 460800...
 Changed.
 
-Enabling default SPI flash mode...
 Configuring flash size...
 Auto-detected flash size: 4MB
-Flash will be erased from 0x00290000 to 0x003effff...
 Flash will be erased from 0x00001000 to 0x00006fff...
 Flash will be erased from 0x00008000 to 0x00008fff...
 Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x00125fff...
-Erasing flash...
-Took 1.31s to erase flash block.
-Wrote 1441792 bytes at 0x00290000 in 51.5 seconds (223.9 kbit/s).
-Hash of data verified.
-Erasing flash...
+Flash will be erased from 0x00010000 to 0x00128fff...
 SHA digest in image updated.
-Took 0.05s to erase flash block.
-Wrote 23552 bytes at 0x00001000 in 0.9 seconds (214.7 kbit/s).
-Hash of data verified.
-Erasing flash...
-Took 0.02s to erase flash block.
-Wrote 3072 bytes at 0x00008000 in 0.1 seconds (227.2 kbit/s).
-Hash of data verified.
-Erasing flash...
-Took 0.03s to erase flash block.
-Wrote 8192 bytes at 0x0000e000 in 0.3 seconds (223.6 kbit/s).
-Hash of data verified.
-Erasing flash...
-Took 1.24s to erase flash block.
-Wrote 1135616 bytes at 0x00010000 in 42.0 seconds (216.4 kbit/s).
-Hash of data verified.
-
-Hard resetting via RTS pin...
-Warning: DEPRECATED: 'esptool.py' is deprecated. Please use 'esptool' instead. The '.py' suffix will be removed in a future major release.
-esptool v5.1.2
-Serial port /dev/cu.usbserial-20213431:
-Connecting......
-Connected to ESP32 on /dev/cu.usbserial-20213431:
-Chip type:          ESP32-D0WD-V3 (revision v3.1)
-Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
-Crystal frequency:  40MHz
-MAC:                24:dc:c3:a0:c1:bc
-
+Compressed 23552 bytes to 15145...
+Stub flasher running.
 Changing baud rate to 460800...
 Changed.
 
-Enabling default SPI flash mode...
 Configuring flash size...
 Auto-detected flash size: 4MB
-Flash will be erased from 0x00290000 to 0x003effff...
 Flash will be erased from 0x00001000 to 0x00006fff...
 Flash will be erased from 0x00008000 to 0x00008fff...
 Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x00125fff...
-Erasing flash...
-Took 1.31s to erase flash block.
-Wrote 1441792 bytes at 0x00290000 in 51.5 seconds (223.9 kbit/s).
-Hash of data verified.
-Erasing flash...
+Flash will be erased from 0x00010000 to 0x00128fff...
 SHA digest in image updated.
-Took 0.05s to erase flash block.
-Wrote 23552 bytes at 0x00001000 in 0.9 seconds (214.7 kbit/s).
+Compressed 23552 bytes to 15145...
+
+Writing at 0x00001000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/15145 bytes... 
+
+Writing at 0x00001000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/15145 bytes... 
+
+Writing at 0x00006c00 [██████████████████████████████] 100.0% 15145/15145 bytes... 
+
+Writing at 0x00006c00 [██████████████████████████████] 100.0% 15145/15145 bytes... 
+Wrote 23552 bytes (15145 compressed) at 0x00001000 in 0.5 seconds (364.4 kbit/s).
 Hash of data verified.
-Erasing flash...
-Took 0.02s to erase flash block.
-Wrote 3072 bytes at 0x00008000 in 0.1 seconds (227.2 kbit/s).
+Compressed 3072 bytes to 146...
+Wrote 23552 bytes (15145 compressed) at 0x00001000 in 0.5 seconds (364.4 kbit/s).
 Hash of data verified.
-Erasing flash...
-Took 0.03s to erase flash block.
-Wrote 8192 bytes at 0x0000e000 in 0.3 seconds (223.6 kbit/s).
+Compressed 3072 bytes to 146...
+
+Writing at 0x00008000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/146 bytes... 
+
+Writing at 0x00008000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/146 bytes... 
+
+Writing at 0x00008c00 [██████████████████████████████] 100.0% 146/146 bytes... 
+
+Writing at 0x00008c00 [██████████████████████████████] 100.0% 146/146 bytes... 
+Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (990.9 kbit/s).
 Hash of data verified.
-Erasing flash...
-Took 1.24s to erase flash block.
-Wrote 1135616 bytes at 0x00010000 in 42.0 seconds (216.4 kbit/s).
+Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (990.9 kbit/s).
+Hash of data verified.
+Compressed 8192 bytes to 47...
+Compressed 8192 bytes to 47...
+
+
+Writing at 0x0000e000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/47 bytes... 
+Writing at 0x0000e000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/47 bytes... 
+
+Writing at 0x00010000 [██████████████████████████████] 100.0% 47/47 bytes... 
+
+Writing at 0x00010000 [██████████████████████████████] 100.0% 47/47 bytes... 
+Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.0 seconds (1619.3 kbit/s).
+Hash of data verified.
+Compressed 1150144 bytes to 705407...
+Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.0 seconds (1619.3 kbit/s).
+Hash of data verified.
+Compressed 1150144 bytes to 705407...
+
+Writing at 0x00010000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/705407 bytes... 
+
+Writing at 0x00010000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/705407 bytes... 
+
+Writing at 0x0001cc83 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   2.3% 16384/705407 bytes... 
+
+Writing at 0x0001cc83 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   2.3% 16384/705407 bytes... 
+
+Writing at 0x00029224 [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   4.6% 32768/705407 bytes... 
+
+Writing at 0x00029224 [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   4.6% 32768/705407 bytes... 
+
+Writing at 0x00035f5d [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   7.0% 49152/705407 bytes... 
+
+Writing at 0x00035f5d [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   7.0% 49152/705407 bytes... 
+
+Writing at 0x0003d817 [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   9.3% 65536/705407 bytes... 
+
+Writing at 0x0003d817 [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   9.3% 65536/705407 bytes... 
+
+Writing at 0x000506a9 [███░░░░░░░░░░░░░░░░░░░░░░░░░░░]  11.6% 81920/705407 bytes... 
+
+Writing at 0x000506a9 [███░░░░░░░░░░░░░░░░░░░░░░░░░░░]  11.6% 81920/705407 bytes... 
+
+Writing at 0x000565cf [████░░░░░░░░░░░░░░░░░░░░░░░░░░]  13.9% 98304/705407 bytes... 
+
+Writing at 0x000565cf [████░░░░░░░░░░░░░░░░░░░░░░░░░░]  13.9% 98304/705407 bytes... 
+
+Writing at 0x0005c2d2 [████░░░░░░░░░░░░░░░░░░░░░░░░░░]  16.3% 114688/705407 bytes... 
+
+Writing at 0x0005c2d2 [████░░░░░░░░░░░░░░░░░░░░░░░░░░]  16.3% 114688/705407 bytes... 
+
+Writing at 0x000623f6 [█████░░░░░░░░░░░░░░░░░░░░░░░░░]  18.6% 131072/705407 bytes... 
+
+Writing at 0x000623f6 [█████░░░░░░░░░░░░░░░░░░░░░░░░░]  18.6% 131072/705407 bytes... 
+
+Writing at 0x00067fdb [██████░░░░░░░░░░░░░░░░░░░░░░░░]  20.9% 147456/705407 bytes... 
+
+Writing at 0x00067fdb [██████░░░░░░░░░░░░░░░░░░░░░░░░]  20.9% 147456/705407 bytes... 
+
+Writing at 0x0006e188 [██████░░░░░░░░░░░░░░░░░░░░░░░░]  23.2% 163840/705407 bytes... 
+
+Writing at 0x0006e188 [██████░░░░░░░░░░░░░░░░░░░░░░░░]  23.2% 163840/705407 bytes... 
+
+Writing at 0x00073cb7 [███████░░░░░░░░░░░░░░░░░░░░░░░]  25.5% 180224/705407 bytes... 
+
+Writing at 0x00073cb7 [███████░░░░░░░░░░░░░░░░░░░░░░░]  25.5% 180224/705407 bytes... 
+
+Writing at 0x000794c3 [████████░░░░░░░░░░░░░░░░░░░░░░]  27.9% 196608/705407 bytes... 
+
+Writing at 0x000794c3 [████████░░░░░░░░░░░░░░░░░░░░░░]  27.9% 196608/705407 bytes... 
+
+Writing at 0x0007edf3 [█████████░░░░░░░░░░░░░░░░░░░░░]  30.2% 212992/705407 bytes... 
+
+Writing at 0x0007edf3 [█████████░░░░░░░░░░░░░░░░░░░░░]  30.2% 212992/705407 bytes... 
+
+Writing at 0x000846ff [█████████░░░░░░░░░░░░░░░░░░░░░]  32.5% 229376/705407 bytes... 
+
+Writing at 0x000846ff [█████████░░░░░░░░░░░░░░░░░░░░░]  32.5% 229376/705407 bytes... 
+
+Writing at 0x00089b72 [██████████░░░░░░░░░░░░░░░░░░░░]  34.8% 245760/705407 bytes... 
+
+Writing at 0x00089b72 [██████████░░░░░░░░░░░░░░░░░░░░]  34.8% 245760/705407 bytes... 
+
+Writing at 0x0008f3d9 [███████████░░░░░░░░░░░░░░░░░░░]  37.2% 262144/705407 bytes... 
+
+Writing at 0x0008f3d9 [███████████░░░░░░░░░░░░░░░░░░░]  37.2% 262144/705407 bytes... 
+
+Writing at 0x000948ff [███████████░░░░░░░░░░░░░░░░░░░]  39.5% 278528/705407 bytes... 
+
+Writing at 0x000948ff [███████████░░░░░░░░░░░░░░░░░░░]  39.5% 278528/705407 bytes... 
+
+Writing at 0x0009a22b [████████████░░░░░░░░░░░░░░░░░░]  41.8% 294912/705407 bytes... 
+
+Writing at 0x0009a22b [████████████░░░░░░░░░░░░░░░░░░]  41.8% 294912/705407 bytes... 
+
+Writing at 0x0009f9b5 [█████████████░░░░░░░░░░░░░░░░░]  44.1% 311296/705407 bytes... 
+
+Writing at 0x0009f9b5 [█████████████░░░░░░░░░░░░░░░░░]  44.1% 311296/705407 bytes... 
+
+Writing at 0x000a4c04 [█████████████░░░░░░░░░░░░░░░░░]  46.5% 327680/705407 bytes... 
+
+Writing at 0x000a4c04 [█████████████░░░░░░░░░░░░░░░░░]  46.5% 327680/705407 bytes... 
+
+Writing at 0x000aa026 [██████████████░░░░░░░░░░░░░░░░]  48.8% 344064/705407 bytes... 
+
+Writing at 0x000aa026 [██████████████░░░░░░░░░░░░░░░░]  48.8% 344064/705407 bytes... 
+
+Writing at 0x000afa1f [███████████████░░░░░░░░░░░░░░░]  51.1% 360448/705407 bytes... 
+
+Writing at 0x000afa1f [███████████████░░░░░░░░░░░░░░░]  51.1% 360448/705407 bytes... 
+
+Writing at 0x000b4a57 [████████████████░░░░░░░░░░░░░░]  53.4% 376832/705407 bytes... 
+
+Writing at 0x000b4a57 [████████████████░░░░░░░░░░░░░░]  53.4% 376832/705407 bytes... 
+
+Writing at 0x000ba1f8 [████████████████░░░░░░░░░░░░░░]  55.7% 393216/705407 bytes... 
+
+Writing at 0x000ba1f8 [████████████████░░░░░░░░░░░░░░]  55.7% 393216/705407 bytes... 
+
+Writing at 0x000bfa7d [█████████████████░░░░░░░░░░░░░]  58.1% 409600/705407 bytes... 
+
+Writing at 0x000bfa7d [█████████████████░░░░░░░░░░░░░]  58.1% 409600/705407 bytes... 
+
+Writing at 0x000c56e1 [██████████████████░░░░░░░░░░░░]  60.4% 425984/705407 bytes... 
+
+Writing at 0x000c56e1 [██████████████████░░░░░░░░░░░░]  60.4% 425984/705407 bytes... 
+
+Writing at 0x000caea9 [██████████████████░░░░░░░░░░░░]  62.7% 442368/705407 bytes... 
+
+Writing at 0x000caea9 [██████████████████░░░░░░░░░░░░]  62.7% 442368/705407 bytes... 
+
+Writing at 0x000d033c [███████████████████░░░░░░░░░░░]  65.0% 458752/705407 bytes... 
+
+Writing at 0x000d033c [███████████████████░░░░░░░░░░░]  65.0% 458752/705407 bytes... 
+
+Writing at 0x000d5f2f [████████████████████░░░░░░░░░░]  67.4% 475136/705407 bytes... 
+
+Writing at 0x000d5f2f [████████████████████░░░░░░░░░░]  67.4% 475136/705407 bytes... 
+
+
+Writing at 0x000dbac6 [████████████████████░░░░░░░░░░]  69.7% 491520/705407 bytes... 
+Writing at 0x000dbac6 [████████████████████░░░░░░░░░░]  69.7% 491520/705407 bytes... 
+
+Writing at 0x000e12cd [█████████████████████░░░░░░░░░]  72.0% 507904/705407 bytes... 
+
+Writing at 0x000e12cd [█████████████████████░░░░░░░░░]  72.0% 507904/705407 bytes... 
+
+Writing at 0x000e69f7 [██████████████████████░░░░░░░░]  74.3% 524288/705407 bytes... 
+
+Writing at 0x000e69f7 [██████████████████████░░░░░░░░]  74.3% 524288/705407 bytes... 
+
+Writing at 0x000ec4bf [██████████████████████░░░░░░░░]  76.6% 540672/705407 bytes... 
+
+Writing at 0x000ec4bf [██████████████████████░░░░░░░░]  76.6% 540672/705407 bytes... 
+
+Writing at 0x000f23d3 [███████████████████████░░░░░░░]  79.0% 557056/705407 bytes... 
+
+Writing at 0x000f23d3 [███████████████████████░░░░░░░]  79.0% 557056/705407 bytes... 
+
+Writing at 0x000f7ee9 [████████████████████████░░░░░░]  81.3% 573440/705407 bytes... 
+
+Writing at 0x000f7ee9 [████████████████████████░░░░░░]  81.3% 573440/705407 bytes... 
+
+Writing at 0x000fe0e0 [█████████████████████████░░░░░]  83.6% 589824/705407 bytes... 
+
+Writing at 0x000fe0e0 [█████████████████████████░░░░░]  83.6% 589824/705407 bytes... 
+
+Writing at 0x00106914 [█████████████████████████░░░░░]  85.9% 606208/705407 bytes... 
+
+Writing at 0x00106914 [█████████████████████████░░░░░]  85.9% 606208/705407 bytes... 
+
+Writing at 0x0010bdbf [██████████████████████████░░░░]  88.3% 622592/705407 bytes... 
+
+Writing at 0x0010bdbf [██████████████████████████░░░░]  88.3% 622592/705407 bytes... 
+
+Writing at 0x0011128a [███████████████████████████░░░]  90.6% 638976/705407 bytes... 
+
+Writing at 0x0011128a [███████████████████████████░░░]  90.6% 638976/705407 bytes... 
+
+Writing at 0x00117521 [███████████████████████████░░░]  92.9% 655360/705407 bytes... 
+
+Writing at 0x00117521 [███████████████████████████░░░]  92.9% 655360/705407 bytes... 
+
+Writing at 0x0011cfac [████████████████████████████░░]  95.2% 671744/705407 bytes... 
+
+Writing at 0x0011cfac [████████████████████████████░░]  95.2% 671744/705407 bytes... 
+
+Writing at 0x00122875 [█████████████████████████████░]  97.6% 688128/705407 bytes... 
+
+Writing at 0x00122875 [█████████████████████████████░]  97.6% 688128/705407 bytes... 
+
+Writing at 0x00128828 [█████████████████████████████░]  99.9% 704512/705407 bytes... 
+
+Writing at 0x00128828 [█████████████████████████████░]  99.9% 704512/705407 bytes... 
+
+Writing at 0x00128cc0 [██████████████████████████████] 100.0% 705407/705407 bytes... 
+
+Writing at 0x00128cc0 [██████████████████████████████] 100.0% 705407/705407 bytes... 
+Wrote 1150144 bytes (705407 compressed) at 0x00010000 in 18.4 seconds (501.0 kbit/s).
+Hash of data verified.
+
+Wrote 1150144 bytes (705407 compressed) at 0x00010000 in 18.4 seconds (501.0 kbit/s).
+Hard resetting via RTS pin...
 Hash of data verified.
 
 Hard resetting via RTS pin...
+========================= [SUCCESS] Took 40.45 seconds =========================
+========================= [SUCCESS] Took 40.45 seconds =========================
+
+
+Environment    Status    Duration
+-------------  --------  ------------
+esp32dev       SUCCESS   00:00:40.455
+Environment    Status    Duration
+-------------  --------  ------------
+esp32dev       SUCCESS   00:00:40.455
+========================= 1 succeeded in 00:00:40.455 =========================
+========================= 1 succeeded in 00:00:40.455 =========================
 ==> monitor: capturing 200 lines -> build-logs/run-esp32dev.log
 Serial open, waiting for output...
-[WifiSta] connected ssid=MoonModules ip=192.168.1.234
 [WsServer] client #1 connected
-[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       7639    0.0042    0.0010    0.4700  240114.4
---- tick ---                  7639    0.0042                      240114.4
+Network                       4906    0.0037    0.0010    0.5110  269161.1
+SystemStatus                  4906    0.0011    0.0000    0.0830  896236.8
+EffectsLayer                  4906    0.0101    0.0040    0.2970   99105.1
+DriverLayer                   4906    0.0302    0.0280    0.2980   33066.0
+EffectsLayer                  4906    0.0669    0.0450    0.5140   14941.0
+--- tick ---                  4906    0.1121                        8921.1
 Memory and Filesystem:
-  RAM:    133.4KB /  324.6KB ( 41.1% used)
-  FS:      16.0KB /    1.4MB (  1.1% used)
+  RAM:    141.7KB /  324.6KB ( 43.7% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  EffectsLayer                  92 B     600 B
+  DriverLayer                   80 B     300 B
+  EffectsLayer                  92 B     600 B
+  --- total ---                672 B    1500 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-C1BC
-[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32dev
+HEALTH module=SystemStatus fps=449.0 heap_free_kb=182.9 uptime_s=8 temp=60.0
+HEALTH module=LinesEffect bpm=60 beat=47054
+HEALTH module=GridLayout width=10 height=10 depth=1
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=3216
+[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      16365    0.0054    0.0010    0.4700  186122.4
---- tick ---                 16365    0.0054                      186122.4
+Network                      10015    0.0041    0.0010    0.5110  243448.9
+SystemStatus                 10015    0.0013    0.0000    0.0830  790075.7
+EffectsLayer                 10015    0.0126    0.0040    0.3330   79124.9
+DriverLayer                  10015    0.0309    0.0280    0.3650   32313.5
+EffectsLayer                 10015    0.0736    0.0450    0.5140   13586.1
+--- tick ---                 10015    0.1226                        8159.1
 Memory and Filesystem:
-  RAM:    133.4KB /  324.6KB ( 41.1% used)
-  FS:      16.0KB /    1.4MB (  1.1% used)
+  RAM:    141.8KB /  324.6KB ( 43.7% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  EffectsLayer                  92 B     600 B
+  DriverLayer                   80 B     300 B
+  EffectsLayer                  92 B     600 B
+  --- total ---                672 B    1500 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-C1BC
-[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32dev
+HEALTH module=SystemStatus fps=456.6 heap_free_kb=175.5 uptime_s=18 temp=61.1
+HEALTH module=LinesEffect bpm=60 beat=46529
+HEALTH module=GridLayout width=10 height=10 depth=1
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=3720
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      25147    0.0057    0.0010    0.4700  176713.2
---- tick ---                 25147    0.0057                      176713.2
+Network                      15096    0.0043    0.0010    0.5110  235169.5
+SystemStatus                 15096    0.0013    0.0000    0.0830  758097.8
+EffectsLayer                 15096    0.0137    0.0040    0.3330   72806.5
+DriverLayer                  15096    0.0312    0.0280    0.3820   32005.8
+EffectsLayer                 15096    0.0764    0.0440    0.5140   13085.8
+--- tick ---                 15096    0.1270                        7875.9
 Memory and Filesystem:
-  RAM:    133.4KB /  324.6KB ( 41.1% used)
-  FS:      16.0KB /    1.4MB (  1.1% used)
+  RAM:    141.8KB /  324.6KB ( 43.7% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  EffectsLayer                  92 B     600 B
+  DriverLayer                   80 B     300 B
+  EffectsLayer                  92 B     600 B
+  --- total ---                672 B    1500 B
+[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-C1BC
-[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32dev
+HEALTH module=SystemStatus fps=450.0 heap_free_kb=170.1 uptime_s=29 temp=61.1
+HEALTH module=LinesEffect bpm=60 beat=46529
+HEALTH module=GridLayout width=10 height=10 depth=1
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=4575
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      33877    0.0059    0.0010    0.4700  170708.0
---- tick ---                 33877    0.0059                      170708.0
+Network                      20225    0.0043    0.0010    0.5110  233642.2
+SystemStatus                 20225    0.0013    0.0000    0.0830  744579.0
+EffectsLayer                 20225    0.0142    0.0040    0.3330   70301.9
+DriverLayer                  20225    0.0314    0.0280    0.3820   31851.6
+EffectsLayer                 20225    0.0780    0.0440    0.5140   12828.7
+--- tick ---                 20225    0.1292                        7740.3
 Memory and Filesystem:
-  RAM:    135.8KB /  324.6KB ( 41.8% used)
-  FS:      16.0KB /    1.4MB (  1.1% used)
+  RAM:    141.8KB /  324.6KB ( 43.7% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  EffectsLayer                  92 B     600 B
+  DriverLayer                   80 B     300 B
+  EffectsLayer                  92 B     600 B
+  --- total ---                672 B    1500 B
+[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-C1BC
-[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32dev
+HEALTH module=SystemStatus fps=451.6 heap_free_kb=180.9 uptime_s=39 temp=61.1
+HEALTH module=LinesEffect bpm=60 beat=46988
+HEALTH module=GridLayout width=10 height=10 depth=1
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=3063
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      42637    0.0060    0.0010    0.4700  167120.0
---- tick ---                 42637    0.0060                      167120.0
+Network                      25325    0.0043    0.0010    0.5110  232497.3
+SystemStatus                 25325    0.0014    0.0000    0.0830  738596.6
+EffectsLayer                 25325    0.0145    0.0040    0.3330   68864.5
+DriverLayer                  25325    0.0315    0.0280    0.3820   31752.5
+EffectsLayer                 25325    0.0787    0.0440    0.5140   12712.9
+--- tick ---                 25325    0.1303                        7672.8
 Memory and Filesystem:
-  RAM:    133.4KB /  324.6KB ( 41.1% used)
-  FS:      16.0KB /    1.4MB (  1.1% used)
+  RAM:    141.8KB /  324.6KB ( 43.7% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  EffectsLayer                  92 B     600 B
+  DriverLayer                   80 B     300 B
+  EffectsLayer                  92 B     600 B
+  --- total ---                672 B    1500 B
+[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-C1BC
-[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32dev
+HEALTH module=SystemStatus fps=449.6 heap_free_kb=175.6 uptime_s=49 temp=61.7
+HEALTH module=LinesEffect bpm=60 beat=46595
+HEALTH module=GridLayout width=10 height=10 depth=1
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=3960
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      51378    0.0060    0.0010    0.4700  165322.7
---- tick ---                 51378    0.0060                      165322.7
+Network                      30380    0.0043    0.0010    0.5110  230886.1
+SystemStatus                 30380    0.0014    0.0000    0.0910  733090.4
+EffectsLayer                 30380    0.0147    0.0040    0.3650   67796.9
+DriverLayer                  30380    0.0316    0.0280    0.3940   31667.2
+EffectsLayer                 30380    0.0794    0.0440    4.1090   12598.6
+--- tick ---                 30380    0.1314                        7610.5
 Memory and Filesystem:
-  RAM:    133.4KB /  324.6KB ( 41.1% used)
-  FS:      16.0KB /    1.4MB (  1.1% used)
+  RAM:    141.8KB /  324.6KB ( 43.7% used)
+  FS:      20.0KB /    1.4MB (  1.4% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  EffectsLayer                  92 B     600 B
+  DriverLayer                   80 B     300 B
+  EffectsLayer                  92 B     600 B
+  --- total ---                672 B    1500 B
+[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
 
 Done. Output saved to build-logs/run-esp32dev.log

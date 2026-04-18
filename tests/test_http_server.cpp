@@ -20,13 +20,13 @@
 #include "core/Scheduler.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/modifiers/BrightnessModifier.h"
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
 
 // ---- category() in schema output --------------------------------------------
 
 TEST_CASE("SineEffectModule - getSchema includes category 'effect'") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;
@@ -44,7 +44,7 @@ TEST_CASE("SineEffectModule - getSchema includes category 'effect'") {
 }
 
 TEST_CASE("BrightnessModifierModule - getSchema includes category 'modifier'") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     BrightnessModifierModule m;
@@ -60,21 +60,21 @@ TEST_CASE("BrightnessModifierModule - getSchema includes category 'modifier'") {
     layer.teardown();
 }
 
-TEST_CASE("ProducerLayer - getSchema includes category 'layer'") {
-    ProducerLayer layer(4, 4);
+TEST_CASE("EffectsLayer - getSchema includes category 'layer'") {
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     JsonDocument doc;
     layer.getSchema(doc.to<JsonObject>());
 
     CHECK(strcmp(doc["category"] | "", "layer") == 0);
-    CHECK(strcmp(doc["name"]     | "", "ProducerLayer") == 0);
+    CHECK(strcmp(doc["name"]     | "", "EffectsLayer") == 0);
 
     layer.teardown();
 }
 
-TEST_CASE("ConsumerLayer - getSchema includes category 'layer'") {
-    ConsumerLayer consumer(4, 4);
+TEST_CASE("DriverLayer - getSchema includes category 'layer'") {
+    DriverLayer consumer(4, 4);
     consumer.setup();
 
     JsonDocument doc;
@@ -88,7 +88,7 @@ TEST_CASE("ConsumerLayer - getSchema includes category 'layer'") {
 // ---- setControl through StatefulModule --------------------------------------
 
 TEST_CASE("SineEffectModule - setControl updates frequency live") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;
@@ -103,7 +103,7 @@ TEST_CASE("SineEffectModule - setControl updates frequency live") {
 }
 
 TEST_CASE("SineEffectModule - setControl ignores unknown key") {
-    ProducerLayer layer(4, 4);
+    EffectsLayer layer(4, 4);
     layer.setup();
 
     SineEffectModule m;

@@ -78,22 +78,22 @@ Navigate to **`http://localhost`** (port 80) in your browser.
 A freshly booted device starts with an empty module list (or the network modules on ESP32). To see a live preview, add a standard pipeline:
 
 1. Open the UI and click **+** (or use the REST API below).
-2. Add a **ProducerLayer** (id: `producer1`, width: 16, height: 16).
+2. Add a **EffectsLayer** (id: `producer1`, width: 16, height: 16).
 3. Add a **SineEffectModule** (id: `sine1`, parent: `producer1`, input layer: `producer1`).
-4. Add a **ConsumerLayer** (id: `consumer1`, input source: `producer1`).
+4. Add a **DriverLayer** (id: `consumer1`, input source: `producer1`).
 5. Add a **PreviewModule** (id: `preview1`, parent: `consumer1`, input source: `consumer1`).
 
 Or use the REST API (PC example):
 
 ```sh
 curl -sX POST http://localhost/api/modules -H 'Content-Type: application/json' \
-  -d '{"type":"ProducerLayer","id":"producer1","props":{"width":16,"height":16}}'
+  -d '{"type":"EffectsLayer","id":"producer1","props":{"width":16,"height":16}}'
 
 curl -sX POST http://localhost/api/modules -H 'Content-Type: application/json' \
   -d '{"type":"SineEffectModule","id":"sine1","parent_id":"producer1","inputs":{"layer":"producer1"}}'
 
 curl -sX POST http://localhost/api/modules -H 'Content-Type: application/json' \
-  -d '{"type":"ConsumerLayer","id":"consumer1","props":{"width":16,"height":16},"inputs":{"source":"producer1"}}'
+  -d '{"type":"DriverLayer","id":"consumer1","props":{"width":16,"height":16},"inputs":{"source":"producer1"}}'
 
 curl -sX POST http://localhost/api/modules -H 'Content-Type: application/json' \
   -d '{"type":"PreviewModule","id":"preview1","parent_id":"consumer1","inputs":{"source":"consumer1"}}'

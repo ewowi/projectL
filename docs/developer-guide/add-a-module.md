@@ -46,10 +46,10 @@ public:
         speed_ = p["speed"] | speed_;
     }
 
-    // Called to wire data-flow inputs (e.g. a ProducerLayer).
+    // Called to wire data-flow inputs (e.g. a EffectsLayer).
     void setInput(const char* key, Module* src) override {
         if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<ProducerLayer*>(src);
+            layer_ = static_cast<EffectsLayer*>(src);
     }
 
     void setup() override {
@@ -71,7 +71,7 @@ public:
     size_t classSize() const override { return sizeof(*this); }
 
 private:
-    ProducerLayer* layer_ = nullptr;
+    EffectsLayer* layer_ = nullptr;
     uint8_t speed_ = 128;
 };
 ```
@@ -186,12 +186,12 @@ Props are stored in `state/modulemanager.json` and restored on every boot.
 
 ## `setInput` for data-flow wiring
 
-If your module reads from another module (e.g. a `ProducerLayer`), override `setInput`:
+If your module reads from another module (e.g. a `EffectsLayer`), override `setInput`:
 
 ```cpp
 void setInput(const char* key, Module* src) override {
     if (strcmp(key, "layer") == 0)
-        layer_ = static_cast<ProducerLayer*>(src);
+        layer_ = static_cast<EffectsLayer*>(src);
 }
 ```
 

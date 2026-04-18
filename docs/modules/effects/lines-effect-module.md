@@ -1,6 +1,6 @@
 # LinesEffectModule
 
-> Animated crossing lines, adapted from MoonLight's Lines effect. Introduced in [Release 3, Sprint 1](../development/release-03.md#sprint-1).
+> Animated crossing lines, adapted from MoonLight's Lines effect. Introduced in [Release 3, Sprint 1](../../development/release-03.md#sprint-1).
 
 ---
 
@@ -28,7 +28,7 @@ y      = beat × (height − 1) / 65535
 
 | Parameter | Source                   | Default | Description |
 |-----------|--------------------------|---------|-------------|
-| `layer`   | `setInput("layer", ...)` | —       | `ProducerLayer*` to write into |
+| `layer`   | `setInput("layer", ...)` | —       | `EffectsLayer*` to write into |
 | `bpm`     | `setProps` / `loadState` | 30      | Animation speed in beats per minute (1–240) |
 | `enabled` | auto (StatefulModule)    | true    | When false, `loop()` is skipped |
 
@@ -43,4 +43,4 @@ Uses only integer arithmetic inside `beat16()`. The module owns no pixel memory.
 ## Source
 
 - [src/modules/LinesEffect.h](https://github.com/ewowi/projectMM/blob/main/src/modules/LinesEffect.h)
-- [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
+- [src/modules/layer/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/EffectsLayer.h)

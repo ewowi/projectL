@@ -1,13 +1,13 @@
 // Phase 11 tests: WebSocket live state push and WebGL pixel previewer.
-// Covers: getControlValues, ConsumerLayer::snapshot, ModuleManager::getStateJson,
+// Covers: getControlValues, DriverLayer::snapshot, ModuleManager::getStateJson,
 //         ModuleManager::pixelSnapshot, pixel frame header format.
 
 #include <doctest/doctest.h>
 
 #include "core/ModuleManager.h"
 #include "core/Scheduler.h"
-#include "modules/layers/ConsumerLayer.h"
-#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/DriverLayer.h"
+#include "modules/layers/EffectsLayer.h"
 #include "modules/effects/SineEffect.h"
 #include <ArduinoJson.h>
 #include <cstdlib>
@@ -60,10 +60,10 @@ TEST_CASE("getControlValues updates after second setControl") {
     m.teardown();
 }
 
-// ---- ConsumerLayer::snapshot ------------------------------------------------
+// ---- DriverLayer::snapshot ------------------------------------------------
 
 TEST_CASE("snapshot returns false before first loop()") {
-    ConsumerLayer cl(4, 4);
+    DriverLayer cl(4, 4);
     cl.setup();
     std::vector<uint8_t> buf;
     CHECK_FALSE(cl.snapshot(buf));
@@ -72,7 +72,7 @@ TEST_CASE("snapshot returns false before first loop()") {
 }
 
 TEST_CASE("snapshot returns true after first loop() and fills buffer") {
-    ProducerLayer pl;
+    EffectsLayer pl;
     pl.setup();
 
     SineEffectModule se;
@@ -81,7 +81,7 @@ TEST_CASE("snapshot returns true after first loop() and fills buffer") {
     se.loop();
     pl.loop();
 
-    ConsumerLayer cl(16, 16);
+    DriverLayer cl(16, 16);
     cl.addSource(&pl);
     cl.setup();
     cl.loop();
@@ -94,9 +94,9 @@ TEST_CASE("snapshot returns true after first loop() and fills buffer") {
 }
 
 TEST_CASE("snapshot header: byte 0 is 0x01 (pixel frame type)") {
-    ProducerLayer pl;
+    EffectsLayer pl;
     pl.setup();
-    ConsumerLayer cl(8, 8);
+    DriverLayer cl(8, 8);
     cl.addSource(&pl);
     cl.setup();
     pl.loop();
@@ -110,9 +110,9 @@ TEST_CASE("snapshot header: byte 0 is 0x01 (pixel frame type)") {
 }
 
 TEST_CASE("snapshot header: width and height encoded little-endian") {
-    ProducerLayer pl;
+    EffectsLayer pl;
     pl.setup();
-    ConsumerLayer cl(12, 8);
+    DriverLayer cl(12, 8);
     cl.addSource(&pl);
     cl.setup();
     pl.loop();
@@ -132,9 +132,9 @@ TEST_CASE("snapshot header: width and height encoded little-endian") {
 }
 
 TEST_CASE("snapshot payload size matches width * height * 3") {
-    ProducerLayer pl;
+    EffectsLayer pl;
     pl.setup();
-    ConsumerLayer cl(16, 16);
+    DriverLayer cl(16, 16);
     cl.addSource(&pl);
     cl.setup();
     pl.loop();
@@ -148,7 +148,7 @@ TEST_CASE("snapshot payload size matches width * height * 3") {
 }
 
 TEST_CASE("snapshot pixel values are non-zero after SineEffectModule runs") {
-    ProducerLayer pl(16, 16);
+    EffectsLayer pl(16, 16);
     pl.setup();
     SineEffectModule se;
     se.setInput("layer", &pl);
@@ -156,7 +156,7 @@ TEST_CASE("snapshot pixel values are non-zero after SineEffectModule runs") {
     se.loop();
     pl.loop();
 
-    ConsumerLayer cl(16, 16);
+    DriverLayer cl(16, 16);
     cl.addSource(&pl);
     cl.setup();
     cl.loop();

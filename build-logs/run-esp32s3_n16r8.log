@@ -1,96 +1,113 @@
 [WifiSta] connected ssid=MoonModules ip=192.168.1.156
 [WsServer] client #1 connected
-[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       7978    0.0033    0.0010    0.3460  303253.8
---- tick ---                  7978    0.0033                      303253.8
+Network                       7135    0.0032    0.0010    0.3590  315122.3
+SystemStatus                  7135    0.0011    0.0000    0.1910  938075.2
+--- tick ---                  7135    0.0042                      235883.4
 Memory and Filesystem:
-  RAM:    116.3KB /  346.7KB ( 33.5% used)
-  PSRAM:   15.5KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
+  RAM:    118.7KB /  346.7KB ( 34.2% used)
+  PSRAM:   15.7KB /    8.0MB (  0.2% used)
+  FS:      20.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  --- total ---                408 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-70BC
-[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
+HEALTH module=SystemStatus fps=781.2 heap_free_kb=228.0 uptime_s=8 temp=47.5
+[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      17338    0.0035    0.0010    0.3460  284944.2
---- tick ---                 17338    0.0035                      284944.2
+Network                      15435    0.0031    0.0010    0.3590  323388.3
+SystemStatus                 15435    0.0011    0.0000    0.1910  932234.1
+--- tick ---                 15435    0.0042                      240098.9
 Memory and Filesystem:
-  RAM:    116.3KB /  346.7KB ( 33.5% used)
-  PSRAM:   15.5KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
+  RAM:    120.1KB /  346.7KB ( 34.7% used)
+  PSRAM:   17.2KB /    8.0MB (  0.2% used)
+  FS:      20.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  --- total ---                408 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-70BC
-[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
+HEALTH module=SystemStatus fps=774.0 heap_free_kb=228.0 uptime_s=18 temp=47.5
+[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      26665    0.0036    0.0010    0.3460  277806.7
---- tick ---                 26665    0.0036                      277806.7
+Network                      23780    0.0031    0.0010    0.3590  320852.7
+SystemStatus                 23780    0.0011    0.0000    0.1910  932768.5
+--- tick ---                 23780    0.0042                      238733.4
 Memory and Filesystem:
-  RAM:    116.3KB /  346.7KB ( 33.5% used)
-  PSRAM:   15.5KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
+  RAM:    118.8KB /  346.7KB ( 34.3% used)
+  PSRAM:   15.7KB /    8.0MB (  0.2% used)
+  FS:      20.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  --- total ---                408 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-70BC
-[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
+HEALTH module=SystemStatus fps=784.0 heap_free_kb=228.0 uptime_s=28 temp=47.5
+[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      35994    0.0037    0.0010    0.3460  272781.0
---- tick ---                 35994    0.0037                      272781.0
+Network                      32140    0.0031    0.0010    0.3590  317815.0
+SystemStatus                 32140    0.0011    0.0000    0.1910  933949.4
+--- tick ---                 32140    0.0042                      237123.8
 Memory and Filesystem:
-  RAM:    116.3KB /  346.7KB ( 33.5% used)
-  PSRAM:   15.5KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
+  RAM:    118.8KB /  346.7KB ( 34.3% used)
+  PSRAM:   15.7KB /    8.0MB (  0.2% used)
+  FS:      20.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  --- total ---                408 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-70BC
-[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
+HEALTH module=SystemStatus fps=785.2 heap_free_kb=228.0 uptime_s=38 temp=48.5
+[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      45328    0.0037    0.0010    0.3460  269541.6
---- tick ---                 45328    0.0037                      269541.6
+Network                      40498    0.0032    0.0010    0.3590  317183.6
+SystemStatus                 40498    0.0011    0.0000    0.1910  934576.4
+--- tick ---                 40498    0.0042                      236812.4
 Memory and Filesystem:
-  RAM:    116.3KB /  346.7KB ( 33.5% used)
-  PSRAM:   15.5KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
+  RAM:    118.8KB /  346.7KB ( 34.3% used)
+  PSRAM:   15.7KB /    8.0MB (  0.2% used)
+  FS:      20.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  --- total ---                408 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-70BC
-[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
+HEALTH module=SystemStatus fps=786.0 heap_free_kb=228.0 uptime_s=48 temp=48.5
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                      54669    0.0037    0.0010    0.3460  267222.9
---- tick ---                 54669    0.0037                      267222.9
+Network                      48856    0.0032    0.0010    0.3590  315929.7
+SystemStatus                 48856    0.0011    0.0000    0.1910  935275.8
+--- tick ---                 48856    0.0042                      236157.4
 Memory and Filesystem:
-  RAM:    116.3KB /  346.7KB ( 33.5% used)
-  PSRAM:   15.5KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
+  RAM:    118.9KB /  346.7KB ( 34.3% used)
+  PSRAM:   15.7KB /    8.0MB (  0.2% used)
+  FS:      20.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  --- total ---                 72 B
+  SystemStatus                 336 B
+  --- total ---                408 B
+[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC

@@ -1,6 +1,6 @@
 # SystemStatusModule
 
-> Exposes runtime system metrics as live display controls in the frontend. Introduced in [Release 2, Sprint 1](../development/release-02.md#sprint-1-runtime-observability).
+> Exposes runtime system metrics as live display controls in the frontend. Introduced in [Release 2, Sprint 1](../../development/release-02.md#sprint-1-runtime-observability).
 
 ---
 
@@ -93,7 +93,7 @@ Sprint 1b embedded `controls_[16]` in the struct (+448 B vs Sprint 1a). Sprint 1
 
 **PC (Sprint 1c, 16×16, `--count 5000`, 18 controls):** avg 0.0001 ms, ~14 M fps own. Adds negligible overhead.
 
-See [Release 2 — Observable, Hierarchical, and Network-Ready](../development/release-02.md) for sprint-by-sprint results and comparisons.
+See [Release 2 — Observable, Hierarchical, and Network-Ready](../../development/release-02.md) for sprint-by-sprint results and comparisons.
 
 ---
 

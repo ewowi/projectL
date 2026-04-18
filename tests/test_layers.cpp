@@ -1,15 +1,17 @@
 // Phase 4 tests — Layer refactor.
 // Verifies blend math (0, 1, and 2 producers), zero residue on layer teardown,
-// and that PreviewModule reads the blended ConsumerLayer output.
+// and that PreviewModule reads the blended DriverLayer output.
+// Phase 1 (Sprint 3b) — Layout-driven DriverLayer sizing via onChildrenReady().
 
 #include <doctest/doctest.h>
-#include "modules/layers/ProducerLayer.h"
-#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/EffectsLayer.h"
+#include "modules/layers/DriverLayer.h"
+#include "modules/layouts/GridLayout.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/drivers/PreviewModule.h"
 
-TEST_CASE("ProducerLayer - zero residue after teardown") {
-    ProducerLayer layer(8, 8);
+TEST_CASE("EffectsLayer - zero residue after teardown") {
+    EffectsLayer layer(8, 8);
     layer.setup();
     // Write one frame and publish.
     Channel* buf = layer.acquireWriteBuffer();
@@ -20,8 +22,8 @@ TEST_CASE("ProducerLayer - zero residue after teardown") {
     CHECK(layer.readyChannel() == nullptr);
 }
 
-TEST_CASE("ConsumerLayer - zero sources produces all-black blend") {
-    ConsumerLayer consumer(4, 4);
+TEST_CASE("DriverLayer - zero sources produces all-black blend") {
+    DriverLayer consumer(4, 4);
     consumer.setup();
     consumer.loop();  // no sources: every pixel should be (0,0,0)
     Channel* ch = consumer.readyChannel();
@@ -31,9 +33,9 @@ TEST_CASE("ConsumerLayer - zero sources produces all-black blend") {
     CHECK(consumer.readyChannel() == nullptr);
 }
 
-TEST_CASE("ConsumerLayer - single producer passes through unchanged") {
-    ProducerLayer    producer(4, 4);
-    ConsumerLayer    consumer(4, 4);
+TEST_CASE("DriverLayer - single producer passes through unchanged") {
+    EffectsLayer    producer(4, 4);
+    DriverLayer    consumer(4, 4);
     SineEffectModule effect(&producer, 1.0f, 1.0f);
 
     consumer.addSource(&producer);
@@ -52,10 +54,10 @@ TEST_CASE("ConsumerLayer - single producer passes through unchanged") {
     producer.teardown();
 }
 
-TEST_CASE("ConsumerLayer - two producers blend to pixel-wise saturating add") {
+TEST_CASE("DriverLayer - two producers blend to pixel-wise saturating add") {
     const uint16_t W = 4, H = 4;
-    ProducerLayer    layerA(W, H), layerB(W, H);
-    ConsumerLayer    consumer(W, H);
+    EffectsLayer    layerA(W, H), layerB(W, H);
+    DriverLayer    consumer(W, H);
     // Two effects with different parameters so their frames differ.
     SineEffectModule effectA(&layerA, 1, 255);   // uint8_t: freq=1 amp=255
     SineEffectModule effectB(&layerB, 2, 128);   // uint8_t: freq=2 amp=128
@@ -92,9 +94,9 @@ TEST_CASE("ConsumerLayer - two producers blend to pixel-wise saturating add") {
     layerA.teardown();  layerB.teardown();
 }
 
-TEST_CASE("ConsumerLayer - zero residue after teardown") {
-    ProducerLayer    producer(4, 4);
-    ConsumerLayer    consumer(4, 4);
+TEST_CASE("DriverLayer - zero residue after teardown") {
+    EffectsLayer    producer(4, 4);
+    DriverLayer    consumer(4, 4);
     SineEffectModule effect(&producer, 1.0f, 1.0f);
 
     consumer.addSource(&producer);
@@ -108,9 +110,9 @@ TEST_CASE("ConsumerLayer - zero residue after teardown") {
     CHECK(consumer.readyChannel() == nullptr);
 }
 
-TEST_CASE("PreviewModule - reads blended output from ConsumerLayer") {
-    ProducerLayer    producer(8, 8);
-    ConsumerLayer    consumer(8, 8);
+TEST_CASE("PreviewModule - reads blended output from DriverLayer") {
+    EffectsLayer    producer(8, 8);
+    DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1.0f, 1.0f);
     PreviewModule    preview(&consumer, 9999);  // suppress logging
 
@@ -128,4 +130,187 @@ TEST_CASE("PreviewModule - reads blended output from ConsumerLayer") {
     preview.teardown(); consumer.teardown(); effect.teardown(); producer.teardown();
     CHECK(preview.lastChecksum() == 0);
     CHECK(preview.counter() == 0);
+}
+
+// --- Phase 1: Layout-driven DriverLayer sizing ---
+
+TEST_CASE("GridLayout - extent() returns configured dimensions") {
+    GridLayout layout(6, 7, 2);
+    uint16_t w = 0, h = 0, d = 0;
+    layout.extent(w, h, d);
+    CHECK(w == 6);
+    CHECK(h == 7);
+    CHECK(d == 2);
+}
+
+TEST_CASE("GridLayout - extent() via setProps") {
+    GridLayout layout;
+    JsonDocument doc;
+    doc["width"] = 5; doc["height"] = 3; doc["depth"] = 4;
+    layout.setProps(doc.as<JsonObjectConst>());
+    uint16_t w = 0, h = 0, d = 0;
+    layout.extent(w, h, d);
+    CHECK(w == 5);
+    CHECK(h == 3);
+    CHECK(d == 4);
+}
+
+TEST_CASE("DriverLayer - props-only sizing (no Layout children, backward compat)") {
+    // Direct constructor sets dims; setup() allocates; no Layout children.
+    // onChildrenReady() is never called — this tests the existing code path.
+    DriverLayer driver(3, 5, 2);
+    driver.setup();
+    CHECK(driver.width()  == 3);
+    CHECK(driver.height() == 5);
+    CHECK(driver.depth()  == 2);
+    driver.loop();
+    REQUIRE(driver.readyChannel() != nullptr);
+    CHECK(driver.readyChannel()->width  == 3);
+    CHECK(driver.readyChannel()->height == 5);
+    CHECK(driver.readyChannel()->depth  == 2);
+    driver.teardown();
+}
+
+TEST_CASE("DriverLayer - GridLayout child overrides props size via onChildrenReady") {
+    // DriverLayer default dims are 10×10×10; GridLayout says 4×6×2.
+    // After runSetup() (which calls onChildrenReady()), driver must use layout dims.
+    DriverLayer  driver;   // default 10×10×10
+    GridLayout   layout(4, 6, 2);
+
+    driver.addChild(&layout);
+    driver.runSetup();     // setup() → children runSetup() → onChildrenReady()
+
+    CHECK(driver.width()  == 4);
+    CHECK(driver.height() == 6);
+    CHECK(driver.depth()  == 2);
+
+    driver.loop();
+    REQUIRE(driver.readyChannel() != nullptr);
+    CHECK(driver.readyChannel()->width  == 4);
+    CHECK(driver.readyChannel()->height == 6);
+    CHECK(driver.readyChannel()->depth  == 2);
+
+    driver.runTeardown();
+}
+
+TEST_CASE("DriverLayer - onChildrenReady called via addChild (addModule path)") {
+    // Simulate addModule() path: DriverLayer set up first (with props size),
+    // then GridLayout added as child → onChildrenReady() re-fires.
+    DriverLayer driver(8, 8, 1);
+    driver.setup();
+    CHECK(driver.width() == 8);
+
+    GridLayout layout(3, 3, 1);
+    layout.runSetup();
+    driver.addChild(&layout);
+    driver.onChildrenReady();   // ModuleManager calls this after addChild
+
+    CHECK(driver.width()  == 3);
+    CHECK(driver.height() == 3);
+    CHECK(driver.depth()  == 1);
+
+    driver.runTeardown();
+}
+
+// --- Phase 2: EffectsLayer derives size from DriverLayer ---
+
+TEST_CASE("EffectsLayer - onSizeChanged ignored when useDriverSize is false") {
+    // Default EffectsLayer (no start/end props, no setInput("driver")) keeps its
+    // own props dims after onSizeChanged fires.
+    EffectsLayer layer(5, 6, 1);
+    layer.setup();
+    layer.onSizeChanged(20, 20, 1);  // should be ignored
+    CHECK(layer.width()  == 5);
+    CHECK(layer.height() == 6);
+    layer.teardown();
+}
+
+TEST_CASE("EffectsLayer - full-extent driver sizing (start=0 end=1)") {
+    // setInput("driver") enables driver-size mode; DriverLayer notifies via onSizeChanged.
+    DriverLayer  driver(16, 8, 2);
+    EffectsLayer effects;
+
+    effects.setInput("driver", &driver);  // enables useDriverSize_
+    driver.addSource(&effects);
+
+    driver.setup();   // allocate_() → notifySources_() → effects.onSizeChanged(16,8,2)
+    effects.setup();  // computeDims_(): driverW_=16 → width_=round(1.0*16)=16
+
+    CHECK(effects.width()  == 16);
+    CHECK(effects.height() == 8);
+    CHECK(effects.depth()  == 2);
+
+    effects.teardown();
+    driver.teardown();
+}
+
+TEST_CASE("EffectsLayer - partial driver sizing via start/end props") {
+    // Effects occupies the right half of a 20×10 driver (startX=0.5, endX=1.0).
+    DriverLayer  driver(20, 10, 1);
+    EffectsLayer effects;
+
+    JsonDocument doc;
+    doc["start"][0] = 0.5f; doc["start"][1] = 0.0f; doc["start"][2] = 0.0f;
+    doc["end"][0]   = 1.0f; doc["end"][1]   = 1.0f; doc["end"][2]   = 1.0f;
+    effects.setProps(doc.as<JsonObjectConst>());
+
+    driver.addSource(&effects);
+    driver.setup();   // notifySources_() → effects gets (20,10,1)
+    effects.setup();  // computeDims_(): width_=round(0.5*20)=10, height_=10, depth_=1
+
+    CHECK(effects.width()  == 10);
+    CHECK(effects.height() == 10);
+    CHECK(effects.depth()  == 1);
+
+    effects.teardown();
+    driver.teardown();
+}
+
+TEST_CASE("EffectsLayer - resizes when driver resizes via onChildrenReady") {
+    // DriverLayer starts at 8×8; GridLayout child overrides to 4×4 via onChildrenReady.
+    // EffectsLayer (driver-sized, full extent) must follow.
+    DriverLayer  driver(8, 8, 1);
+    EffectsLayer effects;
+    GridLayout   layout(4, 4, 1);
+
+    effects.setInput("driver", &driver);
+    driver.addSource(&effects);
+
+    effects.setup();  // driverW_=0 → stays at default 10×10×1
+    driver.addChild(&layout);
+    driver.runSetup();  // setup() → onChildrenReady() → resizes to 4×4 → notifySources_()
+
+    // onSizeChanged fired with (4,4,1); effects is set up → reallocates.
+    CHECK(effects.width()  == 4);
+    CHECK(effects.height() == 4);
+    CHECK(effects.depth()  == 1);
+
+    // Verify the reallocated buffer is functional.
+    Channel* buf = effects.acquireWriteBuffer();
+    REQUIRE(buf != nullptr);
+    CHECK(buf->width  == 4);
+    CHECK(buf->height == 4);
+
+    effects.teardown();
+    driver.runTeardown();
+}
+
+TEST_CASE("EffectsLayer - EffectsLayer before DriverLayer setup ordering") {
+    // EffectsLayer sets up first (driverW_=0 → default dims); then DriverLayer
+    // sets up and notifies → EffectsLayer reallocates to driver dims.
+    EffectsLayer effects;
+    DriverLayer  driver(12, 6, 1);
+
+    effects.setInput("driver", &driver);
+    driver.addSource(&effects);
+
+    effects.setup();  // driverW_=0 → uses default 10×10×1
+    driver.setup();   // allocate_() → notifySources_() → effects.onSizeChanged(12,6,1)
+
+    CHECK(effects.width()  == 12);
+    CHECK(effects.height() == 6);
+    CHECK(effects.depth()  == 1);
+
+    effects.teardown();
+    driver.teardown();
 }

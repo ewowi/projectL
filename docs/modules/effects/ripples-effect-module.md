@@ -1,6 +1,6 @@
 # RipplesEffectModule
 
-> A 2D radial sine-wave ripple effect. Writes animated concentric coloured rings into a ProducerLayer each `loop()`. Introduced in [Release 3, Sprint 1](../development/release-03.md#sprint-1).
+> A 2D radial sine-wave ripple effect. Writes animated concentric coloured rings into a EffectsLayer each `loop()`. Introduced in [Release 3, Sprint 1](../../development/release-03.md#sprint-1).
 
 ---
 
@@ -24,7 +24,7 @@ For each x column exactly one pixel is lit at the computed y row. The buffer is 
 
 | Parameter  | Source                    | Default | Description |
 |------------|---------------------------|---------|-------------|
-| `layer`    | `setInput("layer", ...)`  | —       | `ProducerLayer*` to write into; width/height come from the layer |
+| `layer`    | `setInput("layer", ...)`  | —       | `EffectsLayer*` to write into; width/height come from the layer |
 | `speed`    | `setProps` / `loadState`  | 50      | Animation speed (0 = stopped, 99 = fast) |
 | `interval` | `setProps` / `loadState`  | 128     | Wavefront spacing — low = tight ripples, high = wide rings (1–255) |
 | `enabled`  | auto (StatefulModule)     | true    | When false, `loop()` is skipped |
@@ -35,11 +35,11 @@ For each x column exactly one pixel is lit at the computed y row. The buffer is 
 
 ## Platform notes
 
-Uses `sqrtf`, `sinf`, `fmodf`. The module owns no pixel memory — allocation is in `ProducerLayer`. On ESP32, the FPU handles the per-pixel float math; `ripple_interval` and `time_interval` are hoisted out of the inner loop so only `sqrtf` + `sinf` run per pixel.
+Uses `sqrtf`, `sinf`, `fmodf`. The module owns no pixel memory — allocation is in `EffectsLayer`. On ESP32, the FPU handles the per-pixel float math; `ripple_interval` and `time_interval` are hoisted out of the inner loop so only `sqrtf` + `sinf` run per pixel.
 
 ---
 
 ## Source
 
 - [src/modules/RipplesEffect.h](https://github.com/ewowi/projectMM/blob/main/src/modules/RipplesEffect.h)
-- [src/modules/layer/ProducerLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/ProducerLayer.h)
+- [src/modules/layer/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/EffectsLayer.h)

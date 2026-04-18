@@ -1,10 +1,10 @@
 # BrightnessModifierModule
 
-`BrightnessModifierModule` is a **modifier** — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the [Key/Value Store](key-value.md) each tick. Modifiers read from one source and write a modified version into their own ProducerLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via `ConsumerLayer`.
+`BrightnessModifierModule` is a **modifier** — it generates a sine-wave pixel pattern whose amplitude is modulated by a brightness scalar it reads from the [Key/Value Store](../core/key-value.md) each tick. Modifiers read from one source and write a modified version into their own EffectsLayer; they do not produce the primary effect, they alter it. This demonstrates cross-module communication via KvStore and multi-producer blending via `DriverLayer`.
 
 ## Purpose
 
-`SineEffectModule` publishes its current amplitude as a float under the key `"brightness"` after each `loop()`. `BrightnessModifierModule` reads that scalar and applies it as a multiplier to its own sine output. The two effects run at independent frequencies; their pixels are blended pixel-wise in a shared `ConsumerLayer`.
+`SineEffectModule` publishes its current amplitude as a float under the key `"brightness"` after each `loop()`. `BrightnessModifierModule` reads that scalar and applies it as a multiplier to its own sine output. The two effects run at independent frequencies; their pixels are blended pixel-wise in a shared `DriverLayer`.
 
 ## Controls
 
@@ -22,11 +22,11 @@ State is persisted to `state/<id>.json` across reboots.
   "id": "brightness1",
   "type": "BrightnessModifierModule",
   "props": { "frequency": 2 },
-  "inputs": { "layer": "<ProducerLayer id>" }
+  "inputs": { "layer": "<EffectsLayer id>" }
 }
 ```
 
-The module must be wired to a `ProducerLayer` before `setup()` is called. The KvStore key `"brightness"` must be published by another module (typically `SineEffectModule`) before `loop()` runs; if absent, a default of `1.0` is used.
+The module must be wired to a `EffectsLayer` before `setup()` is called. The KvStore key `"brightness"` must be published by another module (typically `SineEffectModule`) before `loop()` runs; if absent, a default of `1.0` is used.
 
 ## KvStore dependency
 
@@ -38,12 +38,12 @@ Published by `SineEffectModule::loop()`. Absent on the first tick if `SineEffect
 
 ## Multi-producer blending
 
-To blend `BrightnessModifierModule` output with `SineEffectModule` output, wire both their `ProducerLayer`s to a single `ConsumerLayer` using distinct input key names:
+To blend `BrightnessModifierModule` output with `SineEffectModule` output, wire both their `EffectsLayer`s to a single `DriverLayer` using distinct input key names:
 
 ```json
 {
   "id": "consumer1",
-  "type": "ConsumerLayer",
+  "type": "DriverLayer",
   "props": { "width": 16, "height": 16 },
   "inputs": {
     "source":  "<producer for SineEffectModule>",
@@ -52,7 +52,7 @@ To blend `BrightnessModifierModule` output with `SineEffectModule` output, wire 
 }
 ```
 
-`ConsumerLayer.setInput` accepts any key that begins with `"source"`, allowing up to `kMaxConsumerSources` (8) producers to be wired via `"source"`, `"source2"`, … `"source8"`.
+`DriverLayer.setInput` accepts any key that begins with `"source"`, allowing up to `kMaxConsumerSources` (8) producers to be wired via `"source"`, `"source2"`, … `"source8"`.
 
 ## Pixel formula
 

@@ -20,16 +20,16 @@ A Module is the unit of work in projectMM. Every running function — a light ef
 The most common module arrangement for light output:
 
 ```
-ProducerLayer (parent)
-  └─ SineEffectModule (child, writes pixels into ProducerLayer)
+EffectsLayer (parent)
+  └─ SineEffectModule (child, writes pixels into EffectsLayer)
 
-ConsumerLayer (blends all ProducerLayers)
+DriverLayer (blends all EffectsLayers)
   └─ PreviewModule (shows the blended output in the browser)
 ```
 
-1. **ProducerLayer** — allocates the pixel buffer. One ProducerLayer per group of effects.
-2. **Effect module** (e.g. SineEffectModule) — writes RGB pixels into its ProducerLayer each tick.
-3. **ConsumerLayer** — blends all ProducerLayer outputs into a single frame.
+1. **EffectsLayer** — allocates the pixel buffer. One EffectsLayer per group of effects.
+2. **Effect module** (e.g. SineEffectModule) — writes RGB pixels into its EffectsLayer each tick.
+3. **DriverLayer** — blends all EffectsLayer outputs into a single frame.
 4. **PreviewModule** — streams the blended frame to the browser's WebGL canvas over WebSocket.
 
 ---
@@ -38,9 +38,9 @@ ConsumerLayer (blends all ProducerLayers)
 
 | Category | Examples | Purpose |
 |---|---|---|
-| `effect` | SineEffectModule | Generates pixel data, writes into a ProducerLayer |
+| `effect` | SineEffectModule | Generates pixel data, writes into a EffectsLayer |
 | `modifier` | BrightnessModifierModule | Reads pixel data, modifies it in-place |
-| `layout` | ProducerLayer, ConsumerLayer | Owns pixel buffers, mediates data flow |
+| `layout` | EffectsLayer, DriverLayer | Owns pixel buffers, mediates data flow |
 | `driver` | *(future)* | Sends pixel data to real hardware |
 | `system` | SystemStatusModule | Reports device health; permanent on all platforms |
 | `network` | NetworkModule, WifiStaModule, WifiApModule, EthernetModule | Network connectivity; permanent on ESP32 |
@@ -51,15 +51,18 @@ ConsumerLayer (blends all ProducerLayers)
 
 Detailed per-module documentation:
 
-- [StatefulModule](../../modules/stateful-module.md) — base class for all modules
-- [ModuleManager](../../modules/module-manager.md) — owns and manages all modules
-- [ProducerLayer](../../modules/producer-layer.md) — pixel buffer owner
-- [ConsumerLayer](../../modules/consumer-layer.md) — blends producers
-- [SineEffectModule](../../modules/sine-effect-module.md) — RGB 2D sine effect
-- [BrightnessModifierModule](../../modules/brightness-mod-module.md) — per-pixel brightness modifier
-- [PreviewModule](../../modules/preview-module.md) — WebGL canvas preview
-- [SystemStatusModule](../../modules/system-info-module.md) — heap, CPU, and health reporting
-- [Key-Value Store](../../modules/key-value.md) — generic typed key-value store
+- [StatefulModule](../../modules/core/stateful-module.md) — base class for all modules
+- [ModuleManager](../../modules/core/module-manager.md) — owns and manages all modules
+- [Key-Value Store](../../modules/core/key-value.md) — generic typed key-value store
+- [EffectsLayer](../../modules/layers/effects-layer.md) — pixel buffer owner
+- [DriverLayer](../../modules/layers/driver-layer.md) — blends producers
+- [GridLayout](../../modules/layouts/grid-layout.md) — 3D grid pixel layout
+- [SineEffectModule](../../modules/effects/sine-effect-module.md) — RGB 2D sine effect
+- [RipplesEffectModule](../../modules/effects/ripples-effect-module.md) — radial ripple effect
+- [LinesEffectModule](../../modules/effects/lines-effect-module.md) — sweeping lines effect
+- [BrightnessModifierModule](../../modules/modifiers/brightness-mod-module.md) — per-pixel brightness modifier
+- [PreviewModule](../../modules/drivers/preview-module.md) — WebGL canvas preview
+- [SystemStatusModule](../../modules/system/system-info-module.md) — heap, CPU, and health reporting
 
 ---
 

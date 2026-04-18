@@ -5,10 +5,10 @@
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
 #include "core/KvStore.h"
-#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/EffectsLayer.h"
 
-// SineEffect — writes a 3D sine pattern into a ProducerLayer each loop().
-// The module owns no pixel buffers; the ProducerLayer it is wired to owns them.
+// SineEffect — writes a 3D sine pattern into a EffectsLayer each loop().
+// The module owns no pixel buffers; the EffectsLayer it is wired to owns them.
 // Wiring: injected by ModuleManager via setInput("layer", ...) before setup().
 //
 // R = sin(freq * (x + tick))          — responds to x axis
@@ -22,7 +22,7 @@ class SineEffectModule : public StatefulModule {
 public:
     SineEffectModule() : layer_(nullptr), frequency_(1), amplitude_(255) {}
 
-    SineEffectModule(ProducerLayer* layer,
+    SineEffectModule(EffectsLayer* layer,
                uint8_t frequency = 1, uint8_t amplitude = 255)
         : layer_(layer), frequency_(frequency), amplitude_(amplitude) {}
 
@@ -33,7 +33,7 @@ public:
 
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<ProducerLayer*>(source);
+            layer_ = static_cast<EffectsLayer*>(source);
     }
 
     void loadState(JsonObjectConst state) override {
@@ -98,7 +98,7 @@ public:
     }
 
 private:
-    ProducerLayer* layer_;
+    EffectsLayer* layer_;
     uint8_t        frequency_;
     uint8_t        amplitude_;
     uint32_t       tick_ = 0;

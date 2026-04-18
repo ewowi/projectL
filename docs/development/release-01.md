@@ -419,7 +419,7 @@ Delta vs previous sprint: +256 B RAM, +3 904 B Flash — `addControl`/`setContro
 
 **Part C:** 8 new doctest cases (59 total, 199 assertions). `BrightnessModifierModule` added; KV pipeline confirmed: `HEALTH module=BrightnessModifierModule tick=1 brightness=1.00`. ESP32: tick rate ~146 fps (two sine effects), RAM 35.4 KB (10.0%), Flash 204 KB (15.6%).
 
-Doc pages: [key-value.md](../modules/key-value.md), [brightness-mod-module.md](../modules/brightness-mod-module.md).
+Doc pages: [key-value.md](../modules/core/key-value.md), [brightness-mod-module.md](../modules/modifiers/brightness-mod-module.md).
 
 ### Retrospective
 
