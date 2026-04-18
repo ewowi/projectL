@@ -36,10 +36,10 @@
 | [Sprint 2](#sprint-2) | StatefulModule refactor + frontend polish (card layout, reordering, default reset) + build date |
 | [Sprint 3](#sprint-3) | *(done)* Generic producer/consumer base classes; `LightsProducer` / `LightsConsumer` replace `ProducerLayer` / `ConsumerLayer` |
 | [Sprint 3b](#sprint-3b) | *(done)* Rethink producers/consumers — `EffectsLayer` / `DriverLayer`; domain-agnostic base; layout-driven driver size; %-based effects extents |
-| [Sprint 4](#sprint-4) | PAL v1 — `pal::millis()`, `pal::micros()`, `pal::log()`, `pal::gpio_write()`; zero `#ifdef ARDUINO` in `src/modules/` |
-| [Sprint 5](#sprint-5) | Extend light subclasses: effects, modifiers, layers, drivers; data access pattern |
-| [Sprint 6](#sprint-6) | LED mapping using layouts |
-| [Sprint 7](#sprint-7) | Add ESP32-P4 support |
+| [Sprint 4](#sprint-4) | UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, runtime info via API |
+| [Sprint 5](#sprint-5) | Module interface cleanup: minimal effect API, ProducerModule/ConsumerModule decision, per-module test split, Coord3D |
+| [Sprint 6](#sprint-6) | LED mapping: GridLayout physical coordinate mapping, first hardware LED output |
+| [Sprint 7](#sprint-7) | PAL v1 + ESP32-P4: zero `#ifdef ARDUINO` in modules, `pal::` namespace, ESP32-P4 PlatformIO env *(last sprint of Release 3)* |
 
 ---
 
@@ -673,49 +673,90 @@ Multiple layouts can be grouped to distinct driver sets within a single `DriverL
 
 ---
 
-## Sprint 4 — Platform Abstraction Layer (PAL) v1 {#sprint-4}
+## Sprint 4 — UX + Runtime Observability {#sprint-4}
 
 ### Scope
 
-**Goal:** first formal PAL — a thin layer isolating platform-specific APIs so module code contains no `#ifdef ARDUINO` guards. Lands *before* the four-role base classes (Sprint 5) so those classes are platform-clean from day one.
+**Goal:** improve day-to-day usability: richer performance display in the UI, a self-healing default pipeline, a day/night theme, and runtime diagnostics accessible without a serial cable.
 
-**Scope for v1 (minimal):**
+#### fps/ms toggle control
 
-- `pal::millis()` — millisecond uptime
-- `pal::micros()` — microsecond uptime (already `timeMicros()` in `Timing.h`; rename + move)
-- `pal::log(const char*)` — print to console / serial
-- `pal::gpio_write(pin, val)` — digital output (stub on PC)
+The timing row currently shows fps only. Add a `"perf"` UI control type that is a clickable `<span>`: one click switches between fps and ms, default fps. The backend sends both values; the frontend remembers the preference in `localStorage`. This replaces the plain text timing row on every module card.
 
-Existing `#ifdef ARDUINO` in modules replaced by PAL calls. `Timing.h` and `MemoryStats.h` become PAL headers.
+#### Auto-setup default pipeline
 
-**Definition of Done:**
+If `modulemanager.json` is missing or contains no `EffectsLayer` + `DriverLayer` pair (e.g. after a rename invalidated saved state), `ModuleManager::setup()` auto-creates a minimal working pipeline:
 
-- Zero `#ifdef ARDUINO` in `src/modules/`; all guards live in `src/pal/`
-- All tests pass; PC and ESP32 builds green
+```
+DriverLayer  "driver1"   props: {}
+  └─ GridLayout "grid1"  props: { width:10, height:10, depth:1 }
+EffectsLayer "effects1"  (driver-sized, full extent)
+  └─ RipplesEffectModule "ripples1"
+PreviewModule "preview1"  source: driver1
+```
+
+This ensures a new device or a renamed build always boots into a visible state rather than a blank screen.
+
+#### Day/night theme
+
+Add a sun/moon toggle button to the UI header (matching the MkDocs `brightness-4` / `brightness-7` icons already used in the docs). Preference stored in `localStorage`. Default: dark (current slate theme).
+
+#### Runtime info via API
+
+Move per-device runtime stats (fps, heap, uptime, temp) out of the serial log and into a REST endpoint `GET /api/system` and a periodic WebSocket push. The `SystemStatusModule` already collects these; this sprint exposes them in a structured JSON shape that the browser can poll or subscribe to without a serial cable attached.
+
+### Definition of Done
+
+| # | Item |
+|---|---|
+| 1 | `"perf"` control type renders fps; click toggles to ms; preference persists across page reloads |
+| 2 | Fresh boot or missing state auto-creates the default pipeline; modules appear in the UI immediately |
+| 3 | Day/night toggle present; dark default; preference persists |
+| 4 | `GET /api/system` returns fps, heap, uptime, temp as JSON; browser panel reads from it |
+| 5 | All tests pass |
 
 ---
 
-## Sprint 5 — Effects, Modifiers, Layers, Drivers {#sprint-5}
+## Sprint 5 — Module Interface Cleanup + Test Coverage {#sprint-5}
 
 ### Scope
 
-**Goal:** extend the lights subclasses to the full MoonLight four-way split: effects write pixels, modifiers transform them, layers composite them, drivers output them. Built on PAL (Sprint 4) so all new base classes are platform-agnostic.
+**Goal:** lean up the module contract, settle the ProducerModule/ConsumerModule question, introduce `Coord3D` for Sprint 6, and make test coverage visible per module.
 
-**Proposed structure:**
+#### Minimize Module interface (part 2)
 
-- `EffectModule` : `LightsProducer` — writes pixels; subclasses implement `renderPixels()`
-- `ModifierModule` : `LightsConsumer` + `LightsProducer` — reads then transforms a buffer
-- `LayerModule` — composites N producer buffers into one output buffer
-- `DriverModule` : `LightsConsumer` — reads final buffer; sends to hardware or previewer
-- `Coord3D` POD introduced here (needed by modifier hooks `modifySize/Position/XYZ`)
+Sprint 3b dropped `ProducerModule`/`ConsumerModule`. The next step is reviewing what effects and modifiers actually need from the base class vs. what they inherit but never use. Concrete tasks:
 
-Port `SineEffectModule` and `RipplesEffectModule` to `EffectModule`. Port `ConsumerLayer` WS broadcast to `DriverModule`. Define how subclasses share typed pixel data across the hierarchy.
+- Effects implement the smallest possible API: `setup()` fills in dimensions from the parent `EffectsLayer`; `loop()` writes pixels; no knowledge of blending or output.
+- Remove or make optional any base-class machinery that no concrete effect currently uses.
+- Target: a new effect needs only `loop()` and optionally `setup()`/`teardown()`; the framework handles everything else.
 
-**Definition of Done:**
+#### ProducerModule / ConsumerModule — decision point
 
-- Four module roles compile and have unit tests
-- `SineEffect` and `RipplesEffect` ported to `EffectModule`
-- WebSocket pixel broadcast ported to a `PreviewDriver`
+Sprint 3b dropped these as inheritance layers. The open question: do they belong back as thin marker interfaces for core-affinity assignment? In the two-core ESP32 model, effects (producers) run on core 1 and drivers (consumers) run on core 0. Options:
+
+- **Option A (keep dropped):** core affinity is set via the `core` field in `modulemanager.json` and managed entirely by `ModuleManager` and `Scheduler`. No new base classes.
+- **Option B (re-introduce lean):** `ProducerModule` and `ConsumerModule` are empty marker bases (no fields, no methods) used only to set default `core` values in `TypeRegistry`. Concrete classes inherit from both if needed.
+
+Decision to be made at sprint start based on whether a two-core test case is in scope.
+
+#### Per-module test split + doc integration
+
+Currently tests are grouped by theme (`test_layers.cpp`, `test_sine_effect.cpp`, etc.). Split into one file per module (`test_effects_layer.cpp`, `test_driver_layer.cpp`, `test_grid_layout.cpp`, …). Each module's doc page gets a **Test coverage** section listing the test cases that cover it, generated from `test-results.json` by a small script (`scripts/gen-test-coverage.py`).
+
+#### Coord3D
+
+Introduce `Coord3D` as a plain POD `struct { uint16_t x, y, z; }` in `src/core/`. Required by the layout mapping API in Sprint 6. No framework changes; just the type and a `coords_to_index(Coord3D, w, h)` free function.
+
+### Definition of Done
+
+| # | Item |
+|---|---|
+| 1 | Effects compile against a leaner base; no unused virtual methods in the hot path |
+| 2 | ProducerModule/ConsumerModule decision documented and implemented (or explicitly kept dropped) |
+| 3 | One test file per module; all existing tests pass |
+| 4 | Each `docs/modules/<category>/<name>.md` has a **Test coverage** section |
+| 5 | `Coord3D` defined in `src/core/`; `coords_to_index` has a unit test |
 
 ---
 
@@ -723,35 +764,77 @@ Port `SineEffectModule` and `RipplesEffectModule` to `EffectModule`. Port `Consu
 
 ### Scope
 
-**Goal:** map `(x, y)` 2D coordinates to physical LED indices on a strip. Support serpentine (boustrophedon) and row-major ordering. Target: 16×16 panel.
+**Goal:** map logical `(x, y, z)` coordinates to physical LED strip indices inside `GridLayout`. First real hardware LED output from a layout-driven pipeline.
 
-**Proposed design:**
+Sprint 3b established `GridLayout` as the coordinate-space owner. Sprint 5 introduces `Coord3D`. Sprint 6 wires them together into a physical output:
 
-- `LayoutModule` : `ModifierModule` — takes an `EffectModule` buffer (logical 2D), remaps to a `DriverModule` buffer (physical 1D strip order)
-- First layout: `PanelLayout` — width × height, with serpentine flag and rotation (0/90/180/270°)
-- All coordinates are `(x, y, z)` from day one; z=0 for 2D
-- `addLight(Coord3D)` / `nextPin()` / `requestMappings()` layout primitives
+#### GridLayout physical mapping
 
-**Definition of Done:**
+Implement the mapping primitives in `GridLayout` (deferred from Sprint 3b):
 
-- `PanelLayout(16, 16, serpentine=true)` produces correct strip order; unit test compares known pixel positions
-- SineEffect visible on a physical 16×16 panel via the layout + driver chain
+- `addLight(Coord3D)` — register a logical pixel at the given coordinate; assigns a sequential strip index.
+- `nextPin()` — advance to the next GPIO/RMT channel (multi-strip support).
+- `requestMappings()` — return the complete `Coord3D → strip index` table to the caller (e.g. a driver module).
+- Serpentine (boustrophedon) row ordering and 0°/90°/180°/270° rotation as props.
+
+#### First hardware LED driver
+
+Add `WS2812Driver` (or equivalent RMT-based driver) as a new module in `src/modules/drivers/`. It reads the `DriverLayer` output and the `GridLayout` mapping to write physical pixel data to a GPIO pin via ESP32 RMT. Stub on PC (no-op `loop()`).
+
+#### Target
+
+`RipplesEffect` visible on a physical 16×16 WS2812 panel connected to the esp32dev board via the default pipeline from Sprint 4's auto-setup.
+
+### Definition of Done
+
+| # | Item |
+|---|---|
+| 1 | `addLight(Coord3D)` / `nextPin()` / `requestMappings()` implemented in `GridLayout` |
+| 2 | Serpentine + rotation props; unit test verifies known pixel-to-index mapping for a 4×4 grid |
+| 3 | `WS2812Driver` module registered; compiles on ESP32; no-op stub on PC |
+| 4 | RipplesEffect visible on a 16×16 physical panel |
+| 5 | All tests pass |
 
 ---
 
-## Sprint 7 — ESP32-P4 Support {#sprint-7}
+## Sprint 7 — PAL v1 + ESP32-P4 *(last sprint of Release 3)* {#sprint-7}
 
 ### Scope
 
-**Goal:** add `[env:esp32p4]` to PlatformIO. ESP32-P4 has no WiFi/BT on-chip; network goes through an ESP32-C6 companion. Slots into the PAL + four-role architecture from Sprints 4–5; platform-specific code lives entirely in `src/pal/`.
+**Goal:** eliminate all `#ifdef ARDUINO` from `src/modules/` behind a `pal::` namespace, and land ESP32-P4 as the third supported hardware target. These two efforts share the same underlying work — every platform difference that was an inline `#ifdef` becomes a PAL function — so they are done together as the final sprint of Release 3.
 
-**Key differences from S3:**
+#### PAL v1 — `src/pal/`
 
-- Bootloader offset: `0x2000` (already handled in `flash-and-monitor.sh`)
-- No onboard WiFi — network module falls back gracefully; AP/STA disabled in PC-style build
-- Larger RAM/flash budgets — revisit PSRAM allocation strategy
+Thin header-only namespace wrapping the four platform calls used in modules today:
 
-**Definition of Done:**
+| PAL function | ESP32 implementation | PC implementation |
+|---|---|---|
+| `pal::millis()` | `::millis()` | `std::chrono` |
+| `pal::micros()` | `::micros()` | `std::chrono` |
+| `pal::log(fmt, ...)` | `Serial.printf` | `printf` |
+| `pal::gpio_write(pin, val)` | `digitalWrite` | no-op |
 
-- `esp32p4` env compiles cleanly; CI green
-- Boot log shows correct chip ID; WiFi modules show "not available" rather than crashing
+`Timing.h` and `MemoryStats.h` become PAL headers. All `#ifdef ARDUINO` in `src/modules/` replaced; guards in `src/pal/` only.
+
+#### ESP32-P4 platform
+
+Add `[env:esp32p4]` to `platformio.ini`. Key differences from S3:
+
+- Bootloader offset `0x2000` (already handled in `flash-and-monitor.sh`).
+- No onboard WiFi — `NetworkModule` and its children show `"not available"` in the UI rather than crashing; PAL isolates the capability check.
+- Larger RAM/Flash budgets — review PSRAM allocation strategy; `pal::psram_malloc()` wrapper replaces inline `#ifdef` in `EffectsLayer` and `DriverLayer`.
+
+#### CI
+
+Add `esp32p4` compile job to `.github/workflows/ci.yml` alongside the existing `esp32dev` and `esp32s3_n16r8` jobs.
+
+### Definition of Done
+
+| # | Item |
+|---|---|
+| 1 | Zero `#ifdef ARDUINO` in `src/modules/`; all guards in `src/pal/` |
+| 2 | `pal::millis()`, `pal::micros()`, `pal::log()`, `pal::gpio_write()` implemented for ESP32 and PC |
+| 3 | `pal::psram_malloc()` replaces inline PSRAM guards in `EffectsLayer` / `DriverLayer` |
+| 4 | `[env:esp32p4]` compiles cleanly; CI job green |
+| 5 | `NetworkModule` degrades gracefully on P4 (no crash, `"not available"` status) |
+| 6 | All tests pass on PC; all three boards compile in CI |
