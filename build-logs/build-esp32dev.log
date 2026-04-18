@@ -34,20 +34,20 @@ Building in release mode
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [=         ]  14.2% (used 46608 bytes from 327680 bytes)
-Flash: [========= ]  85.9% (used 1126555 bytes from 1310720 bytes)
-========================= [SUCCESS] Took 4.15 seconds =========================
+RAM:   [=         ]  14.2% (used 46592 bytes from 327680 bytes)
+Flash: [========= ]  86.6% (used 1135135 bytes from 1310720 bytes)
+========================= [SUCCESS] Took 3.67 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:04.154
-========================= 1 succeeded in 00:00:04.154 =========================
-======= [SUCCESS] Took 4.15 seconds =========================
+esp32dev       SUCCESS   00:00:03.666
+========================= 1 succeeded in 00:00:03.666 =========================
+======= [SUCCESS] Took 3.67 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:04.154
-========================= 1 succeeded in 00:00:04.154 =========================
+esp32dev       SUCCESS   00:00:03.666
+========================= 1 succeeded in 00:00:03.666 =========================
 ==> injecting WiFi credentials from secrets/wifi.json
   ssid: MoonModules
 ==> build LittleFS image [esp32dev]
@@ -70,21 +70,21 @@ Git hooks configured: .githooks
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
 PLATFORM: Espressif 32 (55.3.37) > Espressif ESP32 Dev Module
 HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
-DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
-PACKAGES: 
- - contrib-piohome @ 3.4.4 
- - framework-arduinoespressif32 @ 3.3.7 
- - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
 CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/esp32dev.html
- - tool-esp-rom-elfs @ 2024.10.11 
- - tool-esptoolpy @ 5.1.2 
- - toolchain-xtensa-esp-elf @ 14.2.0+20251107
 PLATFORM: Espressif 32 (55.3.37) > Espressif ESP32 Dev Module
 HARDWARE: ESP32 240MHz, 320KB RAM, 4MB Flash
 DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
 PACKAGES: 
  - contrib-piohome @ 3.4.4 
  - framework-arduinoespressif32 @ 3.3.7 
+DEBUG: Current (cmsis-dap) External (cmsis-dap, esp-bridge, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - contrib-piohome @ 3.4.4 
+ - framework-arduinoespressif32 @ 3.3.7 
+ - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
+ - tool-esp-rom-elfs @ 2024.10.11 
+ - tool-esptoolpy @ 5.1.2 
+ - toolchain-xtensa-esp-elf @ 14.2.0+20251107
  - framework-arduinoespressif32-libs @ 5.5.0+sha.87912cd291 
  - tool-esp-rom-elfs @ 2024.10.11 
  - tool-esptoolpy @ 5.1.2 
@@ -113,24 +113,24 @@ Building in release mode
 Building in release mode
 Building FS image from 'data' directory to .pio/build/esp32dev/littlefs.bin
 Building FS image from 'data' directory to .pio/build/esp32dev/littlefs.bin
-========================= [SUCCESS] Took 1.41 seconds =========================
-========================= [SUCCESS] Took 1.41 seconds =========================
+========================= [SUCCESS] Took 1.28 seconds =========================
+========================= [SUCCESS] Took 1.28 seconds =========================
 
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:01.411
+esp32dev       SUCCESS   00:00:01.276
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:01.411
-========================= 1 succeeded in 00:00:01.411 =========================
-========================= 1 succeeded in 00:00:01.411 =========================
+esp32dev       SUCCESS   00:00:01.276
+========================= 1 succeeded in 00:00:01.276 =========================
+========================= 1 succeeded in 00:00:01.276 =========================
 ==> detected chip: esp32
 ==> flash LittleFS + firmware [esp32dev on /dev/cu.usbserial-20213431] (no-stub, BL=0x1000)
 Warning: DEPRECATED: 'esptool.py' is deprecated. Please use 'esptool' instead. The '.py' suffix will be removed in a future major release.
 esptool v5.1.2
 Serial port /dev/cu.usbserial-20213431:
-Connecting....
+Connecting......
 Connected to ESP32 on /dev/cu.usbserial-20213431:
 Chip type:          ESP32-D0WD-V3 (revision v3.1)
 Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
@@ -147,34 +147,34 @@ Flash will be erased from 0x00290000 to 0x003effff...
 Flash will be erased from 0x00001000 to 0x00006fff...
 Flash will be erased from 0x00008000 to 0x00008fff...
 Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x00123fff...
+Flash will be erased from 0x00010000 to 0x00125fff...
 Erasing flash...
-Took 0.48s to erase flash block.
-Wrote 1441792 bytes at 0x00290000 in 50.3 seconds (229.5 kbit/s).
+Took 1.31s to erase flash block.
+Wrote 1441792 bytes at 0x00290000 in 51.5 seconds (223.9 kbit/s).
 Hash of data verified.
 Erasing flash...
 SHA digest in image updated.
-Took 0.06s to erase flash block.
-Wrote 23552 bytes at 0x00001000 in 0.9 seconds (207.3 kbit/s).
+Took 0.05s to erase flash block.
+Wrote 23552 bytes at 0x00001000 in 0.9 seconds (214.7 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 0.01s to erase flash block.
-Wrote 3072 bytes at 0x00008000 in 0.1 seconds (219.4 kbit/s).
+Took 0.02s to erase flash block.
+Wrote 3072 bytes at 0x00008000 in 0.1 seconds (227.2 kbit/s).
 Hash of data verified.
 Erasing flash...
 Took 0.03s to erase flash block.
-Wrote 8192 bytes at 0x0000e000 in 0.3 seconds (219.1 kbit/s).
+Wrote 8192 bytes at 0x0000e000 in 0.3 seconds (223.6 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 1.22s to erase flash block.
-Wrote 1127424 bytes at 0x00010000 in 42.1 seconds (214.1 kbit/s).
+Took 1.24s to erase flash block.
+Wrote 1135616 bytes at 0x00010000 in 42.0 seconds (216.4 kbit/s).
 Hash of data verified.
 
 Hard resetting via RTS pin...
 Warning: DEPRECATED: 'esptool.py' is deprecated. Please use 'esptool' instead. The '.py' suffix will be removed in a future major release.
 esptool v5.1.2
 Serial port /dev/cu.usbserial-20213431:
-Connecting....
+Connecting......
 Connected to ESP32 on /dev/cu.usbserial-20213431:
 Chip type:          ESP32-D0WD-V3 (revision v3.1)
 Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
@@ -191,27 +191,27 @@ Flash will be erased from 0x00290000 to 0x003effff...
 Flash will be erased from 0x00001000 to 0x00006fff...
 Flash will be erased from 0x00008000 to 0x00008fff...
 Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x00123fff...
+Flash will be erased from 0x00010000 to 0x00125fff...
 Erasing flash...
-Took 0.48s to erase flash block.
-Wrote 1441792 bytes at 0x00290000 in 50.3 seconds (229.5 kbit/s).
+Took 1.31s to erase flash block.
+Wrote 1441792 bytes at 0x00290000 in 51.5 seconds (223.9 kbit/s).
 Hash of data verified.
 Erasing flash...
 SHA digest in image updated.
-Took 0.06s to erase flash block.
-Wrote 23552 bytes at 0x00001000 in 0.9 seconds (207.3 kbit/s).
+Took 0.05s to erase flash block.
+Wrote 23552 bytes at 0x00001000 in 0.9 seconds (214.7 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 0.01s to erase flash block.
-Wrote 3072 bytes at 0x00008000 in 0.1 seconds (219.4 kbit/s).
+Took 0.02s to erase flash block.
+Wrote 3072 bytes at 0x00008000 in 0.1 seconds (227.2 kbit/s).
 Hash of data verified.
 Erasing flash...
 Took 0.03s to erase flash block.
-Wrote 8192 bytes at 0x0000e000 in 0.3 seconds (219.1 kbit/s).
+Wrote 8192 bytes at 0x0000e000 in 0.3 seconds (223.6 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 1.22s to erase flash block.
-Wrote 1127424 bytes at 0x00010000 in 42.1 seconds (214.1 kbit/s).
+Took 1.24s to erase flash block.
+Wrote 1135616 bytes at 0x00010000 in 42.0 seconds (216.4 kbit/s).
 Hash of data verified.
 
 Hard resetting via RTS pin...
@@ -219,27 +219,13 @@ Hard resetting via RTS pin...
 Serial open, waiting for output...
 [WifiSta] connected ssid=MoonModules ip=192.168.1.234
 [WsServer] client #1 connected
+[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                        618    0.0103    0.0050    0.5230   96638.0
---- tick ---                   618    0.0103                       96638.0
+Network                       7639    0.0042    0.0010    0.4700  240114.4
+--- tick ---                  7639    0.0042                      240114.4
 Memory and Filesystem:
-  RAM:    131.3KB /  324.6KB ( 40.5% used)
-  FS:      16.0KB /    1.4MB (  1.1% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  --- total ---                 72 B
-[WsServer] client #2 connected
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                       1294    0.0148    0.0050    0.5230   67720.3
---- tick ---                  1294    0.0148                       67720.3
-Memory and Filesystem:
-  RAM:    139.3KB /  324.6KB ( 42.9% used)
+  RAM:    133.4KB /  324.6KB ( 41.1% used)
   FS:      16.0KB /    1.4MB (  1.1% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
@@ -247,13 +233,14 @@ Module Sizes (static + dynamic footprint):
   Network                       72 B
   --- total ---                 72 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active
+HEALTH module=WifiAp ap=active ssid=MM-C1BC
+[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       1971    0.0161    0.0050    0.5230   62074.8
---- tick ---                  1971    0.0161                       62074.8
+Network                      16365    0.0054    0.0010    0.4700  186122.4
+--- tick ---                 16365    0.0054                      186122.4
 Memory and Filesystem:
-  RAM:    132.8KB /  324.6KB ( 40.9% used)
+  RAM:    133.4KB /  324.6KB ( 41.1% used)
   FS:      16.0KB /    1.4MB (  1.1% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
@@ -261,13 +248,14 @@ Module Sizes (static + dynamic footprint):
   Network                       72 B
   --- total ---                 72 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active
+HEALTH module=WifiAp ap=active ssid=MM-C1BC
+[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       2647    0.0168    0.0050    0.5230   59641.3
---- tick ---                  2647    0.0168                       59641.3
+Network                      25147    0.0057    0.0010    0.4700  176713.2
+--- tick ---                 25147    0.0057                      176713.2
 Memory and Filesystem:
-  RAM:    127.4KB /  324.6KB ( 39.2% used)
+  RAM:    133.4KB /  324.6KB ( 41.1% used)
   FS:      16.0KB /    1.4MB (  1.1% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
@@ -275,13 +263,14 @@ Module Sizes (static + dynamic footprint):
   Network                       72 B
   --- total ---                 72 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active
+HEALTH module=WifiAp ap=active ssid=MM-C1BC
+[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       3322    0.0172    0.0050    0.5230   58208.2
---- tick ---                  3322    0.0172                       58208.2
+Network                      33877    0.0059    0.0010    0.4700  170708.0
+--- tick ---                 33877    0.0059                      170708.0
 Memory and Filesystem:
-  RAM:    131.6KB /  324.6KB ( 40.5% used)
+  RAM:    135.8KB /  324.6KB ( 41.8% used)
   FS:      16.0KB /    1.4MB (  1.1% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
@@ -289,13 +278,29 @@ Module Sizes (static + dynamic footprint):
   Network                       72 B
   --- total ---                 72 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active
+HEALTH module=WifiAp ap=active ssid=MM-C1BC
+[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       3999    0.0174    0.0050    0.5230   57377.8
---- tick ---                  3999    0.0174                       57377.8
+Network                      42637    0.0060    0.0010    0.4700  167120.0
+--- tick ---                 42637    0.0060                      167120.0
 Memory and Filesystem:
-  RAM:    142.1KB /  324.6KB ( 43.8% used)
+  RAM:    133.4KB /  324.6KB ( 41.1% used)
+  FS:      16.0KB /    1.4MB (  1.1% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
+HEALTH module=WifiAp ap=active ssid=MM-C1BC
+[NET] Network: device=MM-C1BC mac=24:DC:C3:A0:C1:BC
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                      51378    0.0060    0.0010    0.4700  165322.7
+--- tick ---                 51378    0.0060                      165322.7
+Memory and Filesystem:
+  RAM:    133.4KB /  324.6KB ( 41.1% used)
   FS:      16.0KB /    1.4MB (  1.1% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap

@@ -62,15 +62,19 @@ public:
     }
 
     void healthReport(char* buf, size_t len) const override {
-        snprintf(buf, len, "ap=%s", status_);
+        if (ssid_[0])
+            snprintf(buf, len, "ap=%s ssid=%s", status_, ssid_);
+        else
+            snprintf(buf, len, "ap=%s", status_);
     }
 
     size_t classSize() const override { return sizeof(*this); }
 
 private:
     char     status_[32]     = "starting";
+    char     ssid_[32]       = {};
     char     apPassword_[64] = {};
-    NetworkModule* network_        = nullptr;
+    NetworkModule* network_  = nullptr;
 
     void startAp() {
 #ifdef ARDUINO
@@ -89,6 +93,7 @@ private:
                           IPAddress(255, 255, 255, 0));
         bool ok = WiFi.softAP(ssid, apPassword_[0] ? apPassword_ : nullptr);
         strncpy(status_, ok ? "active" : "failed", sizeof(status_) - 1);
+        strncpy(ssid_, ssid, sizeof(ssid_) - 1);
 #else
         strncpy(status_, "PC (no WiFi)", sizeof(status_) - 1);
 #endif

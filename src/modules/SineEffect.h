@@ -7,9 +7,13 @@
 #include "core/KvStore.h"
 #include "modules/layer/ProducerLayer.h"
 
-// SineEffect — writes a 2D sine pattern into a ProducerLayer each loop().
+// SineEffect — writes a 3D sine pattern into a ProducerLayer each loop().
 // The module owns no pixel buffers; the ProducerLayer it is wired to owns them.
 // Wiring: injected by ModuleManager via setInput("layer", ...) before setup().
+//
+// R = sin(freq * (x + tick))          — responds to x axis
+// G = sin(freq * (y + tick) + 2π/3)  — responds to y axis
+// B = sin(freq * (z + tick) + 4π/3)  — responds to z axis (depth)
 //
 // frequency: uint8_t 1–20 (integer slider).
 // amplitude: uint8_t 0–255 (DMX-aligned; 255 = full, 0 = black).
@@ -58,15 +62,18 @@ public:
         Channel* buf = layer_->acquireWriteBuffer();
         const uint16_t w = layer_->width();
         const uint16_t h = layer_->height();
+        const uint16_t d = layer_->depth();
         const float ampF = (float)amplitude_ / 255.0f;
         const float fx = (float)frequency_;
-        for (uint16_t y = 0; y < h; ++y) {
-            for (uint16_t x = 0; x < w; ++x) {
-                buf->pixels[y * w + x] = RGB{
-                    (uint8_t)(ampF * (sinf(fx * (x + tick_))                       + 1.0f) * 127.5f),
-                    (uint8_t)(ampF * (sinf(fx * (y + tick_)           + 2.094f)    + 1.0f) * 127.5f),
-                    (uint8_t)(ampF * (sinf(fx * (x + y + tick_) * 0.5f + 4.189f)  + 1.0f) * 127.5f)
-                };
+        for (uint16_t z = 0; z < d; ++z) {
+            for (uint16_t y = 0; y < h; ++y) {
+                for (uint16_t x = 0; x < w; ++x) {
+                    buf->pixels[(uint32_t)z * w * h + y * w + x] = RGB{
+                        (uint8_t)(ampF * (sinf(fx * (x + tick_))             + 1.0f) * 127.5f),
+                        (uint8_t)(ampF * (sinf(fx * (y + tick_) + 2.094f)   + 1.0f) * 127.5f),
+                        (uint8_t)(ampF * (sinf(fx * (z + tick_) + 4.189f)   + 1.0f) * 127.5f)
+                    };
+                }
             }
         }
         layer_->publish();

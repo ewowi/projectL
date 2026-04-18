@@ -10,7 +10,8 @@ public:
     virtual ~Module() = default;
 
     // Identity — minimum viable manifest (phase 2).
-    virtual const char* name() const = 0;
+    virtual const char* name()     const = 0;
+    virtual const char* category() const { return ""; }
 
     // Lifecycle — called by the Scheduler.
     virtual void setup()    = 0;  // allocate resources once on load

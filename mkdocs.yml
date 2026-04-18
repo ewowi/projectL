@@ -58,14 +58,17 @@ nav:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md
     - Release 2 — Observable, Hierarchical, and Network-Ready: development/release-02.md
-    - Release 3 — Pixel Pipeline Foundations: development/release-03.md
-    - Release 4 — 2D Effects and Layered Composition: development/release-04.md
-    - Release 5 — Modifiers and 3D: development/release-05.md
-    - Release 6 — Parallel Drivers and Scale: development/release-06.md
-    - Release 7 — Network Protocols and Multi-Device: development/release-07.md
-    - Release 8 — Audio-Reactive and Live Scripts: development/release-08.md
-    - Release 9 — DMX and Professional Lighting: development/release-09.md
-    - Release 10 — Operator UX and System Quality: development/release-10.md
+    - Release 3 — Lean and Mean: development/release-03.md
+    - MoonLight Scope (original R3–R10):
+      - Overview: development/moonlight-scope/index.md
+      - Release 3 (original) — Pixel Pipeline Foundations: development/moonlight-scope/release-03.md
+      - Release 4 (original) — 2D Effects and Layered Composition: development/moonlight-scope/release-04.md
+      - Release 5 (original) — Modifiers and 3D: development/moonlight-scope/release-05.md
+      - Release 6 (original) — Parallel Drivers and Scale: development/moonlight-scope/release-06.md
+      - Release 7 (original) — Network Protocols and Multi-Device: development/moonlight-scope/release-07.md
+      - Release 8 (original) — Audio-Reactive and Live Scripts: development/moonlight-scope/release-08.md
+      - Release 9 (original) — DMX and Professional Lighting: development/moonlight-scope/release-09.md
+      - Release 10 (original) — Operator UX and System Quality: development/moonlight-scope/release-10.md
 
 markdown_extensions:
   - admonition

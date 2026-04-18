@@ -9,6 +9,8 @@
 #include "modules/layer/ProducerLayer.h"
 #include "modules/layer/ConsumerLayer.h"
 #include "modules/SineEffect.h"
+#include "modules/RipplesEffect.h"
+#include "modules/LinesEffect.h"
 #include "modules/BrightnessModifier.h"
 #include "modules/PreviewModule.h"
 #include "modules/SystemStatus.h"
@@ -20,6 +22,8 @@
 REGISTER_MODULE(ProducerLayer)
 REGISTER_MODULE(ConsumerLayer)
 REGISTER_MODULE(SineEffectModule)
+REGISTER_MODULE(RipplesEffectModule)
+REGISTER_MODULE(LinesEffectModule)
 REGISTER_MODULE(BrightnessModifierModule)
 REGISTER_MODULE(PreviewModule)
 REGISTER_MODULE(SystemStatusModule)

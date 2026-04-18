@@ -128,14 +128,15 @@ body {
 #preview {
     display: block;
     width: 100%;
-    height: auto;
+    aspect-ratio: 1 / 1;
     max-height: 50vh;
-    object-fit: contain;
-    image-rendering: pixelated;
     border: 1px solid #2a2a4a;
     border-radius: 4px;
     background: #000;
+    cursor: grab;
+    touch-action: none;
 }
+#preview:active { cursor: grabbing; }
 /* ---- Module cards ---- */
 #modules {
     display: grid;
@@ -377,77 +378,209 @@ body {
 
 <script>
 /* ============================================================
-   WebGL pixel previewer
+   3D WebGL LED point-cloud previewer
+   Renders a voxel grid received as binary frame 0x02:
+     [0x02][w lo][w hi][h lo][h hi][d lo][d hi][R G B ...]
+   Pixel layout: pixels[z * w * h + y * w + x]
+   Camera: mouse-drag to orbit, wheel to zoom.
    ============================================================ */
-let gl = null, glTex = null;
+let gl3 = null, gl3prog = null, gl3buf = null;
+let gl3posLoc, gl3colLoc, gl3mvpLoc, gl3ptLoc;
+let camTheta = 0.5, camPhi = 0.4, camDist = 2.2;
+let lastFrame = null;   // cached vertex array for mouse-drag redraws
 
+/* ---- Matrix helpers (column-major, WebGL convention) ---- */
+function m4mul(a, b) {
+    const r = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+        for (let row = 0; row < 4; row++) {
+            let s = 0;
+            for (let k = 0; k < 4; k++) s += a[k*4+row] * b[c*4+k];
+            r[c*4+row] = s;
+        }
+    return r;
+}
+function m4persp(fov, asp, n, f) {
+    const t = 1 / Math.tan(fov * 0.5);
+    return new Float32Array([
+        t/asp, 0, 0,               0,
+        0,     t, 0,               0,
+        0,     0, (f+n)/(n-f),    -1,
+        0,     0, 2*f*n/(n-f),     0
+    ]);
+}
+function m4lookat(ex,ey,ez, cx,cy,cz) {
+    let fx=cx-ex, fy=cy-ey, fz=cz-ez;
+    let fl=Math.hypot(fx,fy,fz); fx/=fl; fy/=fl; fz/=fl;
+    let rx=fy*0-fz*1, ry=fz*0-fx*0, rz=fx*1-fy*0;  // right = forward × (0,1,0) approx
+    // proper: right = forward × world-up
+    rx=fy*1-fz*0; ry=fz*0-fx*1; rz=fx*0-fy*0;
+    let rl=Math.hypot(rx,ry,rz); rx/=rl; ry/=rl; rz/=rl;
+    let ux=ry*fz-rz*fy, uy=rz*fx-rx*fz, uz=rx*fy-ry*fx;
+    return new Float32Array([
+        rx, ux, -fx, 0,
+        ry, uy, -fy, 0,
+        rz, uz, -fz, 0,
+        -(rx*ex+ry*ey+rz*ez), -(ux*ex+uy*ey+uz*ez), fx*ex+fy*ey+fz*ez, 1
+    ]);
+}
+function mvp(canvas) {
+    const s = Math.max(Math.sin(camPhi), 0.01);
+    const ex = camDist * Math.sin(camTheta) * Math.cos(camPhi);
+    const ey = camDist * Math.sin(camPhi);
+    const ez = camDist * Math.cos(camTheta) * Math.cos(camPhi);
+    const v  = m4lookat(ex,ey,ez, 0,0,0);
+    const p  = m4persp(Math.PI/3, canvas.width/canvas.height, 0.1, 50);
+    return m4mul(p, v);
+}
+
+/* ---- GL init ---- */
 function initGL() {
     const canvas = document.getElementById('preview');
-    gl = canvas.getContext('webgl');
-    if (!gl) { console.warn('WebGL not available'); return; }
+    // Size canvas to its CSS display size (square, max 50vh).
+    const size = canvas.clientWidth || 320;
+    canvas.width = canvas.height = size;
 
-    const vsSource = `
-        attribute vec2 aPos;
-        varying vec2 vUv;
+    const g = canvas.getContext('webgl');
+    if (!g) { console.warn('WebGL not available'); return; }
+    gl3 = g;
+
+    const vs = `
+        attribute vec3 aPos;
+        attribute vec3 aCol;
+        uniform mat4 uMVP;
+        uniform float uPtSize;
+        varying vec3 vCol;
         void main(){
-            vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5);
-            gl_Position = vec4(aPos, 0.0, 1.0);
+            vCol = aCol;
+            gl_Position = uMVP * vec4(aPos, 1.0);
+            gl_PointSize = uPtSize / gl_Position.w;
         }`;
-    const fsSource = `
+    const fs = `
         precision mediump float;
-        uniform sampler2D uTex;
-        varying vec2 vUv;
-        void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
+        varying vec3 vCol;
+        void main(){
+            vec2 c = gl_PointCoord - 0.5;
+            float r = dot(c,c);
+            if(r > 0.25) discard;
+            float br = 1.0 - smoothstep(0.10, 0.25, r);
+            gl_FragColor = vec4(vCol * br, 1.0);
+        }`;
 
-    function mkShader(type, src) {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src); gl.compileShader(sh);
+    function mksh(type, src) {
+        const sh = g.createShader(type);
+        g.shaderSource(sh, src); g.compileShader(sh);
+        if (!g.getShaderParameter(sh, g.COMPILE_STATUS))
+            console.error('shader:', g.getShaderInfoLog(sh));
         return sh;
     }
-    const prog = gl.createProgram();
-    gl.attachShader(prog, mkShader(gl.VERTEX_SHADER,   vsSource));
-    gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, fsSource));
-    gl.linkProgram(prog); gl.useProgram(prog);
+    gl3prog = g.createProgram();
+    g.attachShader(gl3prog, mksh(g.VERTEX_SHADER, vs));
+    g.attachShader(gl3prog, mksh(g.FRAGMENT_SHADER, fs));
+    g.linkProgram(gl3prog); g.useProgram(gl3prog);
 
-    const verts = new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, 'aPos');
-    gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl3buf    = g.createBuffer();
+    gl3mvpLoc = g.getUniformLocation(gl3prog, 'uMVP');
+    gl3ptLoc  = g.getUniformLocation(gl3prog, 'uPtSize');
+    gl3posLoc = g.getAttribLocation(gl3prog, 'aPos');
+    gl3colLoc = g.getAttribLocation(gl3prog, 'aCol');
+    g.enableVertexAttribArray(gl3posLoc);
+    g.enableVertexAttribArray(gl3colLoc);
 
-    glTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, glTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S,     gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T,     gl.CLAMP_TO_EDGE);
+    g.clearColor(0.06, 0.06, 0.14, 1);
+    g.enable(g.DEPTH_TEST);
+    g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
 
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB,
-                  gl.UNSIGNED_BYTE, new Uint8Array([0,0,0]));
-    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    /* ---- Orbit camera mouse controls ---- */
+    let drag = false, lx = 0, ly = 0;
+    canvas.addEventListener('mousedown', e => { drag=true; lx=e.clientX; ly=e.clientY; });
+    window.addEventListener('mouseup',   ()  => { drag=false; });
+    window.addEventListener('mousemove', e  => {
+        if (!drag) return;
+        camTheta -= (e.clientX-lx) * 0.012;
+        camPhi   += (e.clientY-ly) * 0.012;
+        camPhi = Math.max(-1.4, Math.min(1.4, camPhi));
+        lx=e.clientX; ly=e.clientY;
+        redraw3d();
+    });
+    canvas.addEventListener('wheel', e => {
+        camDist *= 1 + e.deltaY * 0.001;
+        camDist = Math.max(0.5, Math.min(15, camDist));
+        redraw3d();
+    }, {passive:true});
+
+    /* ---- Touch orbit ---- */
+    let t0 = null;
+    canvas.addEventListener('touchstart', e => { t0 = e.touches[0]; }, {passive:true});
+    canvas.addEventListener('touchmove',  e => {
+        if (!t0) return;
+        const t1 = e.touches[0];
+        camTheta -= (t1.clientX - t0.clientX) * 0.012;
+        camPhi   += (t1.clientY - t0.clientY) * 0.012;
+        camPhi = Math.max(-1.4, Math.min(1.4, camPhi));
+        t0 = t1;
+        redraw3d();
+    }, {passive:true});
+}
+
+function redraw3d() {
+    if (!gl3 || !lastFrame) return;
+    const g = gl3, canvas = g.canvas;
+    g.viewport(0, 0, canvas.width, canvas.height);
+    g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT);
+    if (lastFrame.count === 0) return;
+
+    g.uniformMatrix4fv(gl3mvpLoc, false, mvp(canvas));
+    g.uniform1f(gl3ptLoc, lastFrame.ptSize);
+
+    g.bindBuffer(g.ARRAY_BUFFER, gl3buf);
+    const stride = 24;  // 6 floats × 4 bytes
+    g.vertexAttribPointer(gl3posLoc, 3, g.FLOAT, false, stride, 0);
+    g.vertexAttribPointer(gl3colLoc, 3, g.FLOAT, false, stride, 12);
+    g.drawArrays(g.POINTS, 0, lastFrame.count);
 }
 
 function renderPixelFrame(buf) {
-    if (!gl) return;
+    if (!gl3) initGL();
+    if (!gl3) return;
     const view = new DataView(buf);
-    if (view.byteLength < 5) return;
-    if (view.getUint8(0) !== 0x01) return;
+    if (view.byteLength < 7 || view.getUint8(0) !== 0x02) return;
     const w = view.getUint16(1, true);
     const h = view.getUint16(3, true);
-    const pixels = new Uint8Array(buf, 5);
-    if (pixels.length !== w * h * 3) return;
+    const d = view.getUint16(5, true);
+    const pixels = new Uint8Array(buf, 7);
+    if (pixels.length !== w * h * d * 3) return;
 
-    const canvas = gl.canvas;
-    if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w; canvas.height = h;
+    // Build interleaved vertex data [x,y,z,r,g,b] for lit LEDs only.
+    // Normalise LED positions to [-0.5, 0.5] on each axis.
+    const tmp = new Float32Array(w * h * d * 6);
+    let n = 0;
+    for (let z = 0; z < d; z++) {
+        for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+                const pi = (z * h * w + y * w + x) * 3;
+                const r = pixels[pi], g = pixels[pi+1], b = pixels[pi+2];
+                if (r + g + b === 0) continue;
+                tmp[n++] = (x + 0.5) / w - 0.5;
+                tmp[n++] = (y + 0.5) / h - 0.5;
+                tmp[n++] = (z + 0.5) / (d > 1 ? d : 1) - (d > 1 ? 0.5 : 0);
+                tmp[n++] = r / 255;
+                tmp[n++] = g / 255;
+                tmp[n++] = b / 255;
+            }
+        }
     }
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, w, h, 0, gl.RGB,
-                  gl.UNSIGNED_BYTE, pixels);
-    gl.viewport(0, 0, w, h);
-    gl.drawArrays(gl.TRIANGLES, 0, 6);
+    const count = n / 6;
+    const data  = tmp.subarray(0, n);
+
+    // Point size: target ~10 px per LED for a 320-px canvas.
+    const maxDim  = Math.max(w, h, d);
+    const ptSize  = Math.max(2, (gl3.canvas.width * 0.55) / maxDim);
+
+    gl3.bindBuffer(gl3.ARRAY_BUFFER, gl3buf);
+    gl3.bufferData(gl3.ARRAY_BUFFER, data, gl3.DYNAMIC_DRAW);
+    lastFrame = {count, ptSize};
+    redraw3d();
 }
 
 /* ============================================================

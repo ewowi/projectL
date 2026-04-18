@@ -16,6 +16,8 @@
 - **[ProducerLayer](producer-layer.md)** — owns a double-buffered pixel array that effect modules write into. Child modules (effects) are registered under a ProducerLayer via `parent_id` and have their `loop()` triggered by the parent's dispatch.
 - **[ConsumerLayer](consumer-layer.md)** — blends all registered ProducerLayers into its own buffer each tick. Drivers and preview modules read from a ConsumerLayer.
 - **[SineEffectModule](sine-effect-module.md)** (`effect`) — a 2D sine wave that writes colored RGB values (R=x-axis, G=y-axis, B=diagonal) into a ProducerLayer. Controls: `frequency`, `amplitude`.
+- **[RipplesEffectModule](ripples-effect-module.md)** (`effect`) — 2D radial sine-wave ripples radiating from the layer centre. Colour rotates along each wavefront via 120° R/G/B phase offsets. Controls: `speed`, `interval`.
+- **[LinesEffectModule](lines-effect-module.md)** (`effect`) — a red vertical line and a green horizontal line sweep in sync at a configurable BPM, crossing diagonally across the grid. Control: `bpm`.
 - **[BrightnessModifierModule](brightness-mod-module.md)** (`modifier`, will be renamed `BrightnessModifierModule` in Sprint 11) — reads a brightness scalar from the KvStore and applies it to a sine-wave pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.
 - **[PreviewModule](preview-module.md)** — reads the blended output from a ConsumerLayer and streams it to the browser's WebGL canvas via WebSocket binary frames.
 

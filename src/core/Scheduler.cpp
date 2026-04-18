@@ -49,9 +49,6 @@ void Scheduler::loop() {
         t.totalUs += elapsed;
         ++t.count;
     }
-    // Collect memory stats snapshot on each tick.
-    memStats_ = getMemoryStats();
-
     // Dispatch timed methods based on elapsed wall-clock time.
     int64_t nowUs = timeMicros();
     if (nowUs - last20msUs_ >= 20000LL) {
@@ -63,6 +60,10 @@ void Scheduler::loop() {
         last1sUs_ = nowUs;
         for (size_t i = 0; i < modules_.size(); ++i)
             modules_[i]->runLoop1s();
+    }
+    if (nowUs - last10sUs_ >= 10000000LL) {
+        last10sUs_ = nowUs;
+        printNetworkInfo();
     }
 
     // Periodic health checks: every healthIntervalUs_ for the first healthDurationUs_.
@@ -129,7 +130,10 @@ void Scheduler::printTimings() const {
                ticks > 0 ? (float)totalTickUs / (ticks * 1000.0f) : 0.0f,
                "", "", tickFps);
 
-    // Memory and filesystem stats snapshot
+    // Memory and filesystem stats — collected here (not every tick) to avoid
+    // blocking flash reads (LittleFS traversal) starving the IDLE WDT on CPU 0.
+    memStats_ = getMemoryStats();
+
     LOG_TIMING("\nMemory and Filesystem:\n");
     if (memStats_.ram_total > 0) {
         char buf_used[20], buf_total[20];
@@ -154,6 +158,16 @@ void Scheduler::printTimings() const {
         LOG_TIMING("  FS:    %8s / %8s (%5.1f%% used)\n",
                    buf_used, buf_total,
                    100.0 * memStats_.fs_used / memStats_.fs_total);
+    }
+}
+
+void Scheduler::printNetworkInfo() const {
+    for (size_t i = 0; i < modules_.size(); ++i) {
+        Module* m = modules_[i];
+        if (strcmp(m->category(), "network") != 0) continue;
+        m->healthReport(healthScratch_, sizeof(healthScratch_));
+        if (healthScratch_[0] != '\0')
+            printf("[NET] %s: %s\n", m->name(), healthScratch_);
     }
 }
 

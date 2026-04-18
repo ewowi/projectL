@@ -159,8 +159,8 @@ TEST_CASE("ConsumerLayer - setInput source2 registers a second producer") {
 
     Channel* ch = consumer.readyChannel();
     REQUIRE(ch != nullptr);
-    // Average of 200 and 100 = 150.
-    CHECK(ch->pixels[0].r == 150);
+    // Saturating add: min(200 + 100, 255) = 255.
+    CHECK(ch->pixels[0].r == 255);
     CHECK(ch->pixels[0].g == 0);
     CHECK(ch->pixels[0].b == 0);
 

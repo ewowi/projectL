@@ -1,151 +1,96 @@
 [WifiSta] connected ssid=MoonModules ip=192.168.1.156
 [WsServer] client #1 connected
+[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                        758    0.0138    0.0010    0.3520   72577.6
---- tick ---                   758    0.0138                       72577.6
+Network                       7978    0.0033    0.0010    0.3460  303253.8
+--- tick ---                  7978    0.0033                      303253.8
 Memory and Filesystem:
-  RAM:    108.1KB /  346.7KB ( 31.2% used)
-  PSRAM:   17.1KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  --- total ---                 72 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active
-[WsServer] client #2 connected
-[WsServer] client #2 disconnected
-[WsServer] client #3 connected
-[WsServer] client #3 disconnected
-[WsServer] client #4 connected
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                       1594    0.0160    0.0010    0.3520   62375.3
---- tick ---                  1594    0.0160                       62375.3
-Memory and Filesystem:
-  RAM:    115.1KB /  346.7KB ( 33.2% used)
-  PSRAM:   19.7KB /    8.0MB (  0.2% used)
-  FS:      16.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  --- total ---                 72 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active
-E (36634) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
-E (36634) task_wdt:  - async_tcp (CPU 1)
-E (36634) task_wdt: Tasks currently running:
-E (36634) task_wdt: CPU 0: IDLE0
-E (36634) task_wdt: CPU 1: loopTask
-E (36634) task_wdt: Aborting.
-E (36634) task_wdt: Print CPU 1 backtrace
-Backtrace: 0x40375a2c:0x3fcebc50 0x403758d7:0x3fcebc70 0x403758e1:0x3fcebc90 0x4038559d:0x3fcebcb0 0x403855d5:0x3fcebcf0 0x40385047:0x3fcebd10 0x4202403d:0x3fcebd50 0x4205e4c7:0x3fcebd80 0x4205e795:0x3fcebdb0 0x4205e81e:0x3fcebdf0 0x4205e8db:0x3fcebe40 0x4205ff25:0x3fcebe70 0x42060619:0x3fcebef0 0x42062431:0x3fcebf20 0x4205da38:0x3fcebf40 0x4205dff1:0x3fcebf60 0x420046cb:0x3fcebf90 0x420183cd:0x3fcebfc0 0x4201a795:0x3fcec000 0x420221c8:0x3fcec0a0 0x4037e9e5:0x3fcec0c0
-ELF file SHA256: 356afe7be
-E (9326) esp_core_dump_flash: Core dump flash config is corrupted! CRC=0x7bd5c66f instead of 0x0
-E (9335) esp_core_dump_elf: Elf write init failed!
-E (9339) esp_core_dump_common: Core dump write failed with error=-1
-Rebooting...
-ESP-ROM:esp32s3-20210327
-Build:Mar 27 2021
-rst:0xc (RTC_SW_CPU_RST),boot:0x8 (SPI_FAST_FLASH_BOOT)
-Saved PC:0x42025c28
-SPIWP:0xee
-mode:DIO, clock div:1
-load:0x3fce2820,len:0x10cc
-load:0x403c8700,len:0xc2c
-load:0x403cb700,len:0x30c0
-entry 0x403c88b8
-E (226) esp_core_dump_flash: No core dump partition found!
-E (226) esp_core_dump_flash: No core dump partition found!
-projectMM hello [esp32s3_n16r8]
-LittleFS: mounted
-[ModuleManager] loading from state/modulemanager.json
-[ModuleManager] state state/network1.json -> {"device_name":"MM-70BC"}
-[ModuleManager] state state/sta1.json -> {"ssid":"MoonModules","password":"zonledmod"}
-[ModuleManager] state state/ap1.json -> {"ap_password":""}
-[WifiSta] starting connect ssid=MoonModules
-Scheduler setup complete
-[ModuleManager] state state/network1.json <- {"device_name":"MM-70BC"}
-[ModuleManager] state state/sta1.json <- {"ssid":"MoonModules","password":"zonledmod"}
-[ModuleManager] state state/ap1.json <- {"ap_password":""}
-[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"id":"sta1","type":"WifiStaModule","core":1,"parent_id":"network1","props":null,"inputs":null},{"id":"ap1","type":"WifiApModule","core":1,"parent_id":"network1","props":null,"inputs":{"network":"network1"}}]}
-[WsServer] listening on ws://0.0.0.0:81
-HTTP listening on :80
-WS listening on :81
-HEALTH module=Network device=MM-70BC mac=24:58:7C:DE:70:BC
-HEALTH module=WifiSta sta=connecting... ssid=MoonModules
-HEALTH module=WifiAp ap=active
-[WifiSta] connected ssid=MoonModules ip=192.168.1.156
-[ProducerLayer] setup 8x8
-[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"id":"sta1","type":"WifiStaModule","core":1,"parent_id":"network1","props":null,"inputs":null},{"id":"ap1","type":"WifiApModule","core":1,"parent_id":"network1","props":null,"inputs":{"network":"network1"}},{"id":"producerlayer_90317","type":"ProducerLayer","core":1,"props":null,"inputs":null}]}
-[ModuleManager] added module id='producerlayer_90317' type='ProducerLayer' parent=''
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                       1129    0.0101    0.0010    0.3520   98974.3
-ProducerLayer                  442    0.0025    0.0010    0.0070  403653.0
---- tick ---                  1129    0.0111                       90305.5
-Memory and Filesystem:
-  RAM:    106.1KB /  346.7KB ( 30.6% used)
+  RAM:    116.3KB /  346.7KB ( 33.5% used)
   PSRAM:   15.5KB /    8.0MB (  0.2% used)
   FS:      16.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  ProducerLayer                 52 B     384 B
-  --- total ---                124 B     384 B
-[WsServer] client #1 connected
-HEALTH module=Network device=MM-70BC mac=24:58:7C:DE:70:BC
+  --- total ---                 72 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active
-[ConsumerLayer] setup 8x8 with 1 source(s)
-[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"id":"sta1","type":"WifiStaModule","core":1,"parent_id":"network1","props":null,"inputs":null},{"id":"ap1","type":"WifiApModule","core":1,"parent_id":"network1","props":null,"inputs":{"network":"network1"}},{"id":"producerlayer_90317","type":"ProducerLayer","core":1,"props":null,"inputs":null},{"id":"consumerlayer_99691","type":"ConsumerLayer","core":1,"props":null,"inputs":null}]}
-[ModuleManager] added module id='consumerlayer_99691' type='ConsumerLayer' parent=''
-[WsServer] client #2 connected
+HEALTH module=WifiAp ap=active ssid=MM-70BC
+[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       1941    0.0140    0.0010    0.3520   71605.1
-ProducerLayer                 1254    0.0032    0.0010    0.0080  316426.9
-ConsumerLayer                  561    0.0233    0.0130    0.0360   42939.2
---- tick ---                  1941    0.0227                       43978.7
+Network                      17338    0.0035    0.0010    0.3460  284944.2
+--- tick ---                 17338    0.0035                      284944.2
 Memory and Filesystem:
-  RAM:    111.0KB /  346.7KB ( 32.0% used)
-  PSRAM:   16.0KB /    8.0MB (  0.2% used)
+  RAM:    116.3KB /  346.7KB ( 33.5% used)
+  PSRAM:   15.5KB /    8.0MB (  0.2% used)
   FS:      16.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  ProducerLayer                 52 B     384 B
-  ConsumerLayer                 72 B     192 B
-  --- total ---                196 B     576 B
-[SineEffect] setup freq=1 amp=255
-[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"id":"sta1","type":"WifiStaModule","core":1,"parent_id":"network1","props":null,"inputs":null},{"id":"ap1","type":"WifiApModule","core":1,"parent_id":"network1","props":null,"inputs":{"network":"network1"}},{"id":"producerlayer_90317","type":"ProducerLayer","core":1,"props":null,"inputs":null},{"id":"consumerlayer_99691","type":"ConsumerLayer","core":1,"props":null,"inputs":null},{"id":"sineeffectmodule_8169","type":"SineEffectModule","core":1,"parent_id":"producerlayer_90317","props":null,"inputs":null}]}
-[ModuleManager] added module id='sineeffectmodule_8169' type='SineEffectModule' parent='producerlayer_90317'
-HEALTH module=Network device=MM-70BC mac=24:58:7C:DE:70:BC
+  --- total ---                 72 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active
-HEALTH module=SineEffect tick=40 checksum=26575
+HEALTH module=WifiAp ap=active ssid=MM-70BC
+[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                       2548    0.0155    0.0010    0.3520   64617.6
-ProducerLayer                 1861    0.4605    0.0010    3.6130    2171.5
-ConsumerLayer                 1168    0.0243    0.0130    0.0420   41112.3
---- tick ---                  2548    0.3630                        2755.0
+Network                      26665    0.0036    0.0010    0.3460  277806.7
+--- tick ---                 26665    0.0036                      277806.7
 Memory and Filesystem:
-  RAM:    113.5KB /  346.7KB ( 32.7% used)
-  PSRAM:   22.6KB /    8.0MB (  0.3% used)
-  FS:      20.0KB /    7.9MB (  0.2% used)
+  RAM:    116.3KB /  346.7KB ( 33.5% used)
+  PSRAM:   15.5KB /    8.0MB (  0.2% used)
+  FS:      16.0KB /    7.9MB (  0.2% used)
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       72 B
-  ProducerLayer                 52 B     384 B
-  ConsumerLayer                 72 B     192 B
-  --- total ---                196 B     576 B
+  --- total ---                 72 B
 HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active
-HEALTH module=SineEffect tick=628 checksum=25704
+HEALTH module=WifiAp ap=active ssid=MM-70BC
+[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                      35994    0.0037    0.0010    0.3460  272781.0
+--- tick ---                 35994    0.0037                      272781.0
+Memory and Filesystem:
+  RAM:    116.3KB /  346.7KB ( 33.5% used)
+  PSRAM:   15.5KB /    8.0MB (  0.2% used)
+  FS:      16.0KB /    7.9MB (  0.2% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
+HEALTH module=WifiAp ap=active ssid=MM-70BC
+[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                      45328    0.0037    0.0010    0.3460  269541.6
+--- tick ---                 45328    0.0037                      269541.6
+Memory and Filesystem:
+  RAM:    116.3KB /  346.7KB ( 33.5% used)
+  PSRAM:   15.5KB /    8.0MB (  0.2% used)
+  FS:      16.0KB /    7.9MB (  0.2% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B
+HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
+HEALTH module=WifiAp ap=active ssid=MM-70BC
+[NET] Network: device=MM-70BC mac=24:58:7C:DE:70:BC
+Module                       ticks    avg ms    min ms    max ms   own fps
+------                       -----    ------    ------    ------   -------
+Network                      54669    0.0037    0.0010    0.3460  267222.9
+--- tick ---                 54669    0.0037                      267222.9
+Memory and Filesystem:
+  RAM:    116.3KB /  346.7KB ( 33.5% used)
+  PSRAM:   15.5KB /    8.0MB (  0.2% used)
+  FS:      16.0KB /    7.9MB (  0.2% used)
+Module Sizes (static + dynamic footprint):
+  Module                      static      heap
+  ------                      ------      ----
+  Network                       72 B
+  --- total ---                 72 B

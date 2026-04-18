@@ -104,7 +104,7 @@ TEST_CASE("snapshot header: byte 0 is 0x01 (pixel frame type)") {
 
     std::vector<uint8_t> buf;
     REQUIRE(cl.snapshot(buf));
-    CHECK(buf[0] == 0x01);
+    CHECK(buf[0] == 0x02);
 
     pl.teardown(); cl.teardown();
 }
@@ -123,8 +123,10 @@ TEST_CASE("snapshot header: width and height encoded little-endian") {
 
     uint16_t w = (uint16_t)buf[1] | ((uint16_t)buf[2] << 8);
     uint16_t h = (uint16_t)buf[3] | ((uint16_t)buf[4] << 8);
+    uint16_t d = (uint16_t)buf[5] | ((uint16_t)buf[6] << 8);
     CHECK(w == 12);
     CHECK(h == 8);
+    CHECK(d == 1);
 
     pl.teardown(); cl.teardown();
 }
@@ -140,7 +142,7 @@ TEST_CASE("snapshot payload size matches width * height * 3") {
 
     std::vector<uint8_t> buf;
     REQUIRE(cl.snapshot(buf));
-    CHECK(buf.size() == 5u + 16u * 16u * 3u);
+    CHECK(buf.size() == 7u + 16u * 16u * 1u * 3u);  // 7-byte header + w*h*d*3
 
     pl.teardown(); cl.teardown();
 }
@@ -285,7 +287,7 @@ TEST_CASE("pixelSnapshot returns true for consumer1 after one tick") {
     std::vector<uint8_t> buf;
     CHECK(mm.pixelSnapshot("consumer1", buf));
     CHECK(buf.size() >= 5u);
-    CHECK(buf[0] == 0x01);
+    CHECK(buf[0] == 0x02);
 
     sched.teardown();
     mm.teardown();

@@ -52,7 +52,7 @@ TEST_CASE("ConsumerLayer - single producer passes through unchanged") {
     producer.teardown();
 }
 
-TEST_CASE("ConsumerLayer - two producers blend to pixel-wise average") {
+TEST_CASE("ConsumerLayer - two producers blend to pixel-wise saturating add") {
     const uint16_t W = 4, H = 4;
     ProducerLayer    layerA(W, H), layerB(W, H);
     ConsumerLayer    consumer(W, H);
@@ -80,10 +80,11 @@ TEST_CASE("ConsumerLayer - two producers blend to pixel-wise average") {
 
     const uint32_t npix = (uint32_t)W * H;
     for (uint32_t i = 0; i < npix; ++i) {
-        // Blend is a pixel-wise average: (A + B) / 2, integer division.
-        CHECK((int)cc->pixels[i].r == (int)((ca->pixels[i].r + cb->pixels[i].r) / 2));
-        CHECK((int)cc->pixels[i].g == (int)((ca->pixels[i].g + cb->pixels[i].g) / 2));
-        CHECK((int)cc->pixels[i].b == (int)((ca->pixels[i].b + cb->pixels[i].b) / 2));
+        // Blend is saturating add: min(A + B, 255) per channel.
+        auto sat = [](uint32_t v) { return (int)(v > 255 ? 255 : v); };
+        CHECK((int)cc->pixels[i].r == sat((uint32_t)ca->pixels[i].r + cb->pixels[i].r));
+        CHECK((int)cc->pixels[i].g == sat((uint32_t)ca->pixels[i].g + cb->pixels[i].g));
+        CHECK((int)cc->pixels[i].b == sat((uint32_t)ca->pixels[i].b + cb->pixels[i].b));
     }
 
     effectA.teardown(); effectB.teardown();

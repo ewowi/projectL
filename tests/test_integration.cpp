@@ -283,14 +283,16 @@ TEST_CASE("integration/B: pixel snapshot header is stable across consecutive tic
     srv.tick(1);
     REQUIRE(srv.mm.pixelSnapshot("consumer1", snap2));
 
-    // The frame header (type byte + width + height, 5 bytes) must be identical.
-    REQUIRE(snap1.size() >= 5u);
+    // The frame header (7 bytes: type + width + height + depth) must be identical.
+    REQUIRE(snap1.size() >= 7u);
     REQUIRE(snap2.size() == snap1.size());
-    CHECK(snap1[0] == 0x01);          // frame type marker
+    CHECK(snap1[0] == 0x02);          // frame type marker
     CHECK(snap1[1] == snap2[1]);      // width lo
     CHECK(snap1[2] == snap2[2]);      // width hi
     CHECK(snap1[3] == snap2[3]);      // height lo
     CHECK(snap1[4] == snap2[4]);      // height hi
+    CHECK(snap1[5] == snap2[5]);      // depth lo
+    CHECK(snap1[6] == snap2[6]);      // depth hi
 }
 
 TEST_CASE("integration/B: pixel snapshot contains non-zero pixels after SineEffectModule runs") {
@@ -442,26 +444,30 @@ TEST_CASE("integration/D4: binary WS frame header byte and size match pixelSnaps
     std::vector<uint8_t> frame = wsClient.readBinary(1);
     REQUIRE_FALSE(frame.empty());
 
-    // Frame must start with type marker 0x01.
-    REQUIRE(frame.size() >= 5u);
-    CHECK(frame[0] == 0x01);
+    // Frame must start with type marker 0x02.
+    REQUIRE(frame.size() >= 7u);
+    CHECK(frame[0] == 0x02);
 
-    // Width and height encoded as little-endian uint16 at bytes 1-2 and 3-4.
+    // Width, height, depth encoded as little-endian uint16 at bytes 1-6.
     uint16_t frameW = (uint16_t)(frame[1] | (frame[2] << 8));
     uint16_t frameH = (uint16_t)(frame[3] | (frame[4] << 8));
+    uint16_t frameD = (uint16_t)(frame[5] | (frame[6] << 8));
     CHECK(frameW > 0);
     CHECK(frameH > 0);
+    CHECK(frameD > 0);
 
-    // Total size must equal header (5 bytes) + width * height * 3 (RGB).
-    size_t expected = 5u + (size_t)frameW * frameH * 3u;
+    // Total size must equal header (7 bytes) + width * height * depth * 3 (RGB).
+    size_t expected = 7u + (size_t)frameW * frameH * frameD * 3u;
     CHECK(frame.size() == expected);
 
     // Cross-check: pixelSnapshot returns the same dimensions.
     std::vector<uint8_t> snap;
     REQUIRE(srv.mm.pixelSnapshot("consumer1", snap));
-    REQUIRE(snap.size() >= 5u);
+    REQUIRE(snap.size() >= 7u);
     uint16_t snapW = (uint16_t)(snap[1] | (snap[2] << 8));
     uint16_t snapH = (uint16_t)(snap[3] | (snap[4] << 8));
+    uint16_t snapD = (uint16_t)(snap[5] | (snap[6] << 8));
     CHECK(snapW == frameW);
     CHECK(snapH == frameH);
+    CHECK(snapD == frameD);
 }

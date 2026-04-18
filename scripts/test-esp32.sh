@@ -1,11 +1,14 @@
 #!/bin/sh
 # test-esp32.sh — compile all ESP32 environments, then optionally flash + monitor one board.
 #
-# Usage: scripts/test-esp32.sh [--board <env>] [--flash] [--port <dev>] [--help]
+# Usage: scripts/test-esp32.sh [--board <env>] [--flash] [--flash-fs] [--port <dev>] [--help]
 #
 #   --board <env>    PlatformIO env to flash (default: esp32s3_n16r8)
 #                    All envs are always compiled; only --board is flashed.
 #   --flash          Flash + monitor the selected board after compile
+#   --flash-fs       Also flash the LittleFS filesystem image (WARNING: erases all
+#                    device state: modulemanager.json, saved controls, etc.)
+#                    Requires --flash. Omit to preserve existing device state.
 #   --port  <dev>    Serial port (default: read from secrets/ports.json, then auto-detect)
 #   --help           Print this message and exit
 #
@@ -24,8 +27,8 @@
 #
 # WiFi credential injection:
 #   Create secrets/wifi.json (gitignored) with {"ssid":"...","password":"..."}.
-#   When --flash is given and this file exists, credentials are injected into the
-#   LittleFS image and flashed alongside the firmware — no AP bootstrap needed.
+#   When --flash --flash-fs is given and this file exists, credentials are injected
+#   into the LittleFS image and flashed alongside the firmware.
 #   See secrets/wifi.json.template for the format.
 #
 # Log files (per board):
@@ -36,25 +39,28 @@
 #   scripts/test-esp32.sh
 #   scripts/test-esp32.sh --flash
 #   scripts/test-esp32.sh --board esp32dev --flash
+#   scripts/test-esp32.sh --board esp32dev --flash --flash-fs
 #   scripts/test-esp32.sh --board esp32dev --flash --port /dev/cu.usbserial-20213431
 
 set -e
 
 BOARD=""
 FLASH=0
+FLASH_FS=""
 PORT=""
 
 print_help() {
-    sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --board) BOARD="$2"; shift 2 ;;
-        --flash) FLASH=1;    shift   ;;
-        --port)  PORT="$2";  shift 2 ;;
-        --help|-h) print_help ;;
+        --board)    BOARD="$2"; shift 2 ;;
+        --flash)    FLASH=1;    shift   ;;
+        --flash-fs) FLASH_FS="--flash-fs"; shift   ;;
+        --port)     PORT="$2";  shift 2 ;;
+        --help|-h)  print_help ;;
         *) echo "Unknown option: $1" >&2; exit 1 ;;
     esac
 done
@@ -144,7 +150,9 @@ while IFS=: read ENV PORT_ENTRY; do
         # any leftover stdout/stderr here to the build log (append).
         run_step "flash + monitor [$ENV on $PORT_LABEL]" \
             "build-logs/build-${ENV}.log" \
-            sh scripts/flash-and-monitor.sh --board "$ENV" ${PORT_ENTRY:+--port "$PORT_ENTRY"}
+            sh scripts/flash-and-monitor.sh --board "$ENV" \
+                ${PORT_ENTRY:+--port "$PORT_ENTRY"} \
+                $FLASH_FS
     fi
 done <<EOF
 $TEST_BOARDS

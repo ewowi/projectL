@@ -14,15 +14,15 @@
 #ifdef ARDUINO
 #include <Arduino.h>
 #include <LittleFS.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+
+static void schedulerTask(void*);
 
 Scheduler     scheduler;
 ModuleManager mm(scheduler);
 HttpServer    server(80);
 WsServer      ws;
-uint32_t      tick         = 0;
-uint32_t      lastWsMs    = 0;
-uint32_t      lastPixMs   = 0;
-uint32_t      lastTimingMs = 0;
 
 // Ensures Network + WifiAp (+ WifiSta) always exist.
 // Called on every boot: if the user deleted all network modules the device
@@ -143,40 +143,61 @@ void setup() {
     server.begin(); // the HTTP server is up always find the WS port ready.
     printf("HTTP listening on :80\n");
     printf("WS listening on :81\n");
+
+    // Spawn scheduler on CPU 1 (APP_CPU). vTaskDelay(1) in the task loop yields
+    // every tick so async_tcp (also CPU 1, priority 5) can run and reset its WDT.
+    // CPU 0 (PRO_CPU) is left undisturbed for the WiFi/LwIP stack.
+    xTaskCreatePinnedToCore(schedulerTask, "scheduler", 8192, nullptr, 1, nullptr, 1);
+}
+
+// Scheduler task runs on CPU 0, leaving CPU 1 free for async_tcp (ESPAsyncWebServer).
+// The Arduino loopTask (CPU 1) is parked immediately after setup() completes.
+static void schedulerTask(void*) {
+    uint32_t lastWsMs     = 0;
+    uint32_t lastPixMs    = 0;
+    uint32_t lastTimingMs = 0;
+    uint32_t tick         = 0;
+    static std::vector<uint8_t> pixBuf;
+
+    for (;;) {
+        { auto lk = mm.beginTick(); scheduler.loop(); }
+        mm.flushIfDirty();
+        ws.tick();
+
+        // Broadcast state + pixels at 50 Hz (20 ms).
+        uint32_t now = millis();
+        if (ws.hasClients()) {
+            if (now - lastWsMs >= 20) {
+                lastWsMs = now;
+                JsonDocument doc;
+                mm.getStateJson(doc.to<JsonArray>());
+                std::string stateMsg;
+                serializeJson(doc, stateMsg);
+                ws.broadcastText(stateMsg);
+            }
+            if (now - lastPixMs >= 20) {
+                lastPixMs = now;
+                if (mm.pixelSnapshot(pixBuf))
+                    ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+            }
+        }
+
+        ++tick;
+        if (now - lastTimingMs >= 10000) {
+            lastTimingMs = now;
+            scheduler.printTimings();
+            scheduler.printSizes();
+        }
+
+        // Yield 1 tick (~1 ms) so IDLE0 can run and reset the task watchdog.
+        // Without this, our tight loop starves IDLE0 on CPU 0.
+        vTaskDelay(1);
+    }
 }
 
 void loop() {
-    { auto lk = mm.beginTick(); scheduler.loop(); }
-    mm.flushIfDirty();
-    ws.tick();
-
-    // Broadcast state + pixels at 50 Hz (20 ms). AP overload is prevented by the
-    // visibilitychange handler in the frontend closing the WS when the tab is hidden.
-    uint32_t now = millis();
-    if (ws.hasClients()) {
-        if (now - lastWsMs >= 20) {
-            lastWsMs = now;
-            JsonDocument doc;
-            mm.getStateJson(doc.to<JsonArray>());
-            std::string stateMsg;
-            serializeJson(doc, stateMsg);
-            ws.broadcastText(stateMsg);
-        }
-        if (now - lastPixMs >= 20) {
-            lastPixMs = now;
-            static std::vector<uint8_t> pixBuf;
-            if (mm.pixelSnapshot(pixBuf))
-                ws.broadcastBinary(pixBuf.data(), pixBuf.size());
-        }
-    }
-
-    ++tick;
-    // Print timings every 10 s (time-based so the interval is independent of fps).
-    if (now - lastTimingMs >= 10000) {
-        lastTimingMs = now;
-        scheduler.printTimings();
-        scheduler.printSizes();
-    }
+    // Parked — all work happens in schedulerTask (CPU 0).
+    vTaskDelay(portMAX_DELAY);
 }
 
 #else  // PC / rPi

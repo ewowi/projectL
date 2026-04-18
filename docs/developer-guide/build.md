@@ -190,6 +190,13 @@ scripts/test-esp32.sh --flash    # also flash + capture serial output after comp
 
 With `--flash`, each board is compiled then flashed sequentially. Serial output (200 lines) goes to `build-logs/run-<env>.log`.
 
+**Device state is preserved by default.** The LittleFS partition (which holds `modulemanager.json`, saved controls, etc.) is not touched unless `--flash-fs` is also given:
+
+```sh
+scripts/test-esp32.sh --board esp32dev --flash           # firmware only — state preserved
+scripts/test-esp32.sh --board esp32dev --flash --flash-fs  # firmware + FS — state wiped
+```
+
 To target a single board explicitly:
 
 ```sh
@@ -204,20 +211,21 @@ scripts/test-esp32.sh --board esp32dev --flash --port /dev/cu.usbserial-20213431
 scripts/flash-and-monitor.sh
 ```
 
-Reads `_default` from `secrets/ports.json` to determine board and port. Builds, flashes, and captures 200 serial lines to `build-logs/run-<board>.log`.
+Reads `_default` from `secrets/ports.json` to determine board and port. Builds, flashes firmware only, and captures 200 serial lines to `build-logs/run-<board>.log`. Device state is preserved.
 
 ```sh
 scripts/flash-and-monitor.sh --board esp32dev
 scripts/flash-and-monitor.sh --board esp32s3_n16r8 --port /dev/cu.usbmodem2021401
 scripts/flash-and-monitor.sh --lines 500
+scripts/flash-and-monitor.sh --board esp32dev --flash-fs  # also flash FS (wipes state)
 ```
 
-**WiFi credential injection** — if `secrets/wifi.json` exists, credentials are injected into the LittleFS image and flashed alongside the firmware in a two-pass esptool sequence (avoids the re-bootloader and stub-timeout issues on USB-CDC boards):
+**WiFi credential injection** — if `secrets/wifi.json` exists *and* `--flash-fs` is given, credentials are injected into the LittleFS image and flashed alongside the firmware in a two-pass esptool sequence (avoids the re-bootloader and stub-timeout issues on USB-CDC boards):
 
 ```sh
 cp secrets/wifi.json.template secrets/wifi.json
 # edit with your SSID and password
-scripts/flash-and-monitor.sh --board esp32s3_n16r8
+scripts/flash-and-monitor.sh --board esp32s3_n16r8 --flash-fs
 ```
 
 Without `secrets/wifi.json`, credentials can be entered at runtime via the web UI (connect to the AP `MM-XXXX`, open `http://4.3.2.1`).
@@ -228,16 +236,36 @@ Without `secrets/wifi.json`, credentials can be entered at runtime via the web U
 
 ### Resetting stale LittleFS state
 
-Flashing new firmware does **not** clear the LittleFS partition. If the running binary loads stale state from a previous firmware version, wipe the filesystem:
+Flashing new firmware does **not** clear the LittleFS partition. If the running binary loads stale state from a previous firmware version, use `--flash-fs` to wipe and re-flash the filesystem:
 
-1. Ensure `data/` contains only `.gitkeep`.
-2. Upload a blank filesystem image:
-   ```sh
-   ~/.platformio/penv/bin/pio run --target uploadfs \
-     --environment esp32dev \
-     --upload-port /dev/cu.usbserial-XXXXX
-   ```
-3. Flash firmware and re-add modules via the UI or REST.
+```sh
+scripts/test-esp32.sh --board esp32dev --flash --flash-fs
+# or directly:
+scripts/flash-and-monitor.sh --board esp32dev --flash-fs
+```
+
+Then re-add modules via the UI or REST API.
+
+### PlatformIO IDE index rebuilding warning
+
+Running `test-esp32.sh` (which calls `pio run` for one or more boards) triggers the PlatformIO VS Code extension's file watcher on `.pio/libdeps/`. When two boards compile back-to-back the watcher fires faster than the extension's debounce, producing:
+
+```
+Error: Multiple requests to rebuild the project index have been received!
+Automatic index rebuilding process has been terminated for 10 minutes.
+```
+
+Fix: exclude `.pio/` from VS Code's file watcher in `.vscode/settings.json`:
+
+```json
+{
+    "files.watcherExclude": {
+        "**/.pio/**": true
+    }
+}
+```
+
+The extension still rebuilds IntelliSense from `compile_commands.json` after each compile — it just no longer reacts to every intermediate write during `pio run`.
 
 ---
 

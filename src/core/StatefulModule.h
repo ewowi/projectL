@@ -185,7 +185,7 @@ public:
     // Module category — used by the frontend for grouping and labelling.
     // Override in each leaf class. Valid values: "effect", "modifier",
     // "layout", "driver", "system". Default: "system".
-    virtual const char* category() const { return "system"; }
+    virtual const char* category() const override { return "system"; }
 
     // Populate 'out' with the module's JSON schema: name, category, schema
     // version, and a controls array. The caller adds the "id" field

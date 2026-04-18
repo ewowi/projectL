@@ -1,20 +1,23 @@
 #!/bin/bash
 # flash-and-monitor.sh — build, flash, and capture serial output for one ESP32 board.
 #
-# Usage: scripts/flash-and-monitor.sh [--board <env>] [--port <dev>] [--lines <n>] [--help]
+# Usage: scripts/flash-and-monitor.sh [--board <env>] [--port <dev>] [--lines <n>] [--flash-fs] [--help]
 #
 #   --board <env>    PlatformIO environment to build and flash
 #                    (default: "default" key in secrets/ports.json, else esp32dev)
 #   --port  <dev>    Serial port
 #                    (default: board's entry in secrets/ports.json, else auto-detect)
 #   --lines <n>      Serial lines to capture after boot (default: 200)
+#   --flash-fs       Also build and flash the LittleFS filesystem image.
+#                    WARNING: this erases all state on the device (modulemanager.json,
+#                    saved controls, etc.). Omit to preserve device state.
 #   --help           Print this message and exit
 #
 # WiFi credential injection:
-#   If secrets/wifi.json exists (gitignored), WiFi credentials are written to
-#   data/state/sta1.json and the LittleFS image is flashed together with the
-#   firmware in a single esptool pass — avoiding the re-bootloader issue on
-#   ESP32-S3 USB-CDC boards.
+#   If secrets/wifi.json exists (gitignored) AND --flash-fs is given, WiFi
+#   credentials are written to data/state/sta1.json and the LittleFS image is
+#   flashed together with the firmware in a single esptool pass — avoiding the
+#   re-bootloader issue on ESP32-S3 USB-CDC boards.
 #   See secrets/wifi.json.template for the format.
 #
 # Prerequisite: PlatformIO self-managed penv at ~/.platformio/penv/bin/pio
@@ -33,18 +36,20 @@ set -o pipefail  # esptool exit code survives the | tee pipe
 PORT=""
 LINES=200
 BOARD=""
+FLASH_FS=0
 
 print_help() {
-    sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --board) BOARD="$2"; shift 2 ;;
-        --port)  PORT="$2";  shift 2 ;;
-        --lines) LINES="$2"; shift 2 ;;
-        --help|-h) print_help ;;
+        --board)    BOARD="$2"; shift 2 ;;
+        --port)     PORT="$2";  shift 2 ;;
+        --lines)    LINES="$2"; shift 2 ;;
+        --flash-fs) FLASH_FS=1; shift   ;;
+        --help|-h)  print_help ;;
         # Legacy positional args for backward compat.
         /dev/*) PORT="$1"; shift ;;
         [0-9]*) LINES="$1"; shift ;;
@@ -117,10 +122,10 @@ mkdir -p build-logs
 echo "==> build [$BOARD]" >&2
 "$PIO" run --environment "$BOARD" 2>&1 | tee "$BUILD_LOG" >&2
 
-# ── WiFi credential injection (optional) ──────────────────────────────────
+# ── WiFi credential injection (optional, only when --flash-fs given) ──────
 WIFI_SECRET="secrets/wifi.json"
 INJECT_WIFI=0
-if [ -f "$WIFI_SECRET" ]; then
+if [ "$FLASH_FS" = "1" ] && [ -f "$WIFI_SECRET" ]; then
     INJECT_WIFI=1
     echo "==> injecting WiFi credentials from $WIFI_SECRET" >&2
     mkdir -p data/state

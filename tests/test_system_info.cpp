@@ -61,9 +61,9 @@ TEST_CASE("ConsumerLayer heapSize equals width * height * sizeof(RGB)") {
     pl.teardown();
 }
 
-TEST_CASE("ProducerLayer heapSize is non-zero for default-constructed (8x8) instance") {
-    ProducerLayer pl;  // width=8, height=8 by default
-    CHECK(pl.heapSize() == 2u * 8 * 8 * sizeof(RGB));
+TEST_CASE("ProducerLayer heapSize is non-zero for default-constructed (10x10x10) instance") {
+    ProducerLayer pl;  // width=10, height=10, depth=10 by default
+    CHECK(pl.heapSize() == 2u * 10 * 10 * 10 * sizeof(RGB));
 }
 
 // ---- healthReport() caller-provided buffer ----------------------------------

@@ -111,9 +111,10 @@ private:
 #ifdef ARDUINO
         ip_address_[0] = '\0';
         printf("[WifiSta] starting connect ssid=%s\n", ssid_);
-        WiFi.mode(WIFI_STA);
+        // enableSTA preserves any running AP (mode |= STA); WiFi.mode(WIFI_STA) would kill it.
+        WiFi.enableSTA(true);
 #ifdef WIFI_LOLIN_FIX
-        WiFi.disconnect(true);  // Lolin S3: full disconnect + NVS clear before reconnect
+        WiFi.disconnect(false);  // Lolin S3: drop STA connection without powering WiFi off
         delay(100);
         WiFi.setTxPower(WIFI_POWER_8_5dBm);  // Lolin S3: reduce TX power to stabilise connection
 #endif

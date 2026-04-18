@@ -45,6 +45,7 @@ public:
 
     void printTimings()       const;
     void printHealthReports() const;
+    void printNetworkInfo()   const;
     void printSizes()         const;
 
     // Configure health check interval and total duration.
@@ -68,7 +69,7 @@ private:
     std::vector<Module*>       modules_;
     std::vector<ModuleTiming>  timings_;
     std::vector<uint8_t>       cores_;    // per-module core affinity; parallel to modules_
-    MemoryStats                memStats_;
+    mutable MemoryStats        memStats_;
 
     // Health check state
     int64_t  setupUs_          = 0;
@@ -77,8 +78,9 @@ private:
     int64_t  healthDurationUs_ = 60000000LL;  // 60 s
 
     // Timed-dispatch wall-clock tracking — initialised in setup().
-    int64_t  last20msUs_ = 0;
-    int64_t  last1sUs_   = 0;
+    int64_t  last20msUs_  = 0;
+    int64_t  last1sUs_    = 0;
+    int64_t  last10sUs_   = 0;
 
     // Per-module last-printed health strings — only print on change (Part H).
     mutable std::vector<std::string> lastHealthReport_;
