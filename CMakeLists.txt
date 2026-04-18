@@ -78,7 +78,13 @@ add_executable(projectMM
 )
 target_link_libraries(projectMM PRIVATE core httplib)
 add_dependencies(projectMM frontend_bundle)
-target_compile_definitions(projectMM PRIVATE BUILD_TARGET="PC")
+string(TIMESTAMP BUILD_DATE "%Y-%m-%d" UTC)
+string(TIMESTAMP BUILD_TIME "%H:%M:%S" UTC)
+target_compile_definitions(projectMM PRIVATE
+    BUILD_TARGET="PC"
+    "BUILD_DATE=\"${BUILD_DATE}\""
+    "BUILD_TIME=\"${BUILD_TIME}\""
+)
 
 # Tests
 enable_testing()

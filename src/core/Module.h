@@ -14,9 +14,12 @@ public:
     virtual const char* category() const { return ""; }
 
     // Lifecycle — called by the Scheduler.
-    virtual void setup()    = 0;  // allocate resources once on load
-    virtual void loop()     = 0;  // do work, called every hot-path tick
-    virtual void teardown() = 0;  // release every resource acquired in setup()
+    // Only loop() is required. setup() and teardown() are opt-in: override
+    // setup() when you allocate resources, teardown() when you must free them.
+    // A module that only reads a shared input or writes to a KV store needs neither.
+    virtual void setup()    {}   // override to allocate resources on load
+    virtual void loop()     = 0; // required: hot-path work each tick
+    virtual void teardown() {}   // override to release resources acquired in setup()
 
     // Timed lifecycle methods — called by the Scheduler at lower frequencies than loop().
     // loop20ms() fires at ~50 Hz (every 20 ms); suitable for UI-rate work.

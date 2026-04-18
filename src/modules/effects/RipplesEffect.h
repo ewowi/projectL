@@ -5,7 +5,7 @@
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
 #include "core/Timing.h"
-#include "modules/layer/ProducerLayer.h"
+#include "modules/layers/ProducerLayer.h"
 
 // RipplesEffectModule — 3D dancing sine-wave ripples, direct port of MoonLight's Ripples.
 //

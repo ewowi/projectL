@@ -55,7 +55,16 @@ public:
 #endif
 
         snprintf(firmwareVersion_, sizeof(firmwareVersion_), "%s", APP_VERSION);
+#ifdef BUILD_DATE
+        snprintf(firmwareDate_, sizeof(firmwareDate_), "%s", BUILD_DATE);
+#else
         buildDateToYYYYMMDD(firmwareDate_);
+#endif
+#ifdef BUILD_TIME
+        snprintf(buildTime_, sizeof(buildTime_), "%s", BUILD_TIME);
+#else
+        snprintf(buildTime_, sizeof(buildTime_), "%s", __TIME__);
+#endif
 
 #ifdef ARDUINO
         snprintf(sdkVersion_, sizeof(sdkVersion_), "%s", ESP.getSdkVersion());
@@ -104,7 +113,8 @@ public:
         addControl(resetReason_,  "reset_reason",     "display", 0.0f, 20.0f);
 
         addControl(firmwareVersion_, "firmware_version", "display");
-        addControl(firmwareDate_,    "firmware_date",    "display");
+        addControl(firmwareDate_,    "build_date",       "display");
+        addControl(buildTime_,       "build_time",       "display");
         addControl(sdkVersion_,      "sdk_version",      "display");
         addControl(chipModel_,       "chip_model",       "display");
         addControl(platformVersion_, "platform_version", "display");
@@ -198,7 +208,8 @@ private:
     float    fsFreeKb_     = 0.0f;
 
     char     firmwareVersion_[16] = {};
-    char     firmwareDate_[10]    = {};
+    char     firmwareDate_[16]    = {};
+    char     buildTime_[9]        = {};
     char     sdkVersion_[72]      = {};
     char     chipModel_[32]       = {};
     char     platformVersion_[48] = {};

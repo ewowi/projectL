@@ -3,10 +3,10 @@
 // The same behaviors are verified: determinism, zero residue, producer→consumer checksum.
 
 #include <doctest/doctest.h>
-#include "modules/layer/ProducerLayer.h"
-#include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffect.h"
-#include "modules/PreviewModule.h"
+#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/ConsumerLayer.h"
+#include "modules/effects/SineEffect.h"
+#include "modules/drivers/PreviewModule.h"
 
 TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude") {
     ProducerLayer layer(4, 4);

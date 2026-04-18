@@ -6,18 +6,18 @@
 // See CMakeLists.txt for how this is wired for the main binary and tests.
 
 #include "core/TypeRegistry.h"
-#include "modules/layer/ProducerLayer.h"
-#include "modules/layer/ConsumerLayer.h"
-#include "modules/SineEffect.h"
-#include "modules/RipplesEffect.h"
-#include "modules/LinesEffect.h"
-#include "modules/BrightnessModifier.h"
-#include "modules/PreviewModule.h"
-#include "modules/SystemStatus.h"
-#include "modules/Network.h"
-#include "modules/WifiSta.h"
-#include "modules/WifiAp.h"
-#include "modules/Ethernet.h"
+#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/ConsumerLayer.h"
+#include "modules/effects/SineEffect.h"
+#include "modules/effects/RipplesEffect.h"
+#include "modules/effects/LinesEffect.h"
+#include "modules/modifiers/BrightnessModifier.h"
+#include "modules/drivers/PreviewModule.h"
+#include "modules/system/SystemStatus.h"
+#include "modules/system/Network.h"
+#include "modules/system/WifiSta.h"
+#include "modules/system/WifiAp.h"
+#include "modules/system/Ethernet.h"
 
 REGISTER_MODULE(ProducerLayer)
 REGISTER_MODULE(ConsumerLayer)

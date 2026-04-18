@@ -4,7 +4,7 @@
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
 #include "core/Timing.h"
-#include "modules/layer/ProducerLayer.h"
+#include "modules/layers/ProducerLayer.h"
 
 // LinesEffectModule — 3D animated crossing planes, direct port of MoonLight's Lines effect.
 //

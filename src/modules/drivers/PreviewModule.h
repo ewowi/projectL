@@ -3,7 +3,7 @@
 #include <cstring>
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
-#include "modules/layer/ConsumerLayer.h"
+#include "modules/layers/ConsumerLayer.h"
 
 // PreviewModule — consumer.
 // Reads the blended output from a ConsumerLayer each loop() and logs a checksum

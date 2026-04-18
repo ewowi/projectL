@@ -5,15 +5,15 @@
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
 #include "core/KvStore.h"
-#include "modules/layer/ProducerLayer.h"
+#include "modules/layers/ProducerLayer.h"
 
-// BrightnessModifierModule — writes a sine wave into a ProducerLayer each loop(),
+// BrightnessModifier — writes a sine wave into a ProducerLayer each loop(),
 // scaled by a brightness scalar read from the KV store each tick.
-// The scalar is published by SineEffectModule under the key "brightness".
+// The scalar is published by SineEffect under the key "brightness".
 // This module also exposes its own frequency control so the two effects can
 // run at independent rates.
 //
-// frequency: uint8_t 1–20 (integer slider, Sprint 9 Part G).
+// frequency: uint8_t 1–20 (integer slider).
 // Wiring: setInput("layer", <ProducerLayer*>) must be called before setup().
 // See docs/modules/brightness-mod-module.md.
 class BrightnessModifierModule : public StatefulModule {
@@ -23,7 +23,6 @@ public:
     BrightnessModifierModule(ProducerLayer* layer, uint8_t frequency = 2)
         : layer_(layer), frequency_(frequency) {}
 
-    // StatefulModule interface ------------------------------------------------
     void setProps(JsonObjectConst props) override {
         if (!props["frequency"].isNull()) frequency_ = (uint8_t)(int)props["frequency"];
     }
@@ -41,19 +40,18 @@ public:
         state["frequency"] = (int)frequency_;
     }
 
-    const char* name()     const override { return "BrightnessModifierModule"; }
-    const char* category() const override { return "effect"; }
+    const char* name()     const override { return "BrightnessModifier"; }
+    const char* category() const override { return "modifier"; }
 
     void setup() override {
         clearControls();
         addControl(frequency_, "frequency", "slider", 1, 20);
         tick_ = 0;
-        LOG_SETUP("[%s] setup freq=%u\n", name(), frequency_);
+        LOG_SETUP("[BrightnessModifier] setup freq=%u\n", frequency_);
     }
 
     void loop() override {
-        if (!layer_) return;  // no input wired yet — skip silently
-        // Read brightness scalar published by SineEffectModule (default 1.0 if absent).
+        if (!layer_) return;
         float brightness = KvStore::instance().getFloat("brightness", 1.0f);
 
         Channel* buf = layer_->acquireWriteBuffer();
@@ -76,7 +74,7 @@ public:
     void teardown() override {
         tick_ = 0;
         clearControls();
-        LOG_SETUP("[%s] teardown\n", name());
+        LOG_SETUP("[BrightnessModifier] teardown\n");
     }
 
     uint8_t frequency() const { return frequency_; }

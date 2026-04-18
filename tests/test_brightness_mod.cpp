@@ -14,10 +14,10 @@
 #include <ArduinoJson.h>
 
 #include "core/KvStore.h"
-#include "modules/BrightnessModifier.h"
-#include "modules/SineEffect.h"
-#include "modules/layer/ProducerLayer.h"
-#include "modules/layer/ConsumerLayer.h"
+#include "modules/modifiers/BrightnessModifier.h"
+#include "modules/effects/SineEffect.h"
+#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/ConsumerLayer.h"
 
 // ---- BrightnessModifier: control schema ------------------------------------
 

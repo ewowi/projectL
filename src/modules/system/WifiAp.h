@@ -13,7 +13,7 @@
 
 #pragma once
 #include "core/StatefulModule.h"
-#include "modules/Network.h"
+#include "modules/system/Network.h"
 #include <cstring>
 #include <cstdio>
 

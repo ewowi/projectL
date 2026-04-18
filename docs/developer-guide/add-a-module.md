@@ -4,15 +4,9 @@
 
 ---
 
-## Overview
+## Minimal interface
 
-A Module is a C++ class that extends `StatefulModule` and implements three lifecycle methods: `setup()`, `loop()`, and `teardown()`. You register it once with a macro; the runtime handles instantiation, wiring, persistence, and UI.
-
----
-
-## Step 1 — Create the header
-
-Create `src/modules/MyModule.h`:
+A module must implement exactly **two** methods: `name()` and `loop()`. Everything else is opt-in.
 
 ```cpp
 #pragma once
@@ -20,10 +14,46 @@ Create `src/modules/MyModule.h`:
 
 class MyModule : public StatefulModule {
 public:
-    const char* typeName() const override { return "MyModule"; }
+    const char* name()     const override { return "MyModule"; }
+    const char* category() const override { return "effect"; }
+    void loop() override {
+        // hot path — no allocations, no blocking
+    }
+};
+```
+
+Register it, build, and it is usable at runtime. `setup()` and `teardown()` default to no-ops; override them only when the module allocates resources.
+
+> **category()** should be one of `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"layer"`, `"system"`. It controls the UI group and the folder where the header lives (see [Step 1](#step-1--create-the-header)).
+
+---
+
+## Full pattern — controls, state, and inputs
+
+Most modules also manage controls and persistence:
+
+```cpp
+#pragma once
+#include "core/StatefulModule.h"
+
+class MyModule : public StatefulModule {
+public:
+    const char* name()     const override { return "MyModule"; }
     const char* category() const override { return "effect"; }
 
+    // Called with props from modulemanager.json before setup().
+    void setProps(JsonObjectConst p) override {
+        speed_ = p["speed"] | speed_;
+    }
+
+    // Called to wire data-flow inputs (e.g. a ProducerLayer).
+    void setInput(const char* key, Module* src) override {
+        if (strcmp(key, "layer") == 0)
+            layer_ = static_cast<ProducerLayer*>(src);
+    }
+
     void setup() override {
+        clearControls();  // required when setup() may be called more than once (hot-reload)
         addControl(speed_, "speed", "slider", 0, 255);
     }
 
@@ -31,24 +61,53 @@ public:
         // hot path — no allocations, no blocking
     }
 
-    void teardown() override {}
+    void teardown() override {
+        layer_ = nullptr;
+    }
 
-    void loadState(JsonObjectConst s) override {
-        speed_ = s["speed"] | speed_;
-    }
-    void saveState(JsonObject s) const override {
-        s["speed"] = speed_;
-    }
+    void loadState(JsonObjectConst s) override { speed_ = s["speed"] | speed_; }
+    void saveState(JsonObject s)  const override { s["speed"] = speed_; }
+
+    size_t classSize() const override { return sizeof(*this); }
 
 private:
+    ProducerLayer* layer_ = nullptr;
     uint8_t speed_ = 128;
 };
 ```
 
 **Rules:**
-- Default constructor only — no arguments.
+- Default constructor only — no arguments. Config arrives via `setProps()` / `setInput()`.
 - All memory allocated in `setup()`, freed in `teardown()`.
 - No allocations or blocking calls in `loop()`.
+- Call `clearControls()` at the start of `setup()` to support hot-reload.
+
+---
+
+## Optional metadata
+
+Override these to enable UI filtering and future dimension validation:
+
+```cpp
+const char* tags() const override { return "🌊🆕"; }  // emoji shown in the add-module picker
+uint8_t     dim()  const override { return DIM_3D; }   // DIM_ANY, DIM_1D, DIM_2D, DIM_3D
+```
+
+---
+
+## Step 1 — Create the header
+
+Place the header in the subfolder matching its category:
+
+| category | folder |
+|---|---|
+| `"effect"` | `src/modules/effects/` |
+| `"modifier"` | `src/modules/modifiers/` |
+| `"layout"` | `src/modules/layers/` |
+| `"driver"` | `src/modules/drivers/` |
+| `"system"` | `src/modules/system/` |
+
+Create `src/modules/effects/MyModule.h` with the pattern above.
 
 ---
 
@@ -57,26 +116,26 @@ private:
 Add one line to `src/modules/ModuleRegistrations.cpp`:
 
 ```cpp
+#include "modules/effects/MyModule.h"
+// ...
 REGISTER_MODULE(MyModule)
 ```
 
-This maps the type-name string `"MyModule"` to a factory function. The macro must be in `ModuleRegistrations.cpp` (compiled into the executable, not into the static library) to prevent the linker from dead-stripping it.
+The macro maps the string `"MyModule"` to a factory. It must be in `ModuleRegistrations.cpp` (compiled into the executable, not the static library) to prevent the linker from dead-stripping it.
 
 ---
 
 ## Step 3 — Write a test
 
-Add a test case to an existing test file (or create `tests/test_my_module.cpp`):
-
 ```cpp
 #include "doctest.h"
-#include "modules/MyModule.h"
+#include "modules/effects/MyModule.h"
 
-TEST_CASE("MyModule — setup and teardown") {
+TEST_CASE("MyModule — loop runs without crash") {
     MyModule m;
-    m.setup();
-    // assert something meaningful about state
-    m.teardown();
+    m.runSetup();
+    m.runLoop();
+    m.runTeardown();
 }
 ```
 
@@ -110,26 +169,6 @@ Or use the **+** button in the frontend UI. The module appears immediately and i
 
 ---
 
-## Data-flow inputs (`setInput`)
-
-If your module reads from another module (e.g. a ProducerLayer), override `setInput`:
-
-```cpp
-void setInput(const char* key, Module* src) override {
-    if (strcmp(key, "layer") == 0)
-        layer_ = static_cast<ProducerLayer*>(src);
-}
-```
-
-Then wire it at runtime:
-
-```sh
-curl -X POST http://localhost:80/api/modules \
-  -d '{"type":"MyModule","id":"my1","inputs":{"layer":"producer1"}}'
-```
-
----
-
 ## `setProps` for construction-time parameters
 
 Props are set before `setup()` and are not user-editable. Use them for fixed parameters like buffer dimensions:
@@ -142,3 +181,23 @@ void setProps(JsonObjectConst p) override {
 ```
 
 Props are stored in `state/modulemanager.json` and restored on every boot.
+
+---
+
+## `setInput` for data-flow wiring
+
+If your module reads from another module (e.g. a `ProducerLayer`), override `setInput`:
+
+```cpp
+void setInput(const char* key, Module* src) override {
+    if (strcmp(key, "layer") == 0)
+        layer_ = static_cast<ProducerLayer*>(src);
+}
+```
+
+Wire it at add-time:
+
+```sh
+curl -X POST http://localhost:80/api/modules \
+  -d '{"type":"MyModule","id":"my1","inputs":{"layer":"producer1"}}'
+```

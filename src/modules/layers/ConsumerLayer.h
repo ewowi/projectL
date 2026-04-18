@@ -5,7 +5,7 @@
 #include <vector>
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
-#include "ProducerLayer.h"
+#include "modules/layers/ProducerLayer.h"
 
 // ConsumerLayer — blends all registered ProducerLayers into its own buffer
 // each loop() tick. Drivers and preview modules read from this layer; they

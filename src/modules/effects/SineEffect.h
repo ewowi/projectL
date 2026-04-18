@@ -5,7 +5,7 @@
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
 #include "core/KvStore.h"
-#include "modules/layer/ProducerLayer.h"
+#include "modules/layers/ProducerLayer.h"
 
 // SineEffect — writes a 3D sine pattern into a ProducerLayer each loop().
 // The module owns no pixel buffers; the ProducerLayer it is wired to owns them.

@@ -146,8 +146,10 @@ body {
 /* ---- Module cards ---- */
 #modules {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: 1fr;
     gap: 1rem;
+    max-width: 500px;
+    margin: 0 auto;
 }
 .module-card {
     background: #16213e;
@@ -354,6 +356,74 @@ body {
     border-radius: 4px;
 }
 .toggle-input { cursor: pointer; }
+/* ---- Part B: reset-to-default button ---- */
+.reset-btn {
+    font-size: 0.85rem;
+    background: transparent;
+    border: none;
+    cursor: default;
+    padding: 0 0.1rem;
+    color: #2a2a4a;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.15s;
+}
+.reset-btn.active { color: #a78bfa; cursor: pointer; }
+.reset-btn.active:hover { color: #c4b5fd; }
+/* ---- Part D: drag handles and states ---- */
+.drag-handle {
+    font-size: 0.9rem;
+    color: #4b5563;
+    cursor: grab;
+    padding: 0 0.3rem;
+    flex-shrink: 0;
+    line-height: 1;
+    user-select: none;
+}
+.drag-handle:hover { color: #a78bfa; }
+.nav-item { position: relative; }
+.nav-item.drag-over { outline: 1px dashed #7c3aed; background: #1e1e50; }
+.module-card.drag-over { outline: 1px dashed #7c3aed; }
+/* ---- Part F: health panel ---- */
+#health-section {
+    max-width: 500px;
+    margin: 1.5rem auto 0;
+}
+#health-section details {
+    background: #12122a;
+    border: 1px solid #2a2a4a;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+}
+#health-section summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: #9ca3af;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+#health-section summary::-webkit-details-marker { display: none; }
+#health-badge {
+    font-size: 0.75rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: 3px;
+    background: #1e3a2e;
+    color: #6ee7b7;
+}
+#health-badge.fail { background: #3a1e1e; color: #f87171; }
+#health-table {
+    width: 100%;
+    font-size: 0.78rem;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+}
+#health-table td { padding: 0.2rem 0.4rem; color: #9ca3af; vertical-align: top; }
+#health-table td:first-child { color: #c4b5fd; width: 160px; }
+#health-table td.pass { color: #6ee7b7; }
+#health-table td.fail { color: #f87171; }
+#health-table tr:hover td { background: #1a1a3e; }
 </style>
 </head>
 <body>
@@ -381,6 +451,17 @@ body {
 </section>
 
 <div id="modules"></div>
+
+<!-- Part F: System health panel -->
+<div id="health-section">
+  <details id="health-details">
+    <summary>
+      System health
+      <span id="health-badge">—</span>
+    </summary>
+    <table id="health-table"><tbody id="health-tbody"></tbody></table>
+  </details>
+</div>
 
 <script>
 /* ============================================================
@@ -510,10 +591,11 @@ function initGL() {
         redraw3d();
     });
     canvas.addEventListener('wheel', e => {
+        e.preventDefault();
         camDist *= 1 + e.deltaY * 0.001;
         camDist = Math.max(0.5, Math.min(15, camDist));
         redraw3d();
-    }, {passive:true});
+    }, {passive: false});
 
     /* ---- Touch orbit ---- */
     let t0 = null;
@@ -693,6 +775,14 @@ function handleStateUpdate(state) {
                     const ptxt = prog.nextElementSibling;
                     if (ptxt) ptxt.textContent = fmtProgress(Number(value), Number(prog.max));
                 }
+
+                const resetBtn = document.querySelector(
+                    'button.reset-btn[data-mid="' + mid + '"][data-key="' + k + '"]');
+                if (resetBtn) {
+                    const def = parseFloat(resetBtn.dataset.defVal);
+                    const atDefault = !isNaN(def) && Math.abs(Number(value) - def) < 0.001;
+                    resetBtn.classList.toggle('active', !atDefault);
+                }
             }
         }
     }
@@ -746,12 +836,55 @@ function buildTree(modules) {
 const NAV_KEY = 'pmm_selectedRoot';
 let selectedRootId = localStorage.getItem(NAV_KEY) || null;
 
+/* ---- Part D: nav order persistence ---- */
+const NAV_ORDER_KEY = 'pmm_nav_order';
+
+function applyNavOrder(roots) {
+    const stored = localStorage.getItem(NAV_ORDER_KEY);
+    if (!stored) return roots;
+    try {
+        const order = JSON.parse(stored);
+        const byId = Object.fromEntries(roots.map(r => [r.id, r]));
+        const sorted = order.map(id => byId[id]).filter(Boolean);
+        // append any new roots not yet in stored order
+        for (const r of roots) if (!order.includes(r.id)) sorted.push(r);
+        return sorted;
+    } catch (_) { return roots; }
+}
+
+function saveNavOrder(roots) {
+    localStorage.setItem(NAV_ORDER_KEY, JSON.stringify(roots.map(r => r.id)));
+}
+
+/* ---- Part D: child order persistence ---- */
+const CHILD_ORDER_PREFIX = 'pmm_child_order_';
+
+function applyChildOrder(parentId, children) {
+    const stored = localStorage.getItem(CHILD_ORDER_PREFIX + parentId);
+    if (!stored) return [...children];
+    try {
+        const order = JSON.parse(stored);
+        const byId = Object.fromEntries(children.map(c => [c.id, c]));
+        const sorted = order.map(id => byId[id]).filter(Boolean);
+        for (const c of children) if (!order.includes(c.id)) sorted.push(c);
+        return sorted;
+    } catch (_) { return [...children]; }
+}
+
+function saveChildOrder(parentId, children) {
+    localStorage.setItem(CHILD_ORDER_PREFIX + parentId, JSON.stringify(children.map(c => c.id)));
+}
+
 function updateNav(roots) {
+    roots = applyNavOrder(roots);
     const nav = document.getElementById('nav-links');
     nav.innerHTML = '';
+    let dragSrc = null;
     for (const mod of roots) {
         const btn = document.createElement('button');
         btn.className = 'nav-item' + (mod.id === selectedRootId ? ' active' : '');
+        btn.draggable = true;
+        btn.dataset.id = mod.id;
         btn.innerHTML =
             esc(mod.name) +
             '<span class="nav-item-sub">' + esc(mod.id) + '</span>';
@@ -762,6 +895,31 @@ function updateNav(roots) {
             renderSelected(roots);
             if (window.innerWidth < 820) closeNav();
         };
+        btn.addEventListener('dragstart', e => {
+            dragSrc = btn;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', mod.id);
+        });
+        btn.addEventListener('dragover', e => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            nav.querySelectorAll('.nav-item').forEach(b => b.classList.remove('drag-over'));
+            if (btn !== dragSrc) btn.classList.add('drag-over');
+        });
+        btn.addEventListener('dragleave', () => btn.classList.remove('drag-over'));
+        btn.addEventListener('drop', e => {
+            e.preventDefault();
+            btn.classList.remove('drag-over');
+            if (!dragSrc || dragSrc === btn) return;
+            const items = [...nav.querySelectorAll('.nav-item[data-id]')];
+            const fromIdx = items.indexOf(dragSrc);
+            const toIdx   = items.indexOf(btn);
+            if (fromIdx < 0 || toIdx < 0) return;
+            roots.splice(toIdx, 0, roots.splice(fromIdx, 1)[0]);
+            saveNavOrder(roots);
+            updateNav(roots);
+            renderSelected(roots);
+        });
         nav.appendChild(btn);
     }
 }
@@ -802,12 +960,24 @@ function typeToSlug(type) {
         .replace(/^-/, '');
 }
 
-function buildCard(mod) {
+function buildCard(mod, parentId = null) {
     const card = document.createElement('div');
     card.className = 'module-card';
+    if (parentId !== null) {
+        card.draggable = true;
+        card.dataset.id = mod.id;
+    }
 
     const hdr = document.createElement('div');
     hdr.className = 'module-header';
+
+    if (parentId !== null) {
+        const handle = document.createElement('span');
+        handle.className = 'drag-handle';
+        handle.textContent = '☰';
+        handle.title = 'drag to reorder';
+        hdr.appendChild(handle);
+    }
 
     const hdrText = document.createElement('div');
     hdrText.className = 'module-header-text';
@@ -851,7 +1021,43 @@ function buildCard(mod) {
     if (mod._children && mod._children.length > 0) {
         const childrenDiv = document.createElement('div');
         childrenDiv.className = 'children';
-        for (const child of mod._children) childrenDiv.appendChild(buildCard(child));
+        const orderedKids = applyChildOrder(mod.id, mod._children);
+        let dragSrc = null;
+        const appendKid = (child) => {
+            const cc = buildCard(child, mod.id);
+            cc.addEventListener('dragstart', e => {
+                dragSrc = cc;
+                e.dataTransfer.effectAllowed = 'move';
+                e.stopPropagation();
+            });
+            cc.addEventListener('dragover', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                e.dataTransfer.dropEffect = 'move';
+                [...childrenDiv.querySelectorAll(':scope > .module-card')]
+                    .forEach(c => c.classList.remove('drag-over'));
+                if (cc !== dragSrc) cc.classList.add('drag-over');
+            });
+            cc.addEventListener('dragleave', e => {
+                if (!cc.contains(e.relatedTarget)) cc.classList.remove('drag-over');
+            });
+            cc.addEventListener('drop', e => {
+                e.preventDefault();
+                e.stopPropagation();
+                cc.classList.remove('drag-over');
+                if (!dragSrc || dragSrc === cc) return;
+                const all = [...childrenDiv.querySelectorAll(':scope > .module-card')];
+                const fromIdx = all.indexOf(dragSrc);
+                const toIdx   = all.indexOf(cc);
+                if (fromIdx < 0 || toIdx < 0) return;
+                orderedKids.splice(toIdx, 0, orderedKids.splice(fromIdx, 1)[0]);
+                saveChildOrder(mod.id, orderedKids);
+                childrenDiv.innerHTML = '';
+                for (const k of orderedKids) appendKid(k);
+            });
+            childrenDiv.appendChild(cc);
+        };
+        for (const child of orderedKids) appendKid(child);
         card.appendChild(childrenDiv);
     }
 
@@ -962,6 +1168,19 @@ async function deleteModule(id) {
 /* ============================================================
    Control builder
    ============================================================ */
+function makeResetBtn(moduleId, key, currentValue, defaultValue) {
+    const atDefault = Math.abs(Number(currentValue) - Number(defaultValue)) < 0.001;
+    const btn = document.createElement('button');
+    btn.className = 'reset-btn' + (atDefault ? '' : ' active');
+    btn.textContent = '↺';
+    btn.title = 'Reset to default (' + defaultValue + ')';
+    btn.dataset.mid = moduleId;
+    btn.dataset.key = key;
+    btn.dataset.defVal = String(defaultValue);
+    btn.onclick = () => postControl(moduleId, key, defaultValue);
+    return btn;
+}
+
 function buildControl(moduleId, ctrl) {
     const row = document.createElement('div');
     row.className = 'control-row';
@@ -1004,6 +1223,8 @@ function buildControl(moduleId, ctrl) {
 
         row.appendChild(input);
         row.appendChild(display);
+        if (ctrl.default !== undefined)
+            row.appendChild(makeResetBtn(moduleId, ctrl.key, ctrl.value, ctrl.default));
 
     } else if (ctrl.type === 'display') {
         const val = document.createElement('span');
@@ -1070,6 +1291,8 @@ function buildControl(moduleId, ctrl) {
             postControl(moduleId, ctrl.key, cb.checked ? 1 : 0);
         });
         row.appendChild(cb);
+        if (ctrl.default !== undefined)
+            row.appendChild(makeResetBtn(moduleId, ctrl.key, ctrl.value ? 1 : 0, ctrl.default));
     }
     return row;
 }
@@ -1118,6 +1341,33 @@ function closeNav() {
 }
 
 /* ============================================================
+   Part F: Health panel — polls GET /api/test every 30 s
+   ============================================================ */
+async function loadHealth() {
+    try {
+        const res = await fetch('/api/test');
+        const badge = document.getElementById('health-badge');
+        const tbody = document.getElementById('health-tbody');
+        if (!res.ok) { badge.textContent = '—'; badge.className = ''; return; }
+        const data = await res.json();
+        const failed = data.failed || 0;
+        const total  = data.total  || 0;
+        badge.textContent = failed === 0 ? (total + ' pass') : (failed + ' fail');
+        badge.className   = failed === 0 ? '' : 'fail';
+        tbody.innerHTML = '';
+        for (const c of (data.cases || [])) {
+            const tr = document.createElement('tr');
+            tr.innerHTML =
+                '<td>' + esc(c.name) + '</td>' +
+                '<td class="' + (c.status === 'pass' ? 'pass' : 'fail') + '">' +
+                esc(c.status) + '</td>' +
+                '<td>' + (c.ms != null ? Number(c.ms).toFixed(3) + ' ms' : '') + '</td>';
+            tbody.appendChild(tr);
+        }
+    } catch (_) {}
+}
+
+/* ============================================================
    Init
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
@@ -1125,6 +1375,8 @@ document.addEventListener('DOMContentLoaded', () => {
     loadTypes();
     loadModules();
     connectWs();
+    loadHealth();
+    setInterval(loadHealth, 30000);
 
     document.getElementById('add-root-btn').onclick = () => {
         const area = document.getElementById('root-picker-area');

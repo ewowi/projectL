@@ -24,10 +24,10 @@
 #include <doctest/doctest.h>
 #include <ArduinoJson.h>
 #include <cstring>
-#include "modules/Network.h"
-#include "modules/WifiSta.h"
-#include "modules/WifiAp.h"
-#include "modules/Ethernet.h"
+#include "modules/system/Network.h"
+#include "modules/system/WifiSta.h"
+#include "modules/system/WifiAp.h"
+#include "modules/system/Ethernet.h"
 
 // ---- NetworkModule -----------------------------------------------------------
 

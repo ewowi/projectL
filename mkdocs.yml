@@ -44,6 +44,8 @@ nav:
       - ProducerLayer: modules/producer-layer.md
       - ConsumerLayer: modules/consumer-layer.md
       - SineEffectModule: modules/sine-effect-module.md
+      - RipplesEffectModule: modules/ripples-effect-module.md
+      - LinesEffectModule: modules/lines-effect-module.md
       - PreviewModule: modules/preview-module.md
       - BrightnessModifierModule: modules/brightness-mod-module.md
       - Key-Value Store: modules/key-value.md

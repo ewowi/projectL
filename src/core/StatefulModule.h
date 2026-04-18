@@ -187,6 +187,26 @@ public:
     // "layout", "driver", "system". Default: "system".
     virtual const char* category() const override { return "system"; }
 
+    // --- Optional metadata (MoonLight parity) ----------------------------------
+
+    // Emoji or keyword tags used by the UI for filtering and badging.
+    // Override in leaf classes that want to appear in search or be grouped visually.
+    // Example: return "🌊🆕"; for a new water-style effect.
+    virtual const char* tags() const { return ""; }
+
+    // Declared dimensionality: DIM_ANY (default) = works with any grid.
+    // Override to restrict the module to a specific dimension in the add-module UI.
+    static constexpr uint8_t DIM_ANY = 0;
+    static constexpr uint8_t DIM_1D  = 1;
+    static constexpr uint8_t DIM_2D  = 2;
+    static constexpr uint8_t DIM_3D  = 3;
+    virtual uint8_t dim() const { return DIM_ANY; }
+
+    // Called when the layer dimensions change after setup() (e.g. user resizes the grid).
+    // Override to reallocate dimension-dependent resources. Default: no-op.
+    // Coord3D is not introduced until Sprint 3; use w/h/d individually for now.
+    virtual void onSizeChanged(uint16_t /*w*/, uint16_t /*h*/, uint16_t /*d*/) {}
+
     // Populate 'out' with the module's JSON schema: name, category, schema
     // version, and a controls array. The caller adds the "id" field
     // (only ModuleManager knows the id).

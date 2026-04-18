@@ -13,11 +13,11 @@
 #include <doctest/doctest.h>
 #include <ArduinoJson.h>
 #include <cstring>
-#include "modules/SystemStatus.h"
-#include "modules/WifiAp.h"
-#include "modules/SineEffect.h"
-#include "modules/BrightnessModifier.h"
-#include "modules/layer/ProducerLayer.h"
+#include "modules/system/SystemStatus.h"
+#include "modules/system/WifiAp.h"
+#include "modules/effects/SineEffect.h"
+#include "modules/modifiers/BrightnessModifier.h"
+#include "modules/layers/ProducerLayer.h"
 #include "core/StatefulModule.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"

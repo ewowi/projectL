@@ -9,9 +9,9 @@
 #include <doctest/doctest.h>
 #include <string>
 #include "core/Logger.h"
-#include "modules/SystemStatus.h"
-#include "modules/layer/ProducerLayer.h"
-#include "modules/layer/ConsumerLayer.h"
+#include "modules/system/SystemStatus.h"
+#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/ConsumerLayer.h"
 
 // ---- Logger -----------------------------------------------------------------
 
@@ -96,10 +96,10 @@ TEST_CASE("SystemStatusModule lifecycle: setup / loop / teardown") {
     // No crash = pass.
 }
 
-TEST_CASE("SystemStatusModule registers 28 controls (Sprint 9: +2 progress, +1 button; +6 PSRAM/FS)") {
+TEST_CASE("SystemStatusModule registers 29 controls (Sprint 9: +2 progress, +1 button; +6 PSRAM/FS; R3S2: +build_time)") {
     SystemStatusModule si;
     si.setup();
-    CHECK(si.controlCount() == 28);
+    CHECK(si.controlCount() == 29);
     si.teardown();
 }
 

@@ -6,9 +6,9 @@
 
 #include "core/ModuleManager.h"
 #include "core/Scheduler.h"
-#include "modules/layer/ConsumerLayer.h"
-#include "modules/layer/ProducerLayer.h"
-#include "modules/SineEffect.h"
+#include "modules/layers/ConsumerLayer.h"
+#include "modules/layers/ProducerLayer.h"
+#include "modules/effects/SineEffect.h"
 #include <ArduinoJson.h>
 #include <cstdlib>
 

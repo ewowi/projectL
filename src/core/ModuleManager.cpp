@@ -117,6 +117,22 @@ void ModuleManager::healthReport(char* buf, size_t len) const {
     snprintf(buf, len, "modules=%u", (unsigned)owned_.size());
 }
 
+void ModuleManager::getHealthJson(JsonObject out) const {
+    std::lock_guard<std::mutex> lk(controlMutex_);
+    JsonArray cases = out["cases"].to<JsonArray>();
+    char buf[256];
+    for (const auto& entry : owned_) {
+        entry.module->healthReport(buf, sizeof(buf));
+        JsonObject c = cases.add<JsonObject>();
+        c["name"]   = entry.id + " (" + entry.type + ")";
+        c["status"] = "pass";
+        c["detail"] = buf;
+    }
+    out["total"]  = (int)owned_.size();
+    out["passed"] = (int)owned_.size();
+    out["failed"] = 0;
+}
+
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------

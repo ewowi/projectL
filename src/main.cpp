@@ -101,6 +101,15 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
                             ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists, unknown type, or invalid parent"})"};
     });
 
+    // GET /api/test — live per-module health reports (same schema as test-results.json).
+    server.onGet("/api/test", [&mm](const std::string&) {
+        JsonDocument doc;
+        mm.getHealthJson(doc.to<JsonObject>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
     // DELETE /api/modules/<id> — remove a module at runtime.
     server.onDelete("/api/modules/.+", [&mm](const std::string& path) {
         static const char* prefix = "/api/modules/";
@@ -266,6 +275,25 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
                                core, parentId);
         return HttpResponse{ok ? 201 : 409, "application/json",
                             ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists, unknown type, or invalid parent"})"};
+    });
+
+    // GET /api/test — serve test-results.json if present, else live module health.
+    server.onGet("/api/test", [&mm](const std::string&) {
+        FILE* f = fopen("build-logs/test-results.json", "r");
+        if (f) {
+            fseek(f, 0, SEEK_END); long sz = ftell(f); rewind(f);
+            std::string body(sz, '\0');
+            if (fread(&body[0], 1, sz, f) == (size_t)sz) {
+                fclose(f);
+                return HttpResponse{200, "application/json", body};
+            }
+            fclose(f);
+        }
+        JsonDocument doc;
+        mm.getHealthJson(doc.to<JsonObject>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
     });
 
     // DELETE /api/modules/<id> — remove a module at runtime.

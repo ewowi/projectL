@@ -113,6 +113,11 @@ public:
     // Fill `out` with all registered module type names (for GET /api/types).
     void getTypesJson(JsonArray out) const;
 
+    // Serialise live health reports for all modules into a JSON object with the
+    // same schema as test-results.json so GET /api/test can serve live data.
+    // Format: { total, passed, failed, cases:[{name,status,detail},...] }
+    void getHealthJson(JsonObject out) const;
+
     // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
     bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
 

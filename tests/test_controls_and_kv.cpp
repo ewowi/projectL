@@ -17,10 +17,10 @@
 
 #include "core/StatefulModule.h"
 #include "core/KvStore.h"
-#include "modules/SineEffect.h"
-#include "modules/PreviewModule.h"
-#include "modules/layer/ProducerLayer.h"
-#include "modules/layer/ConsumerLayer.h"
+#include "modules/effects/SineEffect.h"
+#include "modules/drivers/PreviewModule.h"
+#include "modules/layers/ProducerLayer.h"
+#include "modules/layers/ConsumerLayer.h"
 
 // ---- Helpers -----------------------------------------------------------------
 
