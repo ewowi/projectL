@@ -72,6 +72,12 @@ Compiling .pio/build/esp32s3_n16r8/src/core/Scheduler.cpp.o
 Compiling .pio/build/esp32s3_n16r8/src/core/TypeRegistry.cpp.o
 Compiling .pio/build/esp32s3_n16r8/src/main.cpp.o
 Compiling .pio/build/esp32s3_n16r8/src/modules/ModuleRegistrations.cpp.o
+Building .pio/build/esp32s3_n16r8/bootloader.bin
+esptool v5.1.2
+Creating ESP32S3 image...
+Merged 2 ELF sections.
+Successfully created ESP32S3 image.
+Generating partitions .pio/build/esp32s3_n16r8/partitions.bin
 Compiling .pio/build/esp32s3_n16r8/FrameworkArduino/ColorFormat.c.o
 Compiling .pio/build/esp32s3_n16r8/FrameworkArduino/Esp.cpp.o
 Compiling .pio/build/esp32s3_n16r8/FrameworkArduino/FirmwareMSC.cpp.o
@@ -163,9 +169,9 @@ Merged 2 ELF sections.
 Successfully created ESP32S3 image.
 copy_firmware([".pio/build/esp32s3_n16r8/firmware.bin"], [".pio/build/esp32s3_n16r8/firmware.elf"])
 [copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
-========================= [SUCCESS] Took 20.01 seconds =========================
+========================= [SUCCESS] Took 19.95 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32s3_n16r8  SUCCESS   00:00:20.010
-========================= 1 succeeded in 00:00:20.010 =========================
+esp32s3_n16r8  SUCCESS   00:00:19.955
+========================= 1 succeeded in 00:00:19.955 =========================

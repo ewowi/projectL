@@ -72,6 +72,12 @@ Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
 Compiling .pio/build/esp32dev/src/core/TypeRegistry.cpp.o
 Compiling .pio/build/esp32dev/src/main.cpp.o
 Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
+Building .pio/build/esp32dev/bootloader.bin
+esptool v5.1.2
+Creating ESP32 image...
+Merged 2 ELF sections.
+Successfully created ESP32 image.
+Generating partitions .pio/build/esp32dev/partitions.bin
 Compiling .pio/build/esp32dev/FrameworkArduino/ColorFormat.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
@@ -114,13 +120,13 @@ Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
 In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
                  from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-misc.c:29:
 /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
    18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
       |         ^~~~~~~
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-spi.c.o
@@ -172,9 +178,9 @@ Merged 2 ELF sections.
 Successfully created ESP32 image.
 copy_firmware([".pio/build/esp32dev/firmware.bin"], [".pio/build/esp32dev/firmware.elf"])
 [copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
-========================= [SUCCESS] Took 19.63 seconds =========================
+========================= [SUCCESS] Took 17.30 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:19.627
-========================= 1 succeeded in 00:00:19.627 =========================
+esp32dev       SUCCESS   00:00:17.297
+========================= 1 succeeded in 00:00:17.297 =========================

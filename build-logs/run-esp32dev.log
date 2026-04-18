@@ -1,13 +1,21 @@
-# esp32dev — Sat Apr 18 23:15:52 CEST 2026
+# esp32dev — Sun Apr 19 00:01:38 CEST 2026
 {
-    "uptime_ms": 548474,
-    "free_heap": 179184,
+    "system_fps": 300.5543,
+    "uptime_s": 67,
+    "heap_free_kb": 182.6992,
+    "heap_used_kb": 141.9023,
+    "core_temp": 61.66667,
+    "fs_used_kb": 20,
+    "fs_total_kb": 1408,
+    "chip_model": "ESP32-D0WD-V3 Rev 301",
+    "firmware_version": "1.1.0",
+    "platform_version": "arduino-esp32 3.3.7 (esp32dev)",
     "modules": [
         {
             "id": "network1",
             "type": "NetworkModule",
-            "fps": 156946.6,
-            "avg_ms": 0.006372,
+            "fps": 99113.45,
+            "avg_ms": 0.010089,
             "health": "device=MM-esp32dev mac=24:DC:C3:A0:C1:BC"
         },
         {
@@ -23,40 +31,40 @@
         {
             "id": "systemstatusmodule_56766",
             "type": "SystemStatusModule",
-            "fps": 338208.6,
-            "avg_ms": 0.002957,
-            "health": "fps=288.6 heap_free_kb=181.5 uptime_s=546 temp=63.3"
+            "fps": 517116.8,
+            "avg_ms": 0.001934,
+            "health": "fps=300.6 heap_free_kb=182.7 uptime_s=67 temp=61.7"
         },
         {
             "id": "effectslayer_19482",
             "type": "EffectsLayer",
-            "fps": 51167.8,
-            "avg_ms": 0.019544,
+            "fps": 79683.1,
+            "avg_ms": 0.01255,
             "health": ""
         },
         {
             "id": "driverlayer_27093",
             "type": "DriverLayer",
-            "fps": 23764.63,
-            "avg_ms": 0.042079,
+            "fps": 32278.07,
+            "avg_ms": 0.030981,
             "health": ""
         },
         {
             "id": "lineseffectmodule_48710",
             "type": "LinesEffectModule",
-            "health": "bpm=60 beat=31194"
+            "health": "bpm=60 beat=52952"
         },
         {
             "id": "effectslayer_91822",
             "type": "EffectsLayer",
-            "fps": 4432.268,
-            "avg_ms": 0.225618,
+            "fps": 12904.5,
+            "avg_ms": 0.077492,
             "health": ""
         },
         {
             "id": "rippleseffectmodule_1105",
             "type": "RipplesEffectModule",
-            "health": "speed=50 interval=128 checksum=4230"
+            "health": "speed=50 interval=128 checksum=3870"
         },
         {
             "id": "gridlayout_16649",

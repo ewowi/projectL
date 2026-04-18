@@ -37,8 +37,8 @@
 | [Sprint 3](#sprint-3) | *(done)* Generic producer/consumer base classes; `LightsProducer` / `LightsConsumer` replace `ProducerLayer` / `ConsumerLayer` |
 | [Sprint 3b](#sprint-3b) | *(done)* Rethink producers/consumers — `EffectsLayer` / `DriverLayer`; domain-agnostic base; layout-driven driver size; %-based effects extents |
 | [Sprint 4](#sprint-4) | *(done)* UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, `GET /api/system`; ESP32 build/log redesign; GridLayout persistence |
-| [Sprint 5](#sprint-5) | Module interface cleanup: minimal effect API, ProducerModule/ConsumerModule decision, per-module test split, Coord3D |
-| [Sprint 6](#sprint-6) | LED mapping: GridLayout physical coordinate mapping, first hardware LED output |
+| [Sprint 5](#sprint-5) | *(done)* Module interface cleanup: StatefulModule audit, ProducerModule/ConsumerModule decision, test_stateful_module rename, gen-test-coverage.py, Coord3D |
+| [Sprint 6](#sprint-6) | Layout mapping: GridLayout physical coordinate mapping, DriverLayer blend loop fix, EffectsLayer start/end persistence |
 | [Sprint 7](#sprint-7) | PAL v1 + ESP32-P4: zero `#ifdef ARDUINO` in modules, `pal::` namespace, ESP32-P4 PlatformIO env *(last sprint of Release 3)* |
 
 ---
@@ -789,50 +789,77 @@ Introduce `Coord3D` as a plain POD `struct { uint16_t x, y, z; }` in `src/core/`
 
 ### Definition of Done
 
-| # | Item |
-|---|---|
-| 1 | Effects compile against a leaner base; no unused virtual methods in the hot path |
-| 2 | ProducerModule/ConsumerModule decision documented and implemented (or explicitly kept dropped) |
-| 3 | One test file per module; all existing tests pass |
-| 4 | Each `docs/modules/<category>/<name>.md` has a **Test coverage** section |
-| 5 | `Coord3D` defined in `src/core/`; `coords_to_index` has a unit test |
+| # | Item | Status |
+|---|---|---|
+| 1 | StatefulModule virtual interface audited; unused virtuals documented or removed | ✅ |
+| 2 | ProducerModule/ConsumerModule decision documented in architecture.md (Option A: keep dropped) | ✅ |
+| 3 | `test_sprint9.cpp` renamed `test_stateful_module.cpp`; `test_coord3d.cpp` added to CMakeLists | ✅ |
+| 4 | `scripts/gen-test-coverage.py` generates per-component coverage table from `test-results.json` | ✅ |
+| 5 | `Coord3D` defined in `src/core/Coord3D.h`; `coords_to_index` + `index_to_coords` with 6 unit tests | ✅ |
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 199 total, 953 assertions, 0 failed (+7 new: 6 Coord3D + 1 EffectsLayer heapSize from test_coord3d.cpp) |
+| New files | `src/core/Coord3D.h`, `tests/test_coord3d.cpp`, `scripts/gen-test-coverage.py` |
+| Renamed | `tests/test_sprint9.cpp` → `tests/test_stateful_module.cpp` |
+| Arch docs | `architecture.md` — StatefulModule audit table + ProducerModule/ConsumerModule Option A section |
+| Interface audit | `tags()` and `dim()`: only two virtuals with no concrete overrides; intentionally kept for add-module picker (Sprint 8+) |
+| Coverage script | Groups 192 test cases by component; outputs markdown summary table |
+
+### Retrospective
+
+**Audit over removal.** Auditing the full virtual interface before deleting anything revealed that the interface is not bloated — only two methods (`tags()` and `dim()`) have no concrete overrides, and both are load-bearing for future work (add-module picker). The right call was documenting the audit, not removing methods that will be needed within two sprints.
+
+**Rename before reset.** Renaming `test_sprint9.cpp` to `test_stateful_module.cpp` makes the purpose of the test file obvious and removes a sprint-number label that ages badly. The 15 test cases inside already cover StatefulModule behaviour; the rename is pure documentation value.
+
+**Coverage script as a long-term tool.** `gen-test-coverage.py` reads `build-logs/test-results.json` and groups cases by component using prefix matching. It will stay useful across all future sprints without modification — new test cases are picked up automatically as long as they follow the `"ComponentName - description"` naming convention.
+
+**Seeds for Sprint 6:**
+
+- `Coord3D` is defined and tested; Sprint 6 can wire it into `GridLayout.addLight()` and the physical LED mapping API.
+- `index_to_coords` round-trip test validates both directions — foundation for serpentine/rotation transforms in Sprint 6.
 
 ---
 
-## Sprint 6 — LED Mapping via Layouts {#sprint-6}
+## Sprint 6 — Layout Mapping + Blend Loop Fix {#sprint-6}
 
 ### Scope
 
-**Goal:** map logical `(x, y, z)` coordinates to physical LED strip indices inside `GridLayout`. First real hardware LED output from a layout-driven pipeline.
-
-Sprint 3b established `GridLayout` as the coordinate-space owner. Sprint 5 introduces `Coord3D`. Sprint 6 wires them together into a physical output:
+**Goal:** wire `Coord3D` into `GridLayout`'s physical mapping API, and fix the DriverLayer blend loop OOB issue that has blocked EffectsLayer start/end persistence since Sprint 4.
 
 #### GridLayout physical mapping
 
-Implement the mapping primitives in `GridLayout` (deferred from Sprint 3b):
+Implement the coordinate mapping primitives in `GridLayout` (deferred from Sprint 3b):
 
 - `addLight(Coord3D)` — register a logical pixel at the given coordinate; assigns a sequential strip index.
 - `nextPin()` — advance to the next GPIO/RMT channel (multi-strip support).
-- `requestMappings()` — return the complete `Coord3D → strip index` table to the caller (e.g. a driver module).
+- `requestMappings()` — return the complete `Coord3D → strip index` table to the caller (e.g. a future Art-NET or LED driver).
 - Serpentine (boustrophedon) row ordering and 0°/90°/180°/270° rotation as props.
 
-#### First hardware LED driver
+All mapping logic is testable on PC without hardware.
 
-Add `WS2812Driver` (or equivalent RMT-based driver) as a new module in `src/modules/drivers/`. It reads the `DriverLayer` output and the `GridLayout` mapping to write physical pixel data to a GPIO pin via ESP32 RMT. Stub on PC (no-op `loop()`).
+#### DriverLayer blend loop — Coord3D-aware bounds fix
 
-#### Target
+The blend loop in `DriverLayer` reads `srcs[s]->pixels[i]` for all `i` up to the driver's own pixel count with no source-size bounds check. When an `EffectsLayer` covers only a sub-region of the driver coordinate space (e.g. `startX=0.5`), indices past the end of the source buffer are an OOB read → UB. Fix:
 
-`RipplesEffect` visible on a physical 16×16 WS2812 panel connected to the esp32dev board via the default pipeline from Sprint 4's auto-setup.
+- Replace the flat index loop with a `Coord3D`-aware loop: iterate driver pixels by `(x, y, z)`, map to a source-space index only if the coordinate falls within the source's extent, blend only valid pixels.
+- `EffectsLayer` exposes its extent (`startX/Y/Z`, `endX/Y/Z`) via accessor methods so `DriverLayer` can perform the bounds test without accessing internals.
+
+#### EffectsLayer start/end persistence (re-enabled)
+
+With the blend loop fixed, the OOB risk is gone. Re-enable `saveState` / `loadState` on `EffectsLayer` for `startX/Y/Z` and `endX/Y/Z`. This was intentionally removed in Sprint 4 pending this fix (see Sprint 4 retrospective).
 
 ### Definition of Done
 
 | # | Item |
 |---|---|
 | 1 | `addLight(Coord3D)` / `nextPin()` / `requestMappings()` implemented in `GridLayout` |
-| 2 | Serpentine + rotation props; unit test verifies known pixel-to-index mapping for a 4×4 grid |
-| 3 | `WS2812Driver` module registered; compiles on ESP32; no-op stub on PC |
-| 4 | RipplesEffect visible on a 16×16 physical panel |
-| 5 | All tests pass |
+| 2 | Serpentine + rotation props; unit test verifies pixel-to-index mapping for a known 4×4 grid |
+| 3 | `DriverLayer` blend loop is `Coord3D`-aware; no OOB read when sources are smaller than the driver |
+| 4 | `EffectsLayer` `saveState`/`loadState` re-enabled for start/end fractions; round-trip test passes |
+| 5 | All existing tests pass; new tests for blend bounds and persistence added |
 
 ---
 

@@ -28,8 +28,9 @@ add_executable(tests
     test_system_info.cpp
     test_integration.cpp
     test_network.cpp
-    test_sprint9.cpp
+    test_stateful_module.cpp
     test_preview_e2e.cpp
+    test_coord3d.cpp
     # ModuleRegistrations.cpp compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/modules/ModuleRegistrations.cpp

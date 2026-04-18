@@ -653,7 +653,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
-[PreviewModule] teardown after 16 ticks
+[PreviewModule] teardown after 15 ticks
 [DriverLayer] teardown
 [SystemStatus] teardown
 [ModuleManager] first boot — loading from tests/test_modules.json
@@ -701,7 +701,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
-[PreviewModule] teardown after 17 ticks
+[PreviewModule] teardown after 15 ticks
 [DriverLayer] teardown
 [SystemStatus] teardown
 [ModuleManager] first boot — loading from tests/test_modules.json
@@ -725,7 +725,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
-[PreviewModule] teardown after 14 ticks
+[PreviewModule] teardown after 15 ticks
 [DriverLayer] teardown
 [SystemStatus] teardown
 [EffectsLayer] setup 8x8x1
@@ -1231,17 +1231,11 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [PreviewModule] tick 9700 checksum 1005497
 [PreviewModule] tick 9800 checksum 1019272
 [PreviewModule] tick 9900 checksum 1037025
-[PreviewModule] tick 10000 checksum 1057291
-[PreviewModule] tick 10100 checksum 1066620
-[PreviewModule] tick 10200 checksum 1067066
-[PreviewModule] tick 10300 checksum 1057153
-[PreviewModule] tick 10400 checksum 1043157
-[PreviewModule] tick 10500 checksum 1026183
 [SineEffect] teardown
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
-[PreviewModule] teardown after 10551 ticks
+[PreviewModule] teardown after 9937 ticks
 [DriverLayer] teardown
 [SystemStatus] teardown
 [EffectsLayer] setup 4x4x1
@@ -1604,10 +1598,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/preview1.json <- {"logEveryN":448}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 ===============================================================================
-[doctest] test cases: 192 | 192 passed | 0 failed | 0 skipped
-[doctest] assertions: 715 | 715 passed | 0 failed |
+[doctest] test cases: 199 | 199 passed | 0 failed | 0 skipped
+[doctest] assertions: 953 | 953 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote build-logs/test-results.json (192 total, 192 passed, 0 failed)
-[doctest] test cases:  192 | 192 passed | 0 failed | 0 skipped
-[doctest] assertions: 715 | 715 passed | 0 failed |
+[JsonReporter] wrote build-logs/test-results.json (199 total, 199 passed, 0 failed)
+[doctest] test cases:  199 | 199 passed | 0 failed | 0 skipped
+[doctest] assertions: 953 | 953 passed | 0 failed |
 [doctest] Status: SUCCESS!

@@ -1,4 +1,4 @@
-// test_sprint9.cpp — Release 2, Sprint 9: UI Polish + NetworkModule UX
+// test_stateful_module.cpp — StatefulModule contract tests (originally Release 2 Sprint 9)
 //
 // Covers:
 //   Part B — SystemStatusModule exposes "progress" type controls for heap/flash

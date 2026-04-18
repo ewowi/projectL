@@ -169,6 +169,27 @@ Adapted from MoonLight's `addControl` / `updateControl` pattern, projectMM uses 
 
 **Debounce and write coalescing.** Slider drags produce many rapid `setControl` calls. Writing a JSON file per call would wear flash. The debounce timer lives in **ModuleManager** — after each `setControl` the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call.
 
+### StatefulModule virtual interface — audit (Sprint 5) {#statefulmodule-interface-audit}
+
+Every virtual on `StatefulModule` was audited against concrete module implementations to identify dead weight. Summary:
+
+| Virtual | Default | Overridden by | Notes |
+|---|---|---|---|
+| `setProps()` | no-op | EffectsLayer, GridLayout, SineEffect, Ripples, Lines, BrightnessMod | Widely used — keep |
+| `setInput()` | no-op | EffectsLayer, DriverLayer, BrightnessMod, PreviewModule, SineEffect | Widely used — keep |
+| `loadState()` / `saveState()` | no-op | GridLayout, SineEffect, WifiSta, WifiAp, Network, SystemStatus | Core persistence — keep |
+| `onUpdate()` | no-op | GridLayout (live resize), SineEffect (derived LUT) | Targeted use — keep |
+| `onSizeChanged()` | no-op | EffectsLayer (reallocates on driver resize) | Single concrete use — keep; Sprint 6 will add more |
+| `onChildrenReady()` | no-op | DriverLayer (allocates after layout extent is known) | Correct hook — keep |
+| `fillSystemJson()` | no-op | SystemStatusModule (contributes metrics to `/api/system`) | Single concrete use — keep |
+| `isPermanent()` | false | SystemStatusModule, ModuleManager | Keep; used by REST to block deletion |
+| `snapshot()` | false | DriverLayer (binary pixel frame for WebSocket) | Keep; essential for preview |
+| `healthReport()` | empty | SineEffect, PreviewModule, DriverLayer, WifiSta, WifiAp | Keep; drives automated testing |
+| `tags()` | `""` | **none** | Reserved for add-module picker UI — keep, no overrides yet |
+| `dim()` | `DIM_ANY` | **none** | Reserved for dimension filtering in add-module UI — keep, no overrides yet |
+
+**Conclusion:** `tags()` and `dim()` are the only virtuals with no concrete overrides. They are intentionally kept — both are reserved for the add-module picker UI (Sprint 8+) where effects can declare their emoji tags and their minimum grid dimensionality. Removing them now would require re-adding them within one or two sprints. Every other virtual is overridden by at least one concrete module and earns its place.
+
 ---
 
 ## Module Footprint and Scalability {#module-footprint-and-scalability}
@@ -261,6 +282,16 @@ projectMM adopts a **producer/consumer** model for the hot path:
 **Current state (Release 2, Sprint 4):** `"core"` is parsed and stored but not yet dispatched — all Modules run on Core 1. See [Release 2 backlog](../development/index.md#deferred-features).
 
 On PC and rPi, `std::thread` with one thread per `"core"` group replaces `xTaskCreatePinnedToCore`.
+
+### ProducerModule / ConsumerModule — decision (Sprint 5) {#producermodule-consumermodule}
+
+Sprint 3b dropped `ProducerModule` and `ConsumerModule` as inheritance layers. Sprint 5 confirmed the decision: **they stay dropped (Option A)**.
+
+Rationale:
+- Core affinity (`"core": 0` or `"core": 1`) is already a per-entry field in `modulemanager.json` and stored in `Scheduler::cores_`. No marker base class is needed to convey this.
+- `EffectsLayer` and `DriverLayer` already carry all semantics that `ProducerModule` / `ConsumerModule` would have provided — ownership of the pixel buffer, double-buffering, and the atomic `Channel*` handoff.
+- Reintroducing empty marker bases adds inheritance depth with no behaviour, which makes `dynamic_cast`-free code harder to read and future base-class changes more impactful.
+- If `xTaskCreatePinnedToCore` dispatch is ever wired (see [backlog](../development/index.md#deferred-features)), the `"core"` JSON field is the right place to declare affinity, not a C++ class hierarchy.
 
 ### Module Ordering and Connections {#module-ordering-and-connections}
 

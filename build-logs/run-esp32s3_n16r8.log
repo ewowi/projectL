@@ -1,11 +1,11 @@
-# esp32s3_n16r8 — Sat Apr 18 23:15:52 CEST 2026
+# esp32s3_n16r8 — Sat Apr 18 23:58:30 CEST 2026
 {
-    "system_fps": 970.6409,
-    "uptime_s": 1,
-    "heap_free_kb": 226.1758,
-    "heap_used_kb": 120.5352,
-    "core_temp": 48.5,
-    "psram_free_kb": 8158.496,
+    "system_fps": 543.5114,
+    "uptime_s": 2558,
+    "heap_free_kb": 220.668,
+    "heap_used_kb": 126.043,
+    "core_temp": 50.5,
+    "psram_free_kb": 8157.531,
     "psram_total_kb": 8192,
     "fs_used_kb": 20,
     "fs_total_kb": 8128,
@@ -16,8 +16,8 @@
         {
             "id": "network1",
             "type": "NetworkModule",
-            "fps": 261563,
-            "avg_ms": 0.003823,
+            "fps": 176257,
+            "avg_ms": 0.005674,
             "health": "device=MM-esp32-s3 mac=24:58:7C:DE:70:BC"
         },
         {
@@ -33,15 +33,15 @@
         {
             "id": "systemstatusmodule_24786",
             "type": "SystemStatusModule",
-            "fps": 975029.8,
-            "avg_ms": 0.001026,
-            "health": "fps=970.6 heap_free_kb=226.2 uptime_s=1 temp=48.5"
+            "fps": 860334,
+            "avg_ms": 0.001162,
+            "health": "fps=543.5 heap_free_kb=220.7 uptime_s=2558 temp=50.5"
         },
         {
             "id": "driver1",
             "type": "DriverLayer",
-            "fps": 5141.92,
-            "avg_ms": 0.19448,
+            "fps": 4774.018,
+            "avg_ms": 0.209467,
             "health": ""
         },
         {
@@ -52,8 +52,8 @@
         {
             "id": "effects1",
             "type": "EffectsLayer",
-            "fps": 973293.8,
-            "avg_ms": 0.001027,
+            "fps": 895826.8,
+            "avg_ms": 0.001116,
             "health": ""
         },
         {
@@ -64,21 +64,21 @@
         {
             "id": "preview1",
             "type": "PreviewModule",
-            "fps": 11773.57,
-            "avg_ms": 0.084936,
-            "health": "tick=1640 checksum=78795"
+            "fps": 10936.51,
+            "avg_ms": 0.091437,
+            "health": "tick=1593133 checksum=78795"
         },
         {
             "id": "effectslayer_36755",
             "type": "EffectsLayer",
-            "fps": 36925.29,
-            "avg_ms": 0.027082,
+            "fps": 31312.72,
+            "avg_ms": 0.031936,
             "health": ""
         },
         {
             "id": "lineseffectmodule_47512",
             "type": "LinesEffectModule",
-            "health": "bpm=30 beat=6258"
+            "health": "bpm=30 beat=55344"
         }
     ]
 }
