@@ -12,31 +12,31 @@
         <meta name="author" content="MoonModules">
       
       
-        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/release-06/">
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/moonlight-scope/release-09/">
       
       
-        <link rel="prev" href="../release-05/">
+        <link rel="prev" href="../release-08/">
       
       
-        <link rel="next" href="../release-07/">
+        <link rel="next" href="../release-10/">
       
       
         
       
       
-      <link rel="icon" href="../../assets/images/favicon.png">
+      <link rel="icon" href="../../../assets/images/favicon.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
     
     
       
-        <title>Release 6 — Parallel Drivers and Scale - projectMM</title>
+        <title>Release 9 (original) — DMX and Professional Lighting - projectMM</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#release-6-parallel-drivers-scale" class="md-skip">
+        <a href="#release-9-dmx-professional-lighting" class="md-skip">
           Skip to content
         </a>
       
@@ -94,7 +94,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+    <a href="../../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Release 6 — Parallel Drivers and Scale
+              Release 9 (original) — DMX and Professional Lighting
             
           </span>
         </div>
@@ -227,7 +227,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="../.." class="md-tabs__link">
+      <a href="../../.." class="md-tabs__link">
         
   
   
@@ -248,7 +248,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../user-guide/getting-started/" class="md-tabs__link">
+        <a href="../../../user-guide/getting-started/" class="md-tabs__link">
           
   
   
@@ -268,7 +268,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../developer-guide/architecture/" class="md-tabs__link">
+        <a href="../../../developer-guide/architecture/" class="md-tabs__link">
           
   
   
@@ -290,7 +290,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../" class="md-tabs__link">
+        <a href="../../" class="md-tabs__link">
           
   
   
@@ -324,7 +324,7 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+    <a href="../../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -354,7 +354,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../.." class="md-nav__link">
+      <a href="../../.." class="md-nav__link">
         
   
   
@@ -433,7 +433,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/getting-started/" class="md-nav__link">
+      <a href="../../../user-guide/getting-started/" class="md-nav__link">
         
   
   
@@ -461,7 +461,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/ui/" class="md-nav__link">
+      <a href="../../../user-guide/ui/" class="md-nav__link">
         
   
   
@@ -541,7 +541,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/modules/" class="md-nav__link">
+      <a href="../../../user-guide/modules/" class="md-nav__link">
         
   
   
@@ -569,7 +569,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/stateful-module/" class="md-nav__link">
+      <a href="../../../modules/stateful-module/" class="md-nav__link">
         
   
   
@@ -597,7 +597,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/module-manager/" class="md-nav__link">
+      <a href="../../../modules/module-manager/" class="md-nav__link">
         
   
   
@@ -625,7 +625,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/producer-layer/" class="md-nav__link">
+      <a href="../../../modules/producer-layer/" class="md-nav__link">
         
   
   
@@ -653,7 +653,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/consumer-layer/" class="md-nav__link">
+      <a href="../../../modules/consumer-layer/" class="md-nav__link">
         
   
   
@@ -681,7 +681,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/sine-effect-module/" class="md-nav__link">
+      <a href="../../../modules/sine-effect-module/" class="md-nav__link">
         
   
   
@@ -709,7 +709,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/preview-module/" class="md-nav__link">
+      <a href="../../../modules/preview-module/" class="md-nav__link">
         
   
   
@@ -737,7 +737,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/brightness-mod-module/" class="md-nav__link">
+      <a href="../../../modules/brightness-mod-module/" class="md-nav__link">
         
   
   
@@ -765,7 +765,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/key-value/" class="md-nav__link">
+      <a href="../../../modules/key-value/" class="md-nav__link">
         
   
   
@@ -793,7 +793,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/system-info-module/" class="md-nav__link">
+      <a href="../../../modules/system-info-module/" class="md-nav__link">
         
   
   
@@ -888,7 +888,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/architecture/" class="md-nav__link">
+      <a href="../../../developer-guide/architecture/" class="md-nav__link">
         
   
   
@@ -916,7 +916,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/add-a-module/" class="md-nav__link">
+      <a href="../../../developer-guide/add-a-module/" class="md-nav__link">
         
   
   
@@ -944,7 +944,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/api/" class="md-nav__link">
+      <a href="../../../developer-guide/api/" class="md-nav__link">
         
   
   
@@ -972,7 +972,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/build/" class="md-nav__link">
+      <a href="../../../developer-guide/build/" class="md-nav__link">
         
   
   
@@ -1000,7 +1000,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/standards/" class="md-nav__link">
+      <a href="../../../developer-guide/standards/" class="md-nav__link">
         
   
   
@@ -1092,6 +1092,175 @@
   
   
     <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Hierarchical, and Network-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Lean and Mean
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoonLight Scope (original R3–R10)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MoonLight Scope (original R3–R10)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../" class="md-nav__link">
         
   
@@ -1120,62 +1289,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Proof of Concept
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../release-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Observable, Hierarchical, and Network-Ready
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../release-03/" class="md-nav__link">
         
   
@@ -1183,7 +1296,7 @@
   <span class="md-ellipsis">
     
   
-    Release 3 — Pixel Pipeline Foundations
+    Release 3 (original) — Pixel Pipeline Foundations
   
 
     
@@ -1211,7 +1324,7 @@
   <span class="md-ellipsis">
     
   
-    Release 4 — 2D Effects and Layered Composition
+    Release 4 (original) — 2D Effects and Layered Composition
   
 
     
@@ -1239,7 +1352,91 @@
   <span class="md-ellipsis">
     
   
-    Release 5 — Modifiers and 3D
+    Release 5 (original) — Modifiers and 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 (original) — Parallel Drivers and Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 7 (original) — Network Protocols and Multi-Device
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 8 (original) — Audio-Reactive and Live Scripts
   
 
     
@@ -1276,7 +1473,7 @@
   <span class="md-ellipsis">
     
   
-    Release 6 — Parallel Drivers and Scale
+    Release 9 (original) — DMX and Professional Lighting
   
 
     
@@ -1294,7 +1491,7 @@
   <span class="md-ellipsis">
     
   
-    Release 6 — Parallel Drivers and Scale
+    Release 9 (original) — DMX and Professional Lighting
   
 
     
@@ -1334,12 +1531,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)
+        Sprint 1 — RS-485 Driver (MAX485 Half-Duplex)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)">
+    <nav class="md-nav" aria-label="Sprint 1 — RS-485 Driver (MAX485 Half-Duplex)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1384,12 +1581,12 @@
   <a href="#sprint-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)
+        Sprint 2 — DMX Out (Channels 1–512)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)">
+    <nav class="md-nav" aria-label="Sprint 2 — DMX Out (Channels 1–512)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1434,12 +1631,12 @@
   <a href="#sprint-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)
+        Sprint 3 — DMX In: Direct Channel Buffer Mode
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)">
+    <nav class="md-nav" aria-label="Sprint 3 — DMX In: Direct Channel Buffer Mode">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1484,12 +1681,12 @@
   <a href="#sprint-4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 4 — Multi-Pin Board Presets
+        Sprint 4 — DMX In: Lights-Control Mapping Mode
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 4 — Multi-Pin Board Presets">
+    <nav class="md-nav" aria-label="Sprint 4 — DMX In: Lights-Control Mapping Mode">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1534,12 +1731,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — Multi-Board CI
+        Sprint 5 — Channels Module UI
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — Multi-Board CI">
+    <nav class="md-nav" aria-label="Sprint 5 — Channels Module UI">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1584,12 +1781,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Power Budget Enforcement
+        Sprint 6 — Moving-Head Framework
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Power Budget Enforcement">
+    <nav class="md-nav" aria-label="Sprint 6 — Moving-Head Framework">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1634,12 +1831,12 @@
   <a href="#sprint-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 7 — ESP32-P4 Board Support
+        Sprint 7 — Moving-Head Effects: Troy1 Color + Move
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 7 — ESP32-P4 Board Support">
+    <nav class="md-nav" aria-label="Sprint 7 — Moving-Head Effects: Troy1 Color + Move">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1684,12 +1881,12 @@
   <a href="#sprint-8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815
+        Sprint 8 — Moving-Head Effects: Troy2, FreqColors, Wowi, Ambient
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815">
+    <nav class="md-nav" aria-label="Sprint 8 — Moving-Head Effects: Troy2, FreqColors, Wowi, Ambient">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1734,12 +1931,12 @@
   <a href="#sprint-9" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 9 — APA102 via FastLED v4
+        Sprint 9 — Scrolling Text Effect + Font Rendering
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 9 — APA102 via FastLED v4">
+    <nav class="md-nav" aria-label="Sprint 9 — Scrolling Text Effect + Font Rendering">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1784,12 +1981,12 @@
   <a href="#sprint-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 10 — PWM Channels: CW/WW/CCT/IRGB
+        Sprint 10 — Additional WLED-Ported Effects
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 10 — PWM Channels: CW/WW/CCT/IRGB">
+    <nav class="md-nav" aria-label="Sprint 10 — Additional WLED-Ported Effects">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1831,10 +2028,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-6-backlog" class="md-nav__link">
+  <a href="#release-9-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 6 Backlog
+        Release 9 Backlog
       
     </span>
   </a>
@@ -1857,90 +2054,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-07/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 7 — Network Protocols and Multi-Device
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../release-08/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 8 — Audio-Reactive and Live Scripts
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../release-09/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 9 — DMX and Professional Lighting
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../release-10/" class="md-nav__link">
         
   
@@ -1948,7 +2061,7 @@
   <span class="md-ellipsis">
     
   
-    Release 10 — Operator UX and System Quality
+    Release 10 (original) — Operator UX and System Quality
   
 
     
@@ -1957,6 +2070,14 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2010,12 +2131,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)
+        Sprint 1 — RS-485 Driver (MAX485 Half-Duplex)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)">
+    <nav class="md-nav" aria-label="Sprint 1 — RS-485 Driver (MAX485 Half-Duplex)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2060,12 +2181,12 @@
   <a href="#sprint-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)
+        Sprint 2 — DMX Out (Channels 1–512)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)">
+    <nav class="md-nav" aria-label="Sprint 2 — DMX Out (Channels 1–512)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2110,12 +2231,12 @@
   <a href="#sprint-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)
+        Sprint 3 — DMX In: Direct Channel Buffer Mode
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)">
+    <nav class="md-nav" aria-label="Sprint 3 — DMX In: Direct Channel Buffer Mode">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2160,12 +2281,12 @@
   <a href="#sprint-4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 4 — Multi-Pin Board Presets
+        Sprint 4 — DMX In: Lights-Control Mapping Mode
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 4 — Multi-Pin Board Presets">
+    <nav class="md-nav" aria-label="Sprint 4 — DMX In: Lights-Control Mapping Mode">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2210,12 +2331,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — Multi-Board CI
+        Sprint 5 — Channels Module UI
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — Multi-Board CI">
+    <nav class="md-nav" aria-label="Sprint 5 — Channels Module UI">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2260,12 +2381,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Power Budget Enforcement
+        Sprint 6 — Moving-Head Framework
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Power Budget Enforcement">
+    <nav class="md-nav" aria-label="Sprint 6 — Moving-Head Framework">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2310,12 +2431,12 @@
   <a href="#sprint-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 7 — ESP32-P4 Board Support
+        Sprint 7 — Moving-Head Effects: Troy1 Color + Move
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 7 — ESP32-P4 Board Support">
+    <nav class="md-nav" aria-label="Sprint 7 — Moving-Head Effects: Troy1 Color + Move">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2360,12 +2481,12 @@
   <a href="#sprint-8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815
+        Sprint 8 — Moving-Head Effects: Troy2, FreqColors, Wowi, Ambient
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815">
+    <nav class="md-nav" aria-label="Sprint 8 — Moving-Head Effects: Troy2, FreqColors, Wowi, Ambient">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2410,12 +2531,12 @@
   <a href="#sprint-9" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 9 — APA102 via FastLED v4
+        Sprint 9 — Scrolling Text Effect + Font Rendering
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 9 — APA102 via FastLED v4">
+    <nav class="md-nav" aria-label="Sprint 9 — Scrolling Text Effect + Font Rendering">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2460,12 +2581,12 @@
   <a href="#sprint-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 10 — PWM Channels: CW/WW/CCT/IRGB
+        Sprint 10 — Additional WLED-Ported Effects
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 10 — PWM Channels: CW/WW/CCT/IRGB">
+    <nav class="md-nav" aria-label="Sprint 10 — Additional WLED-Ported Effects">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2507,10 +2628,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-6-backlog" class="md-nav__link">
+  <a href="#release-9-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 6 Backlog
+        Release 9 Backlog
       
     </span>
   </a>
@@ -2537,9 +2658,9 @@
   
 
 
-<h1 id="release-6-parallel-drivers-scale">Release 6 — Parallel Drivers &amp; Scale<a class="headerlink" href="#release-6-parallel-drivers-scale" title="Permanent link">&para;</a></h1>
+<h1 id="release-9-dmx-professional-lighting">Release 9 — DMX &amp; Professional Lighting<a class="headerlink" href="#release-9-dmx-professional-lighting" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Theme:</strong> Releases 3–5 ran on one data pin at a time, topping out around ~500 LEDs before frame time suffers. Release 6 unlocks MoonLight's headline number: 12 K LEDs at 100 FPS on ESP32-S3, 16 K+ on ESP32-P4. Parallel driver backends per chip family, new board presets, and the first serious multi-board CI.</p>
+<p><strong>Theme:</strong> Releases 3–8 covered addressable LEDs end-to-end. Release 9 brings projectMM into stage-lighting territory: DMX512 input and output over RS-485, moving-head fixtures with pan/tilt/gobo/zoom channels, and a Channels UI for debugging unknown fixtures. By the end, a projectMM device can control a DMX moving head and render scrolling text or WLED-ported effects across any layout.</p>
 </blockquote>
 <hr />
 <h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
@@ -2552,233 +2673,219 @@
 </thead>
 <tbody>
 <tr>
-<td>FastLED single-pin driver blocks scale beyond ~500 LEDs</td>
-<td>Sprints 1–3 (parallel drivers per MCU family)</td>
+<td>No RS-485 driver; DMX hardware can't be driven at all</td>
+<td>Sprint 1</td>
 </tr>
 <tr>
-<td>Multi-pin board variants (Dig-Quad, Dig-Octa, SE16) have no presets</td>
-<td>Sprint 4</td>
+<td>No DMX Out — projectMM can only drive pixels, not fixtures</td>
+<td>Sprint 2</td>
 </tr>
 <tr>
-<td>CI only covers classic ESP32 build</td>
-<td>Sprint 5 (multi-board CI)</td>
+<td>No DMX In — can't receive from a DMX console</td>
+<td>Sprints 3–4</td>
 </tr>
 <tr>
-<td><code>maxPower</code> envelope exists but doesn't clamp anything</td>
+<td>No per-channel visibility for debugging DMX fixtures</td>
+<td>Sprint 5</td>
+</tr>
+<tr>
+<td>No notion of "control channel" (last-wins for pan/tilt/gobo/etc.)</td>
 <td>Sprint 6</td>
 </tr>
 <tr>
-<td>No ESP32-P4 support; P4 is MoonLight's highest-end target</td>
-<td>Sprint 7</td>
+<td>No moving-head effects</td>
+<td>Sprints 7–8</td>
 </tr>
 <tr>
-<td>WS2812 is the only supported chip</td>
-<td>Sprints 8–9 (SK6812 RGBW, WS2815, APA102)</td>
+<td>No text rendering — can't show IP / clock / status on matrix</td>
+<td>Sprint 9</td>
 </tr>
 <tr>
-<td>Brightness is RGB-only; CW/WW/CCT PWM channels unsupported</td>
+<td>Several MoonLight-worthy effects still missing</td>
 <td>Sprint 10</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="sprint-1">Sprint 1 — Parallel LED Driver: ESP32 Classic (I2S)<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-1">Sprint 1 — RS-485 Driver (MAX485 Half-Duplex)<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
 <h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> drive up to 8 LED strips in parallel on classic ESP32 using the I2S peripheral in clockless mode.</p>
-<p><strong>Part A — <code>ParallelLedDriverClassic</code>.</strong> ESP32-classic-only; Arduino framework. Replaces <code>FastLedDriverModule</code> when selected. Claims N <code>led_data</code> pins (configurable, max 8).</p>
-<p><strong>Part B — Per-pin length.</strong> Pins can have different strip lengths. The driver handles zero-padding internally — shorter strips get padded to the longest length; the padding isn't written out.</p>
-<p><strong>Part C — Frame-sync with Core 1 driver task.</strong> Uses the existing semaphore from R3 S4; buffer swap happens between I2S DMA completions.</p>
+<p><strong>Goal:</strong> a reusable RS-485 UART wrapper; both DMX and future Modbus/etc. will build on it.</p>
+<p><strong>Part A — <code>Rs485Module</code>.</strong> <code>IoModule</code> pin types: <code>rs485_tx</code>, <code>rs485_rx</code>, <code>rs485_de</code> (direction-enable). Initializes UART with MAX485 half-duplex flow control. Configurable baud (DMX uses 250 kbaud).</p>
+<p><strong>Part B — Raw write + read API.</strong> Other modules (DMX Out/In in Sprints 2–4) acquire the bus, write a frame, release. DE pin auto-toggled around writes.</p>
+<p><strong>Part C — Bus arbitration.</strong> Only one owner at a time; DMX Out and DMX In on the same bus would need separate UARTs (documented).</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>4 × 256-LED strips drive in parallel at 50 Hz on ESP32 classic</li>
-<li>Per-strip content independent — test pattern <code>R, G, B, W</code> on 4 strips visually verified</li>
-<li>Footprint: I2S driver adds ≤ 4 KB RAM, ≤ 30 KB flash over FastLED baseline</li>
+<li>Loopback test: <code>tx='A'; delay; rx</code> reads <code>'A'</code> back on a bench-wired MAX485</li>
+<li>250 kbaud sustained with no byte drop over 60 s</li>
+<li>Two-bus test: two RS-485 modules on separate UARTs coexist</li>
 </ul>
 <h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-2">Sprint 2 — Parallel LED Driver: ESP32-S3 (LCD_CAM)<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-2">Sprint 2 — DMX Out (Channels 1–512)<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
 <h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> ESP32-S3 equivalent using the LCD_CAM peripheral — the highest-bandwidth output on S3.</p>
-<p><strong>Part A — <code>ParallelLedDriverS3</code>.</strong> Up to 16 strips, DMA-driven. Implementation pattern from MoonLight's <code>VirtualDriverS3</code> port.</p>
-<p><strong>Part B — PSRAM buffer option.</strong> If PSRAM is detected, allocate <code>channelsD</code> and per-strip transpose buffers in PSRAM. Allows 12 K LEDs at 100 FPS per MoonLight's benchmark.</p>
+<p><strong>Goal:</strong> send one DMX universe (512 channels) at the standard 44 Hz.</p>
+<p><strong>Part A — <code>DmxOutputModule</code>.</strong> Children of <code>VirtualLayer</code> OR direct channel writers. Controls: <code>start_channel</code>, <code>channel_count</code>, <code>refresh_hz</code> (cap 44).</p>
+<p><strong>Part B — Light-preset mapping.</strong> Same light-presets as R6 S10 (IRGB, CW/WW, CCT) now applicable to DMX fixtures — an <code>IRGB</code> fixture occupies 4 consecutive channels.</p>
+<p><strong>Part C — Universe guard.</strong> UI warns if two <code>DmxOutputModule</code>s target the same start channel range.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>8 × 256-LED strips at 100 FPS on ESP32-S3 DevKit</li>
-<li>12 K total LEDs (16 strips × 768 LEDs) at 100 FPS with PSRAM</li>
-<li>Unit test validates transpose correctness on PC (no hardware needed) by reading the DMA-bound buffer</li>
+<li>A DMX-controllable RGB fixture driven visually correct</li>
+<li>512 channels written at 44 Hz, no timing violations per DMX spec</li>
+<li>Light-preset round-trip: <code>SolidEffect(red)</code> on <code>IRGB</code> DMX fixture → intensity 255 + R=255 + G=0 + B=0</li>
 </ul>
 <h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-3">Sprint 3 — Parallel LED Driver: ESP32-P4 (PARLIO)<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-3">Sprint 3 — DMX In: Direct Channel Buffer Mode<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
 <h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> ESP32-P4's PARLIO peripheral — 16 strips, variable lengths handled natively without zero-padding penalty.</p>
-<p><strong>Part A — <code>ParallelLedDriverP4</code>.</strong> Uses <code>esp_driver_parlio</code> component from ESP-IDF. Up to 16 parallel outputs.</p>
-<p><strong>Part B — Variable strip length.</strong> PARLIO's per-strip length register avoids the zero-padding overhead of I2S/LCD_CAM. 16 strips with dramatically different lengths all complete in the time of the longest.</p>
-<p><strong>Part C — Bench target: 98 K LEDs.</strong> MoonLight's published ceiling. Unrealistic in this sprint; record what we actually achieve, document the gap.</p>
+<p><strong>Goal:</strong> receive a DMX universe; expose the full 512-channel buffer to the runtime for arbitrary use.</p>
+<p><strong>Part A — <code>DmxInputModule</code>.</strong> Listens on its configured RS-485 bus; maintains <code>uint8_t channels[512]</code>. Exposes <code>getChannel(ch)</code>.</p>
+<p><strong>Part B — Frame-rate counter.</strong> Display control showing incoming frame rate; warns if below 20 Hz.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>16 parallel strips driving on ESP32-P4-Nano</li>
-<li>Variable length verified: <code>[100, 500, 1000, 2000] × 4 groups</code> driven without underrun</li>
-<li>Achievable peak LED count captured in Result table</li>
+<li>DMX console sending known test patterns updates <code>channels[]</code></li>
+<li>Frame-rate counter reads ≈ 44 Hz with a standard console</li>
+<li>Break + MAB timing correct per DMX512 spec (measured with logic analyzer)</li>
 </ul>
 <h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-4">Sprint 4 — Multi-Pin Board Presets<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-4">Sprint 4 — DMX In: Lights-Control Mapping Mode<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
 <h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> board presets for the common multi-output boards — Dig-Quad, Dig-Octa, SE16 — plus the board-picker UI updates to handle many-pin boards.</p>
-<p><strong>Part A — Board presets.</strong></p>
-<ul>
-<li><code>quinled_dig_quad_v3.json</code> — 4 LED outputs, GPIO 16/17/21/22</li>
-<li><code>quinled_dig_octa_v2.json</code> — 8 LED outputs</li>
-<li><code>se16_v1.json</code> — 16 outputs via the SE16 shift-register board</li>
-</ul>
-<p>Each preset specifies the chip family → which parallel driver to auto-select.</p>
-<p><strong>Part B — UI support for many pins.</strong> Board picker shows output count; pin list collapses to a summary ("8 LED outputs, pins 16–23") when all pins are default.</p>
-<p><strong>Part C — Preset-driven driver selection.</strong> When a board preset is applied, the correct driver (classic I2S / S3 LCD_CAM / P4 PARLIO / FastLED single) is auto-instantiated.</p>
+<p><strong>Goal:</strong> incoming DMX channels bind directly to control keys — a physical DMX console driving <code>brightness</code>, <code>palette</code>, <code>speed</code> without scripts.</p>
+<p><strong>Part A — Channel mapping table.</strong> Pairs <code>(dmx_channel, module_id, control_key)</code>; UI for editing. Incoming value (0–255) writes to the control.</p>
+<p><strong>Part B — Range re-scaling.</strong> Map a DMX channel's 0–255 into the control's actual range — e.g. <code>brightness</code> (0–255) is identity, but a palette index (0–7) needs <code>val / 32</code>.</p>
+<p><strong>Part C — Mode switch.</strong> <code>DmxInputModule</code> has a mode control: <code>buffer</code> (Sprint 3 behavior) or <code>controls</code> (this sprint). Can be both simultaneously if two modules are configured on same bus.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>All 3 presets apply cleanly</li>
-<li>Driver auto-selection verified per board</li>
-<li><code>modded</code> flag still respected — user-edited pins survive preset reapplication</li>
+<li>Assigning "channel 10 → <code>LightsControl.brightness</code>" propagates console slider to actual brightness</li>
+<li>4 mapped channels verified with a real console</li>
+<li>Mode switch demoed: same DMX In can feed buffer for effects AND controls for config</li>
 </ul>
 <h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-5">Sprint 5 — Multi-Board CI<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
-<p><em>Carried from the original Release 3 plan — pulled forward to here where it fits the parallel-driver theme.</em></p>
+<h2 id="sprint-5">Sprint 5 — Channels Module UI<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> CI runs the full build + test cycle on multiple ESP32 variants.</p>
-<p><strong>Part A — PlatformIO environments.</strong></p>
-<ul>
-<li><code>[env:esp32dev]</code> — existing</li>
-<li><code>[env:esp32s3]</code> — added</li>
-<li><code>[env:esp32p4]</code> — added (compile only; PARLIO headers must be available)</li>
-</ul>
-<p><strong>Part B — Multi-board scripts.</strong></p>
-<ul>
-<li><code>scripts/flash-and-monitor.sh</code> gains <code>--board &lt;env&gt;</code> argument</li>
-<li><code>scripts/multi-board-run.sh</code> iterates a port list (<code>ports.json</code>) and captures per-board output into <code>build-logs/run-&lt;env&gt;.log</code></li>
-</ul>
-<p><strong>Part C — GitHub Actions matrix.</strong> <code>.github/workflows/ci.yml</code> adds a matrix over the three envs; compile-only in CI (no hardware flash). A nightly job on a self-hosted runner (when available) flashes and captures output.</p>
+<p><strong>Goal:</strong> the per-channel diagnostic view MoonLight's <code>Channels</code> module provides.</p>
+<p><strong>Part A — <code>ChannelsModule</code> (read-only diagnostic).</strong> Displays 512 channels in a grid; hover shows the current 0–255 value. View selector: <code>physical</code> (what the driver is about to output), <code>virtual</code> (what a selected <code>VirtualLayer</code> has composed).</p>
+<p><strong>Part B — Universe selector.</strong> Multi-universe drivers (DDP, Art-Net with &gt; 1 universe) can page per universe.</p>
+<p><strong>Part C — Group-to-max toggle.</strong> When debugging an unknown DMX fixture, a "set all channels of this light to 255" button helps reverse-engineer which channels do what.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>All 3 envs compile in CI on every push</li>
-<li><code>multi-board-run.sh</code> works locally when 2+ boards are connected</li>
-<li>Nightly workflow documented (even if runner isn't provisioned yet)</li>
+<li>Channel grid shows live values; hover matches what the driver writes</li>
+<li>Universe switch correct for an Art-Net configuration with 3 universes</li>
+<li>Group-to-max toggles a fixture's channels to 255 for 5 seconds then restores</li>
 </ul>
 <h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-6">Sprint 6 — Power Budget Enforcement<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-6">Sprint 6 — Moving-Head Framework<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
 <h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> the <code>maxPower</code> control introduced in R3 actually clamps brightness instead of just warning.</p>
-<p><strong>Part A — Per-frame power estimate.</strong> Before the driver writes, <code>PhysicalLayer::clamp()</code> sums <code>channelsD</code> weighted by a per-chip <code>mA-per-channel-at-full</code> constant. Default WS2812: 20 mA per channel at 255 = ~60 mA per pixel at white.</p>
-<p><strong>Part B — Proportional scaling.</strong> If estimated draw &gt; <code>maxPower</code> (converted to mA at the configured voltage), scale the entire buffer by the ratio. Single multiplication, SIMD-friendly.</p>
-<p><strong>Part C — Power telemetry.</strong> <code>LightsControlModule</code> exposes <code>estimated_power_w</code> as a read-only display control, updated each frame.</p>
+<p><strong>Goal:</strong> fixtures that are <em>not</em> just color — they have pan, tilt, gobo, zoom. Control channels have last-wins semantics.</p>
+<p><strong>Part A — <code>MovingHeadFixtureModule</code>.</strong> Config: channel layout (<code>pan_coarse</code>, <code>pan_fine</code>, <code>tilt_coarse</code>, <code>tilt_fine</code>, <code>gobo</code>, <code>zoom</code>, <code>strobe</code>, <code>dimmer</code>, <code>R</code>, <code>G</code>, <code>B</code>, <code>W</code>). A fixture is a logical unit over N DMX channels.</p>
+<p><strong>Part B — Last-wins compositing.</strong> For control channels (pan/tilt/gobo/zoom/strobe/dimmer), the last layer to write wins — not additive. For color channels, additive still applies (matches MoonLight's decision).</p>
+<p><strong>Part C — Fixture presets.</strong> Preset JSON for common fixtures (generic 12-channel moving head + a couple of real-world fixtures — choose based on what we can test).</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li><code>maxPower=5 W</code> on a 256-LED WS2812 strip at full white → brightness clamps to ~15% of target</li>
-<li>Effective brightness scales smoothly with <code>maxPower</code> slider</li>
-<li>Test: <code>estimated_power_w</code> reported value within 5% of measured current on a bench PSU</li>
+<li>A bench moving head addressable via pan/tilt</li>
+<li>Two layers targeting same fixture: layer 2 pan/tilt overrides layer 1 exactly</li>
+<li>Layer 1 RGB + layer 2 RGB add normally</li>
 </ul>
 <h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-7">Sprint 7 — ESP32-P4 Board Support<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-7">Sprint 7 — Moving-Head Effects: Troy1 Color + Move<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
 <h3 id="scope_6">Scope<a class="headerlink" href="#scope_6" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> first-class support for ESP32-P4 variants, including the one with on-board Ethernet and the Wi-Fi coprocessor setup.</p>
-<p><strong>Part A — PlatformIO env hardening.</strong> <code>[env:esp32p4]</code> and <code>[env:esp32p4_eth]</code> with correct partition tables, flash budgets, and PSRAM configuration.</p>
-<p><strong>Part B — Board presets.</strong> <code>esp32_p4_nano.json</code>, <code>esp32_p4_eth.json</code>, <code>mhc_p4_nano_shield.json</code>.</p>
-<p><strong>Part C — Wi-Fi coprocessor bootstrap.</strong> P4 uses an external Wi-Fi coprocessor via SDIO; <code>NetworkModule</code> needs a platform-specific bootstrap that initializes ESP-Hosted before Wi-Fi STA/AP attempt to connect.</p>
+<p><strong>Goal:</strong> first two moving-head effects, ported from MoonLight.</p>
+<p><strong>Part A — <code>Troy1ColorEffect</code>.</strong> Color cycles across the fixtures' color channels; tempo can be global BPM or an effect-level slider.</p>
+<p><strong>Part B — <code>Troy1MoveEffect</code>.</strong> Pan/tilt pattern across N fixtures — Lissajous / circle / figure-eight options.</p>
+<p><strong>Part C — Test fixture layout.</strong> Preset for a 4-fixture bar (common stage setup); effects render meaningfully across it.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>All 3 presets apply cleanly on an ESP32-P4-Nano board</li>
-<li>Wi-Fi STA connects via the coprocessor</li>
-<li>Ethernet working on P4-eth variant</li>
+<li><code>Troy1ColorEffect</code> running on 4 RGB fixtures produces coordinated color cycling</li>
+<li><code>Troy1MoveEffect</code> runs pan/tilt pattern visibly across 4 pan/tilt fixtures</li>
+<li>Combined: <code>Troy1Color</code> on one layer + <code>Troy1Move</code> on another layer both work (last-wins for movement, additive for color)</li>
 </ul>
 <h3 id="result_6">Result<a class="headerlink" href="#result_6" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_6">Retrospective<a class="headerlink" href="#retrospective_6" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-8">Sprint 8 — LED Chip Variants: SK6812 RGBW, WS2815<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-8">Sprint 8 — Moving-Head Effects: Troy2, FreqColors, Wowi, Ambient<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
 <h3 id="scope_7">Scope<a class="headerlink" href="#scope_7" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> support chips beyond WS2812.</p>
-<p><strong>Part A — SK6812 RGBW.</strong> 4 channels per pixel (R, G, B, W). <code>VirtualLayer</code> gains <code>channels_per_light</code> derived from chip config. Effects that care (palette-driven) gain an optional <code>white_blend</code> control; effects that don't care auto-duplicate max(R,G,B) to W or leave W=0 per chip default.</p>
-<p><strong>Part B — WS2815 (12V, dual-wire data+backup).</strong> Same protocol as WS2812 but 12V supply + redundant data wiring. Driver change is config-only; documentation covers the wiring differences.</p>
-<p><strong>Part C — Per-layer chip independence.</strong> Different strips can run different chips simultaneously — <code>LayoutPanel</code> on WS2812, <code>LayoutRings</code> on SK6812 RGBW on separate pins.</p>
+<p><strong>Goal:</strong> four more MoonLight moving-head effects — audio-reactive + ambient variants.</p>
+<p><strong>Part A — <code>Troy2ColorEffect</code> + <code>Troy2MoveEffect</code>.</strong> Richer Troy variants with more parameters.</p>
+<p><strong>Part B — <code>FreqColorsEffect</code>.</strong> Audio-reactive: fixture color follows dominant frequency band.</p>
+<p><strong>Part C — <code>WowiMoveEffect</code>.</strong> Sweeping choreographed motion — fixtures move in wave patterns triggered by audio magnitude.</p>
+<p><strong>Part D — <code>AmbientMoveEffect</code>.</strong> Slow, low-energy movement for background/atmosphere use.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>RGBW strip driven with visible white — <code>SolidEffect(white=255)</code> lights only the W channel</li>
-<li>WS2815 driven on a bench 12V strip</li>
-<li>Mixed-chip test: two layouts, two pins, two chips — both correct</li>
+<li>All 5 effects registered, each produces its expected behavior on the bench rig</li>
+<li>Audio-reactive variants respond to WLED-sync audio (doesn't need local mic on the fixture-driving device)</li>
+<li>At least one "performance" test: combined effect stack + real DMX console running simultaneously — no frame drops</li>
 </ul>
 <h3 id="result_7">Result<a class="headerlink" href="#result_7" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_7">Retrospective<a class="headerlink" href="#retrospective_7" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-9">Sprint 9 — APA102 via FastLED v4<a class="headerlink" href="#sprint-9" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-9">Sprint 9 — Scrolling Text Effect + Font Rendering<a class="headerlink" href="#sprint-9" title="Permanent link">&para;</a></h2>
 <h3 id="scope_8">Scope<a class="headerlink" href="#scope_8" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> SPI-based LEDs (APA102/SK9822) for high-refresh, HD-capable fixtures.</p>
-<p><strong>Part A — APA102 driver.</strong> Uses FastLED v4 Channels API. SPI pins (SCK + MOSI) claimed via <code>IoModule</code>. Global brightness register exposed (higher dynamic range than PWM).</p>
-<p><strong>Part B — HD mode.</strong> FastLED v4 "HD" path with temporal dithering — useful for low-brightness gradients without stepping.</p>
-<p><strong>Part C — SPI bus coexistence.</strong> If W5500 Ethernet is active on SPI (from R7), add a bus-arbitration note + test.</p>
+<p><strong>Goal:</strong> display IP address / time / FPS / uptime / client count / arbitrary text on a 2D layout.</p>
+<p><strong>Part A — <code>FontModule</code>.</strong> 5×7 pixel font table (ASCII subset). Exposes <code>drawChar(x, y, c, color)</code> + <code>measureText(s)</code>. One font initially; extensible.</p>
+<p><strong>Part B — <code>ScrollingTextEffect</code>.</strong> Controls: <code>text</code> (free text), <code>preset</code> (dropdown: <code>custom</code>, <code>ip</code>, <code>fps</code>, <code>time</code>, <code>uptime</code>, <code>clients</code>, <code>status</code>), <code>speed</code>, <code>color</code>, <code>direction</code>. Preset auto-populates <code>text</code> each frame from the corresponding system source.</p>
+<p><strong>Part C — Layout sizing.</strong> Text renders correctly on panels of any size; for narrow panels (&lt; font height), auto-scales or shows a warning.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>APA102 strip driven from SPI; HD mode visibly smoother at low brightness</li>
-<li>No SPI bus conflict when W5500 + APA102 share the bus on separate CS lines</li>
-<li>Footprint: APA102 path ≤ 10 KB flash over WS2812</li>
+<li>IP address scrolling across a 32×8 panel at a readable speed</li>
+<li><code>preset=time</code> updates every second; <code>preset=fps</code> updates live</li>
+<li>Text renders correctly on 16-pixel-high panel and clearly on 8-pixel-high</li>
 </ul>
 <h3 id="result_8">Result<a class="headerlink" href="#result_8" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_8">Retrospective<a class="headerlink" href="#retrospective_8" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-10">Sprint 10 — PWM Channels: CW/WW/CCT/IRGB<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-10">Sprint 10 — Additional WLED-Ported Effects<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
 <h3 id="scope_9">Scope<a class="headerlink" href="#scope_9" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> non-addressable LED types — constant-current PWM strips and bulbs.</p>
-<p><strong>Part A — <code>PwmDriverModule</code>.</strong> Drives individual PWM channels. <code>IoModule</code> pin types: <code>pwm_cw</code>, <code>pwm_ww</code>, <code>pwm_r</code>, <code>pwm_g</code>, <code>pwm_b</code>.</p>
-<p><strong>Part B — Light-type presets.</strong></p>
-<ul>
-<li><code>IRGB</code> — intensity + R + G + B (4 channels per light, brightness * color)</li>
-<li><code>CW+WW</code> — cool white + warm white (2-channel CCT)</li>
-<li><code>CCT</code> — a single control (0–255) that linearly mixes CW and WW</li>
-</ul>
-<p><strong>Part C — PWM channels as <code>VirtualLayer</code> targets.</strong> Effects write normally via <code>setPixel(RGB)</code>; the driver resolves color → CCT or IRGB as the config dictates.</p>
+<p><strong>Goal:</strong> round out the effect library with the last set of high-value WLED ports.</p>
+<p><strong>Part A — <code>PaintBrushEffect</code>.</strong> 6D bass-driven paint-stroke effect from MoonModules.</p>
+<p><strong>Part B — <code>BouncingBallsEffect</code>.</strong> N balls bouncing within a 1D/2D volume; audio-reactive variant triggers new balls on beats.</p>
+<p><strong>Part C — <code>FrequencySawsEffect</code>.</strong> Audio-reactive saw-waves synced to bands.</p>
+<p><strong>Part D — <code>RandomEffect</code> + <code>PraxisEffect</code>.</strong> Two more MoonLight natives.</p>
+<p><strong>Part E — Effect gallery doc.</strong> Each effect with a one-sentence description + a GIF (or screenshot) on <code>docs/modules/effects.md</code>.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>CW/WW strip drivable, CCT control slider mixes temperature smoothly</li>
-<li>Mixed-fixture demo: one RGB strip + one CCT bulb + one IRGB strip driven from the same effect stack</li>
-<li>All three PWM light types documented in <code>docs/modules/drivers.md</code></li>
+<li>All 5 effects registered</li>
+<li>Effect gallery page published</li>
+<li>Combined footprint delta &lt; 30 KB flash</li>
 </ul>
 <h3 id="result_9">Result<a class="headerlink" href="#result_9" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_9">Retrospective<a class="headerlink" href="#retrospective_9" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="release-6-backlog">Release 6 Backlog<a class="headerlink" href="#release-6-backlog" title="Permanent link">&para;</a></h2>
+<h2 id="release-9-backlog">Release 9 Backlog<a class="headerlink" href="#release-9-backlog" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Virtual Driver (shift-register 120 outputs).</strong> Planned in MoonLight roadmap; deferred to R11.</li>
-<li><strong>SDI/HDMI out.</strong> Professional-video-style output for stage use. Very out of scope for now.</li>
-<li><strong>HUB75 panel support.</strong> Large RGB matrix panels via a separate driver. Deferred to R11.</li>
-<li><strong>DMA completion metrics.</strong> Per-driver per-frame DMA cost in the Timing module. Pick up when profiling surfaces contention.</li>
-<li><strong>Output group brightness curves.</strong> Gamma + white-balance per pin. Pick up when field calibration needs it.</li>
+<li><strong>DMX merging (HTP/LTP strategies).</strong> HTP (highest-takes-precedence) and LTP (latest-takes-precedence) merge semantics. Pick up when two-console setups demand it.</li>
+<li><strong>RDM (Remote Device Management).</strong> DMX-over-DMX device discovery. Significant work; pick up when a real fixture benefits from it.</li>
+<li><strong>Full fixture library.</strong> Import OpenFixtureLibrary JSON. Pick up when fixture count on bench exceeds ~5.</li>
+<li><strong>Multi-font support.</strong> Bigger/smaller fonts, proportional fonts. Pick up when text effect demand grows.</li>
+<li><strong>Custom pixel-font editor.</strong> UI for drawing custom characters. Pick up when users request.</li>
 </ul>
 
 
@@ -2835,10 +2942,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
       
     
   </body>

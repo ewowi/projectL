@@ -1963,7 +1963,90 @@
   <span class="md-ellipsis">
     
   
-    Release 3 — Pixel Pipeline Foundations
+    Release 3 — Lean and Mean
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoonLight Scope (original R3–R10)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MoonLight Scope (original R3–R10)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
   
 
     
@@ -1984,14 +2067,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-04/" class="md-nav__link">
+      <a href="../moonlight-scope/release-03/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Release 4 — 2D Effects and Layered Composition
+    Release 3 (original) — Pixel Pipeline Foundations
   
 
     
@@ -2012,14 +2095,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-05/" class="md-nav__link">
+      <a href="../moonlight-scope/release-04/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Release 5 — Modifiers and 3D
+    Release 4 (original) — 2D Effects and Layered Composition
   
 
     
@@ -2040,14 +2123,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-06/" class="md-nav__link">
+      <a href="../moonlight-scope/release-05/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Release 6 — Parallel Drivers and Scale
+    Release 5 (original) — Modifiers and 3D
   
 
     
@@ -2068,14 +2151,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-07/" class="md-nav__link">
+      <a href="../moonlight-scope/release-06/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Release 7 — Network Protocols and Multi-Device
+    Release 6 (original) — Parallel Drivers and Scale
   
 
     
@@ -2096,14 +2179,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-08/" class="md-nav__link">
+      <a href="../moonlight-scope/release-07/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Release 8 — Audio-Reactive and Live Scripts
+    Release 7 (original) — Network Protocols and Multi-Device
   
 
     
@@ -2124,14 +2207,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-09/" class="md-nav__link">
+      <a href="../moonlight-scope/release-08/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Release 9 — DMX and Professional Lighting
+    Release 8 (original) — Audio-Reactive and Live Scripts
   
 
     
@@ -2152,14 +2235,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-10/" class="md-nav__link">
+      <a href="../moonlight-scope/release-09/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    Release 10 — Operator UX and System Quality
+    Release 9 (original) — DMX and Professional Lighting
   
 
     
@@ -2168,6 +2251,42 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 10 (original) — Operator UX and System Quality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -3418,7 +3537,7 @@
 - The cpp-httplib HTTP server and WebSocket broadcast share a mutex, causing the POST handler to block until the current WebSocket send completes (or vice versa)
 - The WebSocket push loop does not wake immediately after a <code>setModuleControl()</code> call — it only pushes on the next 500 ms timer tick
 - The JS <code>fetch()</code> call for the POST and the WebSocket <code>onmessage</code> handler are racing in the browser event loop</p>
-<p>See <a href="../../design/#control-declaration-and-direct-pointer-access">Design — Control Declaration</a> and <a href="../../architecture/#control-interfaces">Architecture — Control Interfaces</a> for the relevant component boundaries.</p>
+<p>See <a href="../../developer-guide/architecture/#control-declaration-and-direct-pointer-access">Design — Control Declaration</a> and <a href="../../developer-guide/architecture/#control-interfaces">Architecture — Control Interfaces</a> for the relevant component boundaries.</p>
 <p><strong>Part E — WebSocket cold-start test (ESP32 hard-refresh issue):</strong></p>
 <p><em>Identified issue:</em> on ESP32, the WebSocket does not deliver data after a fresh page load — a hard refresh (Ctrl+Shift+R) is required before updates appear. This indicates the client JS connects to the WebSocket before the server is ready to accept the connection, or the server silently drops the first connection and the client does not reconnect.</p>
 <p>Add an automated test that:
@@ -3431,7 +3550,7 @@
 - The client JS <code>new WebSocket(url)</code> fires before <code>DOMContentLoaded</code> completes, and the ESP32's TCP stack silently resets early connections
 - The server sends the initial pixel frame only on the <em>second</em> client connect (off-by-one in connection tracking)</p>
 <p>Fix approach: ensure the WebSocket endpoint is registered before WiFi connect, and add client-side reconnect logic in the frontend JS (<code>ws.onclose</code> retries with exponential backoff, capped at 5 s).</p>
-<p>See <a href="../../architecture/#pixel-data-transport">Architecture — Pixel Data Transport</a> and <a href="../../implementation/#http-server-and-websocket">implementation.md — HTTP Server and WebSocket</a>.</p>
+<p>See <a href="../../developer-guide/architecture/#pixel-data-transport">Architecture — Pixel Data Transport</a> and <a href="../../developer-guide/architecture/#http-server-and-websocket">implementation.md — HTTP Server and WebSocket</a>.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
 <li>Integration test target exists and runs in CI; at least one GET and one POST test passes</li>
@@ -3612,31 +3731,31 @@
 <p><strong>PC fps regression explained:</strong> the <code>getStateJson</code> lock path is hit on every WS broadcast tick (every 20 ms). With ~131 K fps ticks/s and a 20 ms broadcast interval, the lock is contended ~50 times/s — negligible latency impact, but the overhead shows up in the timing table because the integration test server broadcasts on every tick. In production use the interval is 20 ms, so the regression is not real. Deferred: a lock-free snapshot approach (copy-on-write state buffer) could eliminate this entirely if it ever becomes a bottleneck.</p>
 <p><strong>Seeds for Sprint 5 / Backlog:</strong></p>
 <ul>
-<li><strong>FreeRTOS Core dispatch</strong> — <code>cores_</code> vector is ready; <code>xTaskCreatePinnedToCore</code> dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See <a href="../../architecture/#multi-core-strategy-moonlight-model-vs-advanced-model">architecture.md — Multi-core Strategy</a> and <a href="../#deferred-features">backlog</a>.</li>
+<li><strong>FreeRTOS Core dispatch</strong> — <code>cores_</code> vector is ready; <code>xTaskCreatePinnedToCore</code> dispatch is the missing piece. Start with MoonLight's producer/consumer split (producers on Core 1, consumers on Core 0), then generalise. See <a href="../../developer-guide/architecture/#multi-core-strategy-moonlight-model-vs-advanced-model">architecture.md — Multi-core Strategy</a> and <a href="../#deferred-features">backlog</a>.</li>
 <li><strong>Pending-writes queue</strong> — HTTP handler should enqueue control mutations rather than calling <code>setModuleControl</code> directly while holding the mutex. See <a href="../#deferred-features">backlog</a>.</li>
 <li><strong>State file contamination</strong> — integration tests mutate <code>state/sine1.json</code>; a save/restore fixture would prevent cross-test pollution.</li>
 <li><strong>String display controls not rendered</strong> — <code>platform_version</code> (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as <code>NaN</code> because the render path assumes numeric values. See <a href="../#deferred-features">backlog</a>.</li>
 <li><strong>ESP32 WS intermittency</strong> — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See <a href="../#deferred-features">backlog</a>.</li>
-<li><strong>Browser tab focus/blur</strong> — WS keeps pushing frames when the tab is hidden; pause processing on <code>visibilitychange</code>. See <a href="../../design/#websocket-bandwidth-management">design.md</a> and <a href="../#deferred-frontend-improvements">backlog</a>.</li>
-<li><strong>ESP32-S3 N16R8</strong> — 16 MB flash, 8 MB PSRAM; add <code>[env:esp32s3_n16r8]</code> PlatformIO environment. See <a href="../#deferred-features">backlog</a> and <a href="../../implementation/#multi-board-ci">implementation.md</a>.</li>
-<li><strong>Board farm port management</strong> — <code>platformio.ini</code> hardcodes a single port; <code>detect-ports.sh</code> + <code>ports.json</code> for multi-board selection. See <a href="../../implementation/#multi-board-ci">implementation.md</a> and <a href="../#deferred-features">backlog</a>.</li>
+<li><strong>Browser tab focus/blur</strong> — WS keeps pushing frames when the tab is hidden; pause processing on <code>visibilitychange</code>. See <a href="../../developer-guide/architecture/#websocket-bandwidth-management">design.md</a> and <a href="../#deferred-frontend-improvements">backlog</a>.</li>
+<li><strong>ESP32-S3 N16R8</strong> — 16 MB flash, 8 MB PSRAM; add <code>[env:esp32s3_n16r8]</code> PlatformIO environment. See <a href="../#deferred-features">backlog</a> and <a href="../../developer-guide/build/#ci">implementation.md</a>.</li>
+<li><strong>Board farm port management</strong> — <code>platformio.ini</code> hardcodes a single port; <code>detect-ports.sh</code> + <code>ports.json</code> for multi-board selection. See <a href="../../developer-guide/build/#ci">implementation.md</a> and <a href="../#deferred-features">backlog</a>.</li>
 </ul>
 <hr />
 <h2 id="sprint-5--dynamic-module-management">Sprint 5 — Dynamic Module Management<a class="headerlink" href="#sprint-5--dynamic-module-management" title="Permanent link">&para;</a></h2>
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> modules can be added and removed at runtime from the UI, without reflashing or manually editing <code>modules.json</code>. Lay the foundation for parent modules creating and destroying child modules (effects, drivers, network transports).</p>
-<p>Background and architectural rationale: see <a href="../../architecture/#dynamic-module-management">architecture.md — Dynamic Module Management</a> and <a href="../../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy and Master-Detail</a>.</p>
+<p>Background and architectural rationale: see <a href="../../developer-guide/architecture/#dynamic-module-management">architecture.md — Dynamic Module Management</a> and <a href="../../developer-guide/architecture/#module-hierarchy-and-master-detail">design.md — Module Hierarchy and Master-Detail</a>.</p>
 <p><strong>Part A — ModuleManager as a StatefulModule + runtime API:</strong></p>
 <p><em>Decision confirmed:</em> make <code>ModuleManager</code> a <code>StatefulModule</code> subclass. This means:
 - <code>ModuleManager</code> gets an <code>id</code> ("modulemanager"), appears in the UI, and its controls (e.g. <code>module_count</code> display) are pushed over WebSocket like any other module.
 - Its config file moves from <code>modules.json</code> to <code>state/modulemanager.json</code> — consistent with every other module's <code>state/&lt;id&gt;.json</code> pattern. The old <code>modules.json</code> path is retained as a migration fallback for one sprint, then removed.
 - <code>main.cpp</code> continues to construct ModuleManager directly (not via TypeRegistry) and call <code>mm.setup()</code> — bootstrapping is unchanged.
 - "Everything is a (stateful) module" holds universally.</p>
-<p>See <a href="../../architecture/#module-kinds-and-the-modulemanager">architecture.md — Open design question</a> for the rationale.</p>
+<p>See <a href="../../developer-guide/architecture/#module-kinds-and-the-modulemanager">architecture.md — Open design question</a> for the rationale.</p>
 <p>Add <code>addModule(type, id, props)</code> and <code>removeModule(id)</code> to <code>ModuleManager</code>:
 - <code>addModule</code>: creates a new module via <code>TypeRegistry</code>, calls <code>setProps()</code>, runs the three-pass setup (wire inputs, load state, add to scheduler), appends the entry to <code>state/modulemanager.json</code>.
 - <code>removeModule</code>: calls <code>teardown()</code> on the module, saves its state, removes it from the scheduler and from <code>owned_</code>, removes the entry from <code>state/modulemanager.json</code>.
-- Modules flagged <code>permanent</code> cannot be removed — <code>removeModule</code> returns an error. Permanence is declared by the class: <code>virtual bool isPermanent() const { return false; }</code> on <code>StatefulModule</code>; overridden to <code>true</code> in <code>SystemStatusModule</code> and any other structurally required module. <code>WiFiModule</code> returns <code>false</code> — it is only present on WiFi-capable hardware and is not inherently permanent. Config-level override of permanence is deferred to a later release (see backlog). See <a href="../../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a>.
+- Modules flagged <code>permanent</code> cannot be removed — <code>removeModule</code> returns an error. Permanence is declared by the class: <code>virtual bool isPermanent() const { return false; }</code> on <code>StatefulModule</code>; overridden to <code>true</code> in <code>SystemStatusModule</code> and any other structurally required module. <code>WiFiModule</code> returns <code>false</code> — it is only present on WiFi-capable hardware and is not inherently permanent. Config-level override of permanence is deferred to a later release (see backlog). See <a href="../../developer-guide/architecture/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a>.
 - Thread safety: both operations acquire <code>schedulerMutex_</code> (outer) before <code>controlMutex_</code> (inner). The main loop wraps each <code>scheduler.loop()</code> in <code>mm.beginTick()</code> which holds <code>schedulerMutex_</code>, so HTTP-handler threads block for at most one tick duration while waiting. Hot path overhead is one mutex acquire per tick (~zero on PC).</p>
 <p><strong>Part B — REST endpoints for runtime module management:</strong></p>
 <p>Extend the HTTP API:
@@ -3762,7 +3881,7 @@
 <h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> modules can contain other modules, and the UI reflects the hierarchy — children appear as nested cards inside their parent's card, with buttons to add or remove a child module directly from the UI.</p>
 <p>This sprint is the prerequisite for the "loop manager" execution model: once the hierarchy exists in the data model and UI, a subsequent sprint can change <em>how</em> the runtime calls children (parent drives children's loop rather than the Scheduler driving all modules independently).</p>
-<p>Background: see <a href="../../design/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a> and <a href="../../architecture/#dynamic-module-management">architecture.md — Dynamic Module Management</a>.</p>
+<p>Background: see <a href="../../developer-guide/architecture/#module-hierarchy-and-master-detail">design.md — Module Hierarchy</a> and <a href="../../developer-guide/architecture/#dynamic-module-management">architecture.md — Dynamic Module Management</a>.</p>
 <hr />
 <h4 id="architectural-vision-the-loop-manager">Architectural vision: the loop manager<a class="headerlink" href="#architectural-vision-the-loop-manager" title="Permanent link">&para;</a></h4>
 <p>The long-term model is that a parent module acts as a <strong>loop manager</strong> — in each tick it calls <code>setup()</code> / <code>loop()</code> / <code>teardown()</code> on all its children in order, exactly as the Scheduler does for root modules. This makes the hierarchy <em>executable</em>, not just structural.</p>

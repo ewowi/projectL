@@ -12,31 +12,31 @@
         <meta name="author" content="MoonModules">
       
       
-        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/release-04/">
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/moonlight-scope/release-07/">
       
       
-        <link rel="prev" href="../release-03/">
+        <link rel="prev" href="../release-06/">
       
       
-        <link rel="next" href="../release-05/">
+        <link rel="next" href="../release-08/">
       
       
         
       
       
-      <link rel="icon" href="../../assets/images/favicon.png">
+      <link rel="icon" href="../../../assets/images/favicon.png">
       <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
     
     
       
-        <title>Release 4 — 2D Effects and Layered Composition - projectMM</title>
+        <title>Release 7 (original) — Network Protocols and Multi-Device - projectMM</title>
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
       
       
 
@@ -55,7 +55,7 @@
       
     
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#release-4-2d-effects-layered-composition" class="md-skip">
+        <a href="#release-7-network-protocols-multi-device" class="md-skip">
           Skip to content
         </a>
       
@@ -94,7 +94,7 @@
 
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+    <a href="../../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Release 4 — 2D Effects and Layered Composition
+              Release 7 (original) — Network Protocols and Multi-Device
             
           </span>
         </div>
@@ -227,7 +227,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="../.." class="md-tabs__link">
+      <a href="../../.." class="md-tabs__link">
         
   
   
@@ -248,7 +248,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../user-guide/getting-started/" class="md-tabs__link">
+        <a href="../../../user-guide/getting-started/" class="md-tabs__link">
           
   
   
@@ -268,7 +268,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../developer-guide/architecture/" class="md-tabs__link">
+        <a href="../../../developer-guide/architecture/" class="md-tabs__link">
           
   
   
@@ -290,7 +290,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../" class="md-tabs__link">
+        <a href="../../" class="md-tabs__link">
           
   
   
@@ -324,7 +324,7 @@
 
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+    <a href="../../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -354,7 +354,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../.." class="md-nav__link">
+      <a href="../../.." class="md-nav__link">
         
   
   
@@ -433,7 +433,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/getting-started/" class="md-nav__link">
+      <a href="../../../user-guide/getting-started/" class="md-nav__link">
         
   
   
@@ -461,7 +461,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/ui/" class="md-nav__link">
+      <a href="../../../user-guide/ui/" class="md-nav__link">
         
   
   
@@ -541,7 +541,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../user-guide/modules/" class="md-nav__link">
+      <a href="../../../user-guide/modules/" class="md-nav__link">
         
   
   
@@ -569,7 +569,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/stateful-module/" class="md-nav__link">
+      <a href="../../../modules/stateful-module/" class="md-nav__link">
         
   
   
@@ -597,7 +597,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/module-manager/" class="md-nav__link">
+      <a href="../../../modules/module-manager/" class="md-nav__link">
         
   
   
@@ -625,7 +625,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/producer-layer/" class="md-nav__link">
+      <a href="../../../modules/producer-layer/" class="md-nav__link">
         
   
   
@@ -653,7 +653,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/consumer-layer/" class="md-nav__link">
+      <a href="../../../modules/consumer-layer/" class="md-nav__link">
         
   
   
@@ -681,7 +681,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/sine-effect-module/" class="md-nav__link">
+      <a href="../../../modules/sine-effect-module/" class="md-nav__link">
         
   
   
@@ -709,7 +709,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/preview-module/" class="md-nav__link">
+      <a href="../../../modules/preview-module/" class="md-nav__link">
         
   
   
@@ -737,7 +737,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/brightness-mod-module/" class="md-nav__link">
+      <a href="../../../modules/brightness-mod-module/" class="md-nav__link">
         
   
   
@@ -765,7 +765,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/key-value/" class="md-nav__link">
+      <a href="../../../modules/key-value/" class="md-nav__link">
         
   
   
@@ -793,7 +793,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/system-info-module/" class="md-nav__link">
+      <a href="../../../modules/system-info-module/" class="md-nav__link">
         
   
   
@@ -888,7 +888,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/architecture/" class="md-nav__link">
+      <a href="../../../developer-guide/architecture/" class="md-nav__link">
         
   
   
@@ -916,7 +916,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/add-a-module/" class="md-nav__link">
+      <a href="../../../developer-guide/add-a-module/" class="md-nav__link">
         
   
   
@@ -944,7 +944,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/api/" class="md-nav__link">
+      <a href="../../../developer-guide/api/" class="md-nav__link">
         
   
   
@@ -972,7 +972,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/build/" class="md-nav__link">
+      <a href="../../../developer-guide/build/" class="md-nav__link">
         
   
   
@@ -1000,7 +1000,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../developer-guide/standards/" class="md-nav__link">
+      <a href="../../../developer-guide/standards/" class="md-nav__link">
         
   
   
@@ -1092,6 +1092,175 @@
   
   
     <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Hierarchical, and Network-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Lean and Mean
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoonLight Scope (original R3–R10)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MoonLight Scope (original R3–R10)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../" class="md-nav__link">
         
   
@@ -1120,62 +1289,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-01/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 1 — Proof of Concept
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../release-02/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 2 — Observable, Hierarchical, and Network-Ready
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../release-03/" class="md-nav__link">
         
   
@@ -1183,7 +1296,91 @@
   <span class="md-ellipsis">
     
   
-    Release 3 — Pixel Pipeline Foundations
+    Release 3 (original) — Pixel Pipeline Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 (original) — 2D Effects and Layered Composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 (original) — Modifiers and 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 (original) — Parallel Drivers and Scale
   
 
     
@@ -1220,7 +1417,7 @@
   <span class="md-ellipsis">
     
   
-    Release 4 — 2D Effects and Layered Composition
+    Release 7 (original) — Network Protocols and Multi-Device
   
 
     
@@ -1238,7 +1435,7 @@
   <span class="md-ellipsis">
     
   
-    Release 4 — 2D Effects and Layered Composition
+    Release 7 (original) — Network Protocols and Multi-Device
   
 
     
@@ -1278,12 +1475,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — 2D Layout: Panel (Serpentine)
+        Sprint 1 — MQTT Client + Home Assistant Auto-Discovery
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — 2D Layout: Panel (Serpentine)">
+    <nav class="md-nav" aria-label="Sprint 1 — MQTT Client + Home Assistant Auto-Discovery">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1328,12 +1525,12 @@
   <a href="#sprint-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 2 — 2D Layout: Multi-Panel Grid
+        Sprint 2 — NTP + Timezone
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 2 — 2D Layout: Multi-Panel Grid">
+    <nav class="md-nav" aria-label="Sprint 2 — NTP + Timezone">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1378,12 +1575,12 @@
   <a href="#sprint-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 3 — 2D Layout: Rings and Wheel
+        Sprint 3 — Ethernet W5500 (SPI)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 3 — 2D Layout: Rings and Wheel">
+    <nav class="md-nav" aria-label="Sprint 3 — Ethernet W5500 (SPI)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1428,12 +1625,12 @@
   <a href="#sprint-4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 4 — 2D Effects: Noise, Ripples, Distortion
+        Sprint 4 — Art-Net Output
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 4 — 2D Effects: Noise, Ripples, Distortion">
+    <nav class="md-nav" aria-label="Sprint 4 — Art-Net Output">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1478,12 +1675,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — 2D Effects: Blackhole, Lissajous, Game of Life
+        Sprint 5 — DDP Output
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — 2D Effects: Blackhole, Lissajous, Game of Life">
+    <nav class="md-nav" aria-label="Sprint 5 — DDP Output">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1528,12 +1725,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Layer Compositing: Additive Blend
+        Sprint 6 — E1.31 (sACN) Output
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Layer Compositing: Additive Blend">
+    <nav class="md-nav" aria-label="Sprint 6 — E1.31 (sACN) Output">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1578,12 +1775,12 @@
   <a href="#sprint-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 7 — Multi-Layer Coexistence + Fade-In
+        Sprint 7 — Network Input: Art-Net / DDP / E1.31 Receive
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 7 — Multi-Layer Coexistence + Fade-In">
+    <nav class="md-nav" aria-label="Sprint 7 — Network Input: Art-Net / DDP / E1.31 Receive">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1628,12 +1825,12 @@
   <a href="#sprint-8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 8 — startPct / endPct per Layer
+        Sprint 8 — SuperSync v1: Discovery + Control
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 8 — startPct / endPct per Layer">
+    <nav class="md-nav" aria-label="Sprint 8 — SuperSync v1: Discovery + Control">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1678,12 +1875,12 @@
   <a href="#sprint-9" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 9 — Palette System
+        Sprint 9 — SuperSync v2: Hostname-Prefix Grouping
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 9 — Palette System">
+    <nav class="md-nav" aria-label="Sprint 9 — SuperSync v2: Hostname-Prefix Grouping">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1728,12 +1925,12 @@
   <a href="#sprint-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 10 — Per-Layer UI Polish
+        Sprint 10 — Devices Module UI: Remote + Group Control
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 10 — Per-Layer UI Polish">
+    <nav class="md-nav" aria-label="Sprint 10 — Devices Module UI: Remote + Group Control">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1775,10 +1972,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-4-backlog" class="md-nav__link">
+  <a href="#release-7-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 4 Backlog
+        Release 7 Backlog
       
     </span>
   </a>
@@ -1801,90 +1998,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../release-05/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 5 — Modifiers and 3D
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../release-06/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 6 — Parallel Drivers and Scale
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../release-07/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 7 — Network Protocols and Multi-Device
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../release-08/" class="md-nav__link">
         
   
@@ -1892,7 +2005,7 @@
   <span class="md-ellipsis">
     
   
-    Release 8 — Audio-Reactive and Live Scripts
+    Release 8 (original) — Audio-Reactive and Live Scripts
   
 
     
@@ -1920,7 +2033,7 @@
   <span class="md-ellipsis">
     
   
-    Release 9 — DMX and Professional Lighting
+    Release 9 (original) — DMX and Professional Lighting
   
 
     
@@ -1948,7 +2061,7 @@
   <span class="md-ellipsis">
     
   
-    Release 10 — Operator UX and System Quality
+    Release 10 (original) — Operator UX and System Quality
   
 
     
@@ -1957,6 +2070,14 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -2010,12 +2131,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — 2D Layout: Panel (Serpentine)
+        Sprint 1 — MQTT Client + Home Assistant Auto-Discovery
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — 2D Layout: Panel (Serpentine)">
+    <nav class="md-nav" aria-label="Sprint 1 — MQTT Client + Home Assistant Auto-Discovery">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2060,12 +2181,12 @@
   <a href="#sprint-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 2 — 2D Layout: Multi-Panel Grid
+        Sprint 2 — NTP + Timezone
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 2 — 2D Layout: Multi-Panel Grid">
+    <nav class="md-nav" aria-label="Sprint 2 — NTP + Timezone">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2110,12 +2231,12 @@
   <a href="#sprint-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 3 — 2D Layout: Rings and Wheel
+        Sprint 3 — Ethernet W5500 (SPI)
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 3 — 2D Layout: Rings and Wheel">
+    <nav class="md-nav" aria-label="Sprint 3 — Ethernet W5500 (SPI)">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2160,12 +2281,12 @@
   <a href="#sprint-4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 4 — 2D Effects: Noise, Ripples, Distortion
+        Sprint 4 — Art-Net Output
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 4 — 2D Effects: Noise, Ripples, Distortion">
+    <nav class="md-nav" aria-label="Sprint 4 — Art-Net Output">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2210,12 +2331,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — 2D Effects: Blackhole, Lissajous, Game of Life
+        Sprint 5 — DDP Output
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — 2D Effects: Blackhole, Lissajous, Game of Life">
+    <nav class="md-nav" aria-label="Sprint 5 — DDP Output">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2260,12 +2381,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Layer Compositing: Additive Blend
+        Sprint 6 — E1.31 (sACN) Output
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Layer Compositing: Additive Blend">
+    <nav class="md-nav" aria-label="Sprint 6 — E1.31 (sACN) Output">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2310,12 +2431,12 @@
   <a href="#sprint-7" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 7 — Multi-Layer Coexistence + Fade-In
+        Sprint 7 — Network Input: Art-Net / DDP / E1.31 Receive
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 7 — Multi-Layer Coexistence + Fade-In">
+    <nav class="md-nav" aria-label="Sprint 7 — Network Input: Art-Net / DDP / E1.31 Receive">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2360,12 +2481,12 @@
   <a href="#sprint-8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 8 — startPct / endPct per Layer
+        Sprint 8 — SuperSync v1: Discovery + Control
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 8 — startPct / endPct per Layer">
+    <nav class="md-nav" aria-label="Sprint 8 — SuperSync v1: Discovery + Control">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2410,12 +2531,12 @@
   <a href="#sprint-9" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 9 — Palette System
+        Sprint 9 — SuperSync v2: Hostname-Prefix Grouping
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 9 — Palette System">
+    <nav class="md-nav" aria-label="Sprint 9 — SuperSync v2: Hostname-Prefix Grouping">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2460,12 +2581,12 @@
   <a href="#sprint-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 10 — Per-Layer UI Polish
+        Sprint 10 — Devices Module UI: Remote + Group Control
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 10 — Per-Layer UI Polish">
+    <nav class="md-nav" aria-label="Sprint 10 — Devices Module UI: Remote + Group Control">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2507,10 +2628,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#release-4-backlog" class="md-nav__link">
+  <a href="#release-7-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Release 4 Backlog
+        Release 7 Backlog
       
     </span>
   </a>
@@ -2537,9 +2658,9 @@
   
 
 
-<h1 id="release-4-2d-effects-layered-composition">Release 4 — 2D Effects &amp; Layered Composition<a class="headerlink" href="#release-4-2d-effects-layered-composition" title="Permanent link">&para;</a></h1>
+<h1 id="release-7-network-protocols-multi-device">Release 7 — Network Protocols &amp; Multi-Device<a class="headerlink" href="#release-7-network-protocols-multi-device" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Theme:</strong> Release 3 brought the pixel pipeline to life in 1D. Release 4 steps up to 2D: multi-dimensional layouts, 2D effects, and the real layer system — up to 4 concurrent <code>VirtualLayer</code>s blending additively, each with its own bounds and palette.</p>
+<p><strong>Theme:</strong> Releases 3–6 made one device drive a lot of LEDs well. Release 7 puts it on the network: integration with Home Assistant, industry-standard lighting protocols (Art-Net, DDP, sACN), and multi-device synchronization with hostname-based grouping. By the end, a projectMM device can sync with WLED peers, receive streams from xLights/Resolume, and participate in a group of siblings.</p>
 </blockquote>
 <hr />
 <h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
@@ -2552,209 +2673,216 @@
 </thead>
 <tbody>
 <tr>
-<td>Only 1D strips; no matrix support</td>
-<td>Sprints 1–3 (2D layouts)</td>
+<td>No MQTT / Home Assistant integration</td>
+<td>Sprint 1</td>
 </tr>
 <tr>
-<td>No 2D effects; only solid/rainbow/sine from R3</td>
-<td>Sprints 4–5 (2D effects)</td>
+<td>System time drifts — no NTP</td>
+<td>Sprint 2</td>
 </tr>
 <tr>
-<td>Single layer only — no blending</td>
-<td>Sprints 6–7 (compositing + 4-layer cap)</td>
+<td>Ethernet from R2 is LAN8720 only; no W5500 (SPI) path</td>
+<td>Sprint 3</td>
 </tr>
 <tr>
-<td>Layers can't be bounded (e.g. "effect A on top half, B on bottom")</td>
-<td>Sprint 8 (<code>startPct</code>/<code>endPct</code>)</td>
+<td>No Art-Net / DDP / sACN output — can't drive remote fixtures</td>
+<td>Sprints 4–6</td>
 </tr>
 <tr>
-<td>No palette system; colors are hardcoded per effect</td>
-<td>Sprint 9 (palettes)</td>
+<td>No network input — can't receive from xLights/Resolume/TouchDesigner</td>
+<td>Sprint 7</td>
 </tr>
 <tr>
-<td>No way to reorder / solo / mute layers from UI</td>
-<td>Sprint 10 (per-layer UI polish)</td>
+<td>No peer discovery / group sync</td>
+<td>Sprints 8–9 (SuperSync v1 + v2)</td>
+</tr>
+<tr>
+<td>No remote / group control UI</td>
+<td>Sprint 10</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Out of scope:</strong> 3D (R5), modifiers (R5), parallel drivers (R6).</p>
 <hr />
-<h2 id="sprint-1">Sprint 1 — 2D Layout: Panel (Serpentine)<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-1">Sprint 1 — MQTT Client + Home Assistant Auto-Discovery<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
 <h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> first 2D layout — a rectangular panel with serpentine wiring.</p>
-<p><strong>Part A — <code>LayoutPanel</code>.</strong> Controls: <code>width</code>, <code>height</code>, <code>snakeX</code> (bool, odd rows reverse), <code>snakeY</code> (bool, odd columns reverse). Calls <code>addLight(x, y, 0)</code> for each cell in wiring order.</p>
-<p><strong>Part B — Dimensionality signal.</strong> <code>VirtualLayer</code> exposes <code>dimensionality</code> (computed: 1D if only one axis varies, else 2D). Effects can branch on it (1D effects on a 2D layout fall back to using X axis only).</p>
-<p><strong>Part C — Frontend preview.</strong> WebGL previewer (extended from R1) renders 2D as an (X,Y) grid. Color per pixel from the live <code>channelsD</code> stream.</p>
+<p><strong>Goal:</strong> expose every control as an MQTT topic; auto-announce to Home Assistant.</p>
+<p><strong>Part A — <code>MqttModule</code>.</strong> Controls: <code>broker_url</code> (<code>mqtt://</code> or <code>mqtts://</code>), <code>username</code>, <code>password</code> (sensitive), <code>client_id</code>, <code>qos</code> (0/1/2). Lifecycle: connect in <code>setup()</code>, reconnect with backoff on disconnect, publish dirty controls in <code>loop()</code>.</p>
+<p><strong>Part B — Topic schema.</strong> One topic per module control:
+<code>projectmm/&lt;hostname&gt;/&lt;module-id&gt;/&lt;control-key&gt;</code> for state, <code>.../set</code> for commands.</p>
+<p><strong>Part C — Home Assistant auto-discovery.</strong> On connect, publish discovery payloads to <code>homeassistant/light/&lt;hostname&gt;/config</code> etc. so HA auto-populates the entities.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li><code>LayoutPanel(width=16, height=16, snakeX=true)</code> produces a 256-pixel mapping with correct serpentine order</li>
-<li>Frontend shows a 16×16 grid when connected; <code>SolidEffectModule(255,0,0)</code> lights all cells red</li>
-<li>Test covers four serpentine combinations (no-snake, snakeX, snakeY, both)</li>
+<li>Setting <code>brightness</code> via MQTT message changes the actual brightness</li>
+<li>HA auto-discovers projectMM as a light entity; state roundtrip works</li>
+<li>TLS connection verified against a local Mosquitto with a self-signed cert</li>
 </ul>
 <h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-2">Sprint 2 — 2D Layout: Multi-Panel Grid<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-2">Sprint 2 — NTP + Timezone<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
 <h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> compose multiple <code>LayoutPanel</code>s into a single large virtual canvas — each panel with its own pin, its own wiring direction, its own (x,y) offset.</p>
-<p><strong>Part A — <code>LayoutMultiPanel</code>.</strong> Children are <code>LayoutPanel</code> instances. Parent resolves global (x,y) by summing the child's offset + local (x,y).</p>
-<p><strong>Part B — Per-panel pin claim.</strong> Each child panel claims its own <code>led_data</code> pin via <code>IoModule</code>. Useful for parallel output (driven properly in R6).</p>
+<p><strong>Goal:</strong> wall-clock time synced once Wi-Fi/Ethernet is up; timezone-aware display in the UI.</p>
+<p><strong>Part A — <code>TimeModule</code>.</strong> Controls: <code>ntp_server</code> (default <code>pool.ntp.org</code>), <code>timezone</code> (IANA string), <code>current_time</code> (read-only display).</p>
+<p><strong>Part B — Time-dependent effects.</strong> Expose <code>unixTime()</code> + <code>localTime()</code> helpers to the effect framework — used by R9's <code>ScrollingTextEffect</code> (clock preset) and future scheduled effects.</p>
+<p><strong>Part C — Drift handling.</strong> Re-sync every hour; log on drift &gt; 1 s between syncs.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Four 16×16 panels arranged as a 32×32 canvas</li>
-<li>Each panel on its own pin</li>
-<li><code>SolidEffectModule</code> renders a single color across the full 32×32 — panels indistinguishable from a logical single panel</li>
+<li>NTP sync within 30 s of boot; UI shows current local time</li>
+<li>Timezone switch immediately updates displayed time</li>
+<li>No blocking NTP call in hot path — all via async SNTP</li>
 </ul>
 <h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-3">Sprint 3 — 2D Layout: Rings and Wheel<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-3">Sprint 3 — Ethernet W5500 (SPI)<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
 <h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> two more 2D layout shapes for common fixture geometries.</p>
-<p><strong>Part A — <code>LayoutRings</code>.</strong> Concentric rings; controls: <code>rings</code> (count), <code>pixelsPerRing</code> (array or formula). Maps (x,y) to the nearest ring+angle.</p>
-<p><strong>Part B — <code>LayoutWheel</code>.</strong> Single radial strip fanning out from center; controls: <code>spokes</code>, <code>pixelsPerSpoke</code>. Useful for clock-face or starburst fixtures.</p>
+<p><strong>Goal:</strong> add the SPI-based Ethernet option for boards without RMII (notably several S3 and C3 variants).</p>
+<p><strong>Part A — <code>EthernetW5500Module</code>.</strong> Sibling to the existing <code>EthernetModule</code> (LAN8720). Claims SPI pins (SCK, MISO, MOSI, CS, optional IRQ) via <code>IoModule</code>. Lives alongside <code>EthernetModule</code> (can be either-or per board).</p>
+<p><strong>Part B — SPI bus arbitration.</strong> If APA102 also uses SPI (R6 S9), both modules share the bus with separate CS lines; bus-lock primitive ensures no corruption.</p>
+<p><strong>Part C — Board presets updated.</strong> SPI-Ethernet boards get their preset populated with the W5500 pins by default.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Both layouts spawnable as children of <code>VirtualLayer</code></li>
-<li>Coordinate test: for a <code>LayoutRings</code> with 3 rings × 16 pixels, a virtual (x=0,y=0) write lights the innermost pixel at angle 0</li>
-<li>Documented in <code>docs/modules/layouts.md</code> with a diagram per layout</li>
+<li>W5500 on an ESP32-S3 board gets an IP via DHCP</li>
+<li>SPI-shared test with APA102 strip: both work without disrupting each other</li>
+<li>Pin-claim test: LAN8720 + W5500 can't both be active simultaneously (UI prevents it)</li>
 </ul>
 <h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-4">Sprint 4 — 2D Effects: Noise, Ripples, Distortion<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-4">Sprint 4 — Art-Net Output<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
 <h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> first true 2D effects — not 1D stretched across Y.</p>
-<p><strong>Part A — <code>NoiseEffect2D</code>.</strong> Uses Perlin noise (FastLED <code>inoise8</code>) in (x,y,t) space. Controls: <code>scale</code> (zoom), <code>speed</code>, <code>palette</code>.</p>
-<p><strong>Part B — <code>RipplesEffect2D</code>.</strong> Radial ripples from a moving origin. Controls: <code>speed</code>, <code>frequency</code>, <code>decay</code>.</p>
-<p><strong>Part C — <code>DistortionWaves2D</code>.</strong> WLED-ported effect — interfering sine waves on both axes. Controls: <code>frequency_x</code>, <code>frequency_y</code>, <code>speed</code>.</p>
+<p><strong>Goal:</strong> send pixel data as Art-Net universes over UDP port 6454.</p>
+<p><strong>Part A — <code>ArtNetOutputModule</code>.</strong> Controls: <code>target_ip</code>, <code>start_universe</code>, <code>channels_per_universe</code> (default 510 for RGB-multiple), <code>refresh_rate_hz</code> (default 44, cap 130).</p>
+<p><strong>Part B — Mapping.</strong> Each <code>VirtualLayer</code> pixel → 3 (or 4) bytes → packed into sequential universes. Broadcast option: <code>target_ip = 255.255.255.255</code>.</p>
+<p><strong>Part C — Frame pacing.</strong> Art-Net standard rate is 44 Hz; capped to prevent overload. If LED refresh &gt; Art-Net rate, Art-Net sends every Nth frame.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Three effects registered; each runs on a 16×16 panel</li>
-<li>Per-effect unit test: rendering determinism (same <code>tick</code> + same config → same pixels)</li>
-<li>Visual check on ESP32-S3 + 256-LED matrix: no flicker, 50 Hz sustained</li>
+<li>Driving 2 universes to another projectMM device (acting as Art-Net sink — Sprint 7) produces matching output</li>
+<li>130 FPS achieved on LAN with <code>refresh_rate_hz=130</code></li>
+<li>Wireshark capture shows correct Art-Net packet format</li>
 </ul>
 <h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-5">Sprint 5 — 2D Effects: Blackhole, Lissajous, Game of Life<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-5">Sprint 5 — DDP Output<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> three more 2D effects that showcase different shape primitives.</p>
-<p><strong>Part A — <code>BlackholeEffect</code>.</strong> Radial inward pull with swirl; WLED-ported.</p>
-<p><strong>Part B — <code>LissajousEffect</code>.</strong> Parametric curve; controls: <code>freq_x</code>, <code>freq_y</code>, <code>phase</code>.</p>
-<p><strong>Part C — <code>GameOfLifeEffect</code>.</strong> Conway's rules; one generation per tick. Controls: <code>seed</code>, <code>wraparound</code>, <code>color</code>. Resets when the grid dies.</p>
+<p><strong>Goal:</strong> send pixels as DDP over UDP port 4048 — WLED's native protocol.</p>
+<p><strong>Part A — <code>DdpOutputModule</code>.</strong> Controls: <code>target_ip</code> (unicast only, no broadcast per protocol), <code>id</code> (destination identifier, default 1 = default output).</p>
+<p><strong>Part B — RGB vs RGBW awareness.</strong> DDP carries format info — <code>ChannelsPerLight</code> config propagates to the packet header.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Three effects registered and visually verified</li>
-<li><code>GameOfLifeEffect</code> test: glider pattern propagates diagonally over 4 generations</li>
-<li>Footprint delta measured: ≤ 10 KB flash total for all three</li>
+<li>Driving a WLED device via DDP produces matching pixels in its preview</li>
+<li>Packet format verified with Wireshark against WLED's DDP spec</li>
+<li>Frame rate capped to 60 Hz default (configurable); <code>refresh_rate_hz</code> control matches Art-Net module</li>
 </ul>
 <h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-6">Sprint 6 — Layer Compositing: Additive Blend<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-6">Sprint 6 — E1.31 (sACN) Output<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
 <h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> two <code>VirtualLayer</code>s running simultaneously, their outputs blended additively into <code>channelsD</code>.</p>
-<p><strong>Part A — Per-layer buffer.</strong> Each <code>VirtualLayer</code> owns a private <code>virtualChannels</code> <code>uint8_t[]</code>. Effects write here, not directly to <code>channelsD</code>.</p>
-<p><strong>Part B — Composite stage.</strong> At end of tick, <code>PhysicalLayer::composite()</code> iterates each child layer and sums RGB components (saturating at 255). Runs on Core 1 as part of the existing driver task.</p>
-<p><strong>Part C — Layer opacity.</strong> Each <code>VirtualLayer</code> has a <code>brightness</code> control (default 255). Applied before the sum — cheap crossfade between layers.</p>
+<p><strong>Goal:</strong> send pixels as E1.31 / sACN over UDP port 5568 — xLights/Resolume/QLC+ default.</p>
+<p><strong>Part A — <code>E131OutputModule</code>.</strong> Unicast only (per E1.31 recommendation); multicast deferred. Controls: <code>target_ip</code>, <code>start_universe</code>, <code>priority</code> (0–200).</p>
+<p><strong>Part B — CID + source name.</strong> Device generates a stable CID on first boot (stored in <code>KvStore</code>) and reports hostname as source name.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Two layers: <code>SolidEffectModule(red)</code> + <code>SolidEffectModule(blue)</code> → visible magenta (yellow-green variant also asserted)</li>
-<li>Layer with <code>brightness=0</code> produces no contribution (verified pixel-by-pixel)</li>
-<li>Core 1 task timing: composite of 2 × 256 lights ≤ 100 µs (measured, logged every 10 s)</li>
+<li>Driving a QLC+ E1.31 receiver results in matching pixel output</li>
+<li>CID persists across reboots; source name appears correctly in receiver UI</li>
+<li>Priority channel works: two projectMM devices targeting same universe, higher priority wins</li>
 </ul>
 <h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-7">Sprint 7 — Multi-Layer Coexistence + Fade-In<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-7">Sprint 7 — Network Input: Art-Net / DDP / E1.31 Receive<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
 <h3 id="scope_6">Scope<a class="headerlink" href="#scope_6" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> raise the concurrent-layer cap to 4 and smooth new-layer activation with a 500 ms fade-in.</p>
-<p><strong>Part A — 4-layer cap enforced.</strong> <code>PhysicalLayer</code> rejects a 5th child with a clear error; UI "add layer" button grays out at the cap. Cap is a <code>constexpr</code> for easy bump in R5.</p>
-<p><strong>Part B — Layer fade-in.</strong> When a new layer is added, its <code>brightness</code> ramps from 0 → target over 500 ms (25 ticks at 50 Hz). Quadratic easing. No audible pop when an audio-reactive effect joins.</p>
-<p><strong>Part C — Teardown fade-out.</strong> Symmetric: removing a layer fades it out over 500 ms before the module is actually destroyed.</p>
+<p><strong>Goal:</strong> projectMM as a receiver — xLights, Resolume, another projectMM can drive pixels to it.</p>
+<p><strong>Part A — <code>NetworkInputModule</code>.</strong> Listens on all three UDP ports simultaneously; auto-detects protocol per packet. Writes received pixels into a <code>VirtualLayer</code> as if they were effect output.</p>
+<p><strong>Part B — Universe binding.</strong> Map <code>(protocol, universe/id)</code> → which <code>VirtualLayer</code> the pixels go to. UI for the mapping table.</p>
+<p><strong>Part C — Pass-through vs take-over semantics.</strong> Two modes per <code>VirtualLayer</code>:
+- <code>takeover</code> — network pixels replace effect output
+- <code>additive</code> — network pixels add on top of effect output</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>4 layers running simultaneously on 16×16 panel, each with a different effect</li>
-<li>Add-a-layer: brightness trace captured in a unit test shows ramp 0→target over 25 ticks</li>
-<li>Footprint: 4 × 256-pixel layers fit in ESP32-S3 PSRAM budget with ≥ 50% headroom</li>
+<li>Receive Art-Net from xLights and display on a 16×16 panel</li>
+<li>Receive DDP from another projectMM (loop test with Sprint 5)</li>
+<li>1000 network-input packets per second handled without drop (measured on ESP32-S3)</li>
 </ul>
 <h3 id="result_6">Result<a class="headerlink" href="#result_6" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_6">Retrospective<a class="headerlink" href="#retrospective_6" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-8">Sprint 8 — startPct / endPct per Layer<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-8">Sprint 8 — SuperSync v1: Discovery + Control<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
 <h3 id="scope_7">Scope<a class="headerlink" href="#scope_7" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> restrict a layer to a sub-range of the virtual grid — "effect A on top half, B on bottom, blended where they overlap."</p>
-<p><strong>Part A — Bounding box controls.</strong> <code>VirtualLayer</code> gains <code>startPct</code> and <code>endPct</code> (each a 3-tuple <code>{x,y,z}</code>, 0–100%). Default <code>{0,0,0}</code> and <code>{100,100,100}</code> (full canvas).</p>
-<p><strong>Part B — Writes clipped to bounds.</strong> <code>setPixel</code> checks (x,y,z) against percentages resolved to absolute indexes; out-of-bounds silently drops. No allocation in the check.</p>
-<p><strong>Part C — Overlap blending.</strong> Where two bounded layers overlap, normal additive composite applies. Where only one is in bounds, it owns the pixel. Where none are in bounds, pixel is black (passed to <code>LightsControlModule</code> to apply global color).</p>
+<p><strong>Goal:</strong> devices find each other and send basic control commands (on/off, brightness, palette) peer-to-peer.</p>
+<p><strong>Part A — mDNS advertisement.</strong> Device publishes <code>_projectmm._udp.local.</code> with port, hostname, and capability string.</p>
+<p><strong>Part B — Discovery broadcast.</strong> UDP broadcast on port 65506 every 10 s + on state change. Separate from WLED's port to prevent feedback loops.</p>
+<p><strong>Part C — Control UDP.</strong> Port 65507. Minimum command set: <code>set_brightness</code>, <code>set_on</code>, <code>set_palette</code>, <code>set_preset</code>.</p>
+<p><strong>Part D — Peer table.</strong> <code>DevicesModule</code> maintains list of visible peers (hostname, IP, last-seen, kind=projectMM/WLED). Auto-expires after 30 s silence.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Top-half red + bottom-half blue demo on 16×16 panel, no bleed</li>
-<li>Overlapping bounds produce correct additive blend at the boundary</li>
-<li>Bounds test: 1-pixel-thick strip (startPct.y=49, endPct.y=50) produces a single row of output</li>
+<li>Two projectMM devices on the same subnet see each other within 10 s</li>
+<li>Sending <code>set_brightness</code> from device A updates device B</li>
+<li>WLED devices also appear in the peer table (WLED discovery is compatible)</li>
 </ul>
 <h3 id="result_7">Result<a class="headerlink" href="#result_7" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_7">Retrospective<a class="headerlink" href="#retrospective_7" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-9">Sprint 9 — Palette System<a class="headerlink" href="#sprint-9" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-9">Sprint 9 — SuperSync v2: Hostname-Prefix Grouping<a class="headerlink" href="#sprint-9" title="Permanent link">&para;</a></h2>
 <h3 id="scope_8">Scope<a class="headerlink" href="#scope_8" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> effects stop hardcoding colors; they sample from a selectable palette.</p>
-<p><strong>Part A — <code>PaletteModule</code>.</strong> Wraps FastLED's <code>CRGBPalette16</code> (or <code>32</code>). Preset palettes: <code>RainbowColors</code>, <code>PartyColors</code>, <code>CloudColors</code>, <code>LavaColors</code>, <code>OceanColors</code>, <code>ForestColors</code>, <code>HeatColors</code>. Stored as compile-time tables (no allocation).</p>
-<p><strong>Part B — Global palette.</strong> <code>LightsControlModule</code> gains a <code>palette</code> dropdown listing all registered palettes. All effects that opt in read from this palette by default.</p>
-<p><strong>Part C — Per-effect palette override.</strong> Each effect's optional <code>palette</code> control — empty means "use global", set means "use this one." Frontend shows a small swatch strip next to the dropdown.</p>
-<p><strong>Part D — Refactor R3 + R4 effects.</strong> <code>RainbowEffectModule</code>, <code>NoiseEffect2D</code>, <code>RipplesEffect2D</code>, <code>BlackholeEffect</code> all switched to palette sampling.</p>
+<p><strong>Goal:</strong> devices with a shared hostname prefix (e.g. <code>room1-left</code>, <code>room1-right</code>) auto-group and mirror state.</p>
+<p><strong>Part A — Group detection.</strong> Hostname split on hyphens; the first segment is the group name. Devices in same group auto-register with each other.</p>
+<p><strong>Part B — State mirroring.</strong> Any control change broadcasts to the group. A simple last-writer-wins resolution with a monotonic-clock timestamp.</p>
+<p><strong>Part C — Group UI indicator.</strong> <code>DevicesModule</code> shows group membership; badges visible in the UI header.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>7 preset palettes registered</li>
-<li>Changing the global palette changes all palette-driven effects immediately</li>
-<li>Per-effect override works: layer 1 uses lava, layer 2 uses ocean, both rendered correctly</li>
+<li><code>room1-left</code> + <code>room1-right</code> devices mirror brightness / palette / on-off automatically</li>
+<li><code>kitchen-*</code> devices form a separate group, don't mirror <code>room1-*</code></li>
+<li>State convergence within 2 s under flaky wifi (verified by packet-drop injection)</li>
 </ul>
 <h3 id="result_8">Result<a class="headerlink" href="#result_8" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_8">Retrospective<a class="headerlink" href="#retrospective_8" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-10">Sprint 10 — Per-Layer UI Polish<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-10">Sprint 10 — Devices Module UI: Remote + Group Control<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
 <h3 id="scope_9">Scope<a class="headerlink" href="#scope_9" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> the frontend treats layers as a first-class thing — reorder, solo, mute, rename without editing JSON.</p>
-<p><strong>Part A — Drag-reorder.</strong> Layers in the UI reorder by drag; order affects composite blend order (first-drawn becomes bottom of the stack).</p>
-<p><strong>Part B — Solo / mute toggles.</strong> Per-layer "S" and "M" buttons — classic DAW semantics. Solo hides all others; mute hides only this one.</p>
-<p><strong>Part C — Rename + color tag.</strong> Layer name is free-text (default: effect type + id). Color tag (8 preset tags) for visual grouping in long layer lists.</p>
-<p><strong>Part D — Collapsed state.</strong> Layer cards collapse to a single row showing name + tag + S/M/power. Expand-all / collapse-all buttons.</p>
+<p><strong>Goal:</strong> one UI view shows all discovered peers and lets the operator control them collectively or individually.</p>
+<p><strong>Part A — <code>DevicesModule</code> UI panel.</strong> Table: hostname, IP, kind (projectMM/WLED), group, last-seen, brightness slider, on-off, "open" link.</p>
+<p><strong>Part B — Group row.</strong> Collapsible group header with combined controls (set brightness for whole group).</p>
+<p><strong>Part C — "Follow this device" mode.</strong> Pick one peer; all controls on the current UI mirror into that peer instead of the local device. One-click reconfig across the fleet.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Reorder → layer stack reflects new order in next tick</li>
-<li>Solo a layer → all others go to zero brightness without changing their configs</li>
-<li>4 layers comfortably fit on a phone screen when collapsed (viewport test ≤ 400 px wide)</li>
+<li>Up to 10 peers display in the UI without layout breakage</li>
+<li>Group slider applies to all group members simultaneously</li>
+<li>Follow mode verified against 2 other projectMM devices + 1 WLED device</li>
 </ul>
 <h3 id="result_9">Result<a class="headerlink" href="#result_9" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_9">Retrospective<a class="headerlink" href="#retrospective_9" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="release-4-backlog">Release 4 Backlog<a class="headerlink" href="#release-4-backlog" title="Permanent link">&para;</a></h2>
+<h2 id="release-7-backlog">Release 7 Backlog<a class="headerlink" href="#release-7-backlog" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Up to 16 concurrent layers.</strong> Raised cap — revisit in R5 when modifiers arrive and each layer may carry transform state.</li>
-<li><strong>Layer groups.</strong> Folder-like grouping for many layers. Pick up if operator UX complaints emerge around 8+ layers.</li>
-<li><strong>Bounded-layer efficient pixel iteration.</strong> Currently every layer iterates the full canvas and clips in <code>setPixel</code>; for bounded layers we could iterate only the bounded range. Pick up if profiling shows this is hot.</li>
-<li><strong>Palette editor UI.</strong> Edit a 16-color palette from the frontend. Pick up when demand is real — preset palettes cover 90% of use cases.</li>
+<li><strong>Art-Net / E1.31 multicast output.</strong> Slightly tricky on ESP-IDF; defer until demand is clear.</li>
+<li><strong>Synchronized clocks across SuperSync group.</strong> PTP-lite or per-group leader election. Deferred to R11.</li>
+<li><strong>Distributed effects across grouped devices.</strong> Effect runs on the leader, drives all peers. Deferred to R11.</li>
+<li><strong>Credential encryption at rest.</strong> MQTT password + Wi-Fi password currently stored plain in LittleFS; encrypt once key-management story is decided.</li>
+<li><strong>MQTT discovery for non-HA systems.</strong> Homie or custom. Pick up on demand.</li>
+<li><strong>QoS 2 MQTT.</strong> Actually validate QoS 2 paths — QoS 0/1 are tested, QoS 2 hasn't been end-to-end.</li>
 </ul>
 
 
@@ -2811,10 +2939,10 @@
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
       
     
   </body>
