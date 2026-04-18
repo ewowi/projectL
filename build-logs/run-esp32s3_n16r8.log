@@ -1,113 +1,84 @@
-[WifiSta] connected ssid=MoonModules ip=192.168.1.156
-[WsServer] client #1 connected
-[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                       7135    0.0032    0.0010    0.3590  315122.3
-SystemStatus                  7135    0.0011    0.0000    0.1910  938075.2
---- tick ---                  7135    0.0042                      235883.4
-Memory and Filesystem:
-  RAM:    118.7KB /  346.7KB ( 34.2% used)
-  PSRAM:   15.7KB /    8.0MB (  0.2% used)
-  FS:      20.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  --- total ---                408 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
-HEALTH module=SystemStatus fps=781.2 heap_free_kb=228.0 uptime_s=8 temp=47.5
-[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      15435    0.0031    0.0010    0.3590  323388.3
-SystemStatus                 15435    0.0011    0.0000    0.1910  932234.1
---- tick ---                 15435    0.0042                      240098.9
-Memory and Filesystem:
-  RAM:    120.1KB /  346.7KB ( 34.7% used)
-  PSRAM:   17.2KB /    8.0MB (  0.2% used)
-  FS:      20.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  --- total ---                408 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
-HEALTH module=SystemStatus fps=774.0 heap_free_kb=228.0 uptime_s=18 temp=47.5
-[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      23780    0.0031    0.0010    0.3590  320852.7
-SystemStatus                 23780    0.0011    0.0000    0.1910  932768.5
---- tick ---                 23780    0.0042                      238733.4
-Memory and Filesystem:
-  RAM:    118.8KB /  346.7KB ( 34.3% used)
-  PSRAM:   15.7KB /    8.0MB (  0.2% used)
-  FS:      20.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  --- total ---                408 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
-HEALTH module=SystemStatus fps=784.0 heap_free_kb=228.0 uptime_s=28 temp=47.5
-[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      32140    0.0031    0.0010    0.3590  317815.0
-SystemStatus                 32140    0.0011    0.0000    0.1910  933949.4
---- tick ---                 32140    0.0042                      237123.8
-Memory and Filesystem:
-  RAM:    118.8KB /  346.7KB ( 34.3% used)
-  PSRAM:   15.7KB /    8.0MB (  0.2% used)
-  FS:      20.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  --- total ---                408 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
-HEALTH module=SystemStatus fps=785.2 heap_free_kb=228.0 uptime_s=38 temp=48.5
-[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      40498    0.0032    0.0010    0.3590  317183.6
-SystemStatus                 40498    0.0011    0.0000    0.1910  934576.4
---- tick ---                 40498    0.0042                      236812.4
-Memory and Filesystem:
-  RAM:    118.8KB /  346.7KB ( 34.3% used)
-  PSRAM:   15.7KB /    8.0MB (  0.2% used)
-  FS:      20.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  --- total ---                408 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156
-HEALTH module=WifiAp ap=active ssid=MM-esp32-s3
-HEALTH module=SystemStatus fps=786.0 heap_free_kb=228.0 uptime_s=48 temp=48.5
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      48856    0.0032    0.0010    0.3590  315929.7
-SystemStatus                 48856    0.0011    0.0000    0.1910  935275.8
---- tick ---                 48856    0.0042                      236157.4
-Memory and Filesystem:
-  RAM:    118.9KB /  346.7KB ( 34.3% used)
-  PSRAM:   15.7KB /    8.0MB (  0.2% used)
-  FS:      20.0KB /    7.9MB (  0.2% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  --- total ---                408 B
-[NET] Network: device=MM-esp32-s3 mac=24:58:7C:DE:70:BC
+# esp32s3_n16r8 — Sat Apr 18 23:15:52 CEST 2026
+{
+    "system_fps": 970.6409,
+    "uptime_s": 1,
+    "heap_free_kb": 226.1758,
+    "heap_used_kb": 120.5352,
+    "core_temp": 48.5,
+    "psram_free_kb": 8158.496,
+    "psram_total_kb": 8192,
+    "fs_used_kb": 20,
+    "fs_total_kb": 8128,
+    "chip_model": "ESP32-S3 Rev 2",
+    "firmware_version": "1.1.0",
+    "platform_version": "arduino-esp32 3.3.7 (esp32s3_n16r8)",
+    "modules": [
+        {
+            "id": "network1",
+            "type": "NetworkModule",
+            "fps": 261563,
+            "avg_ms": 0.003823,
+            "health": "device=MM-esp32-s3 mac=24:58:7C:DE:70:BC"
+        },
+        {
+            "id": "sta1",
+            "type": "WifiStaModule",
+            "health": "sta=connected ssid=MoonModules ip=192.168.1.156"
+        },
+        {
+            "id": "ap1",
+            "type": "WifiApModule",
+            "health": "ap=active ssid=MM-esp32-s3"
+        },
+        {
+            "id": "systemstatusmodule_24786",
+            "type": "SystemStatusModule",
+            "fps": 975029.8,
+            "avg_ms": 0.001026,
+            "health": "fps=970.6 heap_free_kb=226.2 uptime_s=1 temp=48.5"
+        },
+        {
+            "id": "driver1",
+            "type": "DriverLayer",
+            "fps": 5141.92,
+            "avg_ms": 0.19448,
+            "health": ""
+        },
+        {
+            "id": "grid1",
+            "type": "GridLayout",
+            "health": "width=10 height=10 depth=12"
+        },
+        {
+            "id": "effects1",
+            "type": "EffectsLayer",
+            "fps": 973293.8,
+            "avg_ms": 0.001027,
+            "health": ""
+        },
+        {
+            "id": "ripples1",
+            "type": "RipplesEffectModule",
+            "health": "speed=45 interval=44 checksum=0"
+        },
+        {
+            "id": "preview1",
+            "type": "PreviewModule",
+            "fps": 11773.57,
+            "avg_ms": 0.084936,
+            "health": "tick=1640 checksum=78795"
+        },
+        {
+            "id": "effectslayer_36755",
+            "type": "EffectsLayer",
+            "fps": 36925.29,
+            "avg_ms": 0.027082,
+            "health": ""
+        },
+        {
+            "id": "lineseffectmodule_47512",
+            "type": "LinesEffectModule",
+            "health": "bpm=30 beat=6258"
+        }
+    ]
+}

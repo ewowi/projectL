@@ -33,10 +33,10 @@
 | Sprint | Goal |
 |--------|------|
 | [Sprint 1](#sprint-1) | *(done)* RipplesEffect + WiFi Lolin fix |
-| [Sprint 2](#sprint-2) | StatefulModule refactor + frontend polish (card layout, reordering, default reset) + build date |
+| [Sprint 2](#sprint-2) | *(done)* StatefulModule refactor + frontend polish (card layout, reordering, default reset) + build date |
 | [Sprint 3](#sprint-3) | *(done)* Generic producer/consumer base classes; `LightsProducer` / `LightsConsumer` replace `ProducerLayer` / `ConsumerLayer` |
 | [Sprint 3b](#sprint-3b) | *(done)* Rethink producers/consumers — `EffectsLayer` / `DriverLayer`; domain-agnostic base; layout-driven driver size; %-based effects extents |
-| [Sprint 4](#sprint-4) | UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, runtime info via API |
+| [Sprint 4](#sprint-4) | *(done)* UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, `GET /api/system`; ESP32 build/log redesign; GridLayout persistence |
 | [Sprint 5](#sprint-5) | Module interface cleanup: minimal effect API, ProducerModule/ConsumerModule decision, per-module test split, Coord3D |
 | [Sprint 6](#sprint-6) | LED mapping: GridLayout physical coordinate mapping, first hardware LED output |
 | [Sprint 7](#sprint-7) | PAL v1 + ESP32-P4: zero `#ifdef ARDUINO` in modules, `pal::` namespace, ESP32-P4 PlatformIO env *(last sprint of Release 3)* |
@@ -707,13 +707,52 @@ Move per-device runtime stats (fps, heap, uptime, temp) out of the serial log an
 
 ### Definition of Done
 
-| # | Item |
-|---|---|
-| 1 | `"perf"` control type renders fps; click toggles to ms; preference persists across page reloads |
-| 2 | Fresh boot or missing state auto-creates the default pipeline; modules appear in the UI immediately |
-| 3 | Day/night toggle present; dark default; preference persists |
-| 4 | `GET /api/system` returns fps, heap, uptime, temp as JSON; browser panel reads from it |
-| 5 | All tests pass |
+| # | Item | Status |
+|---|---|---|
+| 1 | Timing row click toggles fps/ms; `localStorage` persists preference globally | ✅ |
+| 2 | Fresh boot auto-creates default pipeline (driver1/grid1/effects1/ripples1/preview1) | ✅ |
+| 3 | 🌙/☀ button in header; dark default; `localStorage` persists; light theme CSS overrides | ✅ |
+| 4 | `GET /api/system` returns system metrics + per-module fps/health; polls header every 2 s | ✅ |
+| 5 | 2 new tests (auto-pipeline fires / does not fire); 192 tests / 715 assertions all pass | ✅ |
+| 6 | `GridLayout` width/height/depth persists across reload via `saveState`/`loadState` | ✅ |
+| 7 | `EffectsLayer` start/end fractions intentionally NOT persisted (blend-loop OOB safety) | ✅ |
+| 8 | ESP32 build/log redesigned: `build-esp32.sh` (compile only), `log-esp32.sh` (REST default, `--serial` opt-in), `test-esp32.sh` simplified orchestrator | ✅ |
+| 9 | `GET /api/system` extended: `SystemStatusModule.fillSystemJson()` provides fps, heap, temp, PSRAM, FS, chip model, firmware version at top level + per-module timing array | ✅ |
+| 10 | `build.md` updated to reflect new ESP32 workflow | ✅ |
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 192 total, 715 assertions, 0 failed |
+| New tests | `auto-creates default pipeline`, `does NOT auto-create pipeline`, `GridLayout saveState/loadState round-trip` |
+| `GET /api/system` | Top-level: `system_fps`, `uptime_s`, `heap_free_kb`, `heap_used_kb`, `core_temp`, `psram_*`, `fs_*`, `chip_model`, `firmware_version`, `platform_version`; `modules[]`: id, type, fps, avg_ms, health per module |
+| `fillSystemJson()` | New virtual hook on `StatefulModule`; `SystemStatusModule` overrides it; `ModuleManager` delegates |
+| Frontend | fps/ms toggle, 🌙/☀ theme, sys-status header panel |
+| Pipeline auto-setup | `!hasDriver && !hasEffects` guard; `inhibitState_` prevents test interference |
+| GridLayout persistence | `loadState` writes directly to member vars before `setup()` registers controls |
+| EffectsLayer safety | Persistence removed — blend loop reads by pixel index with no bounds check; restoring non-full extents causes OOB read → UB |
+| ESP32 scripts | Build log: compile only, overwritten each run. Run log: `GET /api/system` via WiFi, saved as pretty-printed JSON. Serial capture opt-in via `--serial` |
+| ESP32 boards | esp32dev + esp32s3_n16r8 both built and flashed; run logs collected via REST |
+
+### Retrospective
+
+**Auto-pipeline guard:** the initial `||` condition (`!hasDriver || !hasEffects`) triggered for tests with EffectsLayer but no DriverLayer. Changed to `&&` — fire only when both are absent.
+
+**Theme approach:** `[data-theme="light"]` override block with `!important` keeps all existing dark-theme CSS untouched. Tradeoff: light-mode rules are separate from base declarations.
+
+**EffectsLayer chaos:** adding `loadState` to restore `startX/endX` fractions caused garbage pixels. Root cause: `DriverLayer` blend loop reads `srcs[s]->pixels[i]` for all `i` up to its own count with no source-size bounds check. Restoring `startX=0.5` halves the EffectsLayer buffer → indices past its end are UB. Fix: remove persistence entirely; document it as intentional deferral to Sprint 6 (coordinate-mapped blending).
+
+**Persistence ordering:** `loadState` must write directly to member variables, not call `setControl()`. Controls are not registered until `setup()` runs; `setControl()` before `setup()` silently does nothing. The pattern: `loadState` → member vars → `setup()` calls `addControl(var, …)` which reads the already-restored value.
+
+**ESP32 log redesign:** serial capture is unreliable (timing-dependent, noisy boot ROM, USB re-enumeration delays). REST `GET /api/system` is instant, structured, and machine-readable. The `fillSystemJson()` hook keeps the endpoint data-driven — `SystemStatusModule` owns what it reports; the handler never hardcodes field names.
+
+**`fatfs` Python conflict (esp32dev):** unrelated environment issue (`cannot import name 'create_extended_partition' from 'fatfs'`). Both boards now build and flash cleanly with the PlatformIO penv Python.
+
+**Seeds for Sprint 5:**
+
+- Light theme could use CSS custom properties (`--c-bg`, `--c-accent`) instead of per-selector `!important` overrides.
+- EffectsLayer start/end persistence deferred to Sprint 6 (requires coordinate-mapped blending so the DriverLayer can handle variable-sized sources).
 
 ---
 

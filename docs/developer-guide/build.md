@@ -135,9 +135,10 @@ Key fields per entry:
 |---|---|
 | `_default` | Port used when no `--board` is given to flash scripts |
 | `env` | PlatformIO environment name (e.g. `esp32s3_n16r8`) |
+| `ip` | WiFi IP address — used by `log-esp32.sh` to fetch runtime info via REST |
 | `firmware` | `"projectmm"` if confirmed, `"unknown"` if not yet flashed |
-| `test` | `true` = include this board in `test-esp32.sh` compile + flash runs |
-| `mac`, `ip`, `device_name`, `ssid` | Populated automatically by `discover-boards.sh` |
+| `test` | `true` = include this board in `build-esp32.sh` / `test-esp32.sh` runs |
+| `mac`, `device_name`, `ssid` | Populated automatically by `discover-boards.sh` |
 
 Example:
 
@@ -176,33 +177,55 @@ scripts/discover-boards.sh --set-default      # update _default to first confirm
 
 After flashing projectMM onto a new board, run with `--reset` to promote its entry from `firmware: "unknown"` to `firmware: "projectmm"` with full identity.
 
-### Compile and test all `test: true` boards
+### Build
+
+```sh
+scripts/build-esp32.sh
+```
+
+Compiles firmware for every board where `"test": true` in `secrets/ports.json`. Build output goes to `build-logs/build-<env>.log` (overwritten on each run — no upload content). Pass `--board <env>` to target a single board:
+
+```sh
+scripts/build-esp32.sh --board esp32dev
+```
+
+### Collect runtime info
+
+```sh
+scripts/log-esp32.sh
+```
+
+Fetches `GET /api/system` from each board's WiFi IP (from `secrets/ports.json`) and saves the JSON response to `build-logs/run-<env>.log`. The response includes top-level system metrics from `SystemStatusModule` (fps, heap, temp, chip model, firmware version, PSRAM, FS) plus a compact per-module timing and health summary.
+
+```sh
+scripts/log-esp32.sh --board esp32s3_n16r8    # single board
+scripts/log-esp32.sh --serial                  # capture serial output instead of REST
+scripts/log-esp32.sh --serial --lines 300      # serial, 300 lines
+```
+
+Serial mode (`--serial`) is useful when a board is not yet on WiFi or does not have an IP in `ports.json`.
+
+### Build, flash, and log — full workflow
 
 ```sh
 scripts/test-esp32.sh
 ```
 
-Reads `secrets/ports.json` and compiles for every board entry where `"test": true`. Logs per board to `build-logs/build-<env>.log`.
+Orchestrates build + optional flash + optional log for all `test: true` boards:
 
 ```sh
-scripts/test-esp32.sh --flash    # also flash + capture serial output after compile
+scripts/test-esp32.sh                              # build only, all boards
+scripts/test-esp32.sh --board esp32s3_n16r8        # build only, one board
+scripts/test-esp32.sh --flash                      # build + flash all boards
+scripts/test-esp32.sh --flash --log                # build + flash + REST log
+scripts/test-esp32.sh --flash --log --serial       # build + flash + serial log
+scripts/test-esp32.sh --board esp32dev --flash --log --port /dev/cu.usbserial-20213431
 ```
-
-With `--flash`, each board is compiled then flashed sequentially. Serial output (200 lines) goes to `build-logs/run-<env>.log`.
 
 **Device state is preserved by default.** The LittleFS partition (which holds `modulemanager.json`, saved controls, etc.) is not touched unless `--flash-fs` is also given:
 
 ```sh
-scripts/test-esp32.sh --board esp32dev --flash           # firmware only — state preserved
-scripts/test-esp32.sh --board esp32dev --flash --flash-fs  # firmware + FS — state wiped
-```
-
-To target a single board explicitly:
-
-```sh
-scripts/test-esp32.sh --board esp32dev
-scripts/test-esp32.sh --board esp32dev --flash
-scripts/test-esp32.sh --board esp32dev --flash --port /dev/cu.usbserial-20213431
+scripts/test-esp32.sh --flash --flash-fs           # firmware + FS — state wiped
 ```
 
 ### Flash a single board
@@ -211,16 +234,17 @@ scripts/test-esp32.sh --board esp32dev --flash --port /dev/cu.usbserial-20213431
 scripts/flash-and-monitor.sh
 ```
 
-Reads `_default` from `secrets/ports.json` to determine board and port. Builds, flashes firmware only, and captures 200 serial lines to `build-logs/run-<board>.log`. Device state is preserved.
+Reads `_default` from `secrets/ports.json` to determine board and port. Flashes firmware only; device state is preserved. Build output is **not** written to the build log (flash-only step — use `build-esp32.sh` for clean build logs).
 
 ```sh
 scripts/flash-and-monitor.sh --board esp32dev
 scripts/flash-and-monitor.sh --board esp32s3_n16r8 --port /dev/cu.usbmodem2021401
-scripts/flash-and-monitor.sh --lines 500
-scripts/flash-and-monitor.sh --board esp32dev --flash-fs  # also flash FS (wipes state)
+scripts/flash-and-monitor.sh --board esp32dev --flash-fs   # also flash FS (wipes state)
+scripts/flash-and-monitor.sh --board esp32dev --serial     # capture serial after flash
+scripts/flash-and-monitor.sh --board esp32dev --serial --lines 300
 ```
 
-**WiFi credential injection** — if `secrets/wifi.json` exists *and* `--flash-fs` is given, credentials are injected into the LittleFS image and flashed alongside the firmware in a two-pass esptool sequence (avoids the re-bootloader and stub-timeout issues on USB-CDC boards):
+**WiFi credential injection** — if `secrets/wifi.json` exists *and* `--flash-fs` is given, credentials are injected into the LittleFS image and flashed alongside the firmware in a single esptool pass:
 
 ```sh
 cp secrets/wifi.json.template secrets/wifi.json
@@ -239,7 +263,7 @@ Without `secrets/wifi.json`, credentials can be entered at runtime via the web U
 Flashing new firmware does **not** clear the LittleFS partition. If the running binary loads stale state from a previous firmware version, use `--flash-fs` to wipe and re-flash the filesystem:
 
 ```sh
-scripts/test-esp32.sh --board esp32dev --flash --flash-fs
+scripts/test-esp32.sh --flash --flash-fs
 # or directly:
 scripts/flash-and-monitor.sh --board esp32dev --flash-fs
 ```
@@ -248,7 +272,7 @@ Then re-add modules via the UI or REST API.
 
 ### PlatformIO IDE index rebuilding warning
 
-Running `test-esp32.sh` (which calls `pio run` for one or more boards) triggers the PlatformIO VS Code extension's file watcher on `.pio/libdeps/`. When two boards compile back-to-back the watcher fires faster than the extension's debounce, producing:
+Running `build-esp32.sh` or `test-esp32.sh` (which call `pio run` for one or more boards) triggers the PlatformIO VS Code extension's file watcher on `.pio/libdeps/`. When two boards compile back-to-back the watcher fires faster than the extension's debounce, producing:
 
 ```
 Error: Multiple requests to rebuild the project index have been received!
@@ -276,10 +300,10 @@ All logs live in `build-logs/` and are committed alongside the code by the pre-c
 | File | Contents |
 |---|---|
 | `build-pc.log` | CMake configure + build output |
-| `build-<env>.log` | PlatformIO build output per board env (RAM/Flash footprint) |
+| `build-<env>.log` | PlatformIO compile output per board (overwritten each run; no flash output) |
 | `run-pc-tests.log` | doctest results |
 | `run-pc.log` | PC server output |
-| `run-<env>.log` | ESP32 serial output per board env |
+| `run-<env>.log` | ESP32 runtime snapshot — JSON from `GET /api/system`: system metrics (fps, heap, temp, chip, firmware) + per-module timing and health |
 | `test-results.json` | Machine-readable doctest results (CI) |
 
 ---

@@ -180,6 +180,25 @@ public:
                  fps_, heapFreeKb_, uptimeSec_, coreTemp_);
     }
 
+    void fillSystemJson(JsonObject out) const override {
+        out["system_fps"]       = fps_;
+        out["uptime_s"]         = uptimeSec_;
+        out["heap_free_kb"]     = heapFreeKb_;
+        out["heap_used_kb"]     = heapUsedKb_;
+        out["core_temp"]        = coreTemp_;
+        if (totalPsramKb_ > 0) {
+            out["psram_free_kb"]  = psramFreeKb_;
+            out["psram_total_kb"] = totalPsramKb_;
+        }
+        if (totalFsKb_ > 0) {
+            out["fs_used_kb"]   = fsUsedKb_;
+            out["fs_total_kb"]  = totalFsKb_;
+        }
+        if (chipModel_[0])        out["chip_model"]        = chipModel_;
+        if (firmwareVersion_[0])  out["firmware_version"]  = firmwareVersion_;
+        if (platformVersion_[0])  out["platform_version"]  = platformVersion_;
+    }
+
     size_t classSize() const override { return sizeof(*this); }
 
 private:

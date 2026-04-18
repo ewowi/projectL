@@ -3,18 +3,34 @@ projectMM hello [PC]
 [WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
 [NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
 HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
 HEALTH module=WifiSta sta=no credentials ssid=
+HEALTH module=WifiSta sta=no credentials ssid=
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiSta sta=no credentials ssid=
+HEALTH module=WifiSta sta=no credentials ssid=
+HEALTH module=GridLayout width=10 height=10 depth=1
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=4170
+HEALTH module=PreviewModule tick=1 checksum=0
 Module                       ticks    avg ms    min ms    max ms   own fps
 ------                       -----    ------    ------    ------   -------
-Network                        500    0.0000    0.0000    0.0010  62500000.0
---- tick ---                   500    0.0000                      62500000.0
+Network                        200    0.0001    0.0000    0.0010  18181818.0
+Network                        200    0.0000    0.0000    0.0010  28571428.0
+DriverLayer                    200    0.0002    0.0000    0.0010  5405405.5
+EffectsLayer                   200    0.0009    0.0000    0.0020  1142857.1
+PreviewModule                  200    0.0001    0.0000    0.0010  15384615.0
+--- tick ---                   200    0.0012                      823045.2
 
 Memory and Filesystem:
-  FS:     359.2GB /  460.4GB ( 78.0% used)
+  FS:     359.3GB /  460.4GB ( 78.0% used)
 
 Module Sizes (static + dynamic footprint):
   Module                      static      heap
   ------                      ------      ----
   Network                       96 B
-  --- total ---                 96 B
+  Network                       96 B
+  DriverLayer                  144 B     300 B
+  EffectsLayer                 128 B     600 B
+  PreviewModule                 72 B
+  --- total ---                536 B     900 B

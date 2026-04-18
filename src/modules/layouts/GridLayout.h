@@ -24,6 +24,20 @@ public:
         if (props["depth"].is<uint32_t>())  depth_  = props["depth"];
     }
 
+    // Persist live slider values so they survive a reload.
+    // loadState runs before setup() registers controls, so we write directly to
+    // member vars — setup() then calls addControl() with the correct initial value.
+    void saveState(JsonObject state) const override {
+        state["width"]  = width_;
+        state["height"] = height_;
+        state["depth"]  = depth_;
+    }
+    void loadState(JsonObjectConst state) override {
+        if (!state["width"].isNull())  width_  = state["width"].as<uint32_t>();
+        if (!state["height"].isNull()) height_ = state["height"].as<uint32_t>();
+        if (!state["depth"].isNull())  depth_  = state["depth"].as<uint32_t>();
+    }
+
     const char* name() const override { return "GridLayout"; }
 
     void setup() override {

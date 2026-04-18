@@ -24,7 +24,7 @@ public:
 
 Register it, build, and it is usable at runtime. `setup()` and `teardown()` default to no-ops; override them only when the module allocates resources.
 
-> **category()** should be one of `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"layer"`, `"system"`. It controls the UI group and the folder where the header lives (see [Step 1](#step-1--create-the-header)).
+> **category()** should be one of `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"layer"`, `"system"`. It controls the UI group and the folder where the header lives (see [Step 1](#step-1-create-the-header)).
 
 ---
 

@@ -1,157 +1,67 @@
-[WsServer] client #1 connected
-[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                       4906    0.0037    0.0010    0.5110  269161.1
-SystemStatus                  4906    0.0011    0.0000    0.0830  896236.8
-EffectsLayer                  4906    0.0101    0.0040    0.2970   99105.1
-DriverLayer                   4906    0.0302    0.0280    0.2980   33066.0
-EffectsLayer                  4906    0.0669    0.0450    0.5140   14941.0
---- tick ---                  4906    0.1121                        8921.1
-Memory and Filesystem:
-  RAM:    141.7KB /  324.6KB ( 43.7% used)
-  FS:      20.0KB /    1.4MB (  1.4% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  EffectsLayer                  92 B     600 B
-  DriverLayer                   80 B     300 B
-  EffectsLayer                  92 B     600 B
-  --- total ---                672 B    1500 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-esp32dev
-HEALTH module=SystemStatus fps=449.0 heap_free_kb=182.9 uptime_s=8 temp=60.0
-HEALTH module=LinesEffect bpm=60 beat=47054
-HEALTH module=GridLayout width=10 height=10 depth=1
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=3216
-[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      10015    0.0041    0.0010    0.5110  243448.9
-SystemStatus                 10015    0.0013    0.0000    0.0830  790075.7
-EffectsLayer                 10015    0.0126    0.0040    0.3330   79124.9
-DriverLayer                  10015    0.0309    0.0280    0.3650   32313.5
-EffectsLayer                 10015    0.0736    0.0450    0.5140   13586.1
---- tick ---                 10015    0.1226                        8159.1
-Memory and Filesystem:
-  RAM:    141.8KB /  324.6KB ( 43.7% used)
-  FS:      20.0KB /    1.4MB (  1.4% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  EffectsLayer                  92 B     600 B
-  DriverLayer                   80 B     300 B
-  EffectsLayer                  92 B     600 B
-  --- total ---                672 B    1500 B
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-esp32dev
-HEALTH module=SystemStatus fps=456.6 heap_free_kb=175.5 uptime_s=18 temp=61.1
-HEALTH module=LinesEffect bpm=60 beat=46529
-HEALTH module=GridLayout width=10 height=10 depth=1
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=3720
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      15096    0.0043    0.0010    0.5110  235169.5
-SystemStatus                 15096    0.0013    0.0000    0.0830  758097.8
-EffectsLayer                 15096    0.0137    0.0040    0.3330   72806.5
-DriverLayer                  15096    0.0312    0.0280    0.3820   32005.8
-EffectsLayer                 15096    0.0764    0.0440    0.5140   13085.8
---- tick ---                 15096    0.1270                        7875.9
-Memory and Filesystem:
-  RAM:    141.8KB /  324.6KB ( 43.7% used)
-  FS:      20.0KB /    1.4MB (  1.4% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  EffectsLayer                  92 B     600 B
-  DriverLayer                   80 B     300 B
-  EffectsLayer                  92 B     600 B
-  --- total ---                672 B    1500 B
-[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-esp32dev
-HEALTH module=SystemStatus fps=450.0 heap_free_kb=170.1 uptime_s=29 temp=61.1
-HEALTH module=LinesEffect bpm=60 beat=46529
-HEALTH module=GridLayout width=10 height=10 depth=1
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=4575
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      20225    0.0043    0.0010    0.5110  233642.2
-SystemStatus                 20225    0.0013    0.0000    0.0830  744579.0
-EffectsLayer                 20225    0.0142    0.0040    0.3330   70301.9
-DriverLayer                  20225    0.0314    0.0280    0.3820   31851.6
-EffectsLayer                 20225    0.0780    0.0440    0.5140   12828.7
---- tick ---                 20225    0.1292                        7740.3
-Memory and Filesystem:
-  RAM:    141.8KB /  324.6KB ( 43.7% used)
-  FS:      20.0KB /    1.4MB (  1.4% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  EffectsLayer                  92 B     600 B
-  DriverLayer                   80 B     300 B
-  EffectsLayer                  92 B     600 B
-  --- total ---                672 B    1500 B
-[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-esp32dev
-HEALTH module=SystemStatus fps=451.6 heap_free_kb=180.9 uptime_s=39 temp=61.1
-HEALTH module=LinesEffect bpm=60 beat=46988
-HEALTH module=GridLayout width=10 height=10 depth=1
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=3063
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      25325    0.0043    0.0010    0.5110  232497.3
-SystemStatus                 25325    0.0014    0.0000    0.0830  738596.6
-EffectsLayer                 25325    0.0145    0.0040    0.3330   68864.5
-DriverLayer                  25325    0.0315    0.0280    0.3820   31752.5
-EffectsLayer                 25325    0.0787    0.0440    0.5140   12712.9
---- tick ---                 25325    0.1303                        7672.8
-Memory and Filesystem:
-  RAM:    141.8KB /  324.6KB ( 43.7% used)
-  FS:      20.0KB /    1.4MB (  1.4% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  EffectsLayer                  92 B     600 B
-  DriverLayer                   80 B     300 B
-  EffectsLayer                  92 B     600 B
-  --- total ---                672 B    1500 B
-[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
-HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.234
-HEALTH module=WifiAp ap=active ssid=MM-esp32dev
-HEALTH module=SystemStatus fps=449.6 heap_free_kb=175.6 uptime_s=49 temp=61.7
-HEALTH module=LinesEffect bpm=60 beat=46595
-HEALTH module=GridLayout width=10 height=10 depth=1
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=3960
-Module                       ticks    avg ms    min ms    max ms   own fps
-------                       -----    ------    ------    ------   -------
-Network                      30380    0.0043    0.0010    0.5110  230886.1
-SystemStatus                 30380    0.0014    0.0000    0.0910  733090.4
-EffectsLayer                 30380    0.0147    0.0040    0.3650   67796.9
-DriverLayer                  30380    0.0316    0.0280    0.3940   31667.2
-EffectsLayer                 30380    0.0794    0.0440    4.1090   12598.6
---- tick ---                 30380    0.1314                        7610.5
-Memory and Filesystem:
-  RAM:    141.8KB /  324.6KB ( 43.7% used)
-  FS:      20.0KB /    1.4MB (  1.4% used)
-Module Sizes (static + dynamic footprint):
-  Module                      static      heap
-  ------                      ------      ----
-  Network                       72 B
-  SystemStatus                 336 B
-  EffectsLayer                  92 B     600 B
-  DriverLayer                   80 B     300 B
-  EffectsLayer                  92 B     600 B
-  --- total ---                672 B    1500 B
-[NET] Network: device=MM-esp32dev mac=24:DC:C3:A0:C1:BC
+# esp32dev — Sat Apr 18 23:15:52 CEST 2026
+{
+    "uptime_ms": 548474,
+    "free_heap": 179184,
+    "modules": [
+        {
+            "id": "network1",
+            "type": "NetworkModule",
+            "fps": 156946.6,
+            "avg_ms": 0.006372,
+            "health": "device=MM-esp32dev mac=24:DC:C3:A0:C1:BC"
+        },
+        {
+            "id": "sta1",
+            "type": "WifiStaModule",
+            "health": "sta=connected ssid=MoonModules ip=192.168.1.234"
+        },
+        {
+            "id": "ap1",
+            "type": "WifiApModule",
+            "health": "ap=active ssid=MM-esp32dev"
+        },
+        {
+            "id": "systemstatusmodule_56766",
+            "type": "SystemStatusModule",
+            "fps": 338208.6,
+            "avg_ms": 0.002957,
+            "health": "fps=288.6 heap_free_kb=181.5 uptime_s=546 temp=63.3"
+        },
+        {
+            "id": "effectslayer_19482",
+            "type": "EffectsLayer",
+            "fps": 51167.8,
+            "avg_ms": 0.019544,
+            "health": ""
+        },
+        {
+            "id": "driverlayer_27093",
+            "type": "DriverLayer",
+            "fps": 23764.63,
+            "avg_ms": 0.042079,
+            "health": ""
+        },
+        {
+            "id": "lineseffectmodule_48710",
+            "type": "LinesEffectModule",
+            "health": "bpm=60 beat=31194"
+        },
+        {
+            "id": "effectslayer_91822",
+            "type": "EffectsLayer",
+            "fps": 4432.268,
+            "avg_ms": 0.225618,
+            "health": ""
+        },
+        {
+            "id": "rippleseffectmodule_1105",
+            "type": "RipplesEffectModule",
+            "health": "speed=50 interval=128 checksum=4230"
+        },
+        {
+            "id": "gridlayout_16649",
+            "type": "GridLayout",
+            "health": "width=10 height=10 depth=1"
+        }
+    ]
+}

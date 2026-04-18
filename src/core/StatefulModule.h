@@ -207,6 +207,11 @@ public:
     // Coord3D is not introduced until Sprint 3; use w/h/d individually for now.
     virtual void onSizeChanged(uint16_t /*w*/, uint16_t /*h*/, uint16_t /*d*/) {}
 
+    // Optional hook for /api/system: fill top-level fields into the system JSON object.
+    // Override to contribute structured runtime metrics (fps, heap, temp, chip info, etc.).
+    // Default: no-op. Only one module (SystemStatusModule) is expected to override this.
+    virtual void fillSystemJson(JsonObject /*out*/) const {}
+
     // Populate 'out' with the module's JSON schema: name, category, schema
     // version, and a controls array. The caller adds the "id" field
     // (only ModuleManager knows the id).

@@ -314,3 +314,41 @@ TEST_CASE("EffectsLayer - EffectsLayer before DriverLayer setup ordering") {
     effects.teardown();
     driver.teardown();
 }
+
+// ---- Sprint 4: persistence (saveState / loadState) ---------------------------
+
+TEST_CASE("GridLayout - saveState/loadState round-trips width/height/depth") {
+    GridLayout g;
+    g.setup();
+    // Simulate slider change: write directly to member via setControl.
+    JsonDocument vDoc;
+    vDoc.set(20u);
+    g.setControl("width", vDoc.as<JsonVariantConst>());
+    vDoc.set(30u);
+    g.setControl("height", vDoc.as<JsonVariantConst>());
+
+    // Save
+    JsonDocument saveDoc;
+    JsonObject saveObj = saveDoc.to<JsonObject>();
+    g.saveState(saveObj);
+    CHECK(saveObj["width"].as<uint32_t>()  == 20u);
+    CHECK(saveObj["height"].as<uint32_t>() == 30u);
+    CHECK(saveObj["depth"].as<uint32_t>()  == 1u);
+
+    // Restore into a fresh instance (before setup())
+    GridLayout g2;
+    g2.loadState(saveObj);
+    // setup() reads the already-restored member vars
+    g2.setup();
+    uint16_t w = 0, h = 0, d = 0;
+    g2.extent(w, h, d);
+    CHECK(w == 20u);
+    CHECK(h == 30u);
+    CHECK(d == 1u);
+
+    g.teardown();
+    g2.teardown();
+}
+
+// EffectsLayer start/end fractions are intentionally NOT persisted (see EffectsLayer.h).
+// No saveState/loadState test — persistence deferred to Sprint 6.

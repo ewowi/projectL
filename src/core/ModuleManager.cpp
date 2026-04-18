@@ -28,8 +28,9 @@ void ModuleManager::setup() {
     // Register display control — value is updated whenever owned_ changes.
     addControl(moduleCount_, "module_count", "display");
 
+    bool loaded = false;
+
     // Try state/modulemanager.json first (written by saveState after first run).
-    // On first boot it won't exist, so fall back to modules.json.
     std::string json = readFile(configStatePath_);
     if (!json.empty()) {
         JsonDocument doc;
@@ -38,39 +39,54 @@ void ModuleManager::setup() {
             if (arr) {
                 LOG_SETUP("[ModuleManager] loading from %s\n", configStatePath_);
                 instantiateFromArray(arr);
-                moduleCount_ = (uint32_t)owned_.size();
-                return;
+                loaded = true;
             }
         }
-        LOG_SETUP("[ModuleManager] %s malformed — falling back to %s\n",
-                  configStatePath_, configLegacyPath_);
+        if (!loaded)
+            LOG_SETUP("[ModuleManager] %s malformed — falling back to %s\n",
+                      configStatePath_, configLegacyPath_);
     }
 
     // First-boot fallback: load legacy modules.json (flat array format).
-    json = readFile(configLegacyPath_);
-    if (json.empty()) {
-        LOG_SETUP("[ModuleManager] neither %s nor %s found\n",
-                  configStatePath_, configLegacyPath_);
-        return;
+    if (!loaded) {
+        json = readFile(configLegacyPath_);
+        if (!json.empty()) {
+            JsonDocument doc;
+            DeserializationError err = deserializeJson(doc, json);
+            if (!err) {
+                JsonArrayConst arr = doc.as<JsonArrayConst>();
+                if (arr) {
+                    LOG_SETUP("[ModuleManager] first boot — loading from %s\n", configLegacyPath_);
+                    instantiateFromArray(arr);
+                    loaded = true;
+                } else {
+                    LOG_SETUP("[ModuleManager] %s must be a JSON array\n", configLegacyPath_);
+                }
+            } else {
+                LOG_SETUP("[ModuleManager] JSON parse error in %s: %s\n",
+                          configLegacyPath_, err.c_str());
+            }
+        } else {
+            LOG_SETUP("[ModuleManager] neither %s nor %s found\n",
+                      configStatePath_, configLegacyPath_);
+        }
     }
 
-    JsonDocument doc;
-    DeserializationError err = deserializeJson(doc, json);
-    if (err) {
-        LOG_SETUP("[ModuleManager] JSON parse error in %s: %s\n",
-                  configLegacyPath_, err.c_str());
-        return;
-    }
-
-    JsonArrayConst arr = doc.as<JsonArrayConst>();
-    if (!arr) {
-        LOG_SETUP("[ModuleManager] %s must be a JSON array\n", configLegacyPath_);
-        return;
-    }
-
-    LOG_SETUP("[ModuleManager] first boot — loading from %s\n", configLegacyPath_);
-    instantiateFromArray(arr);
     moduleCount_ = (uint32_t)owned_.size();
+
+    // Auto-create default pipeline if no DriverLayer+EffectsLayer pair found.
+    // Skipped in tests (inhibitState_ == true) since tests manage their own modules.
+    if (!inhibitState_) {
+        bool hasDriver = false, hasEffects = false;
+        for (const auto& e : owned_) {
+            if (e.type == "DriverLayer")  hasDriver  = true;
+            if (e.type == "EffectsLayer") hasEffects = true;
+        }
+        if (!hasDriver && !hasEffects) {
+            LOG_SETUP("[ModuleManager] no pipeline found — creating default\n");
+            instantiateDefaultPipeline_();
+        }
+    }
 }
 
 void ModuleManager::teardown() {
@@ -131,6 +147,29 @@ void ModuleManager::getHealthJson(JsonObject out) const {
     out["total"]  = (int)owned_.size();
     out["passed"] = (int)owned_.size();
     out["failed"] = 0;
+}
+
+void ModuleManager::getSystemModulesJson(JsonArray out) const {
+    std::lock_guard<std::mutex> lk(controlMutex_);
+    char buf[256];
+    for (const auto& entry : owned_) {
+        JsonObject obj = out.add<JsonObject>();
+        obj["id"]   = entry.id;
+        obj["type"] = entry.type;
+        const ModuleTiming* t = scheduler_.timingFor(entry.module.get());
+        if (t && t->count > 0) {
+            obj["fps"]    = t->fps();
+            obj["avg_ms"] = t->avgMs();
+        }
+        entry.module->healthReport(buf, sizeof(buf));
+        obj["health"] = buf;
+    }
+}
+
+void ModuleManager::fillSystemJson(JsonObject out) const {
+    std::lock_guard<std::mutex> lk(controlMutex_);
+    for (const auto& entry : owned_)
+        entry.module->fillSystemJson(out);  // only SystemStatusModule does anything
 }
 
 // ---------------------------------------------------------------------------
@@ -262,6 +301,28 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         if (entry.parentId.empty())
             scheduler_.add(entry.module.get(), entry.core);
     }
+}
+
+void ModuleManager::instantiateDefaultPipeline_() {
+    // Minimal first-boot pipeline: DriverLayer + GridLayout (10×10×1) + EffectsLayer
+    // + RipplesEffectModule + PreviewModule. Pass 2b auto-wiring handles the
+    // DriverLayer↔EffectsLayer cross-links; PreviewModule needs an explicit input.
+    const char* json = R"([
+        {"id":"driver1","type":"DriverLayer"},
+        {"id":"grid1","type":"GridLayout","parent_id":"driver1"},
+        {"id":"effects1","type":"EffectsLayer"},
+        {"id":"ripples1","type":"RipplesEffectModule","parent_id":"effects1"},
+        {"id":"preview1","type":"PreviewModule","inputs":{"source":"driver1"}}
+    ])";
+    JsonDocument doc;
+    DeserializationError err = deserializeJson(doc, json);
+    if (err) {
+        LOG_SETUP("[ModuleManager] default pipeline parse failed: %s\n", err.c_str());
+        return;
+    }
+    instantiateFromArray(doc.as<JsonArrayConst>());
+    moduleCount_ = (uint32_t)owned_.size();
+    saveManagerState();
 }
 
 void ModuleManager::saveAllState() {

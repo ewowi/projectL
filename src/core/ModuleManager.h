@@ -118,6 +118,13 @@ public:
     // Format: { total, passed, failed, cases:[{name,status,detail},...] }
     void getHealthJson(JsonObject out) const;
 
+    // Compact per-module summary (id, type, fps, avg_ms, health) for /api/system.
+    void getSystemModulesJson(JsonArray out) const;
+
+    // Calls fillSystemJson() on all owned modules; SystemStatusModule populates
+    // top-level system fields (fps, heap, temp, chip info, firmware version, etc.).
+    void fillSystemJson(JsonObject out) const override;
+
     // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
     bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
 
@@ -200,7 +207,8 @@ private:
     std::atomic<uint32_t> dirtyAtMs_{0};
 
     // Internal helpers
-    void   instantiateFromArray(JsonArrayConst arr);  // passes 1–5 of setup()
-    void   saveManagerState();                         // write state/modulemanager.json
+    void   instantiateFromArray(JsonArrayConst arr);    // passes 1–5 of setup()
+    void   instantiateDefaultPipeline_();               // called on first boot, no config
+    void   saveManagerState();                          // write state/modulemanager.json
     static uint32_t nowMs();
 };

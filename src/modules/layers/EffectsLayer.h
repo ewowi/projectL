@@ -71,6 +71,11 @@ public:
     const char* name()     const override { return "EffectsLayer"; }
     const char* category() const override { return "layer"; }
 
+    // start/end fractions are intentionally NOT persisted: the DriverLayer blend
+    // loop reads sources by pixel index and does not handle sources smaller than
+    // the driver buffer. Restoring non-full extents causes an out-of-bounds read.
+    // Persistence can be added once Sprint 6 introduces coordinate-mapped blending.
+
     void setup() override {
         // Fractional sizing controls — only registered when driver-size mode is active.
         // In fixed-size mode (width/height/depth props), no controls are needed here.

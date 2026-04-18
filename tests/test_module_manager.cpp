@@ -484,3 +484,47 @@ TEST_CASE("ModuleManager - removeModule child: detached from parent, not Schedul
     mm.teardown();
     std::remove(kParentConfig);
 }
+
+// ---- Sprint 4: auto-setup default pipeline -----------------------------------
+
+TEST_CASE("ModuleManager - auto-creates default pipeline when no modules exist") {
+    // Both config paths point to /dev/null → no modules loaded.
+    // inhibitState_ is false so the auto-pipeline fires.
+    // State writes go to /dev/null (writeFile returns false, harmlessly logged).
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", "/dev/null");
+    mm.setup();
+    sched.setup();
+
+    CHECK(mm.findById("driver1")  != nullptr);
+    CHECK(mm.findById("effects1") != nullptr);
+    CHECK(mm.findById("grid1")    != nullptr);
+    CHECK(mm.findById("ripples1") != nullptr);
+    CHECK(mm.findById("preview1") != nullptr);
+    CHECK(mm.ownedCount() >= 5);
+
+    sched.teardown();
+    mm.teardown();
+}
+
+TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist") {
+    static const char* kCfg = "/tmp/mm_test_has_pipeline.json";
+    {
+        std::ofstream f(kCfg);
+        f << R"([{"id":"d1","type":"DriverLayer"},{"id":"e1","type":"EffectsLayer"}])";
+    }
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kCfg);
+    mm.setup();
+    sched.setup();
+
+    CHECK(mm.findById("d1") != nullptr);
+    CHECK(mm.findById("e1") != nullptr);
+    CHECK(mm.findById("driver1") == nullptr);  // auto-pipeline was NOT triggered
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kCfg);
+}

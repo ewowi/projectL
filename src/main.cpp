@@ -110,6 +110,17 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
         return HttpResponse{200, "application/json", body};
     });
 
+    // GET /api/system — system metrics from SystemStatusModule + compact per-module timing+health.
+    server.onGet("/api/system", [&mm](const std::string&) {
+        JsonDocument doc;
+        JsonObject root = doc.to<JsonObject>();
+        mm.fillSystemJson(root);
+        mm.getSystemModulesJson(root["modules"].to<JsonArray>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
     // DELETE /api/modules/<id> — remove a module at runtime.
     server.onDelete("/api/modules/.+", [&mm](const std::string& path) {
         static const char* prefix = "/api/modules/";
@@ -275,6 +286,17 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
                                core, parentId);
         return HttpResponse{ok ? 201 : 409, "application/json",
                             ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists, unknown type, or invalid parent"})"};
+    });
+
+    // GET /api/system — system metrics from SystemStatusModule + compact per-module timing+health.
+    server.onGet("/api/system", [&mm](const std::string&) {
+        JsonDocument doc;
+        JsonObject root = doc.to<JsonObject>();
+        mm.fillSystemJson(root);
+        mm.getSystemModulesJson(root["modules"].to<JsonArray>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
     });
 
     // GET /api/test — serve test-results.json if present, else live module health.

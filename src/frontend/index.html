@@ -418,16 +418,74 @@ body {
 #health-table td.pass { color: #6ee7b7; }
 #health-table td.fail { color: #f87171; }
 #health-table tr:hover td { background: #1a1a3e; }
+/* ---- Theme toggle button ---- */
+#theme-btn {
+    font-size: 1rem;
+    background: transparent;
+    border: none;
+    color: #a78bfa;
+    cursor: pointer;
+    padding: 0 0.3rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+/* ---- System status in header ---- */
+#sys-status {
+    font-size: 0.72rem;
+    color: #6b7280;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+/* ---- fps/ms toggle on stats line ---- */
+.module-stats { cursor: pointer; user-select: none; }
+.module-stats:hover { color: #a78bfa; }
+/* ---- Light theme overrides ---- */
+[data-theme="light"] body                  { background: #f5f5fa !important; color: #1a1a2e !important; }
+[data-theme="light"] #status-bar           { background: #eaeaf4 !important; border-bottom-color: #c8c8dc !important; }
+[data-theme="light"] #side-nav             { background: #eaeaf4 !important; border-right-color: #c8c8dc !important; }
+[data-theme="light"] .nav-item             { color: #4b5563 !important; }
+[data-theme="light"] .nav-item:hover,
+[data-theme="light"] .nav-item.active      { color: #7c3aed !important; background: #e4d8ff !important; }
+[data-theme="light"] .nav-footer           { border-top-color: #c8c8dc !important; }
+[data-theme="light"] #device-name          { color: #7c3aed !important; }
+[data-theme="light"] #theme-btn            { color: #7c3aed !important; }
+[data-theme="light"] #sys-status           { color: #9ca3af !important; }
+[data-theme="light"] #reconnect-btn        { color: #9ca3af !important; }
+[data-theme="light"] .module-card          { background: #ffffff !important; border-color: #d0d0e4 !important; }
+[data-theme="light"] .children .module-card        { background: #f0f0fb !important; border-color: #ccd0ec !important; }
+[data-theme="light"] .children .children .module-card { background: #e8ecf8 !important; }
+[data-theme="light"] .module-name          { color: #5b21b6 !important; }
+[data-theme="light"] .module-meta          { color: #6b7280 !important; }
+[data-theme="light"] .module-stats         { color: #9ca3af !important; }
+[data-theme="light"] .control-label        { color: #4b5563 !important; }
+[data-theme="light"] .value-display        { color: #7c3aed !important; }
+[data-theme="light"] .display-value        { color: #059669 !important; }
+[data-theme="light"] .module-stats          { color: #9ca3af !important; }
+[data-theme="light"] .module-stats:hover   { color: #7c3aed !important; }
+[data-theme="light"] .help-link            { color: #9ca3af !important; border-color: #d0d0e4 !important; }
+[data-theme="light"] .drag-handle          { color: #c4b5fd !important; }
+[data-theme="light"] .add-btn              { color: #7c3aed !important; border-color: #c8a8f0 !important; }
+[data-theme="light"] .del-btn              { border-color: #f0c8c8 !important; }
+[data-theme="light"] .type-picker select   { background: #f0f0f8 !important; border-color: #c8c8dc !important; color: #1a1a2e !important; }
+[data-theme="light"] .text-input           { background: #f0f0f8 !important; border-color: #c8c8dc !important; color: #1a1a2e !important; }
+[data-theme="light"] #health-section details { background: #eaeaf4 !important; border-color: #c8c8dc !important; }
+[data-theme="light"] #health-section summary { color: #4b5563 !important; }
+[data-theme="light"] #health-table td      { color: #4b5563 !important; }
+[data-theme="light"] #health-table td:first-child { color: #5b21b6 !important; }
+[data-theme="light"] #health-table tr:hover td { background: #e8e8f8 !important; }
+[data-theme="light"] #preview              { border-color: #c8c8dc !important; }
 </style>
 </head>
-<body>
+<body data-theme="dark">
 
 <!-- Fixed status bar -->
 <div id="status-bar">
   <button id="hamburger" title="navigation">☰</button>
   <span id="device-name">projectMM</span>
+  <span id="sys-status"></span>
   <span id="ws-dot" class="ws-dot disconnected">●</span>
   <button id="reconnect-btn" title="reconnect WebSocket">⟳</button>
+  <button id="theme-btn" title="toggle light/dark theme">☀</button>
 </div>
 
 <!-- Side nav: lists root modules; clicking one shows it -->
@@ -719,6 +777,14 @@ function setWsDot(connected) {
 
 function handleStateUpdate(state) {
     if (wsPaused) return;
+    // Build parent→children map so children can inherit parent timing.
+    const childrenOf = {};
+    for (const entry of state) {
+        if (entry.parent_id) {
+            if (!childrenOf[entry.parent_id]) childrenOf[entry.parent_id] = [];
+            childrenOf[entry.parent_id].push(entry.id);
+        }
+    }
     for (const entry of state) {
         // Extract device name from any module that carries device_name
         if (entry.controls && entry.controls.device_name) {
@@ -730,13 +796,13 @@ function handleStateUpdate(state) {
 
         if (entry.timing) {
             const t = entry.timing;
-            const fpsStr = t.fps >= 1e6 ? (t.fps / 1e6).toFixed(1) + 'M fps'
-                         : t.fps >= 1e3 ? (t.fps / 1e3).toFixed(1) + 'K fps'
-                         : t.fps.toFixed(0) + ' fps';
-            const fpsEl = document.getElementById('fps-' + entry.id);
-            if (fpsEl) fpsEl.textContent = fpsStr;
-            const timEl = document.getElementById('timing-' + entry.id);
-            if (timEl) timEl.textContent = 'avg ' + t.avgMs.toFixed(3) + 'ms  max ' + t.maxMs.toFixed(3) + 'ms';
+            timingCache[entry.id] = t;
+            displayTiming(entry.id, t);
+            // Children run inside the parent's tick — show parent fps on their stats line.
+            for (const childId of (childrenOf[entry.id] || [])) {
+                timingCache[childId] = t;
+                displayTiming(childId, t);
+            }
         }
         if (entry.controls) {
             for (const [key, value] of Object.entries(entry.controls)) {
@@ -783,6 +849,35 @@ function handleStateUpdate(state) {
 }
 
 const dragTs = {};
+
+/* ============================================================
+   fps / ms timing toggle
+   ============================================================ */
+const TIMING_MODE_KEY = 'pmm_timing_mode';
+let timingMode = localStorage.getItem(TIMING_MODE_KEY) || 'fps';
+const timingCache = {};  // id → {fps, avgMs, maxMs}
+
+function displayTiming(id, t) {
+    const el = document.getElementById('fps-' + id);
+    if (!el) return;
+    if (timingMode === 'fps') {
+        const fps = t.fps;
+        el.textContent = fps >= 1e6 ? (fps / 1e6).toFixed(1) + 'M fps'
+                       : fps >= 1e3 ? (fps / 1e3).toFixed(1) + 'K fps'
+                       : fps.toFixed(0) + ' fps';
+    } else {
+        const ms = t.avgMs;
+        el.textContent = ms < 1
+            ? (ms * 1000).toFixed(1) + 'µs avg'
+            : ms.toFixed(2) + 'ms avg';
+    }
+}
+
+function toggleTimingMode() {
+    timingMode = timingMode === 'fps' ? 'ms' : 'fps';
+    localStorage.setItem(TIMING_MODE_KEY, timingMode);
+    for (const [id, t] of Object.entries(timingCache)) displayTiming(id, t);
+}
 
 /* ============================================================
    REST API
@@ -980,9 +1075,12 @@ function buildCard(mod, parentId = null) {
         '<div class="module-name">' + esc(mod.name) + '</div>' +
         '<div class="module-meta">' + esc(mod.id) +
         ' &middot; ' + esc(mod.category) + '</div>' +
-        '<div class="module-stats"><span id="fps-' + esc(mod.id) + '">—</span>' +
+        '<div class="module-stats" title="click to toggle fps / ms">' +
+        '<span id="fps-' + esc(mod.id) + '">—</span>' +
         ' &middot; ' + classSz + ' &middot; ' + heapSz + ' heap</div>';
     hdr.appendChild(hdrText);
+    // Wire the stats line as the fps/ms toggle target.
+    hdrText.querySelector('.module-stats').onclick = toggleTimingMode;
 
     const helpLink = document.createElement('a');
     helpLink.className = 'help-link';
@@ -1004,12 +1102,6 @@ function buildCard(mod, parentId = null) {
     } else {
         for (const ctrl of controls) card.appendChild(buildControl(mod.id, ctrl));
     }
-
-    const tim = document.createElement('div');
-    tim.className = 'timing-row';
-    tim.id = 'timing-' + mod.id;
-    tim.textContent = '—';
-    card.appendChild(tim);
 
     if (mod._children && mod._children.length > 0) {
         const childrenDiv = document.createElement('div');
@@ -1339,6 +1431,50 @@ function closeNav() {
 }
 
 /* ============================================================
+   Day / night theme
+   ============================================================ */
+const THEME_KEY = 'pmm_theme';
+let curTheme = localStorage.getItem(THEME_KEY) || 'dark';
+
+function applyTheme(t) {
+    curTheme = t;
+    document.body.dataset.theme = t;
+    const btn = document.getElementById('theme-btn');
+    if (btn) btn.textContent = t === 'dark' ? '☀' : '🌙';
+    localStorage.setItem(THEME_KEY, t);
+}
+
+/* ============================================================
+   System status panel — polls GET /api/system every 2 s
+   ============================================================ */
+async function loadSystemStatus() {
+    try {
+        const res = await fetch('/api/system');
+        if (!res.ok) return;
+        const d = await res.json();
+        const el = document.getElementById('sys-status');
+        if (!el) return;
+        const parts = [];
+        if (d.uptime_ms != null) {
+            const s = Math.floor(d.uptime_ms / 1000);
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            parts.push(h > 0 ? h + 'h ' + m + 'm'
+                      : m > 0 ? m + 'm ' + sec + 's'
+                      : sec + 's');
+        }
+        if (d.free_heap > 0) {
+            const kb = d.free_heap / 1024;
+            parts.push(kb >= 1024 ? (kb / 1024).toFixed(1) + 'M heap'
+                                  : kb.toFixed(0) + 'K heap');
+        }
+        if (d.temp_c != null) parts.push(d.temp_c.toFixed(1) + '°C');
+        el.textContent = parts.join(' · ');
+    } catch (_) {}
+}
+
+/* ============================================================
    Part F: Health panel — polls GET /api/test every 30 s
    ============================================================ */
 async function loadHealth() {
@@ -1375,6 +1511,15 @@ document.addEventListener('DOMContentLoaded', () => {
     connectWs();
     loadHealth();
     setInterval(loadHealth, 30000);
+
+    // Theme
+    applyTheme(curTheme);
+    document.getElementById('theme-btn').onclick = () =>
+        applyTheme(curTheme === 'dark' ? 'light' : 'dark');
+
+    // System status panel
+    loadSystemStatus();
+    setInterval(loadSystemStatus, 2000);
 
     document.getElementById('add-root-btn').onclick = () => {
         const area = document.getElementById('root-picker-area');
