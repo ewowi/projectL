@@ -2261,6 +2261,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3390,6 +3412,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3744,7 +3788,7 @@
 </tr>
 <tr>
 <td><a href="#sprint-2">Sprint 2</a></td>
-<td>StatefulModule refactor + frontend polish (card layout, reordering, default reset) + build date</td>
+<td><em>(done)</em> StatefulModule refactor + frontend polish (card layout, reordering, default reset) + build date</td>
 </tr>
 <tr>
 <td><a href="#sprint-3">Sprint 3</a></td>
@@ -3756,7 +3800,7 @@
 </tr>
 <tr>
 <td><a href="#sprint-4">Sprint 4</a></td>
-<td>UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, runtime info via API</td>
+<td><em>(done)</em> UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, <code>GET /api/system</code>; ESP32 build/log redesign; GridLayout persistence</td>
 </tr>
 <tr>
 <td><a href="#sprint-5">Sprint 5</a></td>
@@ -4820,31 +4864,125 @@ PreviewModule &quot;preview1&quot;  source: driver1
 <tr>
 <th>#</th>
 <th>Item</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td><code>"perf"</code> control type renders fps; click toggles to ms; preference persists across page reloads</td>
+<td>Timing row click toggles fps/ms; <code>localStorage</code> persists preference globally</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>2</td>
-<td>Fresh boot or missing state auto-creates the default pipeline; modules appear in the UI immediately</td>
+<td>Fresh boot auto-creates default pipeline (driver1/grid1/effects1/ripples1/preview1)</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Day/night toggle present; dark default; preference persists</td>
+<td>🌙/☀ button in header; dark default; <code>localStorage</code> persists; light theme CSS overrides</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>GET /api/system</code> returns fps, heap, uptime, temp as JSON; browser panel reads from it</td>
+<td><code>GET /api/system</code> returns system metrics + per-module fps/health; polls header every 2 s</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>5</td>
-<td>All tests pass</td>
+<td>2 new tests (auto-pipeline fires / does not fire); 192 tests / 715 assertions all pass</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>GridLayout</code> width/height/depth persists across reload via <code>saveState</code>/<code>loadState</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>EffectsLayer</code> start/end fractions intentionally NOT persisted (blend-loop OOB safety)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ESP32 build/log redesigned: <code>build-esp32.sh</code> (compile only), <code>log-esp32.sh</code> (REST default, <code>--serial</code> opt-in), <code>test-esp32.sh</code> simplified orchestrator</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>GET /api/system</code> extended: <code>SystemStatusModule.fillSystemJson()</code> provides fps, heap, temp, PSRAM, FS, chip model, firmware version at top level + per-module timing array</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>build.md</code> updated to reflect new ESP32 workflow</td>
+<td>✅</td>
 </tr>
 </tbody>
 </table>
+<h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>192 total, 715 assertions, 0 failed</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td><code>auto-creates default pipeline</code>, <code>does NOT auto-create pipeline</code>, <code>GridLayout saveState/loadState round-trip</code></td>
+</tr>
+<tr>
+<td><code>GET /api/system</code></td>
+<td>Top-level: <code>system_fps</code>, <code>uptime_s</code>, <code>heap_free_kb</code>, <code>heap_used_kb</code>, <code>core_temp</code>, <code>psram_*</code>, <code>fs_*</code>, <code>chip_model</code>, <code>firmware_version</code>, <code>platform_version</code>; <code>modules[]</code>: id, type, fps, avg_ms, health per module</td>
+</tr>
+<tr>
+<td><code>fillSystemJson()</code></td>
+<td>New virtual hook on <code>StatefulModule</code>; <code>SystemStatusModule</code> overrides it; <code>ModuleManager</code> delegates</td>
+</tr>
+<tr>
+<td>Frontend</td>
+<td>fps/ms toggle, 🌙/☀ theme, sys-status header panel</td>
+</tr>
+<tr>
+<td>Pipeline auto-setup</td>
+<td><code>!hasDriver &amp;&amp; !hasEffects</code> guard; <code>inhibitState_</code> prevents test interference</td>
+</tr>
+<tr>
+<td>GridLayout persistence</td>
+<td><code>loadState</code> writes directly to member vars before <code>setup()</code> registers controls</td>
+</tr>
+<tr>
+<td>EffectsLayer safety</td>
+<td>Persistence removed — blend loop reads by pixel index with no bounds check; restoring non-full extents causes OOB read → UB</td>
+</tr>
+<tr>
+<td>ESP32 scripts</td>
+<td>Build log: compile only, overwritten each run. Run log: <code>GET /api/system</code> via WiFi, saved as pretty-printed JSON. Serial capture opt-in via <code>--serial</code></td>
+</tr>
+<tr>
+<td>ESP32 boards</td>
+<td>esp32dev + esp32s3_n16r8 both built and flashed; run logs collected via REST</td>
+</tr>
+</tbody>
+</table>
+<h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
+<p><strong>Auto-pipeline guard:</strong> the initial <code>||</code> condition (<code>!hasDriver || !hasEffects</code>) triggered for tests with EffectsLayer but no DriverLayer. Changed to <code>&amp;&amp;</code> — fire only when both are absent.</p>
+<p><strong>Theme approach:</strong> <code>[data-theme="light"]</code> override block with <code>!important</code> keeps all existing dark-theme CSS untouched. Tradeoff: light-mode rules are separate from base declarations.</p>
+<p><strong>EffectsLayer chaos:</strong> adding <code>loadState</code> to restore <code>startX/endX</code> fractions caused garbage pixels. Root cause: <code>DriverLayer</code> blend loop reads <code>srcs[s]-&gt;pixels[i]</code> for all <code>i</code> up to its own count with no source-size bounds check. Restoring <code>startX=0.5</code> halves the EffectsLayer buffer → indices past its end are UB. Fix: remove persistence entirely; document it as intentional deferral to Sprint 6 (coordinate-mapped blending).</p>
+<p><strong>Persistence ordering:</strong> <code>loadState</code> must write directly to member variables, not call <code>setControl()</code>. Controls are not registered until <code>setup()</code> runs; <code>setControl()</code> before <code>setup()</code> silently does nothing. The pattern: <code>loadState</code> → member vars → <code>setup()</code> calls <code>addControl(var, …)</code> which reads the already-restored value.</p>
+<p><strong>ESP32 log redesign:</strong> serial capture is unreliable (timing-dependent, noisy boot ROM, USB re-enumeration delays). REST <code>GET /api/system</code> is instant, structured, and machine-readable. The <code>fillSystemJson()</code> hook keeps the endpoint data-driven — <code>SystemStatusModule</code> owns what it reports; the handler never hardcodes field names.</p>
+<p><strong><code>fatfs</code> Python conflict (esp32dev):</strong> unrelated environment issue (<code>cannot import name 'create_extended_partition' from 'fatfs'</code>). Both boards now build and flash cleanly with the PlatformIO penv Python.</p>
+<p><strong>Seeds for Sprint 5:</strong></p>
+<ul>
+<li>Light theme could use CSS custom properties (<code>--c-bg</code>, <code>--c-accent</code>) instead of per-selector <code>!important</code> overrides.</li>
+<li>EffectsLayer start/end persistence deferred to Sprint 6 (requires coordinate-mapped blending so the DriverLayer can handle variable-sized sources).</li>
+</ul>
 <hr />
 <h2 id="sprint-5">Sprint 5 — Module Interface Cleanup + Test Coverage<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>

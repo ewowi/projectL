@@ -1697,10 +1697,32 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#compile-and-test-all-test-true-boards" class="md-nav__link">
+  <a href="#build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compile and test all test: true boards
+        Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collect-runtime-info" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collect runtime info
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-flash-and-log-full-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build, flash, and log — full workflow
       
     </span>
   </a>
@@ -2510,10 +2532,32 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#compile-and-test-all-test-true-boards" class="md-nav__link">
+  <a href="#build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Compile and test all test: true boards
+        Build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#collect-runtime-info" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Collect runtime info
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#build-flash-and-log-full-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build, flash, and log — full workflow
       
     </span>
   </a>
@@ -2735,15 +2779,19 @@ It is port-path-keyed and maintained by <code>scripts/discover-boards.sh</code>.
 <td>PlatformIO environment name (e.g. <code>esp32s3_n16r8</code>)</td>
 </tr>
 <tr>
+<td><code>ip</code></td>
+<td>WiFi IP address — used by <code>log-esp32.sh</code> to fetch runtime info via REST</td>
+</tr>
+<tr>
 <td><code>firmware</code></td>
 <td><code>"projectmm"</code> if confirmed, <code>"unknown"</code> if not yet flashed</td>
 </tr>
 <tr>
 <td><code>test</code></td>
-<td><code>true</code> = include this board in <code>test-esp32.sh</code> compile + flash runs</td>
+<td><code>true</code> = include this board in <code>build-esp32.sh</code> / <code>test-esp32.sh</code> runs</td>
 </tr>
 <tr>
-<td><code>mac</code>, <code>ip</code>, <code>device_name</code>, <code>ssid</code></td>
+<td><code>mac</code>, <code>device_name</code>, <code>ssid</code></td>
 <td>Populated automatically by <code>discover-boards.sh</code></td>
 </tr>
 </tbody>
@@ -2775,32 +2823,46 @@ scripts/discover-boards.sh<span class="w"> </span>--timeout<span class="w"> </sp
 scripts/discover-boards.sh<span class="w"> </span>--set-default<span class="w">      </span><span class="c1"># update _default to first confirmed projectMM board</span>
 </code></pre></div>
 <p>After flashing projectMM onto a new board, run with <code>--reset</code> to promote its entry from <code>firmware: "unknown"</code> to <code>firmware: "projectmm"</code> with full identity.</p>
-<h3 id="compile-and-test-all-test-true-boards">Compile and test all <code>test: true</code> boards<a class="headerlink" href="#compile-and-test-all-test-true-boards" title="Permanent link">&para;</a></h3>
+<h3 id="build">Build<a class="headerlink" href="#build" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>scripts/build-esp32.sh
+</code></pre></div>
+<p>Compiles firmware for every board where <code>"test": true</code> in <code>secrets/ports.json</code>. Build output goes to <code>build-logs/build-&lt;env&gt;.log</code> (overwritten on each run — no upload content). Pass <code>--board &lt;env&gt;</code> to target a single board:</p>
+<div class="highlight"><pre><span></span><code>scripts/build-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev
+</code></pre></div>
+<h3 id="collect-runtime-info">Collect runtime info<a class="headerlink" href="#collect-runtime-info" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>scripts/log-esp32.sh
+</code></pre></div>
+<p>Fetches <code>GET /api/system</code> from each board's WiFi IP (from <code>secrets/ports.json</code>) and saves the JSON response to <code>build-logs/run-&lt;env&gt;.log</code>. The response includes top-level system metrics from <code>SystemStatusModule</code> (fps, heap, temp, chip model, firmware version, PSRAM, FS) plus a compact per-module timing and health summary.</p>
+<div class="highlight"><pre><span></span><code>scripts/log-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32s3_n16r8<span class="w">    </span><span class="c1"># single board</span>
+scripts/log-esp32.sh<span class="w"> </span>--serial<span class="w">                  </span><span class="c1"># capture serial output instead of REST</span>
+scripts/log-esp32.sh<span class="w"> </span>--serial<span class="w"> </span>--lines<span class="w"> </span><span class="m">300</span><span class="w">      </span><span class="c1"># serial, 300 lines</span>
+</code></pre></div>
+<p>Serial mode (<code>--serial</code>) is useful when a board is not yet on WiFi or does not have an IP in <code>ports.json</code>.</p>
+<h3 id="build-flash-and-log-full-workflow">Build, flash, and log — full workflow<a class="headerlink" href="#build-flash-and-log-full-workflow" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>scripts/test-esp32.sh
 </code></pre></div>
-<p>Reads <code>secrets/ports.json</code> and compiles for every board entry where <code>"test": true</code>. Logs per board to <code>build-logs/build-&lt;env&gt;.log</code>.</p>
-<div class="highlight"><pre><span></span><code>scripts/test-esp32.sh<span class="w"> </span>--flash<span class="w">    </span><span class="c1"># also flash + capture serial output after compile</span>
+<p>Orchestrates build + optional flash + optional log for all <code>test: true</code> boards:</p>
+<div class="highlight"><pre><span></span><code>scripts/test-esp32.sh<span class="w">                              </span><span class="c1"># build only, all boards</span>
+scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32s3_n16r8<span class="w">        </span><span class="c1"># build only, one board</span>
+scripts/test-esp32.sh<span class="w"> </span>--flash<span class="w">                      </span><span class="c1"># build + flash all boards</span>
+scripts/test-esp32.sh<span class="w"> </span>--flash<span class="w"> </span>--log<span class="w">                </span><span class="c1"># build + flash + REST log</span>
+scripts/test-esp32.sh<span class="w"> </span>--flash<span class="w"> </span>--log<span class="w"> </span>--serial<span class="w">       </span><span class="c1"># build + flash + serial log</span>
+scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash<span class="w"> </span>--log<span class="w"> </span>--port<span class="w"> </span>/dev/cu.usbserial-20213431
 </code></pre></div>
-<p>With <code>--flash</code>, each board is compiled then flashed sequentially. Serial output (200 lines) goes to <code>build-logs/run-&lt;env&gt;.log</code>.</p>
 <p><strong>Device state is preserved by default.</strong> The LittleFS partition (which holds <code>modulemanager.json</code>, saved controls, etc.) is not touched unless <code>--flash-fs</code> is also given:</p>
-<div class="highlight"><pre><span></span><code>scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash<span class="w">           </span><span class="c1"># firmware only — state preserved</span>
-scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash<span class="w"> </span>--flash-fs<span class="w">  </span><span class="c1"># firmware + FS — state wiped</span>
-</code></pre></div>
-<p>To target a single board explicitly:</p>
-<div class="highlight"><pre><span></span><code>scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev
-scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash
-scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash<span class="w"> </span>--port<span class="w"> </span>/dev/cu.usbserial-20213431
+<div class="highlight"><pre><span></span><code>scripts/test-esp32.sh<span class="w"> </span>--flash<span class="w"> </span>--flash-fs<span class="w">           </span><span class="c1"># firmware + FS — state wiped</span>
 </code></pre></div>
 <h3 id="flash-a-single-board">Flash a single board<a class="headerlink" href="#flash-a-single-board" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh
 </code></pre></div>
-<p>Reads <code>_default</code> from <code>secrets/ports.json</code> to determine board and port. Builds, flashes firmware only, and captures 200 serial lines to <code>build-logs/run-&lt;board&gt;.log</code>. Device state is preserved.</p>
+<p>Reads <code>_default</code> from <code>secrets/ports.json</code> to determine board and port. Flashes firmware only; device state is preserved. Build output is <strong>not</strong> written to the build log (flash-only step — use <code>build-esp32.sh</code> for clean build logs).</p>
 <div class="highlight"><pre><span></span><code>scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev
 scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32s3_n16r8<span class="w"> </span>--port<span class="w"> </span>/dev/cu.usbmodem2021401
-scripts/flash-and-monitor.sh<span class="w"> </span>--lines<span class="w"> </span><span class="m">500</span>
-scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash-fs<span class="w">  </span><span class="c1"># also flash FS (wipes state)</span>
+scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash-fs<span class="w">   </span><span class="c1"># also flash FS (wipes state)</span>
+scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--serial<span class="w">     </span><span class="c1"># capture serial after flash</span>
+scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--serial<span class="w"> </span>--lines<span class="w"> </span><span class="m">300</span>
 </code></pre></div>
-<p><strong>WiFi credential injection</strong> — if <code>secrets/wifi.json</code> exists <em>and</em> <code>--flash-fs</code> is given, credentials are injected into the LittleFS image and flashed alongside the firmware in a two-pass esptool sequence (avoids the re-bootloader and stub-timeout issues on USB-CDC boards):</p>
+<p><strong>WiFi credential injection</strong> — if <code>secrets/wifi.json</code> exists <em>and</em> <code>--flash-fs</code> is given, credentials are injected into the LittleFS image and flashed alongside the firmware in a single esptool pass:</p>
 <div class="highlight"><pre><span></span><code>cp<span class="w"> </span>secrets/wifi.json.template<span class="w"> </span>secrets/wifi.json
 <span class="c1"># edit with your SSID and password</span>
 scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32s3_n16r8<span class="w"> </span>--flash-fs
@@ -2810,13 +2872,13 @@ scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </sp
 <p><code>flash-and-monitor.sh</code> automatically detects the chip type (<code>esp32</code>, <code>esp32s3</code>, <code>esp32p4</code>, …) from the PlatformIO board definition in <code>~/.platformio/boards/&lt;board&gt;.json</code>. The <code>--chip</code> flag passed to esptool is always correct for the target — no hardcoding.</p>
 <h3 id="resetting-stale-littlefs-state">Resetting stale LittleFS state<a class="headerlink" href="#resetting-stale-littlefs-state" title="Permanent link">&para;</a></h3>
 <p>Flashing new firmware does <strong>not</strong> clear the LittleFS partition. If the running binary loads stale state from a previous firmware version, use <code>--flash-fs</code> to wipe and re-flash the filesystem:</p>
-<div class="highlight"><pre><span></span><code>scripts/test-esp32.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash<span class="w"> </span>--flash-fs
+<div class="highlight"><pre><span></span><code>scripts/test-esp32.sh<span class="w"> </span>--flash<span class="w"> </span>--flash-fs
 <span class="c1"># or directly:</span>
 scripts/flash-and-monitor.sh<span class="w"> </span>--board<span class="w"> </span>esp32dev<span class="w"> </span>--flash-fs
 </code></pre></div>
 <p>Then re-add modules via the UI or REST API.</p>
 <h3 id="platformio-ide-index-rebuilding-warning">PlatformIO IDE index rebuilding warning<a class="headerlink" href="#platformio-ide-index-rebuilding-warning" title="Permanent link">&para;</a></h3>
-<p>Running <code>test-esp32.sh</code> (which calls <code>pio run</code> for one or more boards) triggers the PlatformIO VS Code extension's file watcher on <code>.pio/libdeps/</code>. When two boards compile back-to-back the watcher fires faster than the extension's debounce, producing:</p>
+<p>Running <code>build-esp32.sh</code> or <code>test-esp32.sh</code> (which call <code>pio run</code> for one or more boards) triggers the PlatformIO VS Code extension's file watcher on <code>.pio/libdeps/</code>. When two boards compile back-to-back the watcher fires faster than the extension's debounce, producing:</p>
 <div class="highlight"><pre><span></span><code>Error: Multiple requests to rebuild the project index have been received!
 Automatic index rebuilding process has been terminated for 10 minutes.
 </code></pre></div>
@@ -2845,7 +2907,7 @@ Automatic index rebuilding process has been terminated for 10 minutes.
 </tr>
 <tr>
 <td><code>build-&lt;env&gt;.log</code></td>
-<td>PlatformIO build output per board env (RAM/Flash footprint)</td>
+<td>PlatformIO compile output per board (overwritten each run; no flash output)</td>
 </tr>
 <tr>
 <td><code>run-pc-tests.log</code></td>
@@ -2857,7 +2919,7 @@ Automatic index rebuilding process has been terminated for 10 minutes.
 </tr>
 <tr>
 <td><code>run-&lt;env&gt;.log</code></td>
-<td>ESP32 serial output per board env</td>
+<td>ESP32 runtime snapshot — JSON from <code>GET /api/system</code>: system metrics (fps, heap, temp, chip, firmware) + per-module timing and health</td>
 </tr>
 <tr>
 <td><code>test-results.json</code></td>
