@@ -1779,6 +1779,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#live-system-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live system tests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Live system tests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basic-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic usage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#infrastructure-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure protection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-descriptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test descriptions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-new-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a new test
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#log-files" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2036,6 +2119,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../development/release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 — Platform Reach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -2050,10 +2161,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
         
           
-          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
             
   
   
@@ -2071,8 +2182,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2614,6 +2725,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#live-system-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Live system tests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Live system tests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basic-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic usage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Options
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#infrastructure-protection" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Infrastructure protection
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#test-descriptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test descriptions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#adding-a-new-test" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a new test
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#log-files" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2891,6 +3085,117 @@ Automatic index rebuilding process has been terminated for 10 minutes.
 </code></pre></div>
 <p>The extension still rebuilds IntelliSense from <code>compile_commands.json</code> after each compile — it just no longer reacts to every intermediate write during <code>pio run</code>.</p>
 <hr />
+<h2 id="live-system-tests">Live system tests<a class="headerlink" href="#live-system-tests" title="Permanent link">&para;</a></h2>
+<p><code>scripts/live_tests.py</code> runs REST API integration tests against a running projectMM server — PC or ESP32 — with no USB cable required. Tests set up a known module pipeline, exercise it, and verify observable state via <code>GET /api/system</code>.</p>
+<h3 id="basic-usage">Basic usage<a class="headerlink" href="#basic-usage" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Against the local PC server (must already be running)</span>
+python3<span class="w"> </span>scripts/live_tests.py
+
+<span class="c1"># Against an ESP32 over WiFi</span>
+python3<span class="w"> </span>scripts/live_tests.py<span class="w"> </span>--host<span class="w"> </span><span class="m">192</span>.168.1.234
+
+<span class="c1"># Run specific tests</span>
+python3<span class="w"> </span>scripts/live_tests.py<span class="w"> </span>--tests<span class="w"> </span>test0_infrastructure,test1_ripples_pipeline
+
+<span class="c1"># Custom settle time (seconds to wait after each module add)</span>
+python3<span class="w"> </span>scripts/live_tests.py<span class="w"> </span>--settle<span class="w"> </span><span class="m">1</span>.5
+
+<span class="c1"># Custom output file</span>
+python3<span class="w"> </span>scripts/live_tests.py<span class="w"> </span>--out<span class="w"> </span>build-logs/live-results-esp32dev.json
+</code></pre></div>
+<h3 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--host</code></td>
+<td><code>localhost</code></td>
+<td>Target host (IP or hostname)</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>80</code></td>
+<td>HTTP port</td>
+</tr>
+<tr>
+<td><code>--tests</code></td>
+<td>all</td>
+<td>Comma-separated list of test names to run</td>
+</tr>
+<tr>
+<td><code>--settle</code></td>
+<td><code>1.0</code></td>
+<td>Seconds to wait after <code>add_module()</code> before asserting</td>
+</tr>
+<tr>
+<td><code>--out</code></td>
+<td><code>build-logs/live-results.json</code></td>
+<td>JSON output path</td>
+</tr>
+</tbody>
+</table>
+<h3 id="infrastructure-protection">Infrastructure protection<a class="headerlink" href="#infrastructure-protection" title="Permanent link">&para;</a></h3>
+<p><code>delete_all_modules()</code> (called at the start of each test to ensure a clean slate) skips modules whose type is in <code>INFRA_TYPES</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">INFRA_TYPES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;NetworkModule&quot;</span><span class="p">,</span> <span class="s2">&quot;SystemStatusModule&quot;</span><span class="p">,</span> <span class="s2">&quot;WifiStaModule&quot;</span><span class="p">,</span> <span class="s2">&quot;WifiApModule&quot;</span><span class="p">,</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>These modules are never deleted by the test suite, regardless of the target device.</p>
+<h3 id="test-descriptions">Test descriptions<a class="headerlink" href="#test-descriptions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test0_infrastructure</code></td>
+<td>Ensures all infrastructure modules are present; adds any that are missing. Runs first so subsequent tests can rely on SystemStatusModule health data.</td>
+</tr>
+<tr>
+<td><code>test1_ripples_pipeline</code></td>
+<td>Deletes all non-infra modules, then builds a fresh pipeline: EffectsLayer → RipplesEffect + DriverLayer + GridLayout. Verifies modules are present and RipplesEffect is producing non-zero checksums.</td>
+</tr>
+<tr>
+<td><code>test2_lines_added</code></td>
+<td>Adds a second EffectsLayer with a LinesEffect on top of the test1 pipeline. Verifies both effects are present.</td>
+</tr>
+<tr>
+<td><code>test3_resize_grid</code></td>
+<td>Resizes the GridLayout to 20×5 and verifies the dimensions are reflected in the module's health report.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="output">Output<a class="headerlink" href="#output" title="Permanent link">&para;</a></h3>
+<p>Results are written to <code>build-logs/live-results.json</code> (default) as a JSON object with top-level <code>device_info</code> and a <code>tests</code> array. Each test entry contains the test name, description, pass/fail status, and individual check results.</p>
+<p>Device info collected per run: host, IP address, MAC address, firmware version, build date/time, platform version, chip model.</p>
+<h3 id="adding-a-new-test">Adding a new test<a class="headerlink" href="#adding-a-new-test" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Define a function in <code>scripts/live_tests.py</code> that takes <code>(client: Client, r: R)</code>:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">test4_brightness_modifier</span><span class="p">(</span><span class="n">client</span><span class="p">:</span> <span class="n">Client</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">R</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Add a BrightnessModifier and verify it appears in the module list.&quot;&quot;&quot;</span>
+    <span class="n">present</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">types_present</span><span class="p">()</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">add_module</span><span class="p">(</span><span class="s2">&quot;BrightnessModifier&quot;</span><span class="p">,</span> <span class="s2">&quot;brightness1&quot;</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">settle</span><span class="p">)</span>
+    <span class="n">present</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">types_present</span><span class="p">()</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">check</span><span class="p">(</span><span class="s2">&quot;BrightnessModifier&quot;</span> <span class="ow">in</span> <span class="n">present</span><span class="p">,</span> <span class="s2">&quot;BrightnessModifier present after add&quot;</span><span class="p">)</span>
+</code></pre></div>
+<ol>
+<li>Register it in <code>main()</code>:</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="n">runner</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="n">test4_brightness_modifier</span><span class="p">)</span>
+</code></pre></div>
+<p>Tests run in registration order. The first line of the docstring becomes the test description in the JSON output.</p>
+<hr />
 <h2 id="log-files">Log files<a class="headerlink" href="#log-files" title="Permanent link">&para;</a></h2>
 <p>All logs live in <code>build-logs/</code> and are committed alongside the code by the pre-commit hook.</p>
 <table>
@@ -2924,6 +3229,14 @@ Automatic index rebuilding process has been terminated for 10 minutes.
 <tr>
 <td><code>test-results.json</code></td>
 <td>Machine-readable doctest results (CI)</td>
+</tr>
+<tr>
+<td><code>live-results.json</code></td>
+<td>Live system test results — device info + per-test pass/fail from <code>live_tests.py</code></td>
+</tr>
+<tr>
+<td><code>live-results-&lt;env&gt;.json</code></td>
+<td>Same, for a specific board environment</td>
 </tr>
 </tbody>
 </table>

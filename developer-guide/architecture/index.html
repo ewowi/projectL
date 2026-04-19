@@ -1572,7 +1572,7 @@
   <a href="#statefulmodule-interface-audit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        StatefulModule virtual interface — audit (Sprint 5)
+        StatefulModule virtual interface — audit (Sprint 5, updated Sprint 7)
       
     </span>
   </a>
@@ -2214,6 +2214,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../development/release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 — Platform Reach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -2228,10 +2256,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
         
           
-          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
             
   
   
@@ -2249,8 +2277,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2669,7 +2697,7 @@
   <a href="#statefulmodule-interface-audit" class="md-nav__link">
     <span class="md-ellipsis">
       
-        StatefulModule virtual interface — audit (Sprint 5)
+        StatefulModule virtual interface — audit (Sprint 5, updated Sprint 7)
       
     </span>
   </a>
@@ -3094,11 +3122,11 @@
 </ul>
 <p><strong>ModuleManager three-pass <code>setup()</code>:</strong></p>
 <ol>
-<li><strong>Create</strong> — parse <code>state/modulemanager.json</code>; for each entry call <code>TypeRegistry::create(type)</code> then <code>setProps(props)</code>.</li>
+<li><strong>Create</strong> — parse <code>state/modulemanager.json</code>; for each entry call <code>TypeRegistry::create(type)</code> then <code>setProps(props)</code>. The base class stashes all prop values into <code>pendingProps_</code>.</li>
 <li><strong>Wire</strong> — resolve <code>"inputs"</code> references by id; call <code>setInput(key, sourceModule)</code> for each connection.</li>
-<li><strong>State + register</strong> — load <code>state/&lt;id&gt;.json</code> if present (calls <code>loadState()</code>), then <code>scheduler.add()</code>.</li>
+<li><strong>State + register</strong> — load <code>state/&lt;id&gt;.json</code> if present (calls <code>loadState()</code>, which merges saved values into <code>pendingProps_</code>), then <code>scheduler.add()</code> (which calls <code>runSetup()</code> → <code>setup()</code> → each <code>addControl()</code> drains and applies the matching pending value → <code>pendingProps_</code> cleared).</li>
 </ol>
-<p><code>teardown()</code> serialises each module's state to <code>state/&lt;id&gt;.json</code> (via <code>saveState()</code>).</p>
+<p><code>teardown()</code> serialises each module's state to <code>state/&lt;id&gt;.json</code> (via <code>saveState()</code>, which iterates all registered <code>ControlDescriptor</code>s automatically).</p>
 <p><strong>Config file format</strong> (<code>state/modulemanager.json</code>): a JSON object with a <code>"modules"</code> array. Each entry has <code>"id"</code>, <code>"type"</code>, optional <code>"props"</code>, optional <code>"inputs"</code> (data-flow wiring by module id), optional <code>"parent_id"</code>, and optional <code>"core"</code>. Array order is the scheduler execution order. The file is written automatically on first structural change and on shutdown.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">&quot;modules&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 <span class="w">  </span><span class="p">{</span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;producer1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EffectsLayer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;core&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">}},</span>
@@ -3177,12 +3205,13 @@
 </ul>
 <p><strong>Why the split matters.</strong> Mixing the two leads to the constructor-argument trap: "just pass it in." Constructor arguments cannot be the source of either kind of value, because at boot the runtime does not yet know which Modules will exist. Both controls and data-flow inputs must be settable on an already-constructed object. That is why Modules are default-constructible.</p>
 <p><strong>Lifecycle.</strong> The ModuleManager constructs each Module, then injects controls (from the persisted config or defaults), then wires data-flow inputs (resolving Layer references), then calls <code>setup()</code>. By the time <code>setup()</code> runs, every input the Module declared is in place.</p>
-<p><strong>Declaration.</strong> Each Module declares its controls and data-flow inputs by overriding methods on <code>StatefulModule</code> (<a href="https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h"><code>src/core/StatefulModule.h</code></a>):</p>
+<p><strong>Declaration.</strong> Controls and data-flow inputs are declared through two mechanisms on <code>StatefulModule</code> (<a href="https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h"><code>src/core/StatefulModule.h</code></a>):</p>
 <table>
 <thead>
 <tr>
 <th>Method</th>
 <th>Called by</th>
+<th>Module author overrides?</th>
 <th>Purpose</th>
 </tr>
 </thead>
@@ -3190,25 +3219,38 @@
 <tr>
 <td><code>setProps(JsonObjectConst)</code></td>
 <td>ModuleManager, before <code>setup()</code></td>
-<td>Inject construction-time parameters from the <code>"props"</code> field</td>
+<td><strong>No</strong> — base class handles it</td>
+<td>Stashes all key-value pairs into <code>pendingProps_</code>; <code>addControl()</code> applies them at registration time</td>
 </tr>
 <tr>
 <td><code>setInput(key, Module*)</code></td>
 <td>ModuleManager, before <code>setup()</code></td>
-<td>Wire a named data-flow input (e.g. <code>"layer"</code> → <code>EffectsLayer*</code>)</td>
+<td><strong>Yes, to store the pointer</strong></td>
+<td>Wire a named data-flow input (e.g. <code>"layer"</code> → <code>EffectsLayer*</code>); carries a <code>Module*</code>, not a scalar — cannot go through <code>addControl()</code></td>
 </tr>
 <tr>
 <td><code>loadState(JsonObjectConst)</code></td>
 <td>ModuleManager, before <code>setup()</code></td>
-<td>Restore persisted controls from <code>state/&lt;id&gt;.json</code></td>
+<td><strong>No</strong> — base class handles it</td>
+<td>Merges persisted values into <code>pendingProps_</code> (overwriting stashed props); <code>addControl()</code> applies them</td>
 </tr>
 <tr>
 <td><code>saveState(JsonObject)</code></td>
 <td>ModuleManager, on <code>teardown()</code></td>
-<td>Serialise current controls to <code>state/&lt;id&gt;.json</code></td>
+<td><strong>No</strong> — base class handles it</td>
+<td>Iterates all registered <code>ControlDescriptor</code>s and writes current field values automatically</td>
 </tr>
 </tbody>
 </table>
+<p><strong>The rule that replaces all three prop/state overrides: register a control before you use its field in <code>setup()</code>.</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1">// The new paradigm — no setProps / loadState / saveState overrides needed</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">addControl</span><span class="p">(</span><span class="n">speed_</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;speed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;slider&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">);</span><span class="w">  </span><span class="c1">// pending prop/state applied here</span>
+<span class="w">    </span><span class="n">buildTable_</span><span class="p">();</span><span class="w">                                   </span><span class="c1">// speed_ is now correct</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>addControl()</code> drains the matching pending value (from props or saved state) into the backing field at registration time. After <code>runSetup()</code> completes, <code>pendingProps_</code> is cleared to release memory.</p>
+<p>Modules that have array-valued props (e.g. <code>"start": [x, y, z]</code>) or side-effect logic on load may still override <code>setProps</code> or <code>loadState</code> — they call <code>StatefulModule::setProps(props)</code> for the generic path and handle the special case themselves. This is the exception, not the rule.</p>
 <p><strong>Access.</strong> Inside <code>loop()</code>, controls are read through plain class fields (e.g. <code>frequency_</code>), not through JSON lookups. This keeps the hot path free of allocation and map traversal.</p>
 <h3 id="control-declaration-and-direct-pointer-access">Control Declaration and Direct-pointer Access<a class="headerlink" href="#control-declaration-and-direct-pointer-access" title="Permanent link">&para;</a></h3>
 <p>Adapted from MoonLight's <code>addControl</code> / <code>updateControl</code> pattern, projectMM uses <strong>direct-pointer binding</strong> to eliminate per-tick JSON lookups:</p>
@@ -3222,77 +3264,77 @@
 - Control metadata (label, min, max, type) lives only in the schema; it is not duplicated alongside the field.
 - <code>saveState</code> / <code>loadState</code> iterate the registered control descriptors automatically, so modules do not manage serialisation by hand.</p>
 <p><strong>Debounce and write coalescing.</strong> Slider drags produce many rapid <code>setControl</code> calls. Writing a JSON file per call would wear flash. The debounce timer lives in <strong>ModuleManager</strong> — after each <code>setControl</code> the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call.</p>
-<h3 id="statefulmodule-interface-audit">StatefulModule virtual interface — audit (Sprint 5)<a class="headerlink" href="#statefulmodule-interface-audit" title="Permanent link">&para;</a></h3>
-<p>Every virtual on <code>StatefulModule</code> was audited against concrete module implementations to identify dead weight. Summary:</p>
+<h3 id="statefulmodule-interface-audit">StatefulModule virtual interface — audit (Sprint 5, updated Sprint 7)<a class="headerlink" href="#statefulmodule-interface-audit" title="Permanent link">&para;</a></h3>
+<p>Every virtual on <code>StatefulModule</code> was audited against concrete module implementations to identify dead weight. Updated in Sprint 7 to reflect the new <code>pendingProps_</code> paradigm:</p>
 <table>
 <thead>
 <tr>
 <th>Virtual</th>
 <th>Default</th>
-<th>Overridden by</th>
+<th>Module authors override?</th>
 <th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>setProps()</code></td>
-<td>no-op</td>
-<td>EffectsLayer, GridLayout, SineEffect, Ripples, Lines, BrightnessMod</td>
-<td>Widely used — keep</td>
+<td>stash into <code>pendingProps_</code></td>
+<td><strong>No</strong> (exception: array-valued props or dimension side effects)</td>
+<td>Base stashes; <code>addControl()</code> applies. No concrete module needs this override.</td>
 </tr>
 <tr>
 <td><code>setInput()</code></td>
 <td>no-op</td>
-<td>EffectsLayer, DriverLayer, BrightnessMod, PreviewModule, SineEffect</td>
-<td>Widely used — keep</td>
+<td><strong>Yes</strong> — to store a <code>Module*</code> pointer</td>
+<td>Carries a module reference, not a scalar; cannot go through <code>addControl()</code>. Every wired module overrides this.</td>
 </tr>
 <tr>
 <td><code>loadState()</code> / <code>saveState()</code></td>
-<td>no-op</td>
-<td>GridLayout, SineEffect, WifiSta, WifiAp, Network, SystemStatus</td>
-<td>Core persistence — keep</td>
+<td>stash / auto-iterate controls</td>
+<td><strong>No</strong> (exception: load-time side effects)</td>
+<td>Base handles both directions automatically. No concrete module needs these overrides.</td>
 </tr>
 <tr>
 <td><code>onUpdate()</code></td>
 <td>no-op</td>
-<td>GridLayout (live resize), SineEffect (derived LUT)</td>
-<td>Targeted use — keep</td>
+<td>Targeted use</td>
+<td>GridLayout (live resize), EffectsLayer (recompute dims)</td>
 </tr>
 <tr>
 <td><code>onSizeChanged()</code></td>
 <td>no-op</td>
 <td>EffectsLayer (reallocates on driver resize)</td>
-<td>Single concrete use — keep; Sprint 6 will add more</td>
+<td>Fired by DriverLayer after it finalises its own buffer size</td>
 </tr>
 <tr>
 <td><code>onChildrenReady()</code></td>
 <td>no-op</td>
 <td>DriverLayer (allocates after layout extent is known)</td>
-<td>Correct hook — keep</td>
+<td>Correct hook — called by <code>runSetup()</code> after all children finish</td>
 </tr>
 <tr>
 <td><code>fillSystemJson()</code></td>
 <td>no-op</td>
-<td>SystemStatusModule (contributes metrics to <code>/api/system</code>)</td>
-<td>Single concrete use — keep</td>
+<td>SystemStatusModule only</td>
+<td>Contributes metrics to <code>/api/system</code></td>
 </tr>
 <tr>
 <td><code>isPermanent()</code></td>
 <td>false</td>
 <td>SystemStatusModule, ModuleManager</td>
-<td>Keep; used by REST to block deletion</td>
+<td>Used by REST to block deletion</td>
 </tr>
 <tr>
 <td><code>snapshot()</code></td>
 <td>false</td>
 <td>DriverLayer (binary pixel frame for WebSocket)</td>
-<td>Keep; essential for preview</td>
+<td>Essential for WebGL preview</td>
 </tr>
 <tr>
 <td><code>healthReport()</code></td>
 <td>empty</td>
 <td>SineEffect, PreviewModule, DriverLayer, WifiSta, WifiAp</td>
-<td>Keep; drives automated testing</td>
+<td>Drives automated testing</td>
 </tr>
 <tr>
 <td><code>tags()</code></td>
@@ -3308,7 +3350,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Conclusion:</strong> <code>tags()</code> and <code>dim()</code> are the only virtuals with no concrete overrides. They are intentionally kept — both are reserved for the add-module picker UI (Sprint 8+) where effects can declare their emoji tags and their minimum grid dimensionality. Removing them now would require re-adding them within one or two sprints. Every other virtual is overridden by at least one concrete module and earns its place.</p>
+<p><strong>Sprint 7 conclusion:</strong> <code>setProps</code>, <code>loadState</code>, and <code>saveState</code> no longer need to be overridden by any concrete module. The base class handles all three for all modules via <code>pendingProps_</code> and <code>ControlDescriptor</code> iteration. <code>setInput</code> remains the only lifecycle hook that module authors routinely override — it wires a <code>Module*</code> reference that cannot go through the scalar <code>addControl()</code> path.</p>
 <hr />
 <h2 id="module-footprint-and-scalability">Module Footprint and Scalability<a class="headerlink" href="#module-footprint-and-scalability" title="Permanent link">&para;</a></h2>
 <p>The system is designed to host <strong>many modules simultaneously</strong> — a production light rig may have 20–100 active modules. Footprint decisions made at module count = 7 must still be correct at module count = 100.</p>

@@ -1496,10 +1496,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#full-pattern-controls-state-and-inputs" class="md-nav__link">
+  <a href="#full-pattern-controls-and-inputs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Full pattern — controls, state, and inputs
+        Full pattern — controls and inputs
       
     </span>
   </a>
@@ -1573,10 +1573,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#setprops-for-construction-time-parameters" class="md-nav__link">
+  <a href="#props-and-state-automatic-via-addcontrol" class="md-nav__link">
     <span class="md-ellipsis">
       
-        setProps for construction-time parameters
+        Props and state — automatic via addControl()
       
     </span>
   </a>
@@ -1864,6 +1864,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../development/release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 — Platform Reach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -1878,10 +1906,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_6" >
         
           
-          <label class="md-nav__link" for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_4_6" id="__nav_4_6_label" tabindex="0">
             
   
   
@@ -1899,8 +1927,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4_5">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_6">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2215,10 +2243,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#full-pattern-controls-state-and-inputs" class="md-nav__link">
+  <a href="#full-pattern-controls-and-inputs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Full pattern — controls, state, and inputs
+        Full pattern — controls and inputs
       
     </span>
   </a>
@@ -2292,10 +2320,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#setprops-for-construction-time-parameters" class="md-nav__link">
+  <a href="#props-and-state-automatic-via-addcontrol" class="md-nav__link">
     <span class="md-ellipsis">
       
-        setProps for construction-time parameters
+        Props and state — automatic via addControl()
       
     </span>
   </a>
@@ -2357,8 +2385,8 @@
 <p><strong>category()</strong> should be one of <code>"effect"</code>, <code>"modifier"</code>, <code>"layout"</code>, <code>"driver"</code>, <code>"layer"</code>, <code>"system"</code>. It controls the UI group and the folder where the header lives (see <a href="#step-1-create-the-header">Step 1</a>).</p>
 </blockquote>
 <hr />
-<h2 id="full-pattern-controls-state-and-inputs">Full pattern — controls, state, and inputs<a class="headerlink" href="#full-pattern-controls-state-and-inputs" title="Permanent link">&para;</a></h2>
-<p>Most modules also manage controls and persistence:</p>
+<h2 id="full-pattern-controls-and-inputs">Full pattern — controls and inputs<a class="headerlink" href="#full-pattern-controls-and-inputs" title="Permanent link">&para;</a></h2>
+<p>Most modules manage controls and data-flow inputs:</p>
 <div class="highlight"><pre><span></span><code><span class="cp">#pragma once</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/StatefulModule.h&quot;</span>
 
@@ -2367,19 +2395,16 @@
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">name</span><span class="p">()</span><span class="w">     </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;MyModule&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 <span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">category</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;effect&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 
-<span class="w">    </span><span class="c1">// Called with props from modulemanager.json before setup().</span>
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setProps</span><span class="p">(</span><span class="n">JsonObjectConst</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="n">speed_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span>
-<span class="w">    </span><span class="p">}</span>
-
-<span class="w">    </span><span class="c1">// Called to wire data-flow inputs (e.g. a EffectsLayer).</span>
+<span class="w">    </span><span class="c1">// Called to wire data-flow inputs (e.g. an EffectsLayer).</span>
+<span class="w">    </span><span class="c1">// Only setInput() needs to be overridden — props and state are handled automatically.</span>
 <span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
 <span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;layer&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
 <span class="w">            </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">EffectsLayer</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">src</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 
 <span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setup</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="n">clearControls</span><span class="p">();</span><span class="w">  </span><span class="c1">// required when setup() may be called more than once (hot-reload)</span>
+<span class="w">        </span><span class="c1">// Register controls before using their fields.</span>
+<span class="w">        </span><span class="c1">// Any pending prop or saved state value is applied here by addControl().</span>
 <span class="w">        </span><span class="n">addControl</span><span class="p">(</span><span class="n">speed_</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;speed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;slider&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">);</span>
 <span class="w">    </span><span class="p">}</span>
 
@@ -2391,9 +2416,6 @@
 <span class="w">        </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
 <span class="w">    </span><span class="p">}</span>
 
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loadState</span><span class="p">(</span><span class="n">JsonObjectConst</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">speed_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">saveState</span><span class="p">(</span><span class="n">JsonObject</span><span class="w"> </span><span class="n">s</span><span class="p">)</span><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">s</span><span class="p">[</span><span class="s">&quot;speed&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">speed_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-
 <span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">classSize</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="o">*</span><span class="k">this</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
 
 <span class="k">private</span><span class="o">:</span>
@@ -2402,10 +2424,11 @@
 <span class="p">};</span>
 </code></pre></div>
 <p><strong>Rules:</strong>
-- Default constructor only — no arguments. Config arrives via <code>setProps()</code> / <code>setInput()</code>.
+- Default constructor only — no arguments. Config arrives via <code>setInput()</code> and controls.
 - All memory allocated in <code>setup()</code>, freed in <code>teardown()</code>.
 - No allocations or blocking calls in <code>loop()</code>.
-- Call <code>clearControls()</code> at the start of <code>setup()</code> to support hot-reload.</p>
+- <strong>Register a control before you use its field in <code>setup()</code>.</strong> <code>addControl()</code> applies any pending prop or saved state value at registration time — so the field is correct when the next line of <code>setup()</code> runs.
+- Do <strong>not</strong> override <code>setProps</code>, <code>loadState</code>, or <code>saveState</code> — the base class handles all three automatically.</p>
 <hr />
 <h2 id="optional-metadata">Optional metadata<a class="headerlink" href="#optional-metadata" title="Permanent link">&para;</a></h2>
 <p>Override these to enable UI filtering and future dimension validation:</p>
@@ -2485,14 +2508,21 @@
 </code></pre></div>
 <p>Or use the <strong>+</strong> button in the frontend UI. The module appears immediately and its state is persisted to <code>state/my1.json</code>.</p>
 <hr />
-<h2 id="setprops-for-construction-time-parameters"><code>setProps</code> for construction-time parameters<a class="headerlink" href="#setprops-for-construction-time-parameters" title="Permanent link">&para;</a></h2>
-<p>Props are set before <code>setup()</code> and are not user-editable. Use them for fixed parameters like buffer dimensions:</p>
-<div class="highlight"><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">setProps</span><span class="p">(</span><span class="n">JsonObjectConst</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">width_</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s">&quot;width&quot;</span><span class="p">]</span><span class="w">  </span><span class="o">|</span><span class="w"> </span><span class="n">width_</span><span class="p">;</span>
-<span class="w">    </span><span class="n">height_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">[</span><span class="s">&quot;height&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">height_</span><span class="p">;</span>
+<h2 id="props-and-state-automatic-via-addcontrol">Props and state — automatic via <code>addControl()</code><a class="headerlink" href="#props-and-state-automatic-via-addcontrol" title="Permanent link">&para;</a></h2>
+<p>Props (from <code>modulemanager.json</code>) and saved state (from <code>state/&lt;id&gt;.json</code>) are applied automatically. You do not need to override <code>setProps</code>, <code>loadState</code>, or <code>saveState</code>.</p>
+<p>The framework calls <code>setProps</code> and <code>loadState</code> before <code>setup()</code> runs. Both stash their values into a pending store. When you call <code>addControl(speed_, "speed", ...)</code> in <code>setup()</code>, the framework immediately applies any stashed value for <code>"speed"</code> to <code>speed_</code>. After <code>setup()</code> completes, the pending store is cleared.</p>
+<p><code>saveState</code> is handled the same way: the base class iterates all registered controls and writes their current field values automatically on teardown.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// No overrides needed — this is handled by the base class:</span>
+<span class="c1">//   setProps  → stashes into pendingProps_</span>
+<span class="c1">//   loadState → merges into pendingProps_ (overrides props)</span>
+<span class="c1">//   saveState → iterates ControlDescriptors, writes each field value</span>
+
+<span class="c1">// Just register controls in setup() — values are already correct:</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">addControl</span><span class="p">(</span><span class="n">speed_</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;speed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;slider&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">255</span><span class="p">);</span><span class="w">  </span><span class="c1">// applies stashed value here</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>Props are stored in <code>state/modulemanager.json</code> and restored on every boot.</p>
+<p>The only exception is array-valued props (e.g. <code>"start": [x, y, z]</code>) or props that trigger side effects. In those cases, override <code>setProps</code> and call <code>StatefulModule::setProps(props)</code> for the generic path, then handle the special case.</p>
 <hr />
 <h2 id="setinput-for-data-flow-wiring"><code>setInput</code> for data-flow wiring<a class="headerlink" href="#setinput-for-data-flow-wiring" title="Permanent link">&para;</a></h2>
 <p>If your module reads from another module (e.g. a <code>EffectsLayer</code>), override <code>setInput</code>:</p>
