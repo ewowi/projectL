@@ -72,12 +72,6 @@ Compiling .pio/build/esp32dev/src/core/Scheduler.cpp.o
 Compiling .pio/build/esp32dev/src/core/TypeRegistry.cpp.o
 Compiling .pio/build/esp32dev/src/main.cpp.o
 Compiling .pio/build/esp32dev/src/modules/ModuleRegistrations.cpp.o
-Building .pio/build/esp32dev/bootloader.bin
-esptool v5.1.2
-Creating ESP32 image...
-Merged 2 ELF sections.
-Successfully created ESP32 image.
-Generating partitions .pio/build/esp32dev/partitions.bin
 Compiling .pio/build/esp32dev/FrameworkArduino/ColorFormat.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/Esp.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/FirmwareMSC.cpp.o
@@ -104,12 +98,12 @@ Compiling .pio/build/esp32dev/FrameworkArduino/chip-debug-report.cpp.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-adc.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-bt.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-cpu.c.o
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
 In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
                  from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-bt.c:30:
 /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
    18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
       |         ^~~~~~~
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-dac.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-gpio.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-hosted.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-i2c-ng.c.o
@@ -120,12 +114,12 @@ Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-log-wrapper.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-matrix.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-misc.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-periman.c.o
+Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
 In file included from /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/esp_bt.h:16,
                  from /Users/ewoud/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-misc.c:29:
 /Users/ewoud/.platformio/packages/framework-arduinoespressif32-libs/esp32/include/bt/include/esp32/include/../../../../controller/esp32/esp_bredr_cfg.h:18:9: note: '#pragma message: BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)'
    18 | #pragma message ("BT: forcing BR/EDR max sync conn eff to 1 (Bluedroid HFP requires SCO/eSCO)")
       |         ^~~~~~~
-Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-psram.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rgb-led.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-rmt.c.o
 Compiling .pio/build/esp32dev/FrameworkArduino/esp32-hal-sigmadelta.c.o
@@ -152,10 +146,10 @@ Linking .pio/build/esp32dev/firmware.elf
 ┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
 ┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
 ┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ Flash Code          │       802708 │          │                │               │
-│    .text            │       802708 │          │                │               │
-│ Flash Data          │       250596 │          │                │               │
-│    .rodata          │       250340 │          │                │               │
+│ Flash Code          │       804172 │          │                │               │
+│    .text            │       804172 │          │                │               │
+│ Flash Data          │       250740 │          │                │               │
+│    .rodata          │       250484 │          │                │               │
 │    .appdesc         │          256 │          │                │               │
 │ IRAM                │        83983 │    64.07 │          47089 │        131072 │
 │    .text            │        82955 │    63.29 │                │               │
@@ -164,13 +158,13 @@ Linking .pio/build/esp32dev/firmware.elf
 │    .data            │        24440 │    19.62 │                │               │
 │    .bss             │        22152 │    17.78 │                │               │
 └─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
-Total image size: 1161727 bytes (.bin may be padded larger)
+Total image size: 1163335 bytes (.bin may be padded larger)
 Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
 Retrieving maximum program size .pio/build/esp32dev/firmware.elf
 Checking size .pio/build/esp32dev/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
 RAM:   [=         ]  14.2% (used 46592 bytes from 327680 bytes)
-Flash: [========= ]  88.6% (used 1161471 bytes from 1310720 bytes)
+Flash: [========= ]  88.7% (used 1163079 bytes from 1310720 bytes)
 Building .pio/build/esp32dev/firmware.bin
 esptool v5.1.2
 Creating ESP32 image...
@@ -178,9 +172,9 @@ Merged 2 ELF sections.
 Successfully created ESP32 image.
 copy_firmware([".pio/build/esp32dev/firmware.bin"], [".pio/build/esp32dev/firmware.elf"])
 [copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
-========================= [SUCCESS] Took 17.30 seconds =========================
+========================= [SUCCESS] Took 18.89 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32dev       SUCCESS   00:00:17.297
-========================= 1 succeeded in 00:00:17.297 =========================
+esp32dev       SUCCESS   00:00:18.888
+========================= 1 succeeded in 00:00:18.888 =========================

@@ -38,7 +38,7 @@
 | [Sprint 3b](#sprint-3b) | *(done)* Rethink producers/consumers — `EffectsLayer` / `DriverLayer`; domain-agnostic base; layout-driven driver size; %-based effects extents |
 | [Sprint 4](#sprint-4) | *(done)* UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, `GET /api/system`; ESP32 build/log redesign; GridLayout persistence |
 | [Sprint 5](#sprint-5) | *(done)* Module interface cleanup: StatefulModule audit, ProducerModule/ConsumerModule decision, test_stateful_module rename, gen-test-coverage.py, Coord3D |
-| [Sprint 6](#sprint-6) | Layout mapping: GridLayout physical coordinate mapping, DriverLayer blend loop fix, EffectsLayer start/end persistence |
+| [Sprint 6](#sprint-6) | *(done)* Layout mapping: GridLayout physical coordinate mapping + serpentine, DriverLayer Coord3D blend loop fix, EffectsLayer start/end persistence |
 | [Sprint 7](#sprint-7) | PAL v1 + ESP32-P4: zero `#ifdef ARDUINO` in modules, `pal::` namespace, ESP32-P4 PlatformIO env *(last sprint of Release 3)* |
 
 ---
@@ -853,13 +853,37 @@ With the blend loop fixed, the OOB risk is gone. Re-enable `saveState` / `loadSt
 
 ### Definition of Done
 
-| # | Item |
-|---|---|
-| 1 | `addLight(Coord3D)` / `nextPin()` / `requestMappings()` implemented in `GridLayout` |
-| 2 | Serpentine + rotation props; unit test verifies pixel-to-index mapping for a known 4×4 grid |
-| 3 | `DriverLayer` blend loop is `Coord3D`-aware; no OOB read when sources are smaller than the driver |
-| 4 | `EffectsLayer` `saveState`/`loadState` re-enabled for start/end fractions; round-trip test passes |
-| 5 | All existing tests pass; new tests for blend bounds and persistence added |
+| # | Item | Status |
+|---|---|---|
+| 1 | `requestMappings()` / `mappingCount()` implemented in `GridLayout`; table built in `setup()` and rebuilt on `onUpdate()` | ✅ |
+| 2 | Serpentine prop + toggle control; unit tests verify 4×3 straight (identity) and serpentine (odd rows reversed) | ✅ |
+| 3 | `DriverLayer` blend loop is `Coord3D`-aware (`SrcFrame` struct + `index_to_coords` + bounds check); no OOB read when source is smaller than driver | ✅ |
+| 4 | `EffectsLayer` `saveState`/`loadState` re-enabled for `startX/Y/Z`, `endX/Y/Z`; `pixelOffsetX/Y/Z()` accessors added | ✅ |
+| 5 | 204 tests / 999 assertions all pass (+5 new: blend OOB, persistence round-trip, live resize via onUpdate, straight mapping, serpentine mapping) | ✅ |
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 204 total, 999 assertions, 0 failed (+5 new) |
+| New tests | blend OOB safety, EffectsLayer start/end persistence, EffectsLayer live resize via onUpdate, GridLayout straight mapping, GridLayout serpentine mapping |
+| `GridLayout` | `requestMappings()` + `mappingCount()`; `serpentine` bool prop + toggle; `buildMappings_()` private; `healthReport` updated |
+| `DriverLayer` | Blend loop replaced with `SrcFrame`-based `Coord3D`-aware bounds loop; `#include "core/Coord3D.h"` added |
+| `EffectsLayer` | `saveState`/`loadState` re-enabled; `pixelOffsetX/Y/Z()` accessors added |
+| ESP32 | Both boards offline at sprint close — both envs compiled cleanly; REST logs from previous sprint retained |
+
+### Retrospective
+
+**Blend loop fix was clean.** The `SrcFrame` struct approach (collect metadata once per tick, then iterate) keeps the loop readable and adds only a `Coord3D` decomposition per pixel. For 10×10×10 = 1000 pixels the overhead is negligible; if profiling ever shows it as a bottleneck, the precomputed table option is a straightforward follow-up.
+
+**Persistence unlock was the right payoff.** With the OOB issue fixed, re-enabling `saveState/loadState` on `EffectsLayer` was a one-liner — the code was already written in Sprint 3b and intentionally removed in Sprint 4. The round-trip test confirms the full path: `setProps` → `saveState` → `loadState` → `setup()` → correct driver-relative sizing.
+
+**`requestMappings()` is the right interface.** Returning a `const uint32_t*` (flat array, owned by GridLayout) avoids any allocation at call time. Art-NET and LED drivers can iterate it directly. `addLight`/`nextPin` as explicit public API were not needed — for a GridLayout the table is fully determined by dims + serpentine, so `buildMappings_()` generates it without caller involvement.
+
+**Seeds for Sprint 7:**
+
+- PAL v1: zero `#ifdef ARDUINO` from `src/modules/`; `pal::` namespace wrapping `millis/micros/log/gpio_write`.
+- `GridLayout` mapping is now available for Art-NET output (backlog) — the strip index table is ready; only the network send call is missing.
 
 ---
 

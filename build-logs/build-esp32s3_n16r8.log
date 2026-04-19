@@ -72,12 +72,6 @@ Compiling .pio/build/esp32s3_n16r8/src/core/Scheduler.cpp.o
 Compiling .pio/build/esp32s3_n16r8/src/core/TypeRegistry.cpp.o
 Compiling .pio/build/esp32s3_n16r8/src/main.cpp.o
 Compiling .pio/build/esp32s3_n16r8/src/modules/ModuleRegistrations.cpp.o
-Building .pio/build/esp32s3_n16r8/bootloader.bin
-esptool v5.1.2
-Creating ESP32S3 image...
-Merged 2 ELF sections.
-Successfully created ESP32S3 image.
-Generating partitions .pio/build/esp32s3_n16r8/partitions.bin
 Compiling .pio/build/esp32s3_n16r8/FrameworkArduino/ColorFormat.c.o
 Compiling .pio/build/esp32s3_n16r8/FrameworkArduino/Esp.cpp.o
 Compiling .pio/build/esp32s3_n16r8/FrameworkArduino/FirmwareMSC.cpp.o
@@ -142,10 +136,10 @@ Linking .pio/build/esp32s3_n16r8/firmware.elf
 ┏━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
 ┃ Memory Type/Section ┃ Used [bytes] ┃ Used [%] ┃ Remain [bytes] ┃ Total [bytes] ┃
 ┡━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
-│ Flash Code          │       791152 │          │                │               │
-│    .text            │       791152 │          │                │               │
-│ Flash Data          │       258956 │          │                │               │
-│    .rodata          │       258700 │          │                │               │
+│ Flash Code          │       792540 │          │                │               │
+│    .text            │       792540 │          │                │               │
+│ Flash Data          │       259116 │          │                │               │
+│    .rodata          │       258860 │          │                │               │
 │    .appdesc         │          256 │          │                │               │
 │ DIRAM               │       108827 │    31.84 │         232933 │        341760 │
 │    .text            │        62867 │     18.4 │                │               │
@@ -155,13 +149,13 @@ Linking .pio/build/esp32s3_n16r8/firmware.elf
 │    .text            │        15356 │    93.73 │                │               │
 │    .vectors         │         1028 │     6.27 │                │               │
 └─────────────────────┴──────────────┴──────────┴────────────────┴───────────────┘
-Total image size: 1152487 bytes (.bin may be padded larger)
+Total image size: 1154035 bytes (.bin may be padded larger)
 Note: The reported total sizes may be smaller than those in the technical reference manual due to reserved memory and application configuration. The total flash size available for the application is not included by default, as it cannot be reliably determined due to the presence of other data like the bootloader, partition table, and application partition size.
 Retrieving maximum program size .pio/build/esp32s3_n16r8/firmware.elf
 Checking size .pio/build/esp32s3_n16r8/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
 RAM:   [=         ]  14.0% (used 45960 bytes from 327680 bytes)
-Flash: [===       ]  27.5% (used 1152231 bytes from 4194304 bytes)
+Flash: [===       ]  27.5% (used 1153779 bytes from 4194304 bytes)
 Building .pio/build/esp32s3_n16r8/firmware.bin
 esptool v5.1.2
 Creating ESP32S3 image...
@@ -169,9 +163,9 @@ Merged 2 ELF sections.
 Successfully created ESP32S3 image.
 copy_firmware([".pio/build/esp32s3_n16r8/firmware.bin"], [".pio/build/esp32s3_n16r8/firmware.elf"])
 [copy_firmware] /Users/ewoud/Developer/GitHub/ewowi/projectMM/build/esp32/projectMM-1.1.0.bin
-========================= [SUCCESS] Took 19.95 seconds =========================
+========================= [SUCCESS] Took 19.64 seconds =========================
 
 Environment    Status    Duration
 -------------  --------  ------------
-esp32s3_n16r8  SUCCESS   00:00:19.955
-========================= 1 succeeded in 00:00:19.955 =========================
+esp32s3_n16r8  SUCCESS   00:00:19.637
+========================= 1 succeeded in 00:00:19.637 =========================

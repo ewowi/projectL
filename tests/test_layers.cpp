@@ -350,5 +350,144 @@ TEST_CASE("GridLayout - saveState/loadState round-trips width/height/depth") {
     g2.teardown();
 }
 
-// EffectsLayer start/end fractions are intentionally NOT persisted (see EffectsLayer.h).
-// No saveState/loadState test — persistence deferred to Sprint 6.
+// ---- Sprint 6: blend loop bounds + EffectsLayer persistence + GridLayout mapping ----
+
+TEST_CASE("DriverLayer - partial EffectsLayer (startX=0.5) does not OOB blend") {
+    // Driver is 10×10×1; effects covers right half (x: 5..9, width=5).
+    // Before Sprint 6 this caused an out-of-bounds read; now the blend loop
+    // uses Coord3D bounds checking so only valid source pixels are read.
+    DriverLayer  driver(10, 10, 1);
+    EffectsLayer effects;
+
+    JsonDocument doc;
+    doc["start"][0] = 0.5f; doc["start"][1] = 0.0f; doc["start"][2] = 0.0f;
+    doc["end"][0]   = 1.0f; doc["end"][1]   = 1.0f; doc["end"][2]   = 1.0f;
+    effects.setProps(doc.as<JsonObjectConst>());
+
+    driver.addSource(&effects);
+    driver.setup();   // notifySources_() → effects.onSizeChanged(10,10,1)
+    effects.setup();  // width_=5, height_=10, depth_=1
+
+    REQUIRE(effects.width()  == 5);
+    REQUIRE(effects.height() == 10);
+    REQUIRE(effects.pixelOffsetX() == 5);
+
+    Channel* buf = effects.acquireWriteBuffer();
+    for (uint32_t i = 0; i < 5u * 10u; ++i)
+        buf->pixels[i] = {200, 100, 50};
+    effects.publish();
+
+    driver.loop();  // must not crash or read OOB
+
+    Channel* ch = driver.readyChannel();
+    REQUIRE(ch != nullptr);
+    // Driver pixel (0,0,0) — logical index 0 — is outside source extent → black.
+    CHECK(ch->pixels[0].r == 0);
+    // Driver pixel (5,0,0) — logical index 5 — is inside source extent → full color.
+    CHECK(ch->pixels[5].r == 200);
+    CHECK(ch->pixels[5].g == 100);
+    CHECK(ch->pixels[5].b == 50);
+
+    effects.teardown();
+    driver.teardown();
+}
+
+TEST_CASE("EffectsLayer - saveState/loadState round-trips start/end fractions") {
+    EffectsLayer effects;
+    JsonDocument doc;
+    doc["start"][0] = 0.25f; doc["start"][1] = 0.0f; doc["start"][2] = 0.0f;
+    doc["end"][0]   = 0.75f; doc["end"][1]   = 1.0f; doc["end"][2]   = 1.0f;
+    effects.setProps(doc.as<JsonObjectConst>());
+
+    JsonDocument saveDoc;
+    JsonObject saveObj = saveDoc.to<JsonObject>();
+    effects.saveState(saveObj);
+
+    CHECK(saveObj["startX"].as<float>() == doctest::Approx(0.25f));
+    CHECK(saveObj["endX"].as<float>()   == doctest::Approx(0.75f));
+    CHECK(saveObj["startY"].as<float>() == doctest::Approx(0.0f));
+    CHECK(saveObj["endY"].as<float>()   == doctest::Approx(1.0f));
+
+    // Restore into a fresh instance and verify sizing
+    EffectsLayer effects2;
+    effects2.loadState(saveObj);
+
+    DriverLayer driver(20, 10, 1);
+    driver.addSource(&effects2);
+    driver.setup();
+    effects2.setup();
+
+    CHECK(effects2.width()  == 10);   // (0.75 - 0.25) * 20 = 10
+    CHECK(effects2.height() == 10);
+    CHECK(effects2.pixelOffsetX() == 5);  // 0.25 * 20 = 5
+
+    effects2.teardown();
+    driver.teardown();
+}
+
+TEST_CASE("EffectsLayer - onUpdate resizes buffer when start/end slider changes") {
+    // Simulates a user dragging the startX slider from 0 → 0.5 at runtime.
+    // The EffectsLayer must immediately reallocate to the new extent.
+    DriverLayer  driver(20, 10, 1);
+    EffectsLayer effects;
+    effects.setInput("driver", &driver);
+    driver.addSource(&effects);
+    driver.setup();
+    effects.setup();
+
+    CHECK(effects.width() == 20);  // full width initially
+
+    // Simulate slider drag: setControl calls onUpdate internally.
+    JsonDocument v;
+    v.set(0.5f);
+    effects.setControl("startX", v.as<JsonVariantConst>());
+
+    CHECK(effects.width() == 10);         // (1.0 - 0.5) * 20 = 10
+    CHECK(effects.pixelOffsetX() == 10);  // 0.5 * 20 = 10
+
+    effects.teardown();
+    driver.teardown();
+}
+
+TEST_CASE("GridLayout - requestMappings straight (identity for non-serpentine)") {
+    GridLayout layout(4, 3, 1);
+    layout.setup();
+    const uint32_t* m = layout.requestMappings();
+    REQUIRE(m != nullptr);
+    REQUIRE(layout.mappingCount() == 12u);
+    // For a straight grid the mapping is identity: logical index == strip index.
+    for (uint32_t i = 0; i < 12u; ++i)
+        CHECK(m[i] == i);
+    layout.teardown();
+    CHECK(layout.requestMappings() == nullptr);
+}
+
+TEST_CASE("GridLayout - requestMappings serpentine reverses odd rows") {
+    // 4×3 grid, serpentine. Strip traversal order:
+    //   row 0 (even): x=0,1,2,3 → strip 0,1,2,3
+    //   row 1 (odd):  x=3,2,1,0 → strip 4,5,6,7
+    //   row 2 (even): x=0,1,2,3 → strip 8,9,10,11
+    GridLayout layout(4, 3, 1);
+    JsonDocument doc;
+    doc["serpentine"] = true;
+    layout.setProps(doc.as<JsonObjectConst>());
+    layout.setup();
+
+    const uint32_t* m = layout.requestMappings();
+    REQUIRE(m != nullptr);
+
+    // Row 0 (even): straight — logical (x,0,0) = x → strip x
+    CHECK(m[0] == 0u); CHECK(m[1] == 1u); CHECK(m[2] == 2u); CHECK(m[3] == 3u);
+
+    // Row 1 (odd, serpentine): logical (3,1,0)=7 → strip 4; (0,1,0)=4 → strip 7
+    CHECK(m[7] == 4u);   // pixel (3,1,0) is first in strip order for row 1
+    CHECK(m[6] == 5u);   // pixel (2,1,0)
+    CHECK(m[5] == 6u);   // pixel (1,1,0)
+    CHECK(m[4] == 7u);   // pixel (0,1,0) is last in strip order for row 1
+
+    // Row 2 (even): straight again
+    CHECK(m[8] == 8u); CHECK(m[9] == 9u); CHECK(m[10] == 10u); CHECK(m[11] == 11u);
+
+    layout.teardown();
+}
+

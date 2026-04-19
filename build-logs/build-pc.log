@@ -1,10 +1,4 @@
 [ 17%] Built target core
 [ 21%] Built target frontend_bundle
-[ 25%] Building CXX object CMakeFiles/projectMM.dir/src/main.cpp.o
-[ 28%] Building CXX object CMakeFiles/projectMM.dir/src/modules/ModuleRegistrations.cpp.o
-[ 32%] Linking CXX executable projectMM
 [ 32%] Built target projectMM
-[ 35%] Building CXX object tests/CMakeFiles/tests.dir/test_stateful_module.cpp.o
-[ 39%] Building CXX object tests/CMakeFiles/tests.dir/test_coord3d.cpp.o
-[ 42%] Linking CXX executable tests
 [100%] Built target tests

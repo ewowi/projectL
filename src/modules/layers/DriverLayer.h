@@ -5,6 +5,7 @@
 #include <cstring>
 #include <vector>
 #include "core/StatefulModule.h"
+#include "core/Coord3D.h"
 #include "core/Logger.h"
 #include "modules/layers/EffectsLayer.h"
 #include "modules/layouts/Layout.h"
@@ -105,18 +106,40 @@ public:
     void loop() override {
         if (!buffer_.pixels) return;
         const uint32_t npix = (uint32_t)width_ * height_ * depth_;
-        Channel* srcs[kMaxDriverSources];
-        uint8_t  nSrcs = 0;
+
+        // Collect per-source metadata once per tick (stack allocation, no heap).
+        struct SrcFrame {
+            Channel* ch;
+            uint16_t offX, offY, offZ;  // source origin in driver coordinate space
+            uint16_t w, h, d;           // source pixel extent
+        };
+        SrcFrame srcs[kMaxDriverSources];
+        uint8_t nSrcs = 0;
         for (uint8_t s = 0; s < sourceCount_; ++s) {
             Channel* ch = sources_[s]->readyChannel();
-            if (ch) srcs[nSrcs++] = ch;
+            if (!ch) continue;
+            srcs[nSrcs++] = {ch,
+                sources_[s]->pixelOffsetX(), sources_[s]->pixelOffsetY(), sources_[s]->pixelOffsetZ(),
+                sources_[s]->width(),        sources_[s]->height(),        sources_[s]->depth()};
         }
+
+        // Coord3D-aware blend: decompose each driver index into (x,y,z), check
+        // whether it falls within each source's sub-region, and read only valid pixels.
+        // This prevents OOB reads when an EffectsLayer covers a sub-region of the driver.
         for (uint32_t i = 0; i < npix; ++i) {
+            Coord3D dc = index_to_coords(i, width_, height_);
             uint32_t r = 0, g = 0, b = 0;
             for (uint8_t s = 0; s < nSrcs; ++s) {
-                r += srcs[s]->pixels[i].r;
-                g += srcs[s]->pixels[i].g;
-                b += srcs[s]->pixels[i].b;
+                const SrcFrame& sf = srcs[s];
+                if (dc.x < sf.offX || dc.x >= (uint16_t)(sf.offX + sf.w)) continue;
+                if (dc.y < sf.offY || dc.y >= (uint16_t)(sf.offY + sf.h)) continue;
+                if (dc.z < sf.offZ || dc.z >= (uint16_t)(sf.offZ + sf.d)) continue;
+                uint32_t si = coords_to_index(
+                    {(uint16_t)(dc.x - sf.offX), (uint16_t)(dc.y - sf.offY), (uint16_t)(dc.z - sf.offZ)},
+                    sf.w, sf.h);
+                r += sf.ch->pixels[si].r;
+                g += sf.ch->pixels[si].g;
+                b += sf.ch->pixels[si].b;
             }
             buffer_.pixels[i] = RGB{
                 (uint8_t)(r > 255 ? 255 : r),

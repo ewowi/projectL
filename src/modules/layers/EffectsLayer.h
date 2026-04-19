@@ -71,10 +71,24 @@ public:
     const char* name()     const override { return "EffectsLayer"; }
     const char* category() const override { return "layer"; }
 
-    // start/end fractions are intentionally NOT persisted: the DriverLayer blend
-    // loop reads sources by pixel index and does not handle sources smaller than
-    // the driver buffer. Restoring non-full extents causes an out-of-bounds read.
-    // Persistence can be added once Sprint 6 introduces coordinate-mapped blending.
+    // Persist start/end fractions so sub-region layers survive a reload.
+    // Safe since Sprint 6: the DriverLayer blend loop is now Coord3D-aware and
+    // performs an explicit bounds check before reading each source pixel.
+    void saveState(JsonObject state) const override {
+        if (!useDriverSize_) return;
+        state["startX"] = startX_; state["startY"] = startY_; state["startZ"] = startZ_;
+        state["endX"]   = endX_;   state["endY"]   = endY_;   state["endZ"]   = endZ_;
+    }
+    void loadState(JsonObjectConst state) override {
+        bool any = false;
+        if (!state["startX"].isNull()) { startX_ = state["startX"].as<float>(); any = true; }
+        if (!state["startY"].isNull()) { startY_ = state["startY"].as<float>(); any = true; }
+        if (!state["startZ"].isNull()) { startZ_ = state["startZ"].as<float>(); any = true; }
+        if (!state["endX"].isNull())   { endX_   = state["endX"].as<float>();   any = true; }
+        if (!state["endY"].isNull())   { endY_   = state["endY"].as<float>();   any = true; }
+        if (!state["endZ"].isNull())   { endZ_   = state["endZ"].as<float>();   any = true; }
+        if (any) useDriverSize_ = true;
+    }
 
     void setup() override {
         // Fractional sizing controls — only registered when driver-size mode is active.
@@ -93,6 +107,14 @@ public:
     }
 
     void loop() override {}
+
+    // Called by setControl() after any start/end slider changes.
+    // Recomputes pixel extent from the new fractions and reallocates the buffer.
+    void onUpdate(const char* /*key*/) override {
+        if (!isSetUp_) return;
+        computeDims_();
+        allocate_();
+    }
 
     void teardown() override {
         isSetUp_ = false;
@@ -117,6 +139,14 @@ public:
     uint16_t width()  const      { return width_; }
     uint16_t height() const      { return height_; }
     uint16_t depth()  const      { return depth_; }
+
+    // Offset of this layer's pixel (0,0,0) within the driver's coordinate space.
+    // For fixed-size layers (no driver sizing): always (0,0,0).
+    // For driver-sized sub-region layers: (startFrac * driverDim) per axis.
+    // Used by DriverLayer's Coord3D-aware blend loop for bounds checking.
+    uint16_t pixelOffsetX() const { return (useDriverSize_ && driverW_ > 0) ? (uint16_t)roundf(startX_ * driverW_) : 0; }
+    uint16_t pixelOffsetY() const { return (useDriverSize_ && driverH_ > 0) ? (uint16_t)roundf(startY_ * driverH_) : 0; }
+    uint16_t pixelOffsetZ() const { return (useDriverSize_ && driverD_ > 0) ? (uint16_t)roundf(startZ_ * driverD_) : 0; }
 
     Channel* acquireWriteBuffer() { return &buffers_[writeIdx_]; }
     Channel* readyChannel()       const { return ready_.load(); }

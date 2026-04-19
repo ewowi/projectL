@@ -1,6 +1,6 @@
 {
-  "total": 199,
-  "passed": 199,
+  "total": 204,
+  "passed": 204,
   "failed": 0,
   "cases": [
     {"name": "BrightnessModifierModule - setup registers frequency control", "suite": "", "status": "passed"},
@@ -97,6 +97,11 @@
     {"name": "EffectsLayer - resizes when driver resizes via onChildrenReady", "suite": "", "status": "passed"},
     {"name": "EffectsLayer - EffectsLayer before DriverLayer setup ordering", "suite": "", "status": "passed"},
     {"name": "GridLayout - saveState/loadState round-trips width/height/depth", "suite": "", "status": "passed"},
+    {"name": "DriverLayer - partial EffectsLayer (startX=0.5) does not OOB blend", "suite": "", "status": "passed"},
+    {"name": "EffectsLayer - saveState/loadState round-trips start/end fractions", "suite": "", "status": "passed"},
+    {"name": "EffectsLayer - onUpdate resizes buffer when start/end slider changes", "suite": "", "status": "passed"},
+    {"name": "GridLayout - requestMappings straight (identity for non-serpentine)", "suite": "", "status": "passed"},
+    {"name": "GridLayout - requestMappings serpentine reverses odd rows", "suite": "", "status": "passed"},
     {"name": "MemoryStats - filesystem stats are available", "suite": "", "status": "passed"},
     {"name": "MemoryStats - memory sanity checks", "suite": "", "status": "passed"},
     {"name": "MemoryStats - multiple snapshots are consistent", "suite": "", "status": "passed"},
