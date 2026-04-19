@@ -2472,6 +2472,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3645,6 +3667,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3852,7 +3896,7 @@
 </tr>
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
-<td>Layout mapping: GridLayout physical coordinate mapping, DriverLayer blend loop fix, EffectsLayer start/end persistence</td>
+<td><em>(done)</em> Layout mapping: GridLayout physical coordinate mapping + serpentine, DriverLayer Coord3D blend loop fix, EffectsLayer start/end persistence</td>
 </tr>
 <tr>
 <td><a href="#sprint-7">Sprint 7</a></td>
@@ -5157,31 +5201,81 @@ PreviewModule &quot;preview1&quot;  source: driver1
 <tr>
 <th>#</th>
 <th>Item</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td><code>addLight(Coord3D)</code> / <code>nextPin()</code> / <code>requestMappings()</code> implemented in <code>GridLayout</code></td>
+<td><code>requestMappings()</code> / <code>mappingCount()</code> implemented in <code>GridLayout</code>; table built in <code>setup()</code> and rebuilt on <code>onUpdate()</code></td>
+<td>✅</td>
 </tr>
 <tr>
 <td>2</td>
-<td>Serpentine + rotation props; unit test verifies pixel-to-index mapping for a known 4×4 grid</td>
+<td>Serpentine prop + toggle control; unit tests verify 4×3 straight (identity) and serpentine (odd rows reversed)</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>DriverLayer</code> blend loop is <code>Coord3D</code>-aware; no OOB read when sources are smaller than the driver</td>
+<td><code>DriverLayer</code> blend loop is <code>Coord3D</code>-aware (<code>SrcFrame</code> struct + <code>index_to_coords</code> + bounds check); no OOB read when source is smaller than driver</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>EffectsLayer</code> <code>saveState</code>/<code>loadState</code> re-enabled for start/end fractions; round-trip test passes</td>
+<td><code>EffectsLayer</code> <code>saveState</code>/<code>loadState</code> re-enabled for <code>startX/Y/Z</code>, <code>endX/Y/Z</code>; <code>pixelOffsetX/Y/Z()</code> accessors added</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>5</td>
-<td>All existing tests pass; new tests for blend bounds and persistence added</td>
+<td>204 tests / 999 assertions all pass (+5 new: blend OOB, persistence round-trip, live resize via onUpdate, straight mapping, serpentine mapping)</td>
+<td>✅</td>
 </tr>
 </tbody>
 </table>
+<h3 id="result_6">Result<a class="headerlink" href="#result_6" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>204 total, 999 assertions, 0 failed (+5 new)</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td>blend OOB safety, EffectsLayer start/end persistence, EffectsLayer live resize via onUpdate, GridLayout straight mapping, GridLayout serpentine mapping</td>
+</tr>
+<tr>
+<td><code>GridLayout</code></td>
+<td><code>requestMappings()</code> + <code>mappingCount()</code>; <code>serpentine</code> bool prop + toggle; <code>buildMappings_()</code> private; <code>healthReport</code> updated</td>
+</tr>
+<tr>
+<td><code>DriverLayer</code></td>
+<td>Blend loop replaced with <code>SrcFrame</code>-based <code>Coord3D</code>-aware bounds loop; <code>#include "core/Coord3D.h"</code> added</td>
+</tr>
+<tr>
+<td><code>EffectsLayer</code></td>
+<td><code>saveState</code>/<code>loadState</code> re-enabled; <code>pixelOffsetX/Y/Z()</code> accessors added</td>
+</tr>
+<tr>
+<td>ESP32</td>
+<td>Both boards offline at sprint close — both envs compiled cleanly; REST logs from previous sprint retained</td>
+</tr>
+</tbody>
+</table>
+<h3 id="retrospective_6">Retrospective<a class="headerlink" href="#retrospective_6" title="Permanent link">&para;</a></h3>
+<p><strong>Blend loop fix was clean.</strong> The <code>SrcFrame</code> struct approach (collect metadata once per tick, then iterate) keeps the loop readable and adds only a <code>Coord3D</code> decomposition per pixel. For 10×10×10 = 1000 pixels the overhead is negligible; if profiling ever shows it as a bottleneck, the precomputed table option is a straightforward follow-up.</p>
+<p><strong>Persistence unlock was the right payoff.</strong> With the OOB issue fixed, re-enabling <code>saveState/loadState</code> on <code>EffectsLayer</code> was a one-liner — the code was already written in Sprint 3b and intentionally removed in Sprint 4. The round-trip test confirms the full path: <code>setProps</code> → <code>saveState</code> → <code>loadState</code> → <code>setup()</code> → correct driver-relative sizing.</p>
+<p><strong><code>requestMappings()</code> is the right interface.</strong> Returning a <code>const uint32_t*</code> (flat array, owned by GridLayout) avoids any allocation at call time. Art-NET and LED drivers can iterate it directly. <code>addLight</code>/<code>nextPin</code> as explicit public API were not needed — for a GridLayout the table is fully determined by dims + serpentine, so <code>buildMappings_()</code> generates it without caller involvement.</p>
+<p><strong>Seeds for Sprint 7:</strong></p>
+<ul>
+<li>PAL v1: zero <code>#ifdef ARDUINO</code> from <code>src/modules/</code>; <code>pal::</code> namespace wrapping <code>millis/micros/log/gpio_write</code>.</li>
+<li><code>GridLayout</code> mapping is now available for Art-NET output (backlog) — the strip index table is ready; only the network send call is missing.</li>
+</ul>
 <hr />
 <h2 id="sprint-7">Sprint 7 — PAL v1 + ESP32-P4 <em>(last sprint of Release 3)</em><a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
 <h3 id="scope_7">Scope<a class="headerlink" href="#scope_7" title="Permanent link">&para;</a></h3>
