@@ -10,7 +10,7 @@
 // Stores a typed pointer to the backing class field so setControl() can write
 // through it without per-tick JSON overhead.
 // See docs/design.md#control-declaration-and-direct-pointer-access.
-enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String, EditStr };
+enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String, EditStr, FloatConst };
 
 struct ControlDescriptor {
     const char* key;     // JSON key used by REST / WebSocket and as UI label
@@ -29,12 +29,17 @@ struct ControlDescriptor {
 //
 // --- Lifecycle hooks (called by ModuleManager before setup()) ---
 // setProps()    inject construction-time props from modules.json "props" object.
+//               Default: stashes all key-value pairs into pendingProps_.
 // setInput()    wire a named data-flow input to another module.
 // loadState()   restore persisted controls from state/<id>.json.
+//               Default: merges into pendingProps_ (overwriting any stashed props).
 // saveState()   called by ModuleManager on teardown to persist controls.
+//               Default: iterates all registered controls and writes their values.
 //
 // --- Control schema and live mutation (call addControl() in setup()) ---
-// addControl()  register a control in the JSON schema and bind it to a backing field.
+// addControl()  register a control, bind it to a backing field, and apply any
+//               pending prop/state value stashed before setup() ran.
+//               Convention: call addControl() for a field before using it in setup().
 // setControl()  write a new value through the stored pointer; calls onUpdate().
 // onUpdate()    virtual hook called after setControl() updates the field.
 // getSchema()   populate a JsonObject with name, schema version, and controls array.
@@ -43,29 +48,59 @@ struct ControlDescriptor {
 // in steps of 4. Modules that register no controls pay nothing; modules that do
 // only pay for slots they actually use.
 //
-// All four StatefulModule virtuals have default no-op implementations; modules
-// opt in selectively. See docs/design.md#module-lifecycle for rationale.
+// pendingProps_ accumulates values from setProps() and loadState() before setup()
+// runs. Each addControl() call drains the matching pending value into the backing
+// field. pendingProps_ is cleared at the end of runSetup() to release memory.
+// Modules that need special handling (e.g. array-valued props, side-effect logic)
+// may override setProps/loadState and call StatefulModule::loadState() for the
+// generic path, or write directly to pendingProps_ for custom key mapping.
 class StatefulModule : public Module {
 public:
     // --- Lifecycle hooks --------------------------------------------------------
 
-    // Called with construction-time props (from modules.json "props" object).
-    virtual void setProps(JsonObjectConst /*props*/) {}
+    // Default: stash all props into pendingProps_ so addControl() can apply them.
+    // Override only when props require special handling (e.g. array-valued keys).
+    virtual void setProps(JsonObjectConst props) {
+        for (auto kv : props) pendingProps_[kv.key()] = kv.value();
+    }
 
     // Called to wire a named data-flow input to another module.
     // 'key' matches an entry in modules.json "inputs"; 'source' is the resolved module.
     virtual void setInput(const char* /*key*/, Module* /*source*/) {}
 
-    // Load saved controls from persistent state (state/<id>.json).
-    virtual void loadState(JsonObjectConst /*state*/) {}
+    // Default: merge saved state into pendingProps_ (overwrites any stashed props).
+    // Override only when loading requires side effects beyond writing field values.
+    virtual void loadState(JsonObjectConst state) {
+        for (auto kv : state) pendingProps_[kv.key()] = kv.value();
+    }
 
-    // Save current controls to persistent state.
-    virtual void saveState(JsonObject /*state*/) const {}
+    // Default: write all registered control values to persistent state.
+    // Override only when saving requires custom keys or conditional logic.
+    virtual void saveState(JsonObject state) const {
+        for (uint8_t i = 0; i < controlCount_; ++i) {
+            const ControlDescriptor& d = controls_[i];
+            if (strcmp(d.key, "enabled") == 0) continue;  // handled by saveBaseState
+            switch (d.type) {
+                case CtrlType::Float:
+                    state[d.key] = *reinterpret_cast<const float*>(d.ptr); break;
+                case CtrlType::Uint8:
+                    state[d.key] = (int)*reinterpret_cast<const uint8_t*>(d.ptr); break;
+                case CtrlType::Uint32:
+                    state[d.key] = *reinterpret_cast<const uint32_t*>(d.ptr); break;
+                case CtrlType::Bool:
+                    state[d.key] = *reinterpret_cast<const bool*>(d.ptr); break;
+                case CtrlType::String:     break;  // display-only, never persisted
+                case CtrlType::FloatConst: break;  // static display value, never persisted
+                case CtrlType::EditStr:
+                    state[d.key] = reinterpret_cast<const char*>(d.ptr); break;
+            }
+        }
+    }
 
     // --- Control schema and live mutation ---------------------------------------
 
-    // Register a float control. Call in setup() before the first getSchema() call.
-    // Stores the address of 'variable' so setControl() can write through it.
+    // Register a float control and apply any pending prop/state value.
+    // Convention: call addControl() for a field before using it in setup().
     void addControl(float& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 1.0f) {
         ensureCapacity();
@@ -73,9 +108,10 @@ public:
             key, uiType, CtrlType::Float,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable
         };
+        applyPending_(controls_[controlCount_ - 1]);
     }
 
-    // Register a uint8_t control. Call in setup().
+    // Register a uint8_t control and apply any pending prop/state value.
     void addControl(uint8_t& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 255.0f) {
         ensureCapacity();
@@ -83,9 +119,10 @@ public:
             key, uiType, CtrlType::Uint8,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, (float)variable
         };
+        applyPending_(controls_[controlCount_ - 1]);
     }
 
-    // Register a uint32_t control. Call in setup().
+    // Register a uint32_t control and apply any pending prop/state value.
     void addControl(uint32_t& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 65535.0f) {
         ensureCapacity();
@@ -93,9 +130,10 @@ public:
             key, uiType, CtrlType::Uint32,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, (float)variable
         };
+        applyPending_(controls_[controlCount_ - 1]);
     }
 
-    // Register a bool control. Call in setup().
+    // Register a bool control and apply any pending prop/state value.
     // sensitive=true excludes the value from WS state broadcasts (useful for action triggers).
     void addControl(bool& variable, const char* key, const char* uiType,
                     float minVal = 0.0f, float maxVal = 1.0f, bool sensitive = false) {
@@ -104,11 +142,12 @@ public:
             key, uiType, CtrlType::Bool,
             reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable ? 1.0f : 0.0f, sensitive
         };
+        applyPending_(controls_[controlCount_ - 1]);
     }
 
-    // Register a read-only string display control. Call in setup().
-    // 'variable' must be a char[] field inside the module — it must outlive the descriptor.
-    // String controls are display-only; setControl() ignores them.
+    // Register a read-only string display control backed by a char[] field.
+    // 'variable' must outlive the descriptor (module lifetime).
+    // String controls are display-only; setControl() and applyPending_() ignore them.
     void addControl(char* variable, const char* key, const char* uiType) {
         ensureCapacity();
         controls_[controlCount_++] = {
@@ -117,7 +156,30 @@ public:
         };
     }
 
-    // Register an editable string control. Call in setup().
+    // Register a static float display control whose value is baked in at setup() time
+    // (e.g. ESP.getCpuFreqMHz(), flash size). No backing field is needed — the value
+    // is stored in the descriptor's defVal slot and never changes after registration.
+    void addControl(float&& value, const char* key, const char* uiType,
+                    float minVal = 0.0f, float maxVal = 0.0f) {
+        ensureCapacity();
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::FloatConst,
+            0, minVal, maxVal, value, false
+        };
+    }
+
+    // Register a read-only string display control backed by a string literal or
+    // a stable const char* (e.g. ESP.getSdkVersion(), APP_VERSION, __TIME__).
+    // The pointer must remain valid for the module's lifetime — no copy is made.
+    void addControl(const char* literal, const char* key, const char* uiType) {
+        ensureCapacity();
+        controls_[controlCount_++] = {
+            key, uiType, CtrlType::String,
+            reinterpret_cast<uintptr_t>(literal), 0.0f, 0.0f, 0.0f, false
+        };
+    }
+
+    // Register an editable string control and apply any pending prop/state value.
     // 'buf' must be a char[] field inside the module (must outlive the descriptor).
     // maxLen is the buffer capacity including the null terminator.
     // sensitive=true: value is excluded from WS state broadcasts and schema (e.g. passwords).
@@ -128,6 +190,7 @@ public:
             key, uiType, CtrlType::EditStr,
             reinterpret_cast<uintptr_t>(buf), 0.0f, (float)maxLen, 0.0f, sensitive
         };
+        applyPending_(controls_[controlCount_ - 1]);
     }
 
     // Write a control value through the stored pointer (JSON variant path — used
@@ -139,7 +202,8 @@ public:
     bool setControl(const char* key, JsonVariantConst value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
-            if (controls_[i].type == CtrlType::String) return false;
+            if (controls_[i].type == CtrlType::String)     return false;
+            if (controls_[i].type == CtrlType::FloatConst) return false;
             if (controls_[i].type == CtrlType::EditStr) {
                 const char* s = value.as<const char*>();
                 if (s) {
@@ -164,8 +228,9 @@ public:
     bool setControl(const char* key, float value) {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             if (strcmp(controls_[i].key, key) != 0) continue;
-            if (controls_[i].type == CtrlType::String)  return false;
-            if (controls_[i].type == CtrlType::EditStr) return false;
+            if (controls_[i].type == CtrlType::String)     return false;
+            if (controls_[i].type == CtrlType::FloatConst) return false;
+            if (controls_[i].type == CtrlType::EditStr)    return false;
             writeThrough(controls_[i], value);
             onUpdate(key);
             return true;
@@ -248,6 +313,10 @@ public:
                     c["max"]     = d.maxVal;
                     c["default"] = d.defVal;
                     c["value"]   = *reinterpret_cast<const bool*>(d.ptr); break;
+                case CtrlType::FloatConst:
+                    c["min"]     = d.minVal;
+                    c["max"]     = d.maxVal;
+                    c["value"]   = d.defVal; break;
                 case CtrlType::String:
                     c["value"]   = reinterpret_cast<const char*>(d.ptr); break;
                 case CtrlType::EditStr: {
@@ -279,6 +348,8 @@ public:
                     out[d.key] = *reinterpret_cast<const uint32_t*>(d.ptr); break;
                 case CtrlType::Bool:
                     out[d.key] = *reinterpret_cast<const bool*>(d.ptr); break;
+                case CtrlType::FloatConst:
+                    out[d.key] = d.defVal; break;
                 case CtrlType::String:
                     out[d.key] = reinterpret_cast<const char*>(d.ptr); break;
                 case CtrlType::EditStr:
@@ -345,8 +416,9 @@ public:
     // All concrete modules call their own setup/loop/teardown; child delegation
     // is handled here without any change to existing module implementations.
     void runSetup() override {
+        clearControls();  // clean slate — safe for hot-reload; modules no longer call this themselves
         setup();
-        // Register enabled_ AFTER setup() so module's clearControls() call doesn't wipe it.
+        // Register enabled_ AFTER setup() so it picks up any pending "enabled" value.
         addControl(enabled_, "enabled", "toggle");
         // Move enabled_ to index 0 so it is always the first control in the UI card.
         if (controlCount_ > 1) {
@@ -356,6 +428,7 @@ public:
         }
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runSetup();
         onChildrenReady();
+        pendingProps_.clear();  // release pending store memory; all values have been consumed
     }
     void runLoop() override {
         // Each module controls its own loop independently; children always run their own check.
@@ -390,6 +463,7 @@ public:
     ~StatefulModule() override {
         delete[] controls_;
         delete[] children_;  // array only — modules are owned by ModuleManager
+        delete meta_;
     }
 
     // Modules are owned by unique_ptr and never copied or moved.
@@ -408,7 +482,60 @@ protected:
     uint8_t   childCount_     = 0;
     uint8_t   childCapacity_  = 0;
 
+    // Pending prop/state values stashed by setProps()/loadState() before setup() runs.
+    // Protected so subclasses with non-scalar props (e.g. array-valued) can write
+    // exploded scalar keys directly (e.g. pendingProps_["startX"] = s[0]).
+    // Cleared at the end of runSetup() to release memory.
+    JsonDocument pendingProps_;
+
+    // Opt-in metadata store for non-control fields set once in setup() and read
+    // in healthReport() / fillSystemJson() — avoids a class-member char[] buffer.
+    // Lazily allocated on first call to meta(); nullptr until then, so modules
+    // that never use it pay only a pointer (4–8 B) with no heap allocation.
+    // Usage: meta()["ssid"] = "MM-70BC";  then  meta()["ssid"].as<const char*>()
+    JsonDocument& meta() {
+        if (!meta_) meta_ = new JsonDocument();
+        return *meta_;
+    }
+    const JsonDocument& meta() const {
+        static JsonDocument empty;
+        return meta_ ? *meta_ : empty;
+    }
+
 private:
+    JsonDocument* meta_ = nullptr;  // lazily allocated by meta() accessor
+
+    // Apply the pending prop/state value for a just-registered control, if one exists.
+    // Called immediately after each addControl() inserts the descriptor.
+    // defVal was already captured from the field's initializer value — this preserves
+    // the compiled default for the ↺ reset button even after the pending value is applied.
+    void applyPending_(const ControlDescriptor& d) {
+        JsonVariantConst v = pendingProps_[d.key];
+        if (v.isNull()) return;
+        switch (d.type) {
+            case CtrlType::Float:
+                *reinterpret_cast<float*>(d.ptr)    = v.as<float>(); break;
+            case CtrlType::Uint8:
+                *reinterpret_cast<uint8_t*>(d.ptr)  = v.as<uint8_t>(); break;
+            case CtrlType::Uint32:
+                *reinterpret_cast<uint32_t*>(d.ptr) = v.as<uint32_t>(); break;
+            case CtrlType::Bool:
+                *reinterpret_cast<bool*>(d.ptr)     = v.as<bool>(); break;
+            case CtrlType::FloatConst: break;  // static display value, never written
+            case CtrlType::String:     break;  // display-only, never written by pending
+            case CtrlType::EditStr: {
+                const char* s = v.as<const char*>();
+                if (s) {
+                    char*  buf    = reinterpret_cast<char*>(d.ptr);
+                    size_t maxLen = static_cast<size_t>(d.maxVal);
+                    strncpy(buf, s, maxLen - 1);
+                    buf[maxLen - 1] = '\0';
+                }
+                break;
+            }
+        }
+    }
+
     // Grow controls_ buffer by 4 slots when full.
     // Called before every addControl() insert. Amortises allocation across setup() calls.
     void ensureCapacity() {
@@ -434,9 +561,10 @@ private:
                 *reinterpret_cast<uint32_t*>(d.ptr) = (uint32_t)value; break;
             case CtrlType::Bool:
                 *reinterpret_cast<bool*>(d.ptr) = (value != 0.0f); break;
+            case CtrlType::FloatConst:
             case CtrlType::String:
             case CtrlType::EditStr:
-                break;  // string fields are written via the JsonVariantConst overload
+                break;  // display-only or string — not writable via writeThrough
         }
     }
 };

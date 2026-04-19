@@ -20,28 +20,15 @@ public:
         : source_(source), logEveryN_(logEveryN) {}
 
     // StatefulModule interface ------------------------------------------------
-    void setProps(JsonObjectConst props) override {
-        if (props["logEveryN"].is<uint32_t>()) logEveryN_ = props["logEveryN"];
-    }
-
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "source") == 0)
             source_ = static_cast<DriverLayer*>(source);
-    }
-
-    void loadState(JsonObjectConst state) override {
-        if (state["logEveryN"].is<uint32_t>()) logEveryN_ = state["logEveryN"];
-    }
-
-    void saveState(JsonObject state) const override {
-        state["logEveryN"] = logEveryN_;
     }
 
     const char* name()     const override { return "PreviewModule"; }
     const char* category() const override { return "driver"; }
 
     void setup() override {
-        clearControls();
         addControl(logEveryN_, "logEveryN", "slider", 1.0f, 1000.0f);
         counter_      = 0;
         lastChecksum_ = 0;

@@ -53,7 +53,7 @@ TEST_CASE("NetworkModule - setProps overrides device_name") {
 }
 
 TEST_CASE("NetworkModule - loadState/saveState round-trip for device_name") {
-    // Save
+    // Save: setProps stashes, setup() applies via addControl.
     NetworkModule nm1;
     JsonDocument props;
     props["device_name"] = "SavedName";
@@ -63,7 +63,7 @@ TEST_CASE("NetworkModule - loadState/saveState round-trip for device_name") {
     nm1.saveState(saved.to<JsonObject>());
     nm1.teardown();
 
-    // Restore
+    // Restore: loadState stashes, setup() applies via addControl.
     NetworkModule nm2;
     nm2.loadState(saved.as<JsonObjectConst>());
     nm2.setup();

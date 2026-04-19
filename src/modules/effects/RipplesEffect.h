@@ -21,31 +21,15 @@ class RipplesEffectModule : public StatefulModule {
 public:
     RipplesEffectModule() : layer_(nullptr), speed_(50), interval_(128) {}
 
-    void setProps(JsonObjectConst props) override {
-        if (!props["speed"].isNull())    speed_    = (uint8_t)(int)props["speed"];
-        if (!props["interval"].isNull()) interval_ = (uint8_t)(int)props["interval"];
-    }
-
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "layer") == 0)
             layer_ = static_cast<EffectsLayer*>(source);
-    }
-
-    void loadState(JsonObjectConst state) override {
-        if (!state["speed"].isNull())    speed_    = (uint8_t)(int)state["speed"];
-        if (!state["interval"].isNull()) interval_ = (uint8_t)(int)state["interval"];
-    }
-
-    void saveState(JsonObject state) const override {
-        state["speed"]    = (int)speed_;
-        state["interval"] = (int)interval_;
     }
 
     const char* name()     const override { return "RipplesEffect"; }
     const char* category() const override { return "effect"; }
 
     void setup() override {
-        clearControls();
         addControl(speed_,    "speed",    "slider", 0, 99);
         addControl(interval_, "interval", "slider", 1, 254);
         LOG_SETUP("[RipplesEffect] setup speed=%u interval=%u\n", speed_, interval_);
@@ -61,7 +45,7 @@ public:
         memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
 
         const float ripple_interval = 1.3f * ((255.0f - (float)interval_) / 128.0f) * sqrtf((float)h);
-        if (ripple_interval < 0.01f) { layer_->publish(); return; }
+        if (ripple_interval < 0.01f) { return; }
 
         // Match MoonLight: millis / (100 - speed) / 6.4
         const float time_interval = (float)timeMicros() / 1e3f / (100.0f - (float)speed_) / 6.4f;
@@ -83,7 +67,6 @@ public:
                 }
             }
         }
-        layer_->publish();
     }
 
     void teardown() override {

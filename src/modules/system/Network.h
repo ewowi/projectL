@@ -25,8 +25,6 @@ public:
     const char* category() const override { return "network"; }
 
     void setup() override {
-        clearControls();
-
 #ifdef ARDUINO
         WiFi.mode(WIFI_AP_STA);
 
@@ -58,20 +56,6 @@ public:
     void teardown() override {}
 
     const char* deviceName() const { return device_name_; }
-
-    void setProps(JsonObjectConst props) override {
-        const char* dn = props["device_name"] | "";
-        if (dn[0]) strncpy(device_name_, dn, sizeof(device_name_) - 1);
-    }
-
-    void loadState(JsonObjectConst state) override {
-        const char* dn = state["device_name"] | "";
-        if (dn[0]) strncpy(device_name_, dn, sizeof(device_name_) - 1);
-    }
-
-    void saveState(JsonObject state) const override {
-        state["device_name"] = device_name_;
-    }
 
     void healthReport(char* buf, size_t len) const override {
         snprintf(buf, len, "device=%s mac=%s", device_name_, mac_address_);

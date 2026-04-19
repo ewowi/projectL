@@ -16,7 +16,8 @@ TEST_CASE("SineEffectModule - healthReport format after one tick") {
 
     producer.setup();
     effect.setup();
-    effect.loop();  // publishes one frame
+    effect.loop();
+    producer.publish();
 
     char report[64] = {};
     effect.healthReport(report, sizeof(report));
@@ -37,6 +38,7 @@ TEST_CASE("PreviewModule - healthReport format after one tick") {
     producer.setup(); effect.setup(); consumer.setup(); preview.setup();
 
     effect.loop();
+    producer.publish();
     consumer.loop();
     preview.loop();
 
@@ -60,6 +62,7 @@ TEST_CASE("Health check - SineEffectModule and Preview checksums match") {
     producer.setup(); effect.setup(); consumer.setup(); preview.setup();
 
     effect.loop();
+    producer.publish();
     consumer.loop();
     preview.loop();
 
@@ -98,7 +101,7 @@ TEST_CASE("Health check - zero-residue: PreviewModule state reset after teardown
     consumer.addSource(&producer);
     producer.setup(); effect.setup(); consumer.setup(); preview.setup();
 
-    for (int i = 0; i < 5; ++i) { effect.loop(); consumer.loop(); preview.loop(); }
+    for (int i = 0; i < 5; ++i) { effect.loop(); producer.publish(); consumer.loop(); preview.loop(); }
 
     CHECK(preview.counter() == 5);
     CHECK(preview.lastChecksum() > 0);

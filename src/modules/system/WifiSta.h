@@ -24,7 +24,6 @@ public:
     const char* category() const override { return "network"; }
 
     void setup() override {
-        clearControls();
         addControl(ssid_,       sizeof(ssid_),     "ssid",       "text");
         addControl(password_,   sizeof(password_), "password",   "password", /*sensitive=*/true);
         addControl(status_,     "status",     "display");
@@ -66,18 +65,6 @@ public:
         }
     }
 
-    void loadState(JsonObjectConst state) override {
-        const char* s = state["ssid"] | "";
-        if (s[0]) strncpy(ssid_, s, sizeof(ssid_) - 1);
-        const char* p = state["password"] | "";
-        if (p[0]) strncpy(password_, p, sizeof(password_) - 1);
-    }
-
-    void saveState(JsonObject state) const override {
-        state["ssid"]     = ssid_;
-        state["password"] = password_;
-    }
-
     void healthReport(char* buf, size_t len) const override {
         if (ip_address_[0])
             snprintf(buf, len, "sta=%s ssid=%s ip=%s", status_, ssid_, ip_address_);
@@ -88,7 +75,7 @@ public:
     size_t classSize() const override { return sizeof(*this); }
 
 private:
-    char ssid_[64]       = {};
+    char ssid_[32]       = {};  // IEEE 802.11 max SSID is 32 bytes
     char password_[64]   = {};
     char status_[32]     = "no credentials";
     char ip_address_[16] = {};

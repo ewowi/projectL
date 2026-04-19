@@ -56,6 +56,15 @@ public:
     }
 
     void broadcastText(const std::string& msg) {
+        // AsyncWebSocket::text() calls makeSharedBuffer() which uses operator new.
+        // On ESP32 an uncaught bad_alloc hits std::terminate() → abort().
+        // Guard: skip the broadcast when free heap is too close to the frame size.
+        uint32_t need = (uint32_t)msg.size() + 8192u;
+        if (ESP.getFreeHeap() < need) {
+            printf("[WsServer] skip broadcast: heap %u < need %u\n",
+                   ESP.getFreeHeap(), need);
+            return;
+        }
         // Send only to clients whose queue is not full.  textAll() skips the
         // check and can stall the lwIP task when a slow/hidden browser tab
         // backs up; checking queueIsFull() per-client drops the frame instead.

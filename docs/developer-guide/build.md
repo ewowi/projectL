@@ -293,6 +293,90 @@ The extension still rebuilds IntelliSense from `compile_commands.json` after eac
 
 ---
 
+## Live system tests
+
+`scripts/live_tests.py` runs REST API integration tests against a running projectMM server — PC or ESP32 — with no USB cable required. Tests set up a known module pipeline, exercise it, and verify observable state via `GET /api/system`.
+
+### Basic usage
+
+```sh
+# Against the local PC server (must already be running)
+python3 scripts/live_tests.py
+
+# Against an ESP32 over WiFi
+python3 scripts/live_tests.py --host 192.168.1.234
+
+# Run specific tests
+python3 scripts/live_tests.py --tests test0_infrastructure,test1_ripples_pipeline
+
+# Custom settle time (seconds to wait after each module add)
+python3 scripts/live_tests.py --settle 1.5
+
+# Custom output file
+python3 scripts/live_tests.py --out build-logs/live-results-esp32dev.json
+```
+
+### Options
+
+| Flag | Default | Meaning |
+|---|---|---|
+| `--host` | `localhost` | Target host (IP or hostname) |
+| `--port` | `80` | HTTP port |
+| `--tests` | all | Comma-separated list of test names to run |
+| `--settle` | `1.0` | Seconds to wait after `add_module()` before asserting |
+| `--out` | `build-logs/live-results.json` | JSON output path |
+
+### Infrastructure protection
+
+`delete_all_modules()` (called at the start of each test to ensure a clean slate) skips modules whose type is in `INFRA_TYPES`:
+
+```python
+INFRA_TYPES = {
+    "NetworkModule", "SystemStatusModule", "WifiStaModule", "WifiApModule",
+}
+```
+
+These modules are never deleted by the test suite, regardless of the target device.
+
+### Test descriptions
+
+| Test | Description |
+|---|---|
+| `test0_infrastructure` | Ensures all infrastructure modules are present; adds any that are missing. Runs first so subsequent tests can rely on SystemStatusModule health data. |
+| `test1_ripples_pipeline` | Deletes all non-infra modules, then builds a fresh pipeline: EffectsLayer → RipplesEffect + DriverLayer + GridLayout. Verifies modules are present and RipplesEffect is producing non-zero checksums. |
+| `test2_lines_added` | Adds a second EffectsLayer with a LinesEffect on top of the test1 pipeline. Verifies both effects are present. |
+| `test3_resize_grid` | Resizes the GridLayout to 20×5 and verifies the dimensions are reflected in the module's health report. |
+
+### Output
+
+Results are written to `build-logs/live-results.json` (default) as a JSON object with top-level `device_info` and a `tests` array. Each test entry contains the test name, description, pass/fail status, and individual check results.
+
+Device info collected per run: host, IP address, MAC address, firmware version, build date/time, platform version, chip model.
+
+### Adding a new test
+
+1. Define a function in `scripts/live_tests.py` that takes `(client: Client, r: R)`:
+
+```python
+def test4_brightness_modifier(client: Client, r: R):
+    """Add a BrightnessModifier and verify it appears in the module list."""
+    present = client.types_present()
+    result = client.add_module("BrightnessModifier", "brightness1")
+    time.sleep(r.settle)
+    present = client.types_present()
+    r.check("BrightnessModifier" in present, "BrightnessModifier present after add")
+```
+
+2. Register it in `main()`:
+
+```python
+runner.register(test4_brightness_modifier)
+```
+
+Tests run in registration order. The first line of the docstring becomes the test description in the JSON output.
+
+---
+
 ## Log files
 
 All logs live in `build-logs/` and are committed alongside the code by the pre-commit hook.
@@ -305,6 +389,8 @@ All logs live in `build-logs/` and are committed alongside the code by the pre-c
 | `run-pc.log` | PC server output |
 | `run-<env>.log` | ESP32 runtime snapshot — JSON from `GET /api/system`: system metrics (fps, heap, temp, chip, firmware) + per-module timing and health |
 | `test-results.json` | Machine-readable doctest results (CI) |
+| `live-results.json` | Live system test results — device info + per-test pass/fail from `live_tests.py` |
+| `live-results-<env>.json` | Same, for a specific board environment |
 
 ---
 

@@ -429,12 +429,15 @@ bool ModuleManager::addModule(const char* type, const char* id,
                     m->setInput("source", e.module.get());
             }
         }
-        // EffectsLayer: wire to first existing DriverLayer for driver-size propagation.
+        // EffectsLayer: wire to first existing DriverLayer — both directions.
+        // "driver" on the EffectsLayer enables driver-sized buffer allocation.
+        // "source" on the DriverLayer registers this layer as a pixel data source.
         if (strcmp(type, "EffectsLayer") == 0) {
             std::lock_guard<std::mutex> lk(controlMutex_);
             for (const auto& e : owned_) {
                 if (e.type == "DriverLayer") {
-                    m->setInput("driver", e.module.get());
+                    m->setInput("driver",  e.module.get());
+                    e.module->setInput("source", m);
                     break;
                 }
             }
@@ -615,6 +618,10 @@ bool ModuleManager::pixelSnapshot(std::vector<uint8_t>& buf) const {
 
 bool ModuleManager::setModuleControl(const char* id, const char* key,
                                      JsonVariantConst value) {
+    // Lock order: schedulerMutex_ first, then controlMutex_.
+    // This blocks any in-progress scheduler tick while the control change
+    // (and any resulting buffer reallocation) runs to completion.
+    std::lock_guard<std::mutex> sk(schedulerMutex_);
     std::lock_guard<std::mutex> lk(controlMutex_);
 
     // Allow targeting ModuleManager itself via its kId.

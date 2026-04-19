@@ -15,6 +15,7 @@ TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude
     layer.setup();
     m.setup();
     m.loop();
+    layer.publish();
     Channel* ch = layer.readyChannel();
     REQUIRE(ch != nullptr);
     uint32_t cs1 = ch->checksum();
@@ -27,6 +28,7 @@ TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude
     layer.setup();
     m.setup();
     m.loop();
+    layer.publish();
     ch = layer.readyChannel();
     REQUIRE(ch != nullptr);
     CHECK(ch->checksum() == cs1);
@@ -60,6 +62,7 @@ TEST_CASE("PreviewModule - consumer sees producer frame checksum via layers") {
     preview.setup();
 
     effect.loop();   // writes into producer
+    producer.publish();
     consumer.loop(); // blends producer into consumer
     Channel* ch = consumer.readyChannel();
     REQUIRE(ch != nullptr);

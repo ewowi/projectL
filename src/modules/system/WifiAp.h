@@ -5,11 +5,15 @@
 //     The AP is the unconditional recovery path.
 //   - SSID is taken from the parent Network module's deviceName() via setInput("network").
 //   - AP IP is fixed at 4.3.2.1 via softAPConfig().
-//   - Optional AP password: set via the "ap_password" sensitive control.
 //   - teardown() cleanly disconnects the AP.
+//
+// AP password support: define WIFIAP_PASSWORD to enable the ap_password control
+//   and the apPassword_ field (64 bytes). Off by default — the AP is open.
 //
 // Parent: Network (provides deviceName() for the AP SSID).
 // PC build: no-op start, status_ = "PC (no WiFi)".
+//
+// #define WIFIAP_PASSWORD
 
 #pragma once
 #include "core/StatefulModule.h"
@@ -33,9 +37,10 @@ public:
     }
 
     void setup() override {
-        clearControls();
         addControl(status_, "status", "display");
+#ifdef WIFIAP_PASSWORD
         addControl(apPassword_, sizeof(apPassword_), "ap_password", "password", /*sensitive=*/true);
+#endif
         startAp();
     }
 
@@ -47,23 +52,17 @@ public:
 #endif
     }
 
+#ifdef WIFIAP_PASSWORD
     void onUpdate(const char* key) override {
         if (strcmp(key, "ap_password") == 0)
             startAp();
     }
-
-    void loadState(JsonObjectConst state) override {
-        const char* p = state["ap_password"] | "";
-        if (p[0]) strncpy(apPassword_, p, sizeof(apPassword_) - 1);
-    }
-
-    void saveState(JsonObject state) const override {
-        state["ap_password"] = apPassword_;
-    }
+#endif
 
     void healthReport(char* buf, size_t len) const override {
-        if (ssid_[0])
-            snprintf(buf, len, "ap=%s ssid=%s", status_, ssid_);
+        const char* ssid = meta()["ssid"] | "";
+        if (ssid[0])
+            snprintf(buf, len, "ap=%s ssid=%s", status_, ssid);
         else
             snprintf(buf, len, "ap=%s", status_);
     }
@@ -72,8 +71,9 @@ public:
 
 private:
     char     status_[32]     = "starting";
-    char     ssid_[32]       = {};
-    char     apPassword_[64] = {};
+#ifdef WIFIAP_PASSWORD
+    char     apPassword_[16] = {};
+#endif
     NetworkModule* network_  = nullptr;
 
     void startAp() {
@@ -91,9 +91,15 @@ private:
         WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
                           IPAddress(4, 3, 2, 1),
                           IPAddress(255, 255, 255, 0));
-        bool ok = WiFi.softAP(ssid, apPassword_[0] ? apPassword_ : nullptr);
+        bool ok = WiFi.softAP(ssid,
+#ifdef WIFIAP_PASSWORD
+                              apPassword_[0] ? apPassword_ : nullptr
+#else
+                              nullptr
+#endif
+                              );
         strncpy(status_, ok ? "active" : "failed", sizeof(status_) - 1);
-        strncpy(ssid_, ssid, sizeof(ssid_) - 1);
+        meta()["ssid"] = ssid;
 #else
         strncpy(status_, "PC (no WiFi)", sizeof(status_) - 1);
 #endif

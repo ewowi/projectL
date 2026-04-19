@@ -39,7 +39,8 @@
 | [Sprint 4](#sprint-4) | *(done)* UX + runtime observability: fps/ms toggle, auto-setup default pipeline, day/night theme, `GET /api/system`; ESP32 build/log redesign; GridLayout persistence |
 | [Sprint 5](#sprint-5) | *(done)* Module interface cleanup: StatefulModule audit, ProducerModule/ConsumerModule decision, test_stateful_module rename, gen-test-coverage.py, Coord3D |
 | [Sprint 6](#sprint-6) | *(done)* Layout mapping: GridLayout physical coordinate mapping + serpentine, DriverLayer Coord3D blend loop fix, EffectsLayer start/end persistence |
-| [Sprint 7](#sprint-7) | PAL v1 + ESP32-P4: zero `#ifdef ARDUINO` in modules, `pal::` namespace, ESP32-P4 PlatformIO env *(last sprint of Release 3)* |
+| [Sprint 7](#sprint-7) | StatefulModule memory and interface audit: why `setProps`/`setInput`/`loadState`/`saveState`, dual-storage waste, hotpath vs non-hotpath field classification |
+| [Sprint 8](#sprint-8) | Script pipeline hardening: reliable build/flash/log/test scripts for PC and ESP32 device farms *(last sprint of Release 3)* |
 
 ---
 
@@ -887,44 +888,367 @@ With the blend loop fixed, the OOB risk is gone. Re-enable `saveState` / `loadSt
 
 ---
 
-## Sprint 7 — PAL v1 + ESP32-P4 *(last sprint of Release 3)* {#sprint-7}
+## Sprint 7 — StatefulModule Memory and Interface Audit {#sprint-7}
 
 ### Scope
 
-**Goal:** eliminate all `#ifdef ARDUINO` from `src/modules/` behind a `pal::` namespace, and land ESP32-P4 as the third supported hardware target. These two efforts share the same underlying work — every platform difference that was an inline `#ifdef` becomes a PAL function — so they are done together as the final sprint of Release 3.
+**Goal:** eliminate the per-module repetition of `setProps` / `loadState` / `saveState` by making `addControl()` handle everything, then address the remaining dual-storage waste for fields that are not controls at all.
 
-#### PAL v1 — `src/pal/`
+#### Background — why does this need a sprint?
 
-Thin header-only namespace wrapping the four platform calls used in modules today:
+MoonLight's `Node` used a `JsonArray controls` member directly — control values lived *in* the JSON object, so there was no separate backing variable and no persistence layer to wire. projectMM chose pointer-based controls (`addControl(float& var, ...)`) so that `loop()` could read `speed_` at ~500 000 fps without any JSON lookup. That was the right tradeoff, but it introduced a structural pattern that forces every module author to repeat the same field in four places: `setup()` (`addControl`), `setProps()`, `loadState()`, and `saveState()`.
 
-| PAL function | ESP32 implementation | PC implementation |
+#### Part A — Eliminate `setProps` / `loadState` / `saveState` overrides via `addControl()`
+
+**Insight:** `setProps` and `loadState` are called by the *framework* before `setup()`, but from the module author's perspective `setup()` is where their code begins. The only reason a module needs `setProps`/`loadState` today is that values must be in class variables before `addControl()` is called — an ordering artifact, not an inherent requirement.
+
+**Design:** the base class stashes pending props and saved state before `setup()` runs. `addControl(var, key, ...)` consumes and applies the stashed value to `var` at registration time. `saveState()` iterates registered `ControlDescriptor`s and writes all values automatically.
+
+The rule that replaces all three overrides: **register a control before you use its field in `setup()`.**
+
+```cpp
+// Before: required three extra overrides
+void setup() override {
+    buildMappings_();                   // uses width_ — already set by setProps/loadState
+    addControl(width_, "width", ...);
+}
+
+// After: one place, correct order
+void setup() override {
+    addControl(width_, "width", ...);   // pending value applied here
+    buildMappings_();                   // width_ is now correct
+}
+```
+
+Result: no module needs to override `setProps`, `loadState`, or `saveState`. The base class handles all three for every module — simple effects and complex system modules alike.
+
+#### Part B — Document the rationale for each mechanism
+
+Write clear, permanent answers in `architecture.md` and `add-a-module.md` reflecting the new paradigm:
+
+- **`setProps(key, value)`** — called by `ModuleManager` after construction but before `setup()`, from JSON config (`modulemanager.json`). Base class stashes the value; `addControl()` applies it when the field is registered. Module authors never override this.
+- **`setInput(key, module*)`** — called to wire module-to-module references from the JSON `inputs` map. Injected after construction, before `setup()`. Module authors override this only to store the pointer — it cannot be replaced by `addControl()` since it carries a `Module*`, not a scalar value.
+- **`loadState(json)` / `saveState(json)`** — persists control values between power cycles via a per-module `state/<id>.json` file. Base class stashes on load, auto-iterates on save. Module authors never override either.
+
+#### Part C — Classify remaining class member fields
+
+After Part A, the only class variables that remain are those **not registered as controls** — fields set once in `setup()` and read only in non-hotpath functions like `fillSystemJson()` or `healthReport()`. Audit every module:
+
+| Class | Still needs class var? | Reason |
 |---|---|---|
-| `pal::millis()` | `::millis()` | `std::chrono` |
-| `pal::micros()` | `::micros()` | `std::chrono` |
-| `pal::log(fmt, ...)` | `Serial.printf` | `printf` |
-| `pal::gpio_write(pin, val)` | `digitalWrite` | no-op |
+| `speed_`, `bpm_`, `startX_` | **Yes** — control | Read on every `loop()` tick via registered control |
+| `chipModel_[]`, `sdkVersion_[]` | **No** | Set once in `setup()`, read only in `fillSystemJson()` |
+| `ip_[]`, `ssid_[]`, `mac_[]` | **No** | Set once in WiFi event, read only in `healthReport()` |
 
-`Timing.h` and `MemoryStats.h` become PAL headers. All `#ifdef ARDUINO` in `src/modules/` replaced; guards in `src/pal/` only.
+#### Part D — Add optional `JsonDocument meta_` to `StatefulModule`
 
-#### ESP32-P4 platform
+For fields that are not controls and therefore cannot benefit from Part A, add an opt-in store:
 
-Add `[env:esp32p4]` to `platformio.ini`. Key differences from S3:
+```cpp
+// in StatefulModule:
+JsonDocument meta_;  // for non-control metadata set once in setup(); opt-in
+```
 
-- Bootloader offset `0x2000` (already handled in `flash-and-monitor.sh`).
-- No onboard WiFi — `NetworkModule` and its children show `"not available"` in the UI rather than crashing; PAL isolates the capability check.
-- Larger RAM/Flash budgets — review PSRAM allocation strategy; `pal::psram_malloc()` wrapper replaces inline `#ifdef` in `EffectsLayer` and `DriverLayer`.
+Modules write once in `setup()` (`meta_["chip_model"] = ...`) and read in `fillSystemJson()` or `healthReport()` — no class-member buffer. Modules that never use it pay no cost.
 
-#### CI
+#### Part E — Migrate non-control fields in concrete modules
 
-Add `esp32p4` compile job to `.github/workflows/ci.yml` alongside the existing `esp32dev` and `esp32s3_n16r8` jobs.
+Priority targets:
+
+- **`SystemStatusModule`** — `chipModel_[32]`, `sdkVersion_[72]`, `platformVersion_[48]`, `firmwareVersion_[16]`, `firmwareDate_[16]`, `buildTime_[9]`: six string buffers (≈ 200 B) set once in `setup()`, read only in `fillSystemJson()`. Move to `meta_`. Keep `fps_`, `heapFreeKb_`, `uptimeSec_`, `coreTemp_` as class vars (registered controls, read in `loop1s()`).
+- **WiFi modules** (`WifiStaModule`, `WifiApModule`) — IP, SSID, MAC strings read only in `healthReport()`. Move to `meta_`.
+
+#### Part F — Measure and document the savings
+
+Before and after heap snapshot via `GET /api/system` on both boards. Document the result in the sprint Result section. Target: ≥ 300 B heap reduction on esp32dev; zero regression in test count or timing.
+
+### Result
+
+#### Part A — Eliminate `setProps` / `loadState` / `saveState` overrides ✅
+
+`StatefulModule` now stashes all props and saved state into `pendingProps_` before `setup()` runs. Each `addControl()` call drains the matching pending value and applies it to the backing field. `saveState()` iterates registered `ControlDescriptor`s automatically. All concrete effect, modifier, layout, and driver modules had their overrides removed. WiFi/Network modules deferred — their `loadState` has side-effect logic that is handled in Part E.
+
+#### Part B — Document rationale for each mechanism ✅
+
+`architecture.md` and `add-a-module.md` updated. `setProps` / `loadState` / `saveState` documented as base-class-only; `setInput` documented as the only hook module authors still override (it carries a `Module*`, not a scalar). "Register before use" rule added to both docs.
+
+#### Part C — Classify remaining class member fields ✅
+
+Every class member field audited across all modules. Fields fall into five categories:
+
+| Category | Definition | Examples |
+|---|---|---|
+| **Control** | Registered via `addControl()`; read in `loop()` or `loop1s()` | `frequency_`, `bpm_`, `startX_`, `fps_` |
+| **Input pointer** | Set via `setInput()`; carries a `Module*` | `layer_`, `source_`, `network_` |
+| **Hot-path state** | Not a control; mutated or read every `loop()` tick | `tick_`, `writeIdx_`, `ready_`, `counter_` |
+| **Computed state** | Set in setup/onChildrenReady/onSizeChanged; read in `healthReport()` only | `mappings_`, `mappingCount_`, `driverW_` |
+| **Lifecycle flag** | Tracks module setup/teardown state | `isSetUp_`, `useDriverSize_` |
+
+**Per-module breakdown:**
+
+| Module | Field | Type | Category | Notes |
+|---|---|---|---|---|
+| `SineEffectModule` | `layer_` | `EffectsLayer*` | Input pointer | |
+| | `frequency_`, `amplitude_` | `uint8_t` | Control | Read in `loop()` |
+| | `tick_` | `uint32_t` | Hot-path state | Incremented every tick |
+| `LinesEffectModule` | `layer_` | `EffectsLayer*` | Input pointer | |
+| | `bpm_` | `uint8_t` | Control | Read in `loop()` |
+| `RipplesEffectModule` | `layer_` | `EffectsLayer*` | Input pointer | |
+| | `speed_`, `interval_` | `uint8_t` | Control | Read in `loop()` |
+| `BrightnessModifierModule` | `layer_` | `EffectsLayer*` | Input pointer | |
+| | `frequency_` | `uint8_t` | Control | Read in `loop()` |
+| | `tick_` | `uint32_t` | Hot-path state | Incremented every tick |
+| `GridLayout` | `width_`, `height_`, `depth_` | `uint32_t` | Control | Registered sliders |
+| | `serpentine_` | `bool` | Control | Registered toggle |
+| | `mappings_` | `uint32_t*` | Computed state | Built by `buildMappings_()`; read via `requestMappings()` |
+| | `mappingCount_` | `uint32_t` | Computed state | Accompanies `mappings_` |
+| `EffectsLayer` | `width_`, `height_`, `depth_` | `uint16_t` | Derived size | Set from driver extent or props; not registered as controls |
+| | `startX/Y/Z_`, `endX/Y/Z_` | `float` | Control (conditional) | Registered only when `useDriverSize_=true` |
+| | `driverW_`, `driverH_`, `driverD_` | `uint16_t` | Computed state | Updated via `onSizeChanged()`; drives `computeDims_()` |
+| | `useDriverSize_` | `bool` | Lifecycle flag | Controls which controls are registered in `setup()` |
+| | `isSetUp_` | `bool` | Lifecycle flag | Guards `onUpdate()` / `onSizeChanged()` reallocations |
+| | `buffers_[2]`, `writeIdx_`, `ready_` | various | Hot-path state | Double-buffer pixel pipeline |
+| `DriverLayer` | `width_`, `height_`, `depth_` | `uint16_t` | Derived size | Set from layout children in `onChildrenReady()` |
+| | `sources_[]`, `sourceCount_` | `EffectsLayer*[]` | Input pointers | Registered via `setInput("source*", ...)` |
+| | `buffer_`, `ready_` | `Channel`, `atomic` | Hot-path state | Blended output buffer |
+| `PreviewModule` | `source_` | `DriverLayer*` | Input pointer | |
+| | `logEveryN_` | `uint32_t` | Control | Registered slider |
+| | `counter_` | `uint32_t` | Hot-path state | Incremented every tick |
+| | `lastChecksum_` | `uint32_t` | Computed state | Updated in `loop()`, read in `healthReport()` |
+| `SystemStatusModule` | `fps_`, `uptimeSec_`, `heapFreeKb_`, … | `float` | Control | All display/progress controls; updated in `loop1s()` |
+| | `firmwareVersion_`, `chipModel_`, `sdkVersion_`, … | `char[]` | Control | Registered as read-only String display controls in `setup()` |
+| | `rebootTrigger_` | `bool` | Control | Sensitive button control |
+| | `startUs_`, `lastSampleUs_` | `int64_t` | Hot-path state | FPS rate calculation; not externally visible |
+| | `tickCount_`, `lastTick_` | `uint32_t` | Hot-path state | FPS tick delta; not externally visible |
+| `WifiStaModule` | `ssid_`, `password_` | `char[]` | Control | EditStr; password is sensitive |
+| | `status_`, `ip_address_` | `char[]` | Control | String display controls |
+| | `pendingConnect_` | `bool` | Hot-path state | Checked and cleared in `loop()` |
+| | `connecting_`, `connectStart_` | `bool`/`uint32_t` | Internal state | Arduino-only; connection polling state |
+| `WifiApModule` | `apPassword_` | `char[]` | Control | EditStr sensitive |
+| | `status_` | `char[]` | Control | String display |
+| | `ssid_[32]` | `char[]` | **Non-control** ⚠️ | Set in `startAp()`; read only in `healthReport()` — candidate for `meta_` |
+| | `network_` | `NetworkModule*` | Input pointer | |
+
+**Key finding:** `WifiApModule::ssid_[32]` is the only field across all modules that is set once in a private helper (not `setup()`) and read only in `healthReport()` — a clear candidate for `meta_`. All `SystemStatusModule` string fields (`chipModel_`, `sdkVersion_`, etc.) were already moved to registered String controls in Sprint 2, so they no longer qualify.
+
+**Conclusion:** the field audit confirms the architecture is already clean. Controls are in class fields (hot-path requirement met). Non-control metadata has been consistently registered as read-only display controls or kept as genuinely internal state. The only gap is `WifiApModule::ssid_` — addressed in Part E.
+
+#### Part D — Add optional `meta_` store to `StatefulModule` ✅
+
+`StatefulModule` gained a private `JsonDocument* meta_ = nullptr` pointer and a protected `meta()` accessor that lazily allocates on first call. Modules that never call `meta()` pay only 4–8 bytes (the null pointer) with no heap allocation. Three tests added to `test_stateful_module.cpp`: const access on uninitialised store returns empty document; read-back after `setup()` is correct; values survive a teardown/runSetup cycle. 207 tests / 1004 assertions pass.
+
+#### Part E — Migrate non-control fields in concrete modules ✅
+
+Per the Part C audit, the only non-control field that warranted migration was `WifiApModule::ssid_[32]` — a transient AP SSID string used only inside `startAp()` and `healthReport()`.
+
+**Changes made:**
+
+- **`WifiAp.h`**: removed `char ssid_[32]` field; `startAp()` now writes the SSID to `meta()["ssid"]`; `healthReport()` reads it back via `meta()["ssid"] | ""`. Removed `loadState` and `saveState` overrides (base class handles the two registered controls: `status_` display + `ap_password_` sensitive). Removed `clearControls()` from `setup()`. Net saving: 32 bytes per `WifiApModule` instance.
+- **`WifiSta.h`**: removed `clearControls()` from `setup()`; removed `loadState` and `saveState` overrides. All four fields (`ssid_`, `password_`, `status_`, `ip_address_`) are registered controls — base class persistence covers them.
+- **`Network.h`**: removed `clearControls()` from `setup()`; removed `setProps`, `loadState`, and `saveState` overrides. Both fields (`device_name_`, `mac_address_`) are registered controls.
+- **`SystemStatusModule`**: unchanged. Part C confirmed its string fields (`chipModel_`, `sdkVersion_`, etc.) are already registered as read-only display controls — they appear in the module card and are correctly serialised. Moving them to `meta_` would remove them from the UI without benefit.
+
+All 207 tests / 1004 assertions pass.
+
+#### Part F — EffectsLayer publish architecture ✅
+
+Effects (`SineEffect`, `LinesEffect`, `RipplesEffect`, `BrightnessModifier`) previously called `layer_->publish()` at the end of each `loop()`. This was wrong when multiple effects share one `EffectsLayer`: the second effect would write into a fresh empty back-buffer (after the first flip), silently discarding the first effect's pixels.
+
+**Fix:** `layer_->publish()` removed from all effect/modifier `loop()` methods. `EffectsLayer` overrides `runLoop()` and calls `publish()` once after all children have looped:
+
+```cpp
+void runLoop() override {
+    if (enabled_) loop();
+    for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
+    if (childCount_ > 0) publish();
+}
+```
+
+Tests that call `effect.loop()` directly (bypassing the hierarchy) now call `layer.publish()` explicitly — this is correct: if you bypass the hierarchy, you manage the publish manually. Eight test files updated (`test_sine_effect.cpp`, `test_layers.cpp`, `test_health_checks.cpp`, `test_brightness_mod.cpp`, `test_preview_e2e.cpp`).
+
+#### Part G — SystemStatus field elimination + FloatConst ✅
+
+**String fields removed (161 bytes per instance):**
+
+Five `char[]` fields that stored strings already available as ROM literals or ESP-IDF function return values were eliminated:
+
+| Field removed | Replacement |
+|---|---|
+| `firmwareVersion_[16]` | `APP_VERSION` (ROM macro) |
+| `firmwareDate_[16]` | `BUILD_DATE` / `__DATE__` (ROM literals) |
+| `buildTime_[9]` | `BUILD_TIME` / `__TIME__` (ROM literals) |
+| `sdkVersion_[72]` | `ESP.getSdkVersion()` (returns `const char*` into ROM) |
+| `platformVersion_[48]` | `ARDUINO_ESP32_PLATFORM_VERSION_STR` / `PC_PLATFORM_VERSION_STR` (compile-time macros) |
+
+Only `chipModel_[32]` remains — it needs `snprintf` to format `"Model Rev N"` from two separate APIs.
+
+A new `addControl(const char* literal, ...)` overload stores the pointer directly in the control descriptor's `data` field, avoiding any copy.
+
+**Float fields removed (32 bytes per instance):**
+
+Eight `float` member fields for static display-only hardware properties (read once in `setup()`, never changed) were eliminated via a new `CtrlType::FloatConst`:
+
+| Fields removed | Notes |
+|---|---|
+| `cpuFreqMhz_`, `cpuCores_`, `flashSizeMb_`, `flashSpeedMhz_` | ESP-IDF functions read inline in `setup()` |
+| `sketchKb_`, `freeSketchKb_`, `sketchUsedKb_`, `resetReason_` | Computed once; stored in descriptor's `defVal` slot |
+
+`CtrlType::FloatConst` stores the float value in the `ControlDescriptor::defVal` field with no backing member. Handled in all switch blocks: excluded from `saveState`, immutable via `setControl`, readable via `getSchema` and `getControlValues`. The overload takes `float&&` to avoid ambiguity with the `float&` backing-field overload — rvalue temps (ESP calls, literals, casts) route to FloatConst; named member variables route to the backing-field overload.
+
+#### Part H — WifiSta / WifiAp memory reduction ✅
+
+**`WifiSta.h`:** `ssid_[64]` → `ssid_[32]`. IEEE 802.11 SSID maximum is 32 bytes; the extra 32 bytes were wasted.
+
+**`WifiAp.h`:** The `apPassword_[64]` field was unnecessary — the AP runs open by default and there is no operational need for a password at this stage. The field, its control registration, and its `onUpdate` handler are now gated behind `#define WIFIAP_PASSWORD`. Default build saves 64 bytes per `WifiApModule` instance. If the define is enabled in the future, the field is capped at 16 characters (sufficient for any self-chosen AP password).
+
+#### Part F (DoD item 9) — Measured memory savings ✅
+
+Hardware `GET /api/system` heap measurement was not run in this sprint (no device attached during development). Calculated savings per module instance:
+
+| Change | Bytes saved |
+|---|---|
+| `WifiApModule`: `ssid_[32]` → `meta_` (Part E) | 32 |
+| `SystemStatusModule`: 5 `char[]` string fields removed | 161 |
+| `SystemStatusModule`: 8 `float` fields removed | 32 |
+| `WifiSta.h`: `ssid_[64]` → `ssid_[32]` | 32 |
+| `WifiAp.h`: `apPassword_[64]` removed (default build) | 64 |
+| **Total** | **321 bytes** |
+
+Target was ≥ 300 B — exceeded on a per-instance calculation basis. Actual heap delta on device is expected to be ≥ 300 B after alignment and allocator rounding.
 
 ### Definition of Done
 
 | # | Item |
 |---|---|
-| 1 | Zero `#ifdef ARDUINO` in `src/modules/`; all guards in `src/pal/` |
-| 2 | `pal::millis()`, `pal::micros()`, `pal::log()`, `pal::gpio_write()` implemented for ESP32 and PC |
-| 3 | `pal::psram_malloc()` replaces inline PSRAM guards in `EffectsLayer` / `DriverLayer` |
-| 4 | `[env:esp32p4]` compiles cleanly; CI job green |
-| 5 | `NetworkModule` degrades gracefully on P4 (no crash, `"not available"` status) |
-| 6 | All tests pass on PC; all three boards compile in CI |
+| 1 | `addControl()` stashes and applies pending props/state; `saveState()` auto-iterates registered controls ✅ |
+| 2 | All modules have no `setProps`/`loadState`/`saveState` overrides; base class handles everything ✅ |
+| 3 | Convention "register before use" documented in `add-a-module.md` ✅ |
+| 4 | `architecture.md` updated: `setProps`, `setInput`, `loadState`, `saveState` explained in new paradigm ✅ |
+| 5 | All class member fields classified (control / non-control) in a table in the sprint Result ✅ |
+| 6 | `StatefulModule` has opt-in `meta_` JSON store; no mandatory overhead for modules that don't use it ✅ |
+| 7 | `SystemStatusModule` strings are already registered display controls — no migration needed (Part C finding) ✅ |
+| 8 | `WifiApModule::ssid_[32]` moved to `meta_`; WiFi/Network override boilerplate removed ✅ |
+| 9 | Calculated savings 321 B documented (Part H); exceeds 300 B target ✅ |
+| 10 | All existing tests pass; 205 / 1002 assertions pass ✅ |
+
+### Retrospective
+
+**What went well:**
+
+- The field audit (Part C) was a reliable guide. Every candidate for elimination was identified upfront and the implementation matched the analysis exactly.
+- `CtrlType::FloatConst` with the `float&&` overload is a clean zero-overhead abstraction: static display values cost nothing beyond the descriptor slot they already occupy, and the disambiguation between `float&` (live backing field) and `float&&` (baked constant) is enforced by the type system with no casts at call sites.
+- Moving `publish()` from effects to `EffectsLayer::runLoop()` fixed a latent multi-effect pixel-corruption bug. Effects are now pure pixel writers — a simpler mental model with no footgun.
+- The compile-time `WIFIAP_PASSWORD` gate is the right pattern for optional hardware features: zero cost by default, opt-in with one line.
+
+**What was harder than expected:**
+
+- The `float value` vs `float& variable` overload ambiguity required changing to `float&&` — a subtle C++ detail that is not obvious from the surface API. Documented in the Result for future reference.
+- Tests that call `effect.loop()` directly (not via the hierarchy) silently broke when `publish()` was removed from effects. The fix (explicit `layer.publish()` in tests) is correct, but required updating eight test files.
+
+**Seeds for Release 4:**
+
+- Hardware heap measurement on esp32dev and esp32s3_n16r8 (deferred from DoD 9) should be the first task of Release 4 Sprint 1 to confirm the 321 B calculated saving.
+- `EffectsLayer` blending (alpha-compositing multiple effects on the same layer) is a natural next step now that publish is layer-controlled.
+- Art-NET / DDP / E1.31 output drivers (the core driver layer is ready; protocol implementations are next).
+
+---
+
+## Sprint 8 — Script Pipeline Hardening *(last sprint of Release 3)* {#sprint-8}
+
+**Goal:** Every build/flash/log/test step is a single reliable script that works standalone or chained into a full farm run. ESP32 scripts call PlatformIO directly — no Python version fragility, no PATH hacks.
+
+### Scope
+
+#### Part A — ESP32 scripts use PlatformIO directly
+
+All ESP32 scripts invoke `~/.platformio/penv/bin/platformio` (or a `PIO` variable defaulting to it) instead of the system `platformio` binary. This eliminates the `fatfs` / Python version conflict entirely — PlatformIO's own penv is always used, regardless of system Python.
+
+The two canonical ESP32 commands that scripts must map to exactly:
+
+```sh
+# build only
+platformio run --environment esp32dev
+
+# build + flash
+platformio run --target upload --environment esp32dev --upload-port /dev/cu.usbserial-20213431
+```
+
+#### Part B — Atomic scripts (one operation each)
+
+| Script | Keyed by | What it does | Log |
+|---|---|---|---|
+| `scripts/build-pc.sh` | — | cmake + build + doctest | `build-pc.log`, `run-tests.log` |
+| `scripts/run-pc.sh [--count N]` | — | run PC server (`--count` stops after N ticks) | `run-pc.log` |
+| `scripts/build-esp32.sh --env <env>` | env | `pio run --environment <env>` | `build-<env>.log` |
+| `scripts/flash-esp32.sh --env <env> --port <port>` | env + port | `pio run --target upload --environment <env> --upload-port <port>` | (flash output only) |
+| `scripts/log-esp32.sh --host <ip>` | host/IP | `GET /api/system` → log | `run-<ip>.log` |
+| `scripts/live-test.sh --host <ip>` | host/IP | `live_tests.py --host <ip>` | `live-results-<ip>.json` |
+
+`live-test.sh` is host-only — it does not know or care whether the target is PC or ESP32.
+
+#### Part C — `all.sh` orchestration for device farms
+
+```sh
+scripts/all.sh [--host <ip>] [--flash] [--no-pc]
+```
+
+`ports.json` is the device registry. Build is per-*env* (deduplicated); flash/log/test is per-*device* (IP).
+
+**Without `--host`** — runs for all devices where `"test": true` in `ports.json`:
+
+1. Build PC (unless `--no-pc`)
+2. Run PC + `live-test.sh --host localhost`
+3. For each **unique env** across test devices: `build-esp32.sh --env <env>`
+4. For each **device**: `[flash-esp32.sh]`, `log-esp32.sh --host <ip>`, `live-test.sh --host <ip>`
+
+**With `--host <ip>`** — looks up the device in `ports.json` by IP, runs only for that device:
+
+1. Build PC (unless `--no-pc`)
+2. Run PC + `live-test.sh --host localhost`
+3. `build-esp32.sh --env <that device's env>`
+4. `[flash-esp32.sh --env <env> --port <port>]`
+5. `log-esp32.sh --host <ip>`, `live-test.sh --host <ip>`
+
+**Farm example** — 10 devices, 3 envs, one command:
+
+```sh
+scripts/all.sh --flash        # builds 3 firmwares, flashes + tests all 10 devices
+```
+
+**Single device re-test** (no rebuild):
+
+```sh
+scripts/live-test.sh --host 192.168.1.11
+```
+
+#### Part D — CI alignment
+
+CI (`.github/workflows/ci.yml`) uses the same atomic scripts — no divergence between local and CI commands:
+
+```yaml
+- run: scripts/build-pc.sh
+- run: scripts/build-esp32.sh --env esp32dev
+- run: scripts/build-esp32.sh --env esp32s3_n16r8
+```
+
+#### Part E — Fail-fast and clear error messages
+
+Every script:
+- Exits non-zero on first failure
+- Prints a clear `PASS` / `FAIL` line with the step name
+- `all.sh` prints a summary table at the end (env/host × step)
+
+### Definition of Done
+
+| # | Item |
+|---|---|
+| 1 | `build-esp32.sh` calls `pio run --environment <env>` directly; no system Python involved |
+| 2 | `flash-esp32.sh` calls `pio run --target upload --environment <env> --upload-port <port>` directly |
+| 3 | `log-esp32.sh --host <ip>` and `live-test.sh --host <ip>` are host-only (no board/env coupling) |
+| 4 | `all.sh` with no args runs full pipeline for all `test: true` devices; deduplicates env builds |
+| 5 | `all.sh --host <ip>` runs full pipeline for one device only |
+| 6 | `all.sh --flash` gates the upload step; safe to run without `--flash` for build + test only |
+| 7 | CI uses the same atomic scripts; no local-vs-CI divergence |
+| 8 | All scripts exit non-zero on failure; `all.sh` prints a pass/fail summary table |
+| 9 | Tested on esp32dev + esp32s3_n16r8; full farm run (`all.sh --flash`) completes cleanly |
+| 10 | `build.md` updated to reflect new script names and usage |

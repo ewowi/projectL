@@ -40,12 +40,6 @@ public:
     DriverLayer(uint16_t width, uint16_t height, uint16_t depth = 1)
         : width_(width), height_(height), depth_(depth) {}
 
-    void setProps(JsonObjectConst props) override {
-        if (props["width"].is<uint16_t>())  width_  = props["width"];
-        if (props["height"].is<uint16_t>()) height_ = props["height"];
-        if (props["depth"].is<uint16_t>())  depth_  = props["depth"];
-    }
-
     void setInput(const char* key, Module* source) override {
         if (strncmp(key, "source", 6) == 0)
             addSource(static_cast<EffectsLayer*>(source));

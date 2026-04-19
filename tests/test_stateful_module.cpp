@@ -118,7 +118,9 @@ TEST_CASE("sprint9/D: SystemStatusModule string controls have string value in sc
 }
 
 // ---- Part E: WifiApModule AP password ------------------------------------------
+// These tests only apply when WIFIAP_PASSWORD is defined (off by default).
 
+#ifdef WIFIAP_PASSWORD
 TEST_CASE("sprint9/E: WifiApModule loadState/saveState round-trip for ap_password") {
     WifiApModule ap;
 
@@ -145,6 +147,7 @@ TEST_CASE("sprint9/E: WifiApModule ap_password control is sensitive (not in getC
     CHECK(doc["ap_password"].isNull());  // sensitive — must not appear in WS broadcast
     ap.teardown();
 }
+#endif // WIFIAP_PASSWORD
 
 // ---- Part F: ModuleManager disableStatePersistence ----------------------------
 
@@ -234,8 +237,10 @@ TEST_CASE("sprint9/G: SineEffectModule saveState/loadState round-trips integer f
 
     SineEffectModule m2;
     m2.loadState(saved.as<JsonObjectConst>());
+    m2.runSetup();  // loadState stashes into pendingProps_; runSetup() applies via addControl
     CHECK(m2.frequency() == 7);
     CHECK(m2.amplitude() == 200);
+    m2.teardown();
 }
 
 TEST_CASE("sprint9/G: BrightnessModifierModule frequency is uint8_t") {
@@ -281,4 +286,56 @@ TEST_CASE("sprint9: bool addControl with sensitive=true excludes value from getC
     CHECK(valDoc["reboot"].isNull());
 
     si.teardown();
+}
+
+// ---- Sprint 7 Part D: meta() opt-in store ------------------------------------
+
+// Minimal module that uses meta() to store a non-control field.
+class MetaUserModule : public StatefulModule {
+public:
+    const char* name()     const override { return "MetaUser"; }
+    const char* category() const override { return "effect"; }
+    void loop() override {}
+    void setup() override {
+        meta()["ssid"] = "MM-1234";
+        meta()["channel"] = 6;
+    }
+    void teardown() override {}
+    const char* ssid()    const { return meta()["ssid"] | ""; }
+    int         channel() const { return meta()["channel"] | 0; }
+    size_t classSize() const override { return sizeof(*this); }
+};
+
+// Module that never calls meta() — verifies no allocation without use.
+class NoMetaModule : public StatefulModule {
+public:
+    const char* name()     const override { return "NoMeta"; }
+    const char* category() const override { return "effect"; }
+    void loop() override {}
+    size_t classSize() const override { return sizeof(*this); }
+    // Exposes const meta() for testing without triggering allocation.
+    bool metaFieldNull(const char* key) const { return meta()[key].isNull(); }
+};
+
+TEST_CASE("sprint7/D: meta() const on uninitialised store returns empty document") {
+    NoMetaModule m;
+    CHECK(m.metaFieldNull("anything"));
+}
+
+TEST_CASE("sprint7/D: meta() stores and retrieves non-control fields") {
+    MetaUserModule m;
+    m.runSetup();
+    CHECK(strcmp(m.ssid(), "MM-1234") == 0);
+    CHECK(m.channel() == 6);
+    m.teardown();
+}
+
+TEST_CASE("sprint7/D: meta() store survives teardown/runSetup cycle") {
+    MetaUserModule m;
+    m.runSetup();
+    CHECK(strcmp(m.ssid(), "MM-1234") == 0);
+    m.teardown();
+    m.runSetup();
+    CHECK(strcmp(m.ssid(), "MM-1234") == 0);
+    m.teardown();
 }

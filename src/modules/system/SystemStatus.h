@@ -15,6 +15,17 @@
 
 #include "core/AppVersion.h"
 
+// Compile-time platform version strings — no runtime storage needed.
+#define MM_XSTR(x) MM_STR(x)
+#define MM_STR(x) #x
+#ifdef ARDUINO
+#  define ARDUINO_ESP32_PLATFORM_VERSION_STR \
+     "arduino-esp32 " MM_XSTR(ESP_ARDUINO_VERSION_MAJOR) "." \
+     MM_XSTR(ESP_ARDUINO_VERSION_MINOR) "." MM_XSTR(ESP_ARDUINO_VERSION_PATCH) \
+     " (" BUILD_TARGET ")"
+#endif
+#define PC_PLATFORM_VERSION_STR "PC (" BUILD_TARGET ")"
+
 // SystemStatus — exposes runtime system metrics as live display controls.
 //
 // Samples fps, heap, temperature, and uptime every ~1 s via loop1s() (dynamic fields).
@@ -41,46 +52,17 @@ public:
         rebootTrigger_ = false;
 
 #ifdef ARDUINO
-        cpuFreqMhz_    = (float)ESP.getCpuFreqMHz();
-        cpuCores_      = (float)ESP.getChipCores();
-        totalHeapKb_   = ESP.getHeapSize() / 1024.0f;
-        flashSizeMb_   = ESP.getFlashChipSize() / (1024.0f * 1024.0f);
-        flashSpeedMhz_ = ESP.getFlashChipSpeed() / 1000000.0f;
-        sketchKb_      = ESP.getSketchSize() / 1024.0f;
-        freeSketchKb_  = ESP.getFreeSketchSpace() / 1024.0f;
-        resetReason_   = (float)esp_reset_reason();
-        totalPsramKb_  = ESP.getPsramSize() / 1024.0f;
-        totalFsKb_     = LittleFS.totalBytes() / 1024.0f;
-        fsUsedKb_      = LittleFS.usedBytes()  / 1024.0f;
-#endif
-
-        snprintf(firmwareVersion_, sizeof(firmwareVersion_), "%s", APP_VERSION);
-#ifdef BUILD_DATE
-        snprintf(firmwareDate_, sizeof(firmwareDate_), "%s", BUILD_DATE);
-#else
-        buildDateToYYYYMMDD(firmwareDate_);
-#endif
-#ifdef BUILD_TIME
-        snprintf(buildTime_, sizeof(buildTime_), "%s", BUILD_TIME);
-#else
-        snprintf(buildTime_, sizeof(buildTime_), "%s", __TIME__);
+        totalHeapKb_  = ESP.getHeapSize()    / 1024.0f;
+        totalPsramKb_ = ESP.getPsramSize()   / 1024.0f;
+        totalFsKb_    = LittleFS.totalBytes()/ 1024.0f;
+        fsUsedKb_     = LittleFS.usedBytes() / 1024.0f;
 #endif
 
 #ifdef ARDUINO
-        snprintf(sdkVersion_, sizeof(sdkVersion_), "%s", ESP.getSdkVersion());
-
         esp_chip_info_t chip;
         esp_chip_info(&chip);
         snprintf(chipModel_, sizeof(chipModel_), "%s Rev %d",
                  ESP.getChipModel(), chip.revision);
-
-        snprintf(platformVersion_, sizeof(platformVersion_), "arduino-esp32 %d.%d.%d (%s)",
-                 ESP_ARDUINO_VERSION_MAJOR,
-                 ESP_ARDUINO_VERSION_MINOR,
-                 ESP_ARDUINO_VERSION_PATCH,
-                 BUILD_TARGET);
-#else
-        snprintf(platformVersion_, sizeof(platformVersion_), "PC (%s)", BUILD_TARGET);
 #endif
 
         addControl(fps_,         "fps",          "display", 0.0f,   2000000.0f);
@@ -90,38 +72,69 @@ public:
         addControl(maxAllocKb_,  "max_alloc_kb", "display", 0.0f,   524288.0f);
         addControl(coreTemp_,    "core_temp",    "display", -40.0f, 125.0f);
 
-        float heapMax   = totalHeapKb_ > 0 ? totalHeapKb_ : 520.0f;
-        float flashMax  = (sketchKb_ + freeSketchKb_) > 0 ? (sketchKb_ + freeSketchKb_) : 1024.0f;
-        float psramMax  = totalPsramKb_ > 0 ? totalPsramKb_ : 8192.0f;
-        float fsMax     = totalFsKb_    > 0 ? totalFsKb_    : 8192.0f;
-        addControl(heapUsedKb_,   "heap_used_kb",    "progress", 0.0f, heapMax);
-        addControl(sketchUsedKb_, "sketch_used_kb",  "progress", 0.0f, flashMax);
-        addControl(psramUsedKb_,  "psram_used_kb",   "progress", 0.0f, psramMax);
-        addControl(totalPsramKb_, "total_psram_kb",  "display",  0.0f, psramMax);
-        addControl(psramFreeKb_,  "psram_free_kb",   "display",  0.0f, psramMax);
-        addControl(fsUsedKb_,     "fs_used_kb",      "progress", 0.0f, fsMax);
-        addControl(totalFsKb_,    "total_fs_kb",     "display",  0.0f, fsMax);
-        addControl(fsFreeKb_,     "fs_free_kb",      "display",  0.0f, fsMax);
+#ifdef ARDUINO
+        float sketchKb     = ESP.getSketchSize()       / 1024.0f;
+        float freeSketchKb = ESP.getFreeSketchSpace()  / 1024.0f;
+#else
+        float sketchKb = 0.0f, freeSketchKb = 0.0f;
+#endif
+        float heapMax  = totalHeapKb_  > 0 ? totalHeapKb_  : 520.0f;
+        float flashMax = (sketchKb + freeSketchKb) > 0 ? (sketchKb + freeSketchKb) : 1024.0f;
+        float psramMax = totalPsramKb_ > 0 ? totalPsramKb_ : 8192.0f;
+        float fsMax    = totalFsKb_    > 0 ? totalFsKb_    : 8192.0f;
+        addControl(heapUsedKb_,  "heap_used_kb",   "progress", 0.0f, heapMax);
+        addControl(sketchKb,     "sketch_used_kb", "progress", 0.0f, flashMax);
+        addControl(psramUsedKb_, "psram_used_kb",  "progress", 0.0f, psramMax);
+        addControl(totalPsramKb_,"total_psram_kb", "display",  0.0f, psramMax);
+        addControl(psramFreeKb_, "psram_free_kb",  "display",  0.0f, psramMax);
+        addControl(fsUsedKb_,    "fs_used_kb",     "progress", 0.0f, fsMax);
+        addControl(totalFsKb_,   "total_fs_kb",    "display",  0.0f, fsMax);
+        addControl(fsFreeKb_,    "fs_free_kb",     "display",  0.0f, fsMax);
 
-        addControl(cpuFreqMhz_,   "cpu_freq_mhz",    "display", 0.0f, 1000.0f);
-        addControl(cpuCores_,     "cpu_cores",        "display", 0.0f, 8.0f);
-        addControl(totalHeapKb_,  "total_heap_kb",    "display", 0.0f, 524288.0f);
-        addControl(flashSizeMb_,  "flash_size_mb",    "display", 0.0f, 256.0f);
-        addControl(flashSpeedMhz_,"flash_speed_mhz",  "display", 0.0f, 160.0f);
-        addControl(sketchKb_,     "sketch_kb",        "display", 0.0f, 65536.0f);
-        addControl(freeSketchKb_, "free_sketch_kb",   "display", 0.0f, 65536.0f);
-        addControl(resetReason_,  "reset_reason",     "display", 0.0f, 20.0f);
+#ifdef ARDUINO
+        addControl((float)ESP.getCpuFreqMHz(),                     "cpu_freq_mhz",   "display", 0.0f, 1000.0f);
+        addControl((float)ESP.getChipCores(),                      "cpu_cores",      "display", 0.0f, 8.0f);
+        addControl(totalHeapKb_,                                   "total_heap_kb",  "display", 0.0f, 524288.0f);
+        addControl(ESP.getFlashChipSize() / (1024.0f * 1024.0f),   "flash_size_mb",  "display", 0.0f, 256.0f);
+        addControl(ESP.getFlashChipSpeed() / 1000000.0f,           "flash_speed_mhz","display", 0.0f, 160.0f);
+        addControl(sketchKb,                                       "sketch_kb",      "display", 0.0f, 65536.0f);
+        addControl(freeSketchKb,                                   "free_sketch_kb", "display", 0.0f, 65536.0f);
+        addControl((float)esp_reset_reason(),                      "reset_reason",   "display", 0.0f, 20.0f);
+#else
+        addControl(0.0f, "cpu_freq_mhz",   "display", 0.0f, 1000.0f);
+        addControl(0.0f, "cpu_cores",      "display", 0.0f, 8.0f);
+        addControl(totalHeapKb_,           "total_heap_kb",  "display", 0.0f, 524288.0f);
+        addControl(0.0f, "flash_size_mb",  "display", 0.0f, 256.0f);
+        addControl(0.0f, "flash_speed_mhz","display", 0.0f, 160.0f);
+        addControl(0.0f, "sketch_kb",      "display", 0.0f, 65536.0f);
+        addControl(0.0f, "free_sketch_kb", "display", 0.0f, 65536.0f);
+        addControl(0.0f, "reset_reason",   "display", 0.0f, 20.0f);
+#endif
 
-        addControl(firmwareVersion_, "firmware_version", "display");
-        addControl(firmwareDate_,    "build_date",       "display");
-        addControl(buildTime_,       "build_time",       "display");
-        addControl(sdkVersion_,      "sdk_version",      "display");
+        addControl(APP_VERSION,      "firmware_version", "display");
+#ifdef BUILD_DATE
+        addControl(BUILD_DATE,       "build_date",       "display");
+#else
+        addControl(__DATE__,         "build_date",       "display");
+#endif
+#ifdef BUILD_TIME
+        addControl(BUILD_TIME,       "build_time",       "display");
+#else
+        addControl(__TIME__,         "build_time",       "display");
+#endif
+#ifdef ARDUINO
+        addControl(ESP.getSdkVersion(), "sdk_version",  "display");
+#else
+        addControl("",               "sdk_version",      "display");
+#endif
         addControl(chipModel_,       "chip_model",       "display");
-        addControl(platformVersion_, "platform_version", "display");
+#ifdef ARDUINO
+        addControl(ARDUINO_ESP32_PLATFORM_VERSION_STR,  "platform_version", "display");
+#else
+        addControl(PC_PLATFORM_VERSION_STR,             "platform_version", "display");
+#endif
 
         addControl(rebootTrigger_, "reboot", "button", 0.0f, 1.0f, /*sensitive=*/true);
-
-        sketchUsedKb_ = sketchKb_;
 
         LOG_SETUP("[SystemStatus] setup\n");
     }
@@ -194,9 +207,23 @@ public:
             out["fs_used_kb"]   = fsUsedKb_;
             out["fs_total_kb"]  = totalFsKb_;
         }
-        if (chipModel_[0])        out["chip_model"]        = chipModel_;
-        if (firmwareVersion_[0])  out["firmware_version"]  = firmwareVersion_;
-        if (platformVersion_[0])  out["platform_version"]  = platformVersion_;
+        if (chipModel_[0])  out["chip_model"]       = chipModel_;
+        out["firmware_version"] = APP_VERSION;
+#ifdef BUILD_DATE
+        out["build_date"]       = BUILD_DATE;
+#else
+        out["build_date"]       = __DATE__;
+#endif
+#ifdef BUILD_TIME
+        out["build_time"]       = BUILD_TIME;
+#else
+        out["build_time"]       = __TIME__;
+#endif
+#ifdef ARDUINO
+        out["platform_version"] = ARDUINO_ESP32_PLATFORM_VERSION_STR;
+#else
+        out["platform_version"] = PC_PLATFORM_VERSION_STR;
+#endif
     }
 
     size_t classSize() const override { return sizeof(*this); }
@@ -210,15 +237,7 @@ private:
     float    coreTemp_     = 0.0f;
     float    heapUsedKb_   = 0.0f;
 
-    float    cpuFreqMhz_   = 0.0f;
-    float    cpuCores_     = 0.0f;
     float    totalHeapKb_  = 0.0f;
-    float    flashSizeMb_  = 0.0f;
-    float    flashSpeedMhz_= 0.0f;
-    float    sketchKb_     = 0.0f;
-    float    freeSketchKb_ = 0.0f;
-    float    sketchUsedKb_ = 0.0f;
-    float    resetReason_  = 0.0f;
     float    totalPsramKb_ = 0.0f;
     float    psramFreeKb_  = 0.0f;
     float    psramUsedKb_  = 0.0f;
@@ -226,12 +245,7 @@ private:
     float    fsUsedKb_     = 0.0f;
     float    fsFreeKb_     = 0.0f;
 
-    char     firmwareVersion_[16] = {};
-    char     firmwareDate_[16]    = {};
-    char     buildTime_[9]        = {};
-    char     sdkVersion_[72]      = {};
-    char     chipModel_[32]       = {};
-    char     platformVersion_[48] = {};
+    char     chipModel_[32]       = {};  // formatted "Model Rev N" — only field needing snprintf
 
     bool     rebootTrigger_ = false;
 
@@ -239,18 +253,4 @@ private:
     int64_t  lastSampleUs_ = 0;
     uint32_t tickCount_    = 0;
     uint32_t lastTick_     = 0;
-
-    static void buildDateToYYYYMMDD(char* out) {
-        const char* src = __DATE__;
-        static const char months[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
-        int m = 1;
-        for (int i = 0; i < 12; ++i) {
-            if (src[0]==months[i*3] && src[1]==months[i*3+1] && src[2]==months[i*3+2]) {
-                m = i + 1; break;
-            }
-        }
-        int d = ((src[4] == ' ') ? 0 : (src[4]-'0')) * 10 + (src[5]-'0');
-        int y = (src[7]-'0')*1000 + (src[8]-'0')*100 + (src[9]-'0')*10 + (src[10]-'0');
-        snprintf(out, 9, "%04d%02d%02d", y, m, d);
-    }
 };

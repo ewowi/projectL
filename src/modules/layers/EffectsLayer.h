@@ -39,24 +39,24 @@ public:
         : width_(width), height_(height), depth_(depth) {}
 
     void setProps(JsonObjectConst props) override {
-        // Explicit width/height/depth for backward-compat (props-driven or direct-ctor).
+        // width/height/depth: direct-ctor backward-compat (not registered as controls).
         if (props["width"].is<uint16_t>())  width_  = props["width"];
         if (props["height"].is<uint16_t>()) height_ = props["height"];
         if (props["depth"].is<uint16_t>())  depth_  = props["depth"];
 
-        // Fractional sizing: "start":[sx,sy,sz] and "end":[ex,ey,ez] in 0..1.
+        // Fractional sizing: array props exploded into scalar pending keys for addControl().
         if (props["start"].is<JsonArrayConst>()) {
             JsonArrayConst s = props["start"].as<JsonArrayConst>();
-            if (s[0].is<float>()) startX_ = s[0];
-            if (s[1].is<float>()) startY_ = s[1];
-            if (s[2].is<float>()) startZ_ = s[2];
+            if (s[0].is<float>()) pendingProps_["startX"] = s[0].as<float>();
+            if (s[1].is<float>()) pendingProps_["startY"] = s[1].as<float>();
+            if (s[2].is<float>()) pendingProps_["startZ"] = s[2].as<float>();
             useDriverSize_ = true;
         }
         if (props["end"].is<JsonArrayConst>()) {
             JsonArrayConst e = props["end"].as<JsonArrayConst>();
-            if (e[0].is<float>()) endX_ = e[0];
-            if (e[1].is<float>()) endY_ = e[1];
-            if (e[2].is<float>()) endZ_ = e[2];
+            if (e[0].is<float>()) pendingProps_["endX"] = e[0].as<float>();
+            if (e[1].is<float>()) pendingProps_["endY"] = e[1].as<float>();
+            if (e[2].is<float>()) pendingProps_["endZ"] = e[2].as<float>();
             useDriverSize_ = true;
         }
     }
@@ -71,22 +71,13 @@ public:
     const char* name()     const override { return "EffectsLayer"; }
     const char* category() const override { return "layer"; }
 
-    // Persist start/end fractions so sub-region layers survive a reload.
-    // Safe since Sprint 6: the DriverLayer blend loop is now Coord3D-aware and
-    // performs an explicit bounds check before reading each source pixel.
-    void saveState(JsonObject state) const override {
-        if (!useDriverSize_) return;
-        state["startX"] = startX_; state["startY"] = startY_; state["startZ"] = startZ_;
-        state["endX"]   = endX_;   state["endY"]   = endY_;   state["endZ"]   = endZ_;
-    }
+    // loadState: stash scalars generically into pendingProps_, then set useDriverSize_
+    // side effect if any start/end values were persisted (controls only registered when true).
     void loadState(JsonObjectConst state) override {
-        bool any = false;
-        if (!state["startX"].isNull()) { startX_ = state["startX"].as<float>(); any = true; }
-        if (!state["startY"].isNull()) { startY_ = state["startY"].as<float>(); any = true; }
-        if (!state["startZ"].isNull()) { startZ_ = state["startZ"].as<float>(); any = true; }
-        if (!state["endX"].isNull())   { endX_   = state["endX"].as<float>();   any = true; }
-        if (!state["endY"].isNull())   { endY_   = state["endY"].as<float>();   any = true; }
-        if (!state["endZ"].isNull())   { endZ_   = state["endZ"].as<float>();   any = true; }
+        StatefulModule::loadState(state);  // merges all keys into pendingProps_
+        bool any = !state["startX"].isNull() || !state["startY"].isNull() ||
+                   !state["startZ"].isNull() || !state["endX"].isNull()   ||
+                   !state["endY"].isNull()   || !state["endZ"].isNull();
         if (any) useDriverSize_ = true;
     }
 
@@ -107,6 +98,15 @@ public:
     }
 
     void loop() override {}
+
+    // When driven by the module hierarchy, all child effects write pixels then
+    // publish() is called once here — not per-effect — so the buffer flip happens
+    // exactly once per frame regardless of how many effects share this layer.
+    void runLoop() override {
+        if (enabled_) loop();
+        for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
+        if (childCount_ > 0) publish();
+    }
 
     // Called by setControl() after any start/end slider changes.
     // Recomputes pixel extent from the new fractions and reallocates the buffer.

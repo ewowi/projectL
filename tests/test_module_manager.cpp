@@ -54,26 +54,29 @@ TEST_CASE("EffectsLayer - setProps sets width and height") {
 
 TEST_CASE("SineEffect - setProps and saveState/loadState round-trip") {
     SineEffectModule m;
-    // Apply construction-time props
+    // setProps stashes into pendingProps_; setup() (via addControl) applies them.
     {
         JsonDocument doc;
         doc["frequency"] = 3;    // uint8_t: integer values since Sprint 9 Part G
         doc["amplitude"] = 200;
         m.setProps(doc.as<JsonObjectConst>());
     }
+    m.runSetup();
     CHECK(m.frequency() == 3);
     CHECK(m.amplitude() == 200);
 
     // Save state
     JsonDocument saved;
     m.saveState(saved.to<JsonObject>());
+    m.teardown();
 
-    // Load state into a fresh instance
+    // Load state into a fresh instance — loadState stashes; runSetup() applies.
     SineEffectModule m2;
     m2.loadState(saved.as<JsonObjectConst>());
-
+    m2.runSetup();
     CHECK(m2.frequency() == 3);
     CHECK(m2.amplitude() == 200);
+    m2.teardown();
 }
 
 // ---- ModuleManager ----------------------------------------------------------

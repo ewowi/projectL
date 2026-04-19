@@ -22,32 +22,10 @@ public:
 
     ~GridLayout() { delete[] mappings_; }
 
-    void setProps(JsonObjectConst props) override {
-        if (props["width"].is<uint32_t>())     width_      = props["width"];
-        if (props["height"].is<uint32_t>())    height_     = props["height"];
-        if (props["depth"].is<uint32_t>())     depth_      = props["depth"];
-        if (props["serpentine"].is<bool>())    serpentine_ = props["serpentine"];
-    }
-
-    // Persist live slider values so they survive a reload.
-    // loadState runs before setup() registers controls, so we write directly to
-    // member vars — setup() then calls addControl() with the correct initial value.
-    void saveState(JsonObject state) const override {
-        state["width"]  = width_;
-        state["height"] = height_;
-        state["depth"]  = depth_;
-        if (serpentine_) state["serpentine"] = true;  // only persist non-default
-    }
-    void loadState(JsonObjectConst state) override {
-        if (!state["width"].isNull())      width_      = state["width"].as<uint32_t>();
-        if (!state["height"].isNull())     height_     = state["height"].as<uint32_t>();
-        if (!state["depth"].isNull())      depth_      = state["depth"].as<uint32_t>();
-        if (!state["serpentine"].isNull()) serpentine_ = state["serpentine"].as<bool>();
-    }
-
     const char* name() const override { return "GridLayout"; }
 
     void setup() override {
+        // Register controls first — addControl() applies any pending prop/state values.
         addControl(width_,      "width",      "slider", 1.0f, 512.0f);
         addControl(height_,     "height",     "slider", 1.0f, 512.0f);
         addControl(depth_,      "depth",      "slider", 1.0f,  16.0f);

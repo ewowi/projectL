@@ -28,9 +28,9 @@ Register it, build, and it is usable at runtime. `setup()` and `teardown()` defa
 
 ---
 
-## Full pattern — controls, state, and inputs
+## Full pattern — controls and inputs
 
-Most modules also manage controls and persistence:
+Most modules manage controls and data-flow inputs:
 
 ```cpp
 #pragma once
@@ -41,19 +41,16 @@ public:
     const char* name()     const override { return "MyModule"; }
     const char* category() const override { return "effect"; }
 
-    // Called with props from modulemanager.json before setup().
-    void setProps(JsonObjectConst p) override {
-        speed_ = p["speed"] | speed_;
-    }
-
-    // Called to wire data-flow inputs (e.g. a EffectsLayer).
+    // Called to wire data-flow inputs (e.g. an EffectsLayer).
+    // Only setInput() needs to be overridden — props and state are handled automatically.
     void setInput(const char* key, Module* src) override {
         if (strcmp(key, "layer") == 0)
             layer_ = static_cast<EffectsLayer*>(src);
     }
 
     void setup() override {
-        clearControls();  // required when setup() may be called more than once (hot-reload)
+        // Register controls before using their fields.
+        // Any pending prop or saved state value is applied here by addControl().
         addControl(speed_, "speed", "slider", 0, 255);
     }
 
@@ -65,9 +62,6 @@ public:
         layer_ = nullptr;
     }
 
-    void loadState(JsonObjectConst s) override { speed_ = s["speed"] | speed_; }
-    void saveState(JsonObject s)  const override { s["speed"] = speed_; }
-
     size_t classSize() const override { return sizeof(*this); }
 
 private:
@@ -77,10 +71,11 @@ private:
 ```
 
 **Rules:**
-- Default constructor only — no arguments. Config arrives via `setProps()` / `setInput()`.
+- Default constructor only — no arguments. Config arrives via `setInput()` and controls.
 - All memory allocated in `setup()`, freed in `teardown()`.
 - No allocations or blocking calls in `loop()`.
-- Call `clearControls()` at the start of `setup()` to support hot-reload.
+- **Register a control before you use its field in `setup()`.** `addControl()` applies any pending prop or saved state value at registration time — so the field is correct when the next line of `setup()` runs.
+- Do **not** override `setProps`, `loadState`, or `saveState` — the base class handles all three automatically.
 
 ---
 
@@ -169,18 +164,27 @@ Or use the **+** button in the frontend UI. The module appears immediately and i
 
 ---
 
-## `setProps` for construction-time parameters
+## Props and state — automatic via `addControl()`
 
-Props are set before `setup()` and are not user-editable. Use them for fixed parameters like buffer dimensions:
+Props (from `modulemanager.json`) and saved state (from `state/<id>.json`) are applied automatically. You do not need to override `setProps`, `loadState`, or `saveState`.
+
+The framework calls `setProps` and `loadState` before `setup()` runs. Both stash their values into a pending store. When you call `addControl(speed_, "speed", ...)` in `setup()`, the framework immediately applies any stashed value for `"speed"` to `speed_`. After `setup()` completes, the pending store is cleared.
+
+`saveState` is handled the same way: the base class iterates all registered controls and writes their current field values automatically on teardown.
 
 ```cpp
-void setProps(JsonObjectConst p) override {
-    width_  = p["width"]  | width_;
-    height_ = p["height"] | height_;
+// No overrides needed — this is handled by the base class:
+//   setProps  → stashes into pendingProps_
+//   loadState → merges into pendingProps_ (overrides props)
+//   saveState → iterates ControlDescriptors, writes each field value
+
+// Just register controls in setup() — values are already correct:
+void setup() override {
+    addControl(speed_, "speed", "slider", 0, 255);  // applies stashed value here
 }
 ```
 
-Props are stored in `state/modulemanager.json` and restored on every boot.
+The only exception is array-valued props (e.g. `"start": [x, y, z]`) or props that trigger side effects. In those cases, override `setProps` and call `StatefulModule::setProps(props)` for the generic path, then handle the special case.
 
 ---
 

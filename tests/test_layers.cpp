@@ -43,7 +43,8 @@ TEST_CASE("DriverLayer - single producer passes through unchanged") {
     effect.setup();
     consumer.setup();
 
-    effect.loop();                                        // publish one frame
+    effect.loop();
+    producer.publish();
     uint32_t producerChecksum = producer.readyChannel()->checksum();
     consumer.loop();                                      // blend (single source)
 
@@ -70,7 +71,9 @@ TEST_CASE("DriverLayer - two producers blend to pixel-wise saturating add") {
     consumer.setup();
 
     effectA.loop();
+    layerA.publish();
     effectB.loop();
+    layerB.publish();
     consumer.loop();
 
     Channel* ca = layerA.readyChannel();
@@ -103,6 +106,7 @@ TEST_CASE("DriverLayer - zero residue after teardown") {
     producer.setup(); effect.setup(); consumer.setup();
 
     effect.loop();
+    producer.publish();
     consumer.loop();
     CHECK(consumer.readyChannel() != nullptr);
 
@@ -147,12 +151,15 @@ TEST_CASE("GridLayout - extent() via setProps") {
     GridLayout layout;
     JsonDocument doc;
     doc["width"] = 5; doc["height"] = 3; doc["depth"] = 4;
+    // setProps stashes into pendingProps_; runSetup() applies via addControl.
     layout.setProps(doc.as<JsonObjectConst>());
+    layout.runSetup();
     uint16_t w = 0, h = 0, d = 0;
     layout.extent(w, h, d);
     CHECK(w == 5);
     CHECK(h == 3);
     CHECK(d == 4);
+    layout.teardown();
 }
 
 TEST_CASE("DriverLayer - props-only sizing (no Layout children, backward compat)") {
@@ -397,11 +404,14 @@ TEST_CASE("EffectsLayer - saveState/loadState round-trips start/end fractions") 
     JsonDocument doc;
     doc["start"][0] = 0.25f; doc["start"][1] = 0.0f; doc["start"][2] = 0.0f;
     doc["end"][0]   = 0.75f; doc["end"][1]   = 1.0f; doc["end"][2]   = 1.0f;
+    // setProps explodes arrays into pendingProps_; runSetup() applies via addControl.
     effects.setProps(doc.as<JsonObjectConst>());
+    effects.runSetup();
 
     JsonDocument saveDoc;
     JsonObject saveObj = saveDoc.to<JsonObject>();
     effects.saveState(saveObj);
+    effects.teardown();
 
     CHECK(saveObj["startX"].as<float>() == doctest::Approx(0.25f));
     CHECK(saveObj["endX"].as<float>()   == doctest::Approx(0.75f));

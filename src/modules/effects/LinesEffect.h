@@ -22,28 +22,15 @@ class LinesEffectModule : public StatefulModule {
 public:
     LinesEffectModule() : layer_(nullptr), bpm_(30) {}
 
-    void setProps(JsonObjectConst props) override {
-        if (!props["bpm"].isNull()) bpm_ = (uint8_t)(int)props["bpm"];
-    }
-
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "layer") == 0)
             layer_ = static_cast<EffectsLayer*>(source);
-    }
-
-    void loadState(JsonObjectConst state) override {
-        if (!state["bpm"].isNull()) bpm_ = (uint8_t)(int)state["bpm"];
-    }
-
-    void saveState(JsonObject state) const override {
-        state["bpm"] = (int)bpm_;
     }
 
     const char* name()     const override { return "LinesEffect"; }
     const char* category() const override { return "effect"; }
 
     void setup() override {
-        clearControls();
         addControl(bpm_, "bpm", "slider", 1, 240);
         LOG_SETUP("[LinesEffect] setup bpm=%u\n", bpm_);
     }
@@ -84,7 +71,6 @@ public:
                     buf->pixels[(uint32_t)z * w * h + y * w + x] = {0, 0, 255};
         }
 
-        layer_->publish();
     }
 
     void teardown() override {

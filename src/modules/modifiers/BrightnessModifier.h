@@ -23,28 +23,15 @@ public:
     BrightnessModifierModule(EffectsLayer* layer, uint8_t frequency = 2)
         : layer_(layer), frequency_(frequency) {}
 
-    void setProps(JsonObjectConst props) override {
-        if (!props["frequency"].isNull()) frequency_ = (uint8_t)(int)props["frequency"];
-    }
-
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "layer") == 0)
             layer_ = static_cast<EffectsLayer*>(source);
-    }
-
-    void loadState(JsonObjectConst state) override {
-        if (!state["frequency"].isNull()) frequency_ = (uint8_t)(int)state["frequency"];
-    }
-
-    void saveState(JsonObject state) const override {
-        state["frequency"] = (int)frequency_;
     }
 
     const char* name()     const override { return "BrightnessModifier"; }
     const char* category() const override { return "modifier"; }
 
     void setup() override {
-        clearControls();
         addControl(frequency_, "frequency", "slider", 1, 20);
         tick_ = 0;
         LOG_SETUP("[BrightnessModifier] setup freq=%u\n", frequency_);
@@ -67,13 +54,11 @@ public:
                 };
             }
         }
-        layer_->publish();
         ++tick_;
     }
 
     void teardown() override {
         tick_ = 0;
-        clearControls();
         LOG_SETUP("[BrightnessModifier] teardown\n");
     }
 

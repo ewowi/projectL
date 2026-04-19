@@ -73,7 +73,7 @@ When the AI requests permission for a tool call (shell command, file write, etc.
 Before committing, verify the sprint is complete:
 If complete, ask AI rdo the commit with a descriptive commit message.
 
-> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you update DoD, Results, Retrospective and the log files by build and run on PC and ESP32 devices? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"
+> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"
 
 ---
 
@@ -96,8 +96,9 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 1](release-01.md) | Proof of Concept | Complete | [v1.0.0](https://github.com/ewowi/projectMM/releases/tag/v1.0.0) |
 | [Release 2](release-02.md) | Observable, Hierarchical, and Network-Ready | Complete | [v1.1.0](https://github.com/ewowi/projectMM/releases/tag/v1.1.0) |
 | [Release 3](release-03.md) | Lean and Mean | In progress | — |
+| [Release 4](release-04.md) | Platform Reach | Planned | — |
 
-Releases 4 and beyond will be planned once Release 3's refactor is stable. The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
+The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 
 ---
 

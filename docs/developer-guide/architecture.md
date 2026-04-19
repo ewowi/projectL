@@ -72,11 +72,11 @@ Modules come in two lifecycle kinds — a **scheduling and configuration propert
 
 **ModuleManager three-pass `setup()`:**
 
-1. **Create** — parse `state/modulemanager.json`; for each entry call `TypeRegistry::create(type)` then `setProps(props)`.
+1. **Create** — parse `state/modulemanager.json`; for each entry call `TypeRegistry::create(type)` then `setProps(props)`. The base class stashes all prop values into `pendingProps_`.
 2. **Wire** — resolve `"inputs"` references by id; call `setInput(key, sourceModule)` for each connection.
-3. **State + register** — load `state/<id>.json` if present (calls `loadState()`), then `scheduler.add()`.
+3. **State + register** — load `state/<id>.json` if present (calls `loadState()`, which merges saved values into `pendingProps_`), then `scheduler.add()` (which calls `runSetup()` → `setup()` → each `addControl()` drains and applies the matching pending value → `pendingProps_` cleared).
 
-`teardown()` serialises each module's state to `state/<id>.json` (via `saveState()`).
+`teardown()` serialises each module's state to `state/<id>.json` (via `saveState()`, which iterates all registered `ControlDescriptor`s automatically).
 
 **Config file format** (`state/modulemanager.json`): a JSON object with a `"modules"` array. Each entry has `"id"`, `"type"`, optional `"props"`, optional `"inputs"` (data-flow wiring by module id), optional `"parent_id"`, and optional `"core"`. Array order is the scheduler execution order. The file is written automatically on first structural change and on shutdown.
 
@@ -143,14 +143,28 @@ A Module's runtime-configurable state has two sources, kept distinct:
 
 **Lifecycle.** The ModuleManager constructs each Module, then injects controls (from the persisted config or defaults), then wires data-flow inputs (resolving Layer references), then calls `setup()`. By the time `setup()` runs, every input the Module declared is in place.
 
-**Declaration.** Each Module declares its controls and data-flow inputs by overriding methods on `StatefulModule` ([`src/core/StatefulModule.h`](https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h)):
+**Declaration.** Controls and data-flow inputs are declared through two mechanisms on `StatefulModule` ([`src/core/StatefulModule.h`](https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h)):
 
-| Method | Called by | Purpose |
-|---|---|---|
-| `setProps(JsonObjectConst)` | ModuleManager, before `setup()` | Inject construction-time parameters from the `"props"` field |
-| `setInput(key, Module*)` | ModuleManager, before `setup()` | Wire a named data-flow input (e.g. `"layer"` → `EffectsLayer*`) |
-| `loadState(JsonObjectConst)` | ModuleManager, before `setup()` | Restore persisted controls from `state/<id>.json` |
-| `saveState(JsonObject)` | ModuleManager, on `teardown()` | Serialise current controls to `state/<id>.json` |
+| Method | Called by | Module author overrides? | Purpose |
+|---|---|---|---|
+| `setProps(JsonObjectConst)` | ModuleManager, before `setup()` | **No** — base class handles it | Stashes all key-value pairs into `pendingProps_`; `addControl()` applies them at registration time |
+| `setInput(key, Module*)` | ModuleManager, before `setup()` | **Yes, to store the pointer** | Wire a named data-flow input (e.g. `"layer"` → `EffectsLayer*`); carries a `Module*`, not a scalar — cannot go through `addControl()` |
+| `loadState(JsonObjectConst)` | ModuleManager, before `setup()` | **No** — base class handles it | Merges persisted values into `pendingProps_` (overwriting stashed props); `addControl()` applies them |
+| `saveState(JsonObject)` | ModuleManager, on `teardown()` | **No** — base class handles it | Iterates all registered `ControlDescriptor`s and writes current field values automatically |
+
+**The rule that replaces all three prop/state overrides: register a control before you use its field in `setup()`.**
+
+```cpp
+// The new paradigm — no setProps / loadState / saveState overrides needed
+void setup() override {
+    addControl(speed_, "speed", "slider", 0, 255);  // pending prop/state applied here
+    buildTable_();                                   // speed_ is now correct
+}
+```
+
+`addControl()` drains the matching pending value (from props or saved state) into the backing field at registration time. After `runSetup()` completes, `pendingProps_` is cleared to release memory.
+
+Modules that have array-valued props (e.g. `"start": [x, y, z]`) or side-effect logic on load may still override `setProps` or `loadState` — they call `StatefulModule::setProps(props)` for the generic path and handle the special case themselves. This is the exception, not the rule.
 
 **Access.** Inside `loop()`, controls are read through plain class fields (e.g. `frequency_`), not through JSON lookups. This keeps the hot path free of allocation and map traversal.
 
@@ -169,26 +183,26 @@ Adapted from MoonLight's `addControl` / `updateControl` pattern, projectMM uses 
 
 **Debounce and write coalescing.** Slider drags produce many rapid `setControl` calls. Writing a JSON file per call would wear flash. The debounce timer lives in **ModuleManager** — after each `setControl` the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call.
 
-### StatefulModule virtual interface — audit (Sprint 5) {#statefulmodule-interface-audit}
+### StatefulModule virtual interface — audit (Sprint 5, updated Sprint 7) {#statefulmodule-interface-audit}
 
-Every virtual on `StatefulModule` was audited against concrete module implementations to identify dead weight. Summary:
+Every virtual on `StatefulModule` was audited against concrete module implementations to identify dead weight. Updated in Sprint 7 to reflect the new `pendingProps_` paradigm:
 
-| Virtual | Default | Overridden by | Notes |
+| Virtual | Default | Module authors override? | Notes |
 |---|---|---|---|
-| `setProps()` | no-op | EffectsLayer, GridLayout, SineEffect, Ripples, Lines, BrightnessMod | Widely used — keep |
-| `setInput()` | no-op | EffectsLayer, DriverLayer, BrightnessMod, PreviewModule, SineEffect | Widely used — keep |
-| `loadState()` / `saveState()` | no-op | GridLayout, SineEffect, WifiSta, WifiAp, Network, SystemStatus | Core persistence — keep |
-| `onUpdate()` | no-op | GridLayout (live resize), SineEffect (derived LUT) | Targeted use — keep |
-| `onSizeChanged()` | no-op | EffectsLayer (reallocates on driver resize) | Single concrete use — keep; Sprint 6 will add more |
-| `onChildrenReady()` | no-op | DriverLayer (allocates after layout extent is known) | Correct hook — keep |
-| `fillSystemJson()` | no-op | SystemStatusModule (contributes metrics to `/api/system`) | Single concrete use — keep |
-| `isPermanent()` | false | SystemStatusModule, ModuleManager | Keep; used by REST to block deletion |
-| `snapshot()` | false | DriverLayer (binary pixel frame for WebSocket) | Keep; essential for preview |
-| `healthReport()` | empty | SineEffect, PreviewModule, DriverLayer, WifiSta, WifiAp | Keep; drives automated testing |
+| `setProps()` | stash into `pendingProps_` | **No** (exception: array-valued props or dimension side effects) | Base stashes; `addControl()` applies. No concrete module needs this override. |
+| `setInput()` | no-op | **Yes** — to store a `Module*` pointer | Carries a module reference, not a scalar; cannot go through `addControl()`. Every wired module overrides this. |
+| `loadState()` / `saveState()` | stash / auto-iterate controls | **No** (exception: load-time side effects) | Base handles both directions automatically. No concrete module needs these overrides. |
+| `onUpdate()` | no-op | Targeted use | GridLayout (live resize), EffectsLayer (recompute dims) |
+| `onSizeChanged()` | no-op | EffectsLayer (reallocates on driver resize) | Fired by DriverLayer after it finalises its own buffer size |
+| `onChildrenReady()` | no-op | DriverLayer (allocates after layout extent is known) | Correct hook — called by `runSetup()` after all children finish |
+| `fillSystemJson()` | no-op | SystemStatusModule only | Contributes metrics to `/api/system` |
+| `isPermanent()` | false | SystemStatusModule, ModuleManager | Used by REST to block deletion |
+| `snapshot()` | false | DriverLayer (binary pixel frame for WebSocket) | Essential for WebGL preview |
+| `healthReport()` | empty | SineEffect, PreviewModule, DriverLayer, WifiSta, WifiAp | Drives automated testing |
 | `tags()` | `""` | **none** | Reserved for add-module picker UI — keep, no overrides yet |
 | `dim()` | `DIM_ANY` | **none** | Reserved for dimension filtering in add-module UI — keep, no overrides yet |
 
-**Conclusion:** `tags()` and `dim()` are the only virtuals with no concrete overrides. They are intentionally kept — both are reserved for the add-module picker UI (Sprint 8+) where effects can declare their emoji tags and their minimum grid dimensionality. Removing them now would require re-adding them within one or two sprints. Every other virtual is overridden by at least one concrete module and earns its place.
+**Sprint 7 conclusion:** `setProps`, `loadState`, and `saveState` no longer need to be overridden by any concrete module. The base class handles all three for all modules via `pendingProps_` and `ControlDescriptor` iteration. `setInput` remains the only lifecycle hook that module authors routinely override — it wires a `Module*` reference that cannot go through the scalar `addControl()` path.
 
 ---
 

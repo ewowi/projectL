@@ -44,6 +44,7 @@ TEST_CASE("Preview pipeline - non-zero output after 50 ticks") {
 
     for (int i = 0; i < 50; ++i) {
         effect.loop();
+        producer.publish();
         consumer.loop();
         preview.loop();
     }
@@ -71,6 +72,7 @@ TEST_CASE("Preview pipeline - checksum varies across ticks") {
 
     // Tick 1 checksum.
     effect.loop();
+    producer.publish();
     consumer.loop();
     preview.loop();
     uint32_t checksum1 = preview.lastChecksum();
@@ -78,6 +80,7 @@ TEST_CASE("Preview pipeline - checksum varies across ticks") {
     // Advance 49 more ticks (tick_ increments each call).
     for (int i = 1; i < 50; ++i) {
         effect.loop();
+        producer.publish();
         consumer.loop();
         preview.loop();
     }

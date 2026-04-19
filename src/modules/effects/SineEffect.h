@@ -26,31 +26,15 @@ public:
                uint8_t frequency = 1, uint8_t amplitude = 255)
         : layer_(layer), frequency_(frequency), amplitude_(amplitude) {}
 
-    void setProps(JsonObjectConst props) override {
-        if (!props["frequency"].isNull()) frequency_ = (uint8_t)(int)props["frequency"];
-        if (!props["amplitude"].isNull()) amplitude_ = (uint8_t)(int)props["amplitude"];
-    }
-
     void setInput(const char* key, Module* source) override {
         if (strcmp(key, "layer") == 0)
             layer_ = static_cast<EffectsLayer*>(source);
-    }
-
-    void loadState(JsonObjectConst state) override {
-        if (!state["frequency"].isNull()) frequency_ = (uint8_t)(int)state["frequency"];
-        if (!state["amplitude"].isNull()) amplitude_ = (uint8_t)(int)state["amplitude"];
-    }
-
-    void saveState(JsonObject state) const override {
-        state["frequency"] = (int)frequency_;
-        state["amplitude"] = (int)amplitude_;
     }
 
     const char* name()     const override { return "SineEffect"; }
     const char* category() const override { return "effect"; }
 
     void setup() override {
-        clearControls();
         addControl(frequency_, "frequency", "slider", 1, 20);
         addControl(amplitude_, "amplitude", "slider", 0, 255);
         tick_ = 0;
@@ -76,7 +60,6 @@ public:
                 }
             }
         }
-        layer_->publish();
         // Publish amplitude as a normalised brightness scalar (0–1) for downstream modules.
         KvStore::instance().setFloat("brightness", ampF);
         ++tick_;

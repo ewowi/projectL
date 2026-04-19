@@ -75,6 +75,7 @@ TEST_CASE("BrightnessModifierModule - loop() output scales with brightness from 
     // With brightness == 0.0 → all pixels should be 0.
     kv.setFloat("brightness", 0.0f);
     m.loop();
+    layer.publish();
     {
         Channel* ch = layer.readyChannel();
         REQUIRE(ch != nullptr);
@@ -89,6 +90,7 @@ TEST_CASE("BrightnessModifierModule - loop() output scales with brightness from 
     // With brightness == 1.0, frequency 0 → sin(0)==0, scaled = 1.0 * 0.5 = 0.5 → 127 or 128.
     kv.setFloat("brightness", 1.0f);
     m.loop();
+    layer.publish();
     {
         Channel* ch = layer.readyChannel();
         REQUIRE(ch != nullptr);
@@ -117,6 +119,7 @@ TEST_CASE("BrightnessModifierModule - loop() uses KvStore default when key absen
 
     // No "brightness" key → default 1.0 → midrange output (~127).
     m.loop();
+    layer.publish();
     {
         Channel* ch = layer.readyChannel();
         REQUIRE(ch != nullptr);
@@ -249,8 +252,10 @@ TEST_CASE("Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessM
 
     // Tick: sine writes to p1 AND publishes brightness=0.0 to KvStore.
     sine.loop();
+    p1.publish();
     // bmod reads brightness=0.0 → all pixels should be 0.
     bmod.loop();
+    p2.publish();
 
     consumer.loop();
     Channel* ch = consumer.readyChannel();
@@ -263,8 +268,10 @@ TEST_CASE("Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessM
 
     // Set amplitude to 200 (uint8_t, ampF≈0.78) and tick again.
     sine.setControl("amplitude", 200.0f);
-    sine.loop();   // publishes brightness≈0.78
-    bmod.loop();   // reads ~0.78 → vivid pixels visible in r channel
+    sine.loop();
+    p1.publish();
+    bmod.loop();
+    p2.publish();
     consumer.loop();
 
     ch = consumer.readyChannel();
