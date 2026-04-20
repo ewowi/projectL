@@ -1,4 +1,5 @@
-// test_network.cpp — Sprint 8: Network, WifiSta, WifiAp, Ethernet.
+// test_network.cpp — Sprint 8 + Sprint 1B: Network, WifiSta, WifiAp, Ethernet,
+//                    DeviceDiscovery.
 //
 // Covers:
 //   - Network: default device_name is "MM" + 4 chars on PC (MM0000)
@@ -20,6 +21,12 @@
 //   - Ethernet: status is "unsupported" after setup
 //   - Ethernet: category is "network"
 //   - Sensitive flag: controls with sensitive=true are excluded from getControlValues
+//   - DeviceDiscovery: lifecycle on PC does not crash
+//   - DeviceDiscovery: category is "network"
+//   - DeviceDiscovery: setup registers expected controls (broadcast_interval, status, device_1..8)
+//   - DeviceDiscovery: healthReport starts with "devices=0"
+//   - DeviceDiscovery: setInput("network") accepted without crash
+//   - DeviceDiscovery: broadcast_interval persists via saveState/loadState
 
 #include <doctest/doctest.h>
 #include <ArduinoJson.h>
@@ -28,6 +35,7 @@
 #include "modules/system/WifiSta.h"
 #include "modules/system/WifiAp.h"
 #include "modules/system/Ethernet.h"
+#include "modules/system/DeviceDiscovery.h"
 
 // ---- NetworkModule -----------------------------------------------------------
 
@@ -339,4 +347,79 @@ TEST_CASE("EthernetModule - healthReport contains eth=unsupported") {
     eth.healthReport(buf, sizeof(buf));
     CHECK(strcmp(buf, "eth=unsupported") == 0);
     eth.teardown();
+}
+
+// ---- DeviceDiscoveryModule ---------------------------------------------------
+
+TEST_CASE("DeviceDiscoveryModule - lifecycle on PC does not crash") {
+    DeviceDiscoveryModule dd;
+    dd.setup();
+    dd.loop();
+    dd.teardown();
+}
+
+TEST_CASE("DeviceDiscoveryModule - category is network") {
+    DeviceDiscoveryModule dd;
+    CHECK(strcmp(dd.category(), "network") == 0);
+}
+
+TEST_CASE("DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls") {
+    DeviceDiscoveryModule dd;
+    dd.setup();
+    // enabled (added by runSetup) + broadcast_interval + status + 8 device slots = 11
+    // Here we call setup() directly, so enabled is not added yet — expect 10.
+    CHECK(dd.hasControl("broadcast_interval"));
+    CHECK(dd.hasControl("status"));
+    CHECK(dd.hasControl("device_1"));
+    CHECK(dd.hasControl("device_8"));
+    dd.teardown();
+}
+
+TEST_CASE("DeviceDiscoveryModule - healthReport starts with devices=0") {
+    DeviceDiscoveryModule dd;
+    dd.setup();
+    char buf[64] = {};
+    dd.healthReport(buf, sizeof(buf));
+    std::string report(buf);
+    CHECK(report.substr(0, 9) == "devices=0");
+    dd.teardown();
+}
+
+TEST_CASE("DeviceDiscoveryModule - setInput network accepted without crash") {
+    NetworkModule nm;
+    DeviceDiscoveryModule dd;
+    nm.setup();
+    dd.setInput("network", &nm);
+    dd.setup();
+    dd.teardown();
+    nm.teardown();
+}
+
+TEST_CASE("DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip") {
+    DeviceDiscoveryModule dd1;
+    JsonDocument props;
+    props["broadcast_interval"] = 10000.0f;
+    dd1.loadState(props.as<JsonObjectConst>());
+    dd1.setup();
+
+    JsonDocument saved;
+    dd1.saveState(saved.to<JsonObject>());
+    dd1.teardown();
+
+    DeviceDiscoveryModule dd2;
+    dd2.loadState(saved.as<JsonObjectConst>());
+    dd2.setup();
+    JsonDocument vals;
+    dd2.getControlValues(vals.to<JsonObject>());
+    CHECK(vals["broadcast_interval"].as<float>() == doctest::Approx(10000.0f));
+    dd2.teardown();
+}
+
+TEST_CASE("DeviceDiscoveryModule - getControlValues includes status field") {
+    DeviceDiscoveryModule dd;
+    dd.setup();
+    JsonDocument vals;
+    dd.getControlValues(vals.to<JsonObject>());
+    CHECK(vals["status"].is<const char*>());
+    dd.teardown();
 }

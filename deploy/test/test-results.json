@@ -1,6 +1,6 @@
 {
-  "total": 205,
-  "passed": 205,
+  "total": 212,
+  "passed": 212,
   "failed": 0,
   "cases": [
     {"name": "BrightnessModifierModule - setup registers frequency control", "suite": "", "status": "passed"},
@@ -154,6 +154,13 @@
     {"name": "EthernetModule - status is unsupported after setup", "suite": "", "status": "passed"},
     {"name": "EthernetModule - category is network", "suite": "", "status": "passed"},
     {"name": "EthernetModule - healthReport contains eth=unsupported", "suite": "", "status": "passed"},
+    {"name": "DeviceDiscoveryModule - lifecycle on PC does not crash", "suite": "", "status": "passed"},
+    {"name": "DeviceDiscoveryModule - category is network", "suite": "", "status": "passed"},
+    {"name": "DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls", "suite": "", "status": "passed"},
+    {"name": "DeviceDiscoveryModule - healthReport starts with devices=0", "suite": "", "status": "passed"},
+    {"name": "DeviceDiscoveryModule - setInput network accepted without crash", "suite": "", "status": "passed"},
+    {"name": "DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip", "suite": "", "status": "passed"},
+    {"name": "DeviceDiscoveryModule - getControlValues includes status field", "suite": "", "status": "passed"},
     {"name": "Preview pipeline - non-zero output after 50 ticks", "suite": "", "status": "passed"},
     {"name": "Preview pipeline - checksum varies across ticks", "suite": "", "status": "passed"},
     {"name": "Preview pipeline - PreviewModule listed with fps>0 via HTTP", "suite": "", "status": "passed"},

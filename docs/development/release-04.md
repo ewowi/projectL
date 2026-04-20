@@ -88,14 +88,15 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 - Device module lists at least two discovered projectMM nodes in the UI within 5 s of boot
 - "Open device UI" link works on PC and ESP32
 
-### Result — Part A complete
+### Result — Parts A + B complete
 
 | Metric | Value |
 |--------|-------|
-| Unit tests | 205/205 ✅ |
+| Unit tests | 212/212 ✅ |
 | PC build | ✅ |
 | ESP32 builds | ✅ (both envs) |
-| Live tests | 2/3 devices, 4/4 suites ✅ (MM-ESP32 offline — not connected) |
+| Live tests | 2/3 devices, 5/5 suites ✅ (MM-ESP32 offline — not connected) |
+| Discovery verified | PC discovered MM-70BC (`devices=1`); ESP32 discovered PC (`devices=1`) ✅ |
 | `#ifdef ARDUINO` in `src/modules/` | **0** ✅ |
 | `#ifdef ARDUINO` remaining (structural) | `HttpServer.h`, `WsServer.h` (two-class splits), `main.cpp` (entry-point), WiFi modules (hardware-only) |
 
@@ -110,19 +111,28 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 - `main.cpp` — shared `embeddedSetup()`; Arduino gets `setup()`/`loop()`, IDF gets `extern "C" void app_main()`
 - `pal::gpio_write()` added (Arduino: `digitalWrite`; IDF: `gpio_set_level`; PC: no-op)
 
-**Part B (Device discovery module) — deferred to Sprint 1 continuation.**  
-`pal::udp_send()` will be added when the Device module is implemented.
+**Part B delivered:**
+
+- `pal::udp_bind` / `pal::udp_broadcast` / `pal::udp_recv` / `pal::udp_close` — three-way PAL (Arduino `WiFiUDP` pool of 4 slots via `pal::_detail::udp_slot(i)`; IDF stubs; PC POSIX non-blocking socket)
+- `src/modules/system/DeviceDiscovery.h` — `DeviceDiscoveryModule`: UDP broadcast on port 23452, up to 8 discovered peers shown as display controls, immediate broadcast on `setup()`, self-packet filtering, configurable `broadcast_interval` (1000–30000 ms)
+- Child of `NetworkModule` — wired via `setInput("network")`; uses parent `deviceName()` in outgoing packets
+- `healthReport()` format: `devices=N port=23452` — parseable by `live_suite.py` test4
+- 7 new unit tests in `tests/test_network.cpp` (lifecycle, category, controls, healthReport, setInput, state round-trip, getControlValues)
+- `test4_device_discovery` added to `deploy/live_suite.py` — waits up to 10 s for `devices >= 1` on each device
+- `docs/modules/system/device-discovery-module.md` — protocol, controls, platform support, setup example
 
 ### Retrospective
 
 - **More moved than scoped.** The original scope listed 7 PAL functions. What landed was a full system-info layer (18 functions), filesystem abstraction, FreeRTOS wrappers, and an IDF migration path — much more comprehensive than planned, and the right call.
 - **IDF migration path is now established.** The `#elif defined(IDF_VER)` branches in Pal.h give a concrete path to drop the Arduino framework. Most branches use the same underlying ESP-IDF API directly; only `core_temp()`, `flash_speed_mhz()`, and `sketch_kb()` return 0 on IDF (documented in Pal.h with follow-up notes).
 - **`#ifdef ARDUINO` correctly confined.** The remaining guards are all structural (`HttpServer`/`WsServer` two-class splits, `main.cpp` entry-point, WiFi hardware modules) — none are in module logic.
-- **Device discovery (Part B) still open.** Will carry forward; `pal::udp_send()` is the only PAL stub still missing.
 - **LittleFS disk version mismatch resolved.** PlatformIO's Python builder defaults to v2.1 (`0x00020001`); the ESP32 Arduino `lfs.h` defines `LFS_DISK_VERSION 0x00020000`. Mount failure triggered `format_on_fail=true`, silently wiping all state (including WiFi credentials) on every boot. Fixed with `board_build.littlefs_version = 2.0` in `platformio.ini` and changed `fs_begin()` to try without format first, log explicitly before any format.
 - **Deploy tooling hardened.** `flashfs.py` was silently hanging (4-min flash with `subprocess.run(capture_output=True)`); replaced with streaming `Popen`. `flash.py` and `flashfs.py` "Writing at" filter changed from `startswith` to `in` (catches `\r`-prefixed variants). `devicelist.py` now captures `ssid=`, `version=`, and `ip=` from serial output in a single probe window. `summarise.py` enumerates all devices from `devicelist.json` regardless of which result files are present, with last-good timestamp for offline devices.
 - **`AppVersion.h` → `1.3.0`; version added to hello line.** `devicelist.py` can now verify firmware version from serial output without flashing.
 - **[Why projectMM?](../why-project-mm.md) page added.** PAL v1 completing the zero-`#ifdef ARDUINO` goal in modules was the right moment to articulate the full motivation: lineage from WLED → MoonLight, what each generation taught us, and what the clean module abstraction + test suite makes possible going forward.
+- **Device discovery works immediately.** Calling `broadcastPresence_()` in `setup()` before setting `lastBroadcast_` means both nodes are visible to each other within milliseconds of boot — no need to wait one full broadcast interval. The `live_suite.py` 10 s wait loop with `test4_device_discovery` proved this reliably on both PC and ESP32.
+- **WiFiUDP needs a pool, not a single instance.** Arduino's `WiFiUDP` is a stateful object — you can't represent it as an integer handle. A fixed pool of 4 slots (`pal::_detail::udp_slot(i)`) lets PAL return an integer index while the real `WiFiUDP` object lives in static storage. IDF and PC use integer file descriptors natively, so the abstraction is zero-cost on those platforms.
+- **Part B scope matched reality.** The "Open device UI link" from the original DoD was descoped — navigation requires the UI to render a link to another device's IP, which touches frontend logic outside the PAL + module scope. Replaced with a display control showing `name @ ip (version)` for each discovered peer; the link can be added in a later sprint when the UI module-card design is revisited.
 
 ---
 

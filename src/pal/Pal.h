@@ -22,6 +22,7 @@
 #  include <freertos/FreeRTOS.h>
 #  include <freertos/task.h>
 #  include <Arduino.h>
+#  include <WiFiUDP.h>
 #elif defined(IDF_VER)
 #  include <esp_timer.h>
 #  include <esp_heap_caps.h>
@@ -35,6 +36,11 @@
 #  include <freertos/task.h>
 #else
 #  include <chrono>
+#  include <sys/socket.h>
+#  include <netinet/in.h>
+#  include <arpa/inet.h>
+#  include <fcntl.h>
+#  include <unistd.h>
 #endif
 
 #define PAL_XSTR(x) PAL_STR(x)
@@ -366,6 +372,126 @@ inline void reboot() {
     printf("[pal] reboot requested (no-op on PC)\n");
 #endif
 }
+
+// --- UDP (device discovery, Art-Net) -----------------------------------------
+// udp_bind      — bind a UDP socket for receiving; returns handle (≥0) or -1
+// udp_close     — release a bound socket
+// udp_recv      — non-blocking read of one incoming packet; 0 if nothing available
+// udp_broadcast — fire-and-forget send to 255.255.255.255:port
+
+#if defined(ARDUINO)
+
+namespace _detail {
+    static constexpr int UDP_SLOTS = 4;
+    struct UdpSlot { WiFiUDP udp; bool used = false; };
+    // Local static in an inline function: ODR-safe, shared across all TUs (C++17).
+    inline UdpSlot& udp_slot(int i) { static UdpSlot s[UDP_SLOTS]; return s[i]; }
+}
+
+inline int udp_bind(uint16_t port) {
+    for (int i = 0; i < _detail::UDP_SLOTS; i++) {
+        auto& s = _detail::udp_slot(i);
+        if (!s.used) {
+            if (s.udp.begin(port)) { s.used = true; return i; }
+            return -1;
+        }
+    }
+    return -1;
+}
+
+inline void udp_close(int h) {
+    if (h < 0 || h >= _detail::UDP_SLOTS) return;
+    _detail::udp_slot(h).udp.stop();
+    _detail::udp_slot(h).used = false;
+}
+
+inline int udp_recv(int h, char* buf, size_t len, char* from_ip, size_t ip_len) {
+    if (h < 0 || h >= _detail::UDP_SLOTS) return 0;
+    WiFiUDP& udp = _detail::udp_slot(h).udp;
+    int pkt = udp.parsePacket();
+    if (pkt <= 0) return 0;
+    if (from_ip && ip_len > 0) {
+        strncpy(from_ip, udp.remoteIP().toString().c_str(), ip_len - 1);
+        from_ip[ip_len - 1] = '\0';
+    }
+    int n = (int)udp.read((uint8_t*)buf, len - 1);
+    if (n > 0) buf[n] = '\0';
+    return n > 0 ? n : 0;
+}
+
+inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
+    WiFiUDP tx;
+    if (!tx.beginPacket("255.255.255.255", port)) return false;
+    tx.write((const uint8_t*)buf, len);
+    return tx.endPacket() != 0;
+}
+
+#elif defined(IDF_VER)
+
+// Bare IDF: UDP not yet wired. Discovery is inactive; stubs return safe values.
+inline int  udp_bind(uint16_t)                                          { return -1; }
+inline void udp_close(int)                                               {}
+inline int  udp_recv(int, char*, size_t, char*, size_t)                 { return 0; }
+inline bool udp_broadcast(uint16_t, const char*, size_t)                { return false; }
+
+#else  // PC / Raspberry Pi — POSIX sockets
+
+inline int udp_bind(uint16_t port) {
+    int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (fd < 0) return -1;
+    int yes = 1;
+    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
+#  ifdef SO_REUSEPORT
+    setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
+#  endif
+    setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+    struct sockaddr_in addr = {};
+    addr.sin_family      = AF_INET;
+    addr.sin_port        = htons(port);
+    addr.sin_addr.s_addr = INADDR_ANY;
+    if (bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
+        close(fd);
+        return -1;
+    }
+    int flags = fcntl(fd, F_GETFL, 0);
+    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+    return fd;
+}
+
+inline void udp_close(int fd) {
+    if (fd >= 0) close(fd);
+}
+
+inline int udp_recv(int fd, char* buf, size_t len, char* from_ip, size_t ip_len) {
+    if (fd < 0 || len == 0) return 0;
+    struct sockaddr_in from = {};
+    socklen_t from_len = sizeof(from);
+    ssize_t n = recvfrom(fd, buf, len - 1, 0, (struct sockaddr*)&from, &from_len);
+    if (n <= 0) return 0;
+    buf[n] = '\0';
+    if (from_ip && ip_len > 0) {
+        const char* ip = inet_ntoa(from.sin_addr);
+        strncpy(from_ip, ip, ip_len - 1);
+        from_ip[ip_len - 1] = '\0';
+    }
+    return (int)n;
+}
+
+inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
+    int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (fd < 0) return false;
+    int yes = 1;
+    setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+    struct sockaddr_in addr = {};
+    addr.sin_family      = AF_INET;
+    addr.sin_port        = htons(port);
+    addr.sin_addr.s_addr = inet_addr("255.255.255.255");
+    ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
+    close(fd);
+    return sent == (ssize_t)len;
+}
+
+#endif  // UDP platform switch
 
 inline const char* platform_version() {
 #if defined(ARDUINO)

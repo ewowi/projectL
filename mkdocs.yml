@@ -64,11 +64,13 @@ nav:
         - WifiStaModule: modules/network/wifi-sta-module.md
         - WifiApModule: modules/network/wifi-ap-module.md
         - EthernetModule: modules/network/ethernet-module.md
+        - DeviceDiscoveryModule: modules/network/device-discovery-module.md
   - Status:
     - Deploy Summary: status/deploy-summary.md
     - Unit Test Results: status/test-results.md
   - Developer Guide:
     - Architecture: developer-guide/architecture.md
+    - Platform Abstraction Layer: developer-guide/pal.md
     - Add a Module: developer-guide/add-a-module.md
     - API Reference: developer-guide/api.md
     - Deploy: developer-guide/deploy.md

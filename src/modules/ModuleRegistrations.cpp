@@ -19,6 +19,7 @@
 #include "modules/system/WifiSta.h"
 #include "modules/system/WifiAp.h"
 #include "modules/system/Ethernet.h"
+#include "modules/system/DeviceDiscovery.h"
 
 REGISTER_MODULE(EffectsLayer)
 REGISTER_MODULE(DriverLayer)
@@ -33,3 +34,4 @@ REGISTER_MODULE(NetworkModule)
 REGISTER_MODULE(WifiStaModule)
 REGISTER_MODULE(WifiApModule)
 REGISTER_MODULE(EthernetModule)
+REGISTER_MODULE(DeviceDiscoveryModule)

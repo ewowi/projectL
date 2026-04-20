@@ -1,4 +1,4 @@
-# Deploy Summary — 2026-04-20 22:37
+# Deploy Summary — 2026-04-21 00:07
 
 | Device | Type | Build | Flash | Run | Live |
 |---|---|---|---|---|---|
@@ -8,7 +8,7 @@
 
 ## Unit Tests
 
-✅ **205/205 passed**
+✅ **212/212 passed**
 
 ## Live System Tests
 
@@ -37,6 +37,14 @@
 - ❌ MM-ESP32
 
 ### test3 — Change GridLayout depth then width and verify the pipeline resizes without crashing.
+
+❌ **2/3 devices passed**
+
+- ✅ PC
+- ✅ MM-70BC
+- ❌ MM-ESP32
+
+### test4 — Verify DeviceDiscoveryModule is running and has discovered at least one peer.
 
 ❌ **2/3 devices passed**
 

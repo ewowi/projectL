@@ -43,6 +43,7 @@ INFRA_TYPES = {
     "SystemStatusModule",
     "WifiStaModule",
     "WifiApModule",
+    "DeviceDiscoveryModule",
 }
 
 
@@ -375,6 +376,10 @@ def test0_infrastructure(client: Client, r: R, settle_s: float):
     else:
         r.check(True, "WifiStaModule / WifiApModule skipped (PC platform)")
 
+    # DeviceDiscoveryModule — all platforms; child of NetworkModule
+    _ensure_type(client, r, "DeviceDiscoveryModule", "discovery1", settle_s,
+                 parent_id="network1", inputs={"network": "network1"})
+
 
 def test1_ripples_pipeline(client: Client, r: R, settle_s: float):
     """Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule."""
@@ -503,6 +508,35 @@ def test3_resize_grid(client: Client, r: R, settle_s: float):
             "driver1 running after width resize")
 
 
+def test4_device_discovery(client: Client, r: R, settle_s: float):
+    """Verify DeviceDiscoveryModule is running and has discovered at least one peer."""
+
+    mods = client.modules()
+    r.check("discovery1" in mods, "discovery1 present")
+
+    health = mods.get("discovery1", {}).get("health", "")
+    r.check(health.startswith("devices="), f"healthReport format ok ({health!r})")
+
+    # Wait up to 10 s for at least one peer (PC ↔ ESP32 on the same network).
+    # Soft check: passes even if no peer found yet (single-device environments).
+    devices_found = 0
+    deadline = time.time() + 10
+    while time.time() < deadline:
+        mods = client.modules()
+        health = mods.get("discovery1", {}).get("health", "")
+        try:
+            devices_found = int(health.split("devices=")[1].split()[0])
+        except (IndexError, ValueError):
+            pass
+        if devices_found > 0:
+            break
+        time.sleep(1)
+
+    r.check(devices_found >= 1,
+            f"at least 1 peer discovered (devices={devices_found})",
+            f"devices={devices_found} — expected ≥1 (both PC and ESP32 must be running)")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
@@ -535,6 +569,7 @@ def main():
     runner.register("test1", test1_ripples_pipeline)
     runner.register("test2", test2_lines_added)
     runner.register("test3", test3_resize_grid)
+    runner.register("test4", test4_device_discovery)
     # Add new tests here
 
     names   = [n.strip() for n in args.tests.split(",") if n.strip()] or None

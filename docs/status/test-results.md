@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**205 total | 205 passed | 0 failed** — *2026-04-20 22:34*
+**212 total | 212 passed | 0 failed** — *2026-04-21 00:02*
 
 ## Brightness Modifier
 
@@ -176,7 +176,7 @@
 
 ## Network and WiFi
 
-✅ **24/24 passed** — `test_network.cpp`
+✅ **31/31 passed** — `test_network.cpp`
 
 - ✅ NetworkModule - default device_name on PC starts with MM- and has length 7
 - ✅ NetworkModule - setProps overrides device_name
@@ -202,6 +202,13 @@
 - ✅ EthernetModule - status is unsupported after setup
 - ✅ EthernetModule - category is network
 - ✅ EthernetModule - healthReport contains eth=unsupported
+- ✅ DeviceDiscoveryModule - lifecycle on PC does not crash
+- ✅ DeviceDiscoveryModule - category is network
+- ✅ DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls
+- ✅ DeviceDiscoveryModule - healthReport starts with devices=0
+- ✅ DeviceDiscoveryModule - setInput network accepted without crash
+- ✅ DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip
+- ✅ DeviceDiscoveryModule - getControlValues includes status field
 
 ## Preview Pipeline
 
