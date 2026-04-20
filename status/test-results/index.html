@@ -1548,6 +1548,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/network/device-discovery-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DeviceDiscoveryModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1981,6 +2009,34 @@
     
   
     Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/pal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform Abstraction Layer
   
 
     
@@ -2847,7 +2903,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>205 total | 205 passed | 0 failed</strong> — <em>2026-04-20 22:34</em></p>
+<p><strong>212 total | 212 passed | 0 failed</strong> — <em>2026-04-21 00:02</em></p>
 <h2 id="brightness-modifier">Brightness Modifier<a class="headerlink" href="#brightness-modifier" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>8/8 passed</strong> — <code>test_brightness_mod.cpp</code></p>
 <ul>
@@ -3012,7 +3068,7 @@
 <li>✅ ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist</li>
 </ul>
 <h2 id="network-and-wifi">Network and WiFi<a class="headerlink" href="#network-and-wifi" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>24/24 passed</strong> — <code>test_network.cpp</code></p>
+<p>✅ <strong>31/31 passed</strong> — <code>test_network.cpp</code></p>
 <ul>
 <li>✅ NetworkModule - default device_name on PC starts with MM- and has length 7</li>
 <li>✅ NetworkModule - setProps overrides device_name</li>
@@ -3038,6 +3094,13 @@
 <li>✅ EthernetModule - status is unsupported after setup</li>
 <li>✅ EthernetModule - category is network</li>
 <li>✅ EthernetModule - healthReport contains eth=unsupported</li>
+<li>✅ DeviceDiscoveryModule - lifecycle on PC does not crash</li>
+<li>✅ DeviceDiscoveryModule - category is network</li>
+<li>✅ DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls</li>
+<li>✅ DeviceDiscoveryModule - healthReport starts with devices=0</li>
+<li>✅ DeviceDiscoveryModule - setInput network accepted without crash</li>
+<li>✅ DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip</li>
+<li>✅ DeviceDiscoveryModule - getControlValues includes status field</li>
 </ul>
 <h2 id="preview-pipeline">Preview Pipeline<a class="headerlink" href="#preview-pipeline" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_preview_e2e.cpp</code></p>

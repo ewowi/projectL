@@ -1548,6 +1548,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/network/device-discovery-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DeviceDiscoveryModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1753,6 +1781,34 @@
     
   
     Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/pal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform Abstraction Layer
   
 
     
@@ -2222,10 +2278,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#result-part-a-complete" class="md-nav__link">
+  <a href="#result-parts-a-b-complete" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Result — Part A complete
+        Result — Parts A + B complete
       
     </span>
   </a>
@@ -3168,10 +3224,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#result-part-a-complete" class="md-nav__link">
+  <a href="#result-parts-a-b-complete" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Result — Part A complete
+        Result — Parts A + B complete
       
     </span>
   </a>
@@ -3886,7 +3942,7 @@
 <li>Device module lists at least two discovered projectMM nodes in the UI within 5 s of boot</li>
 <li>"Open device UI" link works on PC and ESP32</li>
 </ul>
-<h3 id="result-part-a-complete">Result — Part A complete<a class="headerlink" href="#result-part-a-complete" title="Permanent link">&para;</a></h3>
+<h3 id="result-parts-a-b-complete">Result — Parts A + B complete<a class="headerlink" href="#result-parts-a-b-complete" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -3897,7 +3953,7 @@
 <tbody>
 <tr>
 <td>Unit tests</td>
-<td>205/205 ✅</td>
+<td>212/212 ✅</td>
 </tr>
 <tr>
 <td>PC build</td>
@@ -3909,7 +3965,11 @@
 </tr>
 <tr>
 <td>Live tests</td>
-<td>2/3 devices, 4/4 suites ✅ (MM-ESP32 offline — not connected)</td>
+<td>2/3 devices, 5/5 suites ✅ (MM-ESP32 offline — not connected)</td>
+</tr>
+<tr>
+<td>Discovery verified</td>
+<td>PC discovered MM-70BC (<code>devices=1</code>); ESP32 discovered PC (<code>devices=1</code>) ✅</td>
 </tr>
 <tr>
 <td><code>#ifdef ARDUINO</code> in <code>src/modules/</code></td>
@@ -3932,18 +3992,28 @@
 <li><code>main.cpp</code> — shared <code>embeddedSetup()</code>; Arduino gets <code>setup()</code>/<code>loop()</code>, IDF gets <code>extern "C" void app_main()</code></li>
 <li><code>pal::gpio_write()</code> added (Arduino: <code>digitalWrite</code>; IDF: <code>gpio_set_level</code>; PC: no-op)</li>
 </ul>
-<p><strong>Part B (Device discovery module) — deferred to Sprint 1 continuation.</strong><br />
-<code>pal::udp_send()</code> will be added when the Device module is implemented.</p>
+<p><strong>Part B delivered:</strong></p>
+<ul>
+<li><code>pal::udp_bind</code> / <code>pal::udp_broadcast</code> / <code>pal::udp_recv</code> / <code>pal::udp_close</code> — three-way PAL (Arduino <code>WiFiUDP</code> pool of 4 slots via <code>pal::_detail::udp_slot(i)</code>; IDF stubs; PC POSIX non-blocking socket)</li>
+<li><code>src/modules/system/DeviceDiscovery.h</code> — <code>DeviceDiscoveryModule</code>: UDP broadcast on port 23452, up to 8 discovered peers shown as display controls, immediate broadcast on <code>setup()</code>, self-packet filtering, configurable <code>broadcast_interval</code> (1000–30000 ms)</li>
+<li>Child of <code>NetworkModule</code> — wired via <code>setInput("network")</code>; uses parent <code>deviceName()</code> in outgoing packets</li>
+<li><code>healthReport()</code> format: <code>devices=N port=23452</code> — parseable by <code>live_suite.py</code> test4</li>
+<li>7 new unit tests in <code>tests/test_network.cpp</code> (lifecycle, category, controls, healthReport, setInput, state round-trip, getControlValues)</li>
+<li><code>test4_device_discovery</code> added to <code>deploy/live_suite.py</code> — waits up to 10 s for <code>devices &gt;= 1</code> on each device</li>
+<li><code>docs/modules/system/device-discovery-module.md</code> — protocol, controls, platform support, setup example</li>
+</ul>
 <h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
 <ul>
 <li><strong>More moved than scoped.</strong> The original scope listed 7 PAL functions. What landed was a full system-info layer (18 functions), filesystem abstraction, FreeRTOS wrappers, and an IDF migration path — much more comprehensive than planned, and the right call.</li>
 <li><strong>IDF migration path is now established.</strong> The <code>#elif defined(IDF_VER)</code> branches in Pal.h give a concrete path to drop the Arduino framework. Most branches use the same underlying ESP-IDF API directly; only <code>core_temp()</code>, <code>flash_speed_mhz()</code>, and <code>sketch_kb()</code> return 0 on IDF (documented in Pal.h with follow-up notes).</li>
 <li><strong><code>#ifdef ARDUINO</code> correctly confined.</strong> The remaining guards are all structural (<code>HttpServer</code>/<code>WsServer</code> two-class splits, <code>main.cpp</code> entry-point, WiFi hardware modules) — none are in module logic.</li>
-<li><strong>Device discovery (Part B) still open.</strong> Will carry forward; <code>pal::udp_send()</code> is the only PAL stub still missing.</li>
 <li><strong>LittleFS disk version mismatch resolved.</strong> PlatformIO's Python builder defaults to v2.1 (<code>0x00020001</code>); the ESP32 Arduino <code>lfs.h</code> defines <code>LFS_DISK_VERSION 0x00020000</code>. Mount failure triggered <code>format_on_fail=true</code>, silently wiping all state (including WiFi credentials) on every boot. Fixed with <code>board_build.littlefs_version = 2.0</code> in <code>platformio.ini</code> and changed <code>fs_begin()</code> to try without format first, log explicitly before any format.</li>
 <li><strong>Deploy tooling hardened.</strong> <code>flashfs.py</code> was silently hanging (4-min flash with <code>subprocess.run(capture_output=True)</code>); replaced with streaming <code>Popen</code>. <code>flash.py</code> and <code>flashfs.py</code> "Writing at" filter changed from <code>startswith</code> to <code>in</code> (catches <code>\r</code>-prefixed variants). <code>devicelist.py</code> now captures <code>ssid=</code>, <code>version=</code>, and <code>ip=</code> from serial output in a single probe window. <code>summarise.py</code> enumerates all devices from <code>devicelist.json</code> regardless of which result files are present, with last-good timestamp for offline devices.</li>
 <li><strong><code>AppVersion.h</code> → <code>1.3.0</code>; version added to hello line.</strong> <code>devicelist.py</code> can now verify firmware version from serial output without flashing.</li>
 <li><strong><a href="../../why-project-mm/">Why projectMM?</a> page added.</strong> PAL v1 completing the zero-<code>#ifdef ARDUINO</code> goal in modules was the right moment to articulate the full motivation: lineage from WLED → MoonLight, what each generation taught us, and what the clean module abstraction + test suite makes possible going forward.</li>
+<li><strong>Device discovery works immediately.</strong> Calling <code>broadcastPresence_()</code> in <code>setup()</code> before setting <code>lastBroadcast_</code> means both nodes are visible to each other within milliseconds of boot — no need to wait one full broadcast interval. The <code>live_suite.py</code> 10 s wait loop with <code>test4_device_discovery</code> proved this reliably on both PC and ESP32.</li>
+<li><strong>WiFiUDP needs a pool, not a single instance.</strong> Arduino's <code>WiFiUDP</code> is a stateful object — you can't represent it as an integer handle. A fixed pool of 4 slots (<code>pal::_detail::udp_slot(i)</code>) lets PAL return an integer index while the real <code>WiFiUDP</code> object lives in static storage. IDF and PC use integer file descriptors natively, so the abstraction is zero-cost on those platforms.</li>
+<li><strong>Part B scope matched reality.</strong> The "Open device UI link" from the original DoD was descoped — navigation requires the UI to render a link to another device's IP, which touches frontend logic outside the PAL + module scope. Replaced with a display control showing <code>name @ ip (version)</code> for each discovered peer; the link can be added in a later sprint when the UI module-card design is revisited.</li>
 </ul>
 <hr />
 <h2 id="sprint-2">Sprint 2 — PSRAM + Dual-Core + Buffer Audit<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
