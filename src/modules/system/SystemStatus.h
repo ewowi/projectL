@@ -10,6 +10,7 @@
 #  include <Arduino.h>
 #  include <esp_system.h>
 #  include <esp_chip_info.h>
+#  include <esp_mac.h>
 #  include <LittleFS.h>
 #endif
 
@@ -63,6 +64,14 @@ public:
         esp_chip_info(&chip);
         snprintf(chipModel_, sizeof(chipModel_), "%s Rev %d",
                  ESP.getChipModel(), chip.revision);
+
+        uint8_t mac[6] = {};
+        esp_efuse_mac_get_default(mac);
+        snprintf(macAddress_, sizeof(macAddress_),
+                 "%02X:%02X:%02X:%02X:%02X:%02X",
+                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+#else
+        strncpy(macAddress_, "00:00:00:00:00:00", sizeof(macAddress_) - 1);
 #endif
 
         addControl(fps_,         "fps",          "display", 0.0f,   2000000.0f);
@@ -128,6 +137,7 @@ public:
         addControl("",               "sdk_version",      "display");
 #endif
         addControl(chipModel_,       "chip_model",       "display");
+        addControl(macAddress_,      "mac_address",      "display");
 #ifdef ARDUINO
         addControl(ARDUINO_ESP32_PLATFORM_VERSION_STR,  "platform_version", "display");
 #else
@@ -207,7 +217,8 @@ public:
             out["fs_used_kb"]   = fsUsedKb_;
             out["fs_total_kb"]  = totalFsKb_;
         }
-        if (chipModel_[0])  out["chip_model"]       = chipModel_;
+        if (chipModel_[0])    out["chip_model"]     = chipModel_;
+        if (macAddress_[0])   out["mac_address"]    = macAddress_;
         out["firmware_version"] = APP_VERSION;
 #ifdef BUILD_DATE
         out["build_date"]       = BUILD_DATE;
@@ -245,7 +256,8 @@ private:
     float    fsUsedKb_     = 0.0f;
     float    fsFreeKb_     = 0.0f;
 
-    char     chipModel_[32]       = {};  // formatted "Model Rev N" — only field needing snprintf
+    char     chipModel_[32]        = {};  // formatted "Model Rev N"
+    char     macAddress_[18]       = {};  // "XX:XX:XX:XX:XX:XX"
 
     bool     rebootTrigger_ = false;
 

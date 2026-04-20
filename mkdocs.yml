@@ -76,7 +76,7 @@ nav:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md
     - Release 2 — Observable, Hierarchical, and Network-Ready: development/release-02.md
-    - Release 3 — Lean and Mean: development/release-03.md
+    - Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration: development/release-03.md
     - Release 4 — Platform Reach: development/release-04.md
     - MoonLight Scope (original R3–R10):
       - Overview: development/moonlight-scope/index.md

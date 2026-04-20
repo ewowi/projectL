@@ -56,6 +56,15 @@ public:
         });
     }
 
+    // Serve a static const char* directly from flash without heap allocation.
+    // Use for large embedded assets (e.g. the frontend bundle) where the double
+    // malloc (std::string + Arduino String) would exhaust the classic ESP32 heap.
+    void onGetStatic(const char* path, const char* contentType, const char* content) {
+        server_.on(path, HTTP_GET, [contentType, content](AsyncWebServerRequest* req) {
+            req->send_P(200, contentType, content);
+        });
+    }
+
     // onPost with a body: ESPAsyncWebServer needs a body handler.
     // The path is stored; the body handler matches it.
     void onPost(const char* path, HttpHandler handler) {
@@ -131,6 +140,14 @@ public:
             auto resp = handler("");
             res.status = resp.status;
             res.set_content(resp.body, resp.contentType.c_str());
+        });
+    }
+
+    void onGetStatic(const char* path, const char* contentType, const char* content) {
+        server_.Get(path, [contentType, content](const httplib::Request& /*req*/,
+                                                  httplib::Response& res) {
+            res.status = 200;
+            res.set_content(content, contentType);
         });
     }
 

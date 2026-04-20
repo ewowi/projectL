@@ -48,9 +48,7 @@ static void ensureNetworkModules(ModuleManager& mm) {
 }
 
 static void registerRoutes(ModuleManager& mm, HttpServer& server) {
-    server.onGet("/", [](const std::string&) {
-        return HttpResponse{200, "text/html", std::string(FRONTEND_HTML)};
-    });
+    server.onGetStatic("/", "text/html", FRONTEND_HTML);
 
     server.onGet("/api/modules", [&mm](const std::string&) {
         JsonDocument doc;
@@ -241,9 +239,7 @@ static uint32_t nowMs() {
 }
 
 static void registerRoutes(ModuleManager& mm, HttpServer& server) {
-    server.onGet("/", [](const std::string&) {
-        return HttpResponse{200, "text/html", std::string(FRONTEND_HTML)};
-    });
+    server.onGetStatic("/", "text/html", FRONTEND_HTML);
 
     server.onGet("/api/modules", [&mm](const std::string&) {
         JsonDocument doc;

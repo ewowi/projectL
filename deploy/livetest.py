@@ -68,9 +68,13 @@ def main():
                 fail_count += 1
                 continue
 
+            binary_abs = binary.resolve()
+            cwd_pc = Path("deploy/build/pc")
+            cwd_pc.mkdir(parents=True, exist_ok=True)
+            (cwd_pc / "state").mkdir(exist_ok=True)
             with open(log_path, "w") as logf:
-                srv = subprocess.Popen([str(binary), "--count", "999999999"],
-                                       stdout=logf, stderr=logf)
+                srv = subprocess.Popen([str(binary_abs), "--count", "999999999"],
+                                       stdout=logf, stderr=logf, cwd=str(cwd_pc))
             time.sleep(2)
 
             ret = subprocess.run(

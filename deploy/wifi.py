@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""deploy/wifi.py — manage WiFi credentials in secrets/wifi.json.
+"""deploy/wifi.py — manage WiFi credentials in data/state/sta1.json.
 
 Usage: python3 deploy/wifi.py [--ssid <ssid>] [--password <pw>] [--show]
 
@@ -7,8 +7,8 @@ Usage: python3 deploy/wifi.py [--ssid <ssid>] [--password <pw>] [--show]
   --password <password>  WiFi password
   --show                 Print current credentials (password masked) and exit
 
-Writes secrets/wifi.json. Use deploy/flashfs.py --wifi to bake credentials
-into a LittleFS image and flash to devices.
+Writes data/state/sta1.json (gitignored). Use deploy/flashfs.py --wifi to bake
+credentials into a LittleFS image and flash to devices.
 If called with no args, prints current credentials (same as --show).
 """
 import sys
@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 import argparse, json
 from pathlib import Path
 
-WIFI_FILE = Path("secrets/wifi.json")
+WIFI_FILE = Path("data/state/sta1.json")
 
 
 def main():
@@ -29,7 +29,7 @@ def main():
 
     if args.show or (not args.ssid and not args.password):
         if not WIFI_FILE.exists():
-            print(f"==> {WIFI_FILE} not found (copy secrets/wifi.json.template to get started)",
+            print(f"==> {WIFI_FILE} not found (run with --ssid and --password to create it)",
                   file=sys.stderr)
             return 0
         c = json.loads(WIFI_FILE.read_text())
@@ -42,7 +42,7 @@ def main():
         print("ERROR: --ssid and/or --password required", file=sys.stderr)
         return 1
 
-    WIFI_FILE.parent.mkdir(parents=True, exist_ok=True)
+    WIFI_FILE.parent.mkdir(parents=True, exist_ok=True)  # data/state/
     existing = {}
     if WIFI_FILE.exists():
         try:
@@ -61,6 +61,7 @@ def main():
     print(f"  ssid:     {existing.get('ssid', '(not set)')}")
     print(f"  password: {'*' * len(pw) if pw else '(not set)'}")
     print(f"  => run deploy/flashfs.py --wifi to bake into LittleFS and flash")
+    print(f"  => data/state/sta1.json is gitignored — credentials stay local")
     return 0
 
 

@@ -1,49 +1,31 @@
-# Release 4 — 2D Effects & Layered Composition
+# Release 4 — 2D Effects & Layered Composition (original plan)
 
-> **Theme:** Release 3 brought the pixel pipeline to life in 1D. Release 4 steps up to 2D: multi-dimensional layouts, 2D effects, and the real layer system — up to 4 concurrent `VirtualLayer`s blending additively, each with its own bounds and palette.
+> **Theme:** Release 3 brought the pixel pipeline to life. Release 4 steps up to 2D: multi-dimensional layouts, 2D effects, and the real layer system — concurrent `VirtualLayer`s blending additively, each with its own bounds and palette.
+
+See [moonlight-scope/index.md](index.md) for overall coverage status.
 
 ---
 
 ## Release Overview
 
-| Gap | Addressed by |
-|---|---|
-| Only 1D strips; no matrix support | Sprints 1–3 (2D layouts) |
-| No 2D effects; only solid/rainbow/sine from R3 | Sprints 4–5 (2D effects) |
-| Single layer only — no blending | Sprints 6–7 (compositing + 4-layer cap) |
-| Layers can't be bounded (e.g. "effect A on top half, B on bottom") | Sprint 8 (`startPct`/`endPct`) |
-| No palette system; colors are hardcoded per effect | Sprint 9 (palettes) |
-| No way to reorder / solo / mute layers from UI | Sprint 10 (per-layer UI polish) |
+| Gap | Addressed by | Status |
+|---|---|---|
+| Only 1D strips; no matrix support | Sprints 1–3 (2D layouts) | Sprint 1 ✅, 2–3 pending |
+| No 2D effects | Sprints 4–5 (2D effects) | Ripples ✅, rest pending |
+| Single layer only — no blending | Sprints 6–7 (compositing) | Sprint 6 ✅, Sprint 7 pending |
+| Layers can't be bounded | Sprint 8 (`startPct`/`endPct`) | ✅ Done |
+| No palette system | Sprint 9 (palettes) | Pending |
+| No way to reorder / solo / mute layers | Sprint 10 (per-layer UI polish) | Reorder ✅, rest pending |
 
 **Out of scope:** 3D (R5), modifiers (R5), parallel drivers (R6).
 
 ---
 
-## Sprint 1 — 2D Layout: Panel (Serpentine) {#sprint-1}
+## Sprint 1 — 2D Layout: Panel (Serpentine) ✅ {#sprint-1}
 
-### Scope
+**Done.** Delivered as `GridLayout` with physical coordinate mapping and serpentine wiring in actual Release 3 Sprint 6. See [Release 3 Sprint 6](../release-03.md#sprint-6).
 
-**Goal:** first 2D layout — a rectangular panel with serpentine wiring.
-
-**Part A — `LayoutPanel`.** Controls: `width`, `height`, `snakeX` (bool, odd rows reverse), `snakeY` (bool, odd columns reverse). Calls `addLight(x, y, 0)` for each cell in wiring order.
-
-**Part B — Dimensionality signal.** `VirtualLayer` exposes `dimensionality` (computed: 1D if only one axis varies, else 2D). Effects can branch on it (1D effects on a 2D layout fall back to using X axis only).
-
-**Part C — Frontend preview.** WebGL previewer (extended from R1) renders 2D as an (X,Y) grid. Color per pixel from the live `channelsD` stream.
-
-**Definition of Done:**
-
-- `LayoutPanel(width=16, height=16, snakeX=true)` produces a 256-pixel mapping with correct serpentine order
-- Frontend shows a 16×16 grid when connected; `SolidEffectModule(255,0,0)` lights all cells red
-- Test covers four serpentine combinations (no-snake, snakeX, snakeY, both)
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
+`GridLayout` supports `width`, `height`, `serpentine` flag, and Coord3D blend loop in `DriverLayer`. Four serpentine combinations covered in tests.
 
 ---
 
@@ -101,29 +83,12 @@
 
 ## Sprint 4 — 2D Effects: Noise, Ripples, Distortion {#sprint-4}
 
-### Scope
+**Partially done.** `RipplesEffect` ported from MoonLight in actual Release 3 Sprint 1. See [Release 3 Sprint 1](../release-03.md#sprint-1).
 
-**Goal:** first true 2D effects — not 1D stretched across Y.
+**Still pending:**
 
-**Part A — `NoiseEffect2D`.** Uses Perlin noise (FastLED `inoise8`) in (x,y,t) space. Controls: `scale` (zoom), `speed`, `palette`.
-
-**Part B — `RipplesEffect2D`.** Radial ripples from a moving origin. Controls: `speed`, `frequency`, `decay`.
-
-**Part C — `DistortionWaves2D`.** WLED-ported effect — interfering sine waves on both axes. Controls: `frequency_x`, `frequency_y`, `speed`.
-
-**Definition of Done:**
-
-- Three effects registered; each runs on a 16×16 panel
-- Per-effect unit test: rendering determinism (same `tick` + same config → same pixels)
-- Visual check on ESP32-S3 + 256-LED matrix: no flicker, 50 Hz sustained
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
+- `NoiseEffect2D` — Perlin noise in (x,y,t) space; controls: `scale`, `speed`, `palette`
+- `DistortionWaves2D` — WLED-ported interfering sine waves on both axes
 
 ---
 
@@ -157,29 +122,12 @@
 
 ## Sprint 6 — Layer Compositing: Additive Blend {#sprint-6}
 
-### Scope
+**Partially done.** Saturating additive blend (`ConsumerLayer` blending fix) delivered in actual Release 3 Sprint 1. See [Release 3 Sprint 1](../release-03.md#sprint-1).
 
-**Goal:** two `VirtualLayer`s running simultaneously, their outputs blended additively into `channelsD`.
+**Still pending:**
 
-**Part A — Per-layer buffer.** Each `VirtualLayer` owns a private `virtualChannels` `uint8_t[]`. Effects write here, not directly to `channelsD`.
-
-**Part B — Composite stage.** At end of tick, `PhysicalLayer::composite()` iterates each child layer and sums RGB components (saturating at 255). Runs on Core 1 as part of the existing driver task.
-
-**Part C — Layer opacity.** Each `VirtualLayer` has a `brightness` control (default 255). Applied before the sum — cheap crossfade between layers.
-
-**Definition of Done:**
-
-- Two layers: `SolidEffectModule(red)` + `SolidEffectModule(blue)` → visible magenta (yellow-green variant also asserted)
-- Layer with `brightness=0` produces no contribution (verified pixel-by-pixel)
-- Core 1 task timing: composite of 2 × 256 lights ≤ 100 µs (measured, logged every 10 s)
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
+- Per-layer `brightness` control (opacity before the sum — cheap crossfade)
+- Core 1 FreeRTOS driver task dispatch (infrastructure wired in R2 Sprint 4; not yet dispatched)
 
 ---
 
@@ -211,31 +159,11 @@
 
 ---
 
-## Sprint 8 — startPct / endPct per Layer {#sprint-8}
+## Sprint 8 — startPct / endPct per Layer ✅ {#sprint-8}
 
-### Scope
+**Done.** `EffectsLayer` `start`/`end` persistence (Coord3D bounding) delivered in actual Release 3 Sprint 6. See [Release 3 Sprint 6](../release-03.md#sprint-6).
 
-**Goal:** restrict a layer to a sub-range of the virtual grid — "effect A on top half, B on bottom, blended where they overlap."
-
-**Part A — Bounding box controls.** `VirtualLayer` gains `startPct` and `endPct` (each a 3-tuple `{x,y,z}`, 0–100%). Default `{0,0,0}` and `{100,100,100}` (full canvas).
-
-**Part B — Writes clipped to bounds.** `setPixel` checks (x,y,z) against percentages resolved to absolute indexes; out-of-bounds silently drops. No allocation in the check.
-
-**Part C — Overlap blending.** Where two bounded layers overlap, normal additive composite applies. Where only one is in bounds, it owns the pixel. Where none are in bounds, pixel is black (passed to `LightsControlModule` to apply global color).
-
-**Definition of Done:**
-
-- Top-half red + bottom-half blue demo on 16×16 panel, no bleed
-- Overlapping bounds produce correct additive blend at the boundary
-- Bounds test: 1-pixel-thick strip (startPct.y=49, endPct.y=50) produces a single row of output
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
+`startPct`/`endPct` as percentage-based bounds are persisted per `EffectsLayer`; the `setPixel` path clips writes to the declared range.
 
 ---
 
@@ -271,31 +199,13 @@
 
 ## Sprint 10 — Per-Layer UI Polish {#sprint-10}
 
-### Scope
+**Partially done.** Drag-reorder of module cards delivered in actual Release 3 Sprint 2. See [Release 3 Sprint 2](../release-03.md#sprint-2).
 
-**Goal:** the frontend treats layers as a first-class thing — reorder, solo, mute, rename without editing JSON.
+**Still pending:**
 
-**Part A — Drag-reorder.** Layers in the UI reorder by drag; order affects composite blend order (first-drawn becomes bottom of the stack).
-
-**Part B — Solo / mute toggles.** Per-layer "S" and "M" buttons — classic DAW semantics. Solo hides all others; mute hides only this one.
-
-**Part C — Rename + color tag.** Layer name is free-text (default: effect type + id). Color tag (8 preset tags) for visual grouping in long layer lists.
-
-**Part D — Collapsed state.** Layer cards collapse to a single row showing name + tag + S/M/power. Expand-all / collapse-all buttons.
-
-**Definition of Done:**
-
-- Reorder → layer stack reflects new order in next tick
-- Solo a layer → all others go to zero brightness without changing their configs
-- 4 layers comfortably fit on a phone screen when collapsed (viewport test ≤ 400 px wide)
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
+- Solo / mute toggles ("S" and "M" buttons — classic DAW semantics)
+- Rename + color tag (free-text layer name; 8 preset color tags)
+- Collapsed card state (single row: name + tag + S/M/power; expand-all / collapse-all)
 
 ---
 

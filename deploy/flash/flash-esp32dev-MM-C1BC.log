@@ -1,7 +1,7 @@
 esptool v5.1.2
 Serial port /dev/cu.usbserial-20213431:
-Connecting.....
-Connected to ESP32 on /dev/cu.usbserial-20213431:
+Connecting....
+[1A[2K[1A[2KConnected to ESP32 on /dev/cu.usbserial-20213431:
 Chip type:          ESP32-D0WD-V3 (revision v3.1)
 Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
 Crystal frequency:  40MHz
@@ -9,7 +9,7 @@ MAC:                24:dc:c3:a0:c1:bc
 
 Uploading stub flasher...
 Running stub flasher...
-Stub flasher running.
+[1A[2K[1A[2KStub flasher running.
 Changing baud rate to 460800...
 Changed.
 
@@ -18,23 +18,74 @@ Auto-detected flash size: 4MB
 Flash will be erased from 0x00001000 to 0x00006fff...
 Flash will be erased from 0x00008000 to 0x00008fff...
 Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x0012bfff...
+Flash will be erased from 0x00010000 to 0x0012cfff...
 SHA digest in image updated.
 Compressed 23552 bytes to 15145...
 
-Wrote 23552 bytes (15145 compressed) at 0x00001000 in 0.5 seconds (366.7 kbit/s).
+[KWriting at 0x00001000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/15145 bytes... [F
+[KWriting at 0x00006c00 [██████████████████████████████] 100.0% 15145/15145 bytes... 
+[1A[2K[1A[2KWrote 23552 bytes (15145 compressed) at 0x00001000 in 0.5 seconds (364.7 kbit/s).
 Hash of data verified.
 Compressed 3072 bytes to 146...
 
-Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (1004.8 kbit/s).
+[KWriting at 0x00008000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/146 bytes... [F
+[KWriting at 0x00008c00 [██████████████████████████████] 100.0% 146/146 bytes... 
+[1A[2K[1A[2KWrote 3072 bytes (146 compressed) at 0x00008000 in 0.0 seconds (999.0 kbit/s).
 Hash of data verified.
 Compressed 8192 bytes to 47...
 
-Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.0 seconds (1663.4 kbit/s).
+[KWriting at 0x0000e000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/47 bytes... [F
+[KWriting at 0x00010000 [██████████████████████████████] 100.0% 47/47 bytes... 
+[1A[2K[1A[2KWrote 8192 bytes (47 compressed) at 0x0000e000 in 0.0 seconds (1633.7 kbit/s).
 Hash of data verified.
-Compressed 1162464 bytes to 709316...
+Compressed 1163808 bytes to 709802...
 
-Wrote 1162464 bytes (709316 compressed) at 0x00010000 in 18.3 seconds (508.0 kbit/s).
+[KWriting at 0x00010000 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0.0% 0/709802 bytes... [F
+[KWriting at 0x0001cbf7 [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   2.3% 16384/709802 bytes... [F
+[KWriting at 0x00029bcf [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   4.6% 32768/709802 bytes... [F
+[KWriting at 0x000370b5 [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   6.9% 49152/709802 bytes... [F
+[KWriting at 0x0003ee4d [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   9.2% 65536/709802 bytes... [F
+[KWriting at 0x000500a4 [███░░░░░░░░░░░░░░░░░░░░░░░░░░░]  11.5% 81920/709802 bytes... [F
+[KWriting at 0x00056087 [████░░░░░░░░░░░░░░░░░░░░░░░░░░]  13.8% 98304/709802 bytes... [F
+[KWriting at 0x0005bcf0 [████░░░░░░░░░░░░░░░░░░░░░░░░░░]  16.2% 114688/709802 bytes... [F
+[KWriting at 0x00061c2f [█████░░░░░░░░░░░░░░░░░░░░░░░░░]  18.5% 131072/709802 bytes... [F
+[KWriting at 0x00067b05 [██████░░░░░░░░░░░░░░░░░░░░░░░░]  20.8% 147456/709802 bytes... [F
+[KWriting at 0x0006daf3 [██████░░░░░░░░░░░░░░░░░░░░░░░░]  23.1% 163840/709802 bytes... [F
+[KWriting at 0x000738ea [███████░░░░░░░░░░░░░░░░░░░░░░░]  25.4% 180224/709802 bytes... [F
+[KWriting at 0x000790ee [████████░░░░░░░░░░░░░░░░░░░░░░]  27.7% 196608/709802 bytes... [F
+[KWriting at 0x0007ebc8 [█████████░░░░░░░░░░░░░░░░░░░░░]  30.0% 212992/709802 bytes... [F
+[KWriting at 0x000844d5 [█████████░░░░░░░░░░░░░░░░░░░░░]  32.3% 229376/709802 bytes... [F
+[KWriting at 0x00089925 [██████████░░░░░░░░░░░░░░░░░░░░]  34.6% 245760/709802 bytes... [F
+[KWriting at 0x0008ef74 [███████████░░░░░░░░░░░░░░░░░░░]  36.9% 262144/709802 bytes... [F
+[KWriting at 0x0009475c [███████████░░░░░░░░░░░░░░░░░░░]  39.2% 278528/709802 bytes... [F
+[KWriting at 0x00099df6 [████████████░░░░░░░░░░░░░░░░░░]  41.5% 294912/709802 bytes... [F
+[KWriting at 0x0009f733 [█████████████░░░░░░░░░░░░░░░░░]  43.9% 311296/709802 bytes... [F
+[KWriting at 0x000a4a00 [█████████████░░░░░░░░░░░░░░░░░]  46.2% 327680/709802 bytes... [F
+[KWriting at 0x000a9d4e [██████████████░░░░░░░░░░░░░░░░]  48.5% 344064/709802 bytes... [F
+[KWriting at 0x000af5e2 [███████████████░░░░░░░░░░░░░░░]  50.8% 360448/709802 bytes... [F
+[KWriting at 0x000b47a0 [███████████████░░░░░░░░░░░░░░░]  53.1% 376832/709802 bytes... [F
+[KWriting at 0x000b9ef1 [████████████████░░░░░░░░░░░░░░]  55.4% 393216/709802 bytes... [F
+[KWriting at 0x000bf6af [█████████████████░░░░░░░░░░░░░]  57.7% 409600/709802 bytes... [F
+[KWriting at 0x000c540a [██████████████████░░░░░░░░░░░░]  60.0% 425984/709802 bytes... [F
+[KWriting at 0x000cac29 [██████████████████░░░░░░░░░░░░]  62.3% 442368/709802 bytes... [F
+[KWriting at 0x000d00f5 [███████████████████░░░░░░░░░░░]  64.6% 458752/709802 bytes... [F
+[KWriting at 0x000d5b9d [████████████████████░░░░░░░░░░]  66.9% 475136/709802 bytes... [F
+[KWriting at 0x000db7b8 [████████████████████░░░░░░░░░░]  69.2% 491520/709802 bytes... [F
+[KWriting at 0x000e1005 [█████████████████████░░░░░░░░░]  71.6% 507904/709802 bytes... [F
+[KWriting at 0x000e6699 [██████████████████████░░░░░░░░]  73.9% 524288/709802 bytes... [F
+[KWriting at 0x000ec12a [██████████████████████░░░░░░░░]  76.2% 540672/709802 bytes... [F
+[KWriting at 0x000f1f00 [███████████████████████░░░░░░░]  78.5% 557056/709802 bytes... [F
+[KWriting at 0x000f7b4a [████████████████████████░░░░░░]  80.8% 573440/709802 bytes... [F
+[KWriting at 0x000fd272 [████████████████████████░░░░░░]  83.1% 589824/709802 bytes... [F
+[KWriting at 0x00106391 [█████████████████████████░░░░░]  85.4% 606208/709802 bytes... [F
+[KWriting at 0x0010bb01 [██████████████████████████░░░░]  87.7% 622592/709802 bytes... [F
+[KWriting at 0x00110dfa [███████████████████████████░░░]  90.0% 638976/709802 bytes... [F
+[KWriting at 0x00119450 [███████████████████████████░░░]  92.3% 655360/709802 bytes... [F
+[KWriting at 0x0011ed8a [████████████████████████████░░]  94.6% 671744/709802 bytes... [F
+[KWriting at 0x0012441b [█████████████████████████████░]  96.9% 688128/709802 bytes... [F
+[KWriting at 0x0012a2ae [█████████████████████████████░]  99.3% 704512/709802 bytes... [F
+[KWriting at 0x0012c220 [██████████████████████████████] 100.0% 709802/709802 bytes... 
+[1A[2K[1A[2KWrote 1163808 bytes (709802 compressed) at 0x00010000 in 18.5 seconds (503.3 kbit/s).
 Hash of data verified.
 
 Hard resetting via RTS pin...

@@ -6,10 +6,9 @@ build/
 state/
 .claude/esp32_port
 
-# Device secrets — copy the .template files, fill in, never commit the filled copies.
-secrets/wifi.json
+# Device secrets — never commit these.
 deploy/devicelist.json
 deploy/__pycache__/
 
-# Generated LittleFS state files (written by deploy/flashfs.py --wifi from secrets/wifi.json).
+# LittleFS state files (gitignored; data/state/sta1.json holds WiFi credentials).
 data/state/

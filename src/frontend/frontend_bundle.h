@@ -1049,11 +1049,22 @@ function render(modules) {
 /* ============================================================
    Card builder
    ============================================================ */
-function typeToSlug(type) {
-    return type
-        .replace(/([A-Z])/g, (m, c, i) => (i > 0 ? '-' : '') + c.toLowerCase())
-        .replace(/^-/, '');
-}
+const TYPE_TO_DOC = {
+    'ModuleManager':            'core/module-manager',
+    'EffectsLayer':             'layers/effects-layer',
+    'DriverLayer':              'layers/driver-layer',
+    'GridLayout':               'layouts/grid-layout',
+    'SineEffectModule':         'effects/sine-effect-module',
+    'RipplesEffectModule':      'effects/ripples-effect-module',
+    'LinesEffectModule':        'effects/lines-effect-module',
+    'BrightnessModifierModule': 'modifiers/brightness-mod-module',
+    'PreviewModule':            'drivers/preview-module',
+    'SystemStatusModule':       'system/system-info-module',
+    'NetworkModule':            'network/network-module',
+    'WifiStaModule':            'network/wifi-sta-module',
+    'WifiApModule':             'network/wifi-ap-module',
+    'EthernetModule':           'network/ethernet-module',
+};
 
 function buildCard(mod, parentId = null) {
     const card = document.createElement('div');
@@ -1092,7 +1103,8 @@ function buildCard(mod, parentId = null) {
     helpLink.className = 'help-link';
     helpLink.textContent = '?';
     helpLink.title = 'Documentation for ' + mod.name;
-    helpLink.href = 'https://ewowi.github.io/projectMM/modules/' + typeToSlug(mod.name) + '/';
+    const docPath = TYPE_TO_DOC[mod.type];
+    helpLink.href = 'https://ewowi.github.io/projectMM/' + (docPath ? 'modules/' + docPath + '/' : 'user-guide/modules/');
     helpLink.target = '_blank';
     helpLink.rel = 'noopener';
     hdr.appendChild(helpLink);

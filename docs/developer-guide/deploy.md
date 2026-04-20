@@ -22,7 +22,7 @@ deploy/
   live_suite.py    — REST test library and standalone test runner
   summarise.py     — parse all logs → docs/status/deploy-summary.md
   devicelist.py    — scan USB ports and update devicelist.json
-  wifi.py          — manage secrets/wifi.json credentials
+  wifi.py          — manage WiFi credentials in data/state/sta1.json
 
   build/           — build outputs (gitignored)
     pc/            — CMake build tree and binaries
@@ -208,22 +208,21 @@ Reads `flash_args.json` produced by `build.py`, calls esptool directly with `fla
 
 ```sh
 python3 deploy/flashfs.py                        # all test:true ESP32 devices
-python3 deploy/flashfs.py --wifi                 # inject WiFi creds from secrets/wifi.json first
+python3 deploy/flashfs.py --wifi                 # verify WiFi creds in data/state/sta1.json first
 ```
 
 Builds the LittleFS image via PlatformIO (once per env), then flashes it alongside firmware in a single esptool pass. Log: `deploy/flash/flashfs-<env>-MM-<last4>.log`.
 
 > **Warning:** flashing LittleFS erases all device state (module list, saved controls).
 
-**WiFi credential injection:**
+**WiFi credentials:**
 
 ```sh
-cp secrets/wifi.json.template secrets/wifi.json
-# edit with your SSID and password
-python3 deploy/flashfs.py --wifi
+python3 deploy/wifi.py --ssid <ssid> --password <pw>   # writes data/state/sta1.json
+python3 deploy/flashfs.py --wifi                        # verifies creds, then flashes
 ```
 
-Without `secrets/wifi.json`, credentials can be entered at runtime via the web UI (connect to the AP `MM-XXXX`, open `http://4.3.2.1`).
+`data/state/sta1.json` is gitignored — credentials stay local. Without it, credentials can be entered at runtime via the web UI (connect to the AP `MM-XXXX`, open `http://4.3.2.1`).
 
 ### Verify ESP32 devices
 

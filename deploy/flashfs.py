@@ -11,8 +11,8 @@ Device selection (any field from devicelist.json):
   -device_name <name>      single device by name
   (no args)                all test:true ESP32 devices
 
-  --wifi   Inject WiFi credentials from secrets/wifi.json into the FS image
-           before flashing. WARNING: flashing LittleFS erases all device state.
+  --wifi   Verify data/state/sta1.json has credentials before flashing.
+           WARNING: flashing LittleFS erases all device state.
 
 Requires: deploy/build.py -target <env> must have run first (needs flash_args.json).
 Log: deploy/flash/flashfs-<env>-MM-<last4>.log per device
@@ -59,18 +59,18 @@ def main():
         print(__doc__)
         return 0
 
-    # Inject WiFi credentials before any build step.
+    # Verify WiFi credentials are present before flashing.
     if args.wifi:
-        wifi_file = Path("secrets/wifi.json")
-        if not wifi_file.exists():
-            print("ERROR: --wifi given but secrets/wifi.json not found", file=sys.stderr)
+        sta_file = Path("data/state/sta1.json")
+        if not sta_file.exists():
+            print("ERROR: --wifi given but data/state/sta1.json not found", file=sys.stderr)
+            print("       run: python3 deploy/wifi.py --ssid <ssid> --password <pw>", file=sys.stderr)
             return 1
-        print("==> injecting WiFi credentials from secrets/wifi.json", file=sys.stderr)
-        c = json.loads(wifi_file.read_text())
-        Path("data/state").mkdir(parents=True, exist_ok=True)
-        creds = {"ssid": c.get("ssid", ""), "password": c.get("password", "")}
-        Path("data/state/sta1.json").write_text(json.dumps(creds))
-        print(f"  ssid: {creds['ssid'] or '(empty)'}", flush=True)
+        creds = json.loads(sta_file.read_text())
+        if not creds.get("ssid"):
+            print("ERROR: data/state/sta1.json has no ssid set", file=sys.stderr)
+            return 1
+        print(f"==> WiFi credentials from data/state/sta1.json: ssid={creds['ssid']}", file=sys.stderr)
 
     filters = parse_filters(rest)
     if "type" not in filters:

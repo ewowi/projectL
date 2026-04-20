@@ -29,7 +29,7 @@ All build, flash, test, and summary steps use the cross-platform Python scripts 
 ```sh
 python3 deploy/build.py -target pc     # CMake configure + build → deploy/build/pc/
 python3 deploy/unittest.py             # run doctest suite → deploy/test/
-deploy/build/pc/projectMM             # run server (from repo root)
+cd deploy/build/pc && ./projectMM     # run server (state/ is relative to binary cwd)
 ```
 
 **ESP32:**
