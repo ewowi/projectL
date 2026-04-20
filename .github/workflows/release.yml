@@ -4,6 +4,11 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to upload assets to (e.g. v1.3.0)'
+        required: true
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -103,7 +108,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload ${{ github.ref_name }} \
+          gh release upload ${{ inputs.tag || github.ref_name }} \
             projectMM-pc-macos.tar.gz \
             projectMM-esp32dev.bin \
             projectMM-esp32s3_n16r8.bin \

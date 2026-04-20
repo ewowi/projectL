@@ -370,6 +370,12 @@ public:
 
     uint8_t controlCount() const { return controlCount_; }
 
+    bool hasControl(const char* key) const {
+        for (uint8_t i = 0; i < controlCount_; ++i)
+            if (strcmp(controls_[i].key, key) == 0) return true;
+        return false;
+    }
+
     // --- Child module management -----------------------------------------------
     // Called by ModuleManager during wiring when parent_id is set.
     // StatefulModule does NOT own children — ModuleManager holds unique_ptrs.

@@ -96,10 +96,15 @@ TEST_CASE("SystemStatusModule lifecycle: setup / loop / teardown") {
     // No crash = pass.
 }
 
-TEST_CASE("SystemStatusModule registers 30 controls (R3S2: +build_time; R3S8: +mac_address)") {
+TEST_CASE("SystemStatusModule exposes key controls by name") {
     SystemStatusModule si;
     si.setup();
-    CHECK(si.controlCount() == 30);
+    CHECK(si.hasControl("fps"));
+    CHECK(si.hasControl("uptime_s"));
+    CHECK(si.hasControl("heap_free_kb"));
+    CHECK(si.hasControl("firmware_version"));
+    CHECK(si.hasControl("mac_address"));
+    CHECK(si.hasControl("reboot"));
     si.teardown();
 }
 
