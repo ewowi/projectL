@@ -2439,7 +2439,7 @@
   <span class="md-ellipsis">
     
   
-    Release 3 — Lean and Mean
+    Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration
   
 
     
@@ -3264,7 +3264,7 @@ Architecture and design rationale is in <a href="../architecture/">architecture.
   live_suite.py    — REST test library and standalone test runner
   summarise.py     — parse all logs → docs/status/deploy-summary.md
   devicelist.py    — scan USB ports and update devicelist.json
-  wifi.py          — manage secrets/wifi.json credentials
+  wifi.py          — manage WiFi credentials in data/state/sta1.json
 
   build/           — build outputs (gitignored)
     pc/            — CMake build tree and binaries
@@ -3462,18 +3462,17 @@ python3<span class="w"> </span>deploy/flash.py<span class="w"> </span>-device_na
 <p>Reads <code>flash_args.json</code> produced by <code>build.py</code>, calls esptool directly with <code>flash-mode keep</code> and <code>flash-freq keep</code> (safe for qio_opi boards). Log: <code>deploy/flash/flash-&lt;env&gt;-MM-&lt;last4&gt;.log</code>.</p>
 <h3 id="flash-littlefs-filesystem">Flash LittleFS filesystem<a class="headerlink" href="#flash-littlefs-filesystem" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/flashfs.py<span class="w">                        </span><span class="c1"># all test:true ESP32 devices</span>
-python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<span class="w">                 </span><span class="c1"># inject WiFi creds from secrets/wifi.json first</span>
+python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<span class="w">                 </span><span class="c1"># verify WiFi creds in data/state/sta1.json first</span>
 </code></pre></div>
 <p>Builds the LittleFS image via PlatformIO (once per env), then flashes it alongside firmware in a single esptool pass. Log: <code>deploy/flash/flashfs-&lt;env&gt;-MM-&lt;last4&gt;.log</code>.</p>
 <blockquote>
 <p><strong>Warning:</strong> flashing LittleFS erases all device state (module list, saved controls).</p>
 </blockquote>
-<p><strong>WiFi credential injection:</strong></p>
-<div class="highlight"><pre><span></span><code>cp<span class="w"> </span>secrets/wifi.json.template<span class="w"> </span>secrets/wifi.json
-<span class="c1"># edit with your SSID and password</span>
-python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi
+<p><strong>WiFi credentials:</strong></p>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/wifi.py<span class="w"> </span>--ssid<span class="w"> </span>&lt;ssid&gt;<span class="w"> </span>--password<span class="w"> </span>&lt;pw&gt;<span class="w">   </span><span class="c1"># writes data/state/sta1.json</span>
+python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<span class="w">                        </span><span class="c1"># verifies creds, then flashes</span>
 </code></pre></div>
-<p>Without <code>secrets/wifi.json</code>, credentials can be entered at runtime via the web UI (connect to the AP <code>MM-XXXX</code>, open <code>http://4.3.2.1</code>).</p>
+<p><code>data/state/sta1.json</code> is gitignored — credentials stay local. Without it, credentials can be entered at runtime via the web UI (connect to the AP <code>MM-XXXX</code>, open <code>http://4.3.2.1</code>).</p>
 <h3 id="verify-esp32-devices">Verify ESP32 devices<a class="headerlink" href="#verify-esp32-devices" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/run.py<span class="w">                            </span><span class="c1"># all test:true devices</span>
 python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-env<span class="w"> </span>esp32dev<span class="w">              </span><span class="c1"># single env</span>

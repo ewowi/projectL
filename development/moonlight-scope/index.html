@@ -1994,7 +1994,7 @@
   <span class="md-ellipsis">
     
   
-    Release 3 — Lean and Mean
+    Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration
   
 
     
@@ -2109,6 +2109,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -2125,6 +2143,58 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#coverage-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coverage Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-has-been-done-from-original-release-3-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Has Been Done (from original Release 3 plan)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#still-pending-from-original-release-3-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Still Pending (from original Release 3 plan)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -2390,6 +2460,47 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#coverage-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Coverage Status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-has-been-done-from-original-release-3-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Has Been Done (from original Release 3 plan)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#still-pending-from-original-release-3-plan" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Still Pending (from original Release 3 plan)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -2410,48 +2521,129 @@
 
 <h1 id="moonlight-scope-original-release-310-plan">MoonLight Scope — Original Release 3–10 Plan<a class="headerlink" href="#moonlight-scope-original-release-310-plan" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>This folder preserves the original Release 3–10 roadmap as planned after Release 2. It was superseded by the replanned Release 3 ("Lean and Mean") after a strategic review that prioritised refactoring the module model closer to MoonLight principles before rebuilding the pixel pipeline.</p>
+<p>This folder preserves the original Release 3–10 roadmap as planned after Release 2. The actual Release 3 ("Pixel Pipeline, MoonLight Effects, and Continuous Integration") replanned the sequence to address structural prerequisites first, then rebuild the pixel pipeline on MoonLight principles.</p>
 </blockquote>
-<p>The original plan built the pixel pipeline incrementally over 8 releases (IO module, board presets, physical layer, virtual layer, FastLED driver, 2D effects, modifiers, 3D). The replanned Release 3 addresses the structural prerequisites first, so later releases can build on a cleaner foundation.</p>
+<p>The original plan built the pixel pipeline incrementally over 8 releases. Several items from the original Release 3 were addressed in the actual Release 3; the rest remains the active forward roadmap.</p>
+<hr />
+<h2 id="coverage-status">Coverage Status<a class="headerlink" href="#coverage-status" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Doc</th>
 <th>Original theme</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="release-03/">Release 3 (original)</a></td>
 <td>Pixel Pipeline Foundations</td>
+<td>Partially done — see below</td>
 </tr>
 <tr>
 <td><a href="release-04/">Release 4 (original)</a></td>
 <td>2D Effects and Layered Composition</td>
+<td>Pending</td>
 </tr>
 <tr>
 <td><a href="release-05/">Release 5 (original)</a></td>
 <td>Modifiers and 3D</td>
+<td>Pending</td>
 </tr>
 <tr>
 <td><a href="release-06/">Release 6 (original)</a></td>
 <td>Parallel Drivers and Scale</td>
+<td>Pending</td>
 </tr>
 <tr>
 <td><a href="release-07/">Release 7 (original)</a></td>
 <td>Network Protocols and Multi-Device</td>
+<td>Pending</td>
 </tr>
 <tr>
 <td><a href="release-08/">Release 8 (original)</a></td>
 <td>Audio-Reactive and Live Scripts</td>
+<td>Pending</td>
 </tr>
 <tr>
 <td><a href="release-09/">Release 9 (original)</a></td>
 <td>DMX and Professional Lighting</td>
+<td>Pending</td>
 </tr>
 <tr>
 <td><a href="release-10/">Release 10 (original)</a></td>
 <td>Operator UX and System Quality</td>
+<td>Pending</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="what-has-been-done-from-original-release-3-plan">What Has Been Done (from original Release 3 plan)<a class="headerlink" href="#what-has-been-done-from-original-release-3-plan" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Original sprint</th>
+<th>What was delivered</th>
+<th>Where documented</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R3 Sprint 1 — Test scripts + ESP32-S3-N16R8 + preview validation</td>
+<td>Python deploy system (<code>deploy/</code>); both boards building, flashing, and passing live tests; <code>test_preview_e2e.cpp</code></td>
+<td><a href="../release-03/#sprint-8">Release 3 Sprint 8</a></td>
+</tr>
+<tr>
+<td>R3 Sprint 4/5 — PhysicalLayer / VirtualLayer pixel pipeline</td>
+<td><code>EffectsLayer</code> / <code>DriverLayer</code> with <code>Coord3D</code> coordinate system; 3D-ready <code>w×h×d</code> buffer; domain-agnostic <code>ProducerModule</code>/<code>ConsumerModule</code> base</td>
+<td><a href="../release-03/#sprint-3b">Release 3 Sprints 3b, 5</a></td>
+</tr>
+<tr>
+<td>R3 Sprint 6 — LayoutPanel (serpentine)</td>
+<td><code>GridLayout</code> physical coordinate mapping + serpentine wiring; <code>EffectsLayer</code> start/end persistence</td>
+<td><a href="../release-03/#sprint-6">Release 3 Sprint 6</a></td>
+</tr>
+<tr>
+<td>R3 Sprint 8 — Effect framework + first effects</td>
+<td><code>SineEffect</code>, <code>RipplesEffect</code>, <code>LinesEffect</code> ported from MoonLight; <code>BrightnessModifier</code></td>
+<td><a href="../release-03/#sprint-1">Release 3 Sprint 1</a></td>
+</tr>
+<tr>
+<td>R3 Sprint 10 — Module simplification</td>
+<td><code>StatefulModule</code> audit; mandatory vs optional overrides; <code>setProps</code>/<code>setInput</code>/<code>loadState</code>/<code>saveState</code> rationalised</td>
+<td><a href="../release-03/#sprint-5">Release 3 Sprints 5, 7</a></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="still-pending-from-original-release-3-plan">Still Pending (from original Release 3 plan)<a class="headerlink" href="#still-pending-from-original-release-3-plan" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>What remains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R3 Sprint 2 — IO Module</td>
+<td>Pin-assignment system; <code>IoModule</code> with pin-claim API</td>
+</tr>
+<tr>
+<td>R3 Sprint 3 — Board Presets</td>
+<td>JSON preset files per board; <code>POST /api/board</code>; auto-detection hint</td>
+</tr>
+<tr>
+<td>R3 Sprint 7 — FastLED driver</td>
+<td><code>FastLedDriverModule</code>; real LEDs lighting up on ESP32-S3-N16R8</td>
+</tr>
+<tr>
+<td>R3 Sprint 9 — LightsControl</td>
+<td>Global on/off, brightness, RGB scale, BPM broadcast</td>
+</tr>
+<tr>
+<td>R3 Sprint 10 — 500 FPS tuning + demo</td>
+<td>Hot-path profiling; 500 FPS target on S3-N16R8; end-to-end LED demo</td>
 </tr>
 </tbody>
 </table>
