@@ -96,10 +96,10 @@ TEST_CASE("SystemStatusModule lifecycle: setup / loop / teardown") {
     // No crash = pass.
 }
 
-TEST_CASE("SystemStatusModule registers 29 controls (Sprint 9: +2 progress, +1 button; +6 PSRAM/FS; R3S2: +build_time)") {
+TEST_CASE("SystemStatusModule registers 30 controls (R3S2: +build_time; R3S8: +mac_address)") {
     SystemStatusModule si;
     si.setup();
-    CHECK(si.controlCount() == 29);
+    CHECK(si.controlCount() == 30);
     si.teardown();
 }
 
