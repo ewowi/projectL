@@ -2,146 +2,170 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://ewowi.github.io/projectMM/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/developer-guide/add-a-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/developer-guide/api/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/developer-guide/architecture/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/developer-guide/build/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <loc>https://ewowi.github.io/projectMM/developer-guide/deploy/</loc>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/developer-guide/standards/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/release-01/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/release-02/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/release-03/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/release-04/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-03/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-04/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-05/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-06/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-07/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-08/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-09/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/development/moonlight-scope/release-10/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/core/key-value/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/core/module-manager/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/core/stateful-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/drivers/preview-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/effects/lines-effect-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/effects/ripples-effect-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/effects/sine-effect-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/layers/driver-layer/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/layers/effects-layer/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/layouts/grid-layout/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/modifiers/brightness-mod-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/modules/network/ethernet-module/</loc>
+         <lastmod>2026-04-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/modules/network/network-module/</loc>
+         <lastmod>2026-04-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/modules/network/wifi-ap-module/</loc>
+         <lastmod>2026-04-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/modules/network/wifi-sta-module/</loc>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/modules/system/system-info-module/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/deploy-summary/</loc>
+         <lastmod>2026-04-20</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/test-results/</loc>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/user-guide/getting-started/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/user-guide/ui/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
     <url>
          <loc>https://ewowi.github.io/projectMM/user-guide/modules/</loc>
-         <lastmod>2026-04-19</lastmod>
+         <lastmod>2026-04-20</lastmod>
     </url>
 </urlset>
