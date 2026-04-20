@@ -1,0 +1,110 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build-pc:
+    name: Build PC (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          cmake -B deploy/build/pc -DCMAKE_BUILD_TYPE=Release
+          cmake --build deploy/build/pc
+
+      - name: Package binary
+        run: |
+          cp deploy/build/pc/projectMM projectMM-pc-macos
+          tar czf projectMM-pc-macos.tar.gz projectMM-pc-macos
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-binary
+          path: projectMM-pc-macos.tar.gz
+
+  build-esp32dev:
+    name: Build esp32dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build
+        run: platformio run --environment esp32dev
+
+      - name: Rename firmware
+        run: cp .pio/build/esp32dev/firmware.bin projectMM-esp32dev.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp32dev-firmware
+          path: projectMM-esp32dev.bin
+
+  build-esp32s3:
+    name: Build esp32s3_n16r8
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build
+        run: platformio run --environment esp32s3_n16r8
+
+      - name: Rename firmware
+        run: cp .pio/build/esp32s3_n16r8/firmware.bin projectMM-esp32s3_n16r8.bin
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esp32s3-firmware
+          path: projectMM-esp32s3_n16r8.bin
+
+  upload-assets:
+    name: Upload release assets
+    needs: [build-pc, build-esp32dev, build-esp32s3]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc-binary
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: esp32dev-firmware
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: esp32s3-firmware
+
+      - name: Upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload ${{ github.ref_name }} \
+            projectMM-pc-macos.tar.gz \
+            projectMM-esp32dev.bin \
+            projectMM-esp32s3_n16r8.bin \
+            --clobber
