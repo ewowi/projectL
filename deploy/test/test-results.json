@@ -186,7 +186,7 @@
     {"name": "healthReport default writes empty string into buffer", "suite": "", "status": "passed"},
     {"name": "healthReport respects buffer length limit", "suite": "", "status": "passed"},
     {"name": "SystemStatusModule lifecycle: setup / loop / teardown", "suite": "", "status": "passed"},
-    {"name": "SystemStatusModule registers 29 controls (Sprint 9: +2 progress, +1 button; +6 PSRAM/FS; R3S2: +build_time)", "suite": "", "status": "passed"},
+    {"name": "SystemStatusModule exposes key controls by name", "suite": "", "status": "passed"},
     {"name": "SystemStatusModule has no heap allocation", "suite": "", "status": "passed"},
     {"name": "SystemStatusModule classSize is sizeof(SystemStatusModule)", "suite": "", "status": "passed"},
     {"name": "SystemStatusModule healthReport writes non-empty string", "suite": "", "status": "passed"},

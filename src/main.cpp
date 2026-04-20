@@ -4,20 +4,16 @@
 // WsServer (port 81): JSON state push + binary pixel frames after each tick.
 // See docs/development/release-01.md for the development history.
 
+#include "core/AppVersion.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"
 #include "core/HttpServer.h"
 #include "core/WsServer.h"
+#include "pal/Pal.h"
 #include "frontend/frontend_bundle.h"
 #include <ArduinoJson.h>
 
-#ifdef ARDUINO
-#include <Arduino.h>
-#include <LittleFS.h>
-#include <esp_mac.h>
-#include <freertos/FreeRTOS.h>
-#include <freertos/task.h>
-
+#if defined(ARDUINO) || defined(IDF_VER)
 static void schedulerTask(void*);
 
 Scheduler     scheduler;
@@ -139,19 +135,17 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     });
 }
 
-void setup() {
-    Serial.begin(115200);
-    delay(1500);
+// embeddedSetup() is shared between the Arduino setup() and IDF app_main() paths.
+static void embeddedSetup() {
     {
         uint8_t mac[6] = {};
         esp_efuse_mac_get_default(mac);
         char devName[9];
         snprintf(devName, sizeof(devName), "MM-%02X%02X", mac[4], mac[5]);
-        printf("projectMM hello [" BUILD_TARGET "] device=%s\n", devName);
+        printf("projectMM hello [" BUILD_TARGET "] device=%s version=" APP_VERSION "\n", devName);
     }
 
-    // format_on_fail=true: auto-format on first boot with a new partition table.
-    bool fsOk = LittleFS.begin(true);
+    bool fsOk = pal::fs_begin();
     printf("LittleFS: %s\n", fsOk ? "mounted" : "mount+format failed");
 
     mm.setup();
@@ -159,24 +153,18 @@ void setup() {
     printf("Scheduler setup complete\n");
     mm.saveAllState();
 
-    // Guarantee the device is always reachable: add Network + WifiAp
-    // if they are absent (fresh install, or user deleted all network modules).
     ensureNetworkModules(mm);
 
     registerRoutes(mm, server);
-    ws.begin();     // WS must start before HTTP so clients connecting after
-    server.begin(); // the HTTP server is up always find the WS port ready.
+    ws.begin();
+    server.begin();
     printf("HTTP listening on :80\n");
     printf("WS listening on :81\n");
 
-    // Spawn scheduler on CPU 1 (APP_CPU). vTaskDelay(1) in the task loop yields
-    // every tick so async_tcp (also CPU 1, priority 5) can run and reset its WDT.
-    // CPU 0 (PRO_CPU) is left undisturbed for the WiFi/LwIP stack.
-    xTaskCreatePinnedToCore(schedulerTask, "scheduler", 8192, nullptr, 1, nullptr, 1);
+    pal::task_create_pinned(schedulerTask, "scheduler", 8192, nullptr, 1, 1);
 }
 
-// Scheduler task runs on CPU 0, leaving CPU 1 free for async_tcp (ESPAsyncWebServer).
-// The Arduino loopTask (CPU 1) is parked immediately after setup() completes.
+// Scheduler task runs on the app CPU, leaving the other CPU free for async_tcp.
 static void schedulerTask(void*) {
     uint32_t lastWsMs     = 0;
     uint32_t lastPixMs    = 0;
@@ -190,7 +178,7 @@ static void schedulerTask(void*) {
         ws.tick();
 
         // Broadcast state + pixels at 50 Hz (20 ms).
-        uint32_t now = millis();
+        uint32_t now = pal::millis();
         if (ws.hasClients()) {
             if (now - lastWsMs >= 20) {
                 lastWsMs = now;
@@ -216,27 +204,30 @@ static void schedulerTask(void*) {
 
         // Yield 1 tick (~1 ms) so IDLE0 can run and reset the task watchdog.
         // Without this, our tight loop starves IDLE0 on CPU 0.
-        vTaskDelay(1);
+        pal::yield();
     }
 }
 
-void loop() {
-    // Parked — all work happens in schedulerTask (CPU 0).
-    vTaskDelay(portMAX_DELAY);
+#if defined(ARDUINO)
+void setup() {
+    Serial.begin(115200);
+    delay(1500);
+    embeddedSetup();
 }
+void loop() { pal::suspend_forever(); }
+
+#else  // IDF_VER
+extern "C" void app_main() {
+    embeddedSetup();
+    pal::suspend_forever();
+}
+#endif
 
 #else  // PC / rPi
 
 #include <cstdio>
-#include <chrono>
 #include <cstring>
 #include "core/Logger.h"
-
-static uint32_t nowMs() {
-    using namespace std::chrono;
-    return (uint32_t)duration_cast<milliseconds>(
-        steady_clock::now().time_since_epoch()).count();
-}
 
 static void registerRoutes(ModuleManager& mm, HttpServer& server) {
     server.onGetStatic("/", "text/html", FRONTEND_HTML);
@@ -405,7 +396,7 @@ int main(int argc, char* argv[]) {
         mm.flushIfDirty();
 
         // State JSON + pixels at 50 Hz (20 ms).
-        uint32_t now = nowMs();
+        uint32_t now = pal::millis();
         if (ws.hasClients()) {
             if (now - lastWsMs >= 20) {
                 lastWsMs = now;

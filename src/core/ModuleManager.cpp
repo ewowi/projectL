@@ -1,17 +1,12 @@
 #include "ModuleManager.h"
 #include "Scheduler.h"
 #include "TypeRegistry.h"
-#include "FileSystem.h"
+#include "pal/FileSystem.h"
 #include "Logger.h"
+#include "pal/Pal.h"
 #include <ArduinoJson.h>
 #include <cstdio>
 #include <cstring>
-
-#ifdef ARDUINO
-#  include <Arduino.h>   // millis()
-#else
-#  include <chrono>
-#endif
 
 // ---------------------------------------------------------------------------
 // Constructor / StatefulModule setup
@@ -647,11 +642,5 @@ void ModuleManager::flushIfDirty() {
 // ---------------------------------------------------------------------------
 
 uint32_t ModuleManager::nowMs() {
-#ifdef ARDUINO
-    return millis();
-#else
-    using namespace std::chrono;
-    return (uint32_t)duration_cast<milliseconds>(
-        steady_clock::now().time_since_epoch()).count();
-#endif
+    return pal::millis();
 }

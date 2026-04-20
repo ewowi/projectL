@@ -88,13 +88,41 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 - Device module lists at least two discovered projectMM nodes in the UI within 5 s of boot
 - "Open device UI" link works on PC and ESP32
 
-### Result
+### Result — Part A complete
 
-*To be completed after implementation.*
+| Metric | Value |
+|--------|-------|
+| Unit tests | 205/205 ✅ |
+| PC build | ✅ |
+| ESP32 builds | ✅ (both envs) |
+| Live tests | 2/3 devices, 4/4 suites ✅ (MM-ESP32 offline — not connected) |
+| `#ifdef ARDUINO` in `src/modules/` | **0** ✅ |
+| `#ifdef ARDUINO` remaining (structural) | `HttpServer.h`, `WsServer.h` (two-class splits), `main.cpp` (entry-point), WiFi modules (hardware-only) |
+
+**Part A delivered:**
+
+- `src/pal/Pal.h` — three-way platform switch (`ARDUINO` / `IDF_VER` / PC) for timing, PSRAM, GPIO, logging, 18 system-info functions, filesystem, FreeRTOS task helpers, reboot
+- `src/pal/FileSystem.h` — moved from `src/core/`; LittleFS on Arduino, `std::fstream` on PC
+- `src/pal/MemoryStats.h` — moved from `src/core/`; all callers updated
+- `src/core/Timing.h` — reduced to forwarding stub → `pal::micros()`
+- `EffectsLayer` + `DriverLayer` — use `pal::psram_malloc()` / `pal::psram_free()`
+- `SystemStatus.h` — zero `#ifdef ARDUINO`; all hardware queries via `pal::`
+- `main.cpp` — shared `embeddedSetup()`; Arduino gets `setup()`/`loop()`, IDF gets `extern "C" void app_main()`
+- `pal::gpio_write()` added (Arduino: `digitalWrite`; IDF: `gpio_set_level`; PC: no-op)
+
+**Part B (Device discovery module) — deferred to Sprint 1 continuation.**  
+`pal::udp_send()` will be added when the Device module is implemented.
 
 ### Retrospective
 
-*To be completed after implementation.*
+- **More moved than scoped.** The original scope listed 7 PAL functions. What landed was a full system-info layer (18 functions), filesystem abstraction, FreeRTOS wrappers, and an IDF migration path — much more comprehensive than planned, and the right call.
+- **IDF migration path is now established.** The `#elif defined(IDF_VER)` branches in Pal.h give a concrete path to drop the Arduino framework. Most branches use the same underlying ESP-IDF API directly; only `core_temp()`, `flash_speed_mhz()`, and `sketch_kb()` return 0 on IDF (documented in Pal.h with follow-up notes).
+- **`#ifdef ARDUINO` correctly confined.** The remaining guards are all structural (`HttpServer`/`WsServer` two-class splits, `main.cpp` entry-point, WiFi hardware modules) — none are in module logic.
+- **Device discovery (Part B) still open.** Will carry forward; `pal::udp_send()` is the only PAL stub still missing.
+- **LittleFS disk version mismatch resolved.** PlatformIO's Python builder defaults to v2.1 (`0x00020001`); the ESP32 Arduino `lfs.h` defines `LFS_DISK_VERSION 0x00020000`. Mount failure triggered `format_on_fail=true`, silently wiping all state (including WiFi credentials) on every boot. Fixed with `board_build.littlefs_version = 2.0` in `platformio.ini` and changed `fs_begin()` to try without format first, log explicitly before any format.
+- **Deploy tooling hardened.** `flashfs.py` was silently hanging (4-min flash with `subprocess.run(capture_output=True)`); replaced with streaming `Popen`. `flash.py` and `flashfs.py` "Writing at" filter changed from `startswith` to `in` (catches `\r`-prefixed variants). `devicelist.py` now captures `ssid=`, `version=`, and `ip=` from serial output in a single probe window. `summarise.py` enumerates all devices from `devicelist.json` regardless of which result files are present, with last-good timestamp for offline devices.
+- **`AppVersion.h` → `1.3.0`; version added to hello line.** `devicelist.py` can now verify firmware version from serial output without flashing.
+- **[Why projectMM?](../why-project-mm.md) page added.** PAL v1 completing the zero-`#ifdef ARDUINO` goal in modules was the right moment to articulate the full motivation: lineage from WLED → MoonLight, what each generation taught us, and what the clean module abstraction + test suite makes possible going forward.
 
 ---
 

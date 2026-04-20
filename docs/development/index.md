@@ -71,7 +71,7 @@ When the AI requests permission for a tool call (shell command, file write, etc.
 ### Step 6 — Sprint close
 
 Before committing, verify the sprint is complete:
-If complete, ask AI rdo the commit with a descriptive commit message.
+If complete, ask an AI agent to do the commit with a descriptive commit message.
 
 > *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"
 
@@ -128,6 +128,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Graceful teardown / dirty-flag save on ESP32.** `teardown()` never runs in Arduino; `saveAllState()` at end of `setup()` covers first boot. Wire a dirty-flag + debounce timer (2 s after last control change) for runtime saves.
   *When:* live control mutation frequency makes per-change saves a flash-wear concern.
 
+- **Multiple WiFi configs + scan-to-select.** `WifiStaModule` currently holds a single SSID/password pair. Add support for a priority-ordered list of networks (e.g. home, office, field) and a WiFi scan endpoint (`GET /api/wifi/scan`) that returns visible SSIDs so the UI can present a picker instead of requiring manual SSID entry. `deploy/wifi.py` would gain a `--profile <name>` flag; `deploy/flashfs.py` would bake all profiles.
+  *When:* a device needs to move between networks regularly, or a user-friendly onboarding flow is needed.*
+
 - **Password / credential encryption at rest.** Sprint 8 marks passwords `sensitive` (never broadcast); encrypting the LittleFS state files requires a key management story.
   *When:* security requirements are clearer (multi-user / cloud deployment).
 
@@ -169,6 +172,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Board farm port management.** `deploy/devicelist.py` enumerates boards by USB serial port → `deploy/devicelist.json`; all deploy scripts select by any field (`-env`, `-ip`, `-device_name`, etc.).
   *When:* second board added to the farm.
+
+- **`devicelist.py` port-change merging.** When a known device (identified by `device_name` from the hello line) reappears on a different USB port, the script currently creates a duplicate bare entry instead of updating the port on the existing rich entry. Should merge by `device_name` and update `port` and `last_seen` in place.
+  *When:* devices are regularly moved between USB ports or machines.
 
 - **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../developer-guide/architecture.md#esp-idf-vs-arduino-framework).
   *When:* first ESP32 LED driver Module is needed.

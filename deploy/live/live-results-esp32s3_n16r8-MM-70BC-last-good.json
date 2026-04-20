@@ -1,0 +1,247 @@
+{
+  "host": "http://192.168.8.156:80",
+  "timestamp": "2026-04-20T22:36:57",
+  "device": {
+    "host": "http://192.168.8.156:80",
+    "ip": "192.168.8.156",
+    "mac": "24:58:7C:DE:70:BC",
+    "firmware_version": "1.3.0",
+    "build_date": "2026-04-20",
+    "build_time": "20:35:04",
+    "platform_version": "arduino-esp32 3.3.7 (esp32s3_n16r8)",
+    "chip_model": "ESP32-S3 Rev 2"
+  },
+  "results": [
+    {
+      "name": "test0",
+      "description": "Verify infrastructure modules (network, system status) are present; add any that are missing.",
+      "passed": 4,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "NetworkModule already present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "SystemStatusModule already present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "WifiStaModule already present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "WifiApModule already present",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "test1",
+      "description": "Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.",
+      "passed": 17,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "add driver1",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add grid1 as child of driver1",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid1 width=10",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid1 height=10",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid1 depth=1",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add effects1",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add ripples1 as child of effects1",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "driver1 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "grid1 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "effects1 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "ripples1 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "driver1 fps > 0",
+          "detail": "fps=9638"
+        },
+        {
+          "status": "PASS",
+          "description": "effects1 fps > 0",
+          "detail": "fps=652"
+        },
+        {
+          "status": "PASS",
+          "description": "grid1 width=10",
+          "detail": "got 10"
+        },
+        {
+          "status": "PASS",
+          "description": "grid1 height=10",
+          "detail": "got 10"
+        },
+        {
+          "status": "PASS",
+          "description": "grid1 depth=1",
+          "detail": "got 1"
+        },
+        {
+          "status": "PASS",
+          "description": "ripples1 checksum non-zero (pixels generated)",
+          "detail": "checksum=39263"
+        }
+      ]
+    },
+    {
+      "name": "test2",
+      "description": "Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.",
+      "passed": 8,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "add effects2",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add lines1 as child of effects2",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "effects2 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "lines1 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "effects2 fps > 0",
+          "detail": "fps=32634"
+        },
+        {
+          "status": "PASS",
+          "description": "lines1 running \u2014 'beat' present in health",
+          "detail": "{'bpm': 30, 'beat': 27164}"
+        },
+        {
+          "status": "PASS",
+          "description": "ripples1 still running after lines added",
+          "detail": "checksum=40070"
+        },
+        {
+          "status": "PASS",
+          "description": "driver1 blending two sources, fps > 0",
+          "detail": "fps=10378"
+        }
+      ]
+    },
+    {
+      "name": "test3",
+      "description": "Change GridLayout depth then width and verify the pipeline resizes without crashing.",
+      "passed": 10,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "set grid1 depth=5",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "grid1 depth=5 applied",
+          "detail": "got 5"
+        },
+        {
+          "status": "PASS",
+          "description": "ripples1 running after depth resize",
+          "detail": "checksum=22190"
+        },
+        {
+          "status": "PASS",
+          "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
+          "detail": "before=40070 after=22190"
+        },
+        {
+          "status": "PASS",
+          "description": "driver1 running after depth resize",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid1 width=20",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "grid1 width=20 applied",
+          "detail": "got 20"
+        },
+        {
+          "status": "PASS",
+          "description": "ripples1 running after width resize",
+          "detail": "checksum=38194"
+        },
+        {
+          "status": "PASS",
+          "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
+          "detail": "before=22190 after=38194"
+        },
+        {
+          "status": "PASS",
+          "description": "driver1 running after width resize",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

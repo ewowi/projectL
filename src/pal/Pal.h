@@ -1,0 +1,384 @@
+#pragma once
+// src/pal/Pal.h — Platform Abstraction Layer
+//
+// Three-way platform switch:
+//   ARDUINO   — Arduino ESP32 framework
+//   IDF_VER   — Bare ESP-IDF (5.x / 6.x), defined by the IDF toolchain
+//   (neither) — PC / Raspberry Pi
+//
+// All platform-specific calls route through pal:: so modules have zero #ifdef.
+
+#include <cstdint>
+#include <cstdlib>
+#include <cstdio>
+
+#if defined(ARDUINO)
+#  include <esp_timer.h>
+#  include <esp_heap_caps.h>
+#  include <esp_system.h>
+#  include <esp_chip_info.h>
+#  include <esp_mac.h>
+#  include <LittleFS.h>
+#  include <freertos/FreeRTOS.h>
+#  include <freertos/task.h>
+#  include <Arduino.h>
+#elif defined(IDF_VER)
+#  include <esp_timer.h>
+#  include <esp_heap_caps.h>
+#  include <esp_system.h>
+#  include <esp_chip_info.h>
+#  include <esp_mac.h>
+#  include <esp_flash.h>
+#  include <esp_vfs_littlefs.h>
+#  include <driver/gpio.h>
+#  include <freertos/FreeRTOS.h>
+#  include <freertos/task.h>
+#else
+#  include <chrono>
+#endif
+
+#define PAL_XSTR(x) PAL_STR(x)
+#define PAL_STR(x) #x
+
+namespace pal {
+
+// --- Timing ------------------------------------------------------------------
+// Both ARDUINO and IDF_VER use esp_timer_get_time() directly.
+
+inline int64_t micros() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return esp_timer_get_time();
+#else
+    using namespace std::chrono;
+    return duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+#endif
+}
+
+inline uint32_t millis() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return (uint32_t)(esp_timer_get_time() / 1000);
+#else
+    using namespace std::chrono;
+    return (uint32_t)duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+#endif
+}
+
+// --- PSRAM allocation --------------------------------------------------------
+// Uses heap_caps directly on both embedded platforms; Arduino ps_malloc() is
+// just a thin wrapper around the same heap_caps call.
+
+inline void* psram_malloc(size_t n) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0)
+        ? heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
+        : malloc(n);
+#else
+    return malloc(n);
+#endif
+}
+
+inline void psram_free(void* p) { free(p); }
+
+// --- GPIO --------------------------------------------------------------------
+
+inline void gpio_write(int pin, bool value) {
+#if defined(ARDUINO)
+    digitalWrite(pin, value ? HIGH : LOW);
+#elif defined(IDF_VER)
+    gpio_set_level((gpio_num_t)pin, value ? 1 : 0);
+#else
+    (void)pin; (void)value;
+#endif
+}
+
+// --- Logging -----------------------------------------------------------------
+// On IDF, printf() routes to UART0 by default — no Serial wrapper needed.
+
+template<typename... Args>
+inline void log(const char* fmt, Args... args) {
+#if defined(ARDUINO)
+    Serial.printf(fmt, args...);
+#else
+    printf(fmt, args...);
+#endif
+}
+
+// --- System info -------------------------------------------------------------
+// ESP32 (both ARDUINO and IDF_VER): queries hardware APIs.
+// PC/rPi: returns zeros or empty strings.
+
+inline float cpu_freq_mhz() {
+#if defined(ARDUINO)
+    return (float)ESP.getCpuFreqMHz();
+#elif defined(IDF_VER)
+    // CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ is a compile-time constant from sdkconfig.
+#  ifdef CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ
+    return (float)CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ;
+#  else
+    return 0.0f;
+#  endif
+#else
+    return 0.0f;
+#endif
+}
+
+// portNUM_PROCESSORS is a FreeRTOS constant available on both ARDUINO and IDF.
+inline float cpu_cores() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return (float)portNUM_PROCESSORS;
+#else
+    return 0.0f;
+#endif
+}
+
+// Heap functions: ARDUINO's ESP.get*Heap() calls these heap_caps functions
+// internally, so the IDF path is identical in behaviour.
+inline float total_heap_kb() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return heap_caps_get_total_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float free_heap_kb() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float max_alloc_kb() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float heap_min_kb() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float core_temp() {
+#if defined(ARDUINO)
+    return temperatureRead();
+#elif defined(IDF_VER)
+    // IDF 5.x temperature_sensor driver requires stateful init/enable/read/disable.
+    // Implement in a future sprint when migrating to bare IDF.
+    return 0.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float total_psram_kb() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return heap_caps_get_total_size(MALLOC_CAP_SPIRAM) / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float free_psram_kb() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float flash_size_mb() {
+#if defined(ARDUINO)
+    return ESP.getFlashChipSize() / (1024.0f * 1024.0f);
+#elif defined(IDF_VER)
+    uint32_t size = 0;
+    esp_flash_get_size(NULL, &size);
+    return size / (1024.0f * 1024.0f);
+#else
+    return 0.0f;
+#endif
+}
+
+inline float flash_speed_mhz() {
+#if defined(ARDUINO)
+    return ESP.getFlashChipSpeed() / 1000000.0f;
+#else
+    // Not exposed via IDF public API; query from flash driver if needed.
+    return 0.0f;
+#endif
+}
+
+// sketch_kb / free_sketch_kb are Arduino OTA-partition concepts; no IDF equivalent.
+inline float sketch_kb() {
+#if defined(ARDUINO)
+    return ESP.getSketchSize() / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float free_sketch_kb() {
+#if defined(ARDUINO)
+    return ESP.getFreeSketchSpace() / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float fs_total_kb() {
+#if defined(ARDUINO)
+    return LittleFS.totalBytes() / 1024.0f;
+#elif defined(IDF_VER)
+    size_t total = 0, used = 0;
+    esp_littlefs_info("spiffs", &total, &used);
+    return total / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float fs_used_kb() {
+#if defined(ARDUINO)
+    return LittleFS.usedBytes() / 1024.0f;
+#elif defined(IDF_VER)
+    size_t total = 0, used = 0;
+    esp_littlefs_info("spiffs", &total, &used);
+    return used / 1024.0f;
+#else
+    return 0.0f;
+#endif
+}
+
+inline float reset_reason() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return (float)esp_reset_reason();
+#else
+    return 0.0f;
+#endif
+}
+
+inline const char* sdk_version() {
+#if defined(ARDUINO)
+    return ESP.getSdkVersion();
+#elif defined(IDF_VER)
+    return esp_get_idf_version();
+#else
+    return "";
+#endif
+}
+
+inline void chip_model(char* buf, size_t len) {
+#if defined(ARDUINO)
+    esp_chip_info_t chip;
+    esp_chip_info(&chip);
+    snprintf(buf, len, "%s Rev %d", ESP.getChipModel(), chip.revision);
+#elif defined(IDF_VER)
+    esp_chip_info_t chip;
+    esp_chip_info(&chip);
+    const char* model;
+    switch (chip.model) {
+        case CHIP_ESP32:   model = "ESP32";    break;
+        case CHIP_ESP32S2: model = "ESP32-S2"; break;
+        case CHIP_ESP32S3: model = "ESP32-S3"; break;
+        case CHIP_ESP32C3: model = "ESP32-C3"; break;
+        case CHIP_ESP32H2: model = "ESP32-H2"; break;
+        default:           model = "ESP32-??"; break;
+    }
+    snprintf(buf, len, "%s Rev %d", model, chip.revision);
+#else
+    buf[0] = '\0';
+#endif
+}
+
+inline void mac_address(char* buf, size_t len) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    uint8_t mac[6] = {};
+    esp_efuse_mac_get_default(mac);
+    snprintf(buf, len, "%02X:%02X:%02X:%02X:%02X:%02X",
+             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+#else
+    snprintf(buf, len, "%s", "00:00:00:00:00:00");
+#endif
+}
+
+// --- Filesystem --------------------------------------------------------------
+
+inline bool fs_begin() {
+#if defined(ARDUINO)
+    if (LittleFS.begin(/*format_on_fail=*/false)) return true;
+    printf("[pal] LittleFS mount failed — formatting (all state will be lost)\n");
+    return LittleFS.begin(/*format_on_fail=*/true);
+#elif defined(IDF_VER)
+    esp_vfs_littlefs_conf_t conf = {
+        .base_path           = "/spiffs",
+        .partition_label     = "spiffs",
+        .format_if_mount_failed = true,
+        .dont_mount          = false,
+    };
+    return esp_vfs_littlefs_register(&conf) == ESP_OK;
+#else
+    return true;
+#endif
+}
+
+// --- FreeRTOS task helpers ---------------------------------------------------
+// FreeRTOS API is identical under ARDUINO and IDF_VER.
+// On PC the scheduler runs in the main thread; task_create_pinned is a no-op.
+
+using TaskFn = void(*)(void*);
+
+inline void task_create_pinned(TaskFn fn, const char* name, uint32_t stack,
+                                void* arg, uint32_t priority, uint8_t core) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    xTaskCreatePinnedToCore(fn, name, stack, arg, priority, nullptr, core);
+#else
+    (void)fn; (void)name; (void)stack; (void)arg; (void)priority; (void)core;
+#endif
+}
+
+inline void yield() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    vTaskDelay(1);
+#endif
+}
+
+inline void suspend_forever() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    vTaskDelay(portMAX_DELAY);
+#else
+    while (true) {}
+#endif
+}
+
+inline void reboot() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    vTaskDelay(pdMS_TO_TICKS(100));
+    esp_restart();
+#else
+    printf("[pal] reboot requested (no-op on PC)\n");
+#endif
+}
+
+inline const char* platform_version() {
+#if defined(ARDUINO)
+    return "arduino-esp32 "
+           PAL_XSTR(ESP_ARDUINO_VERSION_MAJOR) "."
+           PAL_XSTR(ESP_ARDUINO_VERSION_MINOR) "."
+           PAL_XSTR(ESP_ARDUINO_VERSION_PATCH)
+           " (" BUILD_TARGET ")";
+#elif defined(IDF_VER)
+    return "esp-idf " IDF_VER " (" BUILD_TARGET ")";
+#else
+    return "PC (" BUILD_TARGET ")";
+#endif
+}
+
+} // namespace pal

@@ -87,12 +87,16 @@ def main():
             except subprocess.TimeoutExpired:
                 srv.kill()
 
+            last_good = out_path.with_name(out_path.stem + "-last-good.json")
             if ret.returncode == 0:
                 print(f"  PASS: live test [PC]", flush=True)
                 with open(log_path, "a") as f:
                     f.write("\nPASS: live test [PC]\n")
+                import shutil; shutil.copy2(out_path, last_good)
                 pass_count += 1
             else:
+                if out_path.exists():
+                    out_path.unlink()
                 print(f"  FAIL: live test [PC] (see {log_path})", flush=True)
                 with open(log_path, "a") as f:
                     f.write("\nFAIL: live test [PC]\n")
@@ -112,10 +116,14 @@ def main():
                      "--out", str(out_path)],
                     stdout=logf, stderr=logf
                 )
+            last_good = out_path.with_name(out_path.stem + "-last-good.json")
             if ret.returncode == 0:
+                import shutil; shutil.copy2(out_path, last_good)
                 print(f"  PASS: live test [{device_name}]", flush=True)
                 pass_count += 1
             else:
+                if out_path.exists():
+                    out_path.unlink()
                 print(f"  FAIL: live test [{device_name}] (see {log_path})", flush=True)
                 fail_count += 1
 

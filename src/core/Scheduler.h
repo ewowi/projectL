@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 #include "Module.h"
-#include "MemoryStats.h"
+#include "pal/MemoryStats.h"
 
 // Per-Module timing accumulated over all loop() calls since setup().
 struct ModuleTiming {

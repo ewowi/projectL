@@ -28,7 +28,7 @@ from deploy._lib import select, parse_filters, pio_paths
 
 
 def filter_lines(output):
-    lines = [l for l in output.splitlines() if not l.startswith("Writing at ")]
+    lines = [l for l in output.splitlines() if "Writing at " not in l]
     result = []
     for i, l in enumerate(lines):
         if l.strip() or (i == 0 or lines[i - 1].strip()):
@@ -157,16 +157,26 @@ def main():
                "0xe000",   str(boot_app0),
                "0x10000",  str(fw_bin),
                ]
-        result = subprocess.run(cmd, capture_output=True)
-        output = (result.stdout + result.stderr).decode(errors="replace")
+        # Stream to log file in real time; capture for filtering at the end.
+        # capture_output=True with no timeout silently blocks for the full 4-min flash.
+        raw_lines = []
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        with open(log_path, "w") as lf:
+            for raw in proc.stdout:
+                line = raw.decode(errors="replace")
+                lf.write(line)
+                raw_lines.append(line)
+                if "Writing at" not in line:
+                    print(f"    {line}", end="", flush=True)
+        proc.wait()
+        output = "".join(raw_lines)
         filtered = filter_lines(output)
+        log_path.write_text(filtered + ("\nPASS: flashfs\n" if proc.returncode == 0 else "\nFAIL: flashfs\n"))
 
-        if result.returncode == 0:
-            log_path.write_text(filtered + "\nPASS: flashfs\n")
+        if proc.returncode == 0:
             print(f"  PASS: flashfs [{name}]", flush=True)
             pass_count += 1
         else:
-            log_path.write_text(filtered + "\nFAIL: flashfs\n")
             print(f"  FAIL: flashfs [{name}] (see {log_path})", flush=True)
             fail_count += 1
 

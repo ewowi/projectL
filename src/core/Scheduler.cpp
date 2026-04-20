@@ -1,6 +1,6 @@
 #include "Scheduler.h"
 #include "Timing.h"
-#include "MemoryStats.h"
+#include "pal/MemoryStats.h"
 #include "Logger.h"
 #include <cstdio>
 #include <cstring>

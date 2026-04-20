@@ -1,21 +1,21 @@
 {
-  "host": "http://192.168.1.234:80",
-  "timestamp": "2026-04-20T11:52:02",
+  "host": "http://localhost:80",
+  "timestamp": "2026-04-20T22:36:53",
   "device": {
-    "host": "http://192.168.1.234:80",
-    "ip": "192.168.1.234",
-    "mac": "24:DC:C3:A0:C1:BC",
-    "firmware_version": "1.1.0",
+    "host": "http://localhost:80",
+    "ip": "localhost",
+    "mac": "00:00:00:00:00:00",
+    "firmware_version": "1.3.0",
     "build_date": "2026-04-20",
-    "build_time": "09:50:23",
-    "platform_version": "arduino-esp32 3.3.7 (esp32dev)",
-    "chip_model": "ESP32-D0WD-V3 Rev 301"
+    "build_time": "20:34:36",
+    "platform_version": "PC (PC)",
+    "chip_model": ""
   },
   "results": [
     {
       "name": "test0",
       "description": "Verify infrastructure modules (network, system status) are present; add any that are missing.",
-      "passed": 4,
+      "passed": 3,
       "failed": 0,
       "ok": true,
       "assertions": [
@@ -31,12 +31,7 @@
         },
         {
           "status": "PASS",
-          "description": "WifiStaModule already present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "WifiApModule already present",
+          "description": "WifiStaModule / WifiApModule skipped (PC platform)",
           "detail": ""
         }
       ]
@@ -106,12 +101,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=10210"
+          "detail": "fps=3410084"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=2854"
+          "detail": "fps=346089"
         },
         {
           "status": "PASS",
@@ -131,7 +126,7 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=36558"
+          "detail": "checksum=37808"
         }
       ]
     },
@@ -165,22 +160,22 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=39174"
+          "detail": "fps=5306555"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 57474}"
+          "detail": "{'bpm': 30, 'beat': 12353}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=36980"
+          "detail": "checksum=37047"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=10304"
+          "detail": "fps=2572672"
         }
       ]
     },
@@ -204,12 +199,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=16185"
+          "detail": "checksum=17403"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=37088 after=16185"
+          "detail": "before=37047 after=17403"
         },
         {
           "status": "PASS",
@@ -229,12 +224,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=40409"
+          "detail": "checksum=37145"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=16185 after=40409"
+          "detail": "before=17403 after=37145"
         },
         {
           "status": "PASS",

@@ -69,6 +69,7 @@ add_library(core STATIC
 )
 target_include_directories(core PUBLIC src)
 target_link_libraries(core PUBLIC ArduinoJson)
+target_compile_definitions(core PUBLIC BUILD_TARGET="PC")
 
 # Main binary — ModuleRegistrations.cpp is in the executable (not the lib)
 # to avoid the static-library dead-stripping problem with REGISTER_MODULE statics.
@@ -81,7 +82,6 @@ add_dependencies(projectMM frontend_bundle)
 string(TIMESTAMP BUILD_DATE "%Y-%m-%d" UTC)
 string(TIMESTAMP BUILD_TIME "%H:%M:%S" UTC)
 target_compile_definitions(projectMM PRIVATE
-    BUILD_TARGET="PC"
     "BUILD_DATE=\"${BUILD_DATE}\""
     "BUILD_TIME=\"${BUILD_TIME}\""
 )

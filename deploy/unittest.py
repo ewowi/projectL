@@ -55,6 +55,7 @@ def main():
     total  = data.get("total", 0)
     passed = data.get("passed", 0)
     failed = data.get("failed", 0)
+
     by_name = {c["name"]: c["status"] for c in data.get("cases", [])}
 
     # Human-readable titles for each test source file (used as section headings and anchors).

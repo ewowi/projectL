@@ -118,7 +118,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10
@@ -140,7 +140,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -148,7 +148,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10
@@ -170,7 +170,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -178,7 +178,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=1 amp=255
 [EffectsLayer] setup 16x16x10
@@ -200,7 +200,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -208,7 +208,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=1 amp=255
 [EffectsLayer] setup 16x16x10
@@ -230,7 +230,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -238,7 +238,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=1 amp=255
 [EffectsLayer] setup 16x16x10
@@ -260,7 +260,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -268,7 +268,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=0 amp=255
 [EffectsLayer] setup 16x16x10
@@ -290,7 +290,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from test_debounce_tmp.json
 [ModuleManager] no pipeline found — creating default
@@ -332,7 +332,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -361,7 +361,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -369,7 +369,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -397,7 +397,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -405,7 +405,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -428,7 +428,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -436,7 +436,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -459,7 +459,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -467,7 +467,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -489,7 +489,7 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [EffectsLayer] setup 16x16x10
@@ -699,7 +699,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
-[PreviewModule] teardown after 16 ticks
+[PreviewModule] teardown after 17 ticks
 [DriverLayer] teardown
 [SystemStatus] teardown
 [ModuleManager] first boot — loading from tests/test_modules.json
@@ -1416,11 +1416,19 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [PreviewModule] tick 19700 checksum 549115
 [PreviewModule] tick 19800 checksum 536115
 [PreviewModule] tick 19900 checksum 549903
+[PreviewModule] tick 20000 checksum 558296
+[PreviewModule] tick 20100 checksum 576590
+[PreviewModule] tick 20200 checksum 619537
+[PreviewModule] tick 20300 checksum 675929
+[PreviewModule] tick 20400 checksum 729566
+[PreviewModule] tick 20500 checksum 716717
+[PreviewModule] tick 20600 checksum 661251
+[PreviewModule] tick 20700 checksum 622898
 [SineEffect] teardown
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
-[PreviewModule] teardown after 19960 ticks
+[PreviewModule] teardown after 20703 ticks
 [DriverLayer] teardown
 [SystemStatus] teardown
 [EffectsLayer] setup 4x4x1
@@ -1545,7 +1553,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1571,7 +1579,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -1579,7 +1587,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1605,7 +1613,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -1613,7 +1621,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1639,7 +1647,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -1647,7 +1655,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1673,7 +1681,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -1681,7 +1689,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1707,7 +1715,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -1715,7 +1723,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1741,7 +1749,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -1749,7 +1757,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1779,8 +1787,8 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
-[ModuleManager] state state/sysinfo_extra.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo_extra.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null},{"id":"sysinfo_extra","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
@@ -1788,7 +1796,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json -> {"frequency":2}
 [ModuleManager] state state/preview1.json -> {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [EffectsLayer] setup 16x16x10
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10
@@ -1815,13 +1823,13 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"logEveryN":100}
-[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 ===============================================================================
 [doctest] test cases:  205 |  205 passed | 0 failed | 0 skipped
-[doctest] assertions: 1002 | 1002 passed | 0 failed |
+[doctest] assertions: 1008 | 1008 passed | 0 failed |
 [doctest] Status: SUCCESS!
 [JsonReporter] wrote deploy/test/test-results.json (205 total, 205 passed, 0 failed)
 [doctest] test cases:  205 | 205 passed | 0 failed | 0 skipped
-[doctest] assertions: 1002 | 1002 passed | 0 failed |
+[doctest] assertions: 1008 | 1008 passed | 0 failed |
 [doctest] Status: SUCCESS!

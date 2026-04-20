@@ -1,31 +1,11 @@
 #pragma once
 #include "core/StatefulModule.h"
-#include "core/MemoryStats.h"
-#include "core/Timing.h"
+#include "pal/MemoryStats.h"
+#include "pal/Pal.h"
 #include "core/Logger.h"
+#include "core/AppVersion.h"
 #include <cstdio>
 #include <cstring>
-
-#ifdef ARDUINO
-#  include <Arduino.h>
-#  include <esp_system.h>
-#  include <esp_chip_info.h>
-#  include <esp_mac.h>
-#  include <LittleFS.h>
-#endif
-
-#include "core/AppVersion.h"
-
-// Compile-time platform version strings — no runtime storage needed.
-#define MM_XSTR(x) MM_STR(x)
-#define MM_STR(x) #x
-#ifdef ARDUINO
-#  define ARDUINO_ESP32_PLATFORM_VERSION_STR \
-     "arduino-esp32 " MM_XSTR(ESP_ARDUINO_VERSION_MAJOR) "." \
-     MM_XSTR(ESP_ARDUINO_VERSION_MINOR) "." MM_XSTR(ESP_ARDUINO_VERSION_PATCH) \
-     " (" BUILD_TARGET ")"
-#endif
-#define PC_PLATFORM_VERSION_STR "PC (" BUILD_TARGET ")"
 
 // SystemStatus — exposes runtime system metrics as live display controls.
 //
@@ -35,7 +15,7 @@
 // String identity fields (chip model, SDK version, firmware version/date) are
 // also set once in setup() and exposed as read-only string display controls.
 //
-// On ESP32: uses Arduino ESP32 and ESP-IDF APIs for full hardware detail.
+// On ESP32: uses pal:: wrappers over Arduino ESP32 and ESP-IDF APIs.
 // On PC:    hardware fields are 0 or empty; heap_free_kb, fps, and uptime_s work.
 //
 // See docs/modules/system-info-module.md and docs/development/release-02.md.
@@ -46,33 +26,19 @@ public:
     const char* category() const override { return "system"; }
 
     void setup() override {
-        startUs_      = timeMicros();
+        startUs_      = pal::micros();
         lastSampleUs_ = startUs_;
         lastTick_     = 0;
         tickCount_    = 0;
         rebootTrigger_ = false;
 
-#ifdef ARDUINO
-        totalHeapKb_  = ESP.getHeapSize()    / 1024.0f;
-        totalPsramKb_ = ESP.getPsramSize()   / 1024.0f;
-        totalFsKb_    = LittleFS.totalBytes()/ 1024.0f;
-        fsUsedKb_     = LittleFS.usedBytes() / 1024.0f;
-#endif
+        totalHeapKb_  = pal::total_heap_kb();
+        totalPsramKb_ = pal::total_psram_kb();
+        totalFsKb_    = pal::fs_total_kb();
+        fsUsedKb_     = pal::fs_used_kb();
 
-#ifdef ARDUINO
-        esp_chip_info_t chip;
-        esp_chip_info(&chip);
-        snprintf(chipModel_, sizeof(chipModel_), "%s Rev %d",
-                 ESP.getChipModel(), chip.revision);
-
-        uint8_t mac[6] = {};
-        esp_efuse_mac_get_default(mac);
-        snprintf(macAddress_, sizeof(macAddress_),
-                 "%02X:%02X:%02X:%02X:%02X:%02X",
-                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
-#else
-        strncpy(macAddress_, "00:00:00:00:00:00", sizeof(macAddress_) - 1);
-#endif
+        pal::chip_model(chipModel_, sizeof(chipModel_));
+        pal::mac_address(macAddress_, sizeof(macAddress_));
 
         addControl(fps_,         "fps",          "display", 0.0f,   2000000.0f);
         addControl(uptimeSec_,   "uptime_s",     "display", 0.0f,   2000000.0f);
@@ -81,12 +47,8 @@ public:
         addControl(maxAllocKb_,  "max_alloc_kb", "display", 0.0f,   524288.0f);
         addControl(coreTemp_,    "core_temp",    "display", -40.0f, 125.0f);
 
-#ifdef ARDUINO
-        float sketchKb     = ESP.getSketchSize()       / 1024.0f;
-        float freeSketchKb = ESP.getFreeSketchSpace()  / 1024.0f;
-#else
-        float sketchKb = 0.0f, freeSketchKb = 0.0f;
-#endif
+        float sketchKb     = pal::sketch_kb();
+        float freeSketchKb = pal::free_sketch_kb();
         float heapMax  = totalHeapKb_  > 0 ? totalHeapKb_  : 520.0f;
         float flashMax = (sketchKb + freeSketchKb) > 0 ? (sketchKb + freeSketchKb) : 1024.0f;
         float psramMax = totalPsramKb_ > 0 ? totalPsramKb_ : 8192.0f;
@@ -100,49 +62,30 @@ public:
         addControl(totalFsKb_,   "total_fs_kb",    "display",  0.0f, fsMax);
         addControl(fsFreeKb_,    "fs_free_kb",     "display",  0.0f, fsMax);
 
-#ifdef ARDUINO
-        addControl((float)ESP.getCpuFreqMHz(),                     "cpu_freq_mhz",   "display", 0.0f, 1000.0f);
-        addControl((float)ESP.getChipCores(),                      "cpu_cores",      "display", 0.0f, 8.0f);
-        addControl(totalHeapKb_,                                   "total_heap_kb",  "display", 0.0f, 524288.0f);
-        addControl(ESP.getFlashChipSize() / (1024.0f * 1024.0f),   "flash_size_mb",  "display", 0.0f, 256.0f);
-        addControl(ESP.getFlashChipSpeed() / 1000000.0f,           "flash_speed_mhz","display", 0.0f, 160.0f);
-        addControl(sketchKb,                                       "sketch_kb",      "display", 0.0f, 65536.0f);
-        addControl(freeSketchKb,                                   "free_sketch_kb", "display", 0.0f, 65536.0f);
-        addControl((float)esp_reset_reason(),                      "reset_reason",   "display", 0.0f, 20.0f);
-#else
-        addControl(0.0f, "cpu_freq_mhz",   "display", 0.0f, 1000.0f);
-        addControl(0.0f, "cpu_cores",      "display", 0.0f, 8.0f);
-        addControl(totalHeapKb_,           "total_heap_kb",  "display", 0.0f, 524288.0f);
-        addControl(0.0f, "flash_size_mb",  "display", 0.0f, 256.0f);
-        addControl(0.0f, "flash_speed_mhz","display", 0.0f, 160.0f);
-        addControl(0.0f, "sketch_kb",      "display", 0.0f, 65536.0f);
-        addControl(0.0f, "free_sketch_kb", "display", 0.0f, 65536.0f);
-        addControl(0.0f, "reset_reason",   "display", 0.0f, 20.0f);
-#endif
+        addControl(pal::cpu_freq_mhz(),   "cpu_freq_mhz",   "display", 0.0f, 1000.0f);
+        addControl(pal::cpu_cores(),      "cpu_cores",      "display", 0.0f, 8.0f);
+        addControl(totalHeapKb_,          "total_heap_kb",  "display", 0.0f, 524288.0f);
+        addControl(pal::flash_size_mb(),  "flash_size_mb",  "display", 0.0f, 256.0f);
+        addControl(pal::flash_speed_mhz(),"flash_speed_mhz","display", 0.0f, 160.0f);
+        addControl(sketchKb,              "sketch_kb",      "display", 0.0f, 65536.0f);
+        addControl(freeSketchKb,          "free_sketch_kb", "display", 0.0f, 65536.0f);
+        addControl(pal::reset_reason(),   "reset_reason",   "display", 0.0f, 20.0f);
 
-        addControl(APP_VERSION,      "firmware_version", "display");
+        addControl(APP_VERSION,           "firmware_version", "display");
 #ifdef BUILD_DATE
-        addControl(BUILD_DATE,       "build_date",       "display");
+        addControl(BUILD_DATE,            "build_date",       "display");
 #else
-        addControl(__DATE__,         "build_date",       "display");
+        addControl(__DATE__,              "build_date",       "display");
 #endif
 #ifdef BUILD_TIME
-        addControl(BUILD_TIME,       "build_time",       "display");
+        addControl(BUILD_TIME,            "build_time",       "display");
 #else
-        addControl(__TIME__,         "build_time",       "display");
+        addControl(__TIME__,              "build_time",       "display");
 #endif
-#ifdef ARDUINO
-        addControl(ESP.getSdkVersion(), "sdk_version",  "display");
-#else
-        addControl("",               "sdk_version",      "display");
-#endif
-        addControl(chipModel_,       "chip_model",       "display");
-        addControl(macAddress_,      "mac_address",      "display");
-#ifdef ARDUINO
-        addControl(ARDUINO_ESP32_PLATFORM_VERSION_STR,  "platform_version", "display");
-#else
-        addControl(PC_PLATFORM_VERSION_STR,             "platform_version", "display");
-#endif
+        addControl(pal::sdk_version(),    "sdk_version",      "display");
+        addControl(chipModel_,            "chip_model",       "display");
+        addControl(macAddress_,           "mac_address",      "display");
+        addControl(pal::platform_version(),"platform_version","display");
 
         addControl(rebootTrigger_, "reboot", "button", 0.0f, 1.0f, /*sensitive=*/true);
 
@@ -154,7 +97,7 @@ public:
 
     // loop1s() samples all dynamic fields — keeps loop() near-zero cost.
     void loop1s() override {
-        int64_t nowUs = timeMicros();
+        int64_t nowUs = pal::micros();
         float elapsed = (float)(nowUs - lastSampleUs_);
         if (elapsed > 0) {
             fps_      = (tickCount_ - lastTick_) * 1e6f / elapsed;
@@ -163,22 +106,23 @@ public:
         lastSampleUs_ = nowUs;
         uptimeSec_    = (float)((nowUs - startUs_) / 1000000LL);
 
-#ifdef ARDUINO
-        heapFreeKb_  = ESP.getFreeHeap()    / 1024.0f;
-        maxAllocKb_  = ESP.getMaxAllocHeap()/ 1024.0f;
-        heapMinKb_   = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
-        coreTemp_    = temperatureRead();
+        heapFreeKb_  = pal::free_heap_kb();
+        maxAllocKb_  = pal::max_alloc_kb();
+        heapMinKb_   = pal::heap_min_kb();
+        coreTemp_    = pal::core_temp();
         heapUsedKb_  = totalHeapKb_ - heapFreeKb_;
         if (totalPsramKb_ > 0) {
-            psramFreeKb_ = ESP.getFreePsram() / 1024.0f;
+            psramFreeKb_ = pal::free_psram_kb();
             psramUsedKb_ = totalPsramKb_ - psramFreeKb_;
         }
-        fsUsedKb_ = LittleFS.usedBytes() / 1024.0f;
+        fsUsedKb_ = pal::fs_used_kb();
         fsFreeKb_ = totalFsKb_ - fsUsedKb_;
-#else
-        MemoryStats ms = getMemoryStats();
-        heapFreeKb_  = ms.ram_free / 1024.0f;
-#endif
+
+        // PC fallback: use getMemoryStats() for heap info when pal returns zeros.
+        if (heapFreeKb_ == 0.0f) {
+            MemoryStats ms = getMemoryStats();
+            heapFreeKb_ = ms.ram_free / 1024.0f;
+        }
     }
 
     void teardown() override {
@@ -187,13 +131,8 @@ public:
 
     void onUpdate(const char* key) override {
         if (strcmp(key, "reboot") == 0) {
-#ifdef ARDUINO
             printf("[SystemStatus] rebooting...\n");
-            delay(100);
-            ESP.restart();
-#else
-            printf("[SystemStatus] reboot requested (no-op on PC)\n");
-#endif
+            pal::reboot();
             rebootTrigger_ = false;
         }
     }
@@ -230,11 +169,7 @@ public:
 #else
         out["build_time"]       = __TIME__;
 #endif
-#ifdef ARDUINO
-        out["platform_version"] = ARDUINO_ESP32_PLATFORM_VERSION_STR;
-#else
-        out["platform_version"] = PC_PLATFORM_VERSION_STR;
-#endif
+        out["platform_version"] = pal::platform_version();
     }
 
     size_t classSize() const override { return sizeof(*this); }
@@ -256,8 +191,8 @@ private:
     float    fsUsedKb_     = 0.0f;
     float    fsFreeKb_     = 0.0f;
 
-    char     chipModel_[32]        = {};  // formatted "Model Rev N"
-    char     macAddress_[18]       = {};  // "XX:XX:XX:XX:XX:XX"
+    char     chipModel_[32]        = {};
+    char     macAddress_[18]       = {};
 
     bool     rebootTrigger_ = false;
 

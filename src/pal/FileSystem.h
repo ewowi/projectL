@@ -2,7 +2,7 @@
 #include <string>
 
 // FileSystem.h — platform-agnostic file read/write helpers.
-// On Arduino (ESP32): wraps LittleFS. Caller must call LittleFS.begin() first.
+// On Arduino (ESP32): wraps LittleFS. Caller must call pal::fs_begin() first.
 // On PC / Raspberry Pi: wraps std::fstream. Relative paths resolve from CWD.
 
 #ifdef ARDUINO
@@ -36,8 +36,6 @@
       return true;
   }
 
-  // Creates a directory (and any missing parents) if it does not exist.
-  // LittleFS on ESP32 supports directories via mkdir; parent dirs must exist.
   inline void makeDirectory(const char* path) {
       std::string p = fsPath(path);
       if (!LittleFS.exists(p.c_str()))
@@ -64,7 +62,6 @@
       return static_cast<bool>(f);
   }
 
-  // Creates a directory (and any missing parents) if it does not exist.
   inline void makeDirectory(const char* path) {
       std::filesystem::create_directories(path);
   }

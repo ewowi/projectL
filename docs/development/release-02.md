@@ -198,7 +198,7 @@ NetworkModule       ← device name, MAC, owns children
 
 ---
 
-## Sprint 9 — UI Polish + Network UX
+## Sprint 9 — UI Polish + Network UX {#sprint-9}
 
 **Goal:** noticeable UI polish and complete network configuration flow.
 

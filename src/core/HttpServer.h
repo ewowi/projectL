@@ -61,7 +61,7 @@ public:
     // malloc (std::string + Arduino String) would exhaust the classic ESP32 heap.
     void onGetStatic(const char* path, const char* contentType, const char* content) {
         server_.on(path, HTTP_GET, [contentType, content](AsyncWebServerRequest* req) {
-            req->send_P(200, contentType, content);
+            req->send(200, contentType, content);
         });
     }
 

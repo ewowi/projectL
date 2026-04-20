@@ -7,12 +7,9 @@
 #include "core/StatefulModule.h"
 #include "core/Coord3D.h"
 #include "core/Logger.h"
+#include "pal/Pal.h"
 #include "modules/layers/EffectsLayer.h"
 #include "modules/layouts/Layout.h"
-
-#ifdef ARDUINO
-#  include <Arduino.h>
-#endif
 
 // DriverLayer — blends all registered EffectsLayers into its own buffer each loop() tick.
 // Drivers and preview modules read from this layer via readyChannel().
@@ -60,12 +57,7 @@ public:
         allocate_();
         LOG_SETUP("[%s] setup %ux%ux%u with %u source(s)%s\n",
                   name(), width_, height_, depth_, sourceCount_,
-#ifdef ARDUINO
-            ESP.getPsramSize() > 0 ? " (PSRAM)" : ""
-#else
-            ""
-#endif
-        );
+                  pal::total_psram_kb() > 0 ? " (PSRAM)" : "");
     }
 
     // Called by StatefulModule::runSetup() after all children have finished setup().
@@ -196,20 +188,14 @@ private:
     // so they can resize their own buffers if they use driver-fractional sizing.
     void allocate_() {
         if (buffer_.pixels) {
-            free(buffer_.pixels);
+            pal::psram_free(buffer_.pixels);
             buffer_.pixels = nullptr;
         }
         const uint32_t npix = (uint32_t)width_ * height_ * depth_;
         buffer_.width  = width_;
         buffer_.height = height_;
         buffer_.depth  = depth_;
-#ifdef ARDUINO
-        buffer_.pixels = (ESP.getPsramSize() > 0)
-            ? (RGB*)ps_malloc(npix * sizeof(RGB))
-            : (RGB*)malloc(npix * sizeof(RGB));
-#else
-        buffer_.pixels = (RGB*)malloc(npix * sizeof(RGB));
-#endif
+        buffer_.pixels = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
         ready_.store(nullptr);
         notifySources_();
     }

@@ -79,6 +79,9 @@ def main():
     for port in ports_found:
         print(f"  probing {port}...", file=sys.stderr, end="", flush=True)
         hello = ""
+        ip_found = None
+        ssid_found = None
+        version_found = None
         try:
             s = serial.Serial(port, 115200, timeout=1)
             if args.reset:
@@ -91,6 +94,11 @@ def main():
                 line = s.readline().decode("utf-8", errors="replace").strip()
                 if "projectMM hello" in line:
                     hello = line
+                m = re.search(r"\[WifiSta\] connected ssid=(\S+) ip=(\S+)", line)
+                if m:
+                    ssid_found = m.group(1)
+                    ip_found   = m.group(2)
+                if hello and ip_found:
                     break
             s.close()
         except Exception as e:
@@ -103,14 +111,25 @@ def main():
             m = re.search(r"device=(\S+)", hello)
             if m:
                 device_name = m.group(1)
+            m = re.search(r"version=(\S+)", hello)
+            if m:
+                version_found = m.group(1)
 
         label = device_name if device_name else ("projectmm" if is_projectmm else "unknown")
+        if ip_found:
+            label += f" ip={ip_found}"
         print(f" {label}", file=sys.stderr)
 
         if port in by_port:
             by_port[port]["last_seen"] = now_iso
             if is_projectmm:
                 by_port[port]["firmware"] = "projectmm"
+            if ip_found:
+                by_port[port]["ip"] = ip_found
+            if ssid_found:
+                by_port[port]["ssid"] = ssid_found
+            if version_found:
+                by_port[port]["version"] = version_found
             if device_name:
                 by_port[port]["device_name"] = device_name
         else:
@@ -122,6 +141,12 @@ def main():
             }
             if device_name:
                 entry["device_name"] = device_name
+            if ip_found:
+                entry["ip"] = ip_found
+            if ssid_found:
+                entry["ssid"] = ssid_found
+            if version_found:
+                entry["version"] = version_found
             devices.append(entry)
             by_port[port] = entry
 

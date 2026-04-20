@@ -5,11 +5,8 @@
 #include <cstdio>
 #include "core/StatefulModule.h"
 #include "core/Logger.h"
+#include "pal/Pal.h"
 #include "Channel.h"
-
-#ifdef ARDUINO
-#  include <Arduino.h>
-#endif
 
 // EffectsLayer — owns a double-buffered 3D pixel array that effects and modifiers write into.
 //
@@ -120,7 +117,7 @@ public:
         isSetUp_ = false;
         ready_.store(nullptr);
         for (int i = 0; i < 2; ++i) {
-            free(buffers_[i].pixels);
+            pal::psram_free(buffers_[i].pixels);
             buffers_[i].pixels = nullptr;
         }
         LOG_SETUP("[%s] teardown\n", name());
@@ -185,7 +182,7 @@ private:
         // Free existing buffers before reallocating (handles resize).
         ready_.store(nullptr);
         for (int i = 0; i < 2; ++i) {
-            free(buffers_[i].pixels);
+            pal::psram_free(buffers_[i].pixels);
             buffers_[i].pixels = nullptr;
         }
         const uint32_t npix = (uint32_t)width_ * height_ * depth_;
@@ -193,21 +190,9 @@ private:
             buffers_[i].width  = width_;
             buffers_[i].height = height_;
             buffers_[i].depth  = depth_;
-#ifdef ARDUINO
-            buffers_[i].pixels = (ESP.getPsramSize() > 0)
-                ? (RGB*)ps_malloc(npix * sizeof(RGB))
-                : (RGB*)malloc(npix * sizeof(RGB));
-#else
-            buffers_[i].pixels = (RGB*)malloc(npix * sizeof(RGB));
-#endif
+            buffers_[i].pixels = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
         }
         writeIdx_ = 0;
-        LOG_SETUP("[%s] setup %ux%ux%u%s\n", name(), width_, height_, depth_,
-#ifdef ARDUINO
-            ESP.getPsramSize() > 0 ? " (PSRAM)" : ""
-#else
-            ""
-#endif
-        );
+        LOG_SETUP("[%s] setup %ux%ux%u\n", name(), width_, height_, depth_);
     }
 };

@@ -13,10 +13,10 @@
 class PreviewModule : public StatefulModule {
 public:
     // Default constructor for ModuleManager (wiring via setInput).
-    PreviewModule() : source_(nullptr), logEveryN_(100) {}
+    PreviewModule() : source_(nullptr), logEveryN_(0) {}
 
     // Direct constructor — kept for backward-compatible use in tests and main.cpp.
-    explicit PreviewModule(DriverLayer* source, uint32_t logEveryN = 100)
+    explicit PreviewModule(DriverLayer* source, uint32_t logEveryN = 0)
         : source_(source), logEveryN_(logEveryN) {}
 
     // StatefulModule interface ------------------------------------------------

@@ -1,7 +1,7 @@
 // Phase 5 tests — Runtime Introspection (Memory and Filesystem Logging).
 
 #include <doctest/doctest.h>
-#include "core/MemoryStats.h"
+#include "pal/MemoryStats.h"
 
 TEST_CASE("MemoryStats - filesystem stats are available") {
     MemoryStats stats = getMemoryStats();

@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**205 total | 205 passed | 0 failed** — *2026-04-20 11:50*
+**205 total | 205 passed | 0 failed** — *2026-04-20 22:34*
 
 ## Brightness Modifier
 
@@ -261,7 +261,7 @@
 - ✅ healthReport default writes empty string into buffer
 - ✅ healthReport respects buffer length limit
 - ✅ SystemStatusModule lifecycle: setup / loop / teardown
-- ✅ SystemStatusModule registers 29 controls (Sprint 9: +2 progress, +1 button; +6 PSRAM/FS; R3S2: +build_time)
+- ✅ SystemStatusModule exposes key controls by name
 - ✅ SystemStatusModule has no heap allocation
 - ✅ SystemStatusModule classSize is sizeof(SystemStatusModule)
 - ✅ SystemStatusModule healthReport writes non-empty string

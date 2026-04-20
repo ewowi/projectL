@@ -91,42 +91,95 @@ def main():
             lines.append("")
 
     # ── Live test detail ───────────────────────────────────────────────────────
+    # Build a lookup: device_label → (current_json_path, last_good_json_path)
     live_dir = Path("deploy/live")
-    live_jsons = list(live_dir.glob("live-results-*.json")) if live_dir.exists() else []
-    if live_jsons:
-        test_order = []
-        test_descs = {}
-        test_devices = {}
+    all_test_devices = [d for d in devices if d.get("test")]
+    device_labels = []
+    device_result_paths = {}  # label → (current_path, last_good_path)
+    for d in all_test_devices:
+        dtype   = d.get("type", "esp32")
+        env     = d.get("env", "pc")
+        mac_raw = d.get("mac", "").replace(":", "")
+        mac_id  = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
+        label   = d.get("device_name", env)
+        if dtype == "pc":
+            cur  = live_dir / "live-results-pc.json"
+            last = live_dir / "live-results-pc-last-good.json"
+        else:
+            cur  = live_dir / f"live-results-{env}-{mac_id}.json"
+            last = live_dir / f"live-results-{env}-{mac_id}-last-good.json"
+        device_labels.append(label)
+        device_result_paths[label] = (cur, last)
 
-        for p in sorted(live_jsons):
+    # Collect test names/descriptions from any available JSON (current or last-good).
+    test_order = []
+    test_descs = {}
+    for label in device_labels:
+        cur, last = device_result_paths[label]
+        for p in [cur, last]:
+            if not p.exists():
+                continue
             try:
                 r = json.load(open(p))
-                label = p.stem.replace("live-results-", "")
                 for t in r.get("results", []):
                     name = t.get("name", "?")
                     if name not in test_descs:
                         test_order.append(name)
                         test_descs[name] = t.get("description", "")
-                        test_devices[name] = []
-                    test_devices[name].append((label, bool(t.get("passed"))))
             except Exception:
                 pass
+            break  # only need one source per device for discovery
 
-        if test_order:
-            lines += ["## Live System Tests", ""]
-            for name in test_order:
-                desc    = test_descs[name]
-                entries = test_devices[name]
-                n_total = len(entries)
-                n_pass  = sum(1 for _, ok in entries if ok)
-                lt_icon = "✅" if n_pass == n_total else "❌"
-                lines.append(f"### {name} — {desc}")
-                lines.append("")
-                lines.append(f"{lt_icon} **{n_pass}/{n_total} devices passed**")
-                lines.append("")
-                for device_label, ok in entries:
-                    lines.append(f"- {'✅' if ok else '❌'} {device_label}")
-                lines.append("")
+    if test_order and device_labels:
+        # Per-test, per-device results.
+        test_device_results = {name: {} for name in test_order}
+        for label in device_labels:
+            cur, last = device_result_paths[label]
+            if cur.exists():
+                try:
+                    r = json.load(open(cur))
+                    for t in r.get("results", []):
+                        n = t.get("name", "?")
+                        if n in test_device_results:
+                            test_device_results[n][label] = (True, bool(t.get("ok")), None)
+                except Exception:
+                    pass
+            elif last.exists():
+                try:
+                    r = json.load(open(last))
+                    ts = r.get("timestamp", "")
+                    for t in r.get("results", []):
+                        n = t.get("name", "?")
+                        if n in test_device_results:
+                            test_device_results[n][label] = (False, bool(t.get("ok")), ts)
+                except Exception:
+                    pass
+
+        lines += ["## Live System Tests", ""]
+        for name in test_order:
+            desc    = test_descs[name]
+            results = test_device_results[name]
+            n_total = len(device_labels)
+            # Only count devices that ran currently (not last-good) as passing.
+            n_pass  = sum(1 for lbl in device_labels
+                          if results.get(lbl, (False, False, None))[0]
+                          and results.get(lbl, (False, False, None))[1])
+            lt_icon = "✅" if n_pass == n_total else "❌"
+            lines.append(f"### {name} — {desc}")
+            lines.append("")
+            lines.append(f"{lt_icon} **{n_pass}/{n_total} devices passed**")
+            lines.append("")
+            for label in device_labels:
+                current, ok, ts = results.get(label, (False, False, None))
+                if current and ok:
+                    lines.append(f"- ✅ {label}")
+                elif current and not ok:
+                    lines.append(f"- ❌ {label}")
+                elif ts:
+                    lines.append(f"- ❌ {label} (last ✅ {ts})")
+                else:
+                    lines.append(f"- ❌ {label}")
+            lines.append("")
 
     Path("docs/status").mkdir(parents=True, exist_ok=True)
     out = Path("docs/status/deploy-summary.md")

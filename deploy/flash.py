@@ -26,7 +26,7 @@ from deploy._lib import select, parse_filters, pio_paths
 
 def filter_lines(output):
     """Remove 'Writing at' progress lines and collapse blank runs."""
-    lines = [l for l in output.splitlines() if not l.startswith("Writing at ")]
+    lines = [l for l in output.splitlines() if "Writing at " not in l]
     result = []
     for i, l in enumerate(lines):
         if l.strip() or (i == 0 or lines[i - 1].strip()):
