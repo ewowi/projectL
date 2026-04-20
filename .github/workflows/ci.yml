@@ -18,34 +18,37 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure CMake
-        run: cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B deploy/build/pc -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
+        run: cmake --build deploy/build/pc 2>&1 | tee deploy/build/pc/build.log
 
       - name: Run
-        run: cd build/pc && ./projectMM --verbose --count 1000 2>&1 | tee ../../build-logs/run-pc.log
+        run: |
+          mkdir -p deploy/run
+          deploy/build/pc/projectMM --verbose --count 1000 2>&1 | tee deploy/run/run-pc.log
 
       - name: Test
         shell: bash
         run: |
+          mkdir -p deploy/test
           set -o pipefail
-          build/pc/tests/tests --no-header -m fail 2>&1 | tee build-logs/run-tests.log
+          deploy/build/pc/tests/tests --no-header -m fail 2>&1 | tee deploy/test/run-tests.log
 
       - name: Log summary
         if: always()
         run: |
           echo "## PC Build" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat build-logs/build-pc.log >> $GITHUB_STEP_SUMMARY
+          cat deploy/build/pc/build.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "## PC Run" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat build-logs/run-pc.log >> $GITHUB_STEP_SUMMARY
+          cat deploy/run/run-pc.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "## Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat build-logs/run-tests.log >> $GITHUB_STEP_SUMMARY
+          cat deploy/test/run-tests.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload logs
@@ -53,7 +56,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: pc-logs
-          path: build-logs/
+          path: deploy/
 
   build-esp32:
     name: ESP32 (esp32dev)
@@ -79,13 +82,15 @@ jobs:
           restore-keys: esp32-footprint-
 
       - name: Build
-        run: platformio run 2>&1 | tee build-logs/build-esp32.log
+        run: |
+          mkdir -p deploy/build/esp32
+          platformio run 2>&1 | tee deploy/build/esp32/build-esp32.log
 
       - name: Footprint report
         if: always()
         run: |
           python3 scripts/esp32_footprint.py \
-            --log build-logs/build-esp32.log \
+            --log deploy/build/esp32/build-esp32.log \
             --baseline .footprint-baseline.json \
             --save-baseline .footprint-baseline.json \
             --github-summary
@@ -95,7 +100,7 @@ jobs:
         run: |
           echo "## ESP32 Build Log" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat build-logs/build-esp32.log >> $GITHUB_STEP_SUMMARY
+          cat deploy/build/esp32/build-esp32.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload build log
@@ -103,4 +108,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: esp32-build-log
-          path: build-logs/build-esp32.log
+          path: deploy/build/esp32/build-esp32.log

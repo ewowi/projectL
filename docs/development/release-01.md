@@ -30,7 +30,7 @@ Deliverables:
 
 - Project kick-off brief defining platform targets, engineering practices, and interface goals.
 - Four rounds of Q&S exploring: naming, modularity, hot path, platform priority, frontend approach, backend language, documentation, license, contribution model, AI agent scope, runtime architecture, concurrency model, state persistence, inter-module communication, module ordering, double-buffer layout, JSON schema, walking skeleton scope, and CI strategy.
-- Living documents created: [architecture.md](../developer-guide/architecture.md), [design.md](../developer-guide/architecture.md), [implementation.md](../developer-guide/build.md), [standards-and-guidelines.md](../developer-guide/standards.md).
+- Living documents created: [architecture.md](../developer-guide/architecture.md), [design.md](../developer-guide/architecture.md), [implementation.md](../developer-guide/deploy.md), [standards-and-guidelines.md](../developer-guide/standards.md).
 
 **Definition of Done:** all four Q&S cycles answered and folded into the relevant documents; a phased implementation plan ready for Sprint 2.
 
@@ -50,7 +50,7 @@ The four Q&S cycles established the following decisions (each linked to the docu
 4. Platform priority — ESP32, PC, rPi as peer targets; PC first for fast iteration. *[Architecture](../developer-guide/architecture.md)*
 5. Frontend — no framework; HTML/CSS/JS driven by JSON metadata. *[Design](../developer-guide/architecture.md)*
 6. Backend language — C/C++ confirmed. *[Design](../developer-guide/architecture.md)*
-7. Documentation — MkDocs confirmed. *[Implementation](../developer-guide/build.md)*
+7. Documentation — MkDocs confirmed. *[Implementation](../developer-guide/deploy.md)*
 8. License — GPL-3.0 for now. *Applied to repository*
 9. Contribution model — open community from the start. *[Standards and Guidelines](../developer-guide/standards.md)*
 10. AI agents — code generation (Claude Code), PR review (CodeRabbit), tool-agnostic. *Development Process*
@@ -78,7 +78,7 @@ Additional: test/simulation tooling, candidate libraries, ESP-IDF vs Arduino, in
 4. Module ordering — sequential ordered list, optionally refined by predecessors/successors. *[Architecture](../developer-guide/architecture.md#module-ordering-and-connections)*
 5. Hot path budget — soft target 20 ms/50 Hz; log-only enforcement for now. *[Architecture](../developer-guide/architecture.md#tick-rate-and-budget)*
 6. Double-buffer layout — dynamically sized at startup. *[Architecture](../developer-guide/architecture.md#inter-module-communication)*
-7. First demo scope — scheduler + one effect + one output driver + web UI. *[Implementation](../developer-guide/build.md)*
+7. First demo scope — scheduler + one effect + one output driver + web UI. *[Implementation](../developer-guide/deploy.md)*
 8. Standards and Guidelines document written. *[Standards and Guidelines](../developer-guide/standards.md)*
 
 Additional: Electron as PC target, comparison with Tasmota/WLED/MoonLight/ESPHome, Home Assistant/Matter/Zigbee integration — folded into docs or Backlog.
@@ -87,16 +87,16 @@ Additional: Electron as PC target, comparison with Tasmota/WLED/MoonLight/ESPHom
 
 1. Generic shared-data — typed key/value table with fixed-size slots. *[Architecture](../developer-guide/architecture.md#inter-module-communication)*
 2. Supersync — parked. *[Backlog](index.md#backlog)*
-3. Walking skeleton data flow — 2D sine producer, channels array of RGB structs, previewer consumer, double buffer. *[Implementation](../developer-guide/build.md)*
+3. Walking skeleton data flow — 2D sine producer, channels array of RGB structs, previewer consumer, double buffer. *[Implementation](../developer-guide/deploy.md)*
 4. JSON schema v0.1 — slider/color/select controls, versioned. *[Design](../developer-guide/architecture.md)*
 5. Module manifest — name only to start; tags/capabilities later. *[Design](../developer-guide/architecture.md)*
-6. PC output driver — WebGL previewer in served frontend. *[Implementation](../developer-guide/build.md)*
-7. CI matrix — PC macOS + one ESP32 build. *[Implementation](../developer-guide/build.md#ci)*
-8. Measurement harness — cycle counter on ESP32, `steady_clock` on PC, behind PAL. *[Implementation](../developer-guide/build.md)*
+6. PC output driver — WebGL previewer in served frontend. *[Implementation](../developer-guide/deploy.md)*
+7. CI matrix — PC macOS + one ESP32 build. *[Implementation](../developer-guide/deploy.md#ci)*
+8. Measurement harness — cycle counter on ESP32, `steady_clock` on PC, behind PAL. *[Implementation](../developer-guide/deploy.md)*
 9. Definition of done for a Module — tests, doc page, JSON schema, footprint. *[Standards and Guidelines](../developer-guide/standards.md#definition-of-done-for-a-module)*
 10. Footprint budgeting — automated CI report with delta-vs-main. *[Standards and Guidelines](../developer-guide/standards.md#footprint-budgeting)*
 
-Additional: doctest as the test framework. *[Implementation](../developer-guide/build.md)*
+Additional: doctest as the test framework. *[Implementation](../developer-guide/deploy.md)*
 
 ---
 
@@ -364,7 +364,7 @@ ModuleManager and TypeRegistry work as designed. The following design decisions 
 1. **HTTP server library** — ESP32: ESPAsyncWebServer (callback-based, proven in MoonLight). PC/rPi: cpp-httplib (single-header, no build deps, WebSocket built-in). *[Implementation](../developer-guide/architecture.md#http-server-and-websocket)*
 2. **addControl pattern** — direct-pointer binding: `addControl(variable, name, type, min, max)` stores the variable's address; `setControl` writes through without JSON overhead per tick; `virtual onUpdate(key)` hook for reactions. *[Design](../developer-guide/architecture.md#control-declaration-and-direct-pointer-access)*
 3. **setControl and debounce placement** — `setControl`/`addControl` on `StatefulModule` (per-module); debounce timer in `ModuleManager` (the orchestrating layer that owns filesystem interaction). *[Design](../developer-guide/architecture.md#control-declaration-and-direct-pointer-access), [Architecture](../developer-guide/architecture.md#state-persistence)*
-4. **Frontend serving** — HTML/CSS/JS compiled into the binary via `frontend_bundle.h`. ESP32 uses PROGMEM, PC/rPi use string literal. *[Implementation](../developer-guide/build.md)*
+4. **Frontend serving** — HTML/CSS/JS compiled into the binary via `frontend_bundle.h`. ESP32 uses PROGMEM, PC/rPi use string literal. *[Implementation](../developer-guide/deploy.md)*
 5. **Pixel data transport** — binary WebSocket frames with 5-byte header (frame type, width, height) + raw RGB bytes. *[Architecture](../developer-guide/architecture.md#pixel-data-transport)*
 
 ---
@@ -426,7 +426,7 @@ Doc pages: [key-value.md](../modules/core/key-value.md), [brightness-mod-module.
 The following design decisions were made for the frontend sprints:
 
 1. **Frontend technology** — plain HTML/CSS/JS confirmed. Smallest flash footprint; no build toolchain. Svelte 5 and CDN alternatives parked. *[Design](../developer-guide/architecture.md#frontend-approach)*
-2. **Navigation structure** — flat list for now; richer navigation deferred until >10 modules. *[Implementation](../developer-guide/build.md)*
+2. **Navigation structure** — flat list for now; richer navigation deferred until >10 modules. *[Implementation](../developer-guide/deploy.md)*
 3. **Schema `category` field** — added to module schema: `"effect"`, `"modifier"`, `"layout"`, `"driver"`, `"system"`. Cheap non-breaking addition now; retrofitting later would be a breaking change. *[Design](../developer-guide/architecture.md)*
 4. **Other schema changes** — none expected before first browser client. Version stays `"0.1"`.
 5. **Live control values on page load** — deferred; shows last-saved value for now. *[Backlog](index.md#backlog)*

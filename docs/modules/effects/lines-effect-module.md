@@ -40,7 +40,11 @@ Uses only integer arithmetic inside `beat16()`. The module owns no pixel memory.
 
 ---
 
+## Test coverage
+
+Live pipeline: [test2 — Lines added](../../status/deploy-summary.md#live-system-tests) — LinesEffectModule added alongside Ripples; both EffectsLayers blended simultaneously by DriverLayer on PC and ESP32.
+
 ## Source
 
-- [src/modules/LinesEffect.h](https://github.com/ewowi/projectMM/blob/main/src/modules/LinesEffect.h)
-- [src/modules/layer/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/EffectsLayer.h)
+- [src/modules/effects/LinesEffect.h](https://github.com/ewowi/projectMM/blob/main/src/modules/effects/LinesEffect.h)
+- [src/modules/layers/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layers/EffectsLayer.h)

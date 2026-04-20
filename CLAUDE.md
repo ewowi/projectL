@@ -23,22 +23,25 @@ A cross-platform module runtime for loop-driven processes (targeting ~20ms frame
 
 ## Build Commands
 
-**PC (CMake):**
+All build, flash, test, and summary steps use the cross-platform Python scripts in `deploy/`.
+
+**PC:**
 ```sh
-cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
-cmake --build build/pc 2>&1 | tee build-logs/build-pc.log
-cd build/pc && ./projectMM 2>&1 | tee ../../build-logs/run-pc.log
+python3 deploy/build.py -target pc     # CMake configure + build → deploy/build/pc/
+python3 deploy/unittest.py             # run doctest suite → deploy/test/
+deploy/build/pc/projectMM             # run server (from repo root)
 ```
 
-**Tests:**
+**ESP32:**
 ```sh
-build/pc/tests/tests 2>&1 | tee build-logs/run-tests.log
+python3 deploy/build.py -target esp32dev       # PlatformIO build
+python3 deploy/flash.py                         # flash all test:true devices
+python3 deploy/flashfs.py --wifi                # flash LittleFS + WiFi credentials
 ```
 
-**ESP32 (PlatformIO):**
+**Full pipeline (PC + all ESP32 devices):**
 ```sh
-platformio run 2>&1 | tee build-logs/build-esp32.log
-scripts/flash-and-monitor.sh   # auto-detects port
+python3 deploy/all.py
 ```
 
 CI runs on every push/PR (`.github/workflows/ci.yml`): PC CMake build + tests, ESP32 PlatformIO compile (no hardware flash in CI).
@@ -69,12 +72,12 @@ SineEffectModule → ProducerLayer (pixel buffer) → ConsumerLayer (blends) →
 **Key files:**
 - `src/core/` — Scheduler, ModuleManager, TypeRegistry, Module, StatefulModule, Timing, MemoryStats, FileSystem
 - `src/modules/` — Module implementations; `ModuleRegistrations.cpp` contains all `REGISTER_MODULE()` calls
-- `src/modules/layer/` — ProducerLayer, ConsumerLayer, RGB, Channel
-- `tests/test_phase*.cpp` — doctest cases, one file per implementation phase
+- `src/modules/layers/` — EffectsLayer, DriverLayer, GridLayout, Channel, RGB
+- `tests/test_*.cpp` — doctest cases, one file per feature area
 - `state/modulemanager.json` — persistent module list: id, type, props, inputs, parent_id, core (auto-written on first structural change; gitignored)
 - `state/<id>.json` — persisted controls per module (auto-written on teardown or control change; gitignored)
 - `tests/test_modules.json` — test fixture: reference pipeline used by integration/HTTP/WS tests
-- `docs/developer-guide/` — architecture.md (merged arch+design), api.md, build.md, standards.md, add-a-module.md
+- `docs/developer-guide/` — architecture.md (merged arch+design), api.md, deploy.md, standards.md, add-a-module.md
 - `docs/user-guide/` — getting-started.md, ui.md, modules/index.md
 - `docs/development/` — development history: process, backlog, release documents (release-01.md, ...)
 
@@ -111,9 +114,9 @@ curl -X POST http://localhost:80/api/modules \
 
 ## Testing
 
-Framework: doctest (single-header, C++17). Tests live in `tests/test_phase*.cpp`.
+Framework: doctest (single-header, C++17). Tests live in `tests/test_*.cpp`.
 
-Run all tests: `build/pc/tests/tests`
+Run all tests: `python3 deploy/unittest.py` (or directly: `deploy/build/pc/tests/tests`)
 
 Test rules from `standards-and-guidelines.md`:
 - Non-trivial tests only — not compile-only; cover actual behavior (state transitions, output correctness, boundary conditions)

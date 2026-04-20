@@ -1,6 +1,6 @@
 # Developer Guide — Standards and Guidelines
 
-> This document defines how we write code, review contributions, and use AI tooling in projectMM. Architecture and design rationale live in [architecture.md](architecture.md); build and toolchain instructions are in [build.md](build.md).
+> This document defines how we write code, review contributions, and use AI tooling in projectMM. Architecture and design rationale live in [architecture.md](architecture.md); build, deploy, and toolchain instructions are in [deploy.md](deploy.md).
 
 ---
 

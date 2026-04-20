@@ -525,8 +525,8 @@ Delta vs previous sprint: +24 B RAM, +1 688 B Flash — `SystemInfoModule` `plat
 - **String display controls not rendered** — `platform_version` (and firmware/SDK/chip string fields) appear in WS state but the frontend renders them as `NaN` because the render path assumes numeric values. See [backlog](index.md#deferred-features).
 - **ESP32 WS intermittency** — page reload sometimes fails to re-establish the WS connection; requires a packet-level repro to confirm the race condition. See [backlog](index.md#deferred-features).
 - **Browser tab focus/blur** — WS keeps pushing frames when the tab is hidden; pause processing on `visibilitychange`. See [design.md](../developer-guide/architecture.md#websocket-bandwidth-management) and [backlog](index.md#deferred-frontend-improvements).
-- **ESP32-S3 N16R8** — 16 MB flash, 8 MB PSRAM; add `[env:esp32s3_n16r8]` PlatformIO environment. See [backlog](index.md#deferred-features) and [implementation.md](../developer-guide/build.md#ci).
-- **Board farm port management** — `platformio.ini` hardcodes a single port; `detect-ports.sh` + `ports.json` for multi-board selection. See [implementation.md](../developer-guide/build.md#ci) and [backlog](index.md#deferred-features).
+- **ESP32-S3 N16R8** — 16 MB flash, 8 MB PSRAM; add `[env:esp32s3_n16r8]` PlatformIO environment. See [backlog](index.md#deferred-features) and [deploy.md](../developer-guide/deploy.md#ci).
+- **Board farm port management** — `deploy/devicelist.py` + `deploy/devicelist.json` for multi-board selection. See [deploy.md](../developer-guide/deploy.md#device-registry-deploydevicelistjson) and [backlog](index.md#deferred-features).
 
 ---
 

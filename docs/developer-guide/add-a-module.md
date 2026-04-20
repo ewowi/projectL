@@ -134,7 +134,7 @@ TEST_CASE("MyModule — loop runs without crash") {
 }
 ```
 
-Run with `build/pc/tests/tests`. See [build.md](build.md) for build instructions.
+Run with `deploy/build/pc/tests/tests`. See [deploy.md](deploy.md) for build instructions.
 
 ---
 

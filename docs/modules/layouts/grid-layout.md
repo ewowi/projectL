@@ -62,3 +62,9 @@ Called by `DriverLayer::onChildrenReady()` to query this layout's pixel extent.
 - [src/modules/layouts/Layout.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layouts/Layout.h)
 - [src/modules/layouts/GridLayout.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layouts/GridLayout.h)
 - [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
+
+## Test coverage
+
+→ [Effect and Driver Layers](../../status/test-results.md#effect-and-driver-layers) — extent reporting, `setProps` sizing, saveState/loadState round-trip, straight and serpentine `requestMappings`.
+
+Live pipeline: [test3](../../status/deploy-summary.md#live-system-tests) — GridLayout resize (depth 1→5, width 10→20) on real hardware without crashing.

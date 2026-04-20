@@ -94,7 +94,7 @@ void         getTypesJson(JsonArray out) const;                  // type list fo
 
 ## Platform notes
 
-- **PC / rPi:** paths are relative to the working directory. Run the binary from a fixed directory (e.g. `build/pc/`) so that `state/modulemanager.json` and `state/<id>.json` accumulate there consistently. The `state/` directory is created automatically on first write.
+- **PC / rPi:** paths are relative to the working directory. Run the binary from the repo root (e.g. `deploy/build/pc/projectMM`) so that `state/modulemanager.json` and `state/<id>.json` accumulate in the repo's `state/` directory. The `state/` directory is created automatically on first write.
 - **ESP32 / LittleFS:** paths are normalised to have a leading `/` by `FileSystem.h`. `LittleFS.begin()` must be called before `mm.setup()`. State files are written at the end of `setup()` on first boot; they survive firmware updates (LittleFS is a separate flash partition).
 
 ---
@@ -109,3 +109,11 @@ void         getTypesJson(JsonArray out) const;                  // type list fo
 - [src/modules/ModuleRegistrations.cpp](https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp)
 - [tests/test_modules.json](https://github.com/ewowi/projectMM/blob/main/tests/test_modules.json)
 - [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)
+
+## Test coverage
+
+→ [Module Manager](../../status/test-results.md#module-manager) — TypeRegistry lookup, add/remove/duplicate/unknown-type/permanent rejection, parent-child wiring, Scheduler isolation, auto-create pipeline, state persistence.
+
+→ [HTTP Server](../../status/test-results.md#http-server) — REST surface: getModulesJson, setModuleControl, flushIfDirty debounce, slider validation.
+
+→ [REST and WebSocket Integration](../../status/test-results.md#rest-and-websocket-integration) — runtime addModule/removeModule reflected in WS state.

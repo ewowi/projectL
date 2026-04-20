@@ -148,10 +148,10 @@ Each preset specifies the chip family → which parallel driver to auto-select.
 - `[env:esp32s3]` — added
 - `[env:esp32p4]` — added (compile only; PARLIO headers must be available)
 
-**Part B — Multi-board scripts.**
+**Part B — Multi-board pipeline.**
 
-- `scripts/flash-and-monitor.sh` gains `--board <env>` argument
-- `scripts/multi-board-run.sh` iterates a port list (`ports.json`) and captures per-board output into `build-logs/run-<env>.log`
+- `deploy/flash.py -env <env>` flashes all test:true devices of a given environment
+- `deploy/all.py` iterates `deploy/devicelist.json` and captures per-device output into `deploy/run/run-<env>-MM-<last4>.log`
 
 **Part C — GitHub Actions matrix.** `.github/workflows/ci.yml` adds a matrix over the three envs; compile-only in CI (no hardware flash). A nightly job on a self-hosted runner (when available) flashes and captures output.
 

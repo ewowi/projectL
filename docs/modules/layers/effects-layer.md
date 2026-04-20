@@ -67,3 +67,11 @@ Props are injected by the ModuleManager from the `"props"` field in `state/modul
 - [src/modules/layers/Channel.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layers/Channel.h)
 - [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
 - [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)
+
+## Test coverage
+
+→ [Effect and Driver Layers](../../status/test-results.md#effect-and-driver-layers) — zero residue, sizing via props and GridLayout child, start/end fractions, resize on driver resize, serpentine mapping.
+
+→ [Coord3D and Pixel Addressing](../../status/test-results.md#coord3d-and-pixel-addressing) — pixel layout matches EffectsLayer coordinate convention.
+
+Live pipeline: [test1](../../status/deploy-summary.md#live-system-tests) — EffectsLayer + DriverLayer pipeline on real hardware.

@@ -1,0 +1,6 @@
+projectMM hello [PC]
+[HttpServer] listening on http://0.0.0.0:80
+[WsServer] listening on ws://0.0.0.0:81
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+
+PASS: live test [PC]

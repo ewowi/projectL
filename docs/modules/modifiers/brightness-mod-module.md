@@ -65,7 +65,11 @@ pixel      = (uint8_t)(scaled * 255.0f)
 
 When `brightness == 0` all pixels are black. When `brightness == 1` the output is a full-range sine wave.
 
+## Test coverage
+
+→ [Brightness Modifier](../../status/test-results.md#brightness-modifier) — frequency control, KvStore read, output scaling, multi-producer DriverLayer wiring.
+
 ## Source
 
-- [src/modules/BrightnessModifierModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/BrightnessModifierModule.h)
+- [src/modules/modifiers/BrightnessModifierModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/modifiers/BrightnessModifierModule.h)
 - [tests/test_brightness_mod.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_brightness_mod.cpp)

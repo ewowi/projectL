@@ -43,7 +43,7 @@ DriverLayer (blends all EffectsLayers)
 | `layout` | EffectsLayer, DriverLayer | Owns pixel buffers, mediates data flow |
 | `driver` | *(future)* | Sends pixel data to real hardware |
 | `system` | SystemStatusModule | Reports device health; permanent on all platforms |
-| `network` | NetworkModule, WifiStaModule, WifiApModule, EthernetModule | Network connectivity; permanent on ESP32 |
+| `network` | [NetworkModule](../../modules/network/network-module.md), [WifiStaModule](../../modules/network/wifi-sta-module.md), [WifiApModule](../../modules/network/wifi-ap-module.md), [EthernetModule](../../modules/network/ethernet-module.md) | Network connectivity; permanent on ESP32 |
 
 ---
 
@@ -63,6 +63,21 @@ Detailed per-module documentation:
 - [BrightnessModifierModule](../../modules/modifiers/brightness-mod-module.md) — per-pixel brightness modifier
 - [PreviewModule](../../modules/drivers/preview-module.md) — WebGL canvas preview
 - [SystemStatusModule](../../modules/system/system-info-module.md) — heap, CPU, and health reporting
+- [NetworkModule](../../modules/network/network-module.md) — device name and MAC address; puts radio into AP+STA mode
+- [WifiStaModule](../../modules/network/wifi-sta-module.md) — connects to an existing Wi-Fi network (STA mode)
+- [WifiApModule](../../modules/network/wifi-ap-module.md) — hosts an open Wi-Fi access point for recovery
+- [EthernetModule](../../modules/network/ethernet-module.md) — Ethernet placeholder (not yet implemented)
+
+---
+
+## Test status
+
+Every module has automated test coverage. Current results:
+
+- [Unit Test Results](../../status/test-results.md) — 205 tests across 16 feature areas; run on every build
+- [Deploy Summary](../../status/deploy-summary.md) — live pipeline tests on PC and ESP32 hardware
+
+Each module reference page below includes a **Test coverage** section linking directly to the relevant test sections.
 
 ---
 

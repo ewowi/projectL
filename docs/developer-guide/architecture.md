@@ -1,6 +1,6 @@
 # Developer Guide — Architecture
 
-> This document is the single home for how projectMM is structured, why each design decision was made, and how to extend or modify the system. Separate files for architecture, design, and implementation no longer exist — they are redirect stubs pointing here. The API contract (REST + WebSocket) lives in [api.md](api.md). Build and CI instructions are in [build.md](build.md).
+> This document is the single home for how projectMM is structured, why each design decision was made, and how to extend or modify the system. Separate files for architecture, design, and implementation no longer exist — they are redirect stubs pointing here. The API contract (REST + WebSocket) lives in [api.md](api.md). Build, deploy, and CI instructions are in [deploy.md](deploy.md).
 
 ---
 
@@ -59,7 +59,7 @@ src/
 
 The core is small, portable C/C++. It owns:
 
-- The **Scheduler** — walks a registered list of Modules each tick, calls `setup()` once on load, `loop()` repeatedly while active, and `teardown()` on unload. Records per-Module timings. Knows nothing about JSON, persistence, or module kinds.
+- The **Scheduler** — walks a registered list of Modules each tick, calls `setup()` once on load, `loop()` repeatedly while active, and `teardown()` on unload. Records per-Module timings. Knows nothing about JSON, persistence, or module kinds. → [Scheduler test coverage](../status/test-results.md#scheduler)
 - The **ModuleManager** — a StatefulModule that owns the persistent application configuration (`state/modulemanager.json`), instantiates application modules from it via a type registry, injects their controls, wires their data-flow inputs, and calls `scheduler.add()` on each during its own `setup()`.
 - The **TypeRegistry** — maps type-name strings to zero-argument factory functions. Modules self-register via the `REGISTER_MODULE(TypeName)` macro in [`src/modules/ModuleRegistrations.cpp`](https://github.com/ewowi/projectMM/blob/main/src/modules/ModuleRegistrations.cpp), which is compiled directly into each executable (not into the `core` static library) to prevent the linker from dead-stripping the static initializers.
 

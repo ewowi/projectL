@@ -8,7 +8,8 @@ state/
 
 # Device secrets — copy the .template files, fill in, never commit the filled copies.
 secrets/wifi.json
-secrets/ports.json
+deploy/devicelist.json
+deploy/__pycache__/
 
-# Generated LittleFS state files (auto-created by flash-and-monitor.sh from secrets/wifi.json).
+# Generated LittleFS state files (written by deploy/flashfs.py --wifi from secrets/wifi.json).
 data/state/

@@ -19,14 +19,15 @@
 
 **From a release (recommended):** download the latest `.bin` from the [GitHub Releases page](https://github.com/ewowi/projectMM/releases).
 
-**From source:** follow the [build guide](../developer-guide/build.md#esp32-workflow) then come back here.
+**From source:** follow the [deploy guide](../developer-guide/deploy.md#esp32-workflow) then come back here.
 
 ### Step 2 — Flash
 
 Use [ESP Web Tools](https://esphome.github.io/esp-web-tools/) (Chrome/Edge, no install required) or PlatformIO:
 
 ```sh
-scripts/flash-and-monitor.sh   # auto-detect port
+python3 deploy/flashfs.py      # all test:true ESP32 devices
+python3 deploy/flashfs.py --wifi  # also inject WiFi credentials
 ```
 
 ### Step 3 — Connect to the device's access point
@@ -48,6 +49,10 @@ In the module list, find the **WifiStaModule** card. Enter your home Wi-Fi SSID 
 
 Credentials are saved to the device and survive reflashing.
 
+Network module docs: [NetworkModule](../modules/network/network-module.md) · [WifiStaModule](../modules/network/wifi-sta-module.md) · [WifiApModule](../modules/network/wifi-ap-module.md) · [EthernetModule](../modules/network/ethernet-module.md)
+
+→ [Network and WiFi test coverage](../status/test-results.md#network-and-wifi)
+
 ---
 
 ## Option B — Run on PC
@@ -57,14 +62,13 @@ Credentials are saved to the device and survive reflashing.
 ```sh
 git clone https://github.com/ewowi/projectMM.git
 cd projectMM
-cmake -B build/pc -DCMAKE_BUILD_TYPE=Release
-cmake --build build/pc
+python3 deploy/build.py -target pc
 ```
 
 ### Step 2 — Run
 
 ```sh
-cd build/pc && ./projectMM
+deploy/build/pc/projectMM
 ```
 
 ### Step 3 — Open the UI
@@ -116,4 +120,4 @@ The configuration is saved automatically to `state/modulemanager.json` and survi
 - [UI reference](ui.md) — all UI features explained
 - [Modules overview](modules/index.md) — what each module does
 - [API reference](../developer-guide/api.md) — REST + WebSocket reference for scripting and integration
-- [Build guide](../developer-guide/build.md) — build from source, run tests, flash ESP32
+- [Deploy guide](../developer-guide/deploy.md) — build from source, run tests, flash ESP32

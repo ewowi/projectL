@@ -38,7 +38,12 @@ See [Release 1 — Proof of Concept](../../development/release-01.md) for consol
 ## Source
 
 - [src/modules/PreviewModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/PreviewModule.h)
-- [src/modules/layer/DriverLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/DriverLayer.h)
-- [tests/test_sine_effect.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp)
+- [src/modules/drivers/PreviewModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/drivers/PreviewModule.h)
+- [tests/test_preview_e2e.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_preview_e2e.cpp)
 - [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
-- [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)
+
+## Test coverage
+
+→ [Preview Pipeline](../../status/test-results.md#preview-pipeline) — non-zero output after 50 ticks, checksum variation across ticks, fps > 0 via HTTP.
+
+→ [Health Checks](../../status/test-results.md#health-checks) — healthReport format, checksum consistency with SineEffectModule, zero-residue after teardown.

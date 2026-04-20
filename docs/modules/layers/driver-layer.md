@@ -79,3 +79,11 @@ Used by the WebSocket pixel preview endpoint.
 - [src/modules/layers/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layers/EffectsLayer.h)
 - [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
 - [tests/test_module_manager.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_module_manager.cpp)
+
+## Test coverage
+
+→ [Effect and Driver Layers](../../status/test-results.md#effect-and-driver-layers) — zero-source black output, single-producer pass-through, two-producer saturating blend, GridLayout child override, OOB blend guard.
+
+→ [Brightness Modifier](../../status/test-results.md#brightness-modifier) — multi-producer wiring (`source` + `source2`).
+
+Live pipeline: [test2](../../status/deploy-summary.md#live-system-tests) — DriverLayer blending two EffectsLayers simultaneously on real hardware.

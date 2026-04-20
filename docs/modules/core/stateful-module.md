@@ -92,3 +92,9 @@ Or use the frontend UI's **+ add child** button on any parent card.
 - [src/core/StatefulModule.h](https://github.com/ewowi/projectMM/blob/main/src/core/StatefulModule.h)
 - [src/core/Module.h](https://github.com/ewowi/projectMM/blob/main/src/core/Module.h)
 - [docs/design.md — Module Controls and Data Flow](../../developer-guide/architecture.md#module-controls-and-data-flow)
+
+## Test coverage
+
+→ [Stateful Module](../../status/test-results.md#stateful-module) — progress/button/string control types, sensitive fields, disableStatePersistence, integer clamping, meta() store.
+
+→ [Controls and KV Store](../../status/test-results.md#controls-and-kv-store) — addControl, setControl (all types), onUpdate, getSchema, sensitive value exclusion.

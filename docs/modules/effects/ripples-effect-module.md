@@ -39,7 +39,11 @@ Uses `sqrtf`, `sinf`, `fmodf`. The module owns no pixel memory — allocation is
 
 ---
 
+## Test coverage
+
+Live pipeline: [test1 — Ripples pipeline](../../status/deploy-summary.md#live-system-tests) — full DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule pipeline verified on PC and ESP32; non-zero checksums asserted each run.
+
 ## Source
 
-- [src/modules/RipplesEffect.h](https://github.com/ewowi/projectMM/blob/main/src/modules/RipplesEffect.h)
-- [src/modules/layer/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layer/EffectsLayer.h)
+- [src/modules/effects/RipplesEffect.h](https://github.com/ewowi/projectMM/blob/main/src/modules/effects/RipplesEffect.h)
+- [src/modules/layers/EffectsLayer.h](https://github.com/ewowi/projectMM/blob/main/src/modules/layers/EffectsLayer.h)

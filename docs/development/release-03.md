@@ -40,7 +40,7 @@
 | [Sprint 5](#sprint-5) | *(done)* Module interface cleanup: StatefulModule audit, ProducerModule/ConsumerModule decision, test_stateful_module rename, gen-test-coverage.py, Coord3D |
 | [Sprint 6](#sprint-6) | *(done)* Layout mapping: GridLayout physical coordinate mapping + serpentine, DriverLayer Coord3D blend loop fix, EffectsLayer start/end persistence |
 | [Sprint 7](#sprint-7) | StatefulModule memory and interface audit: why `setProps`/`setInput`/`loadState`/`saveState`, dual-storage waste, hotpath vs non-hotpath field classification |
-| [Sprint 8](#sprint-8) | Script pipeline hardening: reliable build/flash/log/test scripts for PC and ESP32 device farms *(last sprint of Release 3)* |
+| [Sprint 8](#sprint-8) | Deploy system: `deploy/` directory, `devicelist.json` array registry, unified `-<field> <value>` device selection *(last sprint of Release 3)* |
 
 ---
 
@@ -806,7 +806,7 @@ Introduce `Coord3D` as a plain POD `struct { uint16_t x, y, z; }` in `src/core/`
 | New files | `src/core/Coord3D.h`, `tests/test_coord3d.cpp`, `scripts/gen-test-coverage.py` |
 | Renamed | `tests/test_sprint9.cpp` → `tests/test_stateful_module.cpp` |
 | Arch docs | `architecture.md` — StatefulModule audit table + ProducerModule/ConsumerModule Option A section |
-| Interface audit | `tags()` and `dim()`: only two virtuals with no concrete overrides; intentionally kept for add-module picker (Sprint 8+) |
+| Interface audit | `tags()` and `dim()`: only two virtuals with no concrete overrides; intentionally kept for add-module picker (Release 4+) |
 | Coverage script | Groups 192 test cases by component; outputs markdown summary table |
 
 ### Retrospective
@@ -1153,102 +1153,273 @@ Target was ≥ 300 B — exceeded on a per-instance calculation basis. Actual he
 
 ---
 
-## Sprint 8 — Script Pipeline Hardening *(last sprint of Release 3)* {#sprint-8}
+## Sprint 8 — Deploy System *(last sprint of Release 3)* {#sprint-8}
 
-**Goal:** Every build/flash/log/test step is a single reliable script that works standalone or chained into a full farm run. ESP32 scripts call PlatformIO directly — no Python version fragility, no PATH hacks.
+**Goal:** Replace the ad-hoc `scripts/` shell-script deploy surface with a clean, cross-platform `deploy/` Python system. Every operational step (test, build, flash, live test, summarise) is one script with a consistent device-selection interface. Scales from a single device to a farm of mixed ESP32 boards.
 
-### Scope
+---
 
-#### Part A — ESP32 scripts use PlatformIO directly
+### `secrets/devicelist.json` — device registry {#sprint-8-devicelist}
 
-All ESP32 scripts invoke `~/.platformio/penv/bin/platformio` (or a `PIO` variable defaulting to it) instead of the system `platformio` binary. This eliminates the `fatfs` / Python version conflict entirely — PlatformIO's own penv is always used, regardless of system Python.
+Replaces `secrets/ports.json`. Top-level structure is a **JSON array** (not an object), so entries can be iterated without special-casing `_default` or non-device keys.
 
-The two canonical ESP32 commands that scripts must map to exactly:
+Each entry is an object with a `type` field (`"pc"` or `"esp32"`). Fields:
+
+| Field | Type | `pc` | `esp32` | Notes |
+|---|---|---|---|---|
+| `type` | string | `"pc"` | `"esp32"` | required |
+| `device_name` | string | e.g. `"PC"` | e.g. `"MM-70BC"` | human label |
+| `ip` | string | `"localhost"` | e.g. `"192.168.1.234"` | for REST log + live test |
+| `port` | string | — | e.g. `"/dev/cu.usbserial-20213431"` | for flash + serial |
+| `mac` | string | — | e.g. `"24:DC:C3:A0:C1:BC"` | stable unique ID |
+| `env` | string | — | e.g. `"esp32dev"` | PlatformIO environment |
+| `version` | string | e.g. `"1.1.0"` | e.g. `"1.1.0"` | last flashed version |
+| `test` | bool | `true`/`false` | `true`/`false` | included in farm runs |
+| `ssid` | string | — | e.g. `"MoonModules"` | WiFi network |
+| `description` | string | optional | optional | human note |
+| `last_seen` | string | — | ISO 8601 | set by devicelist.sh |
+| `firmware` | string | — | `"projectmm"` / `"unknown"` | set by devicelist.sh |
+
+**Example `devicelist.json`:**
+
+```json
+[
+  {
+    "type": "pc",
+    "device_name": "PC",
+    "ip": "localhost",
+    "version": "1.1.0",
+    "test": true
+  },
+  {
+    "type": "esp32",
+    "env": "esp32s3_n16r8",
+    "port": "/dev/cu.usbmodem2021401",
+    "ip": "192.168.1.156",
+    "mac": "24:58:7C:DE:70:BC",
+    "device_name": "MM-70BC",
+    "version": "1.1.0",
+    "test": true,
+    "ssid": "MoonModules",
+    "description": "USB JTAG/serial debug unit",
+    "firmware": "projectmm",
+    "last_seen": "2026-04-17T21:37:03"
+  },
+  {
+    "type": "esp32",
+    "env": "esp32dev",
+    "port": "/dev/cu.usbserial-20213431",
+    "ip": "192.168.1.234",
+    "mac": "24:DC:C3:A0:C1:BC",
+    "device_name": "MM-ESP32",
+    "version": "1.1.0",
+    "test": true,
+    "ssid": "MoonModules",
+    "description": "USB Serial",
+    "firmware": "projectmm",
+    "last_seen": "2026-04-17T21:37:03"
+  }
+]
+```
+
+---
+
+### Device selection — `-<field> <value>` {#sprint-8-device-selection}
+
+`flash.sh`, `livetest.sh`, and any future per-device script share a single device-selection convention. Any field in `devicelist.json` can be used as a filter:
 
 ```sh
-# build only
-platformio run --environment esp32dev
-
-# build + flash
-platformio run --target upload --environment esp32dev --upload-port /dev/cu.usbserial-20213431
+deploy/flash.sh                          # all test:true ESP32 devices
+deploy/flash.sh -mac 24:DC:C3:A0:C1:BC  # one device by MAC
+deploy/flash.sh -ip 192.168.1.234        # one device by IP
+deploy/flash.sh -port /dev/cu.usbserial-20213431
+deploy/flash.sh -env esp32dev            # all test:true devices of this env
+deploy/flash.sh -device_name MM-ESP32
+deploy/flash.sh -version 1.0.0          # all devices still on old version
 ```
 
-#### Part B — Atomic scripts (one operation each)
+MAC is the preferred stable identifier. IP and device_name are convenient aliases. Multiple `-<field> <value>` flags AND together (intersection).
 
-| Script | Keyed by | What it does | Log |
-|---|---|---|---|
-| `scripts/build-pc.sh` | — | cmake + build + doctest | `build-pc.log`, `run-tests.log` |
-| `scripts/run-pc.sh [--count N]` | — | run PC server (`--count` stops after N ticks) | `run-pc.log` |
-| `scripts/build-esp32.sh --env <env>` | env | `pio run --environment <env>` | `build-<env>.log` |
-| `scripts/flash-esp32.sh --env <env> --port <port>` | env + port | `pio run --target upload --environment <env> --upload-port <port>` | (flash output only) |
-| `scripts/log-esp32.sh --host <ip>` | host/IP | `GET /api/system` → log | `run-<ip>.log` |
-| `scripts/live-test.sh --host <ip>` | host/IP | `live_tests.py --host <ip>` | `live-results-<ip>.json` |
+---
 
-`live-test.sh` is host-only — it does not know or care whether the target is PC or ESP32.
+### Scripts {#sprint-8-scripts}
 
-#### Part C — `all.sh` orchestration for device farms
+#### `deploy/unittest.sh`
+
+Runs the doctest suite. No build dependency — uses the already-compiled binary in `build/pc/tests/tests`.
 
 ```sh
-scripts/all.sh [--host <ip>] [--flash] [--no-pc]
+deploy/unittest.sh
 ```
 
-`ports.json` is the device registry. Build is per-*env* (deduplicated); flash/log/test is per-*device* (IP).
+**Outputs:**
+- `deploy/test/run-tests.log` — raw doctest output
+- `deploy/test/test-results.json` — machine-readable (existing JSON reporter)
+- `deploy/test/test-results.md` — human-readable; one `##` section per test file, with pass/fail count and list of test case names
 
-**Without `--host`** — runs for all devices where `"test": true` in `ports.json`:
+#### `deploy/build.sh -target <target>`
 
-1. Build PC (unless `--no-pc`)
-2. Run PC + `live-test.sh --host localhost`
-3. For each **unique env** across test devices: `build-esp32.sh --env <env>`
-4. For each **device**: `[flash-esp32.sh]`, `log-esp32.sh --host <ip>`, `live-test.sh --host <ip>`
-
-**With `--host <ip>`** — looks up the device in `ports.json` by IP, runs only for that device:
-
-1. Build PC (unless `--no-pc`)
-2. Run PC + `live-test.sh --host localhost`
-3. `build-esp32.sh --env <that device's env>`
-4. `[flash-esp32.sh --env <env> --port <port>]`
-5. `log-esp32.sh --host <ip>`, `live-test.sh --host <ip>`
-
-**Farm example** — 10 devices, 3 envs, one command:
+Compiles firmware. Does not run tests — that is `unittest.sh`.
 
 ```sh
-scripts/all.sh --flash        # builds 3 firmwares, flashes + tests all 10 devices
+deploy/build.sh -target pc               # cmake configure + build
+deploy/build.sh -target esp32dev         # pio run --environment esp32dev
+deploy/build.sh -target esp32s3_n16r8
 ```
 
-**Single device re-test** (no rebuild):
+**Outputs:**
+- `deploy/build/pc/build.log`
+- `deploy/build/esp32/<target>/build.log`
+
+Uses `PATH="${HOME}/.platformio/python3/bin:..."` for ESP32 targets — no system Python conflicts.
+
+#### `deploy/devicelist.sh`
+
+Scans USB serial ports and updates `secrets/devicelist.json`. Existing entries are preserved as-is (manual fields like `test`, `ip`, `env`, `device_name` are not overwritten). New ports are added with `firmware: "unknown"`. Known projectMM boards (identified by serial hello line) are promoted to `firmware: "projectmm"` with `last_seen` updated.
 
 ```sh
-scripts/live-test.sh --host 192.168.1.11
+deploy/devicelist.sh
+deploy/devicelist.sh --reset     # DTR-reset each device to capture hello line
 ```
 
-#### Part D — CI alignment
+Migration: `secrets/ports.json` is read on first run if `devicelist.json` does not exist and the existing entries are imported.
 
-CI (`.github/workflows/ci.yml`) uses the same atomic scripts — no divergence between local and CI commands:
+#### `deploy/flash.sh [-<field> <value> ...]`
 
-```yaml
-- run: scripts/build-pc.sh
-- run: scripts/build-esp32.sh --env esp32dev
-- run: scripts/build-esp32.sh --env esp32s3_n16r8
+Flashes pre-built firmware to matching devices. **Does not build** — requires `deploy/build.sh -target <env>` to have run first. Errors with a clear message if the binary is missing.
+
+```sh
+deploy/flash.sh                          # all test:true ESP32 devices
+deploy/flash.sh -mac 24:DC:C3:A0:C1:BC  # one device
+deploy/flash.sh -env esp32dev            # all test:true devices of this env
 ```
 
-#### Part E — Fail-fast and clear error messages
+**Outputs:** `deploy/flash/flash-<env>-<mac>.log` per device.
 
-Every script:
-- Exits non-zero on first failure
-- Prints a clear `PASS` / `FAIL` line with the step name
-- `all.sh` prints a summary table at the end (env/host × step)
+Calls `pio run --target upload --environment <env> --upload-port <port>` via PlatformIO's own Python. OTA (via IP) is a future extension.
+
+#### `deploy/livetest.sh [-<field> <value> ...]`
+
+Runs live REST tests against matching devices. With no filter, runs against all `test:true` devices including PC. PC is tested via `localhost`; ESP32 devices are tested via their `ip` field.
+
+```sh
+deploy/livetest.sh                        # all test:true devices (PC + ESP32)
+deploy/livetest.sh -type pc               # PC only
+deploy/livetest.sh -type esp32            # all ESP32 only
+deploy/livetest.sh -mac 24:DC:C3:A0:C1:BC
+deploy/livetest.sh -env esp32dev
+```
+
+**Outputs:** `deploy/live/live-<env>-<mac>.log` per ESP32 device; `deploy/live/live-pc.log` for PC.
+
+For PC: starts the server with `--count 2000`, waits for it to exit, then runs live tests. For ESP32: requires the device to be running (no flash step).
+
+#### `deploy/summarise.sh`
+
+Reads all log files under `deploy/` and generates `deploy/log-summary.md`. A Python script parses pass/fail status from each log and produces a markdown table: rows = devices, columns = steps (build / test / flash / live).
+
+```sh
+deploy/summarise.sh
+```
+
+**Output:** `deploy/log-summary.md`
+
+Example output:
+
+```markdown
+## Deploy Summary — 2026-04-19
+
+| Device        | env           | build | test | flash | live |
+|---|---|---|---|---|---|
+| PC            | pc            | ✅    | ✅   | —    | ✅   |
+| MM-70BC       | esp32s3_n16r8 | ✅    | —    | ✅   | ✅   |
+| MM-ESP32      | esp32dev      | ✅    | —    | ✅   | ✅   |
+```
+
+AI-assisted log analysis is a future extension (backlog).
+
+---
 
 ### Definition of Done
 
 | # | Item |
 |---|---|
-| 1 | `build-esp32.sh` calls `pio run --environment <env>` directly; no system Python involved |
-| 2 | `flash-esp32.sh` calls `pio run --target upload --environment <env> --upload-port <port>` directly |
-| 3 | `log-esp32.sh --host <ip>` and `live-test.sh --host <ip>` are host-only (no board/env coupling) |
-| 4 | `all.sh` with no args runs full pipeline for all `test: true` devices; deduplicates env builds |
-| 5 | `all.sh --host <ip>` runs full pipeline for one device only |
-| 6 | `all.sh --flash` gates the upload step; safe to run without `--flash` for build + test only |
-| 7 | CI uses the same atomic scripts; no local-vs-CI divergence |
-| 8 | All scripts exit non-zero on failure; `all.sh` prints a pass/fail summary table |
-| 9 | Tested on esp32dev + esp32s3_n16r8; full farm run (`all.sh --flash`) completes cleanly |
-| 10 | `build.md` updated to reflect new script names and usage |
+| 1 | `deploy/devicelist.json` array format defined; migrated from `secrets/ports.json` |
+| 2 | `deploy/unittest.py` generates `docs/status/test-results.md` with per-test-file sections |
+| 3 | `deploy/build.py -target <target>` builds PC and ESP32; logs to `deploy/build/` |
+| 4 | `deploy/devicelist.py` scans ports and updates `devicelist.json` preserving manual fields |
+| 5 | `deploy/flash.py` uses pre-built bins; errors if missing; `-<field> <value>` selection |
+| 6 | `deploy/livetest.py` covers PC + ESP32 with same `-<field> <value>` interface |
+| 7 | `deploy/summarise.py` generates `docs/status/deploy-summary.md` pass/fail table |
+| 8 | All scripts cross-platform Python; PlatformIO bundled Python used for ESP32 |
+| 9 | `flash-and-monitor.sh` WiFi injection scenario analysed; `deploy/flashfs.py --wifi` replaces it |
+| 10 | `build.md` renamed `deploy.md` and fully rewritten to describe `deploy/` workflow |
+| 11 | `deploy/all.py` runs the full pipeline (build → test → flash → live → summarise) in one command |
+| 12 | All 10 `.sh` scripts deleted; `deploy/` is Python-only |
+| 13 | Output `.md` files written to `docs/status/` so mkdocs serves them alongside the rest of the docs |
+
+---
+
+### Result
+
+| Metric | Value |
+|---|---|
+| Unit tests | 205/205 passed |
+| PC live tests | 4/4 (38 checks) |
+| ESP32 live tests | 4/4 (38 checks) per device — esp32dev and esp32s3_n16r8, both devices connected |
+| Scripts delivered | 11 (`unittest.py`, `build.py`, `devicelist.py`, `flash.py`, `flashfs.py`, `run.py`, `livetest.py`, `live_suite.py`, `summarise.py`, `wifi.py`, `all.py`) |
+| Shared library | `deploy/_lib.py` — device selection, load/save, CLI |
+| Device registry | `deploy/devicelist.json` array format (3 devices: PC + 2 ESP32) |
+| Shell scripts deleted | All 10 `.sh` files removed from `deploy/` |
+| Output location | `docs/status/test-results.md` and `docs/status/deploy-summary.md` (served by mkdocs) |
+
+**Deploy summary output (2026-04-20, all devices connected):**
+
+```
+| Device   | Type  | Build | Flash | Run | Live |
+|----------|-------|-------|-------|-----|------|
+| PC       | pc    |  ✅   |   —   | ✅  |  ✅  |
+| MM-70BC  | esp32 |  ✅   |  ✅   | ✅  |  ✅  |
+| MM-ESP32 | esp32 |  ✅   |  ✅   | ✅  |  ✅  |
+```
+
+**DoD check:**
+
+| # | Item | Status |
+|---|---|---|
+| 1 | `deploy/devicelist.json` array format; migrated from `secrets/ports.json` | ✅ |
+| 2 | `unittest.py` generates `docs/status/test-results.md` with per-file sections | ✅ |
+| 3 | `build.py -target <target>` builds PC and ESP32; logs to `deploy/build/` | ✅ |
+| 4 | `devicelist.py` scans ports; updates `devicelist.json` preserving manual fields | ✅ |
+| 5 | `flash.py` uses pre-built bins; errors if missing; `-<field> <value>` selection | ✅ |
+| 6 | `livetest.py` covers PC + ESP32 with same `-<field> <value>` interface | ✅ |
+| 7 | `summarise.py` generates `docs/status/deploy-summary.md` pass/fail table | ✅ |
+| 8 | All scripts cross-platform Python; PlatformIO bundled Python used for ESP32 | ✅ |
+| 9 | `flashfs.py --wifi` replaces `flash-and-monitor.sh`; WiFi credentials injected via LittleFS | ✅ |
+| 10 | `build.md` renamed `deploy.md` and fully rewritten for the Python deploy system | ✅ |
+| 11 | `all.py` orchestrates full pipeline in one command | ✅ |
+| 12 | All 10 `.sh` scripts deleted; `deploy/` is Python-only | ✅ |
+| 13 | Output `.md` files written to `docs/status/`; served by mkdocs alongside module and API docs | ✅ |
+
+---
+
+### Retrospective
+
+**What worked well:**
+- `-<field> <value>` filter convention unified into `deploy/_lib.py` — adding a new field to `devicelist.json` immediately becomes a filter at no extra cost
+- Separating build (per-env) from flash/test (per-device) in both the model and the scripts eliminated the duplication endemic to the earlier per-device shell-script approach
+- Moving from shell scripts to Python removed the heredoc/stdin conflict entirely; `livetest.py` passes structured data as a normal Python dict, no `mktemp` needed
+- Writing `test-results.md` and `deploy-summary.md` into `docs/status/` (inside the mkdocs `docs_dir`) made them first-class documentation pages — referenced from module docs, the developer guide, and the user guide — rather than throwaway log files
+- Stable markdown anchor headings (no counts or emoji in section titles) mean cross-doc links survive across runs as test counts change
+- `all.py` gives a single entry point: one command, all devices, all steps, full summary — the complete "did everything pass?" answer
+
+**What to improve:**
+- `summarise.py` reads log files with heuristic PASS/FAIL regex — fragile. Future improvement: every script writes a structured `result.json` per step, and `summarise.py` reads only JSON
+- AI-assisted log analysis was deferred to backlog — the markdown table is human-readable but not yet summarised by an LLM
+- `deploy/devicelist.py` does not yet write structured `result.json` (so `build` column for it is always `—`)
+- OTA flash (WiFi, no USB cable) not yet implemented — `flash.py` requires a serial port
+
+**Seeds Release 4 (or backlog):**
+- OTA upload via `esptool` or `curl` to `/api/ota` endpoint
+- AI log summarisation: `deploy/analyse.py` feeds `deploy-summary.md` to Claude API → `docs/status/analysis.md`
+- Structured per-step `result.json` for robust `summarise.py` parsing

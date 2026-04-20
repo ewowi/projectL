@@ -14,7 +14,7 @@
 | Driver-sized effects | `onChildrenReady()` + `onSizeChanged()` propagate layout changes automatically |
 | Coord3D mapping | `requestMappings()` / serpentine / `index_to_coords` foundation in place |
 | StatefulModule audit | Hotpath vs non-hotpath field classification done; `meta_` store introduced |
-| Live system tests | `scripts/live_tests.py` validates end-to-end pipelines on real hardware without USB |
+| Live system tests | `deploy/live_suite.py` validates end-to-end pipelines on real hardware without USB |
 
 ### What Release 4 addresses
 
@@ -62,7 +62,7 @@ Thin header-only namespace wrapping the four platform calls used in modules toda
 
 Add `[env:esp32p4]` to `platformio.ini`. Key differences from S3:
 
-- Bootloader offset `0x2000` (already handled in `flash-and-monitor.sh`).
+- Bootloader offset `0x2000` (already handled in `deploy/flashfs.py` via `flash_args.json`).
 - No onboard WiFi — `NetworkModule` and its children show `"not available"` in the UI rather than crashing; PAL isolates the capability check.
 - Larger RAM/Flash budgets — `pal::psram_malloc()` is the primary interface; no inline guards.
 

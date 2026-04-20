@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""deploy/build.py — compile firmware for PC or an ESP32 environment.
+
+Usage: python3 deploy/build.py -target <target> [--help]
+
+  -target pc              cmake configure + build (does NOT run tests; use unittest.py)
+  -target esp32dev        pio run --environment esp32dev
+  -target esp32s3_n16r8   pio run --environment esp32s3_n16r8
+
+Outputs:
+  deploy/build/pc/build.log
+  deploy/build/esp32/<target>/build.log
+
+ESP32: uses PlatformIO's bundled Python — no system Python / fatfs conflicts.
+"""
+import sys
+sys.dont_write_bytecode = True
+
+import argparse, configparser, glob, json, os, shutil, subprocess
+from pathlib import Path
+
+sys.path.insert(0, ".")
+from deploy._lib import pio_paths
+
+
+def run_tee(cmd, log_path, append=False, env=None):
+    mode = "a" if append else "w"
+    with open(log_path, mode, encoding="utf-8") as f:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env)
+        for raw in proc.stdout:
+            text = raw.decode(errors="replace")
+            sys.stderr.write(text)
+            sys.stderr.flush()
+            f.write(text)
+        proc.wait()
+    return proc.returncode
+
+
+def build_pc(log):
+    Path("deploy/build/pc").mkdir(parents=True, exist_ok=True)
+    print(f"==> build PC -> {log}", file=sys.stderr)
+    rc = run_tee(["cmake", "-B", "deploy/build/pc", "-DCMAKE_BUILD_TYPE=Release"], log)
+    if rc != 0:
+        return rc
+    rc = run_tee(["cmake", "--build", "deploy/build/pc"], log, append=True)
+    if rc == 0:
+        with open(log, "a") as f:
+            f.write("    PASS: build pc\n")
+        print("    PASS: build pc", file=sys.stderr)
+    return rc
+
+
+def build_esp32(target, log, pio, env_path):
+    Path(f"deploy/build/esp32/{target}").mkdir(parents=True, exist_ok=True)
+    print(f"==> build esp32 [{target}] -> {log}", file=sys.stderr)
+    proc_env = {**os.environ, "PATH": env_path}
+    rc = run_tee([str(pio), "run", "--environment", target], log, env=proc_env)
+    if rc != 0:
+        return rc
+
+    out_dir = Path(f"deploy/build/esp32/{target}")
+    src = Path(f".pio/build/{target}")
+
+    # Copy binary artifacts.
+    for name in ("firmware.bin", "bootloader.bin", "partitions.bin"):
+        p = src / name
+        if p.exists():
+            shutil.copy2(p, out_dir / name)
+
+    # Copy boot_app0.bin from the Arduino framework.
+    for p in glob.glob(os.path.expanduser(
+            "~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin")):
+        shutil.copy2(p, out_dir / "boot_app0.bin")
+        break
+
+    # Derive chip and flash params from platformio.ini + board JSON.
+    cfg = configparser.ConfigParser()
+    cfg.read("platformio.ini")
+    board_name = cfg.get(f"env:{target}", "board", fallback="")
+
+    board_json = {}
+    for p in sorted(glob.glob(os.path.expanduser(
+            f"~/.platformio/platforms/espressif32*/boards/{board_name}.json")), reverse=True):
+        board_json = json.load(open(p))
+        break
+
+    mcu  = board_json.get("build", {}).get("mcu", "esp32")
+    baud = board_json.get("upload", {}).get("speed", 460800)
+
+    # Use "keep" so esptool preserves flash params baked into binary by toolchain —
+    # overriding causes boot loops on qio_opi boards like esp32s3.
+    if mcu in ("esp32", "esp32s2"):
+        bl_offset = "0x1000"
+    elif mcu in ("esp32p4", "esp32c5"):
+        bl_offset = "0x2000"
+    else:  # esp32s3, esp32c3, esp32c6, esp32h2, …
+        bl_offset = "0x0000"
+
+    flash_args = {
+        "chip": mcu, "flash_mode": "keep", "flash_freq": "keep", "baud": baud,
+        "images": [
+            {"offset": bl_offset, "file": "bootloader.bin"},
+            {"offset": "0x8000",  "file": "partitions.bin"},
+            {"offset": "0xe000",  "file": "boot_app0.bin"},
+            {"offset": "0x10000", "file": "firmware.bin"},
+        ],
+    }
+    fa_path = out_dir / "flash_args.json"
+    fa_path.write_text(json.dumps(flash_args, indent=2))
+    print(f"    wrote {fa_path} (chip={mcu})")
+
+    with open(log, "a") as f:
+        f.write(f"    PASS: build esp32 [{target}]\n")
+    print(f"    PASS: build esp32 [{target}]", file=sys.stderr)
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(description="Build PC or ESP32 firmware")
+    p.add_argument("-target", required=True,
+                   help="pc | esp32dev | esp32s3_n16r8 | ...")
+    args = p.parse_args()
+    target = args.target
+
+    if target == "pc":
+        return build_pc("deploy/build/pc/build.log")
+    else:
+        paths = pio_paths()
+        if not paths["pio"].exists():
+            print(f"ERROR: PlatformIO not found at {paths['pio']}", file=sys.stderr)
+            return 1
+        log = f"deploy/build/esp32/{target}/build.log"
+        return build_esp32(target, log, paths["pio"], paths["env_path"])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

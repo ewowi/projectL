@@ -161,13 +161,13 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Hardware-in-the-loop testing.** Automated flash + boot-output assertion on real devices.
   *When:* PC/simulator tests stop catching hardware regressions.
 
-- **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `scripts/multi-board-run.sh` flashes each variant, captures boot output, asserts health. See [implementation.md](../developer-guide/build.md#ci).
+- **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `deploy/all.py` already supports multi-device runs; CI hardware rig requires a self-hosted runner. See [deploy.md](../developer-guide/deploy.md#ci).
   *When:* USB hub assembled and at least two board variants available.
 
 - **ESP32-S3 N16R8 board support.** New `[env:esp32s3_n16r8]` PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
   *When:* physical N16R8 board available.
 
-- **Board farm port management.** `scripts/detect-ports.sh` enumerates boards by USB descriptor → `ports.json`; flash/monitor select by name or index.
+- **Board farm port management.** `deploy/devicelist.py` enumerates boards by USB serial port → `deploy/devicelist.json`; all deploy scripts select by any field (`-env`, `-ip`, `-device_name`, etc.).
   *When:* second board added to the farm.
 
 - **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../developer-guide/architecture.md#esp-idf-vs-arduino-framework).
@@ -208,6 +208,12 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
   *When:* permanent rPi deployment needs accurate hardware metrics.
 
 - **Health check RAM footprint.** Each module's `healthReport()` currently uses a Scheduler-owned scratch buffer (already shared). No per-module `char[]` cost. ✅ *Resolved Sprint 7.*
+
+- **Remove periodic serial logging; verify REST captures everything.** Serial logs currently contain periodic background writes (module state, health snapshots). Now that `deploy/run.py` captures device state via `GET /api/system` and live tests assert on REST responses, the periodic serial writes are redundant and add noise. Audit what is still only visible via serial and migrate it to REST-accessible state before removing the periodic writes.
+  *When:* a sprint adds REST endpoints or logging improvements.
+
+- **Revisit the runtime logging system.** The current approach writes info-level entries periodically in the hot path, which inflates `loop()` timing measurements. Design a log system that: (a) writes nothing in `loop()` by default, (b) buffers log entries in a ring buffer drained by a background task or on REST request, (c) exposes entries via `GET /api/log`. Structured entries (timestamp, module id, level, message) enable dashboard display and post-run analysis.
+  *When:* serial logging is no longer the primary observability path (see item above).
 
 ---
 

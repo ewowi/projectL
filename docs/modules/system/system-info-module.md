@@ -99,7 +99,15 @@ See [Release 2 — Observable, Hierarchical, and Network-Ready](../../developmen
 
 ## Source
 
-- [src/modules/SystemStatusModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/SystemStatusModule.h)
+- [src/modules/system/SystemStatusModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/system/SystemStatusModule.h)
 - [src/core/MemoryStats.h](https://github.com/ewowi/projectMM/blob/main/src/core/MemoryStats.h)
 - [src/core/Logger.h](https://github.com/ewowi/projectMM/blob/main/src/core/Logger.h)
 - [tests/test_system_info.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_system_info.cpp)
+
+## Test coverage
+
+→ [System Status](../../status/test-results.md#system-status) — LogLevel parsing, heapSize calculations, lifecycle, control count, healthReport keys after 1-second sampling.
+
+→ [Stateful Module](../../status/test-results.md#stateful-module) — progress/button control types, sensitive reboot button, string controls.
+
+Live: [test0 — Infrastructure Modules](../../status/deploy-summary.md#live-system-tests) — SystemStatusModule present on every device before each live test run.

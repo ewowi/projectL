@@ -14,6 +14,7 @@
 #ifdef ARDUINO
 #include <Arduino.h>
 #include <LittleFS.h>
+#include <esp_mac.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
@@ -143,7 +144,13 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
 void setup() {
     Serial.begin(115200);
     delay(1500);
-    printf("projectMM hello [" BUILD_TARGET "]\n");
+    {
+        uint8_t mac[6] = {};
+        esp_efuse_mac_get_default(mac);
+        char devName[9];
+        snprintf(devName, sizeof(devName), "MM-%02X%02X", mac[4], mac[5]);
+        printf("projectMM hello [" BUILD_TARGET "] device=%s\n", devName);
+    }
 
     // format_on_fail=true: auto-format on first boot with a new partition table.
     bool fsOk = LittleFS.begin(true);
@@ -301,7 +308,7 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
 
     // GET /api/test — serve test-results.json if present, else live module health.
     server.onGet("/api/test", [&mm](const std::string&) {
-        FILE* f = fopen("build-logs/test-results.json", "r");
+        FILE* f = fopen("deploy/test/test-results.json", "r");
         if (f) {
             fseek(f, 0, SEEK_END); long sz = ftell(f); rewind(f);
             std::string body(sz, '\0');

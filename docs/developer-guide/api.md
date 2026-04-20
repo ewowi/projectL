@@ -221,3 +221,13 @@ The frontend sends a `"ping"` text frame every 25 seconds to prevent idle-timeou
 ## Notes on Sensitive Controls
 
 Controls declared with `sensitive: true` (e.g. WiFi passwords) are included in `GET /api/modules` and `GET /api/types` only as schema metadata — the current value is **never broadcast** over WebSocket or returned in the REST response. Use `POST /api/control` to set them.
+
+---
+
+## Test coverage
+
+→ [WebSocket](../status/test-results.md#websocket) — `getControlValues`, state snapshot protocol, `getStateJson`, pixel snapshot, runtime add/remove reflected in live state.
+
+→ [HTTP Server](../status/test-results.md#http-server) — REST endpoint correctness, module add/remove/update lifecycle over HTTP.
+
+→ [REST and WebSocket Integration](../status/test-results.md#rest-and-websocket-integration) — end-to-end integration: module add, control update, pixel snapshot, WebSocket push verified together.

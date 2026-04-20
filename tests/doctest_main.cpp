@@ -3,7 +3,7 @@
 // Provides:
 //   - DOCTEST_CONFIG_IMPLEMENT (the doctest framework implementation; must appear
 //     exactly once in the binary — all other test files omit it).
-//   - JsonReporter: writes build-logs/test-results.json after every run so CI and
+//   - JsonReporter: writes deploy/test/test-results.json after every run so CI and
 //     the build-and-run doc can reference structured pass/fail counts.
 //   - main(): activates the JSON reporter alongside the default console reporter,
 //     then delegates to doctest::Context::run().
@@ -27,7 +27,7 @@
 #endif
 
 // ---- JSON reporter -----------------------------------------------------------
-// Writes build-logs/test-results.json containing total / passed / failed counts
+// Writes deploy/test/test-results.json containing total / passed / failed counts
 // and a per-case array with name, suite, status, and (on failure) message.
 
 struct JsonReporter : doctest::IReporter {
@@ -48,11 +48,12 @@ struct JsonReporter : doctest::IReporter {
     void test_run_start() override {}
 
     void test_run_end(const doctest::TestRunStats& s) override {
-        MM_MKDIR("build-logs");  // ignored if the directory already exists
+        MM_MKDIR("deploy");       // ignored if the directory already exists
+        MM_MKDIR("deploy/test");  // ignored if the directory already exists
 
-        FILE* f = fopen("build-logs/test-results.json", "w");
+        FILE* f = fopen("deploy/test/test-results.json", "w");
         if (!f) {
-            fprintf(stderr, "[JsonReporter] cannot write build-logs/test-results.json\n");
+            fprintf(stderr, "[JsonReporter] cannot write deploy/test/test-results.json\n");
             return;
         }
         unsigned passed = s.numTestCasesPassingFilters - s.numTestCasesFailed;
@@ -73,7 +74,7 @@ struct JsonReporter : doctest::IReporter {
         }
         fprintf(f, "  ]\n}\n");
         fclose(f);
-        printf("[JsonReporter] wrote build-logs/test-results.json"
+        printf("[JsonReporter] wrote deploy/test/test-results.json"
                " (%u total, %u passed, %u failed)\n",
                s.numTestCasesPassingFilters, passed, s.numTestCasesFailed);
 

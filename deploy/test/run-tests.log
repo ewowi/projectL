@@ -1,0 +1,1827 @@
+[doctest] doctest version is "2.4.11"
+[doctest] run with "--help" for options
+[EffectsLayer] setup 4x4x1
+[BrightnessModifier] setup freq=2
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[BrightnessModifier] setup freq=2
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[BrightnessModifier] setup freq=0
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[BrightnessModifier] setup freq=0
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[EffectsLayer] setup 4x4x1
+[DriverLayer] setup 4x4x1 with 2 source(s)
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[DriverLayer] setup 4x4x1 with 1 source(s)
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[BrightnessModifier] setup freq=0
+[DriverLayer] setup 4x4x1 with 2 source(s)
+[BrightnessModifier] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[DriverLayer] setup 4x4x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 5 ticks
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffect tick=1 checksum=0
+HEALTH module=PreviewModule tick=1 checksum=0
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[BrightnessModifier] setup freq=2
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[EffectsLayer] teardown
+[DriverLayer] setup 4x4x1 with 0 source(s)
+[DriverLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=3 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=3 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":0,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":0,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=0 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from test_debounce_tmp.json
+[ModuleManager] no pipeline found — creating default
+[ModuleManager] state state/grid1.json -> {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"dbt1","type":"SineEffectModule","core":1,"props":{"frequency":1,"amplitude":1},"inputs":null},{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[SineEffect] setup freq=1 amp=1
+[SineEffect] setup freq=1 amp=1
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[GridLayout] setup 10x10x1 serpentine=0
+[DriverLayer] onChildrenReady: resized to 10x10x1 from layouts
+[EffectsLayer] setup 10x10x1
+[RipplesEffect] setup speed=50 interval=128
+[PreviewModule] setup
+[ModuleManager] state state/dbt1.json <- {"frequency":7,"amplitude":1}
+[ModuleManager] state state/grid1.json <- {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"dbt1","type":"SineEffectModule","core":1,"props":{"frequency":1,"amplitude":1},"inputs":null},{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[SineEffect] teardown
+[SineEffect] teardown
+[GridLayout] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/dbt1.json <- {"frequency":7,"amplitude":1}
+[ModuleManager] state state/grid1.json <- {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"dbt1","type":"SineEffectModule","core":1,"props":{"frequency":1,"amplitude":1},"inputs":null},{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] setup freq=1 amp=255
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null},{"id":"sine_rt_root","type":"SineEffectModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='sine_rt_root' type='SineEffectModule' parent=''
+[ModuleManager] addModule: id 'sine_rt_root' already exists
+[SineEffect] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] removed module id='sine_rt_root'
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] setup freq=1 amp=255
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null},{"id":"sine_rt_child","type":"SineEffectModule","core":1,"parent_id":"producer1","props":null,"inputs":{"layer":"producer1"}}]}
+[ModuleManager] added module id='sine_rt_child' type='SineEffectModule' parent='producer1'
+[SineEffect] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] removed module id='sine_rt_child'
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[ModuleManager] removeModule: 'producer1' has children — remove children first
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[ModuleManager] removeModule: id 'no_such_module' not found
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 11 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 5 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 5 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[WsServer] client connected fd=6
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 16 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[WsServer] client connected fd=6
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 16 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[WsServer] client connected fd=6
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 16 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[WsServer] client connected fd=6
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 15 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[EffectsLayer] setup 8x8x1
+[EffectsLayer] teardown
+[DriverLayer] setup 4x4x1 with 0 source(s)
+[DriverLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=1
+[DriverLayer] setup 4x4x1 with 1 source(s)
+[SineEffect] teardown
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=2 amp=128
+[DriverLayer] setup 4x4x1 with 2 source(s)
+[SineEffect] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=1
+[DriverLayer] setup 4x4x1 with 1 source(s)
+[SineEffect] teardown
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=1
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[GridLayout] setup 5x3x4 serpentine=0
+[GridLayout] teardown
+[DriverLayer] setup 3x5x2 with 0 source(s)
+[DriverLayer] teardown
+[DriverLayer] setup 10x10x10 with 0 source(s)
+[GridLayout] setup 4x6x2 serpentine=0
+[DriverLayer] onChildrenReady: resized to 4x6x2 from layouts
+[GridLayout] teardown
+[DriverLayer] teardown
+[DriverLayer] setup 8x8x1 with 0 source(s)
+[GridLayout] setup 3x3x1 serpentine=0
+[DriverLayer] onChildrenReady: resized to 3x3x1 from layouts
+[GridLayout] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 5x6x1
+[EffectsLayer] teardown
+[DriverLayer] setup 16x8x2 with 1 source(s)
+[EffectsLayer] setup 16x8x2
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[DriverLayer] setup 20x10x1 with 1 source(s)
+[EffectsLayer] setup 10x10x1
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 8x8x1
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[GridLayout] setup 4x4x1 serpentine=0
+[EffectsLayer] setup 4x4x1
+[DriverLayer] onChildrenReady: resized to 4x4x1 from layouts
+[EffectsLayer] teardown
+[GridLayout] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 12x6x1
+[DriverLayer] setup 12x6x1 with 1 source(s)
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[GridLayout] setup 10x10x1 serpentine=0
+[GridLayout] setup 20x30x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] teardown
+[DriverLayer] setup 10x10x1 with 1 source(s)
+[EffectsLayer] setup 5x10x1
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] teardown
+[DriverLayer] setup 20x10x1 with 1 source(s)
+[EffectsLayer] setup 10x10x1
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[DriverLayer] setup 20x10x1 with 1 source(s)
+[EffectsLayer] setup 20x10x1
+[EffectsLayer] setup 10x10x1
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[GridLayout] setup 4x3x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] setup 4x3x1 serpentine=1
+[GridLayout] teardown
+[TypeRegistry] unknown type: BogusModule
+[SineEffect] setup freq=3 amp=200
+[SineEffect] teardown
+[SineEffect] setup freq=3 amp=200
+[SineEffect] teardown
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffect tick=1 checksum=0
+HEALTH module=PreviewModule tick=1 checksum=0
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+HEALTH module=SineEffect tick=1 checksum=0
+HEALTH module=PreviewModule tick=1 checksum=0
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 10 ticks
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+[EffectsLayer] setup 4x4x10
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}},{"id":"p_runtime","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null}]}
+[ModuleManager] added module id='p_runtime' type='EffectsLayer' parent=''
+HEALTH module=SineEffect tick=1 checksum=0
+HEALTH module=PreviewModule tick=1 checksum=0
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[EffectsLayer] teardown
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state state/p_runtime.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}},{"id":"p_runtime","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+[ModuleManager] addModule: id 'p1' already exists
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] neither /dev/null nor nonexistent_legacy.json found
+[ModuleManager] no pipeline found — creating default
+[ModuleManager] state state/grid1.json -> {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[GridLayout] setup 10x10x1 serpentine=0
+[DriverLayer] onChildrenReady: resized to 10x10x1 from layouts
+[EffectsLayer] setup 10x10x1
+[RipplesEffect] setup speed=50 interval=128
+[PreviewModule] setup
+[TypeRegistry] unknown type: GhostModule
+[GridLayout] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/grid1.json <- {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}}]}
+[ModuleManager] removed module id='pv1'
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}}]}
+[ModuleManager] neither /dev/null nor nonexistent_legacy.json found
+[ModuleManager] no pipeline found — creating default
+[ModuleManager] state state/grid1.json -> {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[GridLayout] setup 10x10x1 serpentine=0
+[DriverLayer] onChildrenReady: resized to 10x10x1 from layouts
+[EffectsLayer] setup 10x10x1
+[RipplesEffect] setup speed=50 interval=128
+[PreviewModule] setup
+[ModuleManager] removeModule: id 'no_such_module' not found
+[GridLayout] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/grid1.json <- {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+[EffectsLayer] setup 10x10x10
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}},{"id":"p_tmp","type":"EffectsLayer","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='p_tmp' type='EffectsLayer' parent=''
+[EffectsLayer] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] removed module id='p_tmp'
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+[EffectsLayer] setup 4x4x10
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}},{"id":"p_child","type":"EffectsLayer","core":1,"parent_id":"p1","props":{"width":4,"height":4},"inputs":null}]}
+[ModuleManager] added module id='p_child' type='EffectsLayer' parent='p1'
+[EffectsLayer] teardown
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state state/p_child.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}},{"id":"p_child","type":"EffectsLayer","core":1,"parent_id":"p1","props":{"width":4,"height":4},"inputs":null}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+[ModuleManager] addModule: parent_id 'no_such_parent' not found
+[EffectsLayer] teardown
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/p1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] first boot — loading from test_mm_config_tmp.json
+[ModuleManager] state state/p1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/s1.json -> {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json -> {"logEveryN":9999}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=2 amp=0
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[PreviewModule] setup
+[EffectsLayer] setup 10x10x10
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}},{"id":"p_kid","type":"EffectsLayer","core":1,"parent_id":"p1","props":null,"inputs":null}]}
+[ModuleManager] added module id='p_kid' type='EffectsLayer' parent='p1'
+[ModuleManager] removeModule: 'p1' has children — remove children first
+[EffectsLayer] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] removed module id='p_kid'
+[EffectsLayer] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] removed module id='p1'
+[SineEffect] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state state/pv1.json <- {"logEveryN":9999}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"s1","type":"SineEffectModule","core":1,"props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"p1"}},{"id":"c1","type":"DriverLayer","core":1,"props":{"width":4,"height":4},"inputs":{"source":"p1"}},{"id":"pv1","type":"PreviewModule","core":1,"props":{"logEveryN":9999},"inputs":{"source":"c1"}}]}
+[ModuleManager] first boot — loading from test_mm_parent_tmp.json
+[ModuleManager] state state/child1.json -> {"frequency":1,"amplitude":1}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=1 amp=1
+[SineEffect] teardown
+[EffectsLayer] teardown
+[ModuleManager] state state/child1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"child1","type":"SineEffectModule","core":1,"parent_id":"root1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"root1"}}]}
+[ModuleManager] first boot — loading from test_mm_parent_tmp.json
+[ModuleManager] state state/child1.json -> {"frequency":1,"amplitude":1}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=1 amp=1
+[SineEffect] teardown
+[EffectsLayer] teardown
+[ModuleManager] state state/child1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"child1","type":"SineEffectModule","core":1,"parent_id":"root1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"root1"}}]}
+[ModuleManager] first boot — loading from test_mm_parent_tmp.json
+[ModuleManager] state state/child1.json -> {"frequency":1,"amplitude":1}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=1 amp=1
+[SineEffect] teardown
+[EffectsLayer] teardown
+[ModuleManager] state state/child1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"child1","type":"SineEffectModule","core":1,"parent_id":"root1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"root1"}}]}
+[ModuleManager] first boot — loading from test_mm_parent_tmp.json
+[ModuleManager] state state/child1.json -> {"frequency":1,"amplitude":1}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=1 amp=1
+[SineEffect] setup freq=2 amp=0
+[ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"child1","type":"SineEffectModule","core":1,"parent_id":"root1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"root1"}},{"id":"child2","type":"SineEffectModule","core":1,"parent_id":"root1","props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"root1"}}]}
+[ModuleManager] added module id='child2' type='SineEffectModule' parent='root1'
+[SineEffect] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[ModuleManager] state state/child1.json <- {"frequency":1,"amplitude":1}
+[ModuleManager] state state/child2.json <- {"frequency":2,"amplitude":0}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null},{"id":"child1","type":"SineEffectModule","core":1,"parent_id":"root1","props":{"frequency":1,"amplitude":1},"inputs":{"layer":"root1"}},{"id":"child2","type":"SineEffectModule","core":1,"parent_id":"root1","props":{"frequency":2,"amplitude":0.5},"inputs":{"layer":"root1"}}]}
+[ModuleManager] first boot — loading from test_mm_parent_tmp.json
+[ModuleManager] state state/child1.json -> {"frequency":1,"amplitude":1}
+[EffectsLayer] setup 4x4x10
+[SineEffect] setup freq=1 amp=1
+[SineEffect] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null}]}
+[ModuleManager] removed module id='child1'
+[EffectsLayer] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":1,"props":{"width":4,"height":4},"inputs":null}]}
+[ModuleManager] neither /dev/null nor /dev/null found
+[ModuleManager] no pipeline found — creating default
+[ModuleManager] state state/grid1.json -> {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[GridLayout] setup 10x10x1 serpentine=0
+[DriverLayer] onChildrenReady: resized to 10x10x1 from layouts
+[EffectsLayer] setup 10x10x1
+[RipplesEffect] setup speed=50 interval=128
+[PreviewModule] setup
+[GridLayout] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 0 ticks
+[ModuleManager] state state/grid1.json <- {"width":10,"height":10,"depth":1,"serpentine":false}
+[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"grid1","type":"GridLayout","core":1,"parent_id":"driver1","props":null,"inputs":null},{"id":"effects1","type":"EffectsLayer","core":1,"props":null,"inputs":null},{"id":"ripples1","type":"RipplesEffectModule","core":1,"parent_id":"effects1","props":null,"inputs":null},{"id":"preview1","type":"PreviewModule","core":1,"props":null,"inputs":{"source":"driver1"}}]}
+[ModuleManager] first boot — loading from /tmp/mm_test_has_pipeline.json
+[ModuleManager] state state/e1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[EffectsLayer] setup 10x10x10
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[ModuleManager] state state/e1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"d1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":"e1","type":"EffectsLayer","core":1,"props":null,"inputs":null}]}
+[EffectsLayer] setup 16x16x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 16x16x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 50 ticks
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 16x16x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 16x16x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 50 ticks
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18090
+[WsServer] listening on ws://0.0.0.0:18091
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[PreviewModule] tick 100 checksum 628667
+[PreviewModule] tick 200 checksum 685314
+[PreviewModule] tick 300 checksum 739306
+[PreviewModule] tick 400 checksum 706559
+[PreviewModule] tick 500 checksum 653649
+[PreviewModule] tick 600 checksum 615815
+[PreviewModule] tick 700 checksum 572848
+[PreviewModule] tick 800 checksum 541698
+[PreviewModule] tick 900 checksum 538920
+[PreviewModule] tick 1000 checksum 553467
+[PreviewModule] tick 1100 checksum 560944
+[PreviewModule] tick 1200 checksum 588750
+[PreviewModule] tick 1300 checksum 638233
+[PreviewModule] tick 1400 checksum 693814
+[PreviewModule] tick 1500 checksum 749420
+[PreviewModule] tick 1600 checksum 696611
+[PreviewModule] tick 1700 checksum 647226
+[PreviewModule] tick 1800 checksum 609060
+[PreviewModule] tick 1900 checksum 565885
+[PreviewModule] tick 2000 checksum 538950
+[PreviewModule] tick 2100 checksum 541900
+[PreviewModule] tick 2200 checksum 555010
+[PreviewModule] tick 2300 checksum 563640
+[PreviewModule] tick 2400 checksum 595453
+[PreviewModule] tick 2500 checksum 647991
+[PreviewModule] tick 2600 checksum 702496
+[PreviewModule] tick 2700 checksum 746187
+[PreviewModule] tick 2800 checksum 687235
+[PreviewModule] tick 2900 checksum 640759
+[PreviewModule] tick 3000 checksum 602078
+[PreviewModule] tick 3100 checksum 559719
+[PreviewModule] tick 3200 checksum 537358
+[PreviewModule] tick 3300 checksum 544961
+[PreviewModule] tick 3400 checksum 556101
+[PreviewModule] tick 3500 checksum 567381
+[PreviewModule] tick 3600 checksum 603071
+[PreviewModule] tick 3700 checksum 657488
+[PreviewModule] tick 3800 checksum 711400
+[PreviewModule] tick 3900 checksum 736418
+[PreviewModule] tick 4000 checksum 678199
+[PreviewModule] tick 4100 checksum 635034
+[PreviewModule] tick 4200 checksum 595008
+[PreviewModule] tick 4300 checksum 554096
+[PreviewModule] tick 4400 checksum 536279
+[PreviewModule] tick 4500 checksum 547528
+[PreviewModule] tick 4600 checksum 557298
+[PreviewModule] tick 4700 checksum 571627
+[PreviewModule] tick 4800 checksum 611061
+[PreviewModule] tick 4900 checksum 666865
+[PreviewModule] tick 5000 checksum 720408
+[PreviewModule] tick 5100 checksum 726523
+[PreviewModule] tick 5200 checksum 669317
+[PreviewModule] tick 5300 checksum 628862
+[PreviewModule] tick 5400 checksum 587907
+[PreviewModule] tick 5500 checksum 549335
+[PreviewModule] tick 5600 checksum 536225
+[PreviewModule] tick 5700 checksum 549784
+[PreviewModule] tick 5800 checksum 558293
+[PreviewModule] tick 5900 checksum 576736
+[PreviewModule] tick 6000 checksum 619617
+[PreviewModule] tick 6100 checksum 676239
+[PreviewModule] tick 6200 checksum 729546
+[PreviewModule] tick 6300 checksum 716707
+[PreviewModule] tick 6400 checksum 661228
+[PreviewModule] tick 6500 checksum 622877
+[PreviewModule] tick 6600 checksum 580167
+[PreviewModule] tick 6700 checksum 545214
+[PreviewModule] tick 6800 checksum 537071
+[PreviewModule] tick 6900 checksum 551843
+[PreviewModule] tick 7000 checksum 559416
+[PreviewModule] tick 7100 checksum 582773
+[PreviewModule] tick 7200 checksum 628577
+[PreviewModule] tick 7300 checksum 685304
+[PreviewModule] tick 7400 checksum 739206
+[PreviewModule] tick 7500 checksum 706559
+[PreviewModule] tick 7600 checksum 653649
+[PreviewModule] tick 7700 checksum 615895
+[PreviewModule] tick 7800 checksum 572848
+[PreviewModule] tick 7900 checksum 541696
+[PreviewModule] tick 8000 checksum 539020
+[PreviewModule] tick 8100 checksum 553377
+[PreviewModule] tick 8200 checksum 561057
+[PreviewModule] tick 8300 checksum 588645
+[PreviewModule] tick 8400 checksum 638133
+[PreviewModule] tick 8500 checksum 693724
+[PreviewModule] tick 8600 checksum 749240
+[PreviewModule] tick 8700 checksum 696611
+[PreviewModule] tick 8800 checksum 647116
+[PreviewModule] tick 8900 checksum 609161
+[PreviewModule] tick 9000 checksum 565882
+[PreviewModule] tick 9100 checksum 538938
+[PreviewModule] tick 9200 checksum 542011
+[PreviewModule] tick 9300 checksum 555006
+[PreviewModule] tick 9400 checksum 563640
+[PreviewModule] tick 9500 checksum 595443
+[PreviewModule] tick 9600 checksum 647881
+[PreviewModule] tick 9700 checksum 702506
+[PreviewModule] tick 9800 checksum 746177
+[PreviewModule] tick 9900 checksum 687217
+[PreviewModule] tick 10000 checksum 640839
+[PreviewModule] tick 10100 checksum 602098
+[PreviewModule] tick 10200 checksum 559875
+[PreviewModule] tick 10300 checksum 537450
+[PreviewModule] tick 10400 checksum 544966
+[PreviewModule] tick 10500 checksum 556101
+[PreviewModule] tick 10600 checksum 567381
+[PreviewModule] tick 10700 checksum 603020
+[PreviewModule] tick 10800 checksum 657478
+[PreviewModule] tick 10900 checksum 711410
+[PreviewModule] tick 11000 checksum 736528
+[PreviewModule] tick 11100 checksum 678218
+[PreviewModule] tick 11200 checksum 635024
+[PreviewModule] tick 11300 checksum 595008
+[PreviewModule] tick 11400 checksum 554077
+[PreviewModule] tick 11500 checksum 536481
+[PreviewModule] tick 11600 checksum 547344
+[PreviewModule] tick 11700 checksum 557138
+[PreviewModule] tick 11800 checksum 571567
+[PreviewModule] tick 11900 checksum 611161
+[PreviewModule] tick 12000 checksum 666865
+[PreviewModule] tick 12100 checksum 720398
+[PreviewModule] tick 12200 checksum 726523
+[PreviewModule] tick 12300 checksum 669327
+[PreviewModule] tick 12400 checksum 628743
+[PreviewModule] tick 12500 checksum 587888
+[PreviewModule] tick 12600 checksum 549325
+[PreviewModule] tick 12700 checksum 536225
+[PreviewModule] tick 12800 checksum 549893
+[PreviewModule] tick 12900 checksum 558382
+[PreviewModule] tick 13000 checksum 576726
+[PreviewModule] tick 13100 checksum 619537
+[PreviewModule] tick 13200 checksum 676029
+[PreviewModule] tick 13300 checksum 729566
+[PreviewModule] tick 13400 checksum 716697
+[PreviewModule] tick 13500 checksum 661261
+[PreviewModule] tick 13600 checksum 622888
+[PreviewModule] tick 13700 checksum 580147
+[PreviewModule] tick 13800 checksum 545302
+[PreviewModule] tick 13900 checksum 537072
+[PreviewModule] tick 14000 checksum 551853
+[PreviewModule] tick 14100 checksum 559426
+[PreviewModule] tick 14200 checksum 582671
+[PreviewModule] tick 14300 checksum 628581
+[PreviewModule] tick 14400 checksum 685114
+[PreviewModule] tick 14500 checksum 739096
+[PreviewModule] tick 14600 checksum 706659
+[PreviewModule] tick 14700 checksum 653534
+[PreviewModule] tick 14800 checksum 615944
+[PreviewModule] tick 14900 checksum 572825
+[PreviewModule] tick 15000 checksum 541596
+[PreviewModule] tick 15100 checksum 539019
+[PreviewModule] tick 15200 checksum 553387
+[PreviewModule] tick 15300 checksum 561067
+[PreviewModule] tick 15400 checksum 588645
+[PreviewModule] tick 15500 checksum 638133
+[PreviewModule] tick 15600 checksum 693724
+[PreviewModule] tick 15700 checksum 749330
+[PreviewModule] tick 15800 checksum 696731
+[PreviewModule] tick 15900 checksum 647196
+[PreviewModule] tick 16000 checksum 609151
+[PreviewModule] tick 16100 checksum 565854
+[PreviewModule] tick 16200 checksum 539120
+[PreviewModule] tick 16300 checksum 542004
+[PreviewModule] tick 16400 checksum 554922
+[PreviewModule] tick 16500 checksum 563640
+[PreviewModule] tick 16600 checksum 595453
+[PreviewModule] tick 16700 checksum 647895
+[PreviewModule] tick 16800 checksum 702396
+[PreviewModule] tick 16900 checksum 746277
+[PreviewModule] tick 17000 checksum 687342
+[PreviewModule] tick 17100 checksum 640920
+[PreviewModule] tick 17200 checksum 602078
+[PreviewModule] tick 17300 checksum 559965
+[PreviewModule] tick 17400 checksum 537240
+[PreviewModule] tick 17500 checksum 545079
+[PreviewModule] tick 17600 checksum 556208
+[PreviewModule] tick 17700 checksum 567386
+[PreviewModule] tick 17800 checksum 602934
+[PreviewModule] tick 17900 checksum 657598
+[PreviewModule] tick 18000 checksum 711310
+[PreviewModule] tick 18100 checksum 736518
+[PreviewModule] tick 18200 checksum 678190
+[PreviewModule] tick 18300 checksum 634944
+[PreviewModule] tick 18400 checksum 595298
+[PreviewModule] tick 18500 checksum 554180
+[PreviewModule] tick 18600 checksum 536471
+[PreviewModule] tick 18700 checksum 547364
+[PreviewModule] tick 18800 checksum 557148
+[PreviewModule] tick 18900 checksum 571567
+[PreviewModule] tick 19000 checksum 611071
+[PreviewModule] tick 19100 checksum 666795
+[PreviewModule] tick 19200 checksum 720318
+[PreviewModule] tick 19300 checksum 726613
+[PreviewModule] tick 19400 checksum 669417
+[PreviewModule] tick 19500 checksum 628753
+[PreviewModule] tick 19600 checksum 587788
+[PreviewModule] tick 19700 checksum 549115
+[PreviewModule] tick 19800 checksum 536115
+[PreviewModule] tick 19900 checksum 549903
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 19960 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=1
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=1
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=1
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x8x1
+[SineEffect] setup freq=1 amp=1
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[PreviewModule] setup
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=PreviewModule tick=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[SineEffect] setup freq=1 amp=255
+[SineEffect] setup freq=7 amp=200
+[SineEffect] teardown
+[EffectsLayer] setup 4x4x1
+[BrightnessModifier] setup freq=2
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[EffectsLayer] setup 8x4x1
+[EffectsLayer] teardown
+[EffectsLayer] setup 8x4x1
+[DriverLayer] setup 8x4x1 with 1 source(s)
+[DriverLayer] teardown
+[EffectsLayer] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SystemStatus] setup
+[SystemStatus] teardown
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[DriverLayer] setup 4x4x1 with 0 source(s)
+[DriverLayer] teardown
+[EffectsLayer] setup 10x10x10
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 16x16x1 with 1 source(s)
+[SineEffect] teardown
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 8x8x1 with 1 source(s)
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 12x8x1 with 1 source(s)
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 16x16x1 with 1 source(s)
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 16x16x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 16x16x1 with 1 source(s)
+[SineEffect] teardown
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=380900
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=PreviewModule tick=1 checksum=617112
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=380900
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392400
+HEALTH module=PreviewModule tick=1 checksum=539472
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=380900
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392400
+HEALTH module=PreviewModule tick=1 checksum=539472
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=5 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=381100
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392400
+HEALTH module=PreviewModule tick=1 checksum=613692
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=3 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=381100
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
+HEALTH module=PreviewModule tick=1 checksum=541642
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=3 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=381100
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
+HEALTH module=PreviewModule tick=1 checksum=541642
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 1 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=3 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=381100
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
+HEALTH module=PreviewModule tick=1 checksum=541642
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SystemStatus] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null},{"id":"sysinfo_extra","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='sysinfo_extra' type='SystemStatusModule' parent=''
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 2 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state state/sysinfo_extra.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"sine1","type":"SineEffectModule","core":1,"parent_id":"producer1","props":{"frequency":1,"amplitude":255},"inputs":{"layer":"producer1"}},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null},{"id":"sysinfo_extra","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
+[ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json -> {"frequency":2}
+[ModuleManager] state state/preview1.json -> {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json -> {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=3 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup
+[SystemStatus] setup
+HEALTH module=SineEffect tick=1 checksum=381100
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
+HEALTH module=PreviewModule tick=1 checksum=541642
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[SineEffect] teardown
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] removed module id='sine1'
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[PreviewModule] teardown after 2 ticks
+[DriverLayer] teardown
+[SystemStatus] teardown
+[ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/brightness1.json <- {"frequency":2}
+[ModuleManager] state state/preview1.json <- {"logEveryN":100}
+[ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"reboot":false}
+[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"producer2","type":"EffectsLayer","core":1,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"parent_id":"consumer1","props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
+===============================================================================
+[doctest] test cases:  205 |  205 passed | 0 failed | 0 skipped
+[doctest] assertions: 1002 | 1002 passed | 0 failed |
+[doctest] Status: SUCCESS!
+[JsonReporter] wrote deploy/test/test-results.json (205 total, 205 passed, 0 failed)
+[doctest] test cases:  205 | 205 passed | 0 failed | 0 skipped
+[doctest] assertions: 1002 | 1002 passed | 0 failed |
+[doctest] Status: SUCCESS!
