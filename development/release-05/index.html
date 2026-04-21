@@ -1,0 +1,4424 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cross-platform, open-source runtime for modular, loop-driven processes">
+      
+      
+        <meta name="author" content="MoonModules">
+      
+      
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/development/release-05/">
+      
+      
+        <link rel="prev" href="../release-04/">
+      
+      
+        <link rel="next" href="../moonlight-scope/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Release 5 — OTA, Platform Reach, Library - projectMM</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#release-5-ota-platform-reach-and-library-packaging" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            projectMM
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Release 5 — OTA, Platform Reach, Library
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ewowi/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ewowi/projectMM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../why-project-mm/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Why projectMM?
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../user-guide/getting-started/" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../status/deploy-summary/" class="md-tabs__link">
+          
+  
+  
+  Status
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../developer-guide/architecture/" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    projectMM
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ewowi/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ewowi/projectMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../why-project-mm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why projectMM?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_2" id="__nav_3_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Core
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/core/stateful-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/core/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/core/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_3" id="__nav_3_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Layers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layers/effects-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EffectsLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layers/driver-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DriverLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_4" id="__nav_3_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layouts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Layouts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/grid-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GridLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_5" id="__nav_3_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Effects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Effects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/ripples-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RipplesEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/lines-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LinesEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/game-of-life-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GameOfLifeEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/noise-effect-2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NoiseEffect2D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/distortion-waves-2d-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DistortionWaves2DEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/artnet-in-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetInModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_6" id="__nav_3_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modifiers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modifiers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/brightness-mod-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BrightnessModifierModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_7" id="__nav_3_3_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drivers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Drivers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/drivers/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/drivers/artnet-out-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetOutModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_8" id="__nav_3_3_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system/tasks-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TasksModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system/file-manager-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FileManagerModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3_9" id="__nav_3_3_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_3_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Network
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/network/network-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetworkModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/network/wifi-sta-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WifiStaModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/network/wifi-ap-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WifiApModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/network/ethernet-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EthernetModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/network/device-discovery-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DeviceDiscoveryModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Status
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../status/deploy-summary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../status/test-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unit Test Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/pal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform Abstraction Layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/add-a-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use as a Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Hierarchical, and Network-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 — Platform Reach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 — OTA, Platform Reach, Library
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 — OTA, Platform Reach, Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#release-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Overview
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Release Overview">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-was-delivered-in-release-4-build-on-this" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was delivered in Release 4 — build on this
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-release-5-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Release 5 addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1 — FirmwareUpdateModule (OTA)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1 — FirmwareUpdateModule (OTA)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-it-was-deferred-from-release-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it was deferred from Release 4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-a-pal-ota-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — PAL OTA functions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-http-upload-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — HTTP upload endpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-firmwareupdatemodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — FirmwareUpdateModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-frontend-file-picker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — Frontend file picker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-e-hardware-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part E — Hardware verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — Rough Ideas + ESP32-P4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — Rough Ideas + ESP32-P4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 3 — PPA Accelerated Blending
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 3 — PPA Accelerated Blending">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 4 — Windows Build + CI + Release Binary
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 4 — Windows Build + CI + Release Binary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 5 — projectMM as a Domain-Independent Library
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 5 — projectMM as a Domain-Independent Library">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 6 — Table Control Type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 6 — Table Control Type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-a-new-control-type-rather-than-a-frontend-workaround" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why a new control type rather than a frontend workaround
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-a-table-control-type-in-the-frontend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — "table" control type in the frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-addtablecontrol-in-statefulmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — addTableControl() in StatefulModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-update-tasksmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — Update TasksModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-update-filemanagermodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — Update FileManagerModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-e-update-devicediscoverymodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part E — Update DeviceDiscoveryModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-5-backlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 5 Backlog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoonLight Scope (original R3–R10)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MoonLight Scope (original R3–R10)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 (original) — Pixel Pipeline Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 (original) — 2D Effects and Layered Composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 (original) — Modifiers and 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 (original) — Parallel Drivers and Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 7 (original) — Network Protocols and Multi-Device
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 8 (original) — Audio-Reactive and Live Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 9 (original) — DMX and Professional Lighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../moonlight-scope/release-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 10 (original) — Operator UX and System Quality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#release-overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release Overview
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Release Overview">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-was-delivered-in-release-4-build-on-this" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was delivered in Release 4 — build on this
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-release-5-addresses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Release 5 addresses
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprints" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprints
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 1 — FirmwareUpdateModule (OTA)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 1 — FirmwareUpdateModule (OTA)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-it-was-deferred-from-release-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why it was deferred from Release 4
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-a-pal-ota-functions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — PAL OTA functions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-http-upload-endpoint" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — HTTP upload endpoint
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-firmwareupdatemodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — FirmwareUpdateModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-frontend-file-picker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — Frontend file picker
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-e-hardware-verification" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part E — Hardware verification
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2 — Rough Ideas + ESP32-P4
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2 — Rough Ideas + ESP32-P4">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 3 — PPA Accelerated Blending
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 3 — PPA Accelerated Blending">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 4 — Windows Build + CI + Release Binary
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 4 — Windows Build + CI + Release Binary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 5 — projectMM as a Domain-Independent Library
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 5 — projectMM as a Domain-Independent Library">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sprint-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 6 — Table Control Type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 6 — Table Control Type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-a-new-control-type-rather-than-a-frontend-workaround" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why a new control type rather than a frontend workaround
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-a-table-control-type-in-the-frontend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — "table" control type in the frontend
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-addtablecontrol-in-statefulmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — addTableControl() in StatefulModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-update-tasksmodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — Update TasksModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-update-filemanagermodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — Update FileManagerModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-e-update-devicediscoverymodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part E — Update DeviceDiscoveryModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#release-5-backlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Release 5 Backlog
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="release-5-ota-platform-reach-and-library-packaging">Release 5 — OTA, Platform Reach, and Library Packaging<a class="headerlink" href="#release-5-ota-platform-reach-and-library-packaging" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Theme:</strong> Release 5 completes what Release 4 deferred: OTA firmware update, Windows native build, PPA hardware acceleration, ESP32-P4 support, and projectMM as an importable library for FastLED and other domain consumers.</p>
+</blockquote>
+<hr />
+<h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
+<h3 id="what-was-delivered-in-release-4-build-on-this">What was delivered in Release 4 — build on this<a class="headerlink" href="#what-was-delivered-in-release-4-build-on-this" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Strength</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PAL v1</td>
+<td>Zero <code>#ifdef ARDUINO</code> in modules; all platform calls route through <code>pal::</code></td>
+</tr>
+<tr>
+<td>PSRAM pixel buffers</td>
+<td>Full 16×16+ grids without exhausting internal RAM</td>
+</tr>
+<tr>
+<td>Dual-core dispatch</td>
+<td>Effects on Core 0, drivers on Core 1 via binary semaphore</td>
+</tr>
+<tr>
+<td>Art-Net in/out</td>
+<td>Two-device live test passing; broadcast delivery ratio measured</td>
+</tr>
+<tr>
+<td>Optional system modules</td>
+<td>TasksModule and FileManagerModule loadable at runtime</td>
+</tr>
+<tr>
+<td>Test classification</td>
+<td>smoke / format / behavioral / integration badges in test-results.md</td>
+</tr>
+<tr>
+<td><code>library.json</code></td>
+<td>PlatformIO can resolve projectMM as a dependency (Sprint 3)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-release-5-addresses">What Release 5 addresses<a class="headerlink" href="#what-release-5-addresses" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Sprint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No OTA update path; firmware update requires USB cable</td>
+<td>Sprint 1 (FirmwareUpdateModule)</td>
+</tr>
+<tr>
+<td>Rough ideas unexplored; no ESP32-P4 support</td>
+<td>Sprint 2 (Rough ideas + P4)</td>
+</tr>
+<tr>
+<td>Software blend loop bottleneck on S3/P4</td>
+<td>Sprint 3 (PPA accelerated blending)</td>
+</tr>
+<tr>
+<td>No Windows build or CI; macOS-only release binary</td>
+<td>Sprint 4 (Windows build)</td>
+</tr>
+<tr>
+<td>No clean library entry point; no FastLED adapter</td>
+<td>Sprint 5 (Library packaging)</td>
+</tr>
+<tr>
+<td>Tasks, files, and devices show as raw text; no table rendering</td>
+<td>Sprint 6 (Table control type)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sprints">Sprints<a class="headerlink" href="#sprints" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Sprint</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#sprint-1">Sprint 1</a></td>
+<td>OTA firmware update: PAL OTA functions + FirmwareUpdateModule + file-picker UI</td>
+</tr>
+<tr>
+<td><a href="#sprint-2">Sprint 2</a></td>
+<td>Rough ideas + ESP32-P4 target</td>
+</tr>
+<tr>
+<td><a href="#sprint-3">Sprint 3</a></td>
+<td>PPA accelerated blending (ESP32-S3/P4)</td>
+</tr>
+<tr>
+<td><a href="#sprint-4">Sprint 4</a></td>
+<td>Windows build + CI + release binary</td>
+</tr>
+<tr>
+<td><a href="#sprint-5">Sprint 5</a></td>
+<td>projectMM as a domain-independent library (FastLED first use case)</td>
+</tr>
+<tr>
+<td><a href="#sprint-6">Sprint 6</a></td>
+<td>Table control type: structured display for tasks, files, and devices</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="sprint-1">Sprint 1 — FirmwareUpdateModule (OTA)<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
+<h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> let an operator upload new firmware to an ESP32 through the web UI without a USB cable. This was Part A of Release 4 Sprint 7; it was deferred because binary HTTP upload, <code>Update.h</code>, and hardware-in-the-loop verification were not yet in place. This sprint addresses all three.</p>
+<h4 id="why-it-was-deferred-from-release-4">Why it was deferred from Release 4<a class="headerlink" href="#why-it-was-deferred-from-release-4" title="Permanent link">&para;</a></h4>
+<p>The prerequisites that were missing:</p>
+<ol>
+<li><strong>Binary HTTP POST.</strong> The HTTP server (<code>cpp-httplib</code>) can handle raw body uploads, but the route handler and size limits were not wired. This is a one-time addition to the server setup.</li>
+<li><strong><code>Update.h</code> / ESP-IDF OTA.</strong> The Arduino OTA API requires running on real ESP32 hardware; there is no PC equivalent. CI cannot verify OTA without a hardware-in-the-loop runner. A PC stub returning <code>true</code> lets unit tests pass, but end-to-end verification requires a physical device.</li>
+<li><strong>File picker UI.</strong> <code>&lt;input type="file"&gt;</code> + XHR upload with progress events was not in the frontend. Adding it is straightforward but was not prioritised.</li>
+<li><strong>Progress reporting.</strong> The module needs to push upload progress (0-100%) to the frontend; WebSocket push is the natural path, but the upload handler and the WebSocket path run in different threads, requiring careful synchronisation.</li>
+</ol>
+<p>Release 5 Sprint 1 addresses all four. OTA is less complex here than in Release 4 because the binary HTTP handler pattern is now better understood (see Sprint 4 Windows work which exercises multipart handling), and the WebSocket thread model is stable.</p>
+<h4 id="part-a-pal-ota-functions">Part A — PAL OTA functions<a class="headerlink" href="#part-a-pal-ota-functions" title="Permanent link">&para;</a></h4>
+<p>Add to <code>src/pal/Pal.h</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Arduino</th>
+<th>IDF stub</th>
+<th>PC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pal::ota_begin(size_t total)</code></td>
+<td><code>Update.begin(total)</code></td>
+<td>stub returns false</td>
+<td>stub returns true (dry-run)</td>
+</tr>
+<tr>
+<td><code>pal::ota_write(const uint8_t* buf, size_t len)</code></td>
+<td><code>Update.write(buf, len)</code></td>
+<td>stub</td>
+<td>memcpy to /dev/null</td>
+</tr>
+<tr>
+<td><code>pal::ota_end()</code></td>
+<td><code>Update.end()</code> + <code>esp_restart()</code></td>
+<td>stub</td>
+<td>stub</td>
+</tr>
+<tr>
+<td><code>pal::ota_error()</code></td>
+<td><code>Update.getError()</code> as string</td>
+<td><code>""</code></td>
+<td><code>""</code></td>
+</tr>
+</tbody>
+</table>
+<p>All four functions follow the existing three-way platform switch in <code>Pal.h</code>. On PC, <code>ota_begin</code> / <code>ota_end</code> return true (allowing dry-run unit tests); <code>ota_write</code> silently discards bytes.</p>
+<h4 id="part-b-http-upload-endpoint">Part B — HTTP upload endpoint<a class="headerlink" href="#part-b-http-upload-endpoint" title="Permanent link">&para;</a></h4>
+<p>Add <code>POST /api/firmware</code> to the server. The handler:</p>
+<ol>
+<li>Reads <code>Content-Length</code> to call <code>pal::ota_begin(total)</code>.</li>
+<li>Streams the body in chunks, calling <code>pal::ota_write(chunk, len)</code> per chunk and updating <code>progress_</code> in the module state.</li>
+<li>On completion calls <code>pal::ota_end()</code>.</li>
+<li>Returns <code>200 OK</code> with <code>{"status":"ok"}</code> or <code>{"error":"..."}</code>.</li>
+</ol>
+<p>The handler runs in the HTTP thread (Core 0 on ESP32). It updates <code>progress_</code> atomically — <code>FirmwareUpdateModule::loop1s()</code> reads it and pushes a WebSocket update each second.</p>
+<h4 id="part-c-firmwareupdatemodule">Part C — FirmwareUpdateModule<a class="headerlink" href="#part-c-firmwareupdatemodule" title="Permanent link">&para;</a></h4>
+<p>New module at <code>src/modules/system/FirmwareUpdateModule.h</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>progress</code></td>
+<td><code>progress</code> (0-100)</td>
+<td>Upload progress percentage</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>display</code></td>
+<td>Current status: <code>idle</code>, <code>uploading</code>, <code>rebooting</code>, or <code>error: &lt;msg&gt;</code></td>
+</tr>
+<tr>
+<td><code>upload_size_kb</code></td>
+<td><code>display</code></td>
+<td>Total firmware size of the current/last upload (KB)</td>
+</tr>
+</tbody>
+</table>
+<p>No user-facing buttons — the upload is triggered entirely from the file picker. The module exposes state only.</p>
+<h4 id="part-d-frontend-file-picker">Part D — Frontend file picker<a class="headerlink" href="#part-d-frontend-file-picker" title="Permanent link">&para;</a></h4>
+<p>Add to the module card rendering when <code>ctrl.type === 'firmware_upload'</code> (a new virtual control type the module advertises via a sentinel in its schema). The frontend renders:</p>
+<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">&quot;file&quot;</span> <span class="na">accept</span><span class="o">=</span><span class="s">&quot;.bin&quot;</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">button</span><span class="p">&gt;</span>Upload<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
+<span class="p">&lt;</span><span class="nt">progress</span> <span class="na">value</span><span class="o">=</span><span class="s">&quot;0&quot;</span> <span class="na">max</span><span class="o">=</span><span class="s">&quot;100&quot;</span><span class="p">&gt;&lt;/</span><span class="nt">progress</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>On button click: read the file, POST to <code>/api/firmware</code> with <code>Content-Type: application/octet-stream</code>, track <code>xhr.upload.onprogress</code>, update the progress bar. On completion, poll <code>GET /api/modules/&lt;id&gt;</code> until <code>status</code> changes from <code>uploading</code>.</p>
+<p>If this virtual control type adds too much complexity to the frontend, fall back to a standalone <code>/update</code> HTML page (same approach as ESPAsyncWebServer's built-in OTA page).</p>
+<h4 id="part-e-hardware-verification">Part E — Hardware verification<a class="headerlink" href="#part-e-hardware-verification" title="Permanent link">&para;</a></h4>
+<p>The sprint is not complete until a real ESP32 has been OTA-flashed through the UI:</p>
+<ol>
+<li>Build firmware for <code>esp32s3_n16r8</code>, noting the firmware version.</li>
+<li>Increment <code>APP_VERSION</code>, build a new <code>.bin</code>.</li>
+<li>Open the web UI on the device, add <code>FirmwareUpdateModule</code>, select the <code>.bin</code> file.</li>
+<li>Confirm the device reboots, <code>SystemStatusModule.firmware_version</code> shows the new version.</li>
+<li>Capture the serial log showing <code>[pal] OTA complete</code> before reboot.</li>
+</ol>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>pal::ota_begin/write/end/error</code> compile on Arduino + PC (IDF stub compiles)</li>
+<li><code>POST /api/firmware</code> accepts a binary stream; returns <code>{"status":"ok"}</code> on PC dry-run</li>
+<li><code>FirmwareUpdateModule</code> registered, loadable, schema has <code>progress</code> + <code>status</code> controls</li>
+<li>Frontend renders file picker for <code>firmware_upload</code> sentinel or standalone <code>/update</code> page</li>
+<li>Hardware test: ESP32-S3-N16R8 OTA-flashed and rebooted; firmware version confirmed updated</li>
+<li>Unit test: dry-run on PC — <code>ota_begin(1024)</code> + 16 × <code>ota_write(64B)</code> + <code>ota_end()</code> returns true, no crash</li>
+</ul>
+<h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-2">Sprint 2 — Rough Ideas + ESP32-P4<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>Moved from <a href="../release-04/">Release 4 Sprint 10</a>.</p>
+</blockquote>
+<h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> explore two rough ideas and land ESP32-P4 as a third supported hardware target. With PAL v1 in place (R4 Sprint 1), adding P4 is mostly a CI job addition.</p>
+<p><strong>Rough Idea A — Per-sprint progress indicator.</strong> Each sprint gets a visual summary of visible (user-facing) vs. invisible (refactor/test) improvements. Evaluate whether this adds navigational value in the release docs; implement if yes.</p>
+<p><strong>Rough Idea B — Per-module WebGL window.</strong> Each module card could embed a miniature WebGL preview showing only that module's pixel output before compositing. Investigate feasibility (canvas per card vs. shared canvas with module selector); prototype if feasible.</p>
+<p><strong>ESP32-P4.</strong> Add <code>[env:esp32p4]</code> to <code>platformio.ini</code>. Key difference from S3: no onboard WiFi — <code>NetworkModule</code> shows <code>"not available"</code> rather than crashing (PAL isolates the capability check). Add <code>esp32p4</code> CI compile job.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>Each rough idea has a written feasibility note; at least one ships as a feature or is promoted to backlog with rationale</li>
+<li><code>[env:esp32p4]</code> compiles cleanly; CI job green</li>
+<li><code>NetworkModule</code> degrades gracefully on P4</li>
+</ul>
+<h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-3">Sprint 3 — PPA Accelerated Blending<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>Moved from <a href="../release-04/">Release 4 Sprint 11</a>.</p>
+</blockquote>
+<h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> replace the software saturating-ADD blend loop in <code>DriverLayer</code> with the ESP32-S3/P4 Pixel Processing Accelerator (PPA), and lay the PAL foundation so future PPA operations (fill, SRM) follow the same pattern.</p>
+<p><strong>Background (from hardware experience):</strong> The PPA exposes three hardware operations: Fill (2D-aware DMA memset), SRM (Scale/Rotate/Mirror), and Blend (alpha-compositing). Each operation requires a registered client handle. The key performance rules are: register handles once at boot in a global and never deregister them (teardown/re-register on every frame causes measurable slowdown and potential memory fragmentation). Each FreeRTOS task should register its own client. On PC and on <code>esp32dev</code> (no PPA hardware) all calls are no-ops or software fallbacks.</p>
+<p><strong>Part A — PAL PPA foundation.</strong> Add <code>pal::ppa_blend_handle</code> and <code>pal::ppa_fill_handle</code> as process-global handles. On ESP32-S3/P4: registered with <code>ppa_register_client()</code> in <code>pal::init()</code>, never deregistered. On PC/esp32dev: empty stubs. Add <code>pal::ppa_blend(src_a, src_b, dst, w, h)</code> and <code>pal::ppa_fill(dst, color, w, h)</code> helpers that dispatch to hardware or fall back to software.</p>
+<p><strong>Part B — DriverLayer uses PPA Blend.</strong> Replace the manual saturating-ADD pixel loop in <code>DriverLayer::loop()</code> with <code>pal::ppa_blend()</code>. For more than two sources, chain calls (blend source 1+2 into a scratch buffer, then blend result with source 3, etc.). The PPA Blend operation requires source and destination pointers to be different when blending two distinct inputs; the PAL wrapper enforces this. Gate the scratch buffer allocation in <code>setup()</code> when more than one source is wired.</p>
+<p><strong>Part C — Blocking vs. non-blocking strategy.</strong> For the current dual-core model (DriverLayer on Core 1 behind a binary semaphore), use blocking PPA calls: the driver task already waits for Core 0 effects, so a synchronous blend is safe and avoids adding a second semaphore. Document the non-blocking option (queue commands, block only on the final gather) in the PAL header for future use when a dedicated PPA task is introduced.</p>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>pal::ppa_blend</code> and <code>pal::ppa_fill</code> compile and link on esp32s3_n16r8 and PC</li>
+<li><code>DriverLayer</code> blend output is pixel-identical to the previous software loop (unit test)</li>
+<li>On ESP32-S3-N16R8: DriverLayer <code>healthReport()</code> reports <code>ppa=1</code>; frame time measured at 16x16x1 vs previous sprint</li>
+<li>Handles registered once at boot; no <code>ppa_unregister_client()</code> calls in normal operation</li>
+</ul>
+<h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-4">Sprint 4 — Windows Build + CI + Release Binary<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>Moved from <a href="../release-04/">Release 4 Sprint 12</a>.</p>
+</blockquote>
+<h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> make projectMM build and run natively on Windows, add a Windows CI job, and publish a Windows binary alongside the macOS one on every release.</p>
+<p><strong>Background.</strong> <code>cpp-httplib</code> (HTTP server) already supports Windows via Winsock2. The two remaining POSIX blockers are <code>WsServer.h</code> (raw TCP sockets: <code>sys/socket.h</code>, <code>unistd.h</code>, <code>fcntl</code>) and <code>Pal.h</code> (UDP sockets: same headers). Both need <code>#ifdef _WIN32</code> guards that swap in <code>winsock2.h</code> equivalents. CMake already works on Windows; it just needs <code>ws2_32</code> linked on Windows.</p>
+<p><strong>Part A — Winsock2 in WsServer.h.</strong> Add <code>#ifdef _WIN32</code> guards replacing:</p>
+<ul>
+<li><code>sys/socket.h</code> / <code>netinet/in.h</code> / <code>arpa/inet.h</code> with <code>winsock2.h</code> + <code>ws2tcpip.h</code></li>
+<li><code>close(fd)</code> with <code>closesocket(fd)</code></li>
+<li><code>fcntl(fd, F_SETFL, O_NONBLOCK)</code> with <code>ioctlsocket(fd, FIONBIO, &amp;mode)</code></li>
+<li><code>recv</code> / <code>send</code> signatures are identical on Windows (same names, different headers)</li>
+<li>Call <code>WSAStartup</code> once in <code>WsServer::begin()</code> and <code>WSACleanup</code> in the destructor</li>
+</ul>
+<p><strong>Part B — Winsock2 in Pal.h (UDP).</strong> Same guard pattern for the PC UDP socket path: replace POSIX includes with Winsock2, <code>close()</code> with <code>closesocket()</code>, <code>fcntl</code> non-blocking with <code>ioctlsocket</code>. <code>WSAStartup</code> is called once per process so coordinate with Part A (call it in a shared PAL init helper).</p>
+<p><strong>Part C — CMakeLists.txt.</strong> Add Windows socket library link:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">if</span><span class="p">(</span><span class="s">WIN32</span><span class="p">)</span>
+<span class="w">    </span><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">core</span><span class="w"> </span><span class="s">PUBLIC</span><span class="w"> </span><span class="s">ws2_32</span><span class="p">)</span>
+<span class="w">    </span><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">projectMM</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">ws2_32</span><span class="p">)</span>
+<span class="nb">endif</span><span class="p">()</span>
+</code></pre></div>
+<p><strong>Part D — Python deploy scripts.</strong> <code>deploy/build.py</code>, <code>deploy/unittest.py</code>, and <code>deploy/run.py</code> reference binary paths without <code>.exe</code>. Add a helper to <code>deploy/_lib.py</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">exe</span><span class="p">(</span><span class="n">name</span><span class="p">):</span> <span class="k">return</span> <span class="n">name</span> <span class="o">+</span> <span class="p">(</span><span class="s2">&quot;.exe&quot;</span> <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">&quot;win32&quot;</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+</code></pre></div>
+<p>Use it wherever a built binary is invoked.</p>
+<p><strong>Part E — CI and release workflow.</strong></p>
+<ul>
+<li>Add <code>windows-latest</code> job to <code>ci.yml</code> (CMake configure, build, test) mirroring the existing macOS job.</li>
+<li>Add <code>build-pc-windows</code> job to <code>release.yml</code> that produces <code>projectMM-pc-windows.zip</code> (zipped <code>.exe</code>) and uploads it alongside the macOS and ESP32 artifacts.</li>
+</ul>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>cmake -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build</code> succeeds on a Windows machine or <code>windows-latest</code> CI runner</li>
+<li>All unit tests pass on Windows</li>
+<li><code>projectMM.exe</code> starts, serves the UI on port 80, and responds to <code>GET /api/modules</code></li>
+<li>CI <code>windows-latest</code> job green</li>
+<li><code>release.yml</code> uploads <code>projectMM-pc-windows.zip</code> on tag push</li>
+</ul>
+<h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-5">Sprint 5 — projectMM as a Domain-Independent Library<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>Moved from <a href="../release-04/">Release 4 Sprint 13</a>.</p>
+</blockquote>
+<h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> make projectMM importable as a PlatformIO (and CMake) library so downstream projects can add it as a dependency and get WiFi, web UI, WebSocket, system monitoring, module lifecycle, and the pixel pipeline for free, without forking the repo. The primary use case is a FastLED developer who writes one-off scripts and wants to add projectMM to get a ready-made management layer around their effects.</p>
+<p><strong>Background.</strong> <code>library.json</code> was added in R4 Sprint 3 so that PlatformIO can resolve projectMM as a library. That is a necessary first step but not sufficient: a library consumer still has no clean entry point, cannot replace the default module registrations with their own, and has no FastLED bridge to connect their existing <code>leds[]</code> arrays to the pixel pipeline. This sprint addresses all three gaps.</p>
+<p><strong>Design principle.</strong> projectMM stays domain-agnostic at the core: <code>Module</code>, <code>StatefulModule</code>, <code>Scheduler</code>, <code>ModuleManager</code>, PAL, and the pixel pipeline contain no LED-specific logic. The FastLED integration lives in a thin optional adapter layer (<code>src/adapters/fastled/</code>) that a consumer can include or ignore. The same adapter pattern applies to future domains (MIDI, servo, audio).</p>
+<hr />
+<p><strong>Part A — Replaceable module registrations.</strong></p>
+<p>Currently <code>src/modules/ModuleRegistrations.cpp</code> contains all <code>REGISTER_MODULE()</code> calls and is compiled into the library. A consumer who wants only their own modules would pull in all of projectMM's built-in types too, and cannot override the list without modifying the library source.</p>
+<p>Fix: split registrations into two layers:</p>
+<ol>
+<li><code>src/core/CoreRegistrations.cpp</code> — registers only the infrastructure modules that are always needed: <code>ModuleManager</code>, <code>NetworkModule</code>, <code>SystemStatusModule</code>, <code>DeviceDiscovery</code>. Compiled into the <code>core</code> static library target.</li>
+<li><code>src/modules/ModuleRegistrations.cpp</code> — registers the domain modules (effects, layers, drivers). Kept as a separate compilation unit that a consumer can <strong>replace</strong> by providing their own <code>ModuleRegistrations.cpp</code> in their project with <code>srcFilter</code> in <code>library.json</code> or via CMake <code>EXCLUDE_FROM_BUILD</code>.</li>
+</ol>
+<p>A consumer project then has:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// my_registrations.cpp</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/TypeRegistry.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;MyFastLEDEffect.h&quot;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">registerModules</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">MyFastLEDEffect</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// only what I need</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>main.cpp</code> calls <code>registerModules()</code> before <code>embeddedSetup()</code>, so the registry is populated before <code>ModuleManager</code> first reads <code>modulemanager.json</code>.</p>
+<hr />
+<p><strong>Part B — <code>FastLEDEffect</code> adapter base class.</strong></p>
+<p>A new header <code>src/adapters/fastled/FastLEDEffect.h</code> that bridges projectMM's pixel pipeline with FastLED's <code>CRGB leds[]</code> array. Subclassing it gives the FastLED developer a familiar <code>draw()</code> method with direct <code>leds[]</code> access, while projectMM handles double-buffering, <code>setup()</code> / <code>teardown()</code>, timing, and UI controls.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// src/adapters/fastled/FastLEDEffect.h</span>
+<span class="cp">#pragma once</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;FastLED.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/StatefulModule.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;modules/layers/EffectsLayer.h&quot;</span>
+
+<span class="c1">// Base class for FastLED effects integrated into the projectMM pipeline.</span>
+<span class="c1">// Subclass this, implement draw(), and register with REGISTER_MODULE.</span>
+<span class="c1">// The leds[] array is sized to match the parent EffectsLayer on setup().</span>
+<span class="k">template</span><span class="o">&lt;</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">256</span><span class="o">&gt;</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">FastLEDEffect</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">category</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;effect&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;layer&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">EffectsLayer</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">src</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setup</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">layer_</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">width</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">height</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">depth</span><span class="p">()</span>
+<span class="w">                          </span><span class="o">:</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">numLeds_</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="p">)</span><span class="w"> </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="p">;</span>
+<span class="w">        </span><span class="n">FastLED</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loop</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">layer_</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="n">draw</span><span class="p">();</span>
+<span class="w">        </span><span class="n">Channel</span><span class="o">*</span><span class="w"> </span><span class="n">ch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">acquireWriteBuffer</span><span class="p">();</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">numLeds_</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ch</span><span class="o">-&gt;</span><span class="n">pixels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">r</span><span class="p">;</span>
+<span class="w">            </span><span class="n">ch</span><span class="o">-&gt;</span><span class="n">pixels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">g</span><span class="p">;</span>
+<span class="w">            </span><span class="n">ch</span><span class="o">-&gt;</span><span class="n">pixels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">b</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">teardown</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">protected</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">draw</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">CRGB</span><span class="w">      </span><span class="n">leds</span><span class="p">[</span><span class="n">MAX_LEDS</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w">  </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">    </span><span class="n">EffectsLayer</span><span class="o">*</span><span class="w"> </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Key decisions:
+- <code>MAX_LEDS</code> template parameter keeps the <code>leds[]</code> array on the stack (no heap allocation in <code>loop()</code>).
+- The copy from <code>leds[]</code> to the pixel buffer happens once per <code>loop()</code> call (after <code>draw()</code> returns).
+- <code>EffectsLayer::publish()</code> is called by <code>EffectsLayer::runLoop()</code> after all children finish — the adapter does not call it directly.</p>
+<hr />
+<p><strong>Part C — Example project: <code>examples/fastled_rainbow/</code>.</strong></p>
+<p>A minimal self-contained PlatformIO project demonstrating the full integration:</p>
+<div class="highlight"><pre><span></span><code>examples/fastled_rainbow/
+  platformio.ini        — depends on projectMM (local path or registry) + FastLED
+  src/
+    main.cpp            — calls embeddedSetup() / embeddedLoop(); no other setup
+    MyRainbowEffect.h   — subclasses FastLEDEffect, implements draw() with fill_rainbow
+    ModuleRegistrations.cpp  — registers only MyRainbowEffect + infrastructure
+    modulemanager.json  — pre-wired pipeline
+</code></pre></div>
+<hr />
+<p><strong>Part D — <code>library.json</code> and <code>CMakeLists.txt</code> library target.</strong></p>
+<p>Extend <code>library.json</code> to expose only the public headers (no <code>src/main.cpp</code>, no <code>src/modules/ModuleRegistrations.cpp</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;projectMM&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.3.0&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;frameworks&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;arduino&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;platforms&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;espressif32&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;build&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;srcDir&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;src&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;srcFilter&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;+&lt;**/*&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-&lt;main.cpp&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-&lt;modules/ModuleRegistrations.cpp&gt;&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;dependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;bblanchon/ArduinoJson&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^7&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;ESP32Async/ESPAsyncWebServer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.10.3&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>For CMake (PC / Raspberry Pi): add a <code>projectMMLib</code> CMake target that excludes <code>ModuleRegistrations.cpp</code> and <code>main.cpp</code>.</p>
+<hr />
+<p><strong>Part E — Documentation.</strong></p>
+<p>Update <code>docs/developer-guide/library.md</code>:</p>
+<ul>
+<li>Step-by-step guide: add the dependency, write a <code>ModuleRegistrations.cpp</code>, write an effect, wire a pipeline.</li>
+<li>FastLED quick-start: reproduce the <code>examples/fastled_rainbow/</code> walkthrough.</li>
+<li>Domain-independence note: the adapter pattern (<code>src/adapters/</code>) is how any third-party library plugs in.</li>
+<li>API stability policy: <code>src/core/</code> headers are the stable public API.</li>
+</ul>
+<hr />
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>library.json</code> excludes <code>ModuleRegistrations.cpp</code>; a consumer project that provides its own compiles without duplicate-symbol errors</li>
+<li><code>FastLEDEffect&lt;N&gt;</code> base class header-only, no FastLED-specific code in <code>src/core/</code></li>
+<li><code>examples/fastled_rainbow/</code> builds cleanly on <code>esp32dev</code> with <code>pio run</code></li>
+<li>FastLED rainbow effect runs end-to-end on hardware: pixels visible in the web UI preview</li>
+<li><code>docs/developer-guide/library.md</code> covers all four steps</li>
+<li>No changes to any existing tests; new integration test verifies <code>FastLEDEffect</code> copy loop is correct</li>
+</ul>
+<h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-6">Sprint 6 — Table Control Type<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
+<h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> replace the flat-string display in <code>TasksModule</code>, <code>FileManagerModule</code>, and <code>DeviceDiscoveryModule</code> with a proper HTML table rendered by the frontend. Currently all three write a newline-separated formatted string into a <code>display</code> control, which the UI renders as a single text block. Users cannot scan columns, sort rows, or distinguish fields at a glance.</p>
+<h4 id="why-a-new-control-type-rather-than-a-frontend-workaround">Why a new control type rather than a frontend workaround<a class="headerlink" href="#why-a-new-control-type-rather-than-a-frontend-workaround" title="Permanent link">&para;</a></h4>
+<p>Parsing a display string client-side (splitting on <code>\n</code> and whitespace) is fragile and ties the frontend to the exact output format of the PAL functions. A dedicated <code>"table"</code> control type keeps the schema clean: the module declares column names and the frontend owns all rendering decisions (alignment, sorting, row highlighting).</p>
+<hr />
+<h4 id="part-a-table-control-type-in-the-frontend">Part A — <code>"table"</code> control type in the frontend<a class="headerlink" href="#part-a-table-control-type-in-the-frontend" title="Permanent link">&para;</a></h4>
+<p>Add a new branch to <code>buildControl()</code> in <code>src/frontend/index.html</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">ctrl</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;table&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">tbl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">&#39;table&#39;</span><span class="p">);</span>
+<span class="w">    </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;ctrl-table&#39;</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">moduleId</span><span class="p">;</span>
+<span class="w">    </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ctrl</span><span class="p">.</span><span class="nx">key</span><span class="p">;</span>
+<span class="w">    </span><span class="c1">// ctrl.value is a JSON array-of-arrays: first row is headers.</span>
+<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">ctrl</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;[]&#39;</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">rows</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">createTHead</span><span class="p">();</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">hr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">head</span><span class="p">.</span><span class="nx">insertRow</span><span class="p">();</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">h</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">rows</span><span class="p">[</span><span class="mf">0</span><span class="p">])</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">th</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">&#39;th&#39;</span><span class="p">);</span><span class="w"> </span><span class="nx">th</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">h</span><span class="p">;</span><span class="w"> </span><span class="nx">hr</span><span class="p">.</span><span class="nx">appendChild</span><span class="p">(</span><span class="nx">th</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">createTBody</span><span class="p">();</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">rows</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="kd">const</span><span class="w"> </span><span class="nx">tr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">body</span><span class="p">.</span><span class="nx">insertRow</span><span class="p">();</span>
+<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">cell</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">rows</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">td</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tr</span><span class="p">.</span><span class="nx">insertCell</span><span class="p">();</span><span class="w"> </span><span class="nx">td</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">cell</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="nx">row</span><span class="p">.</span><span class="nx">appendChild</span><span class="p">(</span><span class="nx">tbl</span><span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>WebSocket updates for table controls: the existing <code>applyUpdate()</code> path reads <code>ctrl.value</code> — re-parse and re-render the table in place by replacing <code>tbl.innerHTML</code>.</p>
+<p>Add minimal CSS for <code>.ctrl-table</code>: <code>border-collapse: collapse</code>, alternating row background, monospace font for the task/file data.</p>
+<hr />
+<h4 id="part-b-addtablecontrol-in-statefulmodule">Part B — <code>addTableControl()</code> in <code>StatefulModule</code><a class="headerlink" href="#part-b-addtablecontrol-in-statefulmodule" title="Permanent link">&para;</a></h4>
+<p>Add an overload that stores a JSON array-of-arrays in a <code>char[]</code> buffer:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// buf must remain valid for the module&#39;s lifetime (member variable).</span>
+<span class="c1">// maxLen is the buffer capacity including the null terminator.</span>
+<span class="c1">// Schema emits type:&quot;table&quot;; value is a JSON string: [[&quot;col1&quot;,&quot;col2&quot;],[row...],...]</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">addControl</span><span class="p">(</span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">maxLen</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">uiType</span><span class="p">);</span>
+</code></pre></div>
+<p>This already exists as the <code>EditStr</code> overload (<code>"text"</code> / <code>"password"</code> types); <code>"table"</code> reuses the same <code>CtrlType::EditStr</code> storage path but is treated as read-only in <code>setControl()</code> (table values are not writable from outside). No new <code>CtrlType</code> is needed — the <code>uiType</code> string <code>"table"</code> is sufficient for the frontend to distinguish it.</p>
+<hr />
+<h4 id="part-c-update-tasksmodule">Part C — Update <code>TasksModule</code><a class="headerlink" href="#part-c-update-tasksmodule" title="Permanent link">&para;</a></h4>
+<p>Replace the flat <code>task_list_</code> char buffer with a JSON-formatted version. <code>task_list()</code> still writes the raw string internally; <code>TasksModule::loop1s()</code> parses it into JSON:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// loop1s() fragment</span>
+<span class="kt">char</span><span class="w"> </span><span class="n">raw</span><span class="p">[</span><span class="mi">1024</span><span class="p">];</span>
+<span class="n">pal</span><span class="o">::</span><span class="n">task_list</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">raw</span><span class="p">));</span>
+<span class="c1">// Parse raw lines into JSON array-of-arrays</span>
+<span class="n">JsonDocument</span><span class="w"> </span><span class="n">doc</span><span class="p">;</span>
+<span class="n">JsonArray</span><span class="w"> </span><span class="n">arr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">to</span><span class="o">&lt;</span><span class="n">JsonArray</span><span class="o">&gt;</span><span class="p">();</span>
+<span class="n">arr</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">JsonArray</span><span class="p">{});</span><span class="w">  </span><span class="c1">// header row</span>
+<span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Name&quot;</span><span class="p">);</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Core&quot;</span><span class="p">);</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Pri&quot;</span><span class="p">);</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Stack&quot;</span><span class="p">);</span>
+<span class="c1">// ... split raw on &#39;\n&#39;, split each line on whitespace, append rows</span>
+<span class="n">serializeJson</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span><span class="w"> </span><span class="n">taskTable_</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">taskTable_</span><span class="p">));</span>
+</code></pre></div>
+<p>Control registration changes from <code>addControl(taskList_, "tasks", "display")</code> to <code>addControl(taskTable_, sizeof(taskTable_), "tasks", "table")</code>. The <code>task_count_</code> display control remains unchanged.</p>
+<hr />
+<h4 id="part-d-update-filemanagermodule">Part D — Update <code>FileManagerModule</code><a class="headerlink" href="#part-d-update-filemanagermodule" title="Permanent link">&para;</a></h4>
+<p>Same treatment: <code>loop1s()</code> parses the <code>fs_list()</code> output into JSON rows with columns <code>["Filename", "Size"]</code>, stores in a <code>char[]</code> buffer, registered as <code>"table"</code>. The <code>filename</code> text input and <code>delete</code> button are unaffected.</p>
+<hr />
+<h4 id="part-e-update-devicediscoverymodule">Part E — Update <code>DeviceDiscoveryModule</code><a class="headerlink" href="#part-e-update-devicediscoverymodule" title="Permanent link">&para;</a></h4>
+<p><code>DeviceDiscoveryModule</code> currently exposes discovered peers as a display string (or similar flat control). Switch it to a <code>"table"</code> control with columns <code>["Name", "IP", "MAC", "Version"]</code>, populated from the discovery result list in <code>loop1s()</code>.</p>
+<hr />
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>buildControl()</code> handles <code>type === 'table'</code>; renders an HTML table with header row</li>
+<li>WebSocket updates re-render the table in place without full page reload</li>
+<li><code>TasksModule</code> <code>tasks</code> control is <code>"table"</code> type; columns: Name, Core, Pri, Stack</li>
+<li><code>FileManagerModule</code> <code>files</code> control is <code>"table"</code> type; columns: Filename, Size</li>
+<li><code>DeviceDiscoveryModule</code> peer list is <code>"table"</code> type; columns: Name, IP, MAC, Version</li>
+<li>All three modules still pass their existing tests (format tests updated for new type)</li>
+<li>One new behavioral test per module: verifies JSON array structure in the table control value</li>
+</ul>
+<h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="release-5-backlog">Release 5 Backlog<a class="headerlink" href="#release-5-backlog" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>PPA SRM (Scale/Rotate/Mirror).</strong> Hardware-accelerated transform for EffectsLayer outputs. Pick up after Sprint 3 PPA foundation lands.</li>
+<li><strong>PPA dual-task post-processing.</strong> Dedicated PPA core for frame post-processing. Requires Sprint 3 and dual-core concurrency analysis.</li>
+<li><strong>JPEG decoder handle.</strong> Register <code>esp_jpeg_decode_one_picture</code> at boot (same pattern as PPA handles). Prerequisite for image-loading effects.</li>
+<li><strong>Palette system.</strong> <code>PaletteModule</code> with 7 FastLED presets. Pick up alongside modifiers.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

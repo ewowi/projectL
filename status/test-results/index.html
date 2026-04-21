@@ -1516,6 +1516,62 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system/tasks-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TasksModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/system/file-manager-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FileManagerModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2089,6 +2145,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#system-utility-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System Utility Modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#websocket" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2568,6 +2635,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../development/release-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 — OTA, Platform Reach, Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -2582,10 +2677,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
         
           
-          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="0">
             
   
   
@@ -2603,8 +2698,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_6">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3106,6 +3201,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#system-utility-modules" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        System Utility Modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#websocket" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3137,7 +3243,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>236 total | 236 passed | 0 failed</strong> — <em>2026-04-21 22:25</em></p>
+<p><strong>246 total | 246 passed | 0 failed</strong> — <em>2026-04-21 23:05</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3150,17 +3256,17 @@
 <tbody>
 <tr>
 <td><code>smoke</code></td>
-<td>11</td>
+<td>13</td>
 <td>no-crash / lifecycle only</td>
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>33</td>
+<td>37</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>166</td>
+<td>170</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3461,6 +3567,20 @@
 <li>✅ <code>format</code> SystemStatusModule classSize is sizeof(SystemStatusModule)</li>
 <li>✅ <code>format</code> SystemStatusModule healthReport writes non-empty string</li>
 <li>✅ <code>format</code> SystemStatusModule healthReport contains expected keys after loop1s sampling</li>
+</ul>
+<h2 id="system-utility-modules">System Utility Modules<a class="headerlink" href="#system-utility-modules" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>10/10 passed</strong> — <code>test_system_utils.cpp</code></p>
+<ul>
+<li>✅ <code>smoke</code> TasksModule - lifecycle does not crash</li>
+<li>✅ <code>format</code> TasksModule - healthReport format contains task_count=</li>
+<li>✅ <code>format</code> TasksModule - getSchema exposes tasks display and task_count display</li>
+<li>✅ <code>behavioral</code> TasksModule - task_count is non-negative after setup</li>
+<li>✅ <code>smoke</code> FileManagerModule - lifecycle does not crash</li>
+<li>✅ <code>format</code> FileManagerModule - healthReport format contains state_dir= and file_count=</li>
+<li>✅ <code>format</code> FileManagerModule - getSchema exposes files display, filename text, delete button</li>
+<li>✅ <code>behavioral</code> FileManagerModule - delete with empty filename sets error result</li>
+<li>✅ <code>behavioral</code> FileManagerModule - delete nonexistent file sets not-found result</li>
+<li>✅ <code>behavioral</code> FileManagerModule - delete existing file succeeds</li>
 </ul>
 <h2 id="websocket">WebSocket<a class="headerlink" href="#websocket" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>17/17 passed</strong> — <code>test_websocket.cpp</code></p>
