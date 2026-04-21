@@ -2085,6 +2085,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../developer-guide/library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use as a Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developer-guide/api/" class="md-nav__link">
         
   
@@ -2903,7 +2931,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>219 total | 219 passed | 0 failed</strong> — <em>2026-04-21 13:08</em></p>
+<p><strong>222 total | 222 passed | 0 failed</strong> — <em>2026-04-21 14:24</em></p>
 <h2 id="brightness-modifier">Brightness Modifier<a class="headerlink" href="#brightness-modifier" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>8/8 passed</strong> — <code>test_brightness_mod.cpp</code></p>
 <ul>
@@ -3006,7 +3034,7 @@
 <li>✅ integration/D4: binary WS frame header byte and size match pixelSnapshot</li>
 </ul>
 <h2 id="effect-and-driver-layers">Effect and Driver Layers<a class="headerlink" href="#effect-and-driver-layers" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>26/26 passed</strong> — <code>test_layers.cpp</code></p>
+<p>✅ <strong>29/29 passed</strong> — <code>test_layers.cpp</code></p>
 <ul>
 <li>✅ EffectsLayer - zero residue after teardown</li>
 <li>✅ DriverLayer - zero sources produces all-black blend</li>
@@ -3034,6 +3062,9 @@
 <li>✅ DriverLayer preferredCore returns 1</li>
 <li>✅ DriverLayer healthReport contains expected fields</li>
 <li>✅ DriverLayer healthReport reports source count</li>
+<li>✅ StatefulModule timing_ accumulates self loop() time</li>
+<li>✅ StatefulModule parent self-timing excludes child time</li>
+<li>✅ StatefulModule timing resets on runSetup</li>
 </ul>
 <h2 id="memory-and-filesystem">Memory and Filesystem<a class="headerlink" href="#memory-and-filesystem" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_memory_stats.cpp</code></p>

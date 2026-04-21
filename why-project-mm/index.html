@@ -2103,6 +2103,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../developer-guide/library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use as a Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../developer-guide/api/" class="md-nav__link">
         
   
@@ -2944,7 +2972,7 @@
 
 
 <h1 id="why-projectmm">Why projectMM?<a class="headerlink" href="#why-projectmm" title="Permanent link">&para;</a></h1>
-<p>If you have been following the light-controller space for a while, you may know WLED, the popular open-source LED firmware. projectMM descends from that lineage, but it is a clean-sheet rebuild, not a fork. Here is the family tree:</p>
+<p>If you have been following the light-controller space for a while, you may know WLED, the popular open-source LED firmware. projectMM descends from that lineage, but it is <strong>a clean-sheet rebuild !</strong>, not a fork. Here is the family tree:</p>
 <p><strong><a href="https://github.com/Aircoookie/WLED">WLED</a> → <a href="https://github.com/MoonModules/WLED-MM">WLED-MM</a> → <a href="https://github.com/ewowi/StarLight">StarLight</a> → <a href="https://github.com/MoonModules/MoonLight">MoonLight</a> → <a href="https://github.com/ewowi/StarLight">projectMM</a></strong></p>
 <div style="display:flex; gap:1rem; flex-wrap:wrap; align-items:flex-start; margin:1rem 0">
   <figure style="margin:0; text-align:center; flex:1; min-width:120px">
@@ -2979,7 +3007,7 @@
 <hr />
 <h2 id="what-we-learned-from-moonlight">What we learned from MoonLight<a class="headerlink" href="#what-we-learned-from-moonlight" title="Permanent link">&para;</a></h2>
 <h3 id="memory-and-flash-on-classic-esp32">Memory and flash on classic ESP32<a class="headerlink" href="#memory-and-flash-on-classic-esp32" title="Permanent link">&para;</a></h3>
-<p>MoonLight builds on <a href="https://github.com/theelims/ESP32-sveltekit">ESP32-SvelteKit</a>, a polished framework that delivered a great UI and stateful services out of the box. On S3 boards with PSRAM and ample flash it shines, but on classic ESP32 boards (no PSRAM, 4 MB flash) the framework's footprint left little room for effects. Keeping everything running on smaller boards was an ongoing balancing act.</p>
+<p>MoonLight builds on <a href="https://github.com/theelims/ESP32-sveltekit">ESP32-SvelteKit</a>, a polished framework that delivered a great UI and stateful services out of the box. On S3 and P4 boards with PSRAM and ample flash it shines, but on classic ESP32 boards (no PSRAM, 4 MB flash) the framework's footprint left little room for effects and no room for Over-The-Air updates. Keeping everything running on smaller boards was an ongoing balancing act.</p>
 <h3 id="living-with-a-rich-upstream">Living with a rich upstream<a class="headerlink" href="#living-with-a-rich-upstream" title="Permanent link">&para;</a></h3>
 <p>Forking ESP32-SvelteKit gave MoonLight a huge head-start. The trade-off is that diverging from upstream takes ongoing effort: every local change was marked (<code>// 🌙</code>) to survive a rebase, and as of today MoonLight is <strong>1,271 commits ahead</strong> of SvelteKit upstream. Some features (Ethernet, migrate to <a href="https://github.com/ESP32Async/ESPAsyncWebServer">ESP Async WebServer</a>) needed to wait for upstream to add them, or be carefully grafted in. For a project that moves as fast as MoonLight, that cadence became a constraint.</p>
 <figure style="margin:1rem 0; text-align:center">
@@ -3001,8 +3029,8 @@
 <h3 id="unit-and-live-testing-guardrails-first">Unit and Live testing: Guardrails first<a class="headerlink" href="#unit-and-live-testing-guardrails-first" title="Permanent link">&para;</a></h3>
 <p>The test suite is the <strong>primary safety net</strong> for every line of code merged.</p>
 <p>There are two complementary test types:</p>
-<p><strong>Unit tests</strong> run entirely on your PC. They compile the real C++ module code and exercise it directly: state transitions, control wiring, pixel output values, boundary conditions. No hardware required, results in seconds.</p>
-<p><strong>Live tests</strong> run against real devices over the network. A Python script calls the REST API, creates modules, sets props, reads health reports back and verifies the results match expectations. No USB cable needed; the device just needs to be on the same WiFi.</p>
+<p><strong>Unit tests</strong> run entirely on your PC. They compile the real C++ module code and exercise advanced (non trivial) tests directly: module management, state transitions, control wiring, pixel output values, boundary conditions. No hardware required, results in seconds.</p>
+<p><strong>Live tests</strong> run against real devices over the network. A Python script calls the REST API, creates modules, sets props, reads health reports back and verifies the results match expectations. No USB cable needed; the device just needs to be on the same network.</p>
 <p>Current numbers: <strong>219 test cases / 1 035 assertions</strong>, all green.</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Unit test examples</label><label for="__tabbed_1_2">Live test examples</label></div>
 <div class="tabbed-content">
@@ -3034,10 +3062,10 @@
 <p>These tests are the <strong>guardrails for all future development</strong>. If a change breaks something, the test run flags it immediately, whoever (or whatever) introduced it. The codebase is, by design, hard to break silently.</p>
 <h3 id="built-to-work-with-modern-tooling">Built to work with modern tooling<a class="headerlink" href="#built-to-work-with-modern-tooling" title="Permanent link">&para;</a></h3>
 <p>projectMM is designed to be read and extended by anyone: a new contributor, an experienced C++ developer, or a coding assistant. The clear module boundaries, the explicit JSON-driven wiring, and the test suite all serve that goal regardless of your tooling preferences.</p>
-<p><strong>About 99 % of projectMM's code and documentation was written by AI agents.</strong> Not because it is a novelty, but because AI agents are here, they are changing the way software is built, and we want to understand that change from the inside rather than watch it from the outside.</p>
-<p>The approach was inspired by <a href="https://github.com/FastLED/FastLED">FastLED</a> and <a href="https://www.reddit.com/user/ZachVorhies/">Zach Vorhies</a>, the architect of agent-driven development there, who taught us how to use it. Agents were given precise instructions grounded in human ideas and in everything that was learned building MoonLight: the decisions, the dead ends, the retrospectives.</p>
-<p>To structure that work, we use agile concepts: releases, sprints within releases, retrospectives, and a backlog. The <a href="../development/">release pages</a> are the record of what was built, why, and what was learned. They serve a dual purpose: readable development history for humans, and <strong>short-term memory for AI agents</strong> starting a new session. The module reference pages, architecture docs, and standards are the <strong>long-term memory</strong>: the stable knowledge base an agent reads before proposing a change.</p>
-<p>The testing framework is the guardrail that makes this safe. An AI agent can be wrong confidently. The test suite does not care: it catches regressions immediately, whoever or whatever introduced them. Think of it as keeping a highly capable but occasionally overconfident assistant honest: any wrong move is flagged before it reaches hardware.</p>
+<p><strong>About 99 % of projectMM's code and documentation was written by AI agents.</strong> Not because it is a novelty, but because AI agents are here and won't go away, they are changing the way software is built, and we want to understand that change from the inside rather than watch it from the outside.</p>
+<p>The approach was inspired by <a href="https://github.com/FastLED/FastLED">FastLED</a> and <a href="https://www.reddit.com/user/ZachVorhies/">Zach Vorhies</a>, the architect of agent-driven development there, taught us how to use it. Agents were given precise instructions grounded in human ideas and in everything that was learned building MoonLight: the decisions, the dead ends, the retrospectives.</p>
+<p>TWe use agile concepts: releases, sprints within releases, retrospectives, and a backlog. The <a href="../development/">release pages</a> are the record of what was built, why, and what was learned. They serve a dual purpose: readable development history for humans, and <strong>short-term memory for AI agents</strong> starting a new session. The module reference pages, architecture docs, and standards are the <strong>long-term memory</strong>: the stable knowledge base an agent reads before proposing a change.</p>
+<p>The testing framework is the guardrail that makes this safe. An AI agent can be wrong confidently. The test suite does not care: it catches regressions immediately, whoever or whatever introduced them.</p>
 <p>This builds on the AI principles first practiced in MoonLight (<a href="https://moonmodules.org/MoonLight/develop/standardsguidelines/#artificial-intelligence">AI Guidelines</a>): <strong>4EP · Unit tests · Reversible · Attribution · Documentation</strong> and taken further here. MoonLight was where we learned the patterns; projectMM is where we went deep.</p>
 <h3 id="a-fully-automated-device-farm">A fully automated device farm<a class="headerlink" href="#a-fully-automated-device-farm" title="Permanent link">&para;</a></h3>
 <p>The entire deployment lifecycle: build, flash, filesystem upload, WiFi injection, run check, live test and summary report, is scripted in Python and can be driven by a single command:</p>
@@ -3048,7 +3076,7 @@
   <figcaption>Test rack with ESP32 boards, status: build in progress</figcaption>
 </figure>
 
-<p>This makes it practical to maintain a rack of ESP32 boards of different types, all automatically tested on every release. Adding a new board is as simple as plugging in a USB cable and running <code>deploy/devicelist.py</code>.</p>
+<p>This makes it practical to maintain a rack of ESP32 boards of different types, all automatically tested on every release. Adding a new board is as simple as plugging in a USB cable and running <code>deploy/devicelist.py</code>. We started with a standard ESP32-dev, adding S3 automatically changed to codebase to support it. Adding P4 will be done soon and is a real test of the codebase adaptability.</p>
 <p>→ Details: <a href="../developer-guide/deploy/">Deploy Guide</a></p>
 <h3 id="runs-on-pc-not-just-esp32">Runs on PC, not just ESP32<a class="headerlink" href="#runs-on-pc-not-just-esp32" title="Permanent link">&para;</a></h3>
 <p>projectMM runs natively on macOS, Linux, and Windows. This has two immediate benefits:</p>
@@ -3128,6 +3156,14 @@
 <tr>
 <td>Art-Net out</td>
 <td>🔜 Release 4 Sprint 6</td>
+</tr>
+<tr>
+<td>ESP32-P4 support</td>
+<td>🔜 Release 4 Sprint 8</td>
+</tr>
+<tr>
+<td>Windows support</td>
+<td>🔜 Release 4 Sprint 9</td>
 </tr>
 </tbody>
 </table>
