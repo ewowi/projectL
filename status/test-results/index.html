@@ -1112,6 +1112,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/game-of-life-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GameOfLifeEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/noise-effect-2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NoiseEffect2D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/distortion-waves-2d-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DistortionWaves2DEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1777,6 +1861,17 @@
     <span class="md-ellipsis">
       
         Coord3D and Pixel Addressing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test_effects_2dcpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_effects_2d.cpp
       
     </span>
   </a>
@@ -2768,6 +2863,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test_effects_2dcpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_effects_2d.cpp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#health-checks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2931,7 +3037,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>222 total | 222 passed | 0 failed</strong> — <em>2026-04-21 17:46</em></p>
+<p><strong>229 total | 229 passed | 0 failed</strong> — <em>2026-04-21 20:39</em></p>
 <h2 id="brightness-modifier">Brightness Modifier<a class="headerlink" href="#brightness-modifier" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>8/8 passed</strong> — <code>test_brightness_mod.cpp</code></p>
 <ul>
@@ -2984,6 +3090,17 @@
 <li>✅ index_to_coords - flat 2D grid (depth=1)</li>
 <li>✅ index_to_coords - 3D round-trip with coords_to_index</li>
 <li>✅ coords_to_index - matches EffectsLayer pixel layout</li>
+</ul>
+<h2 id="test_effects_2dcpp">test_effects_2d.cpp<a class="headerlink" href="#test_effects_2dcpp" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>7/7 passed</strong> — <code>test_effects_2d.cpp</code></p>
+<ul>
+<li>✅ GameOfLifeEffect - glider moves (+1,+1) after 4 generations</li>
+<li>✅ GameOfLifeEffect - extinction triggers re-seed</li>
+<li>✅ GameOfLifeEffect - renders non-zero pixels after loop</li>
+<li>✅ NoiseEffect2D - renders non-zero pixels</li>
+<li>✅ NoiseEffect2D - output varies with position (scale&gt;0 produces spatial variation)</li>
+<li>✅ DistortionWaves2DEffect - renders non-zero pixels</li>
+<li>✅ DistortionWaves2DEffect - spatial variation across pixels</li>
 </ul>
 <h2 id="health-checks">Health Checks<a class="headerlink" href="#health-checks" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>5/5 passed</strong> — <code>test_health_checks.cpp</code></p>

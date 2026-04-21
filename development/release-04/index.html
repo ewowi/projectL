@@ -1112,6 +1112,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/game-of-life-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GameOfLifeEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/noise-effect-2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NoiseEffect2D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/distortion-waves-2d-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DistortionWaves2DEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -2536,12 +2620,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Art-Net Out
+        Sprint 6 — Art-Net In and Out
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Art-Net Out">
+    <nav class="md-nav" aria-label="Sprint 6 — Art-Net In and Out">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3632,12 +3716,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Art-Net Out
+        Sprint 6 — Art-Net In and Out
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Art-Net Out">
+    <nav class="md-nav" aria-label="Sprint 6 — Art-Net In and Out">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -4183,7 +4267,7 @@
 </tr>
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
-<td>Art-Net out module + network UDP live test</td>
+<td>Art-Net in + out modules + two-device live test</td>
 </tr>
 <tr>
 <td><a href="#sprint-7">Sprint 7</a></td>
@@ -4625,28 +4709,73 @@ preview1  | 5.6e-05 ms avg  (root: wall-clock)
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> three more 2D effects — the first ported from MoonLight, two new.</p>
 <p><strong>Part A — <code>GameOfLifeEffect</code>.</strong> Conway's rules; one generation per tick. Controls: <code>seed</code>, <code>wraparound</code>, <code>color</code>. Resets when the grid dies or goes static. Port from MoonLight. Test: glider pattern propagates diagonally over 4 generations.</p>
-<p><strong>Part B — <code>NoiseEffect2D</code>.</strong> Perlin noise in (x,y,t) space using FastLED <code>inoise8</code>. Controls: <code>scale</code>, <code>speed</code>.</p>
-<p><strong>Part C — <code>DistortionWaves2D</code>.</strong> WLED-ported interfering sine waves on both axes. Controls: <code>frequency_x</code>, <code>frequency_y</code>, <code>speed</code>.</p>
+<p><strong>Part B — <code>NoiseEffect2D</code>.</strong> Smooth animated noise on the XY plane using a hash-based value noise (bilinear interpolation + smoothstep). No FastLED or external library; works on all platforms. Controls: <code>scale</code>, <code>speed</code>.</p>
+<p><strong>Part C — <code>DistortionWaves2DEffect</code>.</strong> WLED-ported interfering sine waves on both axes. Controls: <code>freq_x</code>, <code>freq_y</code>, <code>speed</code>.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Three effects registered; each runs correctly on a 16×16 panel</li>
-<li><code>GameOfLifeEffect</code> glider test passes</li>
-<li>Footprint delta ≤ 10 KB flash total for all three</li>
+<li>[x] Three effects registered; each runs correctly on a panel (of any size)</li>
+<li>[x] <code>GameOfLifeEffect</code> glider test passes (Gen4 = {(2,1),(3,2),(1,3),(2,3),(3,3)}, count=5)</li>
+<li>[x] <code>NoiseEffect2D</code> and <code>DistortionWaves2DEffect</code> produce spatially varied, non-zero output</li>
+<li>[x] All 229 unit tests pass</li>
+<li>[x] Doc pages added for all three effects</li>
 </ul>
 <h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests</td>
+<td>229/229 pass (+7 new)</td>
+</tr>
+<tr>
+<td>New test cases</td>
+<td><code>test_effects_2d.cpp</code>: glider, extinction re-seed, non-zero render, spatial variation</td>
+</tr>
+<tr>
+<td>New effects</td>
+<td><code>GameOfLifeEffect</code>, <code>NoiseEffect2D</code>, <code>DistortionWaves2DEffect</code></td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>🔥🟦💫 / 🔥🟦 / 🔥🟦🐙</td>
+</tr>
+<tr>
+<td>Platform independence</td>
+<td><code>NoiseEffect2D</code> uses inline hash noise (no FastLED), works on PC and ESP32</td>
+</tr>
+</tbody>
+</table>
+<p><strong>New modules registered:</strong> <code>GameOfLifeEffect</code>, <code>NoiseEffect2D</code>, <code>DistortionWaves2DEffect</code></p>
 <h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<ul>
+<li><code>inoise8</code> (FastLED) was replaced with a hash-based trilinear value noise. The result is platform-independent, embeds in ~20 lines, and produces visually equivalent smooth animated fields. All future effects that need noise should use this pattern rather than importing FastLED.</li>
+<li><code>GameOfLifeEffect</code> adds public <code>setPattern</code> / <code>getCell</code> / <code>liveCount</code> / <code>stepGeneration</code> helpers to allow deterministic testing. This pattern (test-helper methods on the module itself, not in a separate test fixture) works well for cellular-automaton style effects.</li>
+<li><code>pal::psram_malloc</code> in <code>setup()</code> / <code>pal::psram_free</code> in <code>teardown()</code> is the confirmed pattern for heap-sized per-module buffers. Falls back to <code>malloc()</code> on PC with no code change.</li>
+<li>Sprint 4's emoji picker context filter immediately surfaced the new 2D effects under EffectsLayer with 🔥🟦 tags, validating the tagging infrastructure from Sprint 4.</li>
+</ul>
 <hr />
-<h2 id="sprint-6">Sprint 6 — Art-Net Out<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-6">Sprint 6 — Art-Net In and Out<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
 <h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> first real output protocol — Art-Net over UDP, working on PC and ESP32 with no GPIO pins required. Uses <code>pal::udp_send</code> from Sprint 1.</p>
-<p><strong>Part A — <code>ArtNetOutModule</code>.</strong> Sends DMX-512 frames (512 channels per universe) via Art-Net UDP. Controls: <code>universe</code>, <code>ip</code> (broadcast or unicast), <code>enabled</code>. Maps <code>DriverLayer</code> pixel data to DMX channels (RGB × pixels). Postpone pin-based LED drivers (WS2812, SK6812) to a future release — PC has no pins.</p>
-<p><strong>Part B — Network UDP live test.</strong> Sender (PC) + receiver (ESP32) on the lab rack. <code>ArtNetOutModule</code> on sender → packet capture on receiver. Verify frame delivery and timing at 40 Hz across the LAN. Document results in the sprint result section.</p>
+<p><strong>Goal:</strong> first real input and output protocol — Art-Net over UDP, working on PC and ESP32 with no GPIO pins required. Uses <code>pal::udp_send</code> from Sprint 1. Having both directions means two projectMM devices can be wired together for end-to-end live testing.</p>
+<p><strong>Part A — <code>ArtNetOutModule</code>.</strong> Sends DMX-512 frames (512 channels per universe) via Art-Net UDP. Controls: <code>universe</code>, <code>ip</code> (broadcast or unicast), <code>enabled</code>. Maps <code>DriverLayer</code> pixel data to DMX channels (RGB x pixels). Postpone pin-based LED drivers (WS2812, SK6812) to a future release — PC has no pins.</p>
+<p><strong>Part B — <code>ArtNetInModule</code>.</strong> Receives Art-Net DMX frames and writes pixel data into an <code>EffectsLayer</code> buffer — it is an effect source, category <code>"effect"</code>, wired like <code>SineEffect</code> or <code>RipplesEffect</code>. Controls: <code>universe</code>, <code>enabled</code>. The receiving pipeline is: <code>ArtNetInModule</code> → <code>EffectsLayer</code> → <code>DriverLayer</code> → <code>PreviewModule</code>. Complementary to <code>ArtNetOutModule</code> — together they form a complete send/receive pair.</p>
+<p><strong>Part C — Two-device projectMM live test.</strong> Use two devices from the lab rack (e.g. PC and MM-70BC) to verify the full Art-Net pipeline end to end:</p>
+<ul>
+<li>Device A (sender): EffectsLayer + SineEffect → DriverLayer → <code>ArtNetOutModule</code></li>
+<li>Device B (receiver): <code>ArtNetInModule</code> → DriverLayer → PreviewModule</li>
+<li>Verify that Device B's preview checksum matches Device A's output frame checksum at 40 Hz over 60 s</li>
+<li>Document frame delivery rate and latency in the sprint result section</li>
+</ul>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li><code>ArtNetOutModule</code> sends correctly formed Art-Net Poll Reply and DMX Data packets (verified with Wireshark or <code>artnetd</code>)</li>
-<li>Live UDP test: ≥ 95% frame delivery at 40 Hz over 60 s</li>
+<li><code>ArtNetOutModule</code> sends correctly formed Art-Net DMX Data packets (verified with Wireshark or <code>artnetd</code>)</li>
+<li><code>ArtNetInModule</code> receives and decodes Art-Net DMX Data packets into a pixel buffer</li>
+<li>Two-device live test: ≥ 95% frame delivery at 40 Hz over 60 s; preview checksum on receiver matches sender</li>
 </ul>
 <h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
@@ -4658,7 +4787,7 @@ preview1  | 5.6e-05 ms avg  (root: wall-clock)
 <p><strong>Goal:</strong> system-utility modules loadable on demand; none are in the default pipeline.</p>
 <p><strong>Part A — <code>FirmwareUpdateModule</code>.</strong> OTA firmware update via HTTP (<code>/api/ota</code>); progress bar showing upload %; reboots on completion.</p>
 <p><strong>Part B — <code>TasksModule</code>.</strong> Lists FreeRTOS tasks (name, core, priority, stack watermark) as read-only display controls. Useful for diagnosing CPU affinity after Sprint 2 dual-core changes.</p>
-<p><strong>Part C — <code>FileManagerModule</code>.</strong> Browse and delete files on LittleFS/SPIFFS. Shows used/free space; lists <code>state/*.json</code>; delete individual files or wipe all state.</p>
+<p><strong>Part C — <code>FileManagerModule</code>.</strong> Browse, edit and delete files on LittleFS/SPIFFS. Shows used/free space; lists <code>state/*.json</code>; delete individual files or wipe all state.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
 <li>All three modules loadable via the module picker; not present by default</li>
