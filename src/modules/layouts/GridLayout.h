@@ -27,9 +27,9 @@ public:
 
     void setup() override {
         // Register controls first — addControl() applies any pending prop/state values.
-        addControl(width_,      "width",      "slider", 1.0f, 512.0f);
-        addControl(height_,     "height",     "slider", 1.0f, 512.0f);
-        addControl(depth_,      "depth",      "slider", 1.0f,  16.0f);
+        addControl(width_,      "width",      "slider", 1.0f, 1024.0f);
+        addControl(height_,     "height",     "slider", 1.0f, 1024.0f);
+        addControl(depth_,      "depth",      "slider", 1.0f,  32.0f);
         addControl(serpentine_, "serpentine", "toggle");
         buildMappings_();
         LOG_SETUP("[GridLayout] setup %ux%ux%u serpentine=%d\n", width_, height_, depth_, (int)serpentine_);

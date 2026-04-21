@@ -1,6 +1,6 @@
 {
-  "total": 222,
-  "passed": 222,
+  "total": 229,
+  "passed": 229,
   "failed": 0,
   "cases": [
     {"name": "BrightnessModifierModule - setup registers frequency control", "suite": "", "status": "passed"},
@@ -44,6 +44,13 @@
     {"name": "index_to_coords - flat 2D grid (depth=1)", "suite": "", "status": "passed"},
     {"name": "index_to_coords - 3D round-trip with coords_to_index", "suite": "", "status": "passed"},
     {"name": "coords_to_index - matches EffectsLayer pixel layout", "suite": "", "status": "passed"},
+    {"name": "GameOfLifeEffect - glider moves (+1,+1) after 4 generations", "suite": "", "status": "passed"},
+    {"name": "GameOfLifeEffect - extinction triggers re-seed", "suite": "", "status": "passed"},
+    {"name": "GameOfLifeEffect - renders non-zero pixels after loop", "suite": "", "status": "passed"},
+    {"name": "NoiseEffect2D - renders non-zero pixels", "suite": "", "status": "passed"},
+    {"name": "NoiseEffect2D - output varies with position (scale>0 produces spatial variation)", "suite": "", "status": "passed"},
+    {"name": "DistortionWaves2DEffect - renders non-zero pixels", "suite": "", "status": "passed"},
+    {"name": "DistortionWaves2DEffect - spatial variation across pixels", "suite": "", "status": "passed"},
     {"name": "SineEffectModule - healthReport format after one tick", "suite": "", "status": "passed"},
     {"name": "PreviewModule - healthReport format after one tick", "suite": "", "status": "passed"},
     {"name": "Health check - SineEffectModule and Preview checksums match", "suite": "", "status": "passed"},

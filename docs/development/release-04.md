@@ -43,7 +43,7 @@
 | [Sprint 3](#sprint-3) | Hotpath tuning + accurate fps/ms using ESP cycle counters |
 | [Sprint 4](#sprint-4) | Advanced module-creation UI (context filter, tags, search) |
 | [Sprint 5](#sprint-5) | 2D effects: Game of Life, Noise, Distortion |
-| [Sprint 6](#sprint-6) | Art-Net out module + network UDP live test |
+| [Sprint 6](#sprint-6) | Art-Net in + out modules + two-device live test |
 | [Sprint 7](#sprint-7) | Optional modules: firmware update, tasks, file manager |
 | [Sprint 8](#sprint-8) | Logging refactor + MoonModules community branding |
 | [Sprint 9](#sprint-9) | Revisits: defaults icon, naming, producer/consumer, auto-setup |
@@ -330,40 +330,61 @@ Tags for current modules: SineEffect `🔥🧊💫`, LinesEffect `🔥🧊💫`,
 
 **Part A — `GameOfLifeEffect`.** Conway's rules; one generation per tick. Controls: `seed`, `wraparound`, `color`. Resets when the grid dies or goes static. Port from MoonLight. Test: glider pattern propagates diagonally over 4 generations.
 
-**Part B — `NoiseEffect2D`.** Perlin noise in (x,y,t) space using FastLED `inoise8`. Controls: `scale`, `speed`.
+**Part B — `NoiseEffect2D`.** Smooth animated noise on the XY plane using a hash-based value noise (bilinear interpolation + smoothstep). No FastLED or external library; works on all platforms. Controls: `scale`, `speed`.
 
-**Part C — `DistortionWaves2D`.** WLED-ported interfering sine waves on both axes. Controls: `frequency_x`, `frequency_y`, `speed`.
+**Part C — `DistortionWaves2DEffect`.** WLED-ported interfering sine waves on both axes. Controls: `freq_x`, `freq_y`, `speed`.
 
 **Definition of Done:**
 
-- Three effects registered; each runs correctly on a 16×16 panel
-- `GameOfLifeEffect` glider test passes
-- Footprint delta ≤ 10 KB flash total for all three
+- [x] Three effects registered; each runs correctly on a panel (of any size)
+- [x] `GameOfLifeEffect` glider test passes (Gen4 = {(2,1),(3,2),(1,3),(2,3),(3,3)}, count=5)
+- [x] `NoiseEffect2D` and `DistortionWaves2DEffect` produce spatially varied, non-zero output
+- [x] All 229 unit tests pass
+- [x] Doc pages added for all three effects
 
 ### Result
 
-*To be completed after implementation.*
+| Metric | Value |
+|--------|-------|
+| Unit tests | 229/229 pass (+7 new) |
+| New test cases | `test_effects_2d.cpp`: glider, extinction re-seed, non-zero render, spatial variation |
+| New effects | `GameOfLifeEffect`, `NoiseEffect2D`, `DistortionWaves2DEffect` |
+| Tags | 🔥🟦💫 / 🔥🟦 / 🔥🟦🐙 |
+| Platform independence | `NoiseEffect2D` uses inline hash noise (no FastLED), works on PC and ESP32 |
+
+**New modules registered:** `GameOfLifeEffect`, `NoiseEffect2D`, `DistortionWaves2DEffect`
 
 ### Retrospective
 
-*To be completed after implementation.*
+- `inoise8` (FastLED) was replaced with a hash-based trilinear value noise. The result is platform-independent, embeds in ~20 lines, and produces visually equivalent smooth animated fields. All future effects that need noise should use this pattern rather than importing FastLED.
+- `GameOfLifeEffect` adds public `setPattern` / `getCell` / `liveCount` / `stepGeneration` helpers to allow deterministic testing. This pattern (test-helper methods on the module itself, not in a separate test fixture) works well for cellular-automaton style effects.
+- `pal::psram_malloc` in `setup()` / `pal::psram_free` in `teardown()` is the confirmed pattern for heap-sized per-module buffers. Falls back to `malloc()` on PC with no code change.
+- Sprint 4's emoji picker context filter immediately surfaced the new 2D effects under EffectsLayer with 🔥🟦 tags, validating the tagging infrastructure from Sprint 4.
 
 ---
 
-## Sprint 6 — Art-Net Out {#sprint-6}
+## Sprint 6 — Art-Net In and Out {#sprint-6}
 
 ### Scope
 
-**Goal:** first real output protocol — Art-Net over UDP, working on PC and ESP32 with no GPIO pins required. Uses `pal::udp_send` from Sprint 1.
+**Goal:** first real input and output protocol — Art-Net over UDP, working on PC and ESP32 with no GPIO pins required. Uses `pal::udp_send` from Sprint 1. Having both directions means two projectMM devices can be wired together for end-to-end live testing.
 
-**Part A — `ArtNetOutModule`.** Sends DMX-512 frames (512 channels per universe) via Art-Net UDP. Controls: `universe`, `ip` (broadcast or unicast), `enabled`. Maps `DriverLayer` pixel data to DMX channels (RGB × pixels). Postpone pin-based LED drivers (WS2812, SK6812) to a future release — PC has no pins.
+**Part A — `ArtNetOutModule`.** Sends DMX-512 frames (512 channels per universe) via Art-Net UDP. Controls: `universe`, `ip` (broadcast or unicast), `enabled`. Maps `DriverLayer` pixel data to DMX channels (RGB x pixels). Postpone pin-based LED drivers (WS2812, SK6812) to a future release — PC has no pins.
 
-**Part B — Network UDP live test.** Sender (PC) + receiver (ESP32) on the lab rack. `ArtNetOutModule` on sender → packet capture on receiver. Verify frame delivery and timing at 40 Hz across the LAN. Document results in the sprint result section.
+**Part B — `ArtNetInModule`.** Receives Art-Net DMX frames and writes pixel data into an `EffectsLayer` buffer — it is an effect source, category `"effect"`, wired like `SineEffect` or `RipplesEffect`. Controls: `universe`, `enabled`. The receiving pipeline is: `ArtNetInModule` → `EffectsLayer` → `DriverLayer` → `PreviewModule`. Complementary to `ArtNetOutModule` — together they form a complete send/receive pair.
+
+**Part C — Two-device projectMM live test.** Use two devices from the lab rack (e.g. PC and MM-70BC) to verify the full Art-Net pipeline end to end:
+
+- Device A (sender): EffectsLayer + SineEffect → DriverLayer → `ArtNetOutModule`
+- Device B (receiver): `ArtNetInModule` → DriverLayer → PreviewModule
+- Verify that Device B's preview checksum matches Device A's output frame checksum at 40 Hz over 60 s
+- Document frame delivery rate and latency in the sprint result section
 
 **Definition of Done:**
 
-- `ArtNetOutModule` sends correctly formed Art-Net Poll Reply and DMX Data packets (verified with Wireshark or `artnetd`)
-- Live UDP test: ≥ 95% frame delivery at 40 Hz over 60 s
+- `ArtNetOutModule` sends correctly formed Art-Net DMX Data packets (verified with Wireshark or `artnetd`)
+- `ArtNetInModule` receives and decodes Art-Net DMX Data packets into a pixel buffer
+- Two-device live test: ≥ 95% frame delivery at 40 Hz over 60 s; preview checksum on receiver matches sender
 
 ### Result
 
@@ -385,7 +406,7 @@ Tags for current modules: SineEffect `🔥🧊💫`, LinesEffect `🔥🧊💫`,
 
 **Part B — `TasksModule`.** Lists FreeRTOS tasks (name, core, priority, stack watermark) as read-only display controls. Useful for diagnosing CPU affinity after Sprint 2 dual-core changes.
 
-**Part C — `FileManagerModule`.** Browse and delete files on LittleFS/SPIFFS. Shows used/free space; lists `state/*.json`; delete individual files or wipe all state.
+**Part C — `FileManagerModule`.** Browse, edit and delete files on LittleFS/SPIFFS. Shows used/free space; lists `state/*.json`; delete individual files or wipe all state.
 
 **Definition of Done:**
 

@@ -75,6 +75,15 @@ def main():
             cwd_pc = Path("deploy/build/pc")
             cwd_pc.mkdir(parents=True, exist_ok=True)
             (cwd_pc / "state").mkdir(exist_ok=True)
+
+            # Kill any leftover instance before starting a fresh one.
+            if sys.platform == "win32":
+                subprocess.run(["taskkill", "/F", "/IM", "projectMM.exe"],
+                               capture_output=True)
+            else:
+                subprocess.run(["pkill", "-f", "projectMM"], capture_output=True)
+            time.sleep(0.5)
+
             with open(log_path, "w") as logf:
                 srv = subprocess.Popen([str(binary_abs), "--count", "999999999"],
                                        stdout=logf, stderr=logf, cwd=str(cwd_pc))

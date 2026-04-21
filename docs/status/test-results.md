@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**222 total | 222 passed | 0 failed** — *2026-04-21 17:46*
+**229 total | 229 passed | 0 failed** — *2026-04-21 20:39*
 
 ## Brightness Modifier
 
@@ -57,6 +57,18 @@
 - ✅ index_to_coords - flat 2D grid (depth=1)
 - ✅ index_to_coords - 3D round-trip with coords_to_index
 - ✅ coords_to_index - matches EffectsLayer pixel layout
+
+## test_effects_2d.cpp
+
+✅ **7/7 passed** — `test_effects_2d.cpp`
+
+- ✅ GameOfLifeEffect - glider moves (+1,+1) after 4 generations
+- ✅ GameOfLifeEffect - extinction triggers re-seed
+- ✅ GameOfLifeEffect - renders non-zero pixels after loop
+- ✅ NoiseEffect2D - renders non-zero pixels
+- ✅ NoiseEffect2D - output varies with position (scale>0 produces spatial variation)
+- ✅ DistortionWaves2DEffect - renders non-zero pixels
+- ✅ DistortionWaves2DEffect - spatial variation across pixels
 
 ## Health Checks
 

@@ -53,6 +53,9 @@ nav:
         - SineEffectModule: modules/effects/sine-effect-module.md
         - RipplesEffectModule: modules/effects/ripples-effect-module.md
         - LinesEffectModule: modules/effects/lines-effect-module.md
+        - GameOfLifeEffect: modules/effects/game-of-life-effect.md
+        - NoiseEffect2D: modules/effects/noise-effect-2d.md
+        - DistortionWaves2DEffect: modules/effects/distortion-waves-2d-effect.md
       - Modifiers:
         - BrightnessModifierModule: modules/modifiers/brightness-mod-module.md
       - Drivers:
