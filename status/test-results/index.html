@@ -1196,6 +1196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/artnet-in-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetInModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1359,6 +1387,34 @@
     
   
     PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/drivers/artnet-out-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetOutModule
   
 
     
@@ -1833,6 +1889,28 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#by-complexity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By complexity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test_artnetcpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_artnet.cpp
+      
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#brightness-modifier" class="md-nav__link">
@@ -2830,6 +2908,28 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#by-complexity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By complexity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test_artnetcpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_artnet.cpp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#brightness-modifier" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3037,305 +3137,351 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>229 total | 229 passed | 0 failed</strong> — <em>2026-04-21 20:39</em></p>
+<p><strong>236 total | 236 passed | 0 failed</strong> — <em>2026-04-21 22:25</em></p>
+<h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Count</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>smoke</code></td>
+<td>11</td>
+<td>no-crash / lifecycle only</td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>33</td>
+<td>string or schema format checks</td>
+</tr>
+<tr>
+<td><code>behavioral</code></td>
+<td>166</td>
+<td>actual module behavior: output, state, counts</td>
+</tr>
+<tr>
+<td><code>integration</code></td>
+<td>28</td>
+<td>multi-module pipeline or cross-device</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>See <a href="../../developer-guide/standards/#test-complexity">Testing standards</a> for the full classification guide.</p>
+</blockquote>
+<h2 id="test_artnetcpp">test_artnet.cpp<a class="headerlink" href="#test_artnetcpp" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>7/7 passed</strong> — <code>test_artnet.cpp</code></p>
+<ul>
+<li>✅ <code>smoke</code> ArtNetOutModule - lifecycle without layer (should not crash)</li>
+<li>✅ <code>behavioral</code> ArtNetOutModule - sends packets when wired to a DriverLayer with pixels</li>
+<li>✅ <code>behavioral</code> ArtNetOutModule - multi-universe: 170 pixels use 1 universe, 171 use 2</li>
+<li>✅ <code>behavioral</code> ArtNetOutModule - packet header bytes are correct Art-Net OpDmx</li>
+<li>✅ <code>smoke</code> ArtNetInModule - lifecycle without layer (should not crash)</li>
+<li>✅ <code>format</code> ArtNetInModule - healthReport format</li>
+<li>✅ <code>integration</code> ArtNetOut loopback to ArtNetIn on 127.0.0.1</li>
+</ul>
 <h2 id="brightness-modifier">Brightness Modifier<a class="headerlink" href="#brightness-modifier" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>8/8 passed</strong> — <code>test_brightness_mod.cpp</code></p>
 <ul>
-<li>✅ BrightnessModifierModule - setup registers frequency control</li>
-<li>✅ BrightnessModifierModule - setControl updates live frequency</li>
-<li>✅ BrightnessModifierModule - loop() output scales with brightness from KvStore</li>
-<li>✅ BrightnessModifierModule - loop() uses KvStore default when key absent</li>
-<li>✅ DriverLayer - setInput source2 registers a second producer</li>
-<li>✅ DriverLayer - setInput source only still works (single source)</li>
-<li>✅ SineEffectModule - loop() publishes amplitude as KvStore 'brightness'</li>
-<li>✅ Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessMod reads it</li>
+<li>✅ <code>behavioral</code> BrightnessModifierModule - setup registers frequency control</li>
+<li>✅ <code>behavioral</code> BrightnessModifierModule - setControl updates live frequency</li>
+<li>✅ <code>behavioral</code> BrightnessModifierModule - loop() output scales with brightness from KvStore</li>
+<li>✅ <code>behavioral</code> BrightnessModifierModule - loop() uses KvStore default when key absent</li>
+<li>✅ <code>behavioral</code> DriverLayer - setInput source2 registers a second producer</li>
+<li>✅ <code>behavioral</code> DriverLayer - setInput source only still works (single source)</li>
+<li>✅ <code>behavioral</code> SineEffectModule - loop() publishes amplitude as KvStore 'brightness'</li>
+<li>✅ <code>integration</code> Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessMod reads it</li>
 </ul>
 <h2 id="controls-and-kv-store">Controls and KV Store<a class="headerlink" href="#controls-and-kv-store" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>26/26 passed</strong> — <code>test_controls_and_kv.cpp</code></p>
 <ul>
-<li>✅ StatefulModule - addControl registers controls correctly</li>
-<li>✅ StatefulModule - clearControls resets count</li>
-<li>✅ StatefulModule - setControl float writes through to field</li>
-<li>✅ StatefulModule - setControl uint8 writes through to field</li>
-<li>✅ StatefulModule - setControl uint32 writes through to field</li>
-<li>✅ StatefulModule - setControl bool writes through to field</li>
-<li>✅ StatefulModule - setControl unknown key is a no-op</li>
-<li>✅ StatefulModule - setControl JsonVariant writes through to field</li>
-<li>✅ StatefulModule - onUpdate is called after setControl</li>
-<li>✅ StatefulModule - onUpdate is NOT called for unknown key</li>
-<li>✅ StatefulModule - getSchema produces correct JSON structure</li>
-<li>✅ StatefulModule - getSchema reflects current field value after setControl</li>
-<li>✅ SineEffectModule - getSchema exposes frequency and amplitude</li>
-<li>✅ SineEffectModule - setControl updates live frequency</li>
-<li>✅ PreviewModule - getSchema exposes logEveryN</li>
-<li>✅ KvStore - setFloat / getFloat round-trip</li>
-<li>✅ KvStore - setUint8 / getUint8 round-trip</li>
-<li>✅ KvStore - setBool / getBool round-trip</li>
-<li>✅ KvStore - getFloat returns default for unknown key</li>
-<li>✅ KvStore - getUint8 returns default for unknown key</li>
-<li>✅ KvStore - getBool returns default for unknown key</li>
-<li>✅ KvStore - getFloat returns default when key holds different type</li>
-<li>✅ KvStore - exists returns true for present key, false for absent</li>
-<li>✅ KvStore - setFloat updates an existing entry</li>
-<li>✅ KvStore - setFloat returns false when table is full</li>
-<li>✅ KvStore - clear removes all entries</li>
+<li>✅ <code>behavioral</code> StatefulModule - addControl registers controls correctly</li>
+<li>✅ <code>behavioral</code> StatefulModule - clearControls resets count</li>
+<li>✅ <code>behavioral</code> StatefulModule - setControl float writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModule - setControl uint8 writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModule - setControl uint32 writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModule - setControl bool writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModule - setControl unknown key is a no-op</li>
+<li>✅ <code>behavioral</code> StatefulModule - setControl JsonVariant writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModule - onUpdate is called after setControl</li>
+<li>✅ <code>behavioral</code> StatefulModule - onUpdate is NOT called for unknown key</li>
+<li>✅ <code>format</code> StatefulModule - getSchema produces correct JSON structure</li>
+<li>✅ <code>format</code> StatefulModule - getSchema reflects current field value after setControl</li>
+<li>✅ <code>format</code> SineEffectModule - getSchema exposes frequency and amplitude</li>
+<li>✅ <code>behavioral</code> SineEffectModule - setControl updates live frequency</li>
+<li>✅ <code>format</code> PreviewModule - getSchema exposes logEveryN</li>
+<li>✅ <code>behavioral</code> KvStore - setFloat / getFloat round-trip</li>
+<li>✅ <code>behavioral</code> KvStore - setUint8 / getUint8 round-trip</li>
+<li>✅ <code>behavioral</code> KvStore - setBool / getBool round-trip</li>
+<li>✅ <code>behavioral</code> KvStore - getFloat returns default for unknown key</li>
+<li>✅ <code>behavioral</code> KvStore - getUint8 returns default for unknown key</li>
+<li>✅ <code>behavioral</code> KvStore - getBool returns default for unknown key</li>
+<li>✅ <code>behavioral</code> KvStore - getFloat returns default when key holds different type</li>
+<li>✅ <code>behavioral</code> KvStore - exists returns true for present key, false for absent</li>
+<li>✅ <code>behavioral</code> KvStore - setFloat updates an existing entry</li>
+<li>✅ <code>behavioral</code> KvStore - setFloat returns false when table is full</li>
+<li>✅ <code>behavioral</code> KvStore - clear removes all entries</li>
 </ul>
 <h2 id="coord3d-and-pixel-addressing">Coord3D and Pixel Addressing<a class="headerlink" href="#coord3d-and-pixel-addressing" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>7/7 passed</strong> — <code>test_coord3d.cpp</code></p>
 <ul>
-<li>✅ Coord3D - default construction is (0,0,0)</li>
-<li>✅ Coord3D - equality and inequality</li>
-<li>✅ coords_to_index - flat 2D grid (depth=1)</li>
-<li>✅ coords_to_index - 3D volume</li>
-<li>✅ index_to_coords - flat 2D grid (depth=1)</li>
-<li>✅ index_to_coords - 3D round-trip with coords_to_index</li>
-<li>✅ coords_to_index - matches EffectsLayer pixel layout</li>
+<li>✅ <code>behavioral</code> Coord3D - default construction is (0,0,0)</li>
+<li>✅ <code>behavioral</code> Coord3D - equality and inequality</li>
+<li>✅ <code>behavioral</code> coords_to_index - flat 2D grid (depth=1)</li>
+<li>✅ <code>behavioral</code> coords_to_index - 3D volume</li>
+<li>✅ <code>behavioral</code> index_to_coords - flat 2D grid (depth=1)</li>
+<li>✅ <code>behavioral</code> index_to_coords - 3D round-trip with coords_to_index</li>
+<li>✅ <code>behavioral</code> coords_to_index - matches EffectsLayer pixel layout</li>
 </ul>
 <h2 id="test_effects_2dcpp">test_effects_2d.cpp<a class="headerlink" href="#test_effects_2dcpp" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>7/7 passed</strong> — <code>test_effects_2d.cpp</code></p>
 <ul>
-<li>✅ GameOfLifeEffect - glider moves (+1,+1) after 4 generations</li>
-<li>✅ GameOfLifeEffect - extinction triggers re-seed</li>
-<li>✅ GameOfLifeEffect - renders non-zero pixels after loop</li>
-<li>✅ NoiseEffect2D - renders non-zero pixels</li>
-<li>✅ NoiseEffect2D - output varies with position (scale&gt;0 produces spatial variation)</li>
-<li>✅ DistortionWaves2DEffect - renders non-zero pixels</li>
-<li>✅ DistortionWaves2DEffect - spatial variation across pixels</li>
+<li>✅ <code>behavioral</code> GameOfLifeEffect - glider moves (+1,+1) after 4 generations</li>
+<li>✅ <code>behavioral</code> GameOfLifeEffect - extinction triggers re-seed</li>
+<li>✅ <code>behavioral</code> GameOfLifeEffect - renders non-zero pixels after loop</li>
+<li>✅ <code>behavioral</code> NoiseEffect2D - renders non-zero pixels</li>
+<li>✅ <code>behavioral</code> NoiseEffect2D - output varies with position (scale&gt;0 produces spatial variation)</li>
+<li>✅ <code>behavioral</code> DistortionWaves2DEffect - renders non-zero pixels</li>
+<li>✅ <code>behavioral</code> DistortionWaves2DEffect - spatial variation across pixels</li>
 </ul>
 <h2 id="health-checks">Health Checks<a class="headerlink" href="#health-checks" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>5/5 passed</strong> — <code>test_health_checks.cpp</code></p>
 <ul>
-<li>✅ SineEffectModule - healthReport format after one tick</li>
-<li>✅ PreviewModule - healthReport format after one tick</li>
-<li>✅ Health check - SineEffectModule and Preview checksums match</li>
-<li>✅ Health check - zero-residue: PreviewModule state reset after teardown</li>
-<li>✅ Scheduler - printHealthReports fires for participating modules</li>
+<li>✅ <code>format</code> SineEffectModule - healthReport format after one tick</li>
+<li>✅ <code>format</code> PreviewModule - healthReport format after one tick</li>
+<li>✅ <code>behavioral</code> Health check - SineEffectModule and Preview checksums match</li>
+<li>✅ <code>behavioral</code> Health check - zero-residue: PreviewModule state reset after teardown</li>
+<li>✅ <code>format</code> Scheduler - printHealthReports fires for participating modules</li>
 </ul>
 <h2 id="http-server">HTTP Server<a class="headerlink" href="#http-server" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>18/18 passed</strong> — <code>test_http_server.cpp</code></p>
 <ul>
-<li>✅ SineEffectModule - getSchema includes category 'effect'</li>
-<li>✅ BrightnessModifierModule - getSchema includes category 'modifier'</li>
-<li>✅ EffectsLayer - getSchema includes category 'layer'</li>
-<li>✅ DriverLayer - getSchema includes category 'layer'</li>
-<li>✅ SineEffectModule - setControl updates frequency live</li>
-<li>✅ SineEffectModule - setControl ignores unknown key</li>
-<li>✅ ModuleManager - getModulesJson emits id + name + category + controls</li>
-<li>✅ ModuleManager - setModuleControl returns true for valid id+key</li>
-<li>✅ ModuleManager - setModuleControl returns false for unknown module id</li>
-<li>✅ ModuleManager - setModuleControl returns false for unknown key</li>
-<li>✅ ModuleManager - flushIfDirty does not flush before debounce window</li>
-<li>✅ ModuleManager - getModulesJson reflects live value after setModuleControl</li>
-<li>✅ ModuleManager - flushIfDirty writes state file when debounce is 0</li>
-<li>✅ ModuleManager - addModule creates a root module at runtime</li>
-<li>✅ ModuleManager - addModule creates a child module with parent_id</li>
-<li>✅ ModuleManager - removeModule returns HasChildren when children exist</li>
-<li>✅ ModuleManager - removeModule returns NotFound for unknown id</li>
-<li>✅ ModuleManager - validateControls: all slider controls have valid min &lt; max</li>
+<li>✅ <code>format</code> SineEffectModule - getSchema includes category 'effect'</li>
+<li>✅ <code>format</code> BrightnessModifierModule - getSchema includes category 'modifier'</li>
+<li>✅ <code>format</code> EffectsLayer - getSchema includes category 'layer'</li>
+<li>✅ <code>format</code> DriverLayer - getSchema includes category 'layer'</li>
+<li>✅ <code>behavioral</code> SineEffectModule - setControl updates frequency live</li>
+<li>✅ <code>behavioral</code> SineEffectModule - setControl ignores unknown key</li>
+<li>✅ <code>behavioral</code> ModuleManager - getModulesJson emits id + name + category + controls</li>
+<li>✅ <code>behavioral</code> ModuleManager - setModuleControl returns true for valid id+key</li>
+<li>✅ <code>behavioral</code> ModuleManager - setModuleControl returns false for unknown module id</li>
+<li>✅ <code>behavioral</code> ModuleManager - setModuleControl returns false for unknown key</li>
+<li>✅ <code>behavioral</code> ModuleManager - flushIfDirty does not flush before debounce window</li>
+<li>✅ <code>behavioral</code> ModuleManager - getModulesJson reflects live value after setModuleControl</li>
+<li>✅ <code>behavioral</code> ModuleManager - flushIfDirty writes state file when debounce is 0</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule creates a root module at runtime</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule creates a child module with parent_id</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule returns HasChildren when children exist</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule returns NotFound for unknown id</li>
+<li>✅ <code>behavioral</code> ModuleManager - validateControls: all slider controls have valid min &lt; max</li>
 </ul>
 <h2 id="rest-and-websocket-integration">REST and WebSocket Integration<a class="headerlink" href="#rest-and-websocket-integration" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>13/13 passed</strong> — <code>test_integration.cpp</code></p>
 <ul>
-<li>✅ integration/A: GET /api/modules returns 200 with a JSON array</li>
-<li>✅ integration/A: POST /api/control with valid id+key returns 200 ok:true</li>
-<li>✅ integration/A: POST /api/control with unknown module id returns 404</li>
-<li>✅ integration/A: POST /api/control with unknown key returns 404</li>
-<li>✅ integration/A: POST /api/control with malformed JSON returns 400</li>
-<li>✅ integration/A: GET /api/types returns array of known type names</li>
-<li>✅ integration/B: pixel snapshot header is stable across consecutive ticks</li>
-<li>✅ integration/B: pixel snapshot contains non-zero pixels after SineEffectModule runs</li>
-<li>✅ integration/B: GET /api/modules + pixel snapshot are consistent</li>
-<li>✅ integration/D: POST /api/control value appears in WS state within 600 ms</li>
-<li>✅ integration/E: first WS connection receives a valid state frame within 3 s</li>
-<li>✅ integration/E: WS state frame contains expected module ids</li>
-<li>✅ integration/D4: binary WS frame header byte and size match pixelSnapshot</li>
+<li>✅ <code>integration</code> integration/A: GET /api/modules returns 200 with a JSON array</li>
+<li>✅ <code>integration</code> integration/A: POST /api/control with valid id+key returns 200 ok:true</li>
+<li>✅ <code>integration</code> integration/A: POST /api/control with unknown module id returns 404</li>
+<li>✅ <code>integration</code> integration/A: POST /api/control with unknown key returns 404</li>
+<li>✅ <code>integration</code> integration/A: POST /api/control with malformed JSON returns 400</li>
+<li>✅ <code>integration</code> integration/A: GET /api/types returns array of known type names</li>
+<li>✅ <code>integration</code> integration/B: pixel snapshot header is stable across consecutive ticks</li>
+<li>✅ <code>integration</code> integration/B: pixel snapshot contains non-zero pixels after SineEffectModule runs</li>
+<li>✅ <code>integration</code> integration/B: GET /api/modules + pixel snapshot are consistent</li>
+<li>✅ <code>integration</code> integration/D: POST /api/control value appears in WS state within 600 ms</li>
+<li>✅ <code>integration</code> integration/E: first WS connection receives a valid state frame within 3 s</li>
+<li>✅ <code>integration</code> integration/E: WS state frame contains expected module ids</li>
+<li>✅ <code>integration</code> integration/D4: binary WS frame header byte and size match pixelSnapshot</li>
 </ul>
 <h2 id="effect-and-driver-layers">Effect and Driver Layers<a class="headerlink" href="#effect-and-driver-layers" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>29/29 passed</strong> — <code>test_layers.cpp</code></p>
 <ul>
-<li>✅ EffectsLayer - zero residue after teardown</li>
-<li>✅ DriverLayer - zero sources produces all-black blend</li>
-<li>✅ DriverLayer - single producer passes through unchanged</li>
-<li>✅ DriverLayer - two producers blend to pixel-wise saturating add</li>
-<li>✅ DriverLayer - zero residue after teardown</li>
-<li>✅ PreviewModule - reads blended output from DriverLayer</li>
-<li>✅ GridLayout - extent() returns configured dimensions</li>
-<li>✅ GridLayout - extent() via setProps</li>
-<li>✅ DriverLayer - props-only sizing (no Layout children, backward compat)</li>
-<li>✅ DriverLayer - GridLayout child overrides props size via onChildrenReady</li>
-<li>✅ DriverLayer - onChildrenReady called via addChild (addModule path)</li>
-<li>✅ EffectsLayer - onSizeChanged ignored when useDriverSize is false</li>
-<li>✅ EffectsLayer - full-extent driver sizing (start=0 end=1)</li>
-<li>✅ EffectsLayer - partial driver sizing via start/end props</li>
-<li>✅ EffectsLayer - resizes when driver resizes via onChildrenReady</li>
-<li>✅ EffectsLayer - EffectsLayer before DriverLayer setup ordering</li>
-<li>✅ GridLayout - saveState/loadState round-trips width/height/depth</li>
-<li>✅ DriverLayer - partial EffectsLayer (startX=0.5) does not OOB blend</li>
-<li>✅ EffectsLayer - saveState/loadState round-trips start/end fractions</li>
-<li>✅ EffectsLayer - onUpdate resizes buffer when start/end slider changes</li>
-<li>✅ GridLayout - requestMappings straight (identity for non-serpentine)</li>
-<li>✅ GridLayout - requestMappings serpentine reverses odd rows</li>
-<li>✅ EffectsLayer preferredCore returns 0</li>
-<li>✅ DriverLayer preferredCore returns 1</li>
-<li>✅ DriverLayer healthReport contains expected fields</li>
-<li>✅ DriverLayer healthReport reports source count</li>
-<li>✅ StatefulModule timing_ accumulates self loop() time</li>
-<li>✅ StatefulModule parent self-timing excludes child time</li>
-<li>✅ StatefulModule timing resets on runSetup</li>
+<li>✅ <code>smoke</code> EffectsLayer - zero residue after teardown</li>
+<li>✅ <code>integration</code> DriverLayer - zero sources produces all-black blend</li>
+<li>✅ <code>integration</code> DriverLayer - single producer passes through unchanged</li>
+<li>✅ <code>integration</code> DriverLayer - two producers blend to pixel-wise saturating add</li>
+<li>✅ <code>smoke</code> DriverLayer - zero residue after teardown</li>
+<li>✅ <code>integration</code> PreviewModule - reads blended output from DriverLayer</li>
+<li>✅ <code>behavioral</code> GridLayout - extent() returns configured dimensions</li>
+<li>✅ <code>behavioral</code> GridLayout - extent() via setProps</li>
+<li>✅ <code>behavioral</code> DriverLayer - props-only sizing (no Layout children, backward compat)</li>
+<li>✅ <code>behavioral</code> DriverLayer - GridLayout child overrides props size via onChildrenReady</li>
+<li>✅ <code>behavioral</code> DriverLayer - onChildrenReady called via addChild (addModule path)</li>
+<li>✅ <code>behavioral</code> EffectsLayer - onSizeChanged ignored when useDriverSize is false</li>
+<li>✅ <code>behavioral</code> EffectsLayer - full-extent driver sizing (start=0 end=1)</li>
+<li>✅ <code>behavioral</code> EffectsLayer - partial driver sizing via start/end props</li>
+<li>✅ <code>behavioral</code> EffectsLayer - resizes when driver resizes via onChildrenReady</li>
+<li>✅ <code>behavioral</code> EffectsLayer - EffectsLayer before DriverLayer setup ordering</li>
+<li>✅ <code>behavioral</code> GridLayout - saveState/loadState round-trips width/height/depth</li>
+<li>✅ <code>integration</code> DriverLayer - partial EffectsLayer (startX=0.5) does not OOB blend</li>
+<li>✅ <code>behavioral</code> EffectsLayer - saveState/loadState round-trips start/end fractions</li>
+<li>✅ <code>behavioral</code> EffectsLayer - onUpdate resizes buffer when start/end slider changes</li>
+<li>✅ <code>behavioral</code> GridLayout - requestMappings straight (identity for non-serpentine)</li>
+<li>✅ <code>behavioral</code> GridLayout - requestMappings serpentine reverses odd rows</li>
+<li>✅ <code>behavioral</code> EffectsLayer preferredCore returns 0</li>
+<li>✅ <code>behavioral</code> DriverLayer preferredCore returns 1</li>
+<li>✅ <code>format</code> DriverLayer healthReport contains expected fields</li>
+<li>✅ <code>format</code> DriverLayer healthReport reports source count</li>
+<li>✅ <code>behavioral</code> StatefulModule timing_ accumulates self loop() time</li>
+<li>✅ <code>behavioral</code> StatefulModule parent self-timing excludes child time</li>
+<li>✅ <code>behavioral</code> StatefulModule timing resets on runSetup</li>
 </ul>
 <h2 id="memory-and-filesystem">Memory and Filesystem<a class="headerlink" href="#memory-and-filesystem" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_memory_stats.cpp</code></p>
 <ul>
-<li>✅ MemoryStats - filesystem stats are available</li>
-<li>✅ MemoryStats - memory sanity checks</li>
-<li>✅ MemoryStats - multiple snapshots are consistent</li>
+<li>✅ <code>behavioral</code> MemoryStats - filesystem stats are available</li>
+<li>✅ <code>behavioral</code> MemoryStats - memory sanity checks</li>
+<li>✅ <code>behavioral</code> MemoryStats - multiple snapshots are consistent</li>
 </ul>
 <h2 id="module-manager">Module Manager<a class="headerlink" href="#module-manager" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>25/25 passed</strong> — <code>test_module_manager.cpp</code></p>
 <ul>
-<li>✅ TypeRegistry - registered types are findable</li>
-<li>✅ TypeRegistry - create returns correct type</li>
-<li>✅ TypeRegistry - create returns nullptr for unknown type</li>
-<li>✅ EffectsLayer - setProps sets width and height</li>
-<li>✅ SineEffect - setProps and saveState/loadState round-trip</li>
-<li>✅ ModuleManager - loads config and registers all modules</li>
-<li>✅ ModuleManager - wires modules correctly (pipeline runs without crash)</li>
-<li>✅ ModuleManager - isPermanent returns true</li>
-<li>✅ ModuleManager - addModule happy path</li>
-<li>✅ ModuleManager - addModule duplicate id rejected</li>
-<li>✅ ModuleManager - addModule unknown type rejected</li>
-<li>✅ ModuleManager - removeModule happy path</li>
-<li>✅ ModuleManager - removeModule not found returns NotFound</li>
-<li>✅ ModuleManager - removeModule permanent module rejected</li>
-<li>✅ TypeRegistry - getTypes returns all registered type names</li>
-<li>✅ ModuleManager - addModule with valid parent_id succeeds</li>
-<li>✅ ModuleManager - addModule with invalid parent_id rejected</li>
-<li>✅ ModuleManager - removeModule with children returns HasChildren</li>
-<li>✅ ModuleManager - parent_id round-tripped through getModulesJson</li>
-<li>✅ ModuleManager - child module NOT registered in Scheduler (roots-only)</li>
-<li>✅ ModuleManager - child wired into parent's children_ list</li>
-<li>✅ ModuleManager - addModule child: added to parent, not Scheduler</li>
-<li>✅ ModuleManager - removeModule child: detached from parent, not Scheduler</li>
-<li>✅ ModuleManager - auto-creates default pipeline when no modules exist</li>
-<li>✅ ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist</li>
+<li>✅ <code>behavioral</code> TypeRegistry - registered types are findable</li>
+<li>✅ <code>behavioral</code> TypeRegistry - create returns correct type</li>
+<li>✅ <code>behavioral</code> TypeRegistry - create returns nullptr for unknown type</li>
+<li>✅ <code>behavioral</code> EffectsLayer - setProps sets width and height</li>
+<li>✅ <code>behavioral</code> SineEffect - setProps and saveState/loadState round-trip</li>
+<li>✅ <code>behavioral</code> ModuleManager - loads config and registers all modules</li>
+<li>✅ <code>integration</code> ModuleManager - wires modules correctly (pipeline runs without crash)</li>
+<li>✅ <code>behavioral</code> ModuleManager - isPermanent returns true</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule happy path</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule duplicate id rejected</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule unknown type rejected</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule happy path</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule not found returns NotFound</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule permanent module rejected</li>
+<li>✅ <code>behavioral</code> TypeRegistry - getTypes returns all registered type names</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule with valid parent_id succeeds</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule with invalid parent_id rejected</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule with children returns HasChildren</li>
+<li>✅ <code>behavioral</code> ModuleManager - parent_id round-tripped through getModulesJson</li>
+<li>✅ <code>behavioral</code> ModuleManager - child module NOT registered in Scheduler (roots-only)</li>
+<li>✅ <code>behavioral</code> ModuleManager - child wired into parent's children_ list</li>
+<li>✅ <code>behavioral</code> ModuleManager - addModule child: added to parent, not Scheduler</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule child: detached from parent, not Scheduler</li>
+<li>✅ <code>integration</code> ModuleManager - auto-creates default pipeline when no modules exist</li>
+<li>✅ <code>integration</code> ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist</li>
 </ul>
 <h2 id="network-and-wifi">Network and WiFi<a class="headerlink" href="#network-and-wifi" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>31/31 passed</strong> — <code>test_network.cpp</code></p>
 <ul>
-<li>✅ NetworkModule - default device_name on PC starts with MM- and has length 7</li>
-<li>✅ NetworkModule - setProps overrides device_name</li>
-<li>✅ NetworkModule - loadState/saveState round-trip for device_name</li>
-<li>✅ NetworkModule - getSchema includes device_name and mac_address</li>
-<li>✅ NetworkModule - category is network</li>
-<li>✅ NetworkModule - healthReport contains device= and mac=</li>
-<li>✅ EditStr - setControl round-trip via JsonVariant</li>
-<li>✅ EditStr - setControl(float) returns false for EditStr type</li>
-<li>✅ EditStr - getSchema includes value for non-sensitive control</li>
-<li>✅ WifiStaModule - lifecycle on PC does not crash</li>
-<li>✅ WifiStaModule - password absent from getControlValues (sensitive)</li>
-<li>✅ WifiStaModule - password in getSchema without value field</li>
-<li>✅ WifiStaModule - saveState/loadState round-trip for ssid</li>
-<li>✅ WifiStaModule - category is network</li>
-<li>✅ WifiStaModule - setControl ssid triggers pendingConnect via loop</li>
-<li>✅ WifiStaModule - password setLen is 0 when empty, actual length when set</li>
-<li>✅ WifiStaModule - password control uiType is password</li>
-<li>✅ WifiApModule - lifecycle on PC does not crash</li>
-<li>✅ WifiApModule - setInput network accepted without crash</li>
-<li>✅ WifiApModule - category is network</li>
-<li>✅ EthernetModule - lifecycle does not crash</li>
-<li>✅ EthernetModule - status is unsupported after setup</li>
-<li>✅ EthernetModule - category is network</li>
-<li>✅ EthernetModule - healthReport contains eth=unsupported</li>
-<li>✅ DeviceDiscoveryModule - lifecycle on PC does not crash</li>
-<li>✅ DeviceDiscoveryModule - category is network</li>
-<li>✅ DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls</li>
-<li>✅ DeviceDiscoveryModule - healthReport starts with devices=0</li>
-<li>✅ DeviceDiscoveryModule - setInput network accepted without crash</li>
-<li>✅ DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip</li>
-<li>✅ DeviceDiscoveryModule - getControlValues includes status field</li>
+<li>✅ <code>behavioral</code> NetworkModule - default device_name on PC starts with MM- and has length 7</li>
+<li>✅ <code>behavioral</code> NetworkModule - setProps overrides device_name</li>
+<li>✅ <code>behavioral</code> NetworkModule - loadState/saveState round-trip for device_name</li>
+<li>✅ <code>format</code> NetworkModule - getSchema includes device_name and mac_address</li>
+<li>✅ <code>format</code> NetworkModule - category is network</li>
+<li>✅ <code>format</code> NetworkModule - healthReport contains device= and mac=</li>
+<li>✅ <code>behavioral</code> EditStr - setControl round-trip via JsonVariant</li>
+<li>✅ <code>behavioral</code> EditStr - setControl(float) returns false for EditStr type</li>
+<li>✅ <code>format</code> EditStr - getSchema includes value for non-sensitive control</li>
+<li>✅ <code>smoke</code> WifiStaModule - lifecycle on PC does not crash</li>
+<li>✅ <code>behavioral</code> WifiStaModule - password absent from getControlValues (sensitive)</li>
+<li>✅ <code>format</code> WifiStaModule - password in getSchema without value field</li>
+<li>✅ <code>behavioral</code> WifiStaModule - saveState/loadState round-trip for ssid</li>
+<li>✅ <code>format</code> WifiStaModule - category is network</li>
+<li>✅ <code>behavioral</code> WifiStaModule - setControl ssid triggers pendingConnect via loop</li>
+<li>✅ <code>behavioral</code> WifiStaModule - password setLen is 0 when empty, actual length when set</li>
+<li>✅ <code>behavioral</code> WifiStaModule - password control uiType is password</li>
+<li>✅ <code>smoke</code> WifiApModule - lifecycle on PC does not crash</li>
+<li>✅ <code>behavioral</code> WifiApModule - setInput network accepted without crash</li>
+<li>✅ <code>format</code> WifiApModule - category is network</li>
+<li>✅ <code>smoke</code> EthernetModule - lifecycle does not crash</li>
+<li>✅ <code>behavioral</code> EthernetModule - status is unsupported after setup</li>
+<li>✅ <code>format</code> EthernetModule - category is network</li>
+<li>✅ <code>format</code> EthernetModule - healthReport contains eth=unsupported</li>
+<li>✅ <code>smoke</code> DeviceDiscoveryModule - lifecycle on PC does not crash</li>
+<li>✅ <code>format</code> DeviceDiscoveryModule - category is network</li>
+<li>✅ <code>behavioral</code> DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls</li>
+<li>✅ <code>format</code> DeviceDiscoveryModule - healthReport starts with devices=0</li>
+<li>✅ <code>behavioral</code> DeviceDiscoveryModule - setInput network accepted without crash</li>
+<li>✅ <code>behavioral</code> DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip</li>
+<li>✅ <code>behavioral</code> DeviceDiscoveryModule - getControlValues includes status field</li>
 </ul>
 <h2 id="preview-pipeline">Preview Pipeline<a class="headerlink" href="#preview-pipeline" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_preview_e2e.cpp</code></p>
 <ul>
-<li>✅ Preview pipeline - non-zero output after 50 ticks</li>
-<li>✅ Preview pipeline - checksum varies across ticks</li>
-<li>✅ Preview pipeline - PreviewModule listed with fps&gt;0 via HTTP</li>
+<li>✅ <code>integration</code> Preview pipeline - non-zero output after 50 ticks</li>
+<li>✅ <code>integration</code> Preview pipeline - checksum varies across ticks</li>
+<li>✅ <code>integration</code> Preview pipeline - PreviewModule listed with fps&gt;0 via HTTP</li>
 </ul>
 <h2 id="scheduler">Scheduler<a class="headerlink" href="#scheduler" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>4/4 passed</strong> — <code>test_scheduler.cpp</code></p>
 <ul>
-<li>✅ phase 1 sanity</li>
-<li>✅ Scheduler loopCore runs only matching-core modules</li>
-<li>✅ Scheduler loop() runs all modules via loopCore(0) then loopCore(1)</li>
-<li>✅ Scheduler loopCore timing is tracked per module</li>
+<li>✅ <code>integration</code> phase 1 sanity</li>
+<li>✅ <code>behavioral</code> Scheduler loopCore runs only matching-core modules</li>
+<li>✅ <code>behavioral</code> Scheduler loop() runs all modules via loopCore(0) then loopCore(1)</li>
+<li>✅ <code>behavioral</code> Scheduler loopCore timing is tracked per module</li>
 </ul>
 <h2 id="sine-effect">Sine Effect<a class="headerlink" href="#sine-effect" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_sine_effect.cpp</code></p>
 <ul>
-<li>✅ SineEffectModule - deterministic output for fixed frequency/amplitude</li>
-<li>✅ SineEffectModule - zero residue after teardown</li>
-<li>✅ PreviewModule - consumer sees producer frame checksum via layers</li>
+<li>✅ <code>behavioral</code> SineEffectModule - deterministic output for fixed frequency/amplitude</li>
+<li>✅ <code>smoke</code> SineEffectModule - zero residue after teardown</li>
+<li>✅ <code>integration</code> PreviewModule - consumer sees producer frame checksum via layers</li>
 </ul>
 <h2 id="stateful-module">Stateful Module<a class="headerlink" href="#stateful-module" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>16/18 passed</strong> — <code>test_stateful_module.cpp</code></p>
 <ul>
-<li>✅ sprint9/B: SystemStatusModule has 'progress' type controls</li>
-<li>✅ sprint9/B: SystemStatusModule progress controls have min=0 and max&gt;0</li>
-<li>✅ sprint9/C: SystemStatusModule has 'button' type control for reboot</li>
-<li>✅ sprint9/C: SystemStatusModule reboot button is sensitive (absent from getControlValues)</li>
-<li>✅ sprint9/D: SystemStatusModule string controls have string value in schema</li>
-<li>❓ sprint9/E: WifiApModule loadState/saveState round-trip for ap_password</li>
-<li>❓ sprint9/E: WifiApModule ap_password control is sensitive (not in getControlValues)</li>
-<li>✅ sprint9/F: ModuleManager with disableStatePersistence does not write state files</li>
-<li>✅ sprint9/G: SineEffectModule frequency and amplitude are uint8_t</li>
-<li>✅ sprint9/G: SineEffectModule getSchema includes integer=true for frequency</li>
-<li>✅ sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range</li>
-<li>✅ sprint9/G: SineEffectModule saveState/loadState round-trips integer frequency</li>
-<li>✅ sprint9/G: BrightnessModifierModule frequency is uint8_t</li>
-<li>✅ sprint9/G: BrightnessModifierModule setControl with integer value</li>
-<li>✅ sprint9: bool addControl with sensitive=true excludes value from getControlValues</li>
-<li>✅ sprint7/D: meta() const on uninitialised store returns empty document</li>
-<li>✅ sprint7/D: meta() stores and retrieves non-control fields</li>
-<li>✅ sprint7/D: meta() store survives teardown/runSetup cycle</li>
+<li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule has 'progress' type controls</li>
+<li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule progress controls have min=0 and max&gt;0</li>
+<li>✅ <code>behavioral</code> sprint9/C: SystemStatusModule has 'button' type control for reboot</li>
+<li>✅ <code>behavioral</code> sprint9/C: SystemStatusModule reboot button is sensitive (absent from getControlValues)</li>
+<li>✅ <code>format</code> sprint9/D: SystemStatusModule string controls have string value in schema</li>
+<li>❓ <code>behavioral</code> sprint9/E: WifiApModule loadState/saveState round-trip for ap_password</li>
+<li>❓ <code>behavioral</code> sprint9/E: WifiApModule ap_password control is sensitive (not in getControlValues)</li>
+<li>✅ <code>smoke</code> sprint9/F: ModuleManager with disableStatePersistence does not write state files</li>
+<li>✅ <code>behavioral</code> sprint9/G: SineEffectModule frequency and amplitude are uint8_t</li>
+<li>✅ <code>format</code> sprint9/G: SineEffectModule getSchema includes integer=true for frequency</li>
+<li>✅ <code>behavioral</code> sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range</li>
+<li>✅ <code>behavioral</code> sprint9/G: SineEffectModule saveState/loadState round-trips integer frequency</li>
+<li>✅ <code>behavioral</code> sprint9/G: BrightnessModifierModule frequency is uint8_t</li>
+<li>✅ <code>behavioral</code> sprint9/G: BrightnessModifierModule setControl with integer value</li>
+<li>✅ <code>behavioral</code> sprint9: bool addControl with sensitive=true excludes value from getControlValues</li>
+<li>✅ <code>behavioral</code> sprint7/D: meta() const on uninitialised store returns empty document</li>
+<li>✅ <code>behavioral</code> sprint7/D: meta() stores and retrieves non-control fields</li>
+<li>✅ <code>behavioral</code> sprint7/D: meta() store survives teardown/runSetup cycle</li>
 </ul>
 <h2 id="system-status">System Status<a class="headerlink" href="#system-status" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>14/14 passed</strong> — <code>test_system_info.cpp</code></p>
 <ul>
-<li>✅ LogLevel enum ordering is cumulative</li>
-<li>✅ logLevelFromString parses all valid names</li>
-<li>✅ logLevelFromString rejects unknown names and nullptr</li>
-<li>✅ EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)</li>
-<li>✅ DriverLayer heapSize equals width * height * sizeof(RGB)</li>
-<li>✅ EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance</li>
-<li>✅ healthReport default writes empty string into buffer</li>
-<li>✅ healthReport respects buffer length limit</li>
-<li>✅ SystemStatusModule lifecycle: setup / loop / teardown</li>
-<li>✅ SystemStatusModule exposes key controls by name</li>
-<li>✅ SystemStatusModule has no heap allocation</li>
-<li>✅ SystemStatusModule classSize is sizeof(SystemStatusModule)</li>
-<li>✅ SystemStatusModule healthReport writes non-empty string</li>
-<li>✅ SystemStatusModule healthReport contains expected keys after loop1s sampling</li>
+<li>✅ <code>behavioral</code> LogLevel enum ordering is cumulative</li>
+<li>✅ <code>behavioral</code> logLevelFromString parses all valid names</li>
+<li>✅ <code>behavioral</code> logLevelFromString rejects unknown names and nullptr</li>
+<li>✅ <code>behavioral</code> EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)</li>
+<li>✅ <code>behavioral</code> DriverLayer heapSize equals width * height * sizeof(RGB)</li>
+<li>✅ <code>behavioral</code> EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance</li>
+<li>✅ <code>format</code> healthReport default writes empty string into buffer</li>
+<li>✅ <code>format</code> healthReport respects buffer length limit</li>
+<li>✅ <code>smoke</code> SystemStatusModule lifecycle: setup / loop / teardown</li>
+<li>✅ <code>behavioral</code> SystemStatusModule exposes key controls by name</li>
+<li>✅ <code>format</code> SystemStatusModule has no heap allocation</li>
+<li>✅ <code>format</code> SystemStatusModule classSize is sizeof(SystemStatusModule)</li>
+<li>✅ <code>format</code> SystemStatusModule healthReport writes non-empty string</li>
+<li>✅ <code>format</code> SystemStatusModule healthReport contains expected keys after loop1s sampling</li>
 </ul>
 <h2 id="websocket">WebSocket<a class="headerlink" href="#websocket" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>17/17 passed</strong> — <code>test_websocket.cpp</code></p>
 <ul>
-<li>✅ getControlValues returns empty object for module with no controls</li>
-<li>✅ getControlValues reflects live field values</li>
-<li>✅ getControlValues updates after second setControl</li>
-<li>✅ snapshot returns false before first loop()</li>
-<li>✅ snapshot returns true after first loop() and fills buffer</li>
-<li>✅ snapshot header: byte 0 is 0x01 (pixel frame type)</li>
-<li>✅ snapshot header: width and height encoded little-endian</li>
-<li>✅ snapshot payload size matches width * height * 3</li>
-<li>✅ snapshot pixel values are non-zero after SineEffectModule runs</li>
-<li>✅ getStateJson returns one entry per module</li>
-<li>✅ getStateJson entries have id, controls, and timing fields</li>
-<li>✅ getStateJson timing fps is positive after one tick</li>
-<li>✅ getStateJson control values reflect live state</li>
-<li>✅ pixelSnapshot returns true for consumer1 after one tick</li>
-<li>✅ pixelSnapshot returns false for unknown module id</li>
-<li>✅ getStateJson valid before and after runtime addModule (root)</li>
-<li>✅ getStateJson valid before and after runtime removeModule (child)</li>
+<li>✅ <code>behavioral</code> getControlValues returns empty object for module with no controls</li>
+<li>✅ <code>behavioral</code> getControlValues reflects live field values</li>
+<li>✅ <code>behavioral</code> getControlValues updates after second setControl</li>
+<li>✅ <code>behavioral</code> snapshot returns false before first loop()</li>
+<li>✅ <code>behavioral</code> snapshot returns true after first loop() and fills buffer</li>
+<li>✅ <code>behavioral</code> snapshot header: byte 0 is 0x01 (pixel frame type)</li>
+<li>✅ <code>behavioral</code> snapshot header: width and height encoded little-endian</li>
+<li>✅ <code>behavioral</code> snapshot payload size matches width * height * 3</li>
+<li>✅ <code>behavioral</code> snapshot pixel values are non-zero after SineEffectModule runs</li>
+<li>✅ <code>behavioral</code> getStateJson returns one entry per module</li>
+<li>✅ <code>behavioral</code> getStateJson entries have id, controls, and timing fields</li>
+<li>✅ <code>behavioral</code> getStateJson timing fps is positive after one tick</li>
+<li>✅ <code>behavioral</code> getStateJson control values reflect live state</li>
+<li>✅ <code>behavioral</code> pixelSnapshot returns true for consumer1 after one tick</li>
+<li>✅ <code>behavioral</code> pixelSnapshot returns false for unknown module id</li>
+<li>✅ <code>behavioral</code> getStateJson valid before and after runtime addModule (root)</li>
+<li>✅ <code>behavioral</code> getStateJson valid before and after runtime removeModule (child)</li>
 </ul>
 
 

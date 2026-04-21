@@ -1196,6 +1196,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/effects/artnet-in-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetInModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1359,6 +1387,34 @@
     
   
     PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/drivers/artnet-out-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetOutModule
   
 
     
@@ -2170,6 +2226,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-complexity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test complexity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2878,6 +2951,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Testing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-complexity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test complexity
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3029,6 +3119,45 @@
 <li><strong>Hardware-in-the-loop</strong> — deploy to a real ESP32/rPi, capture serial output, assert health metrics.</li>
 </ol>
 <p><strong>Framework:</strong> <a href="https://github.com/doctest/doctest">doctest</a> — single-header C++, runs on PC, rPi, and ESP32.</p>
+<h3 id="test-complexity">Test complexity<a class="headerlink" href="#test-complexity" title="Permanent link">&para;</a></h3>
+<p>Every test case carries a <strong>complexity badge</strong> that signals how much real behavior it verifies. The badge appears in <a href="../../status/test-results/">test-results.md</a> and <a href="../../status/deploy-summary/">deploy-summary.md</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Badge</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>smoke</code></td>
+<td>Verifies only that the code does not crash. Lifecycle tests (setup/loop/teardown without a crash, zero-residue after teardown) belong here.</td>
+<td><code>ArtNetOutModule - lifecycle without layer (should not crash)</code></td>
+</tr>
+<tr>
+<td><code>format</code></td>
+<td>Checks a string or schema format: field names present, healthReport structure, getSchema shape. No behavior verified. These are the "trivial" tests — necessary but not sufficient.</td>
+<td><code>ArtNetInModule - healthReport format</code></td>
+</tr>
+<tr>
+<td><code>behavioral</code></td>
+<td>Verifies actual module behavior: output values, state transitions, field round-trips, boundary conditions, counts. The majority of tests should be here.</td>
+<td><code>ArtNetOutModule - multi-universe: 170 pixels use 1 universe, 171 use 2</code></td>
+</tr>
+<tr>
+<td><code>integration</code></td>
+<td>Wires multiple modules together or exercises a cross-module path: pipelines, protocol correctness, HTTP/WebSocket end-to-end, loopback.</td>
+<td><code>ArtNetOut loopback to ArtNetIn on 127.0.0.1</code></td>
+</tr>
+</tbody>
+</table>
+<p>The same four levels apply to live system tests (<code>deploy/live_suite.py</code>). Classification is assigned when the test is registered:</p>
+<div class="highlight"><pre><span></span><code><span class="n">runner</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">&quot;test1&quot;</span><span class="p">,</span> <span class="n">test1_ripples_pipeline</span><span class="p">,</span>  <span class="n">level</span><span class="o">=</span><span class="s2">&quot;integration&quot;</span><span class="p">)</span>
+<span class="n">runner</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">&quot;test3&quot;</span><span class="p">,</span> <span class="n">test3_resize_grid</span><span class="p">,</span>        <span class="n">level</span><span class="o">=</span><span class="s2">&quot;behavioral&quot;</span><span class="p">)</span>
+<span class="n">runner</span><span class="o">.</span><span class="n">register</span><span class="p">(</span><span class="s2">&quot;test0&quot;</span><span class="p">,</span> <span class="n">test0_infrastructure</span><span class="p">,</span>     <span class="n">level</span><span class="o">=</span><span class="s2">&quot;format&quot;</span><span class="p">)</span>
+</code></pre></div>
+<p><strong>Aim:</strong> the breakdown in <code>test-results.md</code> should have few <code>smoke</code> and <code>format</code> tests relative to <code>behavioral</code> and <code>integration</code>. A codebase where most tests are <code>smoke</code> or <code>format</code> is under-tested.</p>
 <hr />
 <h2 id="definition-of-done-for-a-module">Definition of Done for a Module<a class="headerlink" href="#definition-of-done-for-a-module" title="Permanent link">&para;</a></h2>
 <p>A Module is not merged until all of these are in place:</p>
