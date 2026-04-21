@@ -2883,6 +2883,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 13 — projectMM as a Domain-Independent Library
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 13 — projectMM as a Domain-Independent Library">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-4-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3929,6 +3979,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 13 — projectMM as a Domain-Independent Library
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 13 — projectMM as a Domain-Independent Library">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-4-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4108,6 +4208,10 @@
 <tr>
 <td><a href="#sprint-12">Sprint 12</a></td>
 <td>Windows build + CI + release binary</td>
+</tr>
+<tr>
+<td><a href="#sprint-13">Sprint 13</a></td>
+<td>projectMM as a domain-independent library (FastLED first use case)</td>
 </tr>
 </tbody>
 </table>
@@ -4417,17 +4521,105 @@ preview1  | 5.6e-05 ms avg  (root: wall-clock)
 <p><strong>Part A — Context filter.</strong> When adding a child to an <code>EffectsLayer</code>, the list shows only effect modules. When adding at the root level, only root-capable modules are shown. <code>Module::tags()</code> (already on the base class) is the mechanism.</p>
 <p><strong>Part B — Tag filter chips.</strong> A row of chips derived from all available <code>tags()</code>. Clicking narrows the list; multiple chips AND together.</p>
 <p><strong>Part C — Search field.</strong> Text input filters by <code>name()</code> substring (case-insensitive, no button required). Composes with tag chips.</p>
-<p><strong>Part D — <code>tags()</code> on concrete modules.</strong> Implement meaningful tags on all effect/modifier/layout/driver modules (e.g. <code>{"2d", "noise"}</code>, <code>{"1d", "beat"}</code>).</p>
+<p><strong>Part D — <code>tags()</code> on concrete modules.</strong> Implement emoji tags on all effect/modifier/layout/driver modules using the <a href="https://moonmodules.org/MoonLight/moonlight/overview/#emoji-key">MoonLight emoji key</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Emoji</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>🔥</td>
+<td>Effect</td>
+</tr>
+<tr>
+<td>🚥</td>
+<td>Layout</td>
+</tr>
+<tr>
+<td>💡</td>
+<td>0D+</td>
+</tr>
+<tr>
+<td>💫</td>
+<td>MoonLight origin</td>
+</tr>
+</tbody>
+</table>
+<p>Tags for current modules: SineEffect <code>🔥🧊💫</code>, LinesEffect <code>🔥🧊💫</code>, RipplesEffect <code>🔥🟦💫</code>, BrightnessModifier <code>💎💡</code>, GridLayout <code>🚥💡</code>, PreviewModule <code>☸️💡</code>.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Child picker for <code>EffectsLayer</code> shows only effect modules; root picker shows only root-capable modules</li>
-<li>Tag chips + search both filter correctly and compose</li>
-<li>All existing modules have at least one tag</li>
+<li>Child picker for <code>EffectsLayer</code> shows only effect/modifier modules; root picker shows only root-capable modules ✅</li>
+<li>Emoji chips collect all unique emoji from filtered types; clicking a chip ANDs into the filter ✅</li>
+<li>Search + chips compose correctly ✅</li>
+<li>All domain modules have at least one emoji tag ✅</li>
 </ul>
 <h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests</td>
+<td>222/222 ✅ (test updated: <code>/api/types</code> now asserts object shape + metadata fields)</td>
+</tr>
+<tr>
+<td>PC build</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>ESP32 builds</td>
+<td>✅ (esp32dev + esp32s3_n16r8)</td>
+</tr>
+<tr>
+<td><code>/api/types</code> format</td>
+<td>✅ returns <code>[{name, category, tags, allowedChildCategories}]</code> objects</td>
+</tr>
+<tr>
+<td>Context filter</td>
+<td>✅ root picker excludes effect/modifier/layout; EffectsLayer picker shows only effect/modifier; DriverLayer shows only layout/driver</td>
+</tr>
+<tr>
+<td>Emoji chip row</td>
+<td>✅ unique emoji collected from filtered types; chips toggle; AND composition</td>
+</tr>
+<tr>
+<td>Search field</td>
+<td>✅ case-insensitive name substring; composes with chips</td>
+</tr>
+<tr>
+<td>Double-click to create</td>
+<td>✅ double-clicking a type row creates immediately</td>
+</tr>
+<tr>
+<td>All domain modules tagged</td>
+<td>✅ SineEffect 🔥🧊💫, LinesEffect 🔥🧊💫, RipplesEffect 🔥🟦💫, BrightnessModifier 💎💡, GridLayout 🚥💡, PreviewModule ☸️💡</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>GET /api/types</code> sample output:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="p">[</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;EffectsLayer&quot;</span><span class="p">,</span><span class="w">   </span><span class="nt">&quot;category&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;layer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;tags&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span><span class="w">       </span><span class="nt">&quot;allowedChildCategories&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;effect modifier&quot;</span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;SineEffectModule&quot;</span><span class="p">,</span><span class="nt">&quot;category&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;effect&quot;</span><span class="p">,</span><span class="w">  </span><span class="nt">&quot;tags&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;🔥🧊💫&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;allowedChildCategories&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;GridLayout&quot;</span><span class="p">,</span><span class="w">     </span><span class="nt">&quot;category&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;layout&quot;</span><span class="p">,</span><span class="w">   </span><span class="nt">&quot;tags&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;🚥💡&quot;</span><span class="p">,</span><span class="w">   </span><span class="nt">&quot;allowedChildCategories&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">},</span>
+<span class="w">  </span><span class="p">{</span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DriverLayer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;category&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;layer&quot;</span><span class="p">,</span><span class="w">    </span><span class="nt">&quot;tags&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;&quot;</span><span class="p">,</span><span class="w">       </span><span class="nt">&quot;allowedChildCategories&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;layout driver&quot;</span><span class="p">}</span>
+<span class="p">]</span>
+</code></pre></div>
 <h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<ul>
+<li><strong><code>allowedChildCategories()</code> on the module, not a lookup table.</strong> Each module declares what children it accepts via a virtual method. The frontend looks up the parent's type in <code>knownTypes</code> at picker open time — no hardcoded type names in JS, no separate mapping to maintain. Adding a new container module just requires overriding one method.</li>
+<li><strong><code>tags()</code> moved to <code>Module.h</code>, not <code>StatefulModule.h</code>.</strong> It belongs at the base since any module can have tags. <code>StatefulModule.h</code> had a duplicate <code>virtual tags()</code> from a prior sprint; removing it with <code>override</code> on all concrete overrides caught by the compiler warning.</li>
+<li><strong><code>TypeRegistry::getTypesDetailed</code> instantiates temporarily.</strong> All modules are default-constructible; the factory lambda creates a fresh instance, queries <code>category()</code>, <code>tags()</code>, <code>allowedChildCategories()</code>, then deletes it. No change to <code>REGISTER_MODULE</code> macro. The cost (one alloc/free per type at <code>/api/types</code> call time) is negligible; this endpoint is called once on page load.</li>
+<li><strong>Emoji chips appear only when the filtered context has tagged types.</strong> Root-level picker shows network/system/layer modules, most of which have no tags yet — chip row is empty for root. EffectsLayer picker shows 🔥/🧊/🟦/💫 chips from the three effects, which is immediately useful as more effects are added in Sprint 5.</li>
+<li><strong>Double-click to create.</strong> A usability detail: double-clicking a row in the list creates immediately without requiring a separate "create" button press.</li>
+<li><strong><code>SineEffectModule</code> registered name vs. class name.</strong> The <code>name()</code> method returns <code>"SineEffect"</code> but the type is registered as <code>"SineEffectModule"</code> in <code>REGISTER_MODULE</code>. The picker shows the registered name (from <code>getTypesDetailed</code>). This inconsistency exists for historical reasons; a future sprint could align them.</li>
+</ul>
 <hr />
 <h2 id="sprint-5">Sprint 5 — 2D Effects: Game of Life, Noise, Distortion<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
@@ -4601,6 +4793,154 @@ preview1  | 5.6e-05 ms avg  (root: wall-clock)
 <h3 id="result_10">Result<a class="headerlink" href="#result_10" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_11">Retrospective<a class="headerlink" href="#retrospective_11" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-13">Sprint 13 — projectMM as a Domain-Independent Library<a class="headerlink" href="#sprint-13" title="Permanent link">&para;</a></h2>
+<h3 id="scope_12">Scope<a class="headerlink" href="#scope_12" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> make projectMM importable as a PlatformIO (and CMake) library so downstream projects can add it as a dependency and get WiFi, web UI, WebSocket, system monitoring, module lifecycle, and the pixel pipeline for free, without forking the repo. The primary use case is a FastLED developer who writes one-off scripts and wants to add projectMM to get a ready-made management layer around their effects.</p>
+<p><strong>Background.</strong> <code>library.json</code> was added in Sprint 3 so that PlatformIO can resolve projectMM as a library. That is a necessary first step but not sufficient: a library consumer still has no clean entry point, cannot replace the default module registrations with their own, and has no FastLED bridge to connect their existing <code>leds[]</code> arrays to the pixel pipeline. This sprint addresses all three gaps.</p>
+<p><strong>Design principle.</strong> projectMM stays domain-agnostic at the core: <code>Module</code>, <code>StatefulModule</code>, <code>Scheduler</code>, <code>ModuleManager</code>, PAL, and the pixel pipeline contain no LED-specific logic. The FastLED integration lives in a thin optional adapter layer (<code>src/adapters/fastled/</code>) that a consumer can include or ignore. The same adapter pattern applies to future domains (MIDI, servo, audio).</p>
+<hr />
+<p><strong>Part A — Replaceable module registrations.</strong></p>
+<p>Currently <code>src/modules/ModuleRegistrations.cpp</code> contains all <code>REGISTER_MODULE()</code> calls and is compiled into the library. A consumer who wants only their own modules would pull in all of projectMM's built-in types too, and cannot override the list without modifying the library source.</p>
+<p>Fix: split registrations into two layers:</p>
+<ol>
+<li><code>src/core/CoreRegistrations.cpp</code> — registers only the infrastructure modules that are always needed: <code>ModuleManager</code>, <code>NetworkModule</code>, <code>SystemStatusModule</code>, <code>DeviceDiscovery</code>. Compiled into the <code>core</code> static library target.</li>
+<li><code>src/modules/ModuleRegistrations.cpp</code> — registers the domain modules (effects, layers, drivers). Kept as a separate compilation unit that a consumer can <strong>replace</strong> by providing their own <code>ModuleRegistrations.cpp</code> in their project with <code>srcFilter</code> in <code>library.json</code> or via CMake <code>EXCLUDE_FROM_BUILD</code>.</li>
+</ol>
+<p>A consumer project then has:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// my_registrations.cpp</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/TypeRegistry.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;MyFastLEDEffect.h&quot;</span>
+
+<span class="kt">void</span><span class="w"> </span><span class="nf">registerModules</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">MyFastLEDEffect</span><span class="p">);</span>
+<span class="w">    </span><span class="c1">// only what I need</span>
+<span class="p">}</span>
+</code></pre></div>
+<p><code>main.cpp</code> calls <code>registerModules()</code> before <code>embeddedSetup()</code>, so the registry is populated before <code>ModuleManager</code> first reads <code>modulemanager.json</code>.</p>
+<hr />
+<p><strong>Part B — <code>FastLEDEffect</code> adapter base class.</strong></p>
+<p>A new header <code>src/adapters/fastled/FastLEDEffect.h</code> that bridges projectMM's pixel pipeline with FastLED's <code>CRGB leds[]</code> array. Subclassing it gives the FastLED developer a familiar <code>draw()</code> method with direct <code>leds[]</code> access, while projectMM handles double-buffering, <code>setup()</code> / <code>teardown()</code>, timing, and UI controls.</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// src/adapters/fastled/FastLEDEffect.h</span>
+<span class="cp">#pragma once</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;FastLED.h&gt;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/StatefulModule.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;modules/layers/EffectsLayer.h&quot;</span>
+
+<span class="c1">// Base class for FastLED effects integrated into the projectMM pipeline.</span>
+<span class="c1">// Subclass this, implement draw(), and register with REGISTER_MODULE.</span>
+<span class="c1">// The leds[] array is sized to match the parent EffectsLayer on setup().</span>
+<span class="k">template</span><span class="o">&lt;</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">256</span><span class="o">&gt;</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">FastLEDEffect</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">category</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;effect&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;layer&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
+<span class="w">            </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">EffectsLayer</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">src</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setup</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">layer_</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">width</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">height</span><span class="p">()</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">depth</span><span class="p">()</span>
+<span class="w">                          </span><span class="o">:</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="p">;</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">numLeds_</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="p">)</span><span class="w"> </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MAX_LEDS</span><span class="p">;</span>
+<span class="w">        </span><span class="n">FastLED</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loop</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">layer_</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="n">draw</span><span class="p">();</span>
+<span class="w">        </span><span class="c1">// Copy leds[] into the EffectsLayer write buffer.</span>
+<span class="w">        </span><span class="n">Channel</span><span class="o">*</span><span class="w"> </span><span class="n">ch</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">layer_</span><span class="o">-&gt;</span><span class="n">acquireWriteBuffer</span><span class="p">();</span>
+<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint16_t</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">numLeds_</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">            </span><span class="n">ch</span><span class="o">-&gt;</span><span class="n">pixels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">r</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">r</span><span class="p">;</span>
+<span class="w">            </span><span class="n">ch</span><span class="o">-&gt;</span><span class="n">pixels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">g</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">g</span><span class="p">;</span>
+<span class="w">            </span><span class="n">ch</span><span class="o">-&gt;</span><span class="n">pixels</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">b</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">leds</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">b</span><span class="p">;</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">teardown</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+
+<span class="k">protected</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// Override this to write your effect into leds[].</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">draw</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="n">CRGB</span><span class="w">      </span><span class="n">leds</span><span class="p">[</span><span class="n">MAX_LEDS</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">uint16_t</span><span class="w">  </span><span class="n">numLeds_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="k">private</span><span class="o">:</span>
+<span class="w">    </span><span class="n">EffectsLayer</span><span class="o">*</span><span class="w"> </span><span class="n">layer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Key decisions:
+- <code>MAX_LEDS</code> template parameter keeps the <code>leds[]</code> array on the stack (no heap allocation in <code>loop()</code>).
+- The copy from <code>leds[]</code> to the pixel buffer happens once per <code>loop()</code> call (after <code>draw()</code> returns), not per-pixel in a virtual call.
+- <code>EffectsLayer::publish()</code> is called by <code>EffectsLayer::runLoop()</code> after all children finish — the adapter does not call it directly.</p>
+<hr />
+<p><strong>Part C — Example project: <code>examples/fastled_rainbow/</code>.</strong></p>
+<p>A minimal self-contained PlatformIO project demonstrating the full integration:</p>
+<div class="highlight"><pre><span></span><code>examples/fastled_rainbow/
+  platformio.ini        — depends on projectMM (local path or registry) + FastLED
+  src/
+    main.cpp            — calls embeddedSetup() / embeddedLoop(); no other setup
+    MyRainbowEffect.h   — subclasses FastLEDEffect, implements draw() with fill_rainbow
+    ModuleRegistrations.cpp  — registers only MyRainbowEffect + infrastructure
+    modulemanager.json  — pre-wired pipeline: NetworkModule &gt; EffectsLayer &gt; MyRainbowEffect &gt; DriverLayer &gt; PreviewModule
+</code></pre></div>
+<p><code>platformio.ini</code> for the example:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[env:esp32dev]</span>
+<span class="na">platform</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">espressif32</span>
+<span class="na">board</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">esp32dev</span>
+<span class="na">framework</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">arduino</span>
+<span class="na">lib_deps</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="na">symlink</span><span class="o">:</span><span class="s">//../..</span><span class="w">   </span><span class="c1">; local path during dev; replace with ewowi/projectMM once published</span>
+<span class="w">    </span><span class="na">fastled/FastLED @ ^3.9</span>
+<span class="na">build_flags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">-std=gnu++17</span>
+</code></pre></div>
+<p>The point: a FastLED developer adds two dependencies, writes one file (<code>MyRainbowEffect.h</code>), and gets WiFi config, a web UI with controls, <code>/api/system</code> health monitoring, OTA-ready module lifecycle, and per-frame timing display — all without touching projectMM internals.</p>
+<hr />
+<p><strong>Part D — <code>library.json</code> and <code>CMakeLists.txt</code> library target.</strong></p>
+<p>Extend <code>library.json</code> to expose only the public headers (no <code>src/main.cpp</code>, no <code>src/modules/ModuleRegistrations.cpp</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;projectMM&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;version&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;1.3.0&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;frameworks&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;arduino&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;platforms&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;espressif32&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;build&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;srcDir&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;src&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;srcFilter&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;+&lt;**/*&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-&lt;main.cpp&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-&lt;modules/ModuleRegistrations.cpp&gt;&quot;</span><span class="p">]</span>
+<span class="w">  </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;dependencies&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">&quot;bblanchon/ArduinoJson&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;^7&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="nt">&quot;ESP32Async/ESPAsyncWebServer&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;3.10.3&quot;</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>The consumer supplies their own <code>ModuleRegistrations.cpp</code>; the library does not compile its domain module list.</p>
+<p>For CMake (PC / Raspberry Pi): add a <code>projectMMLib</code> CMake target that excludes <code>ModuleRegistrations.cpp</code> and <code>main.cpp</code>, so a consumer can <code>add_subdirectory(projectMM)</code> and <code>target_link_libraries(myapp PRIVATE projectMMLib)</code>.</p>
+<hr />
+<p><strong>Part E — Documentation.</strong></p>
+<p>Update <code>docs/developer-guide/library.md</code>:</p>
+<ul>
+<li>Step-by-step guide: add the dependency, write a <code>ModuleRegistrations.cpp</code>, write an effect (raw <code>StatefulModule</code> or <code>FastLEDEffect</code>), wire a pipeline in <code>modulemanager.json</code>.</li>
+<li>FastLED quick-start: reproduce the <code>examples/fastled_rainbow/</code> walkthrough.</li>
+<li>Domain-independence note: the adapter pattern (<code>src/adapters/</code>) is how any third-party library (FastLED, MIDI, Servo) plugs in. Contributing a new adapter follows the same pattern.</li>
+<li>API stability policy: <code>src/core/</code> headers are the stable public API. <code>src/modules/</code> are reference implementations. <code>src/adapters/</code> are optional integrations.</li>
+</ul>
+<hr />
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>library.json</code> excludes <code>ModuleRegistrations.cpp</code>; a consumer project that provides its own compiles without duplicate-symbol errors</li>
+<li><code>FastLEDEffect&lt;N&gt;</code> base class header-only, no FastLED-specific code in <code>src/core/</code></li>
+<li><code>examples/fastled_rainbow/</code> builds cleanly on <code>esp32dev</code> with <code>pio run</code></li>
+<li>FastLED rainbow effect runs end-to-end on hardware: pixels visible in the web UI preview</li>
+<li><code>docs/developer-guide/library.md</code> covers all four steps; a FastLED developer with no projectMM knowledge can follow it from scratch</li>
+<li>No changes to any existing tests; new integration test verifies <code>FastLEDEffect</code> copy loop is correct (without actual FastLED dependency in the test — mock <code>CRGB</code> struct)</li>
+</ul>
+<h3 id="result_11">Result<a class="headerlink" href="#result_11" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_12">Retrospective<a class="headerlink" href="#retrospective_12" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
 <h2 id="release-4-backlog">Release 4 Backlog<a class="headerlink" href="#release-4-backlog" title="Permanent link">&para;</a></h2>
