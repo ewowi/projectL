@@ -1,8 +1,15 @@
 {
-  "total": 229,
-  "passed": 229,
+  "total": 236,
+  "passed": 236,
   "failed": 0,
   "cases": [
+    {"name": "ArtNetOutModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
+    {"name": "ArtNetOutModule - sends packets when wired to a DriverLayer with pixels", "suite": "", "status": "passed"},
+    {"name": "ArtNetOutModule - multi-universe: 170 pixels use 1 universe, 171 use 2", "suite": "", "status": "passed"},
+    {"name": "ArtNetOutModule - packet header bytes are correct Art-Net OpDmx", "suite": "", "status": "passed"},
+    {"name": "ArtNetInModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
+    {"name": "ArtNetInModule - healthReport format", "suite": "", "status": "passed"},
+    {"name": "ArtNetOut loopback to ArtNetIn on 127.0.0.1", "suite": "", "status": "passed"},
     {"name": "BrightnessModifierModule - setup registers frequency control", "suite": "", "status": "passed"},
     {"name": "BrightnessModifierModule - setControl updates live frequency", "suite": "", "status": "passed"},
     {"name": "BrightnessModifierModule - loop() output scales with brightness from KvStore", "suite": "", "status": "passed"},

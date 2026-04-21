@@ -32,6 +32,7 @@ add_executable(tests
     test_preview_e2e.cpp
     test_coord3d.cpp
     test_effects_2d.cpp
+    test_artnet.cpp
     # ModuleRegistrations.cpp compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/modules/ModuleRegistrations.cpp

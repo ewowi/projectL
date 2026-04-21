@@ -467,6 +467,13 @@ inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
     return tx.endPacket() != 0;
 }
 
+inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len) {
+    WiFiUDP tx;
+    if (!tx.beginPacket(ip, port)) return false;
+    tx.write((const uint8_t*)buf, len);
+    return tx.endPacket() != 0;
+}
+
 #elif defined(IDF_VER)
 
 // Bare IDF: UDP not yet wired. Discovery is inactive; stubs return safe values.
@@ -474,6 +481,7 @@ inline int  udp_bind(uint16_t)                                          { return
 inline void udp_close(int)                                               {}
 inline int  udp_recv(int, char*, size_t, char*, size_t)                 { return 0; }
 inline bool udp_broadcast(uint16_t, const char*, size_t)                { return false; }
+inline bool udp_send(const char*, uint16_t, const char*, size_t)        { return false; }
 
 #else  // PC / Raspberry Pi — POSIX sockets
 
@@ -527,6 +535,20 @@ inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
     addr.sin_family      = AF_INET;
     addr.sin_port        = htons(port);
     addr.sin_addr.s_addr = inet_addr("255.255.255.255");
+    ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
+    close(fd);
+    return sent == (ssize_t)len;
+}
+
+inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len) {
+    int fd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (fd < 0) return false;
+    int yes = 1;
+    setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+    struct sockaddr_in addr = {};
+    addr.sin_family      = AF_INET;
+    addr.sin_port        = htons(port);
+    addr.sin_addr.s_addr = inet_addr(ip);
     ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
     close(fd);
     return sent == (ssize_t)len;

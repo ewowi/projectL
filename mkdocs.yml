@@ -56,10 +56,12 @@ nav:
         - GameOfLifeEffect: modules/effects/game-of-life-effect.md
         - NoiseEffect2D: modules/effects/noise-effect-2d.md
         - DistortionWaves2DEffect: modules/effects/distortion-waves-2d-effect.md
+        - ArtNetInModule: modules/effects/artnet-in-module.md
       - Modifiers:
         - BrightnessModifierModule: modules/modifiers/brightness-mod-module.md
       - Drivers:
         - PreviewModule: modules/drivers/preview-module.md
+        - ArtNetOutModule: modules/drivers/artnet-out-module.md
       - System:
         - SystemInfoModule: modules/system/system-info-module.md
       - Network:

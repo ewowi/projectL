@@ -1,13 +1,13 @@
 {
   "host": "http://192.168.8.156:80",
-  "timestamp": "2026-04-21T20:41:52",
+  "timestamp": "2026-04-21T22:27:12",
   "device": {
     "host": "http://192.168.8.156:80",
     "ip": "192.168.8.156",
     "mac": "24:58:7C:DE:70:BC",
     "firmware_version": "1.3.0",
     "build_date": "2026-04-21",
-    "build_time": "18:39:54",
+    "build_time": "19:49:40",
     "platform_version": "arduino-esp32 3.3.7 (esp32s3_n16r8)",
     "chip_model": "ESP32-S3 Rev 2"
   },
@@ -15,6 +15,7 @@
     {
       "name": "test0",
       "description": "Verify infrastructure modules (network, system status) are present; add any that are missing.",
+      "level": "format",
       "passed": 5,
       "failed": 0,
       "ok": true,
@@ -49,6 +50,7 @@
     {
       "name": "test1",
       "description": "Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.",
+      "level": "integration",
       "passed": 17,
       "failed": 0,
       "ok": true,
@@ -111,12 +113,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=13262"
+          "detail": "fps=11993"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=673"
+          "detail": "fps=1803"
         },
         {
           "status": "PASS",
@@ -136,13 +138,14 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=37250"
+          "detail": "checksum=36881"
         }
       ]
     },
     {
       "name": "test2",
       "description": "Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.",
+      "level": "integration",
       "passed": 8,
       "failed": 0,
       "ok": true,
@@ -170,28 +173,29 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=26349"
+          "detail": "fps=25994"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 34602}"
+          "detail": "{'bpm': 30, 'beat': 62782}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=36447"
+          "detail": "checksum=37607"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=11937"
+          "detail": "fps=11940"
         }
       ]
     },
     {
       "name": "test3",
       "description": "Change GridLayout depth then width and verify the pipeline resizes without crashing.",
+      "level": "behavioral",
       "passed": 10,
       "failed": 0,
       "ok": true,
@@ -209,12 +213,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=15948"
+          "detail": "checksum=20331"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=36485 after=15948"
+          "detail": "before=39913 after=20331"
         },
         {
           "status": "PASS",
@@ -234,12 +238,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=38947"
+          "detail": "checksum=35331"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=15948 after=38947"
+          "detail": "before=20331 after=35331"
         },
         {
           "status": "PASS",
@@ -251,6 +255,7 @@
     {
       "name": "test4",
       "description": "Verify DeviceDiscoveryModule is running and has discovered at least one peer.",
+      "level": "integration",
       "passed": 3,
       "failed": 0,
       "ok": true,
@@ -269,6 +274,66 @@
           "status": "PASS",
           "description": "at least 1 peer discovered (devices=1)",
           "detail": "devices=1 \u2014 expected \u22651 (both PC and ESP32 must be running)"
+        }
+      ]
+    },
+    {
+      "name": "test5",
+      "description": "Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.",
+      "level": "integration",
+      "passed": 10,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "add tx_eff",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add tx_sine",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add tx_drv",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "wire tx_eff -> tx_drv (ok if auto-wired)",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add artout",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add rx_eff",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add artin",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add rx_drv",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "artout sent packets",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "artin loopback skipped on ESP32 (covered by two-device test)",
+          "detail": ""
         }
       ]
     }

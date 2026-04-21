@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 from deploy._lib import load_devices
+from deploy.unittest import classify_test
 
 
 def log_status(path):
@@ -82,10 +83,23 @@ def main():
         d = json.load(open(test_json))
         total = d.get("total", 0); passed = d.get("passed", 0); failed = d.get("failed", 0)
         ut_icon = "✅" if failed == 0 else "❌"
-        lines += ["## Unit Tests", "", f"{ut_icon} **{passed}/{total} passed**", ""]
+
+        cases = d.get("cases", [])
+        LEVELS = ["smoke", "format", "behavioral", "integration"]
+        level_counts = {lv: sum(1 for c in cases if classify_test(c["name"]) == lv)
+                        for lv in LEVELS}
+
+        lines += ["## Unit Tests", "",
+                  f"{ut_icon} **{passed}/{total} passed** — see [full test-results](test-results.md)", "",
+                  "| Level | Count |",
+                  "|-------|-------|"]
+        for lv in LEVELS:
+            lines.append(f"| `{lv}` | {level_counts[lv]} |")
+        lines.append("")
+
         if failed > 0:
             lines.append("**Failed cases:**")
-            for c in d.get("cases", []):
+            for c in cases:
                 if c.get("status") != "passed":
                     lines.append(f"- ❌ {c['name']}")
             lines.append("")
@@ -131,8 +145,9 @@ def main():
             break  # only need one source per device for discovery
 
     if test_order and device_labels:
-        # Per-test, per-device results.
+        # Per-test, per-device results and level lookup.
         test_device_results = {name: {} for name in test_order}
+        test_levels = {}
         for label in device_labels:
             cur, last = device_result_paths[label]
             if cur.exists():
@@ -142,6 +157,8 @@ def main():
                         n = t.get("name", "?")
                         if n in test_device_results:
                             test_device_results[n][label] = (True, bool(t.get("ok")), None)
+                        if n not in test_levels and t.get("level"):
+                            test_levels[n] = t["level"]
                 except Exception:
                     pass
             elif last.exists():
@@ -152,12 +169,28 @@ def main():
                         n = t.get("name", "?")
                         if n in test_device_results:
                             test_device_results[n][label] = (False, bool(t.get("ok")), ts)
+                        if n not in test_levels and t.get("level"):
+                            test_levels[n] = t["level"]
                 except Exception:
                     pass
 
-        lines += ["## Live System Tests", ""]
+        # Per-level summary for live tests
+        live_levels = ["format", "behavioral", "integration"]
+        live_level_counts = {lv: sum(1 for n in test_order if test_levels.get(n, "integration") == lv)
+                             for lv in live_levels}
+
+        lines += ["## Live System Tests", "",
+                  "| Level | Tests | Description |",
+                  "|-------|-------|-------------|",
+                  f"| `format` | {live_level_counts['format']} | presence / format checks |",
+                  f"| `behavioral` | {live_level_counts['behavioral']} | single-device behavior |",
+                  f"| `integration` | {live_level_counts['integration']} | multi-module or cross-device pipeline |",
+                  "",
+                  "> See [Testing standards](../developer-guide/standards.md#test-complexity)"
+                  " for the full classification guide.", ""]
         for name in test_order:
             desc    = test_descs[name]
+            level   = test_levels.get(name, "integration")
             results = test_device_results[name]
             n_total = len(device_labels)
             # Only count devices that ran currently (not last-good) as passing.
@@ -165,7 +198,7 @@ def main():
                           if results.get(lbl, (False, False, None))[0]
                           and results.get(lbl, (False, False, None))[1])
             lt_icon = "✅" if n_pass == n_total else "❌"
-            lines.append(f"### {name} — {desc}")
+            lines.append(f"### {name} — `{level}` — {desc}")
             lines.append("")
             lines.append(f"{lt_icon} **{n_pass}/{n_total} devices passed**")
             lines.append("")

@@ -1,4 +1,4 @@
-# Deploy Summary — 2026-04-21 20:42
+# Deploy Summary — 2026-04-21 22:27
 
 | Device | Type | Build | Flash | Run | Live |
 |---|---|---|---|---|---|
@@ -8,11 +8,26 @@
 
 ## Unit Tests
 
-✅ **229/229 passed**
+✅ **236/236 passed** — see [full test-results](test-results.md)
+
+| Level | Count |
+|-------|-------|
+| `smoke` | 11 |
+| `format` | 33 |
+| `behavioral` | 164 |
+| `integration` | 28 |
 
 ## Live System Tests
 
-### test0 — Verify infrastructure modules (network, system status) are present; add any that are missing.
+| Level | Tests | Description |
+|-------|-------|-------------|
+| `format` | 1 | presence / format checks |
+| `behavioral` | 1 | single-device behavior |
+| `integration` | 4 | multi-module or cross-device pipeline |
+
+> See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
+
+### test0 — `format` — Verify infrastructure modules (network, system status) are present; add any that are missing.
 
 ❌ **2/3 devices passed**
 
@@ -20,7 +35,7 @@
 - ✅ MM-70BC
 - ❌ MM-ESP32
 
-### test1 — Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.
+### test1 — `integration` — Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.
 
 ❌ **2/3 devices passed**
 
@@ -28,7 +43,7 @@
 - ✅ MM-70BC
 - ❌ MM-ESP32
 
-### test2 — Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
+### test2 — `integration` — Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
 
 ❌ **2/3 devices passed**
 
@@ -36,7 +51,7 @@
 - ✅ MM-70BC
 - ❌ MM-ESP32
 
-### test3 — Change GridLayout depth then width and verify the pipeline resizes without crashing.
+### test3 — `behavioral` — Change GridLayout depth then width and verify the pipeline resizes without crashing.
 
 ❌ **2/3 devices passed**
 
@@ -44,7 +59,15 @@
 - ✅ MM-70BC
 - ❌ MM-ESP32
 
-### test4 — Verify DeviceDiscoveryModule is running and has discovered at least one peer.
+### test4 — `integration` — Verify DeviceDiscoveryModule is running and has discovered at least one peer.
+
+❌ **2/3 devices passed**
+
+- ✅ PC
+- ✅ MM-70BC
+- ❌ MM-ESP32
+
+### test5 — `integration` — Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
 
 ❌ **2/3 devices passed**
 

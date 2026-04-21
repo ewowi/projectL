@@ -12,11 +12,13 @@
 #include "modules/effects/SineEffect.h"
 #include "modules/effects/RipplesEffect.h"
 #include "modules/effects/LinesEffect.h"
+#include "modules/effects/ArtNetInModule.h"
 #include "modules/effects/GameOfLifeEffect.h"
 #include "modules/effects/NoiseEffect2D.h"
 #include "modules/effects/DistortionWaves2DEffect.h"
 #include "modules/modifiers/BrightnessModifier.h"
 #include "modules/drivers/PreviewModule.h"
+#include "modules/drivers/ArtNetOutModule.h"
 #include "modules/system/SystemStatus.h"
 #include "modules/system/Network.h"
 #include "modules/system/WifiSta.h"
@@ -34,6 +36,8 @@ REGISTER_MODULE(GameOfLifeEffect)
 REGISTER_MODULE(NoiseEffect2D)
 REGISTER_MODULE(DistortionWaves2DEffect)
 REGISTER_MODULE(BrightnessModifierModule)
+REGISTER_MODULE(ArtNetInModule)
+REGISTER_MODULE(ArtNetOutModule)
 REGISTER_MODULE(PreviewModule)
 REGISTER_MODULE(SystemStatusModule)
 REGISTER_MODULE(NetworkModule)

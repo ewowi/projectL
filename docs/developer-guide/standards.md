@@ -69,6 +69,27 @@ The goal is **non-trivial tests.** A test that only verifies "the code compiles 
 
 **Framework:** [doctest](https://github.com/doctest/doctest) — single-header C++, runs on PC, rPi, and ESP32.
 
+### Test complexity {#test-complexity}
+
+Every test case carries a **complexity badge** that signals how much real behavior it verifies. The badge appears in [test-results.md](../status/test-results.md) and [deploy-summary.md](../status/deploy-summary.md).
+
+| Badge | Meaning | Example |
+|-------|---------|---------|
+| `smoke` | Verifies only that the code does not crash. Lifecycle tests (setup/loop/teardown without a crash, zero-residue after teardown) belong here. | `ArtNetOutModule - lifecycle without layer (should not crash)` |
+| `format` | Checks a string or schema format: field names present, healthReport structure, getSchema shape. No behavior verified. These are the "trivial" tests — necessary but not sufficient. | `ArtNetInModule - healthReport format` |
+| `behavioral` | Verifies actual module behavior: output values, state transitions, field round-trips, boundary conditions, counts. The majority of tests should be here. | `ArtNetOutModule - multi-universe: 170 pixels use 1 universe, 171 use 2` |
+| `integration` | Wires multiple modules together or exercises a cross-module path: pipelines, protocol correctness, HTTP/WebSocket end-to-end, loopback. | `ArtNetOut loopback to ArtNetIn on 127.0.0.1` |
+
+The same four levels apply to live system tests (`deploy/live_suite.py`). Classification is assigned when the test is registered:
+
+```python
+runner.register("test1", test1_ripples_pipeline,  level="integration")
+runner.register("test3", test3_resize_grid,        level="behavioral")
+runner.register("test0", test0_infrastructure,     level="format")
+```
+
+**Aim:** the breakdown in `test-results.md` should have few `smoke` and `format` tests relative to `behavioral` and `integration`. A codebase where most tests are `smoke` or `format` is under-tested.
+
 ---
 
 ## Definition of Done for a Module

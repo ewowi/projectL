@@ -15,6 +15,30 @@ import argparse, json, re, subprocess
 from pathlib import Path
 
 
+# Test complexity levels — used as inline badges in test-results.md.
+#   smoke       — verifies only that the code does not crash (lifecycle tests)
+#   format      — checks string/schema format; no behavior verified (trivial)
+#   behavioral  — verifies actual module behavior: output values, state transitions
+#   integration — multi-module pipeline, cross-module wiring, protocol correctness
+_INTEGRATION_KEYS = ("pipeline", "loopback", "blend", "phase ", "integration",
+                     "concurrent", "e2e", "two producers", "single producer",
+                     "consumer sees", "checksum match", "both effects",
+                     "blending", "preview pipeline", "cross-device")
+_SMOKE_KEYS       = ("no crash", "should not crash", "does not crash",
+                     "zero residue", "lifecycle", "does not write", "not write")
+_FORMAT_KEYS      = ("format", "schema", "category is", "startswith",
+                     "contains expected", "healthreport", "getschema",
+                     "has no heap", "classsize")
+
+
+def classify_test(name: str) -> str:
+    n = name.lower()
+    if any(k in n for k in _INTEGRATION_KEYS): return "integration"
+    if any(k in n for k in _SMOKE_KEYS):       return "smoke"
+    if any(k in n for k in _FORMAT_KEYS):       return "format"
+    return "behavioral"
+
+
 def run_tee(cmd, log_path, append=False):
     """Run cmd, stream output to stdout and log_path simultaneously."""
     mode = "a" if append else "w"
@@ -86,8 +110,36 @@ def main():
 
     import datetime
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    LEVEL_BADGE = {
+        "smoke":       "`smoke`",
+        "format":      "`format`",
+        "behavioral":  "`behavioral`",
+        "integration": "`integration`",
+    }
+    LEVEL_DESC = {
+        "smoke":       "no-crash / lifecycle only",
+        "format":      "string or schema format checks",
+        "behavioral":  "actual module behavior: output, state, counts",
+        "integration": "multi-module pipeline or cross-device",
+    }
+    LEVELS = ["smoke", "format", "behavioral", "integration"]
+
+    all_names = [n for names in file_cases.values() for n in names]
+    level_counts = {lv: sum(1 for n in all_names if classify_test(n) == lv) for lv in LEVELS}
+
     lines = ["# Unit Test Results", "",
              f"**{total} total | {passed} passed | {failed} failed** — *{now}*", ""]
+
+    # Per-level summary table
+    lines += ["## By complexity", "",
+              "| Level | Count | Description |",
+              "|-------|-------|-------------|"]
+    for lv in LEVELS:
+        lines.append(f"| `{lv}` | {level_counts[lv]} | {LEVEL_DESC[lv]} |")
+    lines += ["",
+              "> See [Testing standards](../developer-guide/standards.md#test-complexity)"
+              " for the full classification guide.", ""]
+
     for filename, names in file_cases.items():
         title = FILE_TITLES.get(filename, filename)
         fp = sum(1 for n in names if by_name.get(n) == "passed")
@@ -100,7 +152,8 @@ def main():
         for name in names:
             s = by_name.get(name)
             ci = "✅" if s == "passed" else ("❌" if s == "failed" else "❓")
-            lines.append(f"- {ci} {name}")
+            badge = LEVEL_BADGE[classify_test(name)]
+            lines.append(f"- {ci} {badge} {name}")
         lines.append("")
 
     Path("docs/status").mkdir(parents=True, exist_ok=True)
