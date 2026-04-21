@@ -40,8 +40,18 @@ public:
     void remove(Module* module);
 
     void setup();
-    void loop();
+    void loop();    // PC: calls loopCore(0), loopCore(1), then tickPeriodic().
     void teardown();
+
+    // Run only the modules assigned to the given core (0 or 1).
+    // On ESP32 the two FreeRTOS tasks each call their own core's slice directly.
+    // On PC, loop() calls both in order — no direct use needed.
+    void loopCore(uint8_t core);
+
+    // Dispatch time-based methods (runLoop20ms, runLoop1s, health checks, network info).
+    // On ESP32 the driver task (Core 1) calls this once per frame after loopCore(1).
+    // On PC, loop() calls it automatically.
+    void tickPeriodic();
 
     void printTimings()       const;
     void printHealthReports() const;

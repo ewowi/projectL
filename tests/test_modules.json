@@ -33,8 +33,7 @@
     "id": "preview1",
     "type": "PreviewModule",
     "props": { "logEveryN": 100 },
-    "inputs": { "source": "consumer1" },
-    "parent_id": "consumer1"
+    "inputs": { "source": "consumer1" }
   },
   {
     "id": "sysinfo1",

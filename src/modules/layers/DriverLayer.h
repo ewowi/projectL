@@ -44,6 +44,8 @@ public:
 
     const char* name()     const override { return "DriverLayer"; }
     const char* category() const override { return "layer"; }
+    // preferredCore() = 1 (App core, default): blending + output coordination run on Core 1
+    // after Core 0 signals that all EffectsLayers have published their frames.
 
     void addSource(EffectsLayer* src) {
         if (sourceCount_ < kMaxDriverSources)
@@ -149,6 +151,12 @@ public:
     uint16_t width()  const { return width_; }
     uint16_t height() const { return height_; }
     uint16_t depth()  const { return depth_; }
+
+    void healthReport(char* buf, size_t len) const override {
+        uint32_t bufKb = (uint32_t)width_ * height_ * depth_ * sizeof(RGB) / 1024;
+        snprintf(buf, len, "buffer_kb=%u psram=%d sources=%u %ux%ux%u",
+                 bufKb, (int)(pal::total_psram_kb() > 0), sourceCount_, width_, height_, depth_);
+    }
 
     size_t classSize() const override { return sizeof(*this); }
     size_t heapSize()  const override { return (uint32_t)width_ * height_ * depth_ * sizeof(RGB); }

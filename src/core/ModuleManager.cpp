@@ -197,7 +197,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         if (obj["props"].is<JsonObjectConst>())
             m->setProps(obj["props"].as<JsonObjectConst>());
 
-        uint8_t     core     = obj["core"]      | uint8_t(1);
+        uint8_t     core     = m->preferredCore();  // always derive from type; saved "core" field is informational only
         std::string parentId = obj["parent_id"] | std::string("");
 
         std::string propsJson, inputsJson;
@@ -558,6 +558,7 @@ void ModuleManager::getModulesJson(JsonArray out) const {
         obj["id"]        = entry.id;
         obj["type"]      = entry.type;
         obj["permanent"] = entry.module->isPermanent();
+        obj["core"]      = entry.core;
         if (!entry.parentId.empty())
             obj["parent_id"] = entry.parentId;
         obj["class_size_bytes"] = (unsigned)entry.module->classSize();

@@ -65,11 +65,32 @@ Used by the WebSocket pixel preview endpoint.
 
 ---
 
+## Health report
+
+`healthReport()` returns `buffer_kb=N psram=1/0 sources=N WxHxD`.
+
+- `buffer_kb`: allocated output buffer size (KB, rounded down).
+- `psram`: 1 when the buffer is in PSRAM, 0 when in internal RAM.
+- `sources`: number of registered EffectsLayer sources.
+- `WxHxD`: current pixel dimensions.
+
+Visible via `GET /api/system` and in the 10 s health-check serial log.
+
+---
+
+## Core affinity
+
+`preferredCore()` returns 1 (App core, the default). On ESP32, DriverLayer and its children (GridLayout, PreviewModule) all run on Core 1 after the binary semaphore signals that all EffectsLayers on Core 0 have published their frames. This keeps the output coordination pipeline on one core and frees Core 0 for effects computation.
+
+On PC all modules run sequentially — core affinity has no effect.
+
+---
+
 ## Platform notes
 
-- PSRAM allocation on ESP32-S3 via `ps_malloc()` when PSRAM is present; `malloc()` otherwise.
-- Single buffer (no double buffer). Safe when all modules run sequentially on the hot path.
-- The blend loop is O(pixels × sources) per tick. For 10×10×10 pixels and 2 sources: 2 000 iterations — fast on any platform.
+- PSRAM allocation on ESP32-S3 via `pal::psram_malloc()` when PSRAM is present; `malloc()` otherwise.
+- Single output buffer (no double buffer). Safe when Core 1 only reads after the binary semaphore is given.
+- The blend loop is O(pixels x sources) per tick. For 10x10x10 pixels and 2 sources: 2 000 iterations, fast on any platform.
 
 ---
 

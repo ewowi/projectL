@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**212 total | 212 passed | 0 failed** — *2026-04-21 00:02*
+**219 total | 219 passed | 0 failed** — *2026-04-21 13:08*
 
 ## Brightness Modifier
 
@@ -111,7 +111,7 @@
 
 ## Effect and Driver Layers
 
-✅ **22/22 passed** — `test_layers.cpp`
+✅ **26/26 passed** — `test_layers.cpp`
 
 - ✅ EffectsLayer - zero residue after teardown
 - ✅ DriverLayer - zero sources produces all-black blend
@@ -135,6 +135,10 @@
 - ✅ EffectsLayer - onUpdate resizes buffer when start/end slider changes
 - ✅ GridLayout - requestMappings straight (identity for non-serpentine)
 - ✅ GridLayout - requestMappings serpentine reverses odd rows
+- ✅ EffectsLayer preferredCore returns 0
+- ✅ DriverLayer preferredCore returns 1
+- ✅ DriverLayer healthReport contains expected fields
+- ✅ DriverLayer healthReport reports source count
 
 ## Memory and Filesystem
 
@@ -220,9 +224,12 @@
 
 ## Scheduler
 
-✅ **1/1 passed** — `test_scheduler.cpp`
+✅ **4/4 passed** — `test_scheduler.cpp`
 
 - ✅ phase 1 sanity
+- ✅ Scheduler loopCore runs only matching-core modules
+- ✅ Scheduler loop() runs all modules via loopCore(0) then loopCore(1)
+- ✅ Scheduler loopCore timing is tracked per module
 
 ## Sine Effect
 

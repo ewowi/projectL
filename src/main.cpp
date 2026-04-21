@@ -14,12 +14,14 @@
 #include <ArduinoJson.h>
 
 #if defined(ARDUINO) || defined(IDF_VER)
-static void schedulerTask(void*);
+static void effectsTask(void*);
+static void driverTask(void*);
 
 Scheduler     scheduler;
 ModuleManager mm(scheduler);
 HttpServer    server(80);
 WsServer      ws;
+static void* s_frameSem = nullptr;  // binary semaphore: Core 0 gives, Core 1 takes
 
 // Ensures Network + WifiAp (+ WifiSta) always exist.
 // Called on every boot: if the user deleted all network modules the device
@@ -161,19 +163,36 @@ static void embeddedSetup() {
     printf("HTTP listening on :80\n");
     printf("WS listening on :81\n");
 
-    pal::task_create_pinned(schedulerTask, "scheduler", 8192, nullptr, 1, 1);
+    s_frameSem = pal::sem_binary_create();
+
+    // Core 0 (Net/WiFi core, priority 1): effects pipeline + DriverLayer blend.
+    pal::task_create_pinned(effectsTask, "effects", 8192, nullptr, 1, 0);
+    // Core 1 (App core, priority 2): output drivers + WS broadcast + timing.
+    pal::task_create_pinned(driverTask,  "drivers", 8192, nullptr, 2, 1);
 }
 
-// Scheduler task runs on the app CPU, leaving the other CPU free for async_tcp.
-static void schedulerTask(void*) {
+// Core 0 (Net/WiFi core): run effects pipeline (EffectsLayer + DriverLayer blend),
+// then signal Core 1 that a new frame is ready.
+static void effectsTask(void*) {
+    for (;;) {
+        { auto lk = mm.beginTick(); scheduler.loopCore(0); }
+        pal::sem_give(s_frameSem);
+        // Yield so the WiFi/TCP stack and IDLE0 get CPU time between frames.
+        pal::yield();
+    }
+}
+
+// Core 1 (App core): wait for a blended frame from Core 0, run output drivers,
+// then handle WS broadcast, state flush, and periodic timing logs.
+static void driverTask(void*) {
     uint32_t lastWsMs     = 0;
     uint32_t lastPixMs    = 0;
     uint32_t lastTimingMs = 0;
-    uint32_t tick         = 0;
     static std::vector<uint8_t> pixBuf;
 
     for (;;) {
-        { auto lk = mm.beginTick(); scheduler.loop(); }
+        pal::sem_take(s_frameSem, 100);  // 100 ms timeout keeps watchdog happy if Core 0 stalls
+        { auto lk = mm.beginTick(); scheduler.loopCore(1); scheduler.tickPeriodic(); }
         mm.flushIfDirty();
         ws.tick();
 
@@ -195,15 +214,12 @@ static void schedulerTask(void*) {
             }
         }
 
-        ++tick;
         if (now - lastTimingMs >= 10000) {
             lastTimingMs = now;
             scheduler.printTimings();
             scheduler.printSizes();
         }
 
-        // Yield 1 tick (~1 ms) so IDLE0 can run and reset the task watchdog.
-        // Without this, our tight loop starves IDLE0 on CPU 0.
         pal::yield();
     }
 }

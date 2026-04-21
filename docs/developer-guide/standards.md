@@ -99,6 +99,20 @@ Rule of thumb: if a change to one Module makes another Module too large to fit, 
 
 ---
 
+## AI-Specific Writing Rules {#ai-specific}
+
+AI agents tend to produce recognisable writing patterns that make text feel machine-generated. Avoid them in all documentation, comments, and commit messages:
+
+- **No em dashes (`—`).** Use a comma, colon, or parentheses instead. Em dashes are a strong AI-style marker.
+- **No excessive hedging.** Phrases like "it is worth noting that", "it is important to mention", "please note" add no information.
+- **No trailing summaries.** Do not end a response or section with "In summary, …" or "To recap, …" — the reader can see what was written.
+- **No filler openers.** Do not start a sentence with "Certainly!", "Absolutely!", "Great question!", or similar.
+- **Concrete over vague.** "212/212 unit tests pass" beats "the tests are all passing successfully".
+
+These rules are checked during PR review. If a doc page reads like it was written by a language model, it needs a rewrite pass.
+
+---
+
 ## AI in the Workflow
 
 projectMM uses AI agents as first-class contributors. We stay tool-agnostic: currently **Claude Code** for generation and **CodeRabbit** for PR review.

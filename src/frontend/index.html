@@ -168,6 +168,17 @@ body {
     color: #6b7280;
     margin-top: 0.2rem;
 }
+.core-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    padding: 0 0.35em;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-left: 0.3em;
+}
+.core-badge.c0 { background: #1e3a5f; color: #60a5fa; }  /* blue — Net/WiFi core */
+.core-badge.c1 { background: #1e3a2a; color: #4ade80; }  /* green — App core */
 .module-stats {
     font-size: 0.7rem;
     color: #4b5563;
@@ -916,6 +927,14 @@ function buildTree(modules) {
             roots.push(m);
         }
     }
+    // Propagate root core down to all descendants so the badge always shows
+    // the actual core the module runs on (children run inside their parent's tick).
+    function propagateCore(node, inheritedCore) {
+        const effective = node.parent_id ? inheritedCore : node.core;
+        node._displayCore = effective;
+        for (const child of node._children) propagateCore(child, effective);
+    }
+    for (const root of roots) propagateCore(root, root.core);
     return roots;
 }
 
@@ -1082,10 +1101,14 @@ function buildCard(mod, parentId = null) {
     hdrText.className = 'module-header-text';
     const classSz = fmtBytes(mod.class_size_bytes || 0);
     const heapSz  = fmtBytes(mod.heap_size_bytes  || 0);
+    const coreVal = mod._displayCore !== undefined ? mod._displayCore : mod.core;
+    const coreBadge = (coreVal !== undefined)
+        ? '<span class="core-badge c' + coreVal + '" title="FreeRTOS core affinity">C' + coreVal + '</span>'
+        : '';
     hdrText.innerHTML =
         '<div class="module-name">' + esc(mod.name) + '</div>' +
         '<div class="module-meta">' + esc(mod.id) +
-        ' &middot; ' + esc(mod.category) + '</div>' +
+        ' &middot; ' + esc(mod.category) + coreBadge + '</div>' +
         '<div class="module-stats" title="click to toggle fps / ms">' +
         '<span id="fps-' + esc(mod.id) + '">—</span>' +
         ' &middot; ' + classSz + ' &middot; ' + heapSz + ' heap</div>';

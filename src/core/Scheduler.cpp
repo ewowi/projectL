@@ -37,8 +37,9 @@ void Scheduler::setup() {
         modules_[i]->runSetup();  // recurses into children automatically
 }
 
-void Scheduler::loop() {
+void Scheduler::loopCore(uint8_t core) {
     for (size_t i = 0; i < modules_.size(); ++i) {
+        if (cores_[i] != core) continue;
         int64_t t0      = timeMicros();
         modules_[i]->runLoop();  // recurses into children automatically
         int64_t elapsed = timeMicros() - t0;
@@ -49,7 +50,9 @@ void Scheduler::loop() {
         t.totalUs += elapsed;
         ++t.count;
     }
-    // Dispatch timed methods based on elapsed wall-clock time.
+}
+
+void Scheduler::tickPeriodic() {
     int64_t nowUs = timeMicros();
     if (nowUs - last20msUs_ >= 20000LL) {
         last20msUs_ = nowUs;
@@ -65,7 +68,6 @@ void Scheduler::loop() {
         last10sUs_ = nowUs;
         printNetworkInfo();
     }
-
     // Periodic health checks: every healthIntervalUs_ for the first healthDurationUs_.
     int64_t elapsed = timeMicros() - setupUs_;
     if (elapsed < healthDurationUs_) {
@@ -75,6 +77,12 @@ void Scheduler::loop() {
             healthChecksDone_ = (uint32_t)dueChecks;
         }
     }
+}
+
+void Scheduler::loop() {
+    loopCore(0);
+    loopCore(1);
+    tickPeriodic();
 }
 
 void Scheduler::teardown() {

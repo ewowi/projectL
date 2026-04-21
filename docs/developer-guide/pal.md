@@ -109,6 +109,19 @@ All system-info functions return `float` (or `const char*` / write to a caller-s
 | `pal::suspend_forever()` | `vTaskDelay(portMAX_DELAY)` on ESP32; `while(true){}` on PC |
 | `pal::reboot()` | `esp_restart()` after 100 ms on ESP32; `printf` no-op on PC |
 
+### FreeRTOS binary semaphore
+
+Used for core-to-core synchronisation (e.g. effects task signals driver task after blending is done).
+
+| Function | Return | Description |
+|---|---|---|
+| `pal::sem_binary_create()` | `void*` | Allocate a binary semaphore (initially empty); cast to `SemaphoreHandle_t` internally on ESP32 |
+| `pal::sem_give(h)` | `void` | Signal: `xSemaphoreGive`; no-op on PC |
+| `pal::sem_take(h, timeoutMs)` | `bool` | Wait up to `timeoutMs` ms; `xSemaphoreTake`; always returns `true` on PC |
+| `pal::sem_delete(h)` | `void` | Free the semaphore object; no-op on PC |
+
+Pass `100` (ms) rather than `portMAX_DELAY` so the task watchdog fires if Core 0 stalls.
+
 ### UDP
 
 Used by `DeviceDiscoveryModule` and (upcoming) Art-Net. The handle returned by `udp_bind` is an integer on all platforms — a pool-slot index on Arduino (where `WiFiUDP` is a stateful object), a raw file descriptor on PC.

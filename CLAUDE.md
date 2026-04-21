@@ -129,6 +129,8 @@ Test rules from `standards-and-guidelines.md`:
 - **Comments:** explain *why*, not *what*; document classes and non-trivial functions
 - **JSON schema keys are a public API** — renaming is a breaking change
 
+**Writing style (docs, comments, commit messages):** follow the AI-specific rules in `docs/developer-guide/standards.md#ai-specific`. Key rule: no em dashes (`—`); use a comma, colon, or parentheses instead.
+
 **Definition of done for a Module:** tests pass + doc page + JSON schema documented + footprint impact measured (`classSize()`)
 
 ## Key Design Decisions

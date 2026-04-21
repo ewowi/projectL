@@ -1,5 +1,6 @@
 #pragma once
 #include <cstddef>
+#include <cstdint>
 
 // Module — the unit of extensibility in projectMM.
 // Every piece of work the runtime executes is a Module.
@@ -63,6 +64,12 @@ public:
     // Dispatch wrapper for health reports — StatefulModule overrides to recurse into children.
     // Default: forward to own healthReport only (no children).
     virtual void runHealthReport(char* buf, size_t len) const { healthReport(buf, len); }
+
+    // Core affinity hint for FreeRTOS dispatch on dual-core ESP32.
+    // 0 = Net/WiFi core (compute-heavy effects and blending).
+    // 1 = App core (timing-sensitive output drivers, default).
+    // ModuleManager reads this when no explicit "core" key is in the saved config.
+    virtual uint8_t preferredCore() const { return 1; }
 
     // Size introspection — static (stack/BSS) footprint of the concrete class.
     // Each leaf class must override: size_t classSize() const override { return sizeof(*this); }

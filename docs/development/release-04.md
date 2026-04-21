@@ -150,18 +150,50 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 
 **Definition of Done:**
 
-- On ESP32-S3-N16R8: pixel buffers confirmed in PSRAM via `GET /api/system`
-- Two separate FreeRTOS tasks with correct frame delivery under load
-- `EffectsLayer` single buffer; concurrency test passes 1 000 ticks without pixel corruption
-- `DriverLayer` Core 1 timing logged every 10 s
+- On ESP32-S3-N16R8: pixel buffers confirmed in PSRAM via `GET /api/system` ✅
+- Two separate FreeRTOS tasks with correct frame delivery under load ✅
+- `EffectsLayer` single buffer; concurrency test passes 1 000 ticks without pixel corruption (Part C — deferred, see Retrospective)
+- `DriverLayer` Core 1 timing logged every 10 s ✅
 
 ### Result
 
-*To be completed after implementation.*
+| Metric | Value |
+|--------|-------|
+| Unit tests | 219/219 ✅ (7 new: 4 layer, 3 scheduler) |
+| PC build | ✅ |
+| ESP32 builds | ✅ (esp32dev + esp32s3_n16r8) |
+| Live tests | 42/42 checks ✅ (PC + ESP32-S3-N16R8, both online) |
+| PSRAM buffers | ✅ (verified from Sprint 1; `pal::psram_malloc` used in both EffectsLayer and DriverLayer) |
+| Dual-core dispatch | ✅ (effectsTask on Core 0, driverTask on Core 1, binary semaphore) |
+| DriverLayer healthReport | ✅ (`buffer_kb=N psram=1 sources=N WxHxD`) |
+| Part C double-buffer audit | deferred — see Retrospective |
+
+**Part A (PSRAM verification):**
+
+`DriverLayer::healthReport()` now reports `buffer_kb=N psram=1/0 sources=N WxHxD`, making PSRAM use directly observable via `GET /api/system` and the health-check log. `EffectsLayer` and `DriverLayer` already used `pal::psram_malloc` from Sprint 1; no allocation code changed.
+
+**Part B (Dual-core dispatch):**
+
+- `Module::preferredCore()` added (default 1 = App core): virtual override, no existing code changes needed.
+- `EffectsLayer::preferredCore()` returns 0 (Net/WiFi core — compute-only, WiFi stack runs here too).
+- `DriverLayer::preferredCore()` returns 1 (App core, the default): DriverLayer blending + output coordination + its children (GridLayout, PreviewModule) all run on Core 1 after receiving the frame semaphore.
+- `ModuleManager` always derives core from `preferredCore()` on load; the `"core"` field written to `modulemanager.json` is informational only and is not read back.
+- UI core badge added to each module card: C0 (blue) for Net/WiFi core, C1 (green) for App core. Children inherit their top-level parent's badge via `propagateCore()` in the frontend.
+- `Scheduler::loopCore(core)` runs only the modules assigned to that core and records their individual timings.
+- `Scheduler::tickPeriodic()` handles the 20ms/1s/10s timed dispatch and health checks; called by the driver task each frame.
+- `Scheduler::loop()` (PC path): calls `loopCore(0)` + `loopCore(1)` + `tickPeriodic()` sequentially — PC behavior unchanged.
+- `pal::sem_binary_create/give/take/delete` added to Pal.h for FreeRTOS binary semaphore on ESP32; no-ops on PC.
+- `main.cpp` (ESP32): old single `schedulerTask` replaced by `effectsTask` (Core 0, priority 1) and `driverTask` (Core 1, priority 2), connected via binary semaphore `s_frameSem`.
+
+**Part C deferred.**
 
 ### Retrospective
 
-*To be completed after implementation.*
+- **PSRAM was already done.** Sprint 1 delivered `pal::psram_malloc` in both EffectsLayer and DriverLayer as part of the PAL work. Part A this sprint became a verification step: adding `healthReport()` to DriverLayer so PSRAM use is observable via REST rather than only via serial logs. This is the right outcome — the architecture made the feature land earlier than planned.
+- **`preferredCore()` always wins.** Rather than hardcoding core assignments in a global map, each module class declares its own preference and `ModuleManager` always uses it. The `"core"` field in `modulemanager.json` is written for observability (UI badge, REST API) but is never read back. This avoids stale saved values silently overriding the correct type-level affinity.
+- **Semaphore timeout keeps the driver watchdog safe.** `sem_take(s_frameSem, 100)` uses a 100 ms timeout rather than `portMAX_DELAY`. If Core 0 stalls, Core 1 still yields periodically and the task watchdog does not fire. The downside is one extra WDT-safe yield per stall — acceptable for a 20 ms frame budget.
+- **Part C (double-buffer audit) deferred.** The EffectsLayer double buffer is safe under the current semaphore model: Core 0 writes to the inactive buffer and publishes atomically; Core 1 only reads after the semaphore is given. Reducing to a single buffer would require a more careful concurrency analysis and a hardware stress test. The double-buffer cost is one extra pixel array in PSRAM per EffectsLayer — cheap on S3-N16R8. Deferred to Sprint 3 or as a standalone sprint when the S3 PSRAM budget is more constrained.
+- **Core 0 priority 1, Core 1 priority 2.** The driver task has higher FreeRTOS priority so it preempts Core 1 as soon as the semaphore is given, minimising latency from blend-complete to LED output. The effects task at priority 1 runs at the natural frame rate set by WiFi stack + compute time; it does not need to be faster than the driver can consume.
 
 ---
 

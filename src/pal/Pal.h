@@ -21,6 +21,7 @@
 #  include <LittleFS.h>
 #  include <freertos/FreeRTOS.h>
 #  include <freertos/task.h>
+#  include <freertos/semphr.h>
 #  include <Arduino.h>
 #  include <WiFiUDP.h>
 #elif defined(IDF_VER)
@@ -34,6 +35,7 @@
 #  include <driver/gpio.h>
 #  include <freertos/FreeRTOS.h>
 #  include <freertos/task.h>
+#  include <freertos/semphr.h>
 #else
 #  include <chrono>
 #  include <sys/socket.h>
@@ -347,6 +349,45 @@ inline void task_create_pinned(TaskFn fn, const char* name, uint32_t stack,
     xTaskCreatePinnedToCore(fn, name, stack, arg, priority, nullptr, core);
 #else
     (void)fn; (void)name; (void)stack; (void)arg; (void)priority; (void)core;
+#endif
+}
+
+// --- FreeRTOS binary semaphore helpers ---------------------------------------
+// sem_binary_create — allocate a binary semaphore; initially empty (not given).
+// sem_give / sem_take — signal and wait; sem_take blocks up to timeoutMs ms.
+// sem_delete — release the semaphore object.
+// On PC all calls are no-ops and sem_take always returns true (no tasks to sync).
+
+inline void* sem_binary_create() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return (void*)xSemaphoreCreateBinary();
+#else
+    return nullptr;
+#endif
+}
+
+inline void sem_give(void* h) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    xSemaphoreGive((SemaphoreHandle_t)h);
+#else
+    (void)h;
+#endif
+}
+
+// Returns true if the semaphore was taken before the timeout expired.
+inline bool sem_take(void* h, uint32_t timeoutMs) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return xSemaphoreTake((SemaphoreHandle_t)h, pdMS_TO_TICKS(timeoutMs)) == pdTRUE;
+#else
+    (void)h; (void)timeoutMs; return true;
+#endif
+}
+
+inline void sem_delete(void* h) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    vSemaphoreDelete((SemaphoreHandle_t)h);
+#else
+    (void)h;
 #endif
 }
 

@@ -501,3 +501,46 @@ TEST_CASE("GridLayout - requestMappings serpentine reverses odd rows") {
     layout.teardown();
 }
 
+TEST_CASE("EffectsLayer preferredCore returns 0") {
+    EffectsLayer layer(4, 4);
+    CHECK(layer.preferredCore() == 0);
+}
+
+TEST_CASE("DriverLayer preferredCore returns 1") {
+    DriverLayer driver(4, 4);
+    CHECK(driver.preferredCore() == 1);  // App core: blending + output coordination on Core 1
+}
+
+TEST_CASE("DriverLayer healthReport contains expected fields") {
+    DriverLayer driver(8, 4, 2);
+    driver.setup();
+    driver.loop();
+
+    char buf[128];
+    driver.healthReport(buf, sizeof(buf));
+    std::string s(buf);
+
+    CHECK(s.find("buffer_kb=") != std::string::npos);
+    CHECK(s.find("psram=") != std::string::npos);
+    CHECK(s.find("sources=0") != std::string::npos);
+    CHECK(s.find("8x4x2") != std::string::npos);
+
+    driver.teardown();
+}
+
+TEST_CASE("DriverLayer healthReport reports source count") {
+    EffectsLayer effects(4, 4);
+    DriverLayer  driver(4, 4);
+    driver.addSource(&effects);
+
+    effects.setup();
+    driver.setup();
+
+    char buf[128];
+    driver.healthReport(buf, sizeof(buf));
+    CHECK(std::string(buf).find("sources=1") != std::string::npos);
+
+    effects.teardown();
+    driver.teardown();
+}
+

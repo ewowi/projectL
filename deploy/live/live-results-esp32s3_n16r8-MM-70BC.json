@@ -1,13 +1,13 @@
 {
   "host": "http://192.168.8.156:80",
-  "timestamp": "2026-04-21T00:07:10",
+  "timestamp": "2026-04-21T13:10:23",
   "device": {
     "host": "http://192.168.8.156:80",
     "ip": "192.168.8.156",
     "mac": "24:58:7C:DE:70:BC",
     "firmware_version": "1.3.0",
-    "build_date": "2026-04-20",
-    "build_time": "22:02:27",
+    "build_date": "2026-04-21",
+    "build_time": "11:08:23",
     "platform_version": "arduino-esp32 3.3.7 (esp32s3_n16r8)",
     "chip_model": "ESP32-S3 Rev 2"
   },
@@ -111,12 +111,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=9157"
+          "detail": "fps=13763"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=734"
+          "detail": "fps=644"
         },
         {
           "status": "PASS",
@@ -136,7 +136,7 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=37148"
+          "detail": "checksum=36585"
         }
       ]
     },
@@ -170,22 +170,22 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=31447"
+          "detail": "fps=27060"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 56392}"
+          "detail": "{'bpm': 30, 'beat': 5570}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=37763"
+          "detail": "checksum=38486"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=10049"
+          "detail": "fps=12996"
         }
       ]
     },
@@ -209,12 +209,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=16701"
+          "detail": "checksum=18714"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=37763 after=16701"
+          "detail": "before=38890 after=18714"
         },
         {
           "status": "PASS",
@@ -234,12 +234,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=40723"
+          "detail": "checksum=41128"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=16701 after=40723"
+          "detail": "before=18714 after=41128"
         },
         {
           "status": "PASS",
