@@ -253,18 +253,27 @@ TEST_CASE("integration/A: GET /api/types returns array of known type names") {
     JsonArray arr = doc.as<JsonArray>();
     CHECK(arr.size() > 0);
 
+    // Each entry is now an object {name, category, tags, allowedChildCategories}.
     // Well-known types registered in ModuleRegistrations.cpp must be present.
     bool hasProducer = false, hasSine = false, hasConsumer = false;
     for (JsonVariant v : arr) {
-        const char* t = v.as<const char*>();
+        const char* t = v["name"].as<const char*>();
         if (!t) continue;
-        if (strcmp(t, "EffectsLayer")    == 0) hasProducer = true;
+        if (strcmp(t, "EffectsLayer")     == 0) hasProducer = true;
         if (strcmp(t, "SineEffectModule") == 0) hasSine     = true;
-        if (strcmp(t, "DriverLayer")    == 0) hasConsumer = true;
+        if (strcmp(t, "DriverLayer")      == 0) hasConsumer = true;
     }
     CHECK(hasProducer);
     CHECK(hasSine);
     CHECK(hasConsumer);
+
+    // Verify that entries include required metadata fields.
+    for (JsonVariant v : arr) {
+        CHECK(v["name"].is<const char*>());
+        CHECK(v["category"].is<const char*>());
+        CHECK(v["tags"].is<const char*>());
+        CHECK(v["allowedChildCategories"].is<const char*>());
+    }
 }
 
 // ===========================================================================

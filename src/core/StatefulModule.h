@@ -255,11 +255,6 @@ public:
 
     // --- Optional metadata (MoonLight parity) ----------------------------------
 
-    // Emoji or keyword tags used by the UI for filtering and badging.
-    // Override in leaf classes that want to appear in search or be grouped visually.
-    // Example: return "🌊🆕"; for a new water-style effect.
-    virtual const char* tags() const { return ""; }
-
     // Declared dimensionality: DIM_ANY (default) = works with any grid.
     // Override to restrict the module to a specific dimension in the add-module UI.
     static constexpr uint8_t DIM_ANY = 0;

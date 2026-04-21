@@ -65,6 +65,20 @@ public:
     // Default: forward to own healthReport only (no children).
     virtual void runHealthReport(char* buf, size_t len) const { healthReport(buf, len); }
 
+    // Emoji tags describing this module type — used by the frontend type picker for
+    // chip-based filtering. Return a string of emoji from the MoonLight emoji key, e.g. "🔥🟦💫".
+    // 🔥 Effect  💎 Modifier  🚥 Layout  ☸️ Driver
+    // 💡 0D+  📏 1D+  🟦 2D+  🧊 3D
+    // 🐙 WLED  💫 MoonLight  ⚡️ FastLED
+    // Default: empty string (no tags).
+    virtual const char* tags() const { return ""; }
+
+    // Space-separated list of child categories this module accepts.
+    // Used by the frontend type picker for context-aware filtering.
+    // Example: "effect modifier" for EffectsLayer, "layout driver" for DriverLayer.
+    // Empty string means no specific restriction.
+    virtual const char* allowedChildCategories() const { return ""; }
+
     // Core affinity hint for FreeRTOS dispatch on dual-core ESP32.
     // 0 = Net/WiFi core (compute-heavy effects and blending).
     // 1 = App core (timing-sensitive output drivers, default).

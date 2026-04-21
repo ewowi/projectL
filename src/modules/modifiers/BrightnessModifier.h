@@ -30,6 +30,7 @@ public:
 
     const char* name()     const override { return "BrightnessModifier"; }
     const char* category() const override { return "modifier"; }
+    const char* tags()     const override { return "💎💡"; }
 
     void setup() override {
         addControl(frequency_, "frequency", "slider", 1, 20);

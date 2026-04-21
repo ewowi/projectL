@@ -27,3 +27,15 @@ void TypeRegistry::getTypes(std::vector<std::string>& out) const {
     out.clear();
     for (const auto& kv : factories_) out.push_back(kv.first);
 }
+
+void TypeRegistry::getTypesDetailed(JsonArray out) const {
+    for (const auto& kv : factories_) {
+        StatefulModule* m = kv.second();
+        JsonObject obj = out.add<JsonObject>();
+        obj["name"]                   = kv.first.c_str();
+        obj["category"]               = m->category();
+        obj["tags"]                   = m->tags();
+        obj["allowedChildCategories"] = m->allowedChildCategories();
+        delete m;
+    }
+}

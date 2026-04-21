@@ -582,9 +582,7 @@ void ModuleManager::getModulesJson(JsonArray out) const {
 }
 
 void ModuleManager::getTypesJson(JsonArray out) const {
-    std::vector<std::string> types;
-    TypeRegistry::instance().getTypes(types);
-    for (const auto& t : types) out.add(t);  // pass std::string so ArduinoJson copies the content
+    TypeRegistry::instance().getTypesDetailed(out);
 }
 
 void ModuleManager::getStateJson(JsonArray out) const {

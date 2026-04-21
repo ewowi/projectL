@@ -27,6 +27,7 @@ public:
 
     const char* name()     const override { return "PreviewModule"; }
     const char* category() const override { return "driver"; }
+    const char* tags()     const override { return "☸️💡"; }
 
     void setup() override {
         addControl(logEveryN_, "logEveryN", "slider", 1.0f, 1000.0f);

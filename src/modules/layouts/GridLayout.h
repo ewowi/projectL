@@ -22,7 +22,8 @@ public:
 
     ~GridLayout() { delete[] mappings_; }
 
-    const char* name() const override { return "GridLayout"; }
+    const char* name()     const override { return "GridLayout"; }
+    const char* tags()     const override { return "🚥💡"; }
 
     void setup() override {
         // Register controls first — addControl() applies any pending prop/state values.

@@ -67,6 +67,7 @@ public:
 
     const char* name()     const override { return "EffectsLayer"; }
     const char* category() const override { return "layer"; }
+    const char* allowedChildCategories() const override { return "effect modifier"; }
     uint8_t preferredCore() const override { return 0; }  // effects run on the Net/WiFi core
 
     // loadState: stash scalars generically into pendingProps_, then set useDriverSize_

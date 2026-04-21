@@ -28,6 +28,7 @@ public:
 
     const char* name()     const override { return "RipplesEffect"; }
     const char* category() const override { return "effect"; }
+    const char* tags()     const override { return "🔥🟦💫"; }
 
     void setup() override {
         addControl(speed_,    "speed",    "slider", 0, 99);

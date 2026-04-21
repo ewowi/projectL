@@ -44,6 +44,7 @@ public:
 
     const char* name()     const override { return "DriverLayer"; }
     const char* category() const override { return "layer"; }
+    const char* allowedChildCategories() const override { return "layout driver"; }
     // preferredCore() = 1 (App core, default): blending + output coordination run on Core 1
     // after Core 0 signals that all EffectsLayers have published their frames.
 

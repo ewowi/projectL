@@ -119,7 +119,7 @@ projectMM is designed to be read and extended by anyone: a new contributor, an e
 
 The approach was inspired by [FastLED](https://github.com/FastLED/FastLED) and [Zach Vorhies](https://www.reddit.com/user/ZachVorhies/), the architect of agent-driven development there, taught us how to use it. Agents were given precise instructions grounded in human ideas and in everything that was learned building MoonLight: the decisions, the dead ends, the retrospectives.
 
-TWe use agile concepts: releases, sprints within releases, retrospectives, and a backlog. The [release pages](development/index.md) are the record of what was built, why, and what was learned. They serve a dual purpose: readable development history for humans, and **short-term memory for AI agents** starting a new session. The module reference pages, architecture docs, and standards are the **long-term memory**: the stable knowledge base an agent reads before proposing a change.
+We use agile concepts: releases, sprints within releases, retrospectives, and a backlog. The [release pages](development/index.md) are the record of what was built, why, and what was learned. They serve a dual purpose: readable development history for humans, and **short-term memory for AI agents** starting a new session. The module reference pages, architecture docs, and standards are the **long-term memory**: the stable knowledge base an agent reads before proposing a change.
 
 The testing framework is the guardrail that makes this safe. An AI agent can be wrong confidently. The test suite does not care: it catches regressions immediately, whoever or whatever introduced them.
 

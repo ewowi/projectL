@@ -3,6 +3,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <ArduinoJson.h>
 #include "StatefulModule.h"
 
 using ModuleFactory = std::function<StatefulModule*()>;
@@ -22,8 +23,13 @@ public:
     bool hasType(const char* typeName) const;
 
     // Fill `out` with all registered type names (alphabetical order).
-    // Used by GET /api/types to populate the frontend type picker.
+    // Used internally; prefer getTypesDetailed for the frontend API.
     void getTypes(std::vector<std::string>& out) const;
+
+    // Fill `out` with rich per-type metadata for GET /api/types.
+    // Each entry: { name, category, tags, allowedChildCategories }.
+    // Instantiates each type temporarily (default constructor) to query virtual methods.
+    void getTypesDetailed(JsonArray out) const;
 
 private:
     std::map<std::string, ModuleFactory> factories_;

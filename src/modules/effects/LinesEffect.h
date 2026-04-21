@@ -29,6 +29,7 @@ public:
 
     const char* name()     const override { return "LinesEffect"; }
     const char* category() const override { return "effect"; }
+    const char* tags()     const override { return "🔥🧊💫"; }
 
     void setup() override {
         addControl(bpm_, "bpm", "slider", 1, 240);

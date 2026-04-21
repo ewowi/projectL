@@ -50,6 +50,7 @@
 | [Sprint 10](#sprint-10) | Rough ideas + ESP32-P4 target |
 | [Sprint 11](#sprint-11) | PPA accelerated blending (ESP32-S3/P4) |
 | [Sprint 12](#sprint-12) | Windows build + CI + release binary |
+| [Sprint 13](#sprint-13) | projectMM as a domain-independent library (FastLED first use case) |
 
 ---
 
@@ -267,21 +268,57 @@ Parent `effects1` (0.0004 ms) = own overhead + `ripples1` (0.000324 ms), confirm
 
 **Part C — Search field.** Text input filters by `name()` substring (case-insensitive, no button required). Composes with tag chips.
 
-**Part D — `tags()` on concrete modules.** Implement meaningful tags on all effect/modifier/layout/driver modules (e.g. `{"2d", "noise"}`, `{"1d", "beat"}`).
+**Part D — `tags()` on concrete modules.** Implement emoji tags on all effect/modifier/layout/driver modules using the [MoonLight emoji key](https://moonmodules.org/MoonLight/moonlight/overview/#emoji-key):
+
+| Emoji | Meaning |
+|-------|---------|
+| 🔥 | Effect | 💎 | Modifier |
+| 🚥 | Layout | ☸️ | Driver |
+| 💡 | 0D+ | 📏 | 1D+ | 🟦 | 2D+ | 🧊 | 3D |
+| 💫 | MoonLight origin | 🐙 | WLED origin | ⚡️ | FastLED origin |
+
+Tags for current modules: SineEffect `🔥🧊💫`, LinesEffect `🔥🧊💫`, RipplesEffect `🔥🟦💫`, BrightnessModifier `💎💡`, GridLayout `🚥💡`, PreviewModule `☸️💡`.
 
 **Definition of Done:**
 
-- Child picker for `EffectsLayer` shows only effect modules; root picker shows only root-capable modules
-- Tag chips + search both filter correctly and compose
-- All existing modules have at least one tag
+- Child picker for `EffectsLayer` shows only effect/modifier modules; root picker shows only root-capable modules ✅
+- Emoji chips collect all unique emoji from filtered types; clicking a chip ANDs into the filter ✅
+- Search + chips compose correctly ✅
+- All domain modules have at least one emoji tag ✅
 
 ### Result
 
-*To be completed after implementation.*
+| Metric | Value |
+|--------|-------|
+| Unit tests | 222/222 ✅ (test updated: `/api/types` now asserts object shape + metadata fields) |
+| PC build | ✅ |
+| ESP32 builds | ✅ (esp32dev + esp32s3_n16r8) |
+| `/api/types` format | ✅ returns `[{name, category, tags, allowedChildCategories}]` objects |
+| Context filter | ✅ root picker excludes effect/modifier/layout; EffectsLayer picker shows only effect/modifier; DriverLayer shows only layout/driver |
+| Emoji chip row | ✅ unique emoji collected from filtered types; chips toggle; AND composition |
+| Search field | ✅ case-insensitive name substring; composes with chips |
+| Double-click to create | ✅ double-clicking a type row creates immediately |
+| All domain modules tagged | ✅ SineEffect 🔥🧊💫, LinesEffect 🔥🧊💫, RipplesEffect 🔥🟦💫, BrightnessModifier 💎💡, GridLayout 🚥💡, PreviewModule ☸️💡 |
+
+**`GET /api/types` sample output:**
+
+```json
+[
+  {"name": "EffectsLayer",   "category": "layer",    "tags": "",       "allowedChildCategories": "effect modifier"},
+  {"name": "SineEffectModule","category": "effect",  "tags": "🔥🧊💫", "allowedChildCategories": ""},
+  {"name": "GridLayout",     "category": "layout",   "tags": "🚥💡",   "allowedChildCategories": ""},
+  {"name": "DriverLayer",    "category": "layer",    "tags": "",       "allowedChildCategories": "layout driver"}
+]
+```
 
 ### Retrospective
 
-*To be completed after implementation.*
+- **`allowedChildCategories()` on the module, not a lookup table.** Each module declares what children it accepts via a virtual method. The frontend looks up the parent's type in `knownTypes` at picker open time — no hardcoded type names in JS, no separate mapping to maintain. Adding a new container module just requires overriding one method.
+- **`tags()` moved to `Module.h`, not `StatefulModule.h`.** It belongs at the base since any module can have tags. `StatefulModule.h` had a duplicate `virtual tags()` from a prior sprint; removing it with `override` on all concrete overrides caught by the compiler warning.
+- **`TypeRegistry::getTypesDetailed` instantiates temporarily.** All modules are default-constructible; the factory lambda creates a fresh instance, queries `category()`, `tags()`, `allowedChildCategories()`, then deletes it. No change to `REGISTER_MODULE` macro. The cost (one alloc/free per type at `/api/types` call time) is negligible; this endpoint is called once on page load.
+- **Emoji chips appear only when the filtered context has tagged types.** Root-level picker shows network/system/layer modules, most of which have no tags yet — chip row is empty for root. EffectsLayer picker shows 🔥/🧊/🟦/💫 chips from the three effects, which is immediately useful as more effects are added in Sprint 5.
+- **Double-click to create.** A usability detail: double-clicking a row in the list creates immediately without requiring a separate "create" button press.
+- **`SineEffectModule` registered name vs. class name.** The `name()` method returns `"SineEffect"` but the type is registered as `"SineEffectModule"` in `REGISTER_MODULE`. The picker shows the registered name (from `getTypesDetailed`). This inconsistency exists for historical reasons; a future sprint could align them.
 
 ---
 
@@ -540,6 +577,196 @@ Use it wherever a built binary is invoked.
 - `projectMM.exe` starts, serves the UI on port 80, and responds to `GET /api/modules`
 - CI `windows-latest` job green
 - `release.yml` uploads `projectMM-pc-windows.zip` on tag push
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
+## Sprint 13 — projectMM as a Domain-Independent Library {#sprint-13}
+
+### Scope
+
+**Goal:** make projectMM importable as a PlatformIO (and CMake) library so downstream projects can add it as a dependency and get WiFi, web UI, WebSocket, system monitoring, module lifecycle, and the pixel pipeline for free, without forking the repo. The primary use case is a FastLED developer who writes one-off scripts and wants to add projectMM to get a ready-made management layer around their effects.
+
+**Background.** `library.json` was added in Sprint 3 so that PlatformIO can resolve projectMM as a library. That is a necessary first step but not sufficient: a library consumer still has no clean entry point, cannot replace the default module registrations with their own, and has no FastLED bridge to connect their existing `leds[]` arrays to the pixel pipeline. This sprint addresses all three gaps.
+
+**Design principle.** projectMM stays domain-agnostic at the core: `Module`, `StatefulModule`, `Scheduler`, `ModuleManager`, PAL, and the pixel pipeline contain no LED-specific logic. The FastLED integration lives in a thin optional adapter layer (`src/adapters/fastled/`) that a consumer can include or ignore. The same adapter pattern applies to future domains (MIDI, servo, audio).
+
+---
+
+**Part A — Replaceable module registrations.**
+
+Currently `src/modules/ModuleRegistrations.cpp` contains all `REGISTER_MODULE()` calls and is compiled into the library. A consumer who wants only their own modules would pull in all of projectMM's built-in types too, and cannot override the list without modifying the library source.
+
+Fix: split registrations into two layers:
+
+1. `src/core/CoreRegistrations.cpp` — registers only the infrastructure modules that are always needed: `ModuleManager`, `NetworkModule`, `SystemStatusModule`, `DeviceDiscovery`. Compiled into the `core` static library target.
+2. `src/modules/ModuleRegistrations.cpp` — registers the domain modules (effects, layers, drivers). Kept as a separate compilation unit that a consumer can **replace** by providing their own `ModuleRegistrations.cpp` in their project with `srcFilter` in `library.json` or via CMake `EXCLUDE_FROM_BUILD`.
+
+A consumer project then has:
+
+```cpp
+// my_registrations.cpp
+#include "core/TypeRegistry.h"
+#include "MyFastLEDEffect.h"
+
+void registerModules() {
+    REGISTER_MODULE(MyFastLEDEffect);
+    // only what I need
+}
+```
+
+`main.cpp` calls `registerModules()` before `embeddedSetup()`, so the registry is populated before `ModuleManager` first reads `modulemanager.json`.
+
+---
+
+**Part B — `FastLEDEffect` adapter base class.**
+
+A new header `src/adapters/fastled/FastLEDEffect.h` that bridges projectMM's pixel pipeline with FastLED's `CRGB leds[]` array. Subclassing it gives the FastLED developer a familiar `draw()` method with direct `leds[]` access, while projectMM handles double-buffering, `setup()` / `teardown()`, timing, and UI controls.
+
+```cpp
+// src/adapters/fastled/FastLEDEffect.h
+#pragma once
+#include <FastLED.h>
+#include "core/StatefulModule.h"
+#include "modules/layers/EffectsLayer.h"
+
+// Base class for FastLED effects integrated into the projectMM pipeline.
+// Subclass this, implement draw(), and register with REGISTER_MODULE.
+// The leds[] array is sized to match the parent EffectsLayer on setup().
+template<uint16_t MAX_LEDS = 256>
+class FastLEDEffect : public StatefulModule {
+public:
+    const char* category() const override { return "effect"; }
+
+    void setInput(const char* key, Module* src) override {
+        if (strcmp(key, "layer") == 0)
+            layer_ = static_cast<EffectsLayer*>(src);
+    }
+
+    void setup() override {
+        numLeds_ = layer_ ? layer_->width() * layer_->height() * layer_->depth()
+                          : MAX_LEDS;
+        if (numLeds_ > MAX_LEDS) numLeds_ = MAX_LEDS;
+        FastLED.clear();
+    }
+
+    void loop() override {
+        if (!layer_) return;
+        draw();
+        // Copy leds[] into the EffectsLayer write buffer.
+        Channel* ch = layer_->acquireWriteBuffer();
+        for (uint16_t i = 0; i < numLeds_; ++i) {
+            ch->pixels[i].r = leds[i].r;
+            ch->pixels[i].g = leds[i].g;
+            ch->pixels[i].b = leds[i].b;
+        }
+    }
+
+    void teardown() override { numLeds_ = 0; }
+
+protected:
+    // Override this to write your effect into leds[].
+    virtual void draw() = 0;
+
+    CRGB      leds[MAX_LEDS];
+    uint16_t  numLeds_ = 0;
+
+private:
+    EffectsLayer* layer_ = nullptr;
+};
+```
+
+Key decisions:
+- `MAX_LEDS` template parameter keeps the `leds[]` array on the stack (no heap allocation in `loop()`).
+- The copy from `leds[]` to the pixel buffer happens once per `loop()` call (after `draw()` returns), not per-pixel in a virtual call.
+- `EffectsLayer::publish()` is called by `EffectsLayer::runLoop()` after all children finish — the adapter does not call it directly.
+
+---
+
+**Part C — Example project: `examples/fastled_rainbow/`.**
+
+A minimal self-contained PlatformIO project demonstrating the full integration:
+
+```
+examples/fastled_rainbow/
+  platformio.ini        — depends on projectMM (local path or registry) + FastLED
+  src/
+    main.cpp            — calls embeddedSetup() / embeddedLoop(); no other setup
+    MyRainbowEffect.h   — subclasses FastLEDEffect, implements draw() with fill_rainbow
+    ModuleRegistrations.cpp  — registers only MyRainbowEffect + infrastructure
+    modulemanager.json  — pre-wired pipeline: NetworkModule > EffectsLayer > MyRainbowEffect > DriverLayer > PreviewModule
+```
+
+`platformio.ini` for the example:
+
+```ini
+[env:esp32dev]
+platform = espressif32
+board = esp32dev
+framework = arduino
+lib_deps =
+    symlink://../..   ; local path during dev; replace with ewowi/projectMM once published
+    fastled/FastLED @ ^3.9
+build_flags = -std=gnu++17
+```
+
+The point: a FastLED developer adds two dependencies, writes one file (`MyRainbowEffect.h`), and gets WiFi config, a web UI with controls, `/api/system` health monitoring, OTA-ready module lifecycle, and per-frame timing display — all without touching projectMM internals.
+
+---
+
+**Part D — `library.json` and `CMakeLists.txt` library target.**
+
+Extend `library.json` to expose only the public headers (no `src/main.cpp`, no `src/modules/ModuleRegistrations.cpp`):
+
+```json
+{
+  "name": "projectMM",
+  "version": "1.3.0",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": "src",
+    "srcFilter": ["+<**/*>", "-<main.cpp>", "-<modules/ModuleRegistrations.cpp>"]
+  },
+  "dependencies": {
+    "bblanchon/ArduinoJson": "^7",
+    "ESP32Async/ESPAsyncWebServer": "3.10.3"
+  }
+}
+```
+
+The consumer supplies their own `ModuleRegistrations.cpp`; the library does not compile its domain module list.
+
+For CMake (PC / Raspberry Pi): add a `projectMMLib` CMake target that excludes `ModuleRegistrations.cpp` and `main.cpp`, so a consumer can `add_subdirectory(projectMM)` and `target_link_libraries(myapp PRIVATE projectMMLib)`.
+
+---
+
+**Part E — Documentation.**
+
+Update `docs/developer-guide/library.md`:
+
+- Step-by-step guide: add the dependency, write a `ModuleRegistrations.cpp`, write an effect (raw `StatefulModule` or `FastLEDEffect`), wire a pipeline in `modulemanager.json`.
+- FastLED quick-start: reproduce the `examples/fastled_rainbow/` walkthrough.
+- Domain-independence note: the adapter pattern (`src/adapters/`) is how any third-party library (FastLED, MIDI, Servo) plugs in. Contributing a new adapter follows the same pattern.
+- API stability policy: `src/core/` headers are the stable public API. `src/modules/` are reference implementations. `src/adapters/` are optional integrations.
+
+---
+
+**Definition of Done:**
+
+- `library.json` excludes `ModuleRegistrations.cpp`; a consumer project that provides its own compiles without duplicate-symbol errors
+- `FastLEDEffect<N>` base class header-only, no FastLED-specific code in `src/core/`
+- `examples/fastled_rainbow/` builds cleanly on `esp32dev` with `pio run`
+- FastLED rainbow effect runs end-to-end on hardware: pixels visible in the web UI preview
+- `docs/developer-guide/library.md` covers all four steps; a FastLED developer with no projectMM knowledge can follow it from scratch
+- No changes to any existing tests; new integration test verifies `FastLEDEffect` copy loop is correct (without actual FastLED dependency in the test — mock `CRGB` struct)
 
 ### Result
 
