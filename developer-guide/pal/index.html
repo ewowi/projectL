@@ -1977,6 +1977,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#freertos-binary-semaphore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FreeRTOS binary semaphore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#udp" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2791,6 +2802,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#freertos-binary-semaphore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FreeRTOS binary semaphore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#udp" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3153,6 +3175,40 @@
 </tr>
 </tbody>
 </table>
+<h3 id="freertos-binary-semaphore">FreeRTOS binary semaphore<a class="headerlink" href="#freertos-binary-semaphore" title="Permanent link">&para;</a></h3>
+<p>Used for core-to-core synchronisation (e.g. effects task signals driver task after blending is done).</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pal::sem_binary_create()</code></td>
+<td><code>void*</code></td>
+<td>Allocate a binary semaphore (initially empty); cast to <code>SemaphoreHandle_t</code> internally on ESP32</td>
+</tr>
+<tr>
+<td><code>pal::sem_give(h)</code></td>
+<td><code>void</code></td>
+<td>Signal: <code>xSemaphoreGive</code>; no-op on PC</td>
+</tr>
+<tr>
+<td><code>pal::sem_take(h, timeoutMs)</code></td>
+<td><code>bool</code></td>
+<td>Wait up to <code>timeoutMs</code> ms; <code>xSemaphoreTake</code>; always returns <code>true</code> on PC</td>
+</tr>
+<tr>
+<td><code>pal::sem_delete(h)</code></td>
+<td><code>void</code></td>
+<td>Free the semaphore object; no-op on PC</td>
+</tr>
+</tbody>
+</table>
+<p>Pass <code>100</code> (ms) rather than <code>portMAX_DELAY</code> so the task watchdog fires if Core 0 stalls.</p>
 <h3 id="udp">UDP<a class="headerlink" href="#udp" title="Permanent link">&para;</a></h3>
 <p>Used by <code>DeviceDiscoveryModule</code> and (upcoming) Art-Net. The handle returned by <code>udp_bind</code> is an integer on all platforms — a pool-slot index on Arduino (where <code>WiFiUDP</code> is a stateful object), a raw file descriptor on PC.</p>
 <table>

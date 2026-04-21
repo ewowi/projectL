@@ -997,6 +997,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#health-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-affinity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core affinity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#platform-notes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2703,6 +2725,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#health-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health report
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-affinity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core affinity
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#platform-notes" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2849,11 +2893,25 @@
 </tbody>
 </table>
 <hr />
+<h2 id="health-report">Health report<a class="headerlink" href="#health-report" title="Permanent link">&para;</a></h2>
+<p><code>healthReport()</code> returns <code>buffer_kb=N psram=1/0 sources=N WxHxD</code>.</p>
+<ul>
+<li><code>buffer_kb</code>: allocated output buffer size (KB, rounded down).</li>
+<li><code>psram</code>: 1 when the buffer is in PSRAM, 0 when in internal RAM.</li>
+<li><code>sources</code>: number of registered EffectsLayer sources.</li>
+<li><code>WxHxD</code>: current pixel dimensions.</li>
+</ul>
+<p>Visible via <code>GET /api/system</code> and in the 10 s health-check serial log.</p>
+<hr />
+<h2 id="core-affinity">Core affinity<a class="headerlink" href="#core-affinity" title="Permanent link">&para;</a></h2>
+<p><code>preferredCore()</code> returns 1 (App core, the default). On ESP32, DriverLayer and its children (GridLayout, PreviewModule) all run on Core 1 after the binary semaphore signals that all EffectsLayers on Core 0 have published their frames. This keeps the output coordination pipeline on one core and frees Core 0 for effects computation.</p>
+<p>On PC all modules run sequentially — core affinity has no effect.</p>
+<hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
 <ul>
-<li>PSRAM allocation on ESP32-S3 via <code>ps_malloc()</code> when PSRAM is present; <code>malloc()</code> otherwise.</li>
-<li>Single buffer (no double buffer). Safe when all modules run sequentially on the hot path.</li>
-<li>The blend loop is O(pixels × sources) per tick. For 10×10×10 pixels and 2 sources: 2 000 iterations — fast on any platform.</li>
+<li>PSRAM allocation on ESP32-S3 via <code>pal::psram_malloc()</code> when PSRAM is present; <code>malloc()</code> otherwise.</li>
+<li>Single output buffer (no double buffer). Safe when Core 1 only reads after the binary semaphore is given.</li>
+<li>The blend loop is O(pixels x sources) per tick. For 10x10x10 pixels and 2 sources: 2 000 iterations, fast on any platform.</li>
 </ul>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>

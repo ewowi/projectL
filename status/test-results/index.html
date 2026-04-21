@@ -2903,7 +2903,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>212 total | 212 passed | 0 failed</strong> — <em>2026-04-21 00:02</em></p>
+<p><strong>219 total | 219 passed | 0 failed</strong> — <em>2026-04-21 13:08</em></p>
 <h2 id="brightness-modifier">Brightness Modifier<a class="headerlink" href="#brightness-modifier" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>8/8 passed</strong> — <code>test_brightness_mod.cpp</code></p>
 <ul>
@@ -3006,7 +3006,7 @@
 <li>✅ integration/D4: binary WS frame header byte and size match pixelSnapshot</li>
 </ul>
 <h2 id="effect-and-driver-layers">Effect and Driver Layers<a class="headerlink" href="#effect-and-driver-layers" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>22/22 passed</strong> — <code>test_layers.cpp</code></p>
+<p>✅ <strong>26/26 passed</strong> — <code>test_layers.cpp</code></p>
 <ul>
 <li>✅ EffectsLayer - zero residue after teardown</li>
 <li>✅ DriverLayer - zero sources produces all-black blend</li>
@@ -3030,6 +3030,10 @@
 <li>✅ EffectsLayer - onUpdate resizes buffer when start/end slider changes</li>
 <li>✅ GridLayout - requestMappings straight (identity for non-serpentine)</li>
 <li>✅ GridLayout - requestMappings serpentine reverses odd rows</li>
+<li>✅ EffectsLayer preferredCore returns 0</li>
+<li>✅ DriverLayer preferredCore returns 1</li>
+<li>✅ DriverLayer healthReport contains expected fields</li>
+<li>✅ DriverLayer healthReport reports source count</li>
 </ul>
 <h2 id="memory-and-filesystem">Memory and Filesystem<a class="headerlink" href="#memory-and-filesystem" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_memory_stats.cpp</code></p>
@@ -3110,9 +3114,12 @@
 <li>✅ Preview pipeline - PreviewModule listed with fps&gt;0 via HTTP</li>
 </ul>
 <h2 id="scheduler">Scheduler<a class="headerlink" href="#scheduler" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>1/1 passed</strong> — <code>test_scheduler.cpp</code></p>
+<p>✅ <strong>4/4 passed</strong> — <code>test_scheduler.cpp</code></p>
 <ul>
 <li>✅ phase 1 sanity</li>
+<li>✅ Scheduler loopCore runs only matching-core modules</li>
+<li>✅ Scheduler loop() runs all modules via loopCore(0) then loopCore(1)</li>
+<li>✅ Scheduler loopCore timing is tracked per module</li>
 </ul>
 <h2 id="sine-effect">Sine Effect<a class="headerlink" href="#sine-effect" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_sine_effect.cpp</code></p>

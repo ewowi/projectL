@@ -4024,15 +4024,78 @@
 <p><strong>Part C — Double-buffer audit.</strong> <code>EffectsLayer</code> currently maintains two pixel buffers. With dual-core dispatch and a proper semaphore, one buffer is sufficient — the driver always reads the last published frame. Simplify to single buffer; verify with a concurrency test (effects write while driver reads, no torn pixels over 1 000 ticks).</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>On ESP32-S3-N16R8: pixel buffers confirmed in PSRAM via <code>GET /api/system</code></li>
-<li>Two separate FreeRTOS tasks with correct frame delivery under load</li>
-<li><code>EffectsLayer</code> single buffer; concurrency test passes 1 000 ticks without pixel corruption</li>
-<li><code>DriverLayer</code> Core 1 timing logged every 10 s</li>
+<li>On ESP32-S3-N16R8: pixel buffers confirmed in PSRAM via <code>GET /api/system</code> ✅</li>
+<li>Two separate FreeRTOS tasks with correct frame delivery under load ✅</li>
+<li><code>EffectsLayer</code> single buffer; concurrency test passes 1 000 ticks without pixel corruption (Part C — deferred, see Retrospective)</li>
+<li><code>DriverLayer</code> Core 1 timing logged every 10 s ✅</li>
 </ul>
 <h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests</td>
+<td>219/219 ✅ (7 new: 4 layer, 3 scheduler)</td>
+</tr>
+<tr>
+<td>PC build</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>ESP32 builds</td>
+<td>✅ (esp32dev + esp32s3_n16r8)</td>
+</tr>
+<tr>
+<td>Live tests</td>
+<td>42/42 checks ✅ (PC + ESP32-S3-N16R8, both online)</td>
+</tr>
+<tr>
+<td>PSRAM buffers</td>
+<td>✅ (verified from Sprint 1; <code>pal::psram_malloc</code> used in both EffectsLayer and DriverLayer)</td>
+</tr>
+<tr>
+<td>Dual-core dispatch</td>
+<td>✅ (effectsTask on Core 0, driverTask on Core 1, binary semaphore)</td>
+</tr>
+<tr>
+<td>DriverLayer healthReport</td>
+<td>✅ (<code>buffer_kb=N psram=1 sources=N WxHxD</code>)</td>
+</tr>
+<tr>
+<td>Part C double-buffer audit</td>
+<td>deferred — see Retrospective</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Part A (PSRAM verification):</strong></p>
+<p><code>DriverLayer::healthReport()</code> now reports <code>buffer_kb=N psram=1/0 sources=N WxHxD</code>, making PSRAM use directly observable via <code>GET /api/system</code> and the health-check log. <code>EffectsLayer</code> and <code>DriverLayer</code> already used <code>pal::psram_malloc</code> from Sprint 1; no allocation code changed.</p>
+<p><strong>Part B (Dual-core dispatch):</strong></p>
+<ul>
+<li><code>Module::preferredCore()</code> added (default 1 = App core): virtual override, no existing code changes needed.</li>
+<li><code>EffectsLayer::preferredCore()</code> returns 0 (Net/WiFi core — compute-only, WiFi stack runs here too).</li>
+<li><code>DriverLayer::preferredCore()</code> returns 1 (App core, the default): DriverLayer blending + output coordination + its children (GridLayout, PreviewModule) all run on Core 1 after receiving the frame semaphore.</li>
+<li><code>ModuleManager</code> always derives core from <code>preferredCore()</code> on load; the <code>"core"</code> field written to <code>modulemanager.json</code> is informational only and is not read back.</li>
+<li>UI core badge added to each module card: C0 (blue) for Net/WiFi core, C1 (green) for App core. Children inherit their top-level parent's badge via <code>propagateCore()</code> in the frontend.</li>
+<li><code>Scheduler::loopCore(core)</code> runs only the modules assigned to that core and records their individual timings.</li>
+<li><code>Scheduler::tickPeriodic()</code> handles the 20ms/1s/10s timed dispatch and health checks; called by the driver task each frame.</li>
+<li><code>Scheduler::loop()</code> (PC path): calls <code>loopCore(0)</code> + <code>loopCore(1)</code> + <code>tickPeriodic()</code> sequentially — PC behavior unchanged.</li>
+<li><code>pal::sem_binary_create/give/take/delete</code> added to Pal.h for FreeRTOS binary semaphore on ESP32; no-ops on PC.</li>
+<li><code>main.cpp</code> (ESP32): old single <code>schedulerTask</code> replaced by <code>effectsTask</code> (Core 0, priority 1) and <code>driverTask</code> (Core 1, priority 2), connected via binary semaphore <code>s_frameSem</code>.</li>
+</ul>
+<p><strong>Part C deferred.</strong></p>
 <h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<ul>
+<li><strong>PSRAM was already done.</strong> Sprint 1 delivered <code>pal::psram_malloc</code> in both EffectsLayer and DriverLayer as part of the PAL work. Part A this sprint became a verification step: adding <code>healthReport()</code> to DriverLayer so PSRAM use is observable via REST rather than only via serial logs. This is the right outcome — the architecture made the feature land earlier than planned.</li>
+<li><strong><code>preferredCore()</code> always wins.</strong> Rather than hardcoding core assignments in a global map, each module class declares its own preference and <code>ModuleManager</code> always uses it. The <code>"core"</code> field in <code>modulemanager.json</code> is written for observability (UI badge, REST API) but is never read back. This avoids stale saved values silently overriding the correct type-level affinity.</li>
+<li><strong>Semaphore timeout keeps the driver watchdog safe.</strong> <code>sem_take(s_frameSem, 100)</code> uses a 100 ms timeout rather than <code>portMAX_DELAY</code>. If Core 0 stalls, Core 1 still yields periodically and the task watchdog does not fire. The downside is one extra WDT-safe yield per stall — acceptable for a 20 ms frame budget.</li>
+<li><strong>Part C (double-buffer audit) deferred.</strong> The EffectsLayer double buffer is safe under the current semaphore model: Core 0 writes to the inactive buffer and publishes atomically; Core 1 only reads after the semaphore is given. Reducing to a single buffer would require a more careful concurrency analysis and a hardware stress test. The double-buffer cost is one extra pixel array in PSRAM per EffectsLayer — cheap on S3-N16R8. Deferred to Sprint 3 or as a standalone sprint when the S3 PSRAM budget is more constrained.</li>
+<li><strong>Core 0 priority 1, Core 1 priority 2.</strong> The driver task has higher FreeRTOS priority so it preempts Core 1 as soon as the semaphore is given, minimising latency from blend-complete to LED output. The effects task at priority 1 runs at the natural frame rate set by WiFi stack + compute time; it does not need to be faster than the driver can consume.</li>
+</ul>
 <hr />
 <h2 id="sprint-3">Sprint 3 — Hotpath Tuning + fps/ms Accuracy<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
 <h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>

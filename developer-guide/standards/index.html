@@ -2100,6 +2100,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-specific" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI-Specific Writing Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ai-in-the-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2797,6 +2808,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ai-specific" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        AI-Specific Writing Rules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#ai-in-the-workflow" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2937,6 +2959,17 @@
 </table>
 <p>Thresholds are constants in <code>scripts/esp32_footprint.py</code>. Update there first, then update this table.</p>
 <p>Rule of thumb: if a change to one Module makes another Module too large to fit, the change is the problem, not the victim.</p>
+<hr />
+<h2 id="ai-specific">AI-Specific Writing Rules<a class="headerlink" href="#ai-specific" title="Permanent link">&para;</a></h2>
+<p>AI agents tend to produce recognisable writing patterns that make text feel machine-generated. Avoid them in all documentation, comments, and commit messages:</p>
+<ul>
+<li><strong>No em dashes (<code>—</code>).</strong> Use a comma, colon, or parentheses instead. Em dashes are a strong AI-style marker.</li>
+<li><strong>No excessive hedging.</strong> Phrases like "it is worth noting that", "it is important to mention", "please note" add no information.</li>
+<li><strong>No trailing summaries.</strong> Do not end a response or section with "In summary, …" or "To recap, …" — the reader can see what was written.</li>
+<li><strong>No filler openers.</strong> Do not start a sentence with "Certainly!", "Absolutely!", "Great question!", or similar.</li>
+<li><strong>Concrete over vague.</strong> "212/212 unit tests pass" beats "the tests are all passing successfully".</li>
+</ul>
+<p>These rules are checked during PR review. If a doc page reads like it was written by a language model, it needs a rewrite pass.</p>
 <hr />
 <h2 id="ai-in-the-workflow">AI in the Workflow<a class="headerlink" href="#ai-in-the-workflow" title="Permanent link">&para;</a></h2>
 <p>projectMM uses AI agents as first-class contributors. We stay tool-agnostic: currently <strong>Claude Code</strong> for generation and <strong>CodeRabbit</strong> for PR review.</p>
