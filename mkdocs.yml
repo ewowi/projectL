@@ -64,6 +64,8 @@ nav:
         - ArtNetOutModule: modules/drivers/artnet-out-module.md
       - System:
         - SystemInfoModule: modules/system/system-info-module.md
+        - TasksModule: modules/system/tasks-module.md
+        - FileManagerModule: modules/system/file-manager-module.md
       - Network:
         - NetworkModule: modules/network/network-module.md
         - WifiStaModule: modules/network/wifi-sta-module.md
@@ -87,6 +89,7 @@ nav:
     - Release 2 — Observable, Hierarchical, and Network-Ready: development/release-02.md
     - Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration: development/release-03.md
     - Release 4 — Platform Reach: development/release-04.md
+    - Release 5 — OTA, Platform Reach, Library: development/release-05.md
     - MoonLight Scope (original R3–R10):
       - Overview: development/moonlight-scope/index.md
       - Release 3 (original) — Pixel Pipeline Foundations: development/moonlight-scope/release-03.md

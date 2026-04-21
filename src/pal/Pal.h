@@ -38,6 +38,7 @@
 #  include <freertos/semphr.h>
 #else
 #  include <chrono>
+#  include <filesystem>
 #  include <sys/socket.h>
 #  include <netinet/in.h>
 #  include <arpa/inet.h>
@@ -567,6 +568,94 @@ inline const char* platform_version() {
     return "esp-idf " IDF_VER " (" BUILD_TARGET ")";
 #else
     return "PC (" BUILD_TARGET ")";
+#endif
+}
+
+// --- State directory ---------------------------------------------------------
+// Returns the platform-specific path where module state files are stored.
+
+inline const char* state_dir() {
+#if defined(ARDUINO)
+    return "/state";
+#elif defined(IDF_VER)
+    return "/spiffs/state";
+#else
+    return "state";
+#endif
+}
+
+// --- Task list ---------------------------------------------------------------
+// Fills buf with one line per task: name, core, priority, stack watermark.
+// No-op on IDF and PC (returns empty string).
+
+inline void task_list(char* buf, size_t len) {
+    if (len == 0) return;
+    buf[0] = '\0';
+#if defined(ARDUINO)
+    TaskStatus_t* tasks = static_cast<TaskStatus_t*>(malloc(sizeof(TaskStatus_t) * 32));
+    if (!tasks) return;
+    uint32_t count = uxTaskGetSystemState(tasks, 32, nullptr);
+    size_t pos = 0;
+    for (uint32_t i = 0; i < count && pos + 64 < len; ++i) {
+        int c = (int)tasks[i].xCoreID;
+        const char* cs = (c == 0) ? "0" : (c == 1) ? "1" : "-";
+        int n = snprintf(buf + pos, len - pos, "%-16s  c=%s  pri=%-2u  stk=%u\n",
+                         tasks[i].pcTaskName, cs,
+                         (unsigned)tasks[i].uxCurrentPriority,
+                         (unsigned)tasks[i].usStackHighWaterMark);
+        if (n > 0 && (size_t)n < len - pos) pos += n;
+    }
+    free(tasks);
+#else
+    (void)buf; (void)len;
+#endif
+}
+
+// --- Filesystem helpers ------------------------------------------------------
+// fs_list   — fills buf with "filename  size\n" for each regular file in dir.
+// fs_remove — deletes a single file; returns true on success.
+
+inline void fs_list(const char* dir, char* buf, size_t len) {
+    if (len == 0) return;
+    buf[0] = '\0';
+#if defined(ARDUINO)
+    File root = LittleFS.open(dir);
+    if (!root || !root.isDirectory()) return;
+    size_t pos = 0;
+    File f = root.openNextFile();
+    while (f) {
+        if (!f.isDirectory() && pos + 64 < len) {
+            int n = snprintf(buf + pos, len - pos, "%s  %u\n",
+                             f.name(), (unsigned)f.size());
+            if (n > 0 && (size_t)n < len - pos) pos += n;
+        }
+        f = root.openNextFile();
+    }
+#elif defined(IDF_VER)
+    (void)dir; (void)buf; (void)len;
+#else
+    std::error_code ec;
+    if (!std::filesystem::is_directory(dir, ec)) return;
+    size_t pos = 0;
+    for (auto& e : std::filesystem::directory_iterator(dir, ec)) {
+        if (!e.is_regular_file()) continue;
+        auto sz = e.file_size(ec);
+        int n = snprintf(buf + pos, len - pos, "%s  %llu\n",
+                         e.path().filename().string().c_str(),
+                         (unsigned long long)sz);
+        if (n > 0 && (size_t)n < len - pos) pos += n;
+    }
+#endif
+}
+
+inline bool fs_remove(const char* path) {
+#if defined(ARDUINO)
+    return LittleFS.remove(path);
+#elif defined(IDF_VER)
+    (void)path; return false;
+#else
+    std::error_code ec;
+    return std::filesystem::remove(path, ec);
 #endif
 }
 

@@ -96,7 +96,8 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 1](release-01.md) | Proof of Concept | Complete | [v1.0.0](https://github.com/ewowi/projectMM/releases/tag/v1.0.0) |
 | [Release 2](release-02.md) | Observable, Hierarchical, and Network-Ready | Complete | [v1.1.0](https://github.com/ewowi/projectMM/releases/tag/v1.1.0) |
 | [Release 3](release-03.md) | Pixel Pipeline, MoonLight Effects, and Continuous Integration | In progress | — |
-| [Release 4](release-04.md) | Platform Reach | Planned | — |
+| [Release 4](release-04.md) | Platform Reach | In progress | — |
+| [Release 5](release-05.md) | OTA, Platform Reach, and Library Packaging | Planned | — |
 
 The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 

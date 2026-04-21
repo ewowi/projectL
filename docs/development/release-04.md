@@ -44,13 +44,9 @@
 | [Sprint 4](#sprint-4) | Advanced module-creation UI (context filter, tags, search) |
 | [Sprint 5](#sprint-5) | 2D effects: Game of Life, Noise, Distortion |
 | [Sprint 6](#sprint-6) | Art-Net in + out modules + two-device live test |
-| [Sprint 7](#sprint-7) | Optional modules: firmware update, tasks, file manager |
+| [Sprint 7](#sprint-7) | Optional modules: TasksModule + FileManagerModule (OTA deferred to R5) |
 | [Sprint 8](#sprint-8) | Logging refactor + MoonModules community branding |
 | [Sprint 9](#sprint-9) | Revisits: defaults icon, naming, producer/consumer, auto-setup |
-| [Sprint 10](#sprint-10) | Rough ideas + ESP32-P4 target |
-| [Sprint 11](#sprint-11) | PPA accelerated blending (ESP32-S3/P4) |
-| [Sprint 12](#sprint-12) | Windows build + CI + release binary |
-| [Sprint 13](#sprint-13) | projectMM as a domain-independent library (FastLED first use case) |
 
 ---
 
@@ -430,28 +426,55 @@ PC (http://localhost:80) → ArtNetOut broadcast → ESP32 (http://192.168.8.156
 
 ### Scope
 
-**Goal:** system-utility modules loadable on demand; none are in the default pipeline.
+**Goal:** system-utility modules loadable on demand; none are in the default pipeline. Part A (OTA) deferred to Release 5 — it requires binary HTTP upload, OTA partition management, and hardware-in-the-loop CI that are not yet in place. Parts B and C delivered here.
 
-**Part A — `FirmwareUpdateModule`.** OTA firmware update via HTTP (`/api/ota`); progress bar showing upload %; reboots on completion.
+**Part A — `FirmwareUpdateModule`.** Deferred (see Release 5 Sprint 1).
 
 **Part B — `TasksModule`.** Lists FreeRTOS tasks (name, core, priority, stack watermark) as read-only display controls. Useful for diagnosing CPU affinity after Sprint 2 dual-core changes.
 
-**Part C — `FileManagerModule`.** Browse, edit and delete files on LittleFS/SPIFFS. Shows used/free space; lists `state/*.json`; delete individual files or wipe all state.
+**Part C — `FileManagerModule`.** Browse and delete files in the state directory on LittleFS (ESP32) or `state/` (PC). Lists filenames with sizes; delete by typing a name and pressing the delete button.
+
+**PAL additions** (`src/pal/Pal.h`): `state_dir()`, `task_list()`, `fs_list()`, `fs_remove()` — three-way platform implementations (Arduino / IDF stub / PC `std::filesystem`).
 
 **Definition of Done:**
 
-- All three modules loadable via the module picker; not present by default
-- `FirmwareUpdateModule` successfully OTA-flashes an ESP32; progress bar updates during upload
-- `TasksModule` shows correct core assignments from Sprint 2
-- `FileManagerModule` lists, previews, and deletes state files
+- [x] `TasksModule` and `FileManagerModule` loadable via the module picker
+- [x] `pal::task_list` / `pal::fs_list` / `pal::fs_remove` / `pal::state_dir` added to PAL
+- [x] Tests in `tests/test_system_utils.cpp` — 10 cases added (246 total, 246 pass)
+- [x] Doc pages: `docs/modules/system/tasks-module.md`, `docs/modules/system/file-manager-module.md`
+- [x] `mkdocs.yml` updated
+- [ ] `FirmwareUpdateModule` — deferred to Release 5
 
 ### Result
 
-*To be completed after implementation.*
+**Build:** PC CMake build passes.
+
+**Tests:** 246/246 pass (10 new cases for TasksModule and FileManagerModule).
+
+**Test classification breakdown for new tests:**
+
+| Level | Count |
+|-------|-------|
+| `smoke` | 2 (lifecycle) |
+| `format` | 4 (healthReport format, schema structure) |
+| `behavioral` | 4 (task_count non-negative, delete outcomes, file deletion) |
+
+**Footprint:**
+
+| Module | classSize |
+|---|---|
+| `TasksModule` | ~1064 B (1024 B task list buffer) |
+| `FileManagerModule` | ~2244 B (2048 B file list + 128 B filename + 64 B result) |
 
 ### Retrospective
 
-*To be completed after implementation.*
+OTA deferred deliberately: it needs binary HTTP upload (not yet implemented), `Update.h` which requires real hardware, and a CI path that can verify OTA without bricking a device. These prerequisites will be addressed step by step in Release 5 (see Sprint 1 of Release 5).
+
+PAL additions followed the established three-way pattern. The IDF section is a stub (empty string / false) matching the existing convention for unimplemented IDF features.
+
+`std::filesystem` is available in C++17 on PC, so the PC path is full-featured. The `#include <filesystem>` was added to the PC section of `Pal.h`.
+
+`FileManagerModule` uses `EditStr` (`"text"` UI type) for the filename input — the only module so far to use an editable string control. The delete button is marked `sensitive=true` to exclude it from WebSocket broadcasts.
 
 ---
 
@@ -521,311 +544,16 @@ PC (http://localhost:80) → ArtNetOut broadcast → ESP32 (http://192.168.8.156
 
 ---
 
-## Sprint 10 — Rough Ideas + ESP32-P4 {#sprint-10}
-
-### Scope
-
-**Goal:** explore two rough ideas and land ESP32-P4 as a third supported hardware target. With PAL v1 in place (Sprint 1), adding P4 is mostly a CI job addition.
-
-**Rough Idea A — Per-sprint progress indicator.** Each sprint gets a visual summary of visible (user-facing) vs. invisible (refactor/test) improvements. Evaluate whether this adds navigational value in the release docs; implement if yes.
-
-**Rough Idea B — Per-module WebGL window.** Each module card could embed a miniature WebGL preview showing only that module's pixel output before compositing. Investigate feasibility (canvas per card vs. shared canvas with module selector); prototype if feasible.
-
-**ESP32-P4.** Add `[env:esp32p4]` to `platformio.ini`. Key difference from S3: no onboard WiFi — `NetworkModule` shows `"not available"` rather than crashing (PAL isolates the capability check). Add `esp32p4` CI compile job.
-
-**Definition of Done:**
-
-- Each rough idea has a written feasibility note; at least one ships as a feature or is promoted to backlog with rationale
-- `[env:esp32p4]` compiles cleanly; CI job green
-- `NetworkModule` degrades gracefully on P4
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
-
----
-
-## Sprint 11 — PPA Accelerated Blending {#sprint-11}
-
-### Scope
-
-**Goal:** replace the software saturating-ADD blend loop in `DriverLayer` with the ESP32-S3/P4 Pixel Processing Accelerator (PPA), and lay the PAL foundation so future PPA operations (fill, SRM) follow the same pattern.
-
-**Background (from hardware experience):** The PPA exposes three hardware operations: Fill (2D-aware DMA memset), SRM (Scale/Rotate/Mirror), and Blend (alpha-compositing). Each operation requires a registered client handle. The key performance rules are: register handles once at boot in a global and never deregister them (teardown/re-register on every frame causes measurable slowdown and potential memory fragmentation). Each FreeRTOS task should register its own client. On PC and on `esp32dev` (no PPA hardware) all calls are no-ops or software fallbacks.
-
-**Part A — PAL PPA foundation.** Add `pal::ppa_blend_handle` and `pal::ppa_fill_handle` as process-global handles. On ESP32-S3/P4: registered with `ppa_register_client()` in `pal::init()`, never deregistered. On PC/esp32dev: empty stubs. Add `pal::ppa_blend(src_a, src_b, dst, w, h)` and `pal::ppa_fill(dst, color, w, h)` helpers that dispatch to hardware or fall back to software.
-
-**Part B — DriverLayer uses PPA Blend.** Replace the manual saturating-ADD pixel loop in `DriverLayer::loop()` with `pal::ppa_blend()`. For more than two sources, chain calls (blend source 1+2 into a scratch buffer, then blend result with source 3, etc.). The PPA Blend operation requires source and destination pointers to be different when blending two distinct inputs; the PAL wrapper enforces this. Gate the scratch buffer allocation in `setup()` when more than one source is wired.
-
-**Part C — Blocking vs. non-blocking strategy.** For the current dual-core model (DriverLayer on Core 1 behind a binary semaphore), use blocking PPA calls: the driver task already waits for Core 0 effects, so a synchronous blend is safe and avoids adding a second semaphore. Document the non-blocking option (queue commands, block only on the final gather) in the PAL header for future use when a dedicated PPA task is introduced.
-
-**Definition of Done:**
-
-- `pal::ppa_blend` and `pal::ppa_fill` compile and link on esp32s3_n16r8 and PC
-- `DriverLayer` blend output is pixel-identical to the previous software loop (unit test)
-- On ESP32-S3-N16R8: DriverLayer `healthReport()` reports `ppa=1`; frame time measured at 16x16x1 vs previous sprint
-- Handles registered once at boot; no `ppa_unregister_client()` calls in normal operation
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
-
----
-
-## Sprint 12 — Windows Build + CI + Release Binary {#sprint-12}
-
-### Scope
-
-**Goal:** make projectMM build and run natively on Windows, add a Windows CI job, and publish a Windows binary alongside the macOS one on every release.
-
-**Background.** `cpp-httplib` (HTTP server) already supports Windows via Winsock2. The two remaining POSIX blockers are `WsServer.h` (raw TCP sockets: `sys/socket.h`, `unistd.h`, `fcntl`) and `Pal.h` (UDP sockets: same headers). Both need `#ifdef _WIN32` guards that swap in `winsock2.h` equivalents. CMake already works on Windows; it just needs `ws2_32` linked on Windows.
-
-**Part A — Winsock2 in WsServer.h.** Add `#ifdef _WIN32` guards replacing:
-
-- `sys/socket.h` / `netinet/in.h` / `arpa/inet.h` with `winsock2.h` + `ws2tcpip.h`
-- `close(fd)` with `closesocket(fd)`
-- `fcntl(fd, F_SETFL, O_NONBLOCK)` with `ioctlsocket(fd, FIONBIO, &mode)`
-- `recv` / `send` signatures are identical on Windows (same names, different headers)
-- Call `WSAStartup` once in `WsServer::begin()` and `WSACleanup` in the destructor
-
-**Part B — Winsock2 in Pal.h (UDP).** Same guard pattern for the PC UDP socket path: replace POSIX includes with Winsock2, `close()` with `closesocket()`, `fcntl` non-blocking with `ioctlsocket`. `WSAStartup` is called once per process so coordinate with Part A (call it in a shared PAL init helper).
-
-**Part C — CMakeLists.txt.** Add Windows socket library link:
-
-```cmake
-if(WIN32)
-    target_link_libraries(core PUBLIC ws2_32)
-    target_link_libraries(projectMM PRIVATE ws2_32)
-endif()
-```
-
-**Part D — Python deploy scripts.** `deploy/build.py`, `deploy/unittest.py`, and `deploy/run.py` reference binary paths without `.exe`. Add a helper to `deploy/_lib.py`:
-
-```python
-import sys
-def exe(name): return name + (".exe" if sys.platform == "win32" else "")
-```
-
-Use it wherever a built binary is invoked.
-
-**Part E — CI and release workflow.**
-
-- Add `windows-latest` job to `ci.yml` (CMake configure, build, test) mirroring the existing macOS job.
-- Add `build-pc-windows` job to `release.yml` that produces `projectMM-pc-windows.zip` (zipped `.exe`) and uploads it alongside the macOS and ESP32 artifacts.
-
-**Definition of Done:**
-
-- `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build` succeeds on a Windows machine or `windows-latest` CI runner
-- All unit tests pass on Windows
-- `projectMM.exe` starts, serves the UI on port 80, and responds to `GET /api/modules`
-- CI `windows-latest` job green
-- `release.yml` uploads `projectMM-pc-windows.zip` on tag push
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
-
----
-
-## Sprint 13 — projectMM as a Domain-Independent Library {#sprint-13}
-
-### Scope
-
-**Goal:** make projectMM importable as a PlatformIO (and CMake) library so downstream projects can add it as a dependency and get WiFi, web UI, WebSocket, system monitoring, module lifecycle, and the pixel pipeline for free, without forking the repo. The primary use case is a FastLED developer who writes one-off scripts and wants to add projectMM to get a ready-made management layer around their effects.
-
-**Background.** `library.json` was added in Sprint 3 so that PlatformIO can resolve projectMM as a library. That is a necessary first step but not sufficient: a library consumer still has no clean entry point, cannot replace the default module registrations with their own, and has no FastLED bridge to connect their existing `leds[]` arrays to the pixel pipeline. This sprint addresses all three gaps.
-
-**Design principle.** projectMM stays domain-agnostic at the core: `Module`, `StatefulModule`, `Scheduler`, `ModuleManager`, PAL, and the pixel pipeline contain no LED-specific logic. The FastLED integration lives in a thin optional adapter layer (`src/adapters/fastled/`) that a consumer can include or ignore. The same adapter pattern applies to future domains (MIDI, servo, audio).
-
----
-
-**Part A — Replaceable module registrations.**
-
-Currently `src/modules/ModuleRegistrations.cpp` contains all `REGISTER_MODULE()` calls and is compiled into the library. A consumer who wants only their own modules would pull in all of projectMM's built-in types too, and cannot override the list without modifying the library source.
-
-Fix: split registrations into two layers:
-
-1. `src/core/CoreRegistrations.cpp` — registers only the infrastructure modules that are always needed: `ModuleManager`, `NetworkModule`, `SystemStatusModule`, `DeviceDiscovery`. Compiled into the `core` static library target.
-2. `src/modules/ModuleRegistrations.cpp` — registers the domain modules (effects, layers, drivers). Kept as a separate compilation unit that a consumer can **replace** by providing their own `ModuleRegistrations.cpp` in their project with `srcFilter` in `library.json` or via CMake `EXCLUDE_FROM_BUILD`.
-
-A consumer project then has:
-
-```cpp
-// my_registrations.cpp
-#include "core/TypeRegistry.h"
-#include "MyFastLEDEffect.h"
-
-void registerModules() {
-    REGISTER_MODULE(MyFastLEDEffect);
-    // only what I need
-}
-```
-
-`main.cpp` calls `registerModules()` before `embeddedSetup()`, so the registry is populated before `ModuleManager` first reads `modulemanager.json`.
-
----
-
-**Part B — `FastLEDEffect` adapter base class.**
-
-A new header `src/adapters/fastled/FastLEDEffect.h` that bridges projectMM's pixel pipeline with FastLED's `CRGB leds[]` array. Subclassing it gives the FastLED developer a familiar `draw()` method with direct `leds[]` access, while projectMM handles double-buffering, `setup()` / `teardown()`, timing, and UI controls.
-
-```cpp
-// src/adapters/fastled/FastLEDEffect.h
-#pragma once
-#include <FastLED.h>
-#include "core/StatefulModule.h"
-#include "modules/layers/EffectsLayer.h"
-
-// Base class for FastLED effects integrated into the projectMM pipeline.
-// Subclass this, implement draw(), and register with REGISTER_MODULE.
-// The leds[] array is sized to match the parent EffectsLayer on setup().
-template<uint16_t MAX_LEDS = 256>
-class FastLEDEffect : public StatefulModule {
-public:
-    const char* category() const override { return "effect"; }
-
-    void setInput(const char* key, Module* src) override {
-        if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<EffectsLayer*>(src);
-    }
-
-    void setup() override {
-        numLeds_ = layer_ ? layer_->width() * layer_->height() * layer_->depth()
-                          : MAX_LEDS;
-        if (numLeds_ > MAX_LEDS) numLeds_ = MAX_LEDS;
-        FastLED.clear();
-    }
-
-    void loop() override {
-        if (!layer_) return;
-        draw();
-        // Copy leds[] into the EffectsLayer write buffer.
-        Channel* ch = layer_->acquireWriteBuffer();
-        for (uint16_t i = 0; i < numLeds_; ++i) {
-            ch->pixels[i].r = leds[i].r;
-            ch->pixels[i].g = leds[i].g;
-            ch->pixels[i].b = leds[i].b;
-        }
-    }
-
-    void teardown() override { numLeds_ = 0; }
-
-protected:
-    // Override this to write your effect into leds[].
-    virtual void draw() = 0;
-
-    CRGB      leds[MAX_LEDS];
-    uint16_t  numLeds_ = 0;
-
-private:
-    EffectsLayer* layer_ = nullptr;
-};
-```
-
-Key decisions:
-- `MAX_LEDS` template parameter keeps the `leds[]` array on the stack (no heap allocation in `loop()`).
-- The copy from `leds[]` to the pixel buffer happens once per `loop()` call (after `draw()` returns), not per-pixel in a virtual call.
-- `EffectsLayer::publish()` is called by `EffectsLayer::runLoop()` after all children finish — the adapter does not call it directly.
-
----
-
-**Part C — Example project: `examples/fastled_rainbow/`.**
-
-A minimal self-contained PlatformIO project demonstrating the full integration:
-
-```
-examples/fastled_rainbow/
-  platformio.ini        — depends on projectMM (local path or registry) + FastLED
-  src/
-    main.cpp            — calls embeddedSetup() / embeddedLoop(); no other setup
-    MyRainbowEffect.h   — subclasses FastLEDEffect, implements draw() with fill_rainbow
-    ModuleRegistrations.cpp  — registers only MyRainbowEffect + infrastructure
-    modulemanager.json  — pre-wired pipeline: NetworkModule > EffectsLayer > MyRainbowEffect > DriverLayer > PreviewModule
-```
-
-`platformio.ini` for the example:
-
-```ini
-[env:esp32dev]
-platform = espressif32
-board = esp32dev
-framework = arduino
-lib_deps =
-    symlink://../..   ; local path during dev; replace with ewowi/projectMM once published
-    fastled/FastLED @ ^3.9
-build_flags = -std=gnu++17
-```
-
-The point: a FastLED developer adds two dependencies, writes one file (`MyRainbowEffect.h`), and gets WiFi config, a web UI with controls, `/api/system` health monitoring, OTA-ready module lifecycle, and per-frame timing display — all without touching projectMM internals.
-
----
-
-**Part D — `library.json` and `CMakeLists.txt` library target.**
-
-Extend `library.json` to expose only the public headers (no `src/main.cpp`, no `src/modules/ModuleRegistrations.cpp`):
-
-```json
-{
-  "name": "projectMM",
-  "version": "1.3.0",
-  "frameworks": "arduino",
-  "platforms": "espressif32",
-  "build": {
-    "srcDir": "src",
-    "srcFilter": ["+<**/*>", "-<main.cpp>", "-<modules/ModuleRegistrations.cpp>"]
-  },
-  "dependencies": {
-    "bblanchon/ArduinoJson": "^7",
-    "ESP32Async/ESPAsyncWebServer": "3.10.3"
-  }
-}
-```
-
-The consumer supplies their own `ModuleRegistrations.cpp`; the library does not compile its domain module list.
-
-For CMake (PC / Raspberry Pi): add a `projectMMLib` CMake target that excludes `ModuleRegistrations.cpp` and `main.cpp`, so a consumer can `add_subdirectory(projectMM)` and `target_link_libraries(myapp PRIVATE projectMMLib)`.
-
----
-
-**Part E — Documentation.**
-
-Update `docs/developer-guide/library.md`:
-
-- Step-by-step guide: add the dependency, write a `ModuleRegistrations.cpp`, write an effect (raw `StatefulModule` or `FastLEDEffect`), wire a pipeline in `modulemanager.json`.
-- FastLED quick-start: reproduce the `examples/fastled_rainbow/` walkthrough.
-- Domain-independence note: the adapter pattern (`src/adapters/`) is how any third-party library (FastLED, MIDI, Servo) plugs in. Contributing a new adapter follows the same pattern.
-- API stability policy: `src/core/` headers are the stable public API. `src/modules/` are reference implementations. `src/adapters/` are optional integrations.
-
----
-
-**Definition of Done:**
-
-- `library.json` excludes `ModuleRegistrations.cpp`; a consumer project that provides its own compiles without duplicate-symbol errors
-- `FastLEDEffect<N>` base class header-only, no FastLED-specific code in `src/core/`
-- `examples/fastled_rainbow/` builds cleanly on `esp32dev` with `pio run`
-- FastLED rainbow effect runs end-to-end on hardware: pixels visible in the web UI preview
-- `docs/developer-guide/library.md` covers all four steps; a FastLED developer with no projectMM knowledge can follow it from scratch
-- No changes to any existing tests; new integration test verifies `FastLEDEffect` copy loop is correct (without actual FastLED dependency in the test — mock `CRGB` struct)
-
-### Result
-
-*To be completed after implementation.*
-
-### Retrospective
-
-*To be completed after implementation.*
+## Sprints 10-13 — Moved to Release 5
+
+Sprints 10 through 13 were planned here but moved to [Release 5](release-05.md) to keep Release 4 focused. Release 5 begins with OTA firmware update (the Part A deferred from Sprint 7), then continues with the four moved sprints.
+
+| Sprint | Release 5 equivalent |
+|--------|----------------------|
+| Sprint 10 (Rough ideas + ESP32-P4) | [R5 Sprint 2](release-05.md#sprint-2) |
+| Sprint 11 (PPA blending) | [R5 Sprint 3](release-05.md#sprint-3) |
+| Sprint 12 (Windows build) | [R5 Sprint 4](release-05.md#sprint-4) |
+| Sprint 13 (Library packaging) | [R5 Sprint 5](release-05.md#sprint-5) |
 
 ---
 

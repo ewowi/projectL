@@ -1,14 +1,14 @@
 # Unit Test Results
 
-**236 total | 236 passed | 0 failed** — *2026-04-21 22:25*
+**246 total | 246 passed | 0 failed** — *2026-04-21 23:05*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
-| `smoke` | 11 | no-crash / lifecycle only |
-| `format` | 33 | string or schema format checks |
-| `behavioral` | 166 | actual module behavior: output, state, counts |
+| `smoke` | 13 | no-crash / lifecycle only |
+| `format` | 37 | string or schema format checks |
+| `behavioral` | 170 | actual module behavior: output, state, counts |
 | `integration` | 28 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -318,6 +318,21 @@
 - ✅ `format` SystemStatusModule classSize is sizeof(SystemStatusModule)
 - ✅ `format` SystemStatusModule healthReport writes non-empty string
 - ✅ `format` SystemStatusModule healthReport contains expected keys after loop1s sampling
+
+## System Utility Modules
+
+✅ **10/10 passed** — `test_system_utils.cpp`
+
+- ✅ `smoke` TasksModule - lifecycle does not crash
+- ✅ `format` TasksModule - healthReport format contains task_count=
+- ✅ `format` TasksModule - getSchema exposes tasks display and task_count display
+- ✅ `behavioral` TasksModule - task_count is non-negative after setup
+- ✅ `smoke` FileManagerModule - lifecycle does not crash
+- ✅ `format` FileManagerModule - healthReport format contains state_dir= and file_count=
+- ✅ `format` FileManagerModule - getSchema exposes files display, filename text, delete button
+- ✅ `behavioral` FileManagerModule - delete with empty filename sets error result
+- ✅ `behavioral` FileManagerModule - delete nonexistent file sets not-found result
+- ✅ `behavioral` FileManagerModule - delete existing file succeeds
 
 ## WebSocket
 

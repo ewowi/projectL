@@ -99,6 +99,7 @@ def main():
         "test_sine_effect.cpp":       "Sine Effect",
         "test_stateful_module.cpp":   "Stateful Module",
         "test_system_info.cpp":       "System Status",
+        "test_system_utils.cpp":      "System Utility Modules",
         "test_websocket.cpp":         "WebSocket",
     }
 
