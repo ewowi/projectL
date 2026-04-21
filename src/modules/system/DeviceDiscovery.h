@@ -19,6 +19,7 @@
 #include "core/AppVersion.h"
 #include "modules/system/Network.h"
 #include "pal/Pal.h"
+#include "core/Logger.h"
 #include <ArduinoJson.h>
 #include <cstring>
 #include <cstdio>
@@ -56,10 +57,10 @@ public:
 
         sock_ = pal::udp_bind(DISCOVERY_PORT);
         if (sock_ < 0)
-            printf("[DeviceDiscovery] UDP bind failed on port %d\n", DISCOVERY_PORT);
+            LOG_SETUP("[DeviceDiscovery] UDP bind failed on port %d\n", DISCOVERY_PORT);
         else
-            printf("[DeviceDiscovery] setup port=%d interval=%.0fms\n",
-                   DISCOVERY_PORT, broadcast_interval_);
+            LOG_SETUP("[DeviceDiscovery] setup port=%d interval=%.0fms\n",
+                      DISCOVERY_PORT, broadcast_interval_);
 
         // Broadcast immediately so peers see us without waiting one full interval.
         broadcastPresence_();
@@ -87,7 +88,7 @@ public:
     void teardown() override {
         pal::udp_close(sock_);
         sock_ = -1;
-        printf("[DeviceDiscovery] teardown\n");
+        LOG_SETUP("[DeviceDiscovery] teardown\n");
     }
 
     void healthReport(char* buf, size_t len) const override {
@@ -147,7 +148,7 @@ private:
         strncpy(devices_[empty].version, ver,     sizeof(devices_[empty].version) - 1);
         devices_[empty].active = true;
         updateLabel_(empty);
-        printf("[DeviceDiscovery] found %s @ %s v%s\n", dev, from_ip, ver);
+        LOG_SETUP("[DeviceDiscovery] found %s @ %s v%s\n", dev, from_ip, ver);
         refreshStatus_();
     }
 

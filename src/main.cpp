@@ -5,6 +5,7 @@
 // See docs/development/release-01.md for the development history.
 
 #include "core/AppVersion.h"
+#include "core/Logger.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"
 #include "core/HttpServer.h"
@@ -12,6 +13,21 @@
 #include "pal/Pal.h"
 #include "frontend/frontend_bundle.h"
 #include <ArduinoJson.h>
+
+// Shared log-to-WS glue: set after WS server starts on both platforms.
+static WsServer* s_wsLog = nullptr;
+static void wsPushLog(const char* msg) {
+    if (!s_wsLog || !s_wsLog->hasClients()) return;
+    char frame[192];
+    int n = 0;
+    n += snprintf(frame + n, (int)sizeof(frame) - n, "{\"t\":\"log\",\"m\":\"");
+    for (const char* p = msg; *p && n < (int)sizeof(frame) - 4; ++p) {
+        if (*p == '"' || *p == '\\') frame[n++] = '\\';
+        frame[n++] = *p;
+    }
+    if (n < (int)sizeof(frame) - 2) { frame[n++] = '"'; frame[n++] = '}'; frame[n] = '\0'; }
+    s_wsLog->broadcastText(std::string(frame));
+}
 
 #if defined(ARDUINO) || defined(IDF_VER)
 static void effectsTask(void*);
@@ -135,6 +151,26 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
                 return HttpResponse{404, "application/json", R"({"ok":false,"error":"not found"})"};
         }
     });
+
+    // GET /api/log — current log level.
+    server.onGet("/api/log", [](const std::string&) {
+        char body[32];
+        snprintf(body, sizeof(body), "{\"level\":\"%s\"}", logLevelToString(g_logLevel));
+        return HttpResponse{200, "application/json", std::string(body)};
+    });
+
+    // POST /api/log — set log level: {"level":"debug"}.
+    server.onPost("/api/log", [](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* lvStr = doc["level"] | "";
+        LogLevel lv = g_logLevel;
+        if (!logLevelFromString(lvStr, lv))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"unknown level"})"};
+        g_logLevel = lv;
+        return HttpResponse{200, "application/json", R"({"ok":true})"};
+    });
 }
 
 // embeddedSetup() is shared between the Arduino setup() and IDF app_main() paths.
@@ -159,6 +195,8 @@ static void embeddedSetup() {
 
     registerRoutes(mm, server);
     ws.begin();
+    s_wsLog = &ws;
+    g_logWsPushFn = wsPushLog;
     server.begin();
     printf("HTTP listening on :80\n");
     printf("WS listening on :81\n");
@@ -183,11 +221,10 @@ static void effectsTask(void*) {
 }
 
 // Core 1 (App core): wait for a blended frame from Core 0, run output drivers,
-// then handle WS broadcast, state flush, and periodic timing logs.
+// then handle WS broadcast and state flush.
 static void driverTask(void*) {
-    uint32_t lastWsMs     = 0;
-    uint32_t lastPixMs    = 0;
-    uint32_t lastTimingMs = 0;
+    uint32_t lastWsMs  = 0;
+    uint32_t lastPixMs = 0;
     static std::vector<uint8_t> pixBuf;
 
     for (;;) {
@@ -212,12 +249,6 @@ static void driverTask(void*) {
                 if (mm.pixelSnapshot(pixBuf))
                     ws.broadcastBinary(pixBuf.data(), pixBuf.size());
             }
-        }
-
-        if (now - lastTimingMs >= 10000) {
-            lastTimingMs = now;
-            scheduler.printTimings();
-            scheduler.printSizes();
         }
 
         pal::yield();
@@ -345,6 +376,26 @@ static void registerRoutes(ModuleManager& mm, HttpServer& server) {
                 return HttpResponse{404, "application/json", R"({"ok":false,"error":"not found"})"};
         }
     });
+
+    // GET /api/log — current log level.
+    server.onGet("/api/log", [](const std::string&) {
+        char body[32];
+        snprintf(body, sizeof(body), "{\"level\":\"%s\"}", logLevelToString(g_logLevel));
+        return HttpResponse{200, "application/json", std::string(body)};
+    });
+
+    // POST /api/log — set log level: {"level":"debug"}.
+    server.onPost("/api/log", [](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* lvStr = doc["level"] | "";
+        LogLevel lv = g_logLevel;
+        if (!logLevelFromString(lvStr, lv))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"unknown level"})"};
+        g_logLevel = lv;
+        return HttpResponse{200, "application/json", R"({"ok":true})"};
+    });
 }
 
 int main(int argc, char* argv[]) {
@@ -398,14 +449,15 @@ int main(int argc, char* argv[]) {
     registerRoutes(mm, server);
     server.begin();
     ws.begin();
+    s_wsLog = &ws;
+    g_logWsPushFn = wsPushLog;
 
     printf("[main] HTTP on http://localhost:80  WS on ws://localhost:81\n");
     fflush(stdout);
 
-    uint32_t tick         = 0;
-    uint32_t lastWsMs     = 0;
-    uint32_t lastPixMs    = 0;
-    uint32_t lastTimingMs = 0;
+    uint32_t tick     = 0;
+    uint32_t lastWsMs = 0;
+    uint32_t lastPixMs = 0;
 
     while (count == 0 || tick < count) {
         { auto lk = mm.beginTick(); scheduler.loop(); }
@@ -431,12 +483,6 @@ int main(int argc, char* argv[]) {
         }
 
         ++tick;
-        // Print timings every 10 s (time-based so the interval is independent of fps).
-        if (verbose && now - lastTimingMs >= 10000) {
-            lastTimingMs = now;
-            scheduler.printTimings();
-            scheduler.printSizes();
-        }
     }
 
     if (count > 0) {

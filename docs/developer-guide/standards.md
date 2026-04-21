@@ -144,6 +144,30 @@ projectMM uses AI agents as first-class contributors. We stay tool-agnostic: cur
 - AI-generated commits are labeled as such (commit trailer or PR description).
 - An AI agent must be able to run the test suite locally or in CI before the PR is considered ready.
 
+### AI attribution
+
+Commits and PRs generated with AI assistance carry a `Co-Authored-By` trailer:
+
+| Tool | Trailer |
+|------|---------|
+| Claude Code (Sonnet 4) | `Co-Authored-By: Claude Sonnet 4 <noreply@anthropic.com>` |
+| Claude Code (Opus 4)   | `Co-Authored-By: Claude Opus 4 <noreply@anthropic.com>` |
+
+The PR description should note the agent and sprint context (e.g. "Generated with Claude Code, Sprint 8").
+
+### CodeRabbit
+
+CodeRabbit performs automated PR review. Configuration lives in [`.coderabbit.yaml`](../../.coderabbit.yaml) at the repo root.
+
+Key review rules encoded in `.coderabbit.yaml`:
+
+- `src/**/*.h` — no allocations or blocking calls in `loop()`, teardown completeness, `healthReport()` required.
+- `tests/**/*.cpp` — behavioral tests required, not just smoke/format.
+- `docs/**/*.md` — no em dashes, no trailing summaries, module doc page structure.
+- `src/pal/Pal.h` — three-way platform guard pattern.
+
+To install CodeRabbit, add the [CodeRabbit GitHub App](https://github.com/apps/coderabbitai) to the repository. The `.coderabbit.yaml` file is picked up automatically on the first PR review.
+
 ---
 
 ## Contribution Workflow

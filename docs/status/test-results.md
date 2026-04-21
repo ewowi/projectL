@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**246 total | 246 passed | 0 failed** — *2026-04-21 23:05*
+**254 total | 254 passed | 0 failed** — *2026-04-22 00:12*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 37 | string or schema format checks |
-| `behavioral` | 170 | actual module behavior: output, state, counts |
+| `behavioral` | 178 | actual module behavior: output, state, counts |
 | `integration` | 28 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -178,6 +178,17 @@
 - ✅ `behavioral` StatefulModule parent self-timing excludes child time
 - ✅ `behavioral` StatefulModule timing resets on runSetup
 
+## Logger
+
+✅ **6/6 passed** — `test_logger.cpp`
+
+- ✅ `behavioral` Logger - logLevelFromString parses all levels
+- ✅ `behavioral` Logger - logLevelFromString rejects unknown string
+- ✅ `behavioral` Logger - logLevelToString round-trips all levels
+- ✅ `behavioral` Logger - g_logLevel gate: LOG_SETUP suppressed below Setup level
+- ✅ `behavioral` Logger - WS push function receives stripped message
+- ✅ `behavioral` Logger - WS push not called when fn is null
+
 ## Memory and Filesystem
 
 ✅ **3/3 passed** — `test_memory_stats.cpp`
@@ -279,7 +290,7 @@
 
 ## Stateful Module
 
-✅ **16/18 passed** — `test_stateful_module.cpp`
+✅ **18/20 passed** — `test_stateful_module.cpp`
 
 - ✅ `behavioral` sprint9/B: SystemStatusModule has 'progress' type controls
 - ✅ `behavioral` sprint9/B: SystemStatusModule progress controls have min=0 and max>0
@@ -299,6 +310,8 @@
 - ✅ `behavioral` sprint7/D: meta() const on uninitialised store returns empty document
 - ✅ `behavioral` sprint7/D: meta() stores and retrieves non-control fields
 - ✅ `behavioral` sprint7/D: meta() store survives teardown/runSetup cycle
+- ✅ `behavioral` R4S9/A: defVal captured from field initializer, not overwritten by setControl
+- ✅ `behavioral` R4S9/A: defVal is unchanged after saveState/loadState round-trip
 
 ## System Status
 

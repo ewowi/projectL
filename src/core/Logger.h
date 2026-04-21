@@ -36,6 +36,10 @@ enum class LogLevel : uint8_t {
 
 extern LogLevel g_logLevel;
 
+// When non-null, every LOG_ macro also pushes the formatted message here.
+// Set by main.cpp after the WS server starts; null before that (no-op).
+extern void (*g_logWsPushFn)(const char*);
+
 // Parse a level name string ("none", "timing", "health", "state", "setup", "debug").
 // Returns false if the string is not recognised (g_logLevel unchanged).
 inline bool logLevelFromString(const char* s, LogLevel& out) {
@@ -49,8 +53,33 @@ inline bool logLevelFromString(const char* s, LogLevel& out) {
     return false;
 }
 
-#define LOG_TIMING(fmt, ...) do { if (g_logLevel >= LogLevel::Timing) printf(fmt, ##__VA_ARGS__); } while(0)
-#define LOG_HEALTH(fmt, ...) do { if (g_logLevel >= LogLevel::Health) printf(fmt, ##__VA_ARGS__); } while(0)
-#define LOG_STATE(fmt, ...)  do { if (g_logLevel >= LogLevel::State)  printf(fmt, ##__VA_ARGS__); } while(0)
-#define LOG_SETUP(fmt, ...)  do { if (g_logLevel >= LogLevel::Setup)  printf(fmt, ##__VA_ARGS__); } while(0)
-#define LOG_DEBUG(fmt, ...)  do { if (g_logLevel >= LogLevel::Debug)  printf(fmt, ##__VA_ARGS__); } while(0)
+inline const char* logLevelToString(LogLevel lv) {
+    switch (lv) {
+        case LogLevel::None:   return "none";
+        case LogLevel::Timing: return "timing";
+        case LogLevel::Health: return "health";
+        case LogLevel::State:  return "state";
+        case LogLevel::Setup:  return "setup";
+        case LogLevel::Debug:  return "debug";
+    }
+    return "none";
+}
+
+// Internal helper: print and optionally push to WebSocket.
+// Uses a 128-byte stack buffer — sufficient for all single-line log messages.
+#define _LOG_EMIT(fmt, ...) do { \
+    char _lb[128]; \
+    snprintf(_lb, sizeof(_lb), fmt, ##__VA_ARGS__); \
+    printf("%s", _lb); \
+    if (g_logWsPushFn) { \
+        size_t _n = strlen(_lb); \
+        if (_n > 0 && _lb[_n-1] == '\n') _lb[_n-1] = '\0'; \
+        if (_lb[0]) g_logWsPushFn(_lb); \
+    } \
+} while(0)
+
+#define LOG_TIMING(fmt, ...) do { if (g_logLevel >= LogLevel::Timing) _LOG_EMIT(fmt, ##__VA_ARGS__); } while(0)
+#define LOG_HEALTH(fmt, ...) do { if (g_logLevel >= LogLevel::Health) _LOG_EMIT(fmt, ##__VA_ARGS__); } while(0)
+#define LOG_STATE(fmt, ...)  do { if (g_logLevel >= LogLevel::State)  _LOG_EMIT(fmt, ##__VA_ARGS__); } while(0)
+#define LOG_SETUP(fmt, ...)  do { if (g_logLevel >= LogLevel::Setup)  _LOG_EMIT(fmt, ##__VA_ARGS__); } while(0)
+#define LOG_DEBUG(fmt, ...)  do { if (g_logLevel >= LogLevel::Debug)  _LOG_EMIT(fmt, ##__VA_ARGS__); } while(0)

@@ -131,7 +131,7 @@ public:
 
     void onUpdate(const char* key) override {
         if (strcmp(key, "reboot") == 0) {
-            printf("[SystemStatus] rebooting...\n");
+            LOG_SETUP("[SystemStatus] rebooting...\n");
             pal::reboot();
             rebootTrigger_ = false;
         }

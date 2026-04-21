@@ -339,3 +339,72 @@ TEST_CASE("sprint7/D: meta() store survives teardown/runSetup cycle") {
     CHECK(strcmp(m.ssid(), "MM-1234") == 0);
     m.teardown();
 }
+
+// ---- R4 Sprint 9 Revisit A: defVal sources C++ field initializer, not loadState ----
+// defVal is captured by addControl() during setup(), before any setControl() or loadState() call.
+// It must not change when the live value changes.
+
+TEST_CASE("R4S9/A: defVal captured from field initializer, not overwritten by setControl") {
+    EffectsLayer layer(4, 4);
+    layer.setup();
+
+    SineEffectModule m;
+    m.setInput("layer", &layer);
+    m.setup();
+
+    // Capture default via schema before any mutation.
+    JsonDocument before;
+    m.getSchema(before.to<JsonObject>());
+    float defaultFreq = 0.0f;
+    for (JsonObject ctrl : before["controls"].as<JsonArray>()) {
+        if (strcmp(ctrl["key"] | "", "frequency") == 0)
+            defaultFreq = ctrl["default"] | -1.0f;
+    }
+    CHECK(defaultFreq > 0.0f);  // sanity: default was captured
+
+    // Mutate the live value.
+    m.setControl("frequency", defaultFreq + 5.0f);
+
+    // defVal in the schema must still be the original initializer value.
+    JsonDocument after;
+    m.getSchema(after.to<JsonObject>());
+    for (JsonObject ctrl : after["controls"].as<JsonArray>()) {
+        if (strcmp(ctrl["key"] | "", "frequency") == 0)
+            CHECK((ctrl["default"] | -1.0f) == doctest::Approx(defaultFreq));
+    }
+
+    m.teardown();
+    layer.teardown();
+}
+
+TEST_CASE("R4S9/A: defVal is unchanged after saveState/loadState round-trip") {
+    EffectsLayer layer(4, 4);
+    layer.setup();
+
+    SineEffectModule m;
+    m.setInput("layer", &layer);
+    m.setup();
+
+    // Save state with a mutated value.
+    m.setControl("frequency", 15.0f);
+    JsonDocument saved;
+    m.saveState(saved.to<JsonObject>());
+
+    // Reload state — simulates what ModuleManager does on restart.
+    m.loadState(saved.as<JsonObjectConst>());
+
+    // defVal must still equal the C++ initializer value, not 15.
+    JsonDocument schema;
+    m.getSchema(schema.to<JsonObject>());
+    for (JsonObject ctrl : schema["controls"].as<JsonArray>()) {
+        if (strcmp(ctrl["key"] | "", "frequency") == 0) {
+            float defVal = ctrl["default"] | -1.0f;
+            float liveVal = ctrl["value"]  | -1.0f;
+            CHECK(liveVal == doctest::Approx(15.0f));   // live value updated
+            CHECK(defVal  != doctest::Approx(15.0f));   // defVal unchanged
+        }
+    }
+
+    m.teardown();
+    layer.teardown();
+}

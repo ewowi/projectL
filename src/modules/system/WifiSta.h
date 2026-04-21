@@ -11,6 +11,7 @@
 
 #pragma once
 #include "core/StatefulModule.h"
+#include "core/Logger.h"
 #include <cstring>
 #include <cstdio>
 
@@ -43,13 +44,13 @@ public:
                 strncpy(status_, "connected", sizeof(status_) - 1);
                 strncpy(ip_address_, WiFi.localIP().toString().c_str(), sizeof(ip_address_) - 1);
                 connecting_ = false;
-                printf("[WifiSta] connected ssid=%s ip=%s\n", ssid_, ip_address_);
+                LOG_SETUP("[WifiSta] connected ssid=%s ip=%s\n", ssid_, ip_address_);
             } else if (millis() - connectStart_ > CONNECT_TIMEOUT_MS) {
                 strncpy(status_, "failed", sizeof(status_) - 1);
                 ip_address_[0] = '\0';
                 connecting_ = false;
-                printf("[WifiSta] connect failed ssid=%s (timeout %lus)\n",
-                       ssid_, (unsigned long)(CONNECT_TIMEOUT_MS / 1000));
+                LOG_SETUP("[WifiSta] connect failed ssid=%s (timeout %lus)\n",
+                          ssid_, (unsigned long)(CONNECT_TIMEOUT_MS / 1000));
             }
         }
 #endif
@@ -97,7 +98,7 @@ private:
         }
 #ifdef ARDUINO
         ip_address_[0] = '\0';
-        printf("[WifiSta] starting connect ssid=%s\n", ssid_);
+        LOG_SETUP("[WifiSta] starting connect ssid=%s\n", ssid_);
         // enableSTA preserves any running AP (mode |= STA); WiFi.mode(WIFI_STA) would kill it.
         WiFi.enableSTA(true);
 #ifdef WIFI_LOLIN_FIX

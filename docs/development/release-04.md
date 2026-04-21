@@ -482,36 +482,56 @@ PAL additions followed the established three-way pattern. The IDF section is a s
 
 ### Scope
 
-**Part A — Logging refactor.** `GET /api/system` already provides structured data. Extend:
+**Part A — Logging refactor.** Push log messages to WebSocket clients in real time instead of storing a ring buffer.
 
-- Remove info-level `Serial.println` calls from hot-path code.
-- Add `GET /api/log` endpoint: ring buffer of the last 100 log lines, queryable by level.
-- Serial output kept for boot diagnostics and fatal errors only.
+Approach: a `g_logWsPushFn` function pointer (null by default) is declared in `Logger.h` and defined in `Logger.cpp`. Every `LOG_*` macro formats a 128-byte stack buffer, calls `printf`, then calls the push fn if set. In `main.cpp`, after `ws.begin()`, `g_logWsPushFn` is wired to `wsPushLog()` which wraps the message as `{"t":"log","m":"<msg>"}` and calls `ws.broadcastText()`. The push fn is shared between embedded and PC paths via a file-scope static defined before the `#if` guard. Memory cost: zero persistent allocation on the device; the browser accumulates up to 100 lines.
 
-**Part B — MoonModules community branding.** Persistent footer (bottom-left, collapsed by default) with links to Discord, YouTube, Reddit, and the MoonModules GitHub org.
+Additional changes:
+- `GET /api/log` returns the current log level as `{"level":"setup"}`.
+- `POST /api/log` body `{"level":"debug"}` sets the level at runtime.
+- Bare `printf()` calls in `DeviceDiscovery.h` (setup, teardown, device-found) replaced with `LOG_SETUP()`.
+- `logLevelToString()` helper added to `Logger.h` for the REST endpoint.
 
-**Part C — CodeRabbit code review agent.** Adopt the PR-based development workflow used by MoonLight. Every code change ships as a pull request; CodeRabbit reviews it automatically on every push, generates a PR description, flags issues, and provides ready-to-use prompts for AI agents to fix them. A final CodeRabbit review is requested before merge.
+**Part B — MoonModules community branding.** Four links (Discord, Reddit, YouTube, GitHub) added to the side-nav footer as small pill buttons below the `+ add module` button.
 
-- Add `.coderabbit.yaml` at the repo root: set language to `cpp`, profile to `chill`, enable auto-review on every push, disable poem mode, enable high-level summary and walkthrough.
-- Document the PR workflow in `docs/developer-guide/standards.md`: branch from `main`, one commit per logical change, CodeRabbit auto-description, address recommendations, request final review, merge within a week, delete branch.
-- Adopt emoji attribution in commit messages: 🐰 CodeRabbit, ✴️ Claude (already in use), matching MoonLight convention.
-- Install the CodeRabbit GitHub App on the repository (one-time manual step by the repo owner).
+**Part C — Log panel in the frontend.** A collapsible log panel added below the health panel. `wsConn.onmessage` checks for `msg.t === 'log'` before routing to `handleStateUpdate`; log messages go to `appendLogLine()` which appends a `<div>` to the log output, trims to 100 lines, and updates the count badge. A `clear` button empties the panel.
+
+**Part D — CodeRabbit.** `.coderabbit.yaml` added at repo root with per-path review instructions (hot-path constraints, behavioral test requirement, doc style, PAL three-way guard). `docs/developer-guide/standards.md` updated with AI attribution table and CodeRabbit configuration notes.
 
 **Definition of Done:**
 
-- No info-level serial output during normal `loop()` execution
-- `GET /api/log` returns last 100 lines; frontend log panel shows them on demand
-- Community footer visible in all UI states; links confirmed correct
-- `.coderabbit.yaml` present in repo; CodeRabbit posts an automated review on a test PR
-- PR workflow documented in `standards.md`; emoji attribution table present
+- `GET /api/log` and `POST /api/log` return correct responses
+- `g_logWsPushFn` wired in both embedded and PC paths; messages reach the log panel without any persistent ring buffer
+- 5 new logger tests: level parse, level round-trip, gate suppression, WS push newline strip, null-fn safety
+- Community links visible in side-nav footer
+- `.coderabbit.yaml` present; standards.md updated
 
 ### Result
 
-*To be completed after implementation.*
+252/252 unit tests pass (was 246 before Sprint 8; +6 new logger test assertions).
+
+| File added or changed | What changed |
+|-----------------------|--------------|
+| `src/core/Logger.h` | Added `g_logWsPushFn`, `logLevelToString()`, `_LOG_EMIT` helper macro; all LOG_ macros now call both `printf` and push fn |
+| `src/core/Logger.cpp` | Added `g_logWsPushFn` definition |
+| `src/main.cpp` | `wsPushLog` + `s_wsLog` added at file scope (shared by both `#if` sections); `g_logWsPushFn = wsPushLog` after `ws.begin()`; `GET /api/log` + `POST /api/log` in both route functions |
+| `src/modules/system/DeviceDiscovery.h` | 4 bare `printf` calls replaced with `LOG_SETUP`; `#include "core/Logger.h"` added |
+| `src/frontend/index.html` | Log panel CSS + HTML; `wsConn.onmessage` log routing; `appendLogLine()`; community links in nav-footer |
+| `.coderabbit.yaml` | New; per-path review instructions |
+| `docs/developer-guide/standards.md` | AI attribution table + CodeRabbit section |
+| `tests/test_logger.cpp` | New; 5 behavioral tests for logger level gating and WS push |
+
+Memory footprint: zero new persistent allocation. Each `LOG_*` call uses 128 bytes on the stack (only when the level is enabled) vs. the rejected 3 KB ring buffer.
 
 ### Retrospective
 
-*To be completed after implementation.*
+**WS push vs. ring buffer.** The initial scope proposed a ring buffer, but at 3 KB it was too large for ESP32-dev SRAM. WebSocket push has zero device-side memory cost, which is strictly better. The only trade-off is that log lines produced before the browser connects are lost; for diagnostic use during development that is acceptable. A boot-time log captured by the browser from first connection is sufficient.
+
+**Bare `printf` audit.** Only `DeviceDiscovery.h` was in scope. `WifiSta.h` and `SystemStatus.h` also have bare `printf` calls that should be migrated; deferred to Sprint 9 revisits.
+
+**CodeRabbit manual step.** The GitHub App must be installed by the repo owner; this cannot be automated. Noted in standards.md.
+
+**Seeds Sprint 9:** bare `printf` in WifiSta.h and SystemStatus.h; revisit whether `logLevelToString` should be used in health reports too.
 
 ---
 
@@ -536,11 +556,28 @@ PAL additions followed the established three-way pattern. The IDF section is a s
 
 ### Result
 
-*To be completed after implementation.*
+254/254 unit tests pass (was 252 before Sprint 9; +2 new behavioral defVal tests).
+
+| Area | Action taken |
+|------|-------------|
+| Revisit A: `defVal` sourcing | Confirmed correct; 2 new behavioral tests added to `test_stateful_module.cpp` (R4S9/A); decision documented in `architecture.md#defval-sourcing` |
+| Revisit B: `loop` vs `runLoop` naming | Convention confirmed consistent; decision documented in `architecture.md#loop-vs-runloop` |
+| Revisit C: ProducerModule/ConsumerModule | Decision reconfirmed; updated `architecture.md#producermodule-consumermodule` with R5S5 re-open condition |
+| Revisit D: auto-setup guard | Guard verified unchanged and correct; tests from Sprint 4 confirmed still passing; decision documented in `architecture.md#auto-setup-guard` |
+| Sprint 8 carry-over (printf audit) | 4 bare `printf` in `WifiSta.h` + 1 in `SystemStatus.h` replaced with `LOG_SETUP`; logging audit now complete across all system modules |
+| Periodic logging removed | `scheduler.printTimings()` / `printSizes()` 10 s periodic calls removed from `driverTask` (embedded) and `main()` (PC); REST `/api/system` provides the same data on demand; one-shot end-of-run prints kept for CI `--count` mode |
+| Logo resized | `docs/assets/moonlight-logo.png` (320x320, ~31 KB base64) downsampled to 20x20 via Lanczos; embedded base64 shrunk from ~31,425 to 1,564 chars (~95%); frontend bundle reduced from ~70 KB to ~40 KB |
+| `display` control newlines | `white-space: pre-wrap` added to `.display-value` CSS; multi-line displays (TasksModule task list, FileManagerModule file list) now render one item per line |
 
 ### Retrospective
 
-*To be completed after implementation.*
+**All four revisits closed with documents, not code changes.** Each one confirmed the existing design was correct. This is the intended outcome of a revisits sprint: the retrospective decisions become a durable record in `architecture.md` that future contributors (human or AI) can rely on without re-deriving the reasoning.
+
+**Logging audit complete.** Sprint 8 started the migration from bare `printf` to `LOG_*` macros in system modules. Sprint 9 finished it: `WifiSta.h` and `SystemStatus.h` now use `LOG_SETUP`, meaning all log output in system modules is level-gated and WS-pushable.
+
+**defVal test gaps found the right invariant.** Writing the Revisit A tests required checking the load order carefully (`addControl()` in `setup()`, then `loadState()` called separately). The tests confirmed the invariant: `defVal` is immutable after `setup()`. The two new tests lock this property against future refactoring.
+
+**Seeds Release 5:** ProducerModule/ConsumerModule may need revisiting when the library packaging sprint (R5S5) defines the boundary between core runtime and light-domain adapter. The re-open condition is documented in `architecture.md`.
 
 ---
 

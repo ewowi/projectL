@@ -100,6 +100,7 @@ def main():
         "test_stateful_module.cpp":   "Stateful Module",
         "test_system_info.cpp":       "System Status",
         "test_system_utils.cpp":      "System Utility Modules",
+        "test_logger.cpp":            "Logger",
         "test_websocket.cpp":         "WebSocket",
     }
 

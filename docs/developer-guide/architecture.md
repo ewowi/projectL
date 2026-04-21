@@ -94,6 +94,20 @@ Modules come in two lifecycle kinds — a **scheduling and configuration propert
 
 **Why Scheduler and ModuleManager are kept separate.** The Scheduler stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public `add()` / `remove()` API. This layering keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate is deferred until real workloads give us a reason.
 
+### Auto-setup guard — decision (R4 Sprint 9) {#auto-setup-guard}
+
+After the three-pass `setup()` completes, `ModuleManager` checks whether any `EffectsLayer` or `DriverLayer` was loaded. If neither is found (e.g. first boot on a clean device, or a corrupted state file), it calls `instantiateDefaultPipeline_()` to create a usable starting configuration.
+
+**Guard logic (`ModuleManager::setup()`):**
+```cpp
+if (!inhibitState_) {          // tests set inhibitState_=true to skip this
+    if (!hasDriver && !hasEffects)
+        instantiateDefaultPipeline_();
+}
+```
+
+**Decision (Sprint 9): the guard is correct and unchanged by Sprint 2 dual-core work.** The `inhibitState_` flag is set only in tests (via `disableStatePersistence()`); production paths always run the guard. The guard was verified to still fire correctly in both "empty config" and "pipeline present" cases by tests in `tests/test_module_manager.cpp` (the auto-setup tests added in Sprint 4).
+
 ### Dynamic Module Management {#dynamic-module-management}
 
 At runtime, modules can be added and removed without reflashing.
@@ -125,6 +139,17 @@ We adopt the Arduino-style lifecycle because it is simple, widely understood, an
 - A uniform lifecycle means the scheduler is trivially testable: create, setup, loop-N-times, teardown, assert no residue.
 - **Hot-reload:** Modules are loaded and unloaded at runtime without restarting. Memory is claimed in `setup()` and freed in `teardown()`, meaning only active Modules consume memory — a significant advantage on constrained devices.
 - **Default-constructible** is a hard rule: constructor arguments cannot be the source of runtime-configurable values, because at runtime those values come from a JSON config file and the UI, not source code.
+
+### Dispatch naming: `loop` vs `runLoop` — decision (R4 Sprint 9) {#loop-vs-runloop}
+
+The Module base class uses a **two-layer naming convention** that was audited and confirmed in Sprint 9:
+
+| Layer | Names | Called by | Implemented by |
+|-------|-------|-----------|----------------|
+| Implementation | `setup()`, `loop()`, `teardown()`, `loop20ms()`, `loop1s()` | Never directly — only through the dispatch layer | Module authors (subclasses) |
+| Dispatch | `runSetup()`, `runLoop()`, `runTeardown()`, `runLoop20ms()`, `runLoop1s()` | Scheduler | `StatefulModule` (recurses into children); base default just forwards |
+
+**Decision: keep as-is.** The naming is consistent across `Module`, `StatefulModule`, and `Scheduler`. The `run*` prefix signals "this is a dispatcher, not the work itself". No renames are needed.
 
 ### Naming the Unit: "Module" {#naming-the-unit-module}
 
@@ -182,6 +207,14 @@ Adapted from MoonLight's `addControl` / `updateControl` pattern, projectMM uses 
 - `saveState` / `loadState` iterate the registered control descriptors automatically, so modules do not manage serialisation by hand.
 
 **Debounce and write coalescing.** Slider drags produce many rapid `setControl` calls. Writing a JSON file per call would wear flash. The debounce timer lives in **ModuleManager** — after each `setControl` the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call.
+
+### `defVal` and the reset-to-default icon — decision (R4 Sprint 9) {#defval-sourcing}
+
+Each control descriptor stores a `defVal` field captured by `addControl()` in `setup()`. This value is the C++ field initializer value at the moment `setup()` is called, which is before `loadState()` runs.
+
+**Decision: `defVal` always equals the C++ initializer, not the saved state.** This means the ↺ button in the UI resets to the compiled-in default, not to the last-saved value. Rationale: the last-saved value is what the user chose; the default is what the module author specified. Resetting to "last saved" would be no-op for any slider that was already saved.
+
+**Invariant:** `defVal` is set once by `addControl()` and never changes. `setControl()` and `loadState()` update the live field value and the `value` field in the schema, but never `defVal`. This invariant is verified by tests in `tests/test_stateful_module.cpp` (R4S9/A cases).
 
 ### StatefulModule virtual interface — audit (Sprint 5, updated Sprint 7) {#statefulmodule-interface-audit}
 
@@ -299,13 +332,15 @@ On PC and rPi, `std::thread` with one thread per `"core"` group replaces `xTaskC
 
 ### ProducerModule / ConsumerModule — decision (Sprint 5) {#producermodule-consumermodule}
 
-Sprint 3b dropped `ProducerModule` and `ConsumerModule` as inheritance layers. Sprint 5 confirmed the decision: **they stay dropped (Option A)**.
+Sprint 3b dropped `ProducerModule` and `ConsumerModule` as inheritance layers. Sprint 5 confirmed the decision: **they stay dropped (Option A)**. Sprint 9 reconfirmed it.
 
 Rationale:
 - Core affinity (`"core": 0` or `"core": 1`) is already a per-entry field in `modulemanager.json` and stored in `Scheduler::cores_`. No marker base class is needed to convey this.
 - `EffectsLayer` and `DriverLayer` already carry all semantics that `ProducerModule` / `ConsumerModule` would have provided — ownership of the pixel buffer, double-buffering, and the atomic `Channel*` handoff.
 - Reintroducing empty marker bases adds inheritance depth with no behaviour, which makes `dynamic_cast`-free code harder to read and future base-class changes more impactful.
 - If `xTaskCreatePinnedToCore` dispatch is ever wired (see [backlog](../development/index.md#deferred-features)), the `"core"` JSON field is the right place to declare affinity, not a C++ class hierarchy.
+
+**Re-open condition (R5 Sprint 5 — library packaging):** When projectMM is packaged as a domain-independent library (Release 5 Sprint 5), the question of whether light-domain concepts (`EffectsLayer`, `DriverLayer`) belong in the core library or in a domain adapter will be revisited. If the domain adapter pattern requires a common interface between producers and consumers, lean marker bases may become appropriate at that layer boundary. This is explicitly a Release 5 decision.
 
 ### Module Ordering and Connections {#module-ordering-and-connections}
 
