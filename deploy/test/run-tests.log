@@ -624,9 +624,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -648,9 +648,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -672,9 +672,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -696,9 +696,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
 [SineEffect] teardown
@@ -721,9 +721,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
 [SineEffect] teardown
@@ -731,7 +731,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
-[PreviewModule] teardown after 17 ticks
+[PreviewModule] teardown after 16 ticks
 [SystemStatus] teardown
 [ModuleManager] first boot — loading from tests/test_modules.json
 [EffectsLayer] setup 16x16x10
@@ -746,9 +746,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391210
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=584872
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
 [SineEffect] teardown
@@ -756,7 +756,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
-[PreviewModule] teardown after 17 ticks
+[PreviewModule] teardown after 15 ticks
 [SystemStatus] teardown
 [ModuleManager] first boot — loading from tests/test_modules.json
 [EffectsLayer] setup 16x16x10
@@ -771,9 +771,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391210
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=584872
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
 [SineEffect] teardown
@@ -781,7 +781,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
-[PreviewModule] teardown after 17 ticks
+[PreviewModule] teardown after 16 ticks
 [SystemStatus] teardown
 [EffectsLayer] setup 8x8x1
 [EffectsLayer] teardown
@@ -884,6 +884,17 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [DriverLayer] setup 4x4x1 with 1 source(s)
 [EffectsLayer] teardown
 [DriverLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[SineEffect] teardown
+[EffectsLayer] teardown
+[EffectsLayer] setup 4x4x1
+[EffectsLayer] setup 4x4x1
+[EffectsLayer] teardown
 [TypeRegistry] unknown type: BogusModule
 [SineEffect] setup freq=3 amp=200
 [SineEffect] teardown
@@ -1246,229 +1257,205 @@ HEALTH module=PreviewModule tick=1 checksum=0
 [HttpServer] listening on http://0.0.0.0:18090
 [WsServer] listening on ws://0.0.0.0:18091
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391210
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=584872
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
-[PreviewModule] tick 100 checksum 397997
-[PreviewModule] tick 200 checksum 397394
-[PreviewModule] tick 300 checksum 395976
-[PreviewModule] tick 400 checksum 399549
-[PreviewModule] tick 500 checksum 402259
-[PreviewModule] tick 600 checksum 407855
-[PreviewModule] tick 700 checksum 409278
-[PreviewModule] tick 800 checksum 410908
-[PreviewModule] tick 900 checksum 409610
-[PreviewModule] tick 1000 checksum 408687
-[PreviewModule] tick 1100 checksum 404264
-[PreviewModule] tick 1200 checksum 401700
-[PreviewModule] tick 1300 checksum 397653
-[PreviewModule] tick 1400 checksum 396774
-[PreviewModule] tick 1500 checksum 396330
-[PreviewModule] tick 1600 checksum 399581
-[PreviewModule] tick 1700 checksum 403646
-[PreviewModule] tick 1800 checksum 407880
-[PreviewModule] tick 1900 checksum 409795
-[PreviewModule] tick 2000 checksum 410750
-[PreviewModule] tick 2100 checksum 409680
-[PreviewModule] tick 2200 checksum 408200
-[PreviewModule] tick 2300 checksum 403900
-[PreviewModule] tick 2400 checksum 400663
-[PreviewModule] tick 2500 checksum 397701
-[PreviewModule] tick 2600 checksum 396356
-[PreviewModule] tick 2700 checksum 397277
-[PreviewModule] tick 2800 checksum 400175
-[PreviewModule] tick 2900 checksum 404409
-[PreviewModule] tick 3000 checksum 408258
-[PreviewModule] tick 3100 checksum 410079
-[PreviewModule] tick 3200 checksum 410648
-[PreviewModule] tick 3300 checksum 409901
-[PreviewModule] tick 3400 checksum 406951
-[PreviewModule] tick 3500 checksum 403851
-[PreviewModule] tick 3600 checksum 400081
-[PreviewModule] tick 3700 checksum 397518
-[PreviewModule] tick 3800 checksum 396160
-[PreviewModule] tick 3900 checksum 397778
-[PreviewModule] tick 4000 checksum 400749
-[PreviewModule] tick 4100 checksum 405784
-[PreviewModule] tick 4200 checksum 408438
-[PreviewModule] tick 4300 checksum 410726
-[PreviewModule] tick 4400 checksum 410389
-[PreviewModule] tick 4500 checksum 409778
-[PreviewModule] tick 4600 checksum 406308
-[PreviewModule] tick 4700 checksum 403397
-[PreviewModule] tick 4800 checksum 399331
-[PreviewModule] tick 4900 checksum 397755
-[PreviewModule] tick 5000 checksum 396238
-[PreviewModule] tick 5100 checksum 398243
-[PreviewModule] tick 5200 checksum 400987
-[PreviewModule] tick 5300 checksum 406632
-[PreviewModule] tick 5400 checksum 408917
-[PreviewModule] tick 5500 checksum 410915
-[PreviewModule] tick 5600 checksum 410035
-[PreviewModule] tick 5700 checksum 409514
-[PreviewModule] tick 5800 checksum 405593
-[PreviewModule] tick 5900 checksum 402776
-[PreviewModule] tick 6000 checksum 398697
-[PreviewModule] tick 6100 checksum 397429
-[PreviewModule] tick 6200 checksum 395986
-[PreviewModule] tick 6300 checksum 398967
-[PreviewModule] tick 6400 checksum 401658
-[PreviewModule] tick 6500 checksum 407567
-[PreviewModule] tick 6600 checksum 408897
-[PreviewModule] tick 6700 checksum 410984
-[PreviewModule] tick 6800 checksum 409651
-[PreviewModule] tick 6900 checksum 409393
-[PreviewModule] tick 7000 checksum 404876
-[PreviewModule] tick 7100 checksum 402353
-[PreviewModule] tick 7200 checksum 398097
-[PreviewModule] tick 7300 checksum 397384
-[PreviewModule] tick 7400 checksum 395966
-[PreviewModule] tick 7500 checksum 399369
-[PreviewModule] tick 7600 checksum 402259
-[PreviewModule] tick 7700 checksum 407845
-[PreviewModule] tick 7800 checksum 409278
-[PreviewModule] tick 7900 checksum 410816
-[PreviewModule] tick 8000 checksum 409710
-[PreviewModule] tick 8100 checksum 408507
-[PreviewModule] tick 8200 checksum 404287
-[PreviewModule] tick 8300 checksum 401595
-[PreviewModule] tick 8400 checksum 397643
-[PreviewModule] tick 8500 checksum 396874
-[PreviewModule] tick 8600 checksum 396340
-[PreviewModule] tick 8700 checksum 399491
-[PreviewModule] tick 8800 checksum 403356
-[PreviewModule] tick 8900 checksum 407981
-[PreviewModule] tick 9000 checksum 409702
-[PreviewModule] tick 9100 checksum 410928
-[PreviewModule] tick 9200 checksum 409881
-[PreviewModule] tick 9300 checksum 408016
-[PreviewModule] tick 9400 checksum 403900
-[PreviewModule] tick 9500 checksum 400653
-[PreviewModule] tick 9600 checksum 397591
-[PreviewModule] tick 9700 checksum 396456
-[PreviewModule] tick 9800 checksum 397267
-[PreviewModule] tick 9900 checksum 399887
-[PreviewModule] tick 10000 checksum 404389
-[PreviewModule] tick 10100 checksum 408178
-[PreviewModule] tick 10200 checksum 410235
-[PreviewModule] tick 10300 checksum 410740
-[PreviewModule] tick 10400 checksum 409806
-[PreviewModule] tick 10500 checksum 406951
-[PreviewModule] tick 10600 checksum 404041
-[PreviewModule] tick 10700 checksum 400120
-[PreviewModule] tick 10800 checksum 397598
-[PreviewModule] tick 10900 checksum 396440
-[PreviewModule] tick 11000 checksum 397888
-[PreviewModule] tick 11100 checksum 400578
-[PreviewModule] tick 11200 checksum 405684
-[PreviewModule] tick 11300 checksum 408438
-[PreviewModule] tick 11400 checksum 410607
-[PreviewModule] tick 11500 checksum 410691
-[PreviewModule] tick 11600 checksum 409604
-[PreviewModule] tick 11700 checksum 406258
-[PreviewModule] tick 11800 checksum 403427
-[PreviewModule] tick 11900 checksum 399431
-[PreviewModule] tick 12000 checksum 397755
-[PreviewModule] tick 12100 checksum 396228
-[PreviewModule] tick 12200 checksum 398243
-[PreviewModule] tick 12300 checksum 400997
-[PreviewModule] tick 12400 checksum 406413
-[PreviewModule] tick 12500 checksum 408898
-[PreviewModule] tick 12600 checksum 410905
-[PreviewModule] tick 12700 checksum 410125
-[PreviewModule] tick 12800 checksum 409623
-[PreviewModule] tick 12900 checksum 405592
-[PreviewModule] tick 13000 checksum 402766
-[PreviewModule] tick 13100 checksum 398707
-[PreviewModule] tick 13200 checksum 397509
-[PreviewModule] tick 13300 checksum 396096
-[PreviewModule] tick 13400 checksum 398957
-[PreviewModule] tick 13500 checksum 401691
-[PreviewModule] tick 13600 checksum 407288
-[PreviewModule] tick 13700 checksum 408877
-[PreviewModule] tick 13800 checksum 411072
-[PreviewModule] tick 13900 checksum 409652
-[PreviewModule] tick 14000 checksum 409403
-[PreviewModule] tick 14100 checksum 404786
-[PreviewModule] tick 14200 checksum 402431
-[PreviewModule] tick 14300 checksum 398201
-[PreviewModule] tick 14400 checksum 397284
-[PreviewModule] tick 14500 checksum 395856
-[PreviewModule] tick 14600 checksum 399469
-[PreviewModule] tick 14700 checksum 401964
-[PreviewModule] tick 14800 checksum 407614
-[PreviewModule] tick 14900 checksum 409155
-[PreviewModule] tick 15000 checksum 410716
-[PreviewModule] tick 15100 checksum 409709
-[PreviewModule] tick 15200 checksum 408517
-[PreviewModule] tick 15300 checksum 404397
-[PreviewModule] tick 15400 checksum 401595
-[PreviewModule] tick 15500 checksum 397823
-[PreviewModule] tick 15600 checksum 396964
-[PreviewModule] tick 15700 checksum 396430
-[PreviewModule] tick 15800 checksum 399611
-[PreviewModule] tick 15900 checksum 403436
-[PreviewModule] tick 16000 checksum 407871
-[PreviewModule] tick 16100 checksum 409574
-[PreviewModule] tick 16200 checksum 410830
-[PreviewModule] tick 16300 checksum 409884
-[PreviewModule] tick 16400 checksum 408022
-[PreviewModule] tick 16500 checksum 403900
-[PreviewModule] tick 16600 checksum 400753
-[PreviewModule] tick 16700 checksum 397705
-[PreviewModule] tick 16800 checksum 396536
-[PreviewModule] tick 16900 checksum 397267
-[PreviewModule] tick 17000 checksum 400012
-[PreviewModule] tick 17100 checksum 404370
-[PreviewModule] tick 17200 checksum 408068
-[PreviewModule] tick 17300 checksum 410325
-[PreviewModule] tick 17400 checksum 410530
-[PreviewModule] tick 17500 checksum 409919
-[PreviewModule] tick 17600 checksum 407158
-[PreviewModule] tick 17700 checksum 403956
-[PreviewModule] tick 17800 checksum 400034
-[PreviewModule] tick 17900 checksum 397808
-[PreviewModule] tick 18000 checksum 396340
-[PreviewModule] tick 18100 checksum 397878
-[PreviewModule] tick 18200 checksum 400550
-[PreviewModule] tick 18300 checksum 405694
-[PreviewModule] tick 18400 checksum 408728
-[PreviewModule] tick 18500 checksum 410610
-[PreviewModule] tick 18600 checksum 410591
-[PreviewModule] tick 18700 checksum 409804
-[PreviewModule] tick 18800 checksum 406268
-[PreviewModule] tick 18900 checksum 403607
-[PreviewModule] tick 19000 checksum 399341
-[PreviewModule] tick 19100 checksum 397595
-[PreviewModule] tick 19200 checksum 396148
-[PreviewModule] tick 19300 checksum 398333
-[PreviewModule] tick 19400 checksum 400997
-[PreviewModule] tick 19500 checksum 406423
-[PreviewModule] tick 19600 checksum 408798
-[PreviewModule] tick 19700 checksum 410695
-[PreviewModule] tick 19800 checksum 409835
-[PreviewModule] tick 19900 checksum 409633
-[PreviewModule] tick 20000 checksum 405406
-[PreviewModule] tick 20100 checksum 402820
-[PreviewModule] tick 20200 checksum 398797
-[PreviewModule] tick 20300 checksum 397589
-[PreviewModule] tick 20400 checksum 396096
-[PreviewModule] tick 20500 checksum 398977
-[PreviewModule] tick 20600 checksum 401491
-[PreviewModule] tick 20700 checksum 407298
-[PreviewModule] tick 20800 checksum 408861
-[PreviewModule] tick 20900 checksum 410972
-[PreviewModule] tick 21000 checksum 409781
-[PreviewModule] tick 21100 checksum 409293
-[PreviewModule] tick 21200 checksum 404676
-[PreviewModule] tick 21300 checksum 402531
+[PreviewModule] tick 100 checksum 612077
+[PreviewModule] tick 200 checksum 610354
+[PreviewModule] tick 300 checksum 603636
+[PreviewModule] tick 400 checksum 601679
+[PreviewModule] tick 500 checksum 598789
+[PreviewModule] tick 600 checksum 598585
+[PreviewModule] tick 700 checksum 598178
+[PreviewModule] tick 800 checksum 604158
+[PreviewModule] tick 900 checksum 608430
+[PreviewModule] tick 1000 checksum 616007
+[PreviewModule] tick 1100 checksum 617924
+[PreviewModule] tick 1200 checksum 615340
+[PreviewModule] tick 1300 checksum 611013
+[PreviewModule] tick 1400 checksum 608354
+[PreviewModule] tick 1500 checksum 604020
+[PreviewModule] tick 1600 checksum 600291
+[PreviewModule] tick 1700 checksum 598706
+[PreviewModule] tick 1800 checksum 597860
+[PreviewModule] tick 1900 checksum 599595
+[PreviewModule] tick 2000 checksum 604590
+[PreviewModule] tick 2100 checksum 609210
+[PreviewModule] tick 2200 checksum 616770
+[PreviewModule] tick 2300 checksum 619380
+[PreviewModule] tick 2400 checksum 614843
+[PreviewModule] tick 2500 checksum 610321
+[PreviewModule] tick 2600 checksum 606636
+[PreviewModule] tick 2700 checksum 604887
+[PreviewModule] tick 2800 checksum 599775
+[PreviewModule] tick 2900 checksum 597859
+[PreviewModule] tick 3000 checksum 596838
+[PreviewModule] tick 3100 checksum 601349
+[PreviewModule] tick 3200 checksum 605628
+[PreviewModule] tick 3300 checksum 610431
+[PreviewModule] tick 3400 checksum 615961
+[PreviewModule] tick 3500 checksum 618811
+[PreviewModule] tick 3600 checksum 615071
+[PreviewModule] tick 3700 checksum 609868
+[PreviewModule] tick 3800 checksum 605420
+[PreviewModule] tick 3900 checksum 604268
+[PreviewModule] tick 4000 checksum 599689
+[PreviewModule] tick 4100 checksum 597914
+[PreviewModule] tick 4200 checksum 596448
+[PreviewModule] tick 4300 checksum 602636
+[PreviewModule] tick 4400 checksum 606309
+[PreviewModule] tick 4500 checksum 611878
+[PreviewModule] tick 4600 checksum 616128
+[PreviewModule] tick 4700 checksum 618207
+[PreviewModule] tick 4800 checksum 614781
+[PreviewModule] tick 4900 checksum 609995
+[PreviewModule] tick 5000 checksum 604498
+[PreviewModule] tick 5100 checksum 603343
+[PreviewModule] tick 5200 checksum 599937
+[PreviewModule] tick 5300 checksum 598012
+[PreviewModule] tick 5400 checksum 596947
+[PreviewModule] tick 5500 checksum 603295
+[PreviewModule] tick 5600 checksum 607335
+[PreviewModule] tick 5700 checksum 613014
+[PreviewModule] tick 5800 checksum 616403
+[PreviewModule] tick 5900 checksum 616986
+[PreviewModule] tick 6000 checksum 613697
+[PreviewModule] tick 6100 checksum 609999
+[PreviewModule] tick 6200 checksum 603706
+[PreviewModule] tick 6300 checksum 602437
+[PreviewModule] tick 6400 checksum 599738
+[PreviewModule] tick 6500 checksum 598247
+[PreviewModule] tick 6600 checksum 597387
+[PreviewModule] tick 6700 checksum 603604
+[PreviewModule] tick 6800 checksum 608041
+[PreviewModule] tick 6900 checksum 614383
+[PreviewModule] tick 7000 checksum 616956
+[PreviewModule] tick 7100 checksum 616293
+[PreviewModule] tick 7200 checksum 612177
+[PreviewModule] tick 7300 checksum 610344
+[PreviewModule] tick 7400 checksum 603536
+[PreviewModule] tick 7500 checksum 601589
+[PreviewModule] tick 7600 checksum 598789
+[PreviewModule] tick 7700 checksum 598575
+[PreviewModule] tick 7800 checksum 598178
+[PreviewModule] tick 7900 checksum 604066
+[PreviewModule] tick 8000 checksum 608530
+[PreviewModule] tick 8100 checksum 615827
+[PreviewModule] tick 8200 checksum 617937
+[PreviewModule] tick 8300 checksum 615235
+[PreviewModule] tick 8400 checksum 610913
+[PreviewModule] tick 8500 checksum 608454
+[PreviewModule] tick 8600 checksum 604030
+[PreviewModule] tick 8700 checksum 600201
+[PreviewModule] tick 8800 checksum 598506
+[PreviewModule] tick 8900 checksum 597961
+[PreviewModule] tick 9000 checksum 599502
+[PreviewModule] tick 9100 checksum 604578
+[PreviewModule] tick 9200 checksum 609321
+[PreviewModule] tick 9300 checksum 616676
+[PreviewModule] tick 9400 checksum 619470
+[PreviewModule] tick 9500 checksum 614833
+[PreviewModule] tick 9600 checksum 610311
+[PreviewModule] tick 9700 checksum 606736
+[PreviewModule] tick 9800 checksum 604877
+[PreviewModule] tick 9900 checksum 599667
+[PreviewModule] tick 10000 checksum 597939
+[PreviewModule] tick 10100 checksum 596758
+[PreviewModule] tick 10200 checksum 601415
+[PreviewModule] tick 10300 checksum 605720
+[PreviewModule] tick 10400 checksum 610436
+[PreviewModule] tick 10500 checksum 615961
+[PreviewModule] tick 10600 checksum 618901
+[PreviewModule] tick 10700 checksum 615020
+[PreviewModule] tick 10800 checksum 609948
+[PreviewModule] tick 10900 checksum 605520
+[PreviewModule] tick 11000 checksum 604378
+[PreviewModule] tick 11100 checksum 599708
+[PreviewModule] tick 11200 checksum 597904
+[PreviewModule] tick 11300 checksum 596448
+[PreviewModule] tick 11400 checksum 602617
+[PreviewModule] tick 11500 checksum 606411
+[PreviewModule] tick 11600 checksum 611794
+[PreviewModule] tick 11700 checksum 616068
+[PreviewModule] tick 11800 checksum 618237
+[PreviewModule] tick 11900 checksum 614881
+[PreviewModule] tick 12000 checksum 609995
+[PreviewModule] tick 12100 checksum 604488
+[PreviewModule] tick 12200 checksum 603343
+[PreviewModule] tick 12300 checksum 599947
+[PreviewModule] tick 12400 checksum 597893
+[PreviewModule] tick 12500 checksum 596928
+[PreviewModule] tick 12600 checksum 603285
+[PreviewModule] tick 12700 checksum 607335
+[PreviewModule] tick 12800 checksum 613023
+[PreviewModule] tick 12900 checksum 616392
+[PreviewModule] tick 13000 checksum 616976
+[PreviewModule] tick 13100 checksum 613707
+[PreviewModule] tick 13200 checksum 609979
+[PreviewModule] tick 13300 checksum 603816
+[PreviewModule] tick 13400 checksum 602427
+[PreviewModule] tick 13500 checksum 599771
+[PreviewModule] tick 13600 checksum 598258
+[PreviewModule] tick 13700 checksum 597367
+[PreviewModule] tick 13800 checksum 603602
+[PreviewModule] tick 13900 checksum 608042
+[PreviewModule] tick 14000 checksum 614393
+[PreviewModule] tick 14100 checksum 616876
+[PreviewModule] tick 14200 checksum 616291
+[PreviewModule] tick 14300 checksum 612281
+[PreviewModule] tick 14400 checksum 610254
+[PreviewModule] tick 14500 checksum 603426
+[PreviewModule] tick 14600 checksum 601589
+[PreviewModule] tick 14700 checksum 598674
+[PreviewModule] tick 14800 checksum 598344
+[PreviewModule] tick 14900 checksum 598155
+[PreviewModule] tick 15000 checksum 603966
+[PreviewModule] tick 15100 checksum 608529
+[PreviewModule] tick 15200 checksum 615747
+[PreviewModule] tick 15300 checksum 617947
+[PreviewModule] tick 15400 checksum 615235
+[PreviewModule] tick 15500 checksum 611093
+[PreviewModule] tick 15600 checksum 608544
+[PreviewModule] tick 15700 checksum 604030
+[PreviewModule] tick 15800 checksum 600321
+[PreviewModule] tick 15900 checksum 598496
+[PreviewModule] tick 16000 checksum 597851
+[PreviewModule] tick 16100 checksum 599374
+[PreviewModule] tick 16200 checksum 604570
+[PreviewModule] tick 16300 checksum 609414
+[PreviewModule] tick 16400 checksum 616592
+[PreviewModule] tick 16500 checksum 619470
+[PreviewModule] tick 16600 checksum 614843
+[PreviewModule] tick 16700 checksum 610425
+[PreviewModule] tick 16800 checksum 606716
+[PreviewModule] tick 16900 checksum 604877
+[PreviewModule] tick 17000 checksum 599792
+[PreviewModule] tick 17100 checksum 597830
+[PreviewModule] tick 17200 checksum 596738
+[PreviewModule] tick 17300 checksum 601415
+[PreviewModule] tick 17400 checksum 605420
+[PreviewModule] tick 17500 checksum 610549
+[PreviewModule] tick 17600 checksum 616168
+[PreviewModule] tick 17700 checksum 618906
+[PreviewModule] tick 17800 checksum 614934
+[PreviewModule] tick 17900 checksum 610158
+[PreviewModule] tick 18000 checksum 605420
+[PreviewModule] tick 18100 checksum 604368
+[PreviewModule] tick 18200 checksum 599680
+[PreviewModule] tick 18300 checksum 597914
+[PreviewModule] tick 18400 checksum 596558
+[PreviewModule] tick 18500 checksum 602720
+[PreviewModule] tick 18600 checksum 606401
+[PreviewModule] tick 18700 checksum 611904
+[PreviewModule] tick 18800 checksum 616078
+[PreviewModule] tick 18900 checksum 618237
 [SineEffect] teardown
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
-[PreviewModule] teardown after 21314 ticks
+[PreviewModule] teardown after 18992 ticks
 [SystemStatus] teardown
 [EffectsLayer] setup 4x4x1
 [SineEffect] setup freq=1 amp=1
@@ -1511,9 +1498,9 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [PreviewModule] setup
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=382720
 HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 checksum=539822
+HEALTH module=PreviewModule tick=1 checksum=654722
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -1874,10 +1861,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp":0,"heap_used_kb":0,"sketch_used_kb":0,"psram_used_kb":0,"total_psram_kb":0,"psram_free_kb":0,"fs_used_kb":0,"total_fs_kb":0,"fs_free_kb":0,"total_heap_kb":0,"sketch_kb":0,"free_sketch_kb":0,"reboot":false}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16},"inputs":null},{"id":"producer2","type":"EffectsLayer","core":0,"props":{"width":16,"height":16},"inputs":null},{"id":"brightness1","type":"BrightnessModifierModule","core":1,"parent_id":"producer2","props":{"frequency":2},"inputs":{"layer":"producer2"}},{"id":"consumer1","type":"DriverLayer","core":1,"props":{"width":16,"height":16},"inputs":{"source":"producer1","source2":"producer2"}},{"id":"preview1","type":"PreviewModule","core":1,"props":{"logEveryN":100},"inputs":{"source":"consumer1"}},{"id":"sysinfo1","type":"SystemStatusModule","core":1,"props":null,"inputs":null}]}
 ===============================================================================
-[doctest] test cases:  219 |  219 passed | 0 failed | 0 skipped
-[doctest] assertions: 1036 | 1036 passed | 0 failed |
+[doctest] test cases:  222 |  222 passed | 0 failed | 0 skipped
+[doctest] assertions: 1048 | 1048 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote deploy/test/test-results.json (219 total, 219 passed, 0 failed)
-[doctest] test cases:  219 | 219 passed | 0 failed | 0 skipped
-[doctest] assertions: 1036 | 1036 passed | 0 failed |
+[JsonReporter] wrote deploy/test/test-results.json (222 total, 222 passed, 0 failed)
+[doctest] test cases:  222 | 222 passed | 0 failed | 0 skipped
+[doctest] assertions: 1048 | 1048 passed | 0 failed |
 [doctest] Status: SUCCESS!

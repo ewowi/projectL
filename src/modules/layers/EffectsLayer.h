@@ -101,7 +101,11 @@ public:
     // publish() is called once here — not per-effect — so the buffer flip happens
     // exactly once per frame regardless of how many effects share this layer.
     void runLoop() override {
-        if (enabled_) loop();
+        if (enabled_) {
+            int64_t t0 = pal::micros();
+            loop();
+            timing_.record(pal::micros() - t0);
+        }
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
         if (childCount_ > 0) publish();
     }

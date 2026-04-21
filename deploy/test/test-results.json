@@ -1,6 +1,6 @@
 {
-  "total": 219,
-  "passed": 219,
+  "total": 222,
+  "passed": 222,
   "failed": 0,
   "cases": [
     {"name": "BrightnessModifierModule - setup registers frequency control", "suite": "", "status": "passed"},
@@ -106,6 +106,9 @@
     {"name": "DriverLayer preferredCore returns 1", "suite": "", "status": "passed"},
     {"name": "DriverLayer healthReport contains expected fields", "suite": "", "status": "passed"},
     {"name": "DriverLayer healthReport reports source count", "suite": "", "status": "passed"},
+    {"name": "StatefulModule timing_ accumulates self loop() time", "suite": "", "status": "passed"},
+    {"name": "StatefulModule parent self-timing excludes child time", "suite": "", "status": "passed"},
+    {"name": "StatefulModule timing resets on runSetup", "suite": "", "status": "passed"},
     {"name": "MemoryStats - filesystem stats are available", "suite": "", "status": "passed"},
     {"name": "MemoryStats - memory sanity checks", "suite": "", "status": "passed"},
     {"name": "MemoryStats - multiple snapshots are consistent", "suite": "", "status": "passed"},

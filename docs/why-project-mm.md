@@ -1,6 +1,6 @@
 # Why projectMM?
 
-If you have been following the light-controller space for a while, you may know WLED, the popular open-source LED firmware. projectMM descends from that lineage, but it is a clean-sheet rebuild, not a fork. Here is the family tree:
+If you have been following the light-controller space for a while, you may know WLED, the popular open-source LED firmware. projectMM descends from that lineage, but it is **a clean-sheet rebuild !**, not a fork. Here is the family tree:
 
 **[WLED](https://github.com/Aircoookie/WLED) → [WLED-MM](https://github.com/MoonModules/WLED-MM) → [StarLight](https://github.com/ewowi/StarLight) → [MoonLight](https://github.com/MoonModules/MoonLight) → [projectMM](https://github.com/ewowi/StarLight)**
 
@@ -41,7 +41,7 @@ This page covers:
 
 ### Memory and flash on classic ESP32
 
-MoonLight builds on [ESP32-SvelteKit](https://github.com/theelims/ESP32-sveltekit), a polished framework that delivered a great UI and stateful services out of the box. On S3 boards with PSRAM and ample flash it shines, but on classic ESP32 boards (no PSRAM, 4 MB flash) the framework's footprint left little room for effects. Keeping everything running on smaller boards was an ongoing balancing act.
+MoonLight builds on [ESP32-SvelteKit](https://github.com/theelims/ESP32-sveltekit), a polished framework that delivered a great UI and stateful services out of the box. On S3 and P4 boards with PSRAM and ample flash it shines, but on classic ESP32 boards (no PSRAM, 4 MB flash) the framework's footprint left little room for effects and no room for Over-The-Air updates. Keeping everything running on smaller boards was an ongoing balancing act.
 
 ### Living with a rich upstream
 
@@ -80,9 +80,9 @@ The test suite is the **primary safety net** for every line of code merged.
 
 There are two complementary test types:
 
-**Unit tests** run entirely on your PC. They compile the real C++ module code and exercise it directly: state transitions, control wiring, pixel output values, boundary conditions. No hardware required, results in seconds.
+**Unit tests** run entirely on your PC. They compile the real C++ module code and exercise advanced (non trivial) tests directly: module management, state transitions, control wiring, pixel output values, boundary conditions. No hardware required, results in seconds.
 
-**Live tests** run against real devices over the network. A Python script calls the REST API, creates modules, sets props, reads health reports back and verifies the results match expectations. No USB cable needed; the device just needs to be on the same WiFi.
+**Live tests** run against real devices over the network. A Python script calls the REST API, creates modules, sets props, reads health reports back and verifies the results match expectations. No USB cable needed; the device just needs to be on the same network.
 
 Current numbers: **219 test cases / 1 035 assertions**, all green.
 
@@ -115,13 +115,13 @@ These tests are the **guardrails for all future development**. If a change break
 
 projectMM is designed to be read and extended by anyone: a new contributor, an experienced C++ developer, or a coding assistant. The clear module boundaries, the explicit JSON-driven wiring, and the test suite all serve that goal regardless of your tooling preferences.
 
-**About 99 % of projectMM's code and documentation was written by AI agents.** Not because it is a novelty, but because AI agents are here, they are changing the way software is built, and we want to understand that change from the inside rather than watch it from the outside.
+**About 99 % of projectMM's code and documentation was written by AI agents.** Not because it is a novelty, but because AI agents are here and won't go away, they are changing the way software is built, and we want to understand that change from the inside rather than watch it from the outside.
 
-The approach was inspired by [FastLED](https://github.com/FastLED/FastLED) and [Zach Vorhies](https://www.reddit.com/user/ZachVorhies/), the architect of agent-driven development there, who taught us how to use it. Agents were given precise instructions grounded in human ideas and in everything that was learned building MoonLight: the decisions, the dead ends, the retrospectives.
+The approach was inspired by [FastLED](https://github.com/FastLED/FastLED) and [Zach Vorhies](https://www.reddit.com/user/ZachVorhies/), the architect of agent-driven development there, taught us how to use it. Agents were given precise instructions grounded in human ideas and in everything that was learned building MoonLight: the decisions, the dead ends, the retrospectives.
 
-To structure that work, we use agile concepts: releases, sprints within releases, retrospectives, and a backlog. The [release pages](development/index.md) are the record of what was built, why, and what was learned. They serve a dual purpose: readable development history for humans, and **short-term memory for AI agents** starting a new session. The module reference pages, architecture docs, and standards are the **long-term memory**: the stable knowledge base an agent reads before proposing a change.
+TWe use agile concepts: releases, sprints within releases, retrospectives, and a backlog. The [release pages](development/index.md) are the record of what was built, why, and what was learned. They serve a dual purpose: readable development history for humans, and **short-term memory for AI agents** starting a new session. The module reference pages, architecture docs, and standards are the **long-term memory**: the stable knowledge base an agent reads before proposing a change.
 
-The testing framework is the guardrail that makes this safe. An AI agent can be wrong confidently. The test suite does not care: it catches regressions immediately, whoever or whatever introduced them. Think of it as keeping a highly capable but occasionally overconfident assistant honest: any wrong move is flagged before it reaches hardware.
+The testing framework is the guardrail that makes this safe. An AI agent can be wrong confidently. The test suite does not care: it catches regressions immediately, whoever or whatever introduced them.
 
 This builds on the AI principles first practiced in MoonLight ([AI Guidelines](https://moonmodules.org/MoonLight/develop/standardsguidelines/#artificial-intelligence)): **4EP · Unit tests · Reversible · Attribution · Documentation** and taken further here. MoonLight was where we learned the patterns; projectMM is where we went deep.
 
@@ -138,7 +138,7 @@ python3 deploy/all.py
   <figcaption>Test rack with ESP32 boards, status: build in progress</figcaption>
 </figure>
 
-This makes it practical to maintain a rack of ESP32 boards of different types, all automatically tested on every release. Adding a new board is as simple as plugging in a USB cable and running `deploy/devicelist.py`.
+This makes it practical to maintain a rack of ESP32 boards of different types, all automatically tested on every release. Adding a new board is as simple as plugging in a USB cable and running `deploy/devicelist.py`. We started with a standard ESP32-dev, adding S3 automatically changed to codebase to support it. Adding P4 will be done soon and is a real test of the codebase adaptability.
 
 → Details: [Deploy Guide](developer-guide/deploy.md)
 
@@ -205,6 +205,8 @@ The test infrastructure makes multi-device scenarios easy to validate automatica
 | Multi-device discovery | ✅ Release 4 Sprint 1B |
 | PSRAM pixel buffers | ✅ Release 4 Sprint 2 |
 | Art-Net out | 🔜 Release 4 Sprint 6 |
+| ESP32-P4 support | 🔜 Release 4 Sprint 8 |
+| Windows support | 🔜 Release 4 Sprint 9 |
 
 → Live status: [Deploy Summary](status/deploy-summary.md)  
 → Full roadmap: [Development History](development/index.md)

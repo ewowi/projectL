@@ -1,5 +1,6 @@
 #pragma once
 #include "Module.h"
+#include "Timing.h"
 #include "Logger.h"
 #include <ArduinoJson.h>
 #include <cstring>
@@ -422,6 +423,7 @@ public:
     // All concrete modules call their own setup/loop/teardown; child delegation
     // is handled here without any change to existing module implementations.
     void runSetup() override {
+        timing_.reset();  // clear self-timing on each setup so stale averages don't carry over
         clearControls();  // clean slate — safe for hot-reload; modules no longer call this themselves
         setup();
         // Register enabled_ AFTER setup() so it picks up any pending "enabled" value.
@@ -437,8 +439,11 @@ public:
         pendingProps_.clear();  // release pending store memory; all values have been consumed
     }
     void runLoop() override {
-        // Each module controls its own loop independently; children always run their own check.
-        if (enabled_) loop();
+        if (enabled_) {
+            int64_t t0 = pal::micros();
+            loop();
+            timing_.record(pal::micros() - t0);
+        }
         for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
     }
     void runTeardown() override {
@@ -476,7 +481,13 @@ public:
     StatefulModule(const StatefulModule&)            = delete;
     StatefulModule& operator=(const StatefulModule&) = delete;
 
+public:
+    // Self-only timing: measures own loop() call, excludes children.
+    // Root modules: Scheduler also records wall-clock timing (self + children).
+    const ModuleTiming& timing() const { return timing_; }
+
 protected:
+    ModuleTiming       timing_;
     bool               enabled_         = true;
 
     ControlDescriptor* controls_        = nullptr;

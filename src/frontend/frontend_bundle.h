@@ -794,14 +794,6 @@ function setWsDot(connected) {
 
 function handleStateUpdate(state) {
     if (wsPaused) return;
-    // Build parent→children map so children can inherit parent timing.
-    const childrenOf = {};
-    for (const entry of state) {
-        if (entry.parent_id) {
-            if (!childrenOf[entry.parent_id]) childrenOf[entry.parent_id] = [];
-            childrenOf[entry.parent_id].push(entry.id);
-        }
-    }
     for (const entry of state) {
         // Extract device name from any module that carries device_name
         if (entry.controls && entry.controls.device_name) {
@@ -812,14 +804,8 @@ function handleStateUpdate(state) {
         }
 
         if (entry.timing) {
-            const t = entry.timing;
-            timingCache[entry.id] = t;
-            displayTiming(entry.id, t);
-            // Children run inside the parent's tick — show parent fps on their stats line.
-            for (const childId of (childrenOf[entry.id] || [])) {
-                timingCache[childId] = t;
-                displayTiming(childId, t);
-            }
+            timingCache[entry.id] = entry.timing;
+            displayTiming(entry.id, entry.timing);
         }
         if (entry.controls) {
             for (const [key, value] of Object.entries(entry.controls)) {
@@ -872,7 +858,12 @@ const dragTs = {};
    ============================================================ */
 const TIMING_MODE_KEY = 'pmm_timing_mode';
 let timingMode = localStorage.getItem(TIMING_MODE_KEY) || 'fps';
-const timingCache = {};  // id → {fps, avgMs, maxMs}
+const TIMING_MODES = ['fps', 'avg', 'min', 'max'];
+const timingCache = {};  // id → {fps, avgMs, minMs, maxMs}
+
+function fmtMs(ms) {
+    return ms < 1 ? (ms * 1000).toFixed(1) + 'µs' : ms.toFixed(2) + 'ms';
+}
 
 function displayTiming(id, t) {
     const el = document.getElementById('fps-' + id);
@@ -882,16 +873,18 @@ function displayTiming(id, t) {
         el.textContent = fps >= 1e6 ? (fps / 1e6).toFixed(1) + 'M fps'
                        : fps >= 1e3 ? (fps / 1e3).toFixed(1) + 'K fps'
                        : fps.toFixed(0) + ' fps';
+    } else if (timingMode === 'avg') {
+        el.textContent = fmtMs(t.avgMs) + ' avg';
+    } else if (timingMode === 'min') {
+        el.textContent = fmtMs(t.minMs) + ' min';
     } else {
-        const ms = t.avgMs;
-        el.textContent = ms < 1
-            ? (ms * 1000).toFixed(1) + 'µs avg'
-            : ms.toFixed(2) + 'ms avg';
+        el.textContent = fmtMs(t.maxMs) + ' max';
     }
 }
 
 function toggleTimingMode() {
-    timingMode = timingMode === 'fps' ? 'ms' : 'fps';
+    const idx = TIMING_MODES.indexOf(timingMode);
+    timingMode = TIMING_MODES[(idx + 1) % TIMING_MODES.length];
     localStorage.setItem(TIMING_MODE_KEY, timingMode);
     for (const [id, t] of Object.entries(timingCache)) displayTiming(id, t);
 }
@@ -1115,7 +1108,7 @@ function buildCard(mod, parentId = null) {
         '<div class="module-name">' + esc(mod.name) + '</div>' +
         '<div class="module-meta">' + esc(mod.id) +
         ' &middot; ' + esc(mod.category) + coreBadge + '</div>' +
-        '<div class="module-stats" title="click to toggle fps / ms">' +
+        '<div class="module-stats" title="click to cycle: fps / avg / min / max">' +
         '<span id="fps-' + esc(mod.id) + '">—</span>' +
         ' &middot; ' + classSz + ' &middot; ' + heapSz + ' heap</div>';
     hdr.appendChild(hdrText);

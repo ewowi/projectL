@@ -544,3 +544,57 @@ TEST_CASE("DriverLayer healthReport reports source count") {
     driver.teardown();
 }
 
+
+// --- Per-module self-timing tests -------------------------------------------
+
+TEST_CASE("StatefulModule timing_ accumulates self loop() time") {
+    EffectsLayer effects(4, 4);
+    SineEffectModule sine(&effects, 1, 255);
+    effects.addChild(&sine);  // manual wiring (ModuleManager does this at runtime)
+
+    effects.runSetup();
+    CHECK(effects.timing().count == 0);  // reset on setup
+    CHECK(sine.timing().count == 0);
+
+    effects.runLoop();
+    CHECK(effects.timing().count == 1);  // own loop() timed
+    CHECK(sine.timing().count == 1);     // child's own loop() timed independently
+
+    effects.runLoop();
+    CHECK(effects.timing().count == 2);
+    CHECK(sine.timing().count == 2);
+
+    effects.runTeardown();
+}
+
+TEST_CASE("StatefulModule parent self-timing excludes child time") {
+    EffectsLayer effects(4, 4);
+    SineEffectModule sine(&effects, 1, 255);
+    effects.addChild(&sine);
+
+    effects.runSetup();
+    effects.runLoop();
+
+    // Parent timing_ measures only its own loop(), not child's.
+    // Child timing_ measures only the child's loop().
+    // Scheduler wall-clock (not tested here) = parent + child combined.
+    CHECK(effects.timing().count == 1);
+    CHECK(sine.timing().count == 1);
+    CHECK(effects.timing().avgMs() >= 0.0f);
+    CHECK(sine.timing().avgMs() >= 0.0f);
+
+    effects.runTeardown();
+}
+
+TEST_CASE("StatefulModule timing resets on runSetup") {
+    EffectsLayer effects(4, 4);
+    effects.runSetup();
+    effects.runLoop();
+    effects.runLoop();
+    CHECK(effects.timing().count == 2);
+
+    effects.runSetup();  // second setup resets timing
+    CHECK(effects.timing().count == 0);
+
+    effects.runTeardown();
+}

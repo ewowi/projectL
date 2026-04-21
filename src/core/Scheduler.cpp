@@ -44,11 +44,7 @@ void Scheduler::loopCore(uint8_t core) {
         modules_[i]->runLoop();  // recurses into children automatically
         int64_t elapsed = timeMicros() - t0;
 
-        auto& t = timings_[i];
-        if (elapsed < t.minUs) t.minUs = elapsed;
-        if (elapsed > t.maxUs) t.maxUs = elapsed;
-        t.totalUs += elapsed;
-        ++t.count;
+        timings_[i].record(elapsed);
     }
 }
 

@@ -151,10 +151,14 @@ void ModuleManager::getSystemModulesJson(JsonArray out) const {
         JsonObject obj = out.add<JsonObject>();
         obj["id"]   = entry.id;
         obj["type"] = entry.type;
-        const ModuleTiming* t = scheduler_.timingFor(entry.module.get());
-        if (t && t->count > 0) {
+        const ModuleTiming* schT = scheduler_.timingFor(entry.module.get());
+        const ModuleTiming& selfT = entry.module->timing();
+        const ModuleTiming* t = schT ? schT : (selfT.count > 0 ? &selfT : nullptr);
+        if (t) {
             obj["fps"]    = t->fps();
             obj["avg_ms"] = t->avgMs();
+            obj["min_ms"] = t->minMs();
+            obj["max_ms"] = t->maxMs();
         }
         entry.module->healthReport(buf, sizeof(buf));
         obj["health"] = buf;
@@ -563,9 +567,16 @@ void ModuleManager::getModulesJson(JsonArray out) const {
             obj["parent_id"] = entry.parentId;
         obj["class_size_bytes"] = (unsigned)entry.module->classSize();
         obj["heap_size_bytes"]  = (unsigned)entry.module->heapSize();
-        // fps from scheduler timing (root modules only; children have no individual entry).
-        const ModuleTiming* t = scheduler_.timingFor(entry.module.get());
-        if (t) obj["fps"] = t->fps();
+        // Root modules: Scheduler wall-clock (self + children). Children: own self-timing.
+        const ModuleTiming* schT = scheduler_.timingFor(entry.module.get());
+        const ModuleTiming& selfT = entry.module->timing();
+        const ModuleTiming* t = schT ? schT : (selfT.count > 0 ? &selfT : nullptr);
+        if (t) {
+            obj["fps"]    = t->fps();
+            obj["avg_ms"] = t->avgMs();
+            obj["min_ms"] = t->minMs();
+            obj["max_ms"] = t->maxMs();
+        }
         entry.module->getSchema(obj);
     }
 }
@@ -586,10 +597,12 @@ void ModuleManager::getStateJson(JsonArray out) const {
         if (!entry.parentId.empty())
             obj["parent_id"] = entry.parentId;
         entry.module->getControlValues(obj["controls"].to<JsonObject>());
-        // Root modules are registered in the Scheduler and have per-tick timing.
-        // Child modules are driven by their parent's runLoop() — their timing is
-        // included in the parent's tick and they have no individual Scheduler entry.
-        const ModuleTiming* t = scheduler_.timingFor(entry.module.get());
+        // Root modules: Scheduler wall-clock timing = self + children (total cost).
+        // Children: StatefulModule self-timing = own loop() only.
+        // Both are exposed so the UI can show each module's individual contribution.
+        const ModuleTiming* schT = scheduler_.timingFor(entry.module.get());
+        const ModuleTiming& selfT = entry.module->timing();
+        const ModuleTiming* t = schT ? schT : (selfT.count > 0 ? &selfT : nullptr);
         if (t) {
             JsonObject tim = obj["timing"].to<JsonObject>();
             tim["avgMs"] = t->avgMs();

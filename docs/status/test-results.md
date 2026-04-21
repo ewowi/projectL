@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**219 total | 219 passed | 0 failed** — *2026-04-21 13:08*
+**222 total | 222 passed | 0 failed** — *2026-04-21 14:24*
 
 ## Brightness Modifier
 
@@ -111,7 +111,7 @@
 
 ## Effect and Driver Layers
 
-✅ **26/26 passed** — `test_layers.cpp`
+✅ **29/29 passed** — `test_layers.cpp`
 
 - ✅ EffectsLayer - zero residue after teardown
 - ✅ DriverLayer - zero sources produces all-black blend
@@ -139,6 +139,9 @@
 - ✅ DriverLayer preferredCore returns 1
 - ✅ DriverLayer healthReport contains expected fields
 - ✅ DriverLayer healthReport reports source count
+- ✅ StatefulModule timing_ accumulates self loop() time
+- ✅ StatefulModule parent self-timing excludes child time
+- ✅ StatefulModule timing resets on runSetup
 
 ## Memory and Filesystem
 

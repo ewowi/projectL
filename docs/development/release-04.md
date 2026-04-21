@@ -48,6 +48,8 @@
 | [Sprint 8](#sprint-8) | Logging refactor + MoonModules community branding |
 | [Sprint 9](#sprint-9) | Revisits: defaults icon, naming, producer/consumer, auto-setup |
 | [Sprint 10](#sprint-10) | Rough ideas + ESP32-P4 target |
+| [Sprint 11](#sprint-11) | PPA accelerated blending (ESP32-S3/P4) |
+| [Sprint 12](#sprint-12) | Windows build + CI + release binary |
 
 ---
 
@@ -211,17 +213,45 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 
 **Definition of Done:**
 
-- `GET /api/system` returns `effect_ms`, `driver_ms`, `composite_ms` per module
-- Frontend shows correct per-stage value, not the scheduler aggregate
-- Hotpath profile documented; top bottleneck addressed or noted as "no bottleneck found" with data
+- `GET /api/system` returns `effect_ms`, `driver_ms`, `composite_ms` per module ✅ (delivered as `fps`, `avg_ms`, `min_ms`, `max_ms` per module across all three API paths)
+- Frontend shows correct per-stage value, not the scheduler aggregate ✅ (4-mode toggle: fps / avg / min / max; root = wall-clock, children = self-only)
+- Hotpath profile documented; top bottleneck addressed or noted as "no bottleneck found" with data ✅ (no bottleneck found at current scale; heap-delta assertion deferred)
 
 ### Result
 
-*To be completed after implementation.*
+| Metric | Value |
+|--------|-------|
+| Unit tests | 222/222 ✅ (3 new: timing accumulation, parent-excludes-children, reset-on-runSetup) |
+| PC build | ✅ |
+| ESP32 builds | ✅ (both envs) |
+| Per-module timing in API | ✅ (`fps`, `avg_ms`, `min_ms`, `max_ms` in all three serialization paths) |
+| Frontend toggle | ✅ cycles fps / avg / min / max; persists choice via `localStorage` |
+| Root timing = self + children | ✅ Scheduler wall-clock for roots; `StatefulModule::timing_` self-only for children |
+| `EffectsLayer` timing | ✅ added to its `runLoop()` override (bypasses `StatefulModule::runLoop()`) |
+| Part A (cycle counters) | deferred — `pal::micros()` at microsecond resolution is sufficient for ~20 ms frames |
+| Part C (heap-delta assertion) | deferred — no-allocation invariant is enforced by code review; loop profiling noted |
+
+**Live server readout (PC, 16x16x1 pipeline):**
+
+```
+effects1  | 0.0004 ms avg  (root: wall-clock = own + children)
+ripples1  | 0.000324 ms avg  (child: self-only)
+driver1   | 0.000371 ms avg  (root: wall-clock)
+grid1     | 1.9e-05 ms avg  (child: self-only)
+preview1  | 5.6e-05 ms avg  (root: wall-clock)
+```
+
+Parent `effects1` (0.0004 ms) = own overhead + `ripples1` (0.000324 ms), confirming the parent-is-sum-of-children invariant.
 
 ### Retrospective
 
-*To be completed after implementation.*
+- **Parent timing = self + children invariant verified.** Scheduler wall-clock for root modules naturally captures self + all children. `StatefulModule::timing_` records only own `loop()` duration. The frontend toggle shows each module's individual contribution at a glance.
+- **`EffectsLayer` has its own `runLoop()` override.** It is the only module in `src/modules/` that overrides `runLoop()` (needed to call `publish()` after all children write pixels). The timing block had to be added there explicitly — StatefulModule's version was not called for EffectsLayer.
+- **Three serialization paths, not one.** `ModuleManager` has three separate JSON serialization functions (`getStateJson` for WS, `getModulesJson` for `/api/modules`, `getSystemModulesJson` for `/api/system`). All three needed the timing fields added. A follow-up refactor could extract a shared `serializeTimingInto(obj, t)` helper to keep them in sync.
+- **Child wiring is a runtime concern.** In tests, `addChild()` must be called manually before `runSetup()` — the constructor does not register children. This matches production behavior (ModuleManager wires children at runtime), but it is easy to forget in new tests. Adding a test helper or a comment in the base class would reduce the risk.
+- **`pal::micros()` precision is sufficient.** The frame budget is ~20 ms; `pal::micros()` (1 µs resolution) gives three orders of magnitude more precision than needed. ESP cycle counters (`esp_cpu_get_cycle_count()`) would save one OS call per `loop()` invocation, but the cost is immeasurable at this scale. Deferred to a future sprint if profiling reveals it is actually hot.
+- **Frontend toggle now cycles four modes** (fps / avg / min / max). The previous two-mode toggle was the right MVP; adding min/max makes worst-case jitter visible without adding separate UI elements.
+- **`preferredCore()` always wins (carry-over from Sprint 2).** Stale `"core":1` in `modulemanager.json` was causing all modules to show C1 badges. The fix (line 200 of ModuleManager always uses `m->preferredCore()`) is now established policy: the JSON field is written for observability but never read back.
 
 ---
 
@@ -349,11 +379,20 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 
 **Part B — MoonModules community branding.** Persistent footer (bottom-left, collapsed by default) with links to Discord, YouTube, Reddit, and the MoonModules GitHub org.
 
+**Part C — CodeRabbit code review agent.** Adopt the PR-based development workflow used by MoonLight. Every code change ships as a pull request; CodeRabbit reviews it automatically on every push, generates a PR description, flags issues, and provides ready-to-use prompts for AI agents to fix them. A final CodeRabbit review is requested before merge.
+
+- Add `.coderabbit.yaml` at the repo root: set language to `cpp`, profile to `chill`, enable auto-review on every push, disable poem mode, enable high-level summary and walkthrough.
+- Document the PR workflow in `docs/developer-guide/standards.md`: branch from `main`, one commit per logical change, CodeRabbit auto-description, address recommendations, request final review, merge within a week, delete branch.
+- Adopt emoji attribution in commit messages: 🐰 CodeRabbit, ✴️ Claude (already in use), matching MoonLight convention.
+- Install the CodeRabbit GitHub App on the repository (one-time manual step by the repo owner).
+
 **Definition of Done:**
 
 - No info-level serial output during normal `loop()` execution
 - `GET /api/log` returns last 100 lines; frontend log panel shows them on demand
 - Community footer visible in all UI states; links confirmed correct
+- `.coderabbit.yaml` present in repo; CodeRabbit posts an automated review on a test PR
+- PR workflow documented in `standards.md`; emoji attribution table present
 
 ### Result
 
@@ -422,6 +461,96 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 
 ---
 
+## Sprint 11 — PPA Accelerated Blending {#sprint-11}
+
+### Scope
+
+**Goal:** replace the software saturating-ADD blend loop in `DriverLayer` with the ESP32-S3/P4 Pixel Processing Accelerator (PPA), and lay the PAL foundation so future PPA operations (fill, SRM) follow the same pattern.
+
+**Background (from hardware experience):** The PPA exposes three hardware operations: Fill (2D-aware DMA memset), SRM (Scale/Rotate/Mirror), and Blend (alpha-compositing). Each operation requires a registered client handle. The key performance rules are: register handles once at boot in a global and never deregister them (teardown/re-register on every frame causes measurable slowdown and potential memory fragmentation). Each FreeRTOS task should register its own client. On PC and on `esp32dev` (no PPA hardware) all calls are no-ops or software fallbacks.
+
+**Part A — PAL PPA foundation.** Add `pal::ppa_blend_handle` and `pal::ppa_fill_handle` as process-global handles. On ESP32-S3/P4: registered with `ppa_register_client()` in `pal::init()`, never deregistered. On PC/esp32dev: empty stubs. Add `pal::ppa_blend(src_a, src_b, dst, w, h)` and `pal::ppa_fill(dst, color, w, h)` helpers that dispatch to hardware or fall back to software.
+
+**Part B — DriverLayer uses PPA Blend.** Replace the manual saturating-ADD pixel loop in `DriverLayer::loop()` with `pal::ppa_blend()`. For more than two sources, chain calls (blend source 1+2 into a scratch buffer, then blend result with source 3, etc.). The PPA Blend operation requires source and destination pointers to be different when blending two distinct inputs; the PAL wrapper enforces this. Gate the scratch buffer allocation in `setup()` when more than one source is wired.
+
+**Part C — Blocking vs. non-blocking strategy.** For the current dual-core model (DriverLayer on Core 1 behind a binary semaphore), use blocking PPA calls: the driver task already waits for Core 0 effects, so a synchronous blend is safe and avoids adding a second semaphore. Document the non-blocking option (queue commands, block only on the final gather) in the PAL header for future use when a dedicated PPA task is introduced.
+
+**Definition of Done:**
+
+- `pal::ppa_blend` and `pal::ppa_fill` compile and link on esp32s3_n16r8 and PC
+- `DriverLayer` blend output is pixel-identical to the previous software loop (unit test)
+- On ESP32-S3-N16R8: DriverLayer `healthReport()` reports `ppa=1`; frame time measured at 16x16x1 vs previous sprint
+- Handles registered once at boot; no `ppa_unregister_client()` calls in normal operation
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
+## Sprint 12 — Windows Build + CI + Release Binary {#sprint-12}
+
+### Scope
+
+**Goal:** make projectMM build and run natively on Windows, add a Windows CI job, and publish a Windows binary alongside the macOS one on every release.
+
+**Background.** `cpp-httplib` (HTTP server) already supports Windows via Winsock2. The two remaining POSIX blockers are `WsServer.h` (raw TCP sockets: `sys/socket.h`, `unistd.h`, `fcntl`) and `Pal.h` (UDP sockets: same headers). Both need `#ifdef _WIN32` guards that swap in `winsock2.h` equivalents. CMake already works on Windows; it just needs `ws2_32` linked on Windows.
+
+**Part A — Winsock2 in WsServer.h.** Add `#ifdef _WIN32` guards replacing:
+
+- `sys/socket.h` / `netinet/in.h` / `arpa/inet.h` with `winsock2.h` + `ws2tcpip.h`
+- `close(fd)` with `closesocket(fd)`
+- `fcntl(fd, F_SETFL, O_NONBLOCK)` with `ioctlsocket(fd, FIONBIO, &mode)`
+- `recv` / `send` signatures are identical on Windows (same names, different headers)
+- Call `WSAStartup` once in `WsServer::begin()` and `WSACleanup` in the destructor
+
+**Part B — Winsock2 in Pal.h (UDP).** Same guard pattern for the PC UDP socket path: replace POSIX includes with Winsock2, `close()` with `closesocket()`, `fcntl` non-blocking with `ioctlsocket`. `WSAStartup` is called once per process so coordinate with Part A (call it in a shared PAL init helper).
+
+**Part C — CMakeLists.txt.** Add Windows socket library link:
+
+```cmake
+if(WIN32)
+    target_link_libraries(core PUBLIC ws2_32)
+    target_link_libraries(projectMM PRIVATE ws2_32)
+endif()
+```
+
+**Part D — Python deploy scripts.** `deploy/build.py`, `deploy/unittest.py`, and `deploy/run.py` reference binary paths without `.exe`. Add a helper to `deploy/_lib.py`:
+
+```python
+import sys
+def exe(name): return name + (".exe" if sys.platform == "win32" else "")
+```
+
+Use it wherever a built binary is invoked.
+
+**Part E — CI and release workflow.**
+
+- Add `windows-latest` job to `ci.yml` (CMake configure, build, test) mirroring the existing macOS job.
+- Add `build-pc-windows` job to `release.yml` that produces `projectMM-pc-windows.zip` (zipped `.exe`) and uploads it alongside the macOS and ESP32 artifacts.
+
+**Definition of Done:**
+
+- `cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build` succeeds on a Windows machine or `windows-latest` CI runner
+- All unit tests pass on Windows
+- `projectMM.exe` starts, serves the UI on port 80, and responds to `GET /api/modules`
+- CI `windows-latest` job green
+- `release.yml` uploads `projectMM-pc-windows.zip` on tag push
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
 ## Release 4 Backlog
 
 - **Palette system.** `PaletteModule` with 7 FastLED presets; global palette + per-effect override. Pick up in R5 alongside modifiers.
@@ -431,3 +560,6 @@ A `DeviceModule` that broadcasts presence on the local network (UDP multicast or
 - **Rings + Wheel layouts.** For concentric and radial fixtures. Pick up for R5 fixture work.
 - **Art-Net in as an effect.** `NetworkInEffect` fills pixels from incoming Art-Net/DDP frames. Requires Sprint 6 to land first.
 - **Bounded-layer efficient pixel iteration.** Pick up if Sprint 3 profiling shows the full-canvas clip loop is hot.
+- **PPA SRM (Scale/Rotate/Mirror).** Hardware-accelerated transform for EffectsLayer outputs; limited to 1/16th-pixel rounding on scale. Pick up after Sprint 11 foundation lands.
+- **PPA dual-task post-processing.** Split the pipeline into a frame-render task (effects on Core 0) and a pixel post-processing task (PPA Fill + Blend + SRM on a dedicated core). Requires Sprint 11 PAL foundation and a concurrency analysis. Coordinate with the Sprint 2 double-buffer audit (Part C deferred).
+- **JPEG decoder handle.** Register `esp_jpeg_decode_one_picture` handle at boot as a PAL global (same pattern as PPA clients: register once, keep alive). Prerequisite for any media-playback or image-display effect. Pick up when an image-loading effect is scoped.

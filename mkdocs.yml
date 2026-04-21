@@ -72,6 +72,7 @@ nav:
     - Architecture: developer-guide/architecture.md
     - Platform Abstraction Layer: developer-guide/pal.md
     - Add a Module: developer-guide/add-a-module.md
+    - Use as a Library: developer-guide/library.md
     - API Reference: developer-guide/api.md
     - Deploy: developer-guide/deploy.md
     - Standards and Guidelines: developer-guide/standards.md
