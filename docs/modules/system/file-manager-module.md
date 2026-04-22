@@ -76,6 +76,6 @@ Unit tests in `tests/test_system_utils.cpp`:
 
 ## Source
 
-- [src/modules/system/FileManagerModule.h](../../../src/modules/system/FileManagerModule.h)
-- [src/pal/Pal.h — fs_list, fs_remove, state_dir](../../../src/pal/Pal.h)
-- [tests/test_system_utils.cpp](../../../tests/test_system_utils.cpp)
+- [src/modules/system/FileManagerModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/system/FileManagerModule.h)
+- [src/pal/Pal.h — fs_list, fs_remove, state_dir](https://github.com/ewowi/projectMM/blob/main/src/pal/Pal.h)
+- [tests/test_system_utils.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_system_utils.cpp)

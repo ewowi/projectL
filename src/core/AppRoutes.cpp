@@ -1,0 +1,122 @@
+#include "core/AppRoutes.h"
+#include "core/Logger.h"
+#include "core/ModuleManager.h"
+#include "core/HttpServer.h"
+#include "frontend/frontend_bundle.h"
+#include <ArduinoJson.h>
+#include <cstdio>
+#include <cstring>
+
+void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
+    server.onGetStatic("/", "text/html", FRONTEND_HTML);
+
+    server.onGet("/api/modules", [&mm](const std::string&) {
+        JsonDocument doc;
+        mm.getModulesJson(doc.to<JsonArray>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
+    server.onGet("/api/types", [&mm](const std::string&) {
+        JsonDocument doc;
+        mm.getTypesJson(doc.to<JsonArray>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
+    server.onPost("/api/control", [&mm](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* id  = doc["id"]  | "";
+        const char* key = doc["key"] | "";
+        bool ok = mm.setModuleControl(id, key, doc["value"].as<JsonVariantConst>());
+        return HttpResponse{ok ? 200 : 404, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found"})"};
+    });
+
+    server.onPost("/api/modules", [&mm](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* type     = doc["type"]      | "";
+        const char* id       = doc["id"]        | "";
+        const char* parentId = doc["parent_id"] | "";
+        if (!type[0] || !id[0])
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"type and id required"})"};
+        uint8_t core = doc["core"] | uint8_t(1);
+        bool ok = mm.addModule(type, id,
+                               doc["props"].as<JsonObjectConst>(),
+                               doc["inputs"].as<JsonObjectConst>(),
+                               core, parentId);
+        return HttpResponse{ok ? 201 : 409, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists, unknown type, or invalid parent"})"};
+    });
+
+    server.onDelete("/api/modules/.+", [&mm](const std::string& path) {
+        static const char* prefix = "/api/modules/";
+        std::string id = path.size() > strlen(prefix) ? path.substr(strlen(prefix)) : "";
+        if (id.empty())
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"id required"})"};
+        switch (mm.removeModule(id.c_str())) {
+            case RemoveResult::Ok:
+                return HttpResponse{200, "application/json", R"({"ok":true})"};
+            case RemoveResult::HasChildren:
+                return HttpResponse{409, "application/json", R"({"ok":false,"error":"module has children — remove children first"})"};
+            case RemoveResult::Permanent:
+                return HttpResponse{403, "application/json", R"({"ok":false,"error":"permanent module"})"};
+            default:
+                return HttpResponse{404, "application/json", R"({"ok":false,"error":"not found"})"};
+        }
+    });
+
+    // /api/test: serve deploy/test/test-results.json if present, else live health.
+    // On embedded the file path never exists, so fopen returns null and live health is served.
+    server.onGet("/api/test", [&mm](const std::string&) {
+        FILE* f = fopen("deploy/test/test-results.json", "r");
+        if (f) {
+            fseek(f, 0, SEEK_END); long sz = ftell(f); rewind(f);
+            std::string body(sz, '\0');
+            if (fread(&body[0], 1, sz, f) == (size_t)sz) {
+                fclose(f);
+                return HttpResponse{200, "application/json", body};
+            }
+            fclose(f);
+        }
+        JsonDocument doc;
+        mm.getHealthJson(doc.to<JsonObject>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
+    server.onGet("/api/system", [&mm](const std::string&) {
+        JsonDocument doc;
+        JsonObject root = doc.to<JsonObject>();
+        mm.fillSystemJson(root);
+        mm.getSystemModulesJson(root["modules"].to<JsonArray>());
+        std::string body;
+        serializeJson(doc, body);
+        return HttpResponse{200, "application/json", body};
+    });
+
+    server.onGet("/api/log", [](const std::string&) {
+        char body[32];
+        snprintf(body, sizeof(body), "{\"level\":\"%s\"}", logLevelToString(g_logLevel));
+        return HttpResponse{200, "application/json", std::string(body)};
+    });
+
+    server.onPost("/api/log", [](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* lvStr = doc["level"] | "";
+        LogLevel lv = g_logLevel;
+        if (!logLevelFromString(lvStr, lv))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"unknown level"})"};
+        g_logLevel = lv;
+        return HttpResponse{200, "application/json", R"({"ok":true})"};
+    });
+}

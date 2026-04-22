@@ -39,7 +39,7 @@
 | [Sprint 2](#sprint-2) | Rough ideas + ESP32-P4 target |
 | [Sprint 3](#sprint-3) | PPA accelerated blending (ESP32-S3/P4) |
 | [Sprint 4](#sprint-4) | Windows build + CI + release binary |
-| [Sprint 5](#sprint-5) | projectMM as a domain-independent library (FastLED first use case) |
+| [Sprint 5](#sprint-5) | projectMM as a domain-independent library — **moved to [R4S11](release-04.md#sprint-11)** |
 | [Sprint 6](#sprint-6) | Table control type: structured display for tasks, files, and devices |
 
 ---
@@ -266,166 +266,138 @@ Use it wherever a built binary is invoked.
 
 ## Sprint 5 — projectMM as a Domain-Independent Library {#sprint-5}
 
-> Moved from [Release 4 Sprint 13](release-04.md).
+> **Pulled forward to [Release 4 Sprint 11](release-04.md#sprint-11).** The full scope, design, and Definition of Done live there. This entry is kept as a cross-reference only.
 
 ### Scope
 
-**Goal:** make projectMM importable as a PlatformIO (and CMake) library so downstream projects can add it as a dependency and get WiFi, web UI, WebSocket, system monitoring, module lifecycle, and the pixel pipeline for free, without forking the repo. The primary use case is a FastLED developer who writes one-off scripts and wants to add projectMM to get a ready-made management layer around their effects.
+**Goal:** make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is [FastLED-MM](https://github.com/ewowi/FastLED-MM), which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.
 
-**Background.** `library.json` was added in R4 Sprint 3 so that PlatformIO can resolve projectMM as a library. That is a necessary first step but not sufficient: a library consumer still has no clean entry point, cannot replace the default module registrations with their own, and has no FastLED bridge to connect their existing `leds[]` arrays to the pixel pipeline. This sprint addresses all three gaps.
+**Revised design (after R4S10 experience):**
 
-**Design principle.** projectMM stays domain-agnostic at the core: `Module`, `StatefulModule`, `Scheduler`, `ModuleManager`, PAL, and the pixel pipeline contain no LED-specific logic. The FastLED integration lives in a thin optional adapter layer (`src/adapters/fastled/`) that a consumer can include or ignore. The same adapter pattern applies to future domains (MIDI, servo, audio).
+The key insight from the FastLED-MM bootstrap is that a FastLED consumer does not want or need EffectsLayer, DriverLayer, or the Channel pixel buffer. They write to `CRGB leds[]` directly. projectMM should not impose its internal pipeline on a domain that already has its own. The right abstraction is leaner:
 
----
+- **`ProducerModule`** — a thin base class in `src/core/` that owns or references a pixel buffer. Subclass it to define what "a frame of pixel data" means in your domain (CRGB array, ArtNet buffer, audio samples, servo positions).
+- **`ConsumerModule`** — a thin base class in `src/core/` that reads from a `ProducerModule`. `setInput("producer", &p)` wires them; core assignment routes each to the right FreeRTOS task.
+- **EffectsLayer / DriverLayer** remain in `src/modules/layers/` as the built-in LED pipeline. They become concrete subclasses of `ProducerModule` and `ConsumerModule` respectively — not required by the core.
 
-**Part A — Replaceable module registrations.**
-
-Currently `src/modules/ModuleRegistrations.cpp` contains all `REGISTER_MODULE()` calls and is compiled into the library. A consumer who wants only their own modules would pull in all of projectMM's built-in types too, and cannot override the list without modifying the library source.
-
-Fix: split registrations into two layers:
-
-1. `src/core/CoreRegistrations.cpp` — registers only the infrastructure modules that are always needed: `ModuleManager`, `NetworkModule`, `SystemStatusModule`, `DeviceDiscovery`. Compiled into the `core` static library target.
-2. `src/modules/ModuleRegistrations.cpp` — registers the domain modules (effects, layers, drivers). Kept as a separate compilation unit that a consumer can **replace** by providing their own `ModuleRegistrations.cpp` in their project with `srcFilter` in `library.json` or via CMake `EXCLUDE_FROM_BUILD`.
-
-A consumer project then has:
-
-```cpp
-// my_registrations.cpp
-#include "core/TypeRegistry.h"
-#include "MyFastLEDEffect.h"
-
-void registerModules() {
-    REGISTER_MODULE(MyFastLEDEffect);
-    // only what I need
-}
-```
-
-`main.cpp` calls `registerModules()` before `embeddedSetup()`, so the registry is populated before `ModuleManager` first reads `modulemanager.json`.
+This reopens the decision documented in [architecture.md: ProducerModule/ConsumerModule](../developer-guide/architecture.md#producermodule-consumermodule), with the re-open condition (library packaging sprint) now met.
 
 ---
 
-**Part B — `FastLEDEffect` adapter base class.**
+**Part A — `ProducerModule` and `ConsumerModule` base classes.**
 
-A new header `src/adapters/fastled/FastLEDEffect.h` that bridges projectMM's pixel pipeline with FastLED's `CRGB leds[]` array. Subclassing it gives the FastLED developer a familiar `draw()` method with direct `leds[]` access, while projectMM handles double-buffering, `setup()` / `teardown()`, timing, and UI controls.
+Add to `src/core/`:
 
 ```cpp
-// src/adapters/fastled/FastLEDEffect.h
-#pragma once
-#include <FastLED.h>
-#include "core/StatefulModule.h"
-#include "modules/layers/EffectsLayer.h"
-
-// Base class for FastLED effects integrated into the projectMM pipeline.
-// Subclass this, implement draw(), and register with REGISTER_MODULE.
-// The leds[] array is sized to match the parent EffectsLayer on setup().
-template<uint16_t MAX_LEDS = 256>
-class FastLEDEffect : public StatefulModule {
+// src/core/ProducerModule.h
+class ProducerModule : public StatefulModule {
 public:
-    const char* category() const override { return "effect"; }
+    // Subclasses call this in setup() to declare their pixel buffer type.
+    // buf: pointer to the pixel data, len: number of elements, elemSize: sizeof one element.
+    void declareBuffer(void* buf, size_t len, size_t elemSize);
 
-    void setInput(const char* key, Module* src) override {
-        if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<EffectsLayer*>(src);
-    }
-
-    void setup() override {
-        numLeds_ = layer_ ? layer_->width() * layer_->height() * layer_->depth()
-                          : MAX_LEDS;
-        if (numLeds_ > MAX_LEDS) numLeds_ = MAX_LEDS;
-        FastLED.clear();
-    }
-
-    void loop() override {
-        if (!layer_) return;
-        draw();
-        Channel* ch = layer_->acquireWriteBuffer();
-        for (uint16_t i = 0; i < numLeds_; ++i) {
-            ch->pixels[i].r = leds[i].r;
-            ch->pixels[i].g = leds[i].g;
-            ch->pixels[i].b = leds[i].b;
-        }
-    }
-
-    void teardown() override { numLeds_ = 0; }
-
-protected:
-    virtual void draw() = 0;
-
-    CRGB      leds[MAX_LEDS];
-    uint16_t  numLeds_ = 0;
+    void* bufferPtr()  const { return buf_; }
+    size_t bufferLen() const { return len_; }
 
 private:
-    EffectsLayer* layer_ = nullptr;
+    void* buf_  = nullptr;
+    size_t len_ = 0;
+};
+
+// src/core/ConsumerModule.h
+class ConsumerModule : public StatefulModule {
+public:
+    void setInput(const char* key, Module* m) override {
+        if (strcmp(key, "producer") == 0)
+            producer_ = static_cast<ProducerModule*>(m);
+    }
+protected:
+    ProducerModule* producer_ = nullptr;
 };
 ```
 
-Key decisions:
-- `MAX_LEDS` template parameter keeps the `leds[]` array on the stack (no heap allocation in `loop()`).
-- The copy from `leds[]` to the pixel buffer happens once per `loop()` call (after `draw()` returns).
-- `EffectsLayer::publish()` is called by `EffectsLayer::runLoop()` after all children finish — the adapter does not call it directly.
+`EffectsLayer` and `DriverLayer` are updated to subclass these. No other module logic changes.
 
 ---
 
-**Part C — Example project: `examples/fastled_rainbow/`.**
+**Part B — Replaceable module registrations.**
 
-A minimal self-contained PlatformIO project demonstrating the full integration:
+Split `src/modules/ModuleRegistrations.cpp` into:
 
-```
-examples/fastled_rainbow/
-  platformio.ini        — depends on projectMM (local path or registry) + FastLED
-  src/
-    main.cpp            — calls embeddedSetup() / embeddedLoop(); no other setup
-    MyRainbowEffect.h   — subclasses FastLEDEffect, implements draw() with fill_rainbow
-    ModuleRegistrations.cpp  — registers only MyRainbowEffect + infrastructure
-    modulemanager.json  — pre-wired pipeline
+1. `src/core/CoreRegistrations.cpp` — infrastructure-only: `NetworkModule`, `SystemStatusModule`, `DeviceDiscoveryModule`. Always compiled into the library.
+2. `src/modules/ModuleRegistrations.cpp` — LED domain modules (effects, layers, drivers). Excluded from the library build via `library.json` `srcFilter`. Consumers provide their own.
+
+FastLED-MM's `main.cpp` then has:
+
+```cpp
+REGISTER_MODULE(WaveRainbow2DEffect)
+REGISTER_MODULE(FastLEDDriverModule)
+// No SineEffect, EffectsLayer, DriverLayer, GridLayout pulled in.
 ```
 
 ---
 
-**Part D — `library.json` and `CMakeLists.txt` library target.**
+**Part C — `embeddedSetup()` helper (prerequisite: R4S10 Part B).**
 
-Extend `library.json` to expose only the public headers (no `src/main.cpp`, no `src/modules/ModuleRegistrations.cpp`):
+If R4S10 Part B landed, `pal::embeddedSetup()` is already available. This part validates it works from a library consumer's context and documents it in `library.md`.
+
+If R4S10 Part B did not land, scope it here.
+
+---
+
+**Part D — `library.json` and `CMakeLists.txt` updates.**
+
+Update `library.json` to exclude both `main.cpp` and `ModuleRegistrations.cpp`:
 
 ```json
-{
-  "name": "projectMM",
-  "version": "1.3.0",
-  "frameworks": "arduino",
-  "platforms": "espressif32",
-  "build": {
-    "srcDir": "src",
-    "srcFilter": ["+<**/*>", "-<main.cpp>", "-<modules/ModuleRegistrations.cpp>"]
-  },
-  "dependencies": {
-    "bblanchon/ArduinoJson": "^7",
-    "ESP32Async/ESPAsyncWebServer": "3.10.3"
-  }
+"build": {
+  "srcDir": "src",
+  "srcFilter": ["+<**/*>", "-<main.cpp>", "-<modules/ModuleRegistrations.cpp>"]
 }
 ```
 
-For CMake (PC / Raspberry Pi): add a `projectMMLib` CMake target that excludes `ModuleRegistrations.cpp` and `main.cpp`.
+Add a `projectMMLib` CMake target that excludes the same files for PC/Raspberry Pi consumers.
 
 ---
 
-**Part E — Documentation.**
+**Part E — FastLED-MM integration test.**
+
+In the [FastLED-MM repo](https://github.com/ewowi/FastLED-MM), update to use `ProducerModule` / `ConsumerModule`:
+
+- `WaveRainbow2DEffect` extends `ProducerModule`; calls `declareBuffer(flm_leds, FLM_NUM_LEDS, sizeof(CRGB))` in setup.
+- `FastLEDDriverModule` extends `ConsumerModule`; reads `producer_->bufferPtr()` in loop if needed (or keeps the shared array as-is for simplicity).
+
+Verify the FastLED-MM project builds cleanly after the projectMM changes.
+
+---
+
+**Part F — Documentation.**
 
 Update `docs/developer-guide/library.md`:
 
-- Step-by-step guide: add the dependency, write a `ModuleRegistrations.cpp`, write an effect, wire a pipeline.
-- FastLED quick-start: reproduce the `examples/fastled_rainbow/` walkthrough.
-- Domain-independence note: the adapter pattern (`src/adapters/`) is how any third-party library plugs in.
-- API stability policy: `src/core/` headers are the stable public API.
+- `ProducerModule` / `ConsumerModule` API.
+- How to provide a custom `ModuleRegistrations.cpp`.
+- FastLED-MM as the worked example.
+- Domain-independence principle: `src/core/` is stable public API; `src/modules/` is the built-in LED domain, which consumers can replace.
 
 ---
 
 **Definition of Done:**
 
-- `library.json` excludes `ModuleRegistrations.cpp`; a consumer project that provides its own compiles without duplicate-symbol errors
-- `FastLEDEffect<N>` base class header-only, no FastLED-specific code in `src/core/`
-- `examples/fastled_rainbow/` builds cleanly on `esp32dev` with `pio run`
-- FastLED rainbow effect runs end-to-end on hardware: pixels visible in the web UI preview
-- `docs/developer-guide/library.md` covers all four steps
-- No changes to any existing tests; new integration test verifies `FastLEDEffect` copy loop is correct
+- `ProducerModule` and `ConsumerModule` in `src/core/`; `EffectsLayer` + `DriverLayer` subclass them; all existing tests pass
+- `library.json` excludes `ModuleRegistrations.cpp`; a consumer providing their own compiles without duplicate-symbol errors
+- FastLED-MM builds with the updated projectMM and the two new base classes
+- `docs/developer-guide/library.md` updated with ProducerModule/ConsumerModule API
+- No LED-specific types in `src/core/`
+
+### Backlog seeded by this sprint
+
+| Item | Where |
+|------|-------|
+| Audio module: `StatefulModule` that reads microphone data and publishes float values to KvStore; assignable to its own FreeRTOS task | R6 or FastLED-MM repo |
+| FastLED Channels API support in `FastLEDDriverModule` (multi-strip, per-strip GPIO via new FastLED `fl::Channel`) | FastLED-MM repo |
+| FastLED-MM WiFi STA: connect to home network instead of AP-only | FastLED-MM repo |
+| MIDI adapter module: ConsumerModule that maps CRGB pixel data to MIDI note velocities | Future release |
 
 ### Result
 

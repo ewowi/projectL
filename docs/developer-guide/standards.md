@@ -157,7 +157,7 @@ The PR description should note the agent and sprint context (e.g. "Generated wit
 
 ### CodeRabbit
 
-CodeRabbit performs automated PR review. Configuration lives in [`.coderabbit.yaml`](../../.coderabbit.yaml) at the repo root.
+CodeRabbit performs automated PR review. Configuration lives in [`.coderabbit.yaml`](https://github.com/ewowi/projectMM/blob/main/.coderabbit.yaml) at the repo root.
 
 Key review rules encoded in `.coderabbit.yaml`:
 
