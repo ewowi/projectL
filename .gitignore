@@ -12,3 +12,6 @@ deploy/__pycache__/
 
 # LittleFS state files (gitignored; data/state/sta1.json holds WiFi credentials).
 data/state/
+
+misc/src
+misc/gifs

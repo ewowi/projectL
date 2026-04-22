@@ -1,6 +1,6 @@
-# Release 4 — Platform, Performance, and Networking
+# Release 4 — Platform, Networking, and Library Foundation
 
-> **Theme:** Release 3 validated the pixel pipeline. Release 4 makes it production-ready: PSRAM-backed pixel buffers, true dual-core dispatch, Art-Net networking, a smarter module-creation UI, Game of Life effect, optional system modules, and a round of tech-debt revisits across the codebase.
+> **Theme:** Release 3 validated the pixel pipeline. Release 4 makes it production-ready and opens it to external consumers. PSRAM-backed pixel buffers, true dual-core dispatch, and per-module timing bring performance visibility. Device discovery and Art-Net networking connect nodes. The PAL abstraction eliminates all `#ifdef ARDUINO` from module code. A smarter module-creation UI, five new effects, and optional system utilities extend the runtime. Capping it off: the FastLED-MM bootstrap and ProducerModule/ConsumerModule base classes make projectMM a clean, domain-independent library. 261 unit tests, three build targets, and a full CI pipeline.
 
 ---
 
@@ -849,6 +849,39 @@ Update or create `docs/developer-guide/library.md`:
 **FastLED-MM requires platformio.ini to mirror projectMM's platform settings.** Three fixes were needed before the integration build passed: (1) pin to `pioarduino espressif32 55.03.37` (the default `espressif32` latest uses a different FreeRTOS struct layout with `TaskStatus_t` missing `xCoreID`, and an older GCC that rejects C++17 aggregate init with default members); (2) add `-DBUILD_TARGET=\"$PIOENV\"` (required by `Pal.h`'s `platform_version()` string); (3) add `lib_compat_mode = strict` (avoids silent dependency resolution surprises). Use `~/.platformio/penv/bin/pio` (PlatformIO's own venv), not the system Homebrew `pio`; the system binary has an outdated `fatfs` Python package that fails with `cannot import name 'create_extended_partition'`.
 
 **Seeds Sprint 12 (R5S2):** The library boundary is now clean. The next step is `EffectsLayer` migration: deciding whether it eventually exposes a `ProducerModule`-compatible interface, or whether the LED pipeline stays separate from the domain-independent contract forever.
+
+### Post-delivery hardening
+
+After the initial Sprint 11 delivery, a round of fixes and enhancements landed on the Release02 branch to stabilise the library boundary and the FastLED-MM consumer.
+
+**AppSetup API extensions (`865eaaa`, `55cf93d`, `64e7e78`):**
+
+- `pal::ensureNetworkModules(mm)` exposed as a public utility so downstream consumers can call it directly, not only from inside `embeddedSetup`.
+- `pal::hasModuleType(mm, type)` inline helper: scans `getModulesJson()` and returns true if a module of the given type is already registered. Prevents double-registration on reboot when state files exist.
+- `firstBootFn(ModuleManager&)` optional callback added to `pal::embeddedSetup()`. Called once after `ensureNetworkModules` when state files are absent. FastLED-MM uses it to register `WaveRainbow2DEffect` and `FastLEDDriverModule` on first boot without hardcoding anything in AppSetup itself.
+
+**FastLED-MM WiFi integration (`bb2cf78`, `cf5868b`, `b3e7a68`):**
+
+- WIFI_LOLIN_FIX extended to `WifiAp.h`: `WiFi.mode(WIFI_AP_STA)` + `WiFi.setTxPower(WIFI_POWER_8_5dBm)` before `softAP()` on Lolin ESP32-S3. Without these, the AP broadcasts but cannot be joined.
+- 30fps cap via `FastLED.setMaxRefreshRate(30)` added to `FastLEDDriverModule`. At 90fps the WS2812B RMT peripheral occupies ~70% of ESP32-S3 radio time, starving the WiFi beacon scheduler and making the AP invisible. Capping to 30fps reduces radio occupation to ~23%.
+- `WaveRainbow2DEffect::category()` changed from `"effect"` to `"source"`. The frontend `CHILD_ONLY_CATEGORIES` list blocks "effect" modules from appearing at the top-level module list and add-dropdown; "source" is unrestricted.
+
+**ModuleManager crash fix (`db4113a`):**
+
+- Double-registration of a module type (e.g. loading a state file that already contains a type registered in `CoreRegistrations.cpp`) caused a crash at TypeRegistry lookup. Fixed with a guard in `ModuleManager::loadModules()`.
+
+**CI pipeline hardening (`8fbd033`, `dd0721e`, `41b3653`, `ec855c8`):**
+
+- `Pal.h`: `WiFiUDP.h` include moved into the UDP section so CI builds (which include Pal.h without the full Arduino WiFi stack) no longer fail on the header.
+- `platformio.ini` (CI env): `WiFi` added to `lib_deps` so the ESP32 CI compile finds WiFi headers for coverage builds.
+- `.github/workflows/ci.yml`: `contents: write` permission added to the docs deploy job; `gh-pages` push was silently failing without it.
+- Python CI pin, branch glob fixes, and code-safety warnings addressed from CodeRabbit review.
+
+**Documentation (`fc7cd23`):**
+
+- `docs/user-guide/faq.md`: Docker/PC deployment, external libraries, platform support — sourced from reviewer questions.
+- `docs/developer-guide/faq.md`: PAL threading gaps, `yield()` naming, semaphore scope, `vTaskDelayUntil`, OS handle abstraction, Windows paths.
+- `mkdocs.yml` nav updated for both FAQ pages.
 
 ---
 

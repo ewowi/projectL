@@ -8,17 +8,17 @@ The entry domain is light control — LEDs and other light sources, driven direc
 
 **Full docs:** [projectMM](https://ewowi.github.io/projectMM)
 
-![projectMM v1.3.0 — pixel pipeline, MoonLight effects, 3D WebGL preview, Python CI pipeline](docs/assets/screenshot-v1.2.0.gif)
+![projectMM v1.4.0](assets/screenshot-v1.4.0.gif)
 
 ## Documentation
 
-| Document | What it covers |
+| Section | What it covers |
 |---|---|
-| [architecture.md](architecture.md) | Components, boundaries, concurrency model, state persistence, platform targets |
-| [design.md](design.md) | Module lifecycle, naming, JSON UI description, frontend approach, backend language |
-| [implementation.md](implementation.md) | Build system, platform abstraction layer, ESP-IDF vs Arduino, third-party libraries, testing, CI/CD |
-| [standards-and-guidelines.md](standards-and-guidelines.md) | Coding standards, anti-debt checklist, testing rules, AI workflow, contribution workflow |
-| [development/](development/index.md) | Development history: process, backlog, and release documents |
+| [Why projectMM?](https://ewowi.github.io/projectMM/why-project-mm/) | Motivation, lineage from WLED and MoonLight, and what the clean module abstraction makes possible |
+| [User Guide](https://ewowi.github.io/projectMM/user-guide.md) | Getting started, UI reference, module catalogue, testing, and FAQ |
+| [Status](https://ewowi.github.io/projectMM/status.md) | Latest deploy summary and unit test results across all build targets |
+| [Developer Guide](https://ewowi.github.io/projectMM/developer-guide.md) | Architecture, PAL, adding modules, testing, standards, API reference, and library packaging |
+| [Development](https://ewowi.github.io/projectMM/development/index.md) | Sprint history, retrospectives, backlog, and release documents |
 
 ---
 

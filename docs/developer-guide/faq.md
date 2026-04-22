@@ -1,6 +1,6 @@
 # Developer FAQ
 
-Questions raised by contributors and early reviewers about design decisions and known gaps.
+Questions raised by contributors and early reviewers about design decisions and known gaps. For end-user questions (deployment, hardware, platform support), see the [User FAQ](../user-guide/faq.md).
 
 ---
 

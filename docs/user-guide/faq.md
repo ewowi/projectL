@@ -1,5 +1,7 @@
 # Frequently Asked Questions
 
+Looking for design and implementation questions? See the [Developer FAQ](../developer-guide/faq.md).
+
 ---
 
 ## Does the PC build need Docker or containerisation?
