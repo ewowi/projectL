@@ -1,4 +1,4 @@
-# Deploy Summary — 2026-04-22 10:09
+# Deploy Summary — 2026-04-22 10:26
 
 | Device | Type | Build | Flash | Run | Live |
 |---|---|---|---|---|---|
@@ -8,13 +8,13 @@
 
 ## Unit Tests
 
-✅ **254/254 passed** — see [full test-results](test-results.md)
+✅ **261/261 passed** — see [full test-results](test-results.md)
 
 | Level | Count |
 |-------|-------|
 | `smoke` | 13 |
 | `format` | 37 |
-| `behavioral` | 176 |
+| `behavioral` | 183 |
 | `integration` | 28 |
 
 ## Live System Tests

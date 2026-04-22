@@ -76,6 +76,7 @@ target_compile_definitions(core PUBLIC BUILD_TARGET="PC")
 add_executable(projectMM
     src/main.cpp
     src/core/AppRoutes.cpp
+    src/core/CoreRegistrations.cpp
     src/modules/ModuleRegistrations.cpp
 )
 target_link_libraries(projectMM PRIVATE core httplib)

@@ -1,13 +1,13 @@
 {
   "host": "http://localhost:80",
-  "timestamp": "2026-04-22T10:07:04",
+  "timestamp": "2026-04-22T10:24:06",
   "device": {
     "host": "http://localhost:80",
     "ip": "localhost",
     "mac": "00:00:00:00:00:00",
     "firmware_version": "1.3.0",
     "build_date": "2026-04-22",
-    "build_time": "08:03:54",
+    "build_time": "08:21:37",
     "platform_version": "PC (PC)",
     "chip_model": ""
   },
@@ -108,12 +108,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=2645527"
+          "detail": "fps=2642956"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=342841"
+          "detail": "fps=336354"
         },
         {
           "status": "PASS",
@@ -133,7 +133,7 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=37196"
+          "detail": "checksum=37487"
         }
       ]
     },
@@ -168,22 +168,22 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=3746080"
+          "detail": "fps=3138091"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 49839}"
+          "detail": "{'bpm': 30, 'beat': 2195}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=38486"
+          "detail": "checksum=36558"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=2137185"
+          "detail": "fps=1987790"
         }
       ]
     },
@@ -208,12 +208,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=17822"
+          "detail": "checksum=17301"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=38486 after=17822"
+          "detail": "before=36558 after=17301"
         },
         {
           "status": "PASS",
@@ -233,12 +233,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=41146"
+          "detail": "checksum=36312"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=17822 after=41146"
+          "detail": "before=17301 after=36312"
         },
         {
           "status": "PASS",
@@ -323,12 +323,12 @@
         {
           "status": "PASS",
           "description": "artout sent packets",
-          "detail": "packets_tx=30990"
+          "detail": "packets_tx=25710"
         },
         {
           "status": "PASS",
           "description": "artin received packets (broadcast loopback)",
-          "detail": "packets_rx=5011"
+          "detail": "packets_rx=4097"
         }
       ]
     }

@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**254 total | 254 passed | 0 failed** — *2026-04-22 10:04*
+**261 total | 261 passed | 0 failed** — *2026-04-22 10:21*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 37 | string or schema format checks |
-| `behavioral` | 178 | actual module behavior: output, state, counts |
+| `behavioral` | 185 | actual module behavior: output, state, counts |
 | `integration` | 28 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -270,6 +270,18 @@
 - ✅ `integration` Preview pipeline - non-zero output after 50 ticks
 - ✅ `integration` Preview pipeline - checksum varies across ticks
 - ✅ `integration` Preview pipeline - PreviewModule listed with fps>0 via HTTP
+
+## test_producer_consumer.cpp
+
+✅ **7/7 passed** — `test_producer_consumer.cpp`
+
+- ✅ `behavioral` buffer is null before setup
+- ✅ `behavioral` declareBuffer registers pointer, length and elemSize
+- ✅ `behavioral` bufferPtr gives read access to the underlying array
+- ✅ `behavioral` producer_ is null before wiring
+- ✅ `behavioral` setInput('producer', ...) wires the producer
+- ✅ `behavioral` setInput ignores unknown keys
+- ✅ `behavioral` consumer reads producer buffer after wiring
 
 ## Scheduler
 

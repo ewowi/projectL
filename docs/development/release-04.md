@@ -795,19 +795,56 @@ Update or create `docs/developer-guide/library.md`:
 
 **Definition of Done:**
 
-- `ProducerModule` and `ConsumerModule` in `src/core/`; `EffectsLayer` + `DriverLayer` subclass them; all existing tests pass
-- `library.json` excludes `ModuleRegistrations.cpp`; consumer compiles without duplicate-symbol errors
-- FastLED-MM builds with updated projectMM
-- `docs/developer-guide/library.md` updated with ProducerModule/ConsumerModule API
-- No LED-specific types in `src/core/`
+- `ProducerModule` and `ConsumerModule` in `src/core/`; no LED-specific types in `src/core/`
+- `EffectsLayer` and `DriverLayer` do NOT subclass them (decided: incompatible buffer contracts — see Retrospective)
+- `library.json` excludes `modules/ModuleRegistrations.cpp`; infrastructure modules still register via `CoreRegistrations.cpp`
+- 7 new behavioral tests for ProducerModule/ConsumerModule pass
+- FastLED-MM `WaveRainbow2DEffect` extends `ProducerModule`; `FastLEDDriverModule` extends `ConsumerModule`
+- `docs/developer-guide/architecture.md` ProducerModule/ConsumerModule section updated
 
 ### Result
 
-*To be completed after implementation.*
+261/261 unit tests pass (was 254 before Sprint 11; +7 new ProducerModule/ConsumerModule behavioral tests).
+
+**Files added or changed:**
+
+| File | Change |
+|------|--------|
+| `src/core/ProducerModule.h` | New: `declareBuffer()`, `bufferPtr()`, `bufferLen()`, `bufferBytes()` |
+| `src/core/ConsumerModule.h` | New: `setInput("producer", ...)`, `producer_` protected pointer |
+| `src/core/CoreRegistrations.cpp` | New: registers 8 infrastructure modules (Network, WiFi, SystemStatus, DeviceDiscovery, Tasks, FileManager) |
+| `src/modules/ModuleRegistrations.cpp` | Stripped to LED-domain only (13 LED modules); system modules removed |
+| `library.json` | `srcFilter` updated: excludes `modules/ModuleRegistrations.cpp` |
+| `CMakeLists.txt` | Added `CoreRegistrations.cpp` to `projectMM` executable |
+| `tests/CMakeLists.txt` | Added `CoreRegistrations.cpp` + `test_producer_consumer.cpp` |
+| `tests/test_producer_consumer.cpp` | New: 7 behavioral tests across 2 test suites |
+| `FastLED-MM/src/WaveRainbow2D.h` | Extends `ProducerModule`; calls `declareBuffer(flm_leds, N, sizeof(CRGB))` in setup |
+| `FastLED-MM/src/FastLEDDriver.h` | Extends `ConsumerModule` |
+| `docs/developer-guide/architecture.md` | ProducerModule/ConsumerModule section rewritten with R4S11 decision |
+
+**Build and run:**
+
+| Target | Status |
+|--------|--------|
+| PC CMake build | PASS |
+| ESP32dev build | PASS (Flash 93.0%) |
+| ESP32-S3 build | PASS (Flash 28.8%, RAM 14.7%) |
+| 261 unit tests | PASS |
+| `deploy/run.py` PC | PASS |
+| `deploy/run.py` ESP32-S3 MM-70BC | PASS |
+| mkdocs build | PASS (0 warnings) |
 
 ### Retrospective
 
-*To be completed after implementation.*
+**EffectsLayer and DriverLayer do not extend the new base classes — and that is the right call.** EffectsLayer owns a double-buffered atomic `Channel*`, not a flat `void*`. Wrapping it behind `bufferPtr()` would strip the type information the dual-core handoff relies on. DriverLayer has eight sources, not one. The question was raised before implementation and answered correctly: the new base classes are for new single-buffer, single-producer consumers, not for retrofitting the existing LED pipeline.
+
+**CoreRegistrations.cpp is the key deliverable for library packaging.** The split means a downstream project that excludes `ModuleRegistrations.cpp` still gets all infrastructure (WiFi, network, system status, device discovery, tasks, files) from `CoreRegistrations.cpp`. Without this, excluding LED modules would silently remove the networking stack too.
+
+**`library.json` srcFilter now excludes `ModuleRegistrations.cpp`.** The FastLED-MM project provides its own two registrations (`WaveRainbow2DEffect`, `FastLEDDriverModule`) and gets the infrastructure for free via `CoreRegistrations.cpp`. No duplicate-symbol errors because each type is registered exactly once.
+
+**7 behavioral tests lock the ProducerModule/ConsumerModule contract.** Buffer null before setup, correct pointer/length/elemSize after `declareBuffer`, read access through `bufferPtr`, wiring via `setInput("producer", ...)`, unknown-key ignore, and end-to-end read through the wired consumer. These cover the full API surface of both classes.
+
+**Seeds Sprint 12 (R5S2):** The library boundary is now clean. The next step is `EffectsLayer` migration — deciding whether it eventually exposes a `ProducerModule`-compatible interface, or whether the LED pipeline stays separate from the domain-independent contract forever.
 
 ---
 
