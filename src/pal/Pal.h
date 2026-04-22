@@ -23,6 +23,10 @@
 #  include <freertos/task.h>
 #  include <freertos/semphr.h>
 #  include <Arduino.h>
+// cbuf.h must be included before namespace pal opens; WiFiUDP.h (included later
+// inside the namespace) transitively includes cbuf.h, which would put cbuf in
+// pal::cbuf and break ESPAsyncWebServer's WebResponseImpl.h that expects ::cbuf.
+#  include <cbuf.h>
 #elif defined(IDF_VER)
 #  include <esp_timer.h>
 #  include <esp_heap_caps.h>

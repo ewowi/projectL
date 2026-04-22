@@ -159,6 +159,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **FastLED integration** — required by WS2812Driver (see above). ESP-IDF vs Arduino framework question affects this.
   *When:* WS2812Driver is picked up.
 
+- **ESP32 CI build: WiFiUDP.h not found.** The ESP32 CI job fails with `WiFiUDP.h: No such file or directory` on core files (ModuleManager.cpp etc.). Multiple fixes attempted: `lib_deps = WiFi` in platformio.ini, moving `#include <WiFiUDP.h>` from the global ARDUINO block to the UDP implementation section in Pal.h. Neither resolved it. Root cause likely involves how PlatformIO's library scanner resolves transitive includes from project headers vs. library headers.
+  *When:* someone can reproduce the failure locally with PlatformIO and trace the exact scanner path.
+
 - **rPi and Linux/Windows builds in CI.**
   *When:* a rPi CI runner is available.
 
