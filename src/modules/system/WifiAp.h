@@ -62,9 +62,9 @@ public:
     void healthReport(char* buf, size_t len) const override {
         const char* ssid = meta()["ssid"] | "";
         if (ssid[0])
-            snprintf(buf, len, "ap=%s ssid=%s", status_, ssid);
+            snprintf(buf, len, "ap=%s ssid=%s pwr=%.1f", status_, ssid, pal::wifi_tx_power_dbm());
         else
-            snprintf(buf, len, "ap=%s", status_);
+            snprintf(buf, len, "ap=%s pwr=%.1f", status_, pal::wifi_tx_power_dbm());
     }
 
     size_t classSize() const override { return sizeof(*this); }
@@ -88,12 +88,6 @@ private:
             snprintf(autoSsid, sizeof(autoSsid), "MM-%02X%02X", mac[4], mac[5]);
             ssid = autoSsid;
         }
-#ifdef WIFI_LOLIN_FIX
-        // Lolin S3: explicit mode + reduced TX power are required for the AP
-        // to broadcast and appear in scan results on nearby devices.
-        WiFi.mode(WIFI_AP_STA);
-        WiFi.setTxPower(WIFI_POWER_8_5dBm);
-#endif
         WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
                           IPAddress(4, 3, 2, 1),
                           IPAddress(255, 255, 255, 0));
@@ -104,6 +98,11 @@ private:
                               nullptr
 #endif
                               );
+#ifdef WIFI_LOLIN_FIX
+        // softAP() resets TX power to the driver default (80 = 20 dBm).
+        // setTxPower must come after softAP() to actually take effect.
+        WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
         strncpy(status_, ok ? "active" : "failed", sizeof(status_) - 1);
         meta()["ssid"] = ssid;
 #else

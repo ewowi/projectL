@@ -561,6 +561,17 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
 
 #endif  // UDP platform switch
 
+// --- WiFi diagnostics --------------------------------------------------------
+// Returns the current TX power in dBm. Arduino: from WiFi driver (units of 0.25 dBm).
+// PC/IDF: returns 0.
+inline float wifi_tx_power_dbm() {
+#if defined(ARDUINO)
+    return WiFi.getTxPower() / 4.0f;
+#else
+    return 0.0f;
+#endif
+}
+
 inline const char* platform_version() {
 #if defined(ARDUINO)
     return "arduino-esp32 "

@@ -8,16 +8,19 @@ The entry domain is light control — LEDs and other light sources, driven direc
 
 **Full docs:** [projectMM](https://ewowi.github.io/projectMM)
 
-![projectMM v1.4.0](assets/screenshot-v1.4.0.gif)
+<figure style="margin:1rem 0; text-align:center">
+  <img src="docs/assets/screenshot-v1.4.0.gif" alt="projectMM v1.4.0" style="max-width:300px; width:50%">
+  <figcaption>MoonLight running on a browser</figcaption>
+</figure>
 
 ## Documentation
 
 | Section | What it covers |
 |---|---|
 | [Why projectMM?](https://ewowi.github.io/projectMM/why-project-mm/) | Motivation, lineage from WLED and MoonLight, and what the clean module abstraction makes possible |
-| [User Guide](https://ewowi.github.io/projectMM/user-guide.md) | Getting started, UI reference, module catalogue, testing, and FAQ |
-| [Status](https://ewowi.github.io/projectMM/status.md) | Latest deploy summary and unit test results across all build targets |
-| [Developer Guide](https://ewowi.github.io/projectMM/developer-guide.md) | Architecture, PAL, adding modules, testing, standards, API reference, and library packaging |
+| [User Guide](https://ewowi.github.io/projectMM/user-guide/getting-started/) | Getting started, UI reference, module catalogue, testing, and FAQ |
+| [Status](https://ewowi.github.io/projectMM/status/deploy-summary/) | Latest deploy summary and unit test results across all build targets |
+| [Developer Guide](https://ewowi.github.io/projectMM/developer-guide/architecture/) | Architecture, PAL, adding modules, testing, standards, API reference, and library packaging |
 | [Development](https://ewowi.github.io/projectMM/development/index.md) | Sprint history, retrospectives, backlog, and release documents |
 
 ---

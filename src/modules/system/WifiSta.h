@@ -68,9 +68,9 @@ public:
 
     void healthReport(char* buf, size_t len) const override {
         if (ip_address_[0])
-            snprintf(buf, len, "sta=%s ssid=%s ip=%s", status_, ssid_, ip_address_);
+            snprintf(buf, len, "sta=%s ssid=%s ip=%s pwr=%.1f", status_, ssid_, ip_address_, pal::wifi_tx_power_dbm());
         else
-            snprintf(buf, len, "sta=%s ssid=%s", status_, ssid_);
+            snprintf(buf, len, "sta=%s ssid=%s pwr=%.1f", status_, ssid_, pal::wifi_tx_power_dbm());
     }
 
     size_t classSize() const override { return sizeof(*this); }
@@ -101,12 +101,12 @@ private:
         LOG_SETUP("[WifiSta] starting connect ssid=%s\n", ssid_);
         // enableSTA preserves any running AP (mode |= STA); WiFi.mode(WIFI_STA) would kill it.
         WiFi.enableSTA(true);
-#ifdef WIFI_LOLIN_FIX
-        WiFi.disconnect(false);  // Lolin S3: drop STA connection without powering WiFi off
-        delay(100);
-        WiFi.setTxPower(WIFI_POWER_8_5dBm);  // Lolin S3: reduce TX power to stabilise connection
-#endif
         WiFi.begin(ssid_, password_);
+#ifdef WIFI_LOLIN_FIX
+        // WiFi.begin() resets TX power to the driver default.
+        // setTxPower must come after begin() to actually take effect.
+        WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
         connecting_   = true;
         connectStart_ = millis();
         strncpy(status_, "connecting...", sizeof(status_) - 1);
