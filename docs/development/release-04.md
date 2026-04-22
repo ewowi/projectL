@@ -820,6 +820,7 @@ Update or create `docs/developer-guide/library.md`:
 | `tests/test_producer_consumer.cpp` | New: 7 behavioral tests across 2 test suites |
 | `FastLED-MM/src/WaveRainbow2D.h` | Extends `ProducerModule`; calls `declareBuffer(flm_leds, N, sizeof(CRGB))` in setup |
 | `FastLED-MM/src/FastLEDDriver.h` | Extends `ConsumerModule` |
+| `FastLED-MM/platformio.ini` | Platform pinned to pioarduino 55.03.37; added `BUILD_TARGET` and `lib_compat_mode = strict` to match projectMM |
 | `docs/developer-guide/architecture.md` | ProducerModule/ConsumerModule section rewritten with R4S11 decision |
 
 **Build and run:**
@@ -833,6 +834,7 @@ Update or create `docs/developer-guide/library.md`:
 | `deploy/run.py` PC | PASS |
 | `deploy/run.py` ESP32-S3 MM-70BC | PASS |
 | mkdocs build | PASS (0 warnings) |
+| FastLED-MM ESP32-S3 build (PlatformIO) | PASS (Flash 47.6%, RAM 16.1%) |
 
 ### Retrospective
 
@@ -843,6 +845,8 @@ Update or create `docs/developer-guide/library.md`:
 **`library.json` srcFilter now excludes `ModuleRegistrations.cpp`.** The FastLED-MM project provides its own two registrations (`WaveRainbow2DEffect`, `FastLEDDriverModule`) and gets the infrastructure for free via `CoreRegistrations.cpp`. No duplicate-symbol errors because each type is registered exactly once.
 
 **7 behavioral tests lock the ProducerModule/ConsumerModule contract.** Buffer null before setup, correct pointer/length/elemSize after `declareBuffer`, read access through `bufferPtr`, wiring via `setInput("producer", ...)`, unknown-key ignore, and end-to-end read through the wired consumer. These cover the full API surface of both classes.
+
+**FastLED-MM requires platformio.ini to mirror projectMM's platform settings.** Three fixes were needed before the integration build passed: (1) pin to `pioarduino espressif32 55.03.37` — the default `espressif32` latest uses a different FreeRTOS struct layout (`TaskStatus_t` missing `xCoreID`) and an older GCC that rejects C++17 aggregate init with default members; (2) add `-DBUILD_TARGET=\"$PIOENV\"` — required by `Pal.h`'s `platform_version()` string; (3) add `lib_compat_mode = strict` — avoids silent dependency resolution surprises. Use `~/.platformio/penv/bin/pio` (PlatformIO's own venv), not the system Homebrew `pio`; the system binary has an outdated `fatfs` Python package that fails with `cannot import name 'create_extended_partition'`.
 
 **Seeds Sprint 12 (R5S2):** The library boundary is now clean. The next step is `EffectsLayer` migration — deciding whether it eventually exposes a `ProducerModule`-compatible interface, or whether the LED pipeline stays separate from the domain-independent contract forever.
 

@@ -77,7 +77,19 @@ jobs:
           python-version: '3.x'
 
       - name: Install PlatformIO
-        run: pip install platformio
+        # Pin to PlatformIO 6.x — PlatformIO 7 introduced breaking changes to the
+        # SCons pre-script API used by inject_build_info.py and changed build output
+        # formatting relied on by esp32_footprint.py.
+        run: pip install "platformio<7"
+
+      # Cache the PlatformIO toolchain packages. The platform ZIP URL is the cache
+      # key discriminator — changing the platform version in platformio.ini busts it.
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('platformio.ini') }}
+          restore-keys: platformio-
 
       # Restore the most recent footprint baseline written by any previous run.
       # The unique run-id key ensures we always write a fresh entry; restore-keys
@@ -90,14 +102,18 @@ jobs:
           restore-keys: esp32-footprint-
 
       - name: Build esp32dev
+        shell: bash
         run: |
+          set -o pipefail
           mkdir -p deploy/build/esp32
           platformio run -e esp32dev 2>&1 | tee deploy/build/esp32/build-esp32dev.log
 
       # Build the S3 variant on release branches so both .bin files are available.
       - name: Build esp32s3_n16r8 (release)
         if: contains(github.ref_name, 'release')
+        shell: bash
         run: |
+          set -o pipefail
           platformio run -e esp32s3_n16r8 2>&1 | tee deploy/build/esp32/build-esp32s3.log
 
       - name: Footprint report
