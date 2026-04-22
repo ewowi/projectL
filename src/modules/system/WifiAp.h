@@ -89,10 +89,10 @@ private:
             ssid = autoSsid;
         }
 #ifdef WIFI_LOLIN_FIX
-        // Lolin S3: explicit mode + reduced TX power are required for the AP
-        // to broadcast and appear in scan results on nearby devices.
+        // Lolin S3: explicit mode set is required before softAP so the AP
+        // broadcasts at full power. TX power is intentionally NOT reduced here
+        // (unlike WifiSta) — weak beacons make the AP invisible in scan results.
         WiFi.mode(WIFI_AP_STA);
-        WiFi.setTxPower(WIFI_POWER_8_5dBm);
 #endif
         WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
                           IPAddress(4, 3, 2, 1),
