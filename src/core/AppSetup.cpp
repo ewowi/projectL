@@ -62,7 +62,8 @@ static void driverTask(void*) {
 
 void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler,
                         HttpServer& server, WsServer& ws,
-                        void(*wsPushFn)(const char*)) {
+                        void(*wsPushFn)(const char*),
+                        void(*firstBootFn)(ModuleManager&)) {
     s_mm    = &mm;
     s_sched = &scheduler;
     s_ws    = &ws;
@@ -83,6 +84,7 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler,
     printf("Scheduler setup complete\n");
 
     pal::ensureNetworkModules(mm);
+    if (firstBootFn) firstBootFn(mm);
     mm.saveAllState();
 
     registerCoreRoutes(mm, server);
