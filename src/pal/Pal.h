@@ -23,10 +23,11 @@
 #  include <freertos/task.h>
 #  include <freertos/semphr.h>
 #  include <Arduino.h>
-// cbuf.h must be included before namespace pal opens; WiFiUDP.h (included later
-// inside the namespace) transitively includes cbuf.h, which would put cbuf in
-// pal::cbuf and break ESPAsyncWebServer's WebResponseImpl.h that expects ::cbuf.
-#  include <cbuf.h>
+// WiFiUDP.h (and its transitive cbuf.h) must be included before namespace pal
+// opens. If included inside the namespace, NetworkUDP and cbuf land in pal::,
+// breaking ESPAsyncWebServer (expects ::cbuf) and the linker (prebuilt Arduino
+// library exports ::NetworkUDP symbols, not pal::NetworkUDP).
+#  include <WiFiUDP.h>
 #elif defined(IDF_VER)
 #  include <esp_timer.h>
 #  include <esp_heap_caps.h>
@@ -425,7 +426,6 @@ inline void reboot() {
 // udp_broadcast — fire-and-forget send to 255.255.255.255:port
 
 #if defined(ARDUINO)
-#  include <WiFiUDP.h>
 
 namespace _detail {
     static constexpr int UDP_SLOTS = 4;

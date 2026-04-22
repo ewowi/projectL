@@ -20,7 +20,9 @@ static void*          s_frameSem = nullptr;
 
 // Ensures NetworkModule + WifiApModule + WifiStaModule always exist.
 // Without these the device has no AP and becomes unreachable after a full state wipe.
-static void ensureNetworkModules(ModuleManager& mm) {
+// Also initialises the lwIP TCP/IP stack (via WifiApModule::setup) so server.begin()
+// can safely call tcpip_api_call — must be called before server.begin().
+void pal::ensureNetworkModules(ModuleManager& mm) {
     JsonDocument doc;
     mm.getModulesJson(doc.to<JsonArray>());
     for (JsonObjectConst m : doc.as<JsonArray>()) {
@@ -102,7 +104,7 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler,
     scheduler.setup();
     printf("Scheduler setup complete\n");
 
-    ensureNetworkModules(mm);
+    pal::ensureNetworkModules(mm);
     mm.saveAllState();
 
     registerCoreRoutes(mm, server);
