@@ -23,7 +23,6 @@
 #  include <freertos/task.h>
 #  include <freertos/semphr.h>
 #  include <Arduino.h>
-#  include <WiFiUDP.h>
 #elif defined(IDF_VER)
 #  include <esp_timer.h>
 #  include <esp_heap_caps.h>
@@ -422,6 +421,7 @@ inline void reboot() {
 // udp_broadcast — fire-and-forget send to 255.255.255.255:port
 
 #if defined(ARDUINO)
+#  include <WiFiUDP.h>
 
 namespace _detail {
     static constexpr int UDP_SLOTS = 4;
