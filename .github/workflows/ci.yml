@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, '*release*', '*Release*']
   pull_request:
     branches: [main]
 
@@ -58,18 +58,41 @@ jobs:
           name: pc-logs
           path: deploy/
 
+      # Upload the PC executable as a named artifact on release branches.
+      - name: Upload PC executable (release)
+        if: contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
+        uses: actions/upload-artifact@v4
+        with:
+          name: projectMM-pc-${{ github.ref_name }}
+          path: deploy/build/pc/projectMM
+
   build-esp32:
-    name: ESP32 (esp32dev)
+    name: ESP32
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          # PlatformIO 6.x requires Python <=3.12; Python 3.13+ breaks SCons
+          # internals that PlatformIO depends on (inject_build_info.py uses
+          # Import("env") from the SCons environment).
+          python-version: '3.12'
 
       - name: Install PlatformIO
-        run: pip install platformio
+        # Pin to PlatformIO 6.x: PlatformIO 7 introduced breaking changes to the
+        # SCons pre-script API used by inject_build_info.py and changed build output
+        # formatting relied on by esp32_footprint.py.
+        run: pip install "platformio<7"
+
+      # Cache the PlatformIO toolchain packages. The platform ZIP URL is the cache
+      # key discriminator — changing the platform version in platformio.ini busts it.
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('platformio.ini') }}
+          restore-keys: platformio-
 
       # Restore the most recent footprint baseline written by any previous run.
       # The unique run-id key ensures we always write a fresh entry; restore-keys
@@ -81,16 +104,26 @@ jobs:
           key: esp32-footprint-${{ github.run_id }}
           restore-keys: esp32-footprint-
 
-      - name: Build
+      - name: Build esp32dev
+        shell: bash
         run: |
+          set -o pipefail
           mkdir -p deploy/build/esp32
-          platformio run 2>&1 | tee deploy/build/esp32/build-esp32.log
+          platformio run -e esp32dev 2>&1 | tee deploy/build/esp32/build-esp32dev.log
+
+      # Build the S3 variant on release branches so both .bin files are available.
+      - name: Build esp32s3_n16r8 (release)
+        if: contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
+        shell: bash
+        run: |
+          set -o pipefail
+          platformio run -e esp32s3_n16r8 2>&1 | tee deploy/build/esp32/build-esp32s3.log
 
       - name: Footprint report
         if: always()
         run: |
           python3 scripts/esp32_footprint.py \
-            --log deploy/build/esp32/build-esp32.log \
+            --log deploy/build/esp32/build-esp32dev.log \
             --baseline .footprint-baseline.json \
             --save-baseline .footprint-baseline.json \
             --github-summary
@@ -98,9 +131,9 @@ jobs:
       - name: Build log summary
         if: always()
         run: |
-          echo "## ESP32 Build Log" >> $GITHUB_STEP_SUMMARY
+          echo "## ESP32 Build Log (esp32dev)" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/build/esp32/build-esp32.log >> $GITHUB_STEP_SUMMARY
+          cat deploy/build/esp32/build-esp32dev.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload build log
@@ -108,4 +141,40 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: esp32-build-log
-          path: deploy/build/esp32/build-esp32.log
+          path: deploy/build/esp32/
+
+      # Upload firmware .bin files as named artifacts on release branches.
+      - name: Upload ESP32 firmware (release)
+        if: contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
+        uses: actions/upload-artifact@v4
+        with:
+          name: projectMM-esp32-${{ github.ref_name }}
+          path: |
+            .pio/build/esp32dev/firmware.bin
+            .pio/build/esp32s3_n16r8/firmware.bin
+
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # required by peaceiris/actions-gh-pages to push the gh-pages branch
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install MkDocs
+        run: pip install mkdocs-material
+
+      - name: Build docs
+        run: mkdocs build
+
+      # Deploy to GitHub Pages on main and release branches.
+      - name: Deploy to GitHub Pages
+        if: github.ref_name == 'main' || contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site

@@ -1,6 +1,6 @@
-# Release 4 — Platform, Performance, and Networking
+# Release 4 — Platform, Networking, and Library Foundation
 
-> **Theme:** Release 3 validated the pixel pipeline. Release 4 makes it production-ready: PSRAM-backed pixel buffers, true dual-core dispatch, Art-Net networking, a smarter module-creation UI, Game of Life effect, optional system modules, and a round of tech-debt revisits across the codebase.
+> **Theme:** Release 3 validated the pixel pipeline. Release 4 makes it production-ready and opens it to external consumers. PSRAM-backed pixel buffers, true dual-core dispatch, and per-module timing bring performance visibility. Device discovery and Art-Net networking connect nodes. The PAL abstraction eliminates all `#ifdef ARDUINO` from module code. A smarter module-creation UI, five new effects, and optional system utilities extend the runtime. Capping it off: the FastLED-MM bootstrap and ProducerModule/ConsumerModule base classes make projectMM a clean, domain-independent library. 261 unit tests, three build targets, and a full CI pipeline.
 
 ---
 
@@ -47,6 +47,8 @@
 | [Sprint 7](#sprint-7) | Optional modules: TasksModule + FileManagerModule (OTA deferred to R5) |
 | [Sprint 8](#sprint-8) | Logging refactor + MoonModules community branding |
 | [Sprint 9](#sprint-9) | Revisits: defaults icon, naming, producer/consumer, auto-setup |
+| [Sprint 10](#sprint-10) | FastLED-MM bootstrap + main.cpp refactor |
+| [Sprint 11](#sprint-11) | projectMM as a domain-independent library (ProducerModule, ConsumerModule, library packaging) |
 
 ---
 
@@ -581,16 +583,317 @@ Memory footprint: zero new persistent allocation. Each `LOG_*` call uses 128 byt
 
 ---
 
-## Sprints 10-13 — Moved to Release 5
+## Sprint 10 — FastLED-MM Bootstrap + main.cpp Refactor {#sprint-10}
 
-Sprints 10 through 13 were planned here but moved to [Release 5](release-05.md) to keep Release 4 focused. Release 5 begins with OTA firmware update (the Part A deferred from Sprint 7), then continues with the four moved sprints.
+### Scope
+
+**Goal:** create the [ewowi/FastLED-MM](https://github.com/ewowi/FastLED-MM) repository as the first real consumer of projectMM as a library, and refactor `src/main.cpp` so the boilerplate moves to a reusable helper — making FastLED-MM's entry point minimal.
+
+#### Part A — FastLED-MM repository (done 2026-04-22)
+
+New public GitHub repo `ewowi/FastLED-MM`. A PlatformIO project (and library) that imports projectMM and FastLED as `lib_deps`. The architecture uses a shared `CRGB flm_leds[]` array as the pixel handoff between an effect module and a driver module (no EffectsLayer or DriverLayer involved).
+
+Files created:
+
+| File | Purpose |
+|------|---------|
+| `src/FlmConfig.h` | Pin + grid size constants (the only file a user edits for their hardware) |
+| `src/FlmPixels.h` | `extern CRGB flm_leds[]`; `flm_idx(x,y)` grid helper |
+| `src/WaveRainbow2D.h` | `WaveRainbow2DEffect`: 2D diagonal rainbow with `sin8()` ripple, `speed` + `hue_offset` controls |
+| `src/FastLEDDriver.h` | `FastLEDDriverModule`: calls `FastLED.show()` on Core 1; `brightness` control |
+| `src/main.cpp` | Scheduler + ModuleManager + HTTP/WS server; dual-core FreeRTOS tasks |
+| `platformio.ini` | `esp32dev` + `esp32s3_n16r8` envs; `lib_deps: projectMM + FastLED` |
+| `library.json` | PlatformIO library descriptor; excludes `main.cpp` from lib build |
+| `README.md` | Quick start, effect authoring guide, architecture diagram, roadmap |
+
+**Design decision: shared CRGB array instead of EffectsLayer/DriverLayer.**
+FastLED-MM bypasses projectMM's pixel pipeline (EffectsLayer → Channel → DriverLayer) entirely. The effect writes to `flm_leds[]` directly; the driver calls `FastLED.show(flm_leds, ...)`. This is the pattern FastLED builders already know. The ProducerModule/ConsumerModule base classes (tracked in R5S5 and below) will formalise this contract without adding mandatory framework dependency.
+
+#### Part B — `main.cpp` refactor in projectMM
+
+Move the HTTP/WS setup, route registration, and FreeRTOS task creation out of `src/main.cpp` into reusable files so a library consumer's `main.cpp` can be minimal:
+
+- `src/core/AppSetup.h` / `AppSetup.cpp`: `pal::embeddedSetup(mm, scheduler, server, ws)` helper that wires routes, starts servers, creates tasks. Takes the four objects by reference; no globals inside.
+- `src/core/AppRoutes.h`: `registerCoreRoutes(mm, server)` covering `/api/modules`, `/api/control`, `/api/system`, `/api/log`, `/api/types`.
+- `src/main.cpp` (after refactor): only globals + calls to the above helpers + `setup()` / `loop()`.
+
+After Part B, FastLED-MM's `main.cpp` shrinks to:
+
+```cpp
+#include "core/AppSetup.h"
+#include "FlmPixels.h"
+#include "WaveRainbow2D.h"
+#include "FastLEDDriver.h"
+
+CRGB flm_leds[FLM_NUM_LEDS];
+REGISTER_MODULE(WaveRainbow2DEffect)
+REGISTER_MODULE(FastLEDDriverModule)
+
+void setup() { pal::embeddedSetup(mm, scheduler, server, ws); }
+void loop()  { pal::suspend_forever(); }
+```
+
+#### Backlog seeded by this sprint
+
+| Item | Assign to |
+|------|-----------|
+| `ProducerModule` / `ConsumerModule` lean base classes in `src/core/` | [R4S11](release-04.md#sprint-11) |
+| FastLED-MM: add WiFi STA credentials via web UI (currently AP-only) | FastLED-MM repo, after R5S5 |
+| Audio module: `StatefulModule` that reads microphone → publishes to KvStore; assignable to its own task | R5 backlog |
+| FastLED Channels API support in `FastLEDDriver` (multi-strip, per-strip GPIO) | FastLED-MM repo, future sprint |
+| Revise R05S05 `FastLEDEffect<N>` adapter to use shared-array pattern instead of EffectsLayer copy | Done (R5S5 scope revised, now R4S11) |
+
+### Result
+
+Part A complete 2026-04-22. Part B complete 2026-04-22.
+
+254/254 unit tests pass (unchanged count; refactor added no new tests and broke none).
+
+**Part B file delta:**
+
+| File | Change | Lines |
+|------|--------|-------|
+| `src/main.cpp` | Rewritten (routes + tasks extracted) | 497 → 151 |
+| `src/core/AppRoutes.h` | New: `registerCoreRoutes()` declaration | 7 |
+| `src/core/AppRoutes.cpp` | New: unified route registration for both platforms | 122 |
+| `src/core/AppSetup.h` | New: `pal::embeddedSetup()` declaration | 18 |
+| `src/core/AppSetup.cpp` | New: task functions + `pal::embeddedSetup()` implementation | 120 |
+| `CMakeLists.txt` | Added `AppRoutes.cpp` to `projectMM` executable sources | +1 |
+
+The previous `registerRoutes()` duplication (identical function defined twice, once per `#if` section, ~135 lines each) is replaced by a single `registerCoreRoutes()`. `main.cpp` dropped from 497 to 151 lines (-70%).
+
+**Build and run:**
+
+| Target | Status |
+|--------|--------|
+| PC CMake build | PASS |
+| ESP32-S3 build | PASS (Flash 28.8%, RAM 14.7%) |
+| 254 unit tests | PASS |
+| `deploy/run.py --count 5` PC | PASS |
+| `deploy/run.py --count 5` ESP32-S3 MM-70BC | PASS |
+
+### Definition of Done
+
+- `src/main.cpp` (embedded path) is under 60 lines of application-specific code
+- `registerCoreRoutes()` is the single source of truth for all REST routes: no duplication between embedded and PC paths
+- `pal::embeddedSetup()` accepted by PlatformIO; FreeRTOS tasks start and device is reachable on WiFi
+- All 254 existing tests pass
+- PC and ESP32-S3 builds succeed
+
+### Retrospective
+
+**`registerRoutes()` duplication was the biggest pain point.** The two copies had drifted slightly (PC `/api/test` read from file; embedded did not). Unifying them with the file-reading variant works on both platforms because `fopen` on embedded returns null for a path that does not exist in LittleFS, falling through to live health. Zero branch needed.
+
+**AppSetup.cpp keeps all FreeRTOS complexity out of main.cpp.** The task functions (`effectsTask`, `driverTask`), the binary semaphore, and `ensureNetworkModules()` all moved there. A FastLED-MM `main.cpp` now needs only four globals, two `REGISTER_MODULE` calls, and `setup()` / `loop()` calling `pal::embeddedSetup()`.
+
+**`wsPushLog` stays in `main.cpp` by design.** It captures `s_wsLog` which points to the `WsServer` global. Both platforms need it; moving it to AppSetup would require duplicating it on PC or introducing a PC-specific path in AppSetup. The tradeoff favors keeping 12 lines of glue in `main.cpp` over a cross-platform abstraction for a minor helper.
+
+**Seeds Sprint 11:** `pal::embeddedSetup()` is now callable from FastLED-MM. Sprint 11 (ProducerModule/ConsumerModule) adds the typed pixel-buffer contract that formalises the shared-array pattern used by FastLED-MM today.
+
+---
+
+## Sprint 11 — projectMM as a Domain-Independent Library {#sprint-11}
+
+> Moved from [Release 5 Sprint 5](release-05.md#sprint-5). Pulled forward after R4S10 created the [FastLED-MM](https://github.com/ewowi/FastLED-MM) bootstrap; the library separation is now the immediate next step.
+
+### Scope
+
+**Goal:** make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is [FastLED-MM](https://github.com/ewowi/FastLED-MM), which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.
+
+**Revised design (after R4S10 experience):**
+
+A FastLED consumer does not want or need EffectsLayer, DriverLayer, or the Channel pixel buffer. projectMM should not impose its internal pipeline on a domain that already has its own. The right abstraction:
+
+- **`ProducerModule`**: thin base class in `src/core/` that owns or references a pixel buffer. Subclass it to define what "a frame of pixel data" means in your domain.
+- **`ConsumerModule`**: thin base class in `src/core/` that reads from a `ProducerModule`. `setInput("producer", &p)` wires them.
+- **EffectsLayer / DriverLayer** remain in `src/modules/layers/` as the built-in LED pipeline. They become concrete subclasses of `ProducerModule` and `ConsumerModule` (not required by the core).
+
+**Complexity estimate: Medium (3-5 days).** Parts A+B are mechanical; Part C (embeddedSetup) is the highest-risk piece requiring PC + ESP32 validation.
+
+---
+
+**Part A — `ProducerModule` and `ConsumerModule` base classes.**
+
+Add to `src/core/`:
+
+```cpp
+// src/core/ProducerModule.h
+class ProducerModule : public StatefulModule {
+public:
+    void declareBuffer(void* buf, size_t len, size_t elemSize);
+    void*  bufferPtr()  const { return buf_; }
+    size_t bufferLen()  const { return len_; }
+private:
+    void*  buf_  = nullptr;
+    size_t len_  = 0;
+};
+
+// src/core/ConsumerModule.h
+class ConsumerModule : public StatefulModule {
+public:
+    void setInput(const char* key, Module* m) override {
+        if (strcmp(key, "producer") == 0)
+            producer_ = static_cast<ProducerModule*>(m);
+    }
+protected:
+    ProducerModule* producer_ = nullptr;
+};
+```
+
+`EffectsLayer` and `DriverLayer` updated to subclass these. No other module logic changes.
+
+---
+
+**Part B — Replaceable module registrations.**
+
+Split `src/modules/ModuleRegistrations.cpp`:
+
+1. `src/core/CoreRegistrations.cpp`: infrastructure-only (`NetworkModule`, `SystemStatusModule`, `DeviceDiscoveryModule`). Always compiled into the library.
+2. `src/modules/ModuleRegistrations.cpp`: LED domain modules. Excluded from the library build via `library.json` `srcFilter`. Consumers provide their own.
+
+---
+
+**Part C — `embeddedSetup()` helper (prerequisite: R4S10 Part B).**
+
+`pal::embeddedSetup(mm, scheduler, server, ws)` wires routes, starts servers, creates FreeRTOS tasks. After this, FastLED-MM's `main.cpp` shrinks to ~10 lines. Validate on PC + ESP32-S3.
+
+---
+
+**Part D — `library.json` and `CMakeLists.txt` updates.**
+
+```json
+"build": {
+  "srcDir": "src",
+  "srcFilter": ["+<**/*>", "-<main.cpp>", "-<modules/ModuleRegistrations.cpp>"]
+}
+```
+
+Add `projectMMLib` CMake target excluding the same files.
+
+---
+
+**Part E — FastLED-MM integration test.**
+
+Update [FastLED-MM](https://github.com/ewowi/FastLED-MM) to use `ProducerModule` / `ConsumerModule`:
+
+- `WaveRainbow2DEffect` extends `ProducerModule`; calls `declareBuffer(flm_leds, FLM_NUM_LEDS, sizeof(CRGB))` in setup.
+- `FastLEDDriverModule` extends `ConsumerModule`.
+- Verify FastLED-MM builds cleanly after the projectMM changes.
+
+---
+
+**Part F — Documentation.**
+
+Update or create `docs/developer-guide/library.md`:
+
+- `ProducerModule` / `ConsumerModule` API.
+- How to provide a custom `ModuleRegistrations.cpp`.
+- FastLED-MM as the worked example.
+- Domain-independence principle: `src/core/` is stable public API; `src/modules/` is the built-in LED domain, which consumers can replace.
+
+---
+
+**Definition of Done:**
+
+- `ProducerModule` and `ConsumerModule` in `src/core/`; no LED-specific types in `src/core/`
+- `EffectsLayer` and `DriverLayer` do NOT subclass them (decided: incompatible buffer contracts, see Retrospective)
+- `library.json` excludes `modules/ModuleRegistrations.cpp`; infrastructure modules still register via `CoreRegistrations.cpp`
+- 7 new behavioral tests for ProducerModule/ConsumerModule pass
+- FastLED-MM `WaveRainbow2DEffect` extends `ProducerModule`; `FastLEDDriverModule` extends `ConsumerModule`
+- `docs/developer-guide/architecture.md` ProducerModule/ConsumerModule section updated
+
+### Result
+
+261/261 unit tests pass (was 254 before Sprint 11; +7 new ProducerModule/ConsumerModule behavioral tests).
+
+**Files added or changed:**
+
+| File | Change |
+|------|--------|
+| `src/core/ProducerModule.h` | New: `declareBuffer()`, `bufferPtr()`, `bufferLen()`, `bufferBytes()` |
+| `src/core/ConsumerModule.h` | New: `setInput("producer", ...)`, `producer_` protected pointer |
+| `src/core/CoreRegistrations.cpp` | New: registers 8 infrastructure modules (Network, WiFi, SystemStatus, DeviceDiscovery, Tasks, FileManager) |
+| `src/modules/ModuleRegistrations.cpp` | Stripped to LED-domain only (13 LED modules); system modules removed |
+| `library.json` | `srcFilter` updated: excludes `modules/ModuleRegistrations.cpp` |
+| `CMakeLists.txt` | Added `CoreRegistrations.cpp` to `projectMM` executable |
+| `tests/CMakeLists.txt` | Added `CoreRegistrations.cpp` + `test_producer_consumer.cpp` |
+| `tests/test_producer_consumer.cpp` | New: 7 behavioral tests across 2 test suites |
+| `FastLED-MM/src/WaveRainbow2D.h` | Extends `ProducerModule`; calls `declareBuffer(flm_leds, N, sizeof(CRGB))` in setup |
+| `FastLED-MM/src/FastLEDDriver.h` | Extends `ConsumerModule` |
+| `FastLED-MM/platformio.ini` | Platform pinned to pioarduino 55.03.37; added `BUILD_TARGET` and `lib_compat_mode = strict` to match projectMM |
+| `docs/developer-guide/architecture.md` | ProducerModule/ConsumerModule section rewritten with R4S11 decision |
+
+**Build and run:**
+
+| Target | Status |
+|--------|--------|
+| PC CMake build | PASS |
+| ESP32dev build | PASS (Flash 93.0%) |
+| ESP32-S3 build | PASS (Flash 28.8%, RAM 14.7%) |
+| 261 unit tests | PASS |
+| `deploy/run.py` PC | PASS |
+| `deploy/run.py` ESP32-S3 MM-70BC | PASS |
+| mkdocs build | PASS (0 warnings) |
+| FastLED-MM ESP32-S3 build (PlatformIO) | PASS (Flash 47.6%, RAM 16.1%) |
+
+### Retrospective
+
+**EffectsLayer and DriverLayer do not extend the new base classes, and that is the right call.** EffectsLayer owns a double-buffered atomic `Channel*`, not a flat `void*`. Wrapping it behind `bufferPtr()` would strip the type information the dual-core handoff relies on. DriverLayer has eight sources, not one. The question was raised before implementation and answered correctly: the new base classes are for new single-buffer, single-producer consumers, not for retrofitting the existing LED pipeline.
+
+**CoreRegistrations.cpp is the key deliverable for library packaging.** The split means a downstream project that excludes `ModuleRegistrations.cpp` still gets all infrastructure (WiFi, network, system status, device discovery, tasks, files) from `CoreRegistrations.cpp`. Without this, excluding LED modules would silently remove the networking stack too.
+
+**`library.json` srcFilter now excludes `ModuleRegistrations.cpp`.** The FastLED-MM project provides its own two registrations (`WaveRainbow2DEffect`, `FastLEDDriverModule`) and gets the infrastructure for free via `CoreRegistrations.cpp`. No duplicate-symbol errors because each type is registered exactly once.
+
+**7 behavioral tests lock the ProducerModule/ConsumerModule contract.** Buffer null before setup, correct pointer/length/elemSize after `declareBuffer`, read access through `bufferPtr`, wiring via `setInput("producer", ...)`, unknown-key ignore, and end-to-end read through the wired consumer. These cover the full API surface of both classes.
+
+**FastLED-MM requires platformio.ini to mirror projectMM's platform settings.** Three fixes were needed before the integration build passed: (1) pin to `pioarduino espressif32 55.03.37` (the default `espressif32` latest uses a different FreeRTOS struct layout with `TaskStatus_t` missing `xCoreID`, and an older GCC that rejects C++17 aggregate init with default members); (2) add `-DBUILD_TARGET=\"$PIOENV\"` (required by `Pal.h`'s `platform_version()` string); (3) add `lib_compat_mode = strict` (avoids silent dependency resolution surprises). Use `~/.platformio/penv/bin/pio` (PlatformIO's own venv), not the system Homebrew `pio`; the system binary has an outdated `fatfs` Python package that fails with `cannot import name 'create_extended_partition'`.
+
+**Seeds Sprint 12 (R5S2):** The library boundary is now clean. The next step is `EffectsLayer` migration: deciding whether it eventually exposes a `ProducerModule`-compatible interface, or whether the LED pipeline stays separate from the domain-independent contract forever.
+
+### Post-delivery hardening
+
+After the initial Sprint 11 delivery, a round of fixes and enhancements landed on the Release02 branch to stabilise the library boundary and the FastLED-MM consumer.
+
+**AppSetup API extensions (`865eaaa`, `55cf93d`, `64e7e78`):**
+
+- `pal::ensureNetworkModules(mm)` exposed as a public utility so downstream consumers can call it directly, not only from inside `embeddedSetup`.
+- `pal::hasModuleType(mm, type)` inline helper: scans `getModulesJson()` and returns true if a module of the given type is already registered. Prevents double-registration on reboot when state files exist.
+- `firstBootFn(ModuleManager&)` optional callback added to `pal::embeddedSetup()`. Called once after `ensureNetworkModules` when state files are absent. FastLED-MM uses it to register `WaveRainbow2DEffect` and `FastLEDDriverModule` on first boot without hardcoding anything in AppSetup itself.
+
+**FastLED-MM WiFi integration (`bb2cf78`, `cf5868b`, `b3e7a68`):**
+
+- WIFI_LOLIN_FIX extended to `WifiAp.h`: `WiFi.mode(WIFI_AP_STA)` + `WiFi.setTxPower(WIFI_POWER_8_5dBm)` before `softAP()` on Lolin ESP32-S3. Without these, the AP broadcasts but cannot be joined.
+- 30fps cap via `FastLED.setMaxRefreshRate(30)` added to `FastLEDDriverModule`. At 90fps the WS2812B RMT peripheral occupies ~70% of ESP32-S3 radio time, starving the WiFi beacon scheduler and making the AP invisible. Capping to 30fps reduces radio occupation to ~23%.
+- `WaveRainbow2DEffect::category()` changed from `"effect"` to `"source"`. The frontend `CHILD_ONLY_CATEGORIES` list blocks "effect" modules from appearing at the top-level module list and add-dropdown; "source" is unrestricted.
+
+**ModuleManager crash fix (`db4113a`):**
+
+- Double-registration of a module type (e.g. loading a state file that already contains a type registered in `CoreRegistrations.cpp`) caused a crash at TypeRegistry lookup. Fixed with a guard in `ModuleManager::loadModules()`.
+
+**CI pipeline hardening (`8fbd033`, `dd0721e`, `41b3653`, `ec855c8`):**
+
+- `Pal.h`: `WiFiUDP.h` include moved into the UDP section so CI builds (which include Pal.h without the full Arduino WiFi stack) no longer fail on the header.
+- `platformio.ini` (CI env): `WiFi` added to `lib_deps` so the ESP32 CI compile finds WiFi headers for coverage builds.
+- `.github/workflows/ci.yml`: `contents: write` permission added to the docs deploy job; `gh-pages` push was silently failing without it.
+- Python CI pin, branch glob fixes, and code-safety warnings addressed from CodeRabbit review.
+
+**Documentation (`fc7cd23`):**
+
+- `docs/user-guide/faq.md`: Docker/PC deployment, external libraries, platform support — sourced from reviewer questions.
+- `docs/developer-guide/faq.md`: PAL threading gaps, `yield()` naming, semaphore scope, `vTaskDelayUntil`, OS handle abstraction, Windows paths.
+- `mkdocs.yml` nav updated for both FAQ pages.
+
+---
+
+## Sprints 12-15 — Moved to Release 5
+
+Sprints originally planned here were moved to [Release 5](release-05.md) to keep Release 4 focused. Sprint 11 (Library packaging) was pulled back from Release 5 and added above.
 
 | Sprint | Release 5 equivalent |
 |--------|----------------------|
-| Sprint 10 (Rough ideas + ESP32-P4) | [R5 Sprint 2](release-05.md#sprint-2) |
-| Sprint 11 (PPA blending) | [R5 Sprint 3](release-05.md#sprint-3) |
-| Sprint 12 (Windows build) | [R5 Sprint 4](release-05.md#sprint-4) |
-| Sprint 13 (Library packaging) | [R5 Sprint 5](release-05.md#sprint-5) |
+| Sprint 12 (Rough ideas + ESP32-P4) | [R5 Sprint 2](release-05.md#sprint-2) |
+| Sprint 13 (PPA blending) | [R5 Sprint 3](release-05.md#sprint-3) |
+| Sprint 14 (Windows build) | [R5 Sprint 4](release-05.md#sprint-4) |
 
 ---
 

@@ -35,8 +35,10 @@ add_executable(tests
     test_artnet.cpp
     test_system_utils.cpp
     test_logger.cpp
-    # ModuleRegistrations.cpp compiled into the test binary (not into core)
+    test_producer_consumer.cpp
+    # Registration files compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
+    ../src/core/CoreRegistrations.cpp
     ../src/modules/ModuleRegistrations.cpp
 )
 target_include_directories(tests PRIVATE

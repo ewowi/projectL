@@ -38,6 +38,8 @@ nav:
   - User Guide:
     - Getting Started: user-guide/getting-started.md
     - UI Reference: user-guide/ui.md
+    - Testing and Issues: user-guide/testing-and-issues.md
+    - FAQ: user-guide/faq.md
     - Modules:
       - Overview: user-guide/modules/index.md
       - Core:
@@ -79,10 +81,13 @@ nav:
     - Architecture: developer-guide/architecture.md
     - Platform Abstraction Layer: developer-guide/pal.md
     - Add a Module: developer-guide/add-a-module.md
+    - Testing: developer-guide/testing.md
+    - Branch, PR, and Merge: developer-guide/workflow.md
     - Use as a Library: developer-guide/library.md
     - API Reference: developer-guide/api.md
     - Deploy: developer-guide/deploy.md
     - Standards and Guidelines: developer-guide/standards.md
+    - FAQ: developer-guide/faq.md
   - Development:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md

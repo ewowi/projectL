@@ -186,6 +186,10 @@ void ModuleManager::fillSystemJson(JsonObject out) const {
 //             by their parent's runLoop(), so adding them to the Scheduler would
 //             double-execute them.
 void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
+    // Track pre-existing size so Passes 3-5 only run on newly added entries.
+    // Passes 1-2 must still see all entries for wiring lookups.
+    const size_t prevSize = owned_.size();
+
     // Pass 1: create all modules and apply construction-time props.
     for (JsonObjectConst obj : arr) {
         const char* id   = obj["id"]   | "";
@@ -265,9 +269,14 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         }
     }
 
-    // Pass 3: load persisted state for all modules (skipped when inhibitState_ is set).
+    // Pass 3: load persisted state for newly added modules only.
+    // Skipped when inhibitState_ is set. Starting from prevSize avoids
+    // reloading state for modules that were added by a previous call to
+    // instantiateFromArray (e.g. when instantiateDefaultPipeline_ runs
+    // after mm.setup() has already loaded the pipeline from state).
     if (!inhibitState_) {
-        for (auto& entry : owned_) {
+        for (size_t i = prevSize; i < owned_.size(); ++i) {
+            auto& entry = owned_[i];
             std::string statePath = std::string("state/") + entry.id + ".json";
             std::string stateJson = readFile(statePath.c_str());
             if (!stateJson.empty()) {
@@ -282,8 +291,9 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         }
     }
 
-    // Pass 4: wire parent-child relationships.
-    for (auto& entry : owned_) {
+    // Pass 4: wire parent-child relationships for newly added modules only.
+    for (size_t i = prevSize; i < owned_.size(); ++i) {
+        auto& entry = owned_[i];
         if (entry.parentId.empty()) continue;
         StatefulModule* parent = findById(entry.parentId);
         if (parent)
@@ -293,16 +303,27 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
                       entry.parentId.c_str(), entry.id.c_str());
     }
 
-    // Pass 5: register only root modules (no parent_id) with the Scheduler.
-    // Children are driven by their parent's runLoop() — registering them here
-    // would execute them twice per tick and double-count their timing.
-    for (auto& entry : owned_) {
+    // Pass 5: register only NEW root modules with the Scheduler.
+    // Starting from prevSize prevents double-registration when this function
+    // is called a second time (e.g. instantiateDefaultPipeline_ after setup).
+    // Double-registration would cause loop() to run twice per tick, which
+    // crashes hardware drivers (e.g. FastLED RMT semaphore) on the second call.
+    for (size_t i = prevSize; i < owned_.size(); ++i) {
+        auto& entry = owned_[i];
         if (entry.parentId.empty())
             scheduler_.add(entry.module.get(), entry.core);
     }
 }
 
 void ModuleManager::instantiateDefaultPipeline_() {
+    // Skip when used as a library — DriverLayer is only registered in standalone projectMM.
+    // A library consumer (e.g. FastLED-MM) provides its own default pipeline via addModule()
+    // after mm.setup() returns.
+    if (!TypeRegistry::instance().hasType("DriverLayer")) {
+        LOG_SETUP("[ModuleManager] default pipeline skipped — DriverLayer not registered\n");
+        return;
+    }
+
     // Minimal first-boot pipeline: DriverLayer + GridLayout (10×10×1) + EffectsLayer
     // + RipplesEffectModule + PreviewModule. Pass 2b auto-wiring handles the
     // DriverLayer↔EffectsLayer cross-links; PreviewModule needs an explicit input.

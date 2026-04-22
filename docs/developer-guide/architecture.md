@@ -330,17 +330,45 @@ projectMM adopts a **producer/consumer** model for the hot path:
 
 On PC and rPi, `std::thread` with one thread per `"core"` group replaces `xTaskCreatePinnedToCore`.
 
-### ProducerModule / ConsumerModule — decision (Sprint 5) {#producermodule-consumermodule}
+### ProducerModule / ConsumerModule {#producermodule-consumermodule}
 
-Sprint 3b dropped `ProducerModule` and `ConsumerModule` as inheritance layers. Sprint 5 confirmed the decision: **they stay dropped (Option A)**. Sprint 9 reconfirmed it.
+**Decision history:** Sprint 3b dropped `ProducerModule` and `ConsumerModule` as inheritance layers for the LED pipeline. Sprint 5 confirmed that decision. Sprint 9 reconfirmed it. **Sprint R4S11 added them as opt-in base classes for new domain-specific consumers.**
 
-Rationale:
-- Core affinity (`"core": 0` or `"core": 1`) is already a per-entry field in `modulemanager.json` and stored in `Scheduler::cores_`. No marker base class is needed to convey this.
-- `EffectsLayer` and `DriverLayer` already carry all semantics that `ProducerModule` / `ConsumerModule` would have provided — ownership of the pixel buffer, double-buffering, and the atomic `Channel*` handoff.
-- Reintroducing empty marker bases adds inheritance depth with no behaviour, which makes `dynamic_cast`-free code harder to read and future base-class changes more impactful.
-- If `xTaskCreatePinnedToCore` dispatch is ever wired (see [backlog](../development/index.md#deferred-features)), the `"core"` JSON field is the right place to declare affinity, not a C++ class hierarchy.
+#### Why EffectsLayer and DriverLayer do NOT extend them
 
-**Re-open condition (R5 Sprint 5 — library packaging):** When projectMM is packaged as a domain-independent library (Release 5 Sprint 5), the question of whether light-domain concepts (`EffectsLayer`, `DriverLayer`) belong in the core library or in a domain adapter will be revisited. If the domain adapter pattern requires a common interface between producers and consumers, lean marker bases may become appropriate at that layer boundary. This is explicitly a Release 5 decision.
+- `EffectsLayer` owns a double-buffered `Channel` object, not a simple `void*` buffer. Wrapping it behind `bufferPtr()` would lose the typed atomic handoff semantics that make dual-core safe.
+- `DriverLayer` has up to 8 `EffectsLayer*` sources, not a single `producer_`. The `ConsumerModule` single-producer contract does not fit.
+- No existing test or runtime behaviour changes.
+
+#### What they are (R4S11)
+
+Thin base classes in `src/core/` for **new domain-specific modules** — primarily library consumers such as [FastLED-MM](https://github.com/ewowi/FastLED-MM).
+
+```cpp
+// src/core/ProducerModule.h
+class ProducerModule : public StatefulModule {
+public:
+    void declareBuffer(void* buf, size_t len, size_t elemSize);
+    void*  bufferPtr()      const;   // pointer to pixel data
+    size_t bufferLen()      const;   // number of elements
+    size_t bufferElemSize() const;   // bytes per element
+    size_t bufferBytes()    const;   // total bytes
+};
+
+// src/core/ConsumerModule.h
+class ConsumerModule : public StatefulModule {
+public:
+    void setInput(const char* key, Module* m) override;  // key "producer"
+protected:
+    ProducerModule* producer_ = nullptr;
+};
+```
+
+A FastLED-MM effect subclasses `ProducerModule` and calls `declareBuffer(flm_leds, N, sizeof(CRGB))` in `setup()`. Its driver subclasses `ConsumerModule` and reads `producer_->bufferPtr()` (or the shared array directly).
+
+#### Boundary rule
+
+`src/core/` is the stable public API. No LED-specific types (`RGB`, `Channel`, `EffectsLayer`) belong there. `ProducerModule` and `ConsumerModule` use `void*` intentionally to stay domain-agnostic.
 
 ### Module Ordering and Connections {#module-ordering-and-connections}
 

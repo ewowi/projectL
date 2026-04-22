@@ -51,7 +51,7 @@ Kick off the sprint with a standard prompt that includes:
 - After build-and-run: add Result, DoD verification, and Retrospective to the sprint section
 - If new modules were created: add a doc page in `docs/modules/` and register it in `mkdocs.yml`
 
-> *Prompt pattern*: "Implement the next sprint. Check previous retrospectives and the backlog for anything relevant. Ask me any questions (provide options and propose the simplest and backlog the rest by default ) and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update relevant documents and the sprint's Result section (refer to other pages where possible), (follow [AI-Specific Writing Rules](../developer-guide/standards.md#ai-specific) for all generated docs and comments) and prove the sprint issues are solved. Then add Result, DoD, and Retrospective."
+> *Prompt pattern*: "Implement the next sprint. Check previous retrospectives and the backlog for anything relevant. Ask me any questions (provide options and propose the simplest and backlog the rest by default ) and update the scope (or architecture/design/implementation docs, with links). When implemented, ask if you can build and run for PC and ESP32 and run the tests, capture and analyse the logs, update relevant documents and the sprint's Result section (refer to other pages where possible), (follow [AI-Specific Writing Rules](../developer-guide/standards.md#ai-specific) for all generated docs and comments) and prove the sprint issues are solved. Then add Result, DoD, and Retrospective. Add a complexity estimate"
 
 ### Step 3 — Q&A
 
@@ -158,6 +158,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **FastLED integration** — required by WS2812Driver (see above). ESP-IDF vs Arduino framework question affects this.
   *When:* WS2812Driver is picked up.
+
+- **ESP32 CI build: WiFiUDP.h not found.** The ESP32 CI job fails with `WiFiUDP.h: No such file or directory` on core files (ModuleManager.cpp etc.). Multiple fixes attempted: `lib_deps = WiFi` in platformio.ini, moving `#include <WiFiUDP.h>` from the global ARDUINO block to the UDP implementation section in Pal.h. Neither resolved it. Root cause likely involves how PlatformIO's library scanner resolves transitive includes from project headers vs. library headers.
+  *When:* someone can reproduce the failure locally with PlatformIO and trace the exact scanner path.
 
 - **rPi and Linux/Windows builds in CI.**
   *When:* a rPi CI runner is available.

@@ -19,7 +19,7 @@
     "platforms": "espressif32",
     "build": {
         "srcDir": "src",
-        "srcFilter": ["+<**/*>", "-<main.cpp>"]
+        "srcFilter": ["+<**/*>", "-<main.cpp>", "-<modules/ModuleRegistrations.cpp>"]
     },
     "dependencies": {
         "bblanchon/ArduinoJson": "^7",

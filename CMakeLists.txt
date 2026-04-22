@@ -75,6 +75,8 @@ target_compile_definitions(core PUBLIC BUILD_TARGET="PC")
 # to avoid the static-library dead-stripping problem with REGISTER_MODULE statics.
 add_executable(projectMM
     src/main.cpp
+    src/core/AppRoutes.cpp
+    src/core/CoreRegistrations.cpp
     src/modules/ModuleRegistrations.cpp
 )
 target_link_libraries(projectMM PRIVATE core httplib)

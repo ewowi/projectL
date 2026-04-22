@@ -1,6 +1,6 @@
 {
-  "total": 254,
-  "passed": 254,
+  "total": 261,
+  "passed": 261,
   "failed": 0,
   "cases": [
     {"name": "ArtNetOutModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
@@ -191,6 +191,13 @@
     {"name": "Preview pipeline - non-zero output after 50 ticks", "suite": "", "status": "passed"},
     {"name": "Preview pipeline - checksum varies across ticks", "suite": "", "status": "passed"},
     {"name": "Preview pipeline - PreviewModule listed with fps>0 via HTTP", "suite": "", "status": "passed"},
+    {"name": "buffer is null before setup", "suite": "ProducerModule", "status": "passed"},
+    {"name": "declareBuffer registers pointer, length and elemSize", "suite": "ProducerModule", "status": "passed"},
+    {"name": "bufferPtr gives read access to the underlying array", "suite": "ProducerModule", "status": "passed"},
+    {"name": "producer_ is null before wiring", "suite": "ConsumerModule", "status": "passed"},
+    {"name": "setInput('producer', ...) wires the producer", "suite": "ConsumerModule", "status": "passed"},
+    {"name": "setInput ignores unknown keys", "suite": "ConsumerModule", "status": "passed"},
+    {"name": "consumer reads producer buffer after wiring", "suite": "ConsumerModule", "status": "passed"},
     {"name": "phase 1 sanity", "suite": "", "status": "passed"},
     {"name": "Scheduler loopCore runs only matching-core modules", "suite": "", "status": "passed"},
     {"name": "Scheduler loop() runs all modules via loopCore(0) then loopCore(1)", "suite": "", "status": "passed"},
