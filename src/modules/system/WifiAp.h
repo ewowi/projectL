@@ -104,6 +104,13 @@ private:
                               nullptr
 #endif
                               );
+        // Restore full TX power after softAP: WifiSta's WIFI_LOLIN_FIX lowers the
+        // global TX power to 8.5 dBm for STA stability, which also suppresses AP
+        // beacons and makes the AP invisible in scans. Force maximum here.
+        WiFi.setTxPower(WIFI_POWER_19_5dBm);
+        // Disable modem sleep so beacons are sent at the full DTIM interval
+        // without radio power-gating gaps that can drop packets during scans.
+        WiFi.setSleep(false);
         strncpy(status_, ok ? "active" : "failed", sizeof(status_) - 1);
         meta()["ssid"] = ssid;
 #else
