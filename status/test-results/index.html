@@ -2057,6 +2057,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#memory-and-filesystem" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3113,6 +3124,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#logger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Logger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#memory-and-filesystem" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3243,7 +3265,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>246 total | 246 passed | 0 failed</strong> — <em>2026-04-21 23:05</em></p>
+<p><strong>254 total | 254 passed | 0 failed</strong> — <em>2026-04-22 00:12</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3266,7 +3288,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>170</td>
+<td>178</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3435,6 +3457,16 @@
 <li>✅ <code>behavioral</code> StatefulModule parent self-timing excludes child time</li>
 <li>✅ <code>behavioral</code> StatefulModule timing resets on runSetup</li>
 </ul>
+<h2 id="logger">Logger<a class="headerlink" href="#logger" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>6/6 passed</strong> — <code>test_logger.cpp</code></p>
+<ul>
+<li>✅ <code>behavioral</code> Logger - logLevelFromString parses all levels</li>
+<li>✅ <code>behavioral</code> Logger - logLevelFromString rejects unknown string</li>
+<li>✅ <code>behavioral</code> Logger - logLevelToString round-trips all levels</li>
+<li>✅ <code>behavioral</code> Logger - g_logLevel gate: LOG_SETUP suppressed below Setup level</li>
+<li>✅ <code>behavioral</code> Logger - WS push function receives stripped message</li>
+<li>✅ <code>behavioral</code> Logger - WS push not called when fn is null</li>
+</ul>
 <h2 id="memory-and-filesystem">Memory and Filesystem<a class="headerlink" href="#memory-and-filesystem" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_memory_stats.cpp</code></p>
 <ul>
@@ -3529,7 +3561,7 @@
 <li>✅ <code>integration</code> PreviewModule - consumer sees producer frame checksum via layers</li>
 </ul>
 <h2 id="stateful-module">Stateful Module<a class="headerlink" href="#stateful-module" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>16/18 passed</strong> — <code>test_stateful_module.cpp</code></p>
+<p>✅ <strong>18/20 passed</strong> — <code>test_stateful_module.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule has 'progress' type controls</li>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule progress controls have min=0 and max&gt;0</li>
@@ -3549,6 +3581,8 @@
 <li>✅ <code>behavioral</code> sprint7/D: meta() const on uninitialised store returns empty document</li>
 <li>✅ <code>behavioral</code> sprint7/D: meta() stores and retrieves non-control fields</li>
 <li>✅ <code>behavioral</code> sprint7/D: meta() store survives teardown/runSetup cycle</li>
+<li>✅ <code>behavioral</code> R4S9/A: defVal captured from field initializer, not overwritten by setControl</li>
+<li>✅ <code>behavioral</code> R4S9/A: defVal is unchanged after saveState/loadState round-trip</li>
 </ul>
 <h2 id="system-status">System Status<a class="headerlink" href="#system-status" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>14/14 passed</strong> — <code>test_system_info.cpp</code></p>

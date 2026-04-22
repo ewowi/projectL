@@ -2079,6 +2079,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#auto-setup-guard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auto-setup guard — decision (R4 Sprint 9)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dynamic-module-management" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2105,6 +2116,17 @@
   
     <nav class="md-nav" aria-label="Module Lifecycle">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loop-vs-runloop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dispatch naming: loop vs runLoop — decision (R4 Sprint 9)
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#naming-the-unit-module" class="md-nav__link">
@@ -2139,6 +2161,17 @@
     <span class="md-ellipsis">
       
         Control Declaration and Direct-pointer Access
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#defval-sourcing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        defVal and the reset-to-default icon — decision (R4 Sprint 9)
       
     </span>
   </a>
@@ -3288,6 +3321,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#auto-setup-guard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auto-setup guard — decision (R4 Sprint 9)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#dynamic-module-management" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3314,6 +3358,17 @@
   
     <nav class="md-nav" aria-label="Module Lifecycle">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loop-vs-runloop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dispatch naming: loop vs runLoop — decision (R4 Sprint 9)
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#naming-the-unit-module" class="md-nav__link">
@@ -3348,6 +3403,17 @@
     <span class="md-ellipsis">
       
         Control Declaration and Direct-pointer Access
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#defval-sourcing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        defVal and the reset-to-default icon — decision (R4 Sprint 9)
       
     </span>
   </a>
@@ -3800,6 +3866,15 @@
 <span class="p">]}</span>
 </code></pre></div>
 <p><strong>Why Scheduler and ModuleManager are kept separate.</strong> The Scheduler stays a minimal execution engine that knows nothing about JSON, persistence, or module kinds. The ModuleManager is a Module like any other and uses the Scheduler's public <code>add()</code> / <code>remove()</code> API. This layering keeps the Scheduler trivially testable and makes "modules managing modules" a module-level concern. Whether to later consolidate is deferred until real workloads give us a reason.</p>
+<h3 id="auto-setup-guard">Auto-setup guard — decision (R4 Sprint 9)<a class="headerlink" href="#auto-setup-guard" title="Permanent link">&para;</a></h3>
+<p>After the three-pass <code>setup()</code> completes, <code>ModuleManager</code> checks whether any <code>EffectsLayer</code> or <code>DriverLayer</code> was loaded. If neither is found (e.g. first boot on a clean device, or a corrupted state file), it calls <code>instantiateDefaultPipeline_()</code> to create a usable starting configuration.</p>
+<p><strong>Guard logic (<code>ModuleManager::setup()</code>):</strong>
+<div class="highlight"><pre><span></span><code><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">inhibitState_</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w">          </span><span class="c1">// tests set inhibitState_=true to skip this</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">hasDriver</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="o">!</span><span class="n">hasEffects</span><span class="p">)</span>
+<span class="w">        </span><span class="n">instantiateDefaultPipeline_</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div></p>
+<p><strong>Decision (Sprint 9): the guard is correct and unchanged by Sprint 2 dual-core work.</strong> The <code>inhibitState_</code> flag is set only in tests (via <code>disableStatePersistence()</code>); production paths always run the guard. The guard was verified to still fire correctly in both "empty config" and "pipeline present" cases by tests in <code>tests/test_module_manager.cpp</code> (the auto-setup tests added in Sprint 4).</p>
 <h3 id="dynamic-module-management">Dynamic Module Management<a class="headerlink" href="#dynamic-module-management" title="Permanent link">&para;</a></h3>
 <p>At runtime, modules can be added and removed without reflashing.</p>
 <p><strong>Ownership model:</strong> ModuleManager always owns all modules via <code>unique_ptr</code>. Runtime addition and removal go through ModuleManager — no module creates another module by directly calling <code>new</code>. Parent modules request child creation/destruction through the ModuleManager API.</p>
@@ -3855,6 +3930,33 @@
 - A uniform lifecycle means the scheduler is trivially testable: create, setup, loop-N-times, teardown, assert no residue.
 - <strong>Hot-reload:</strong> Modules are loaded and unloaded at runtime without restarting. Memory is claimed in <code>setup()</code> and freed in <code>teardown()</code>, meaning only active Modules consume memory — a significant advantage on constrained devices.
 - <strong>Default-constructible</strong> is a hard rule: constructor arguments cannot be the source of runtime-configurable values, because at runtime those values come from a JSON config file and the UI, not source code.</p>
+<h3 id="loop-vs-runloop">Dispatch naming: <code>loop</code> vs <code>runLoop</code> — decision (R4 Sprint 9)<a class="headerlink" href="#loop-vs-runloop" title="Permanent link">&para;</a></h3>
+<p>The Module base class uses a <strong>two-layer naming convention</strong> that was audited and confirmed in Sprint 9:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Names</th>
+<th>Called by</th>
+<th>Implemented by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Implementation</td>
+<td><code>setup()</code>, <code>loop()</code>, <code>teardown()</code>, <code>loop20ms()</code>, <code>loop1s()</code></td>
+<td>Never directly — only through the dispatch layer</td>
+<td>Module authors (subclasses)</td>
+</tr>
+<tr>
+<td>Dispatch</td>
+<td><code>runSetup()</code>, <code>runLoop()</code>, <code>runTeardown()</code>, <code>runLoop20ms()</code>, <code>runLoop1s()</code></td>
+<td>Scheduler</td>
+<td><code>StatefulModule</code> (recurses into children); base default just forwards</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decision: keep as-is.</strong> The naming is consistent across <code>Module</code>, <code>StatefulModule</code>, and <code>Scheduler</code>. The <code>run*</code> prefix signals "this is a dispatcher, not the work itself". No renames are needed.</p>
 <h3 id="naming-the-unit-module">Naming the Unit: "Module"<a class="headerlink" href="#naming-the-unit-module" title="Permanent link">&para;</a></h3>
 <p>This document uses <strong>Module</strong>. MoonLight had two distinct concepts — Modules (menu-accessible functionality) and Nodes (composable units executed on the hot path). projectMM unifies them under a single concept. The distinction between hot-path Modules and background Modules is a scheduling property, not a naming difference.</p>
 <hr />
@@ -3925,6 +4027,10 @@
 - Control metadata (label, min, max, type) lives only in the schema; it is not duplicated alongside the field.
 - <code>saveState</code> / <code>loadState</code> iterate the registered control descriptors automatically, so modules do not manage serialisation by hand.</p>
 <p><strong>Debounce and write coalescing.</strong> Slider drags produce many rapid <code>setControl</code> calls. Writing a JSON file per call would wear flash. The debounce timer lives in <strong>ModuleManager</strong> — after each <code>setControl</code> the ModuleManager starts (or resets) a short timer; the filesystem flush fires only when the timer expires without a new call.</p>
+<h3 id="defval-sourcing"><code>defVal</code> and the reset-to-default icon — decision (R4 Sprint 9)<a class="headerlink" href="#defval-sourcing" title="Permanent link">&para;</a></h3>
+<p>Each control descriptor stores a <code>defVal</code> field captured by <code>addControl()</code> in <code>setup()</code>. This value is the C++ field initializer value at the moment <code>setup()</code> is called, which is before <code>loadState()</code> runs.</p>
+<p><strong>Decision: <code>defVal</code> always equals the C++ initializer, not the saved state.</strong> This means the ↺ button in the UI resets to the compiled-in default, not to the last-saved value. Rationale: the last-saved value is what the user chose; the default is what the module author specified. Resetting to "last saved" would be no-op for any slider that was already saved.</p>
+<p><strong>Invariant:</strong> <code>defVal</code> is set once by <code>addControl()</code> and never changes. <code>setControl()</code> and <code>loadState()</code> update the live field value and the <code>value</code> field in the schema, but never <code>defVal</code>. This invariant is verified by tests in <code>tests/test_stateful_module.cpp</code> (R4S9/A cases).</p>
 <h3 id="statefulmodule-interface-audit">StatefulModule virtual interface — audit (Sprint 5, updated Sprint 7)<a class="headerlink" href="#statefulmodule-interface-audit" title="Permanent link">&para;</a></h3>
 <p>Every virtual on <code>StatefulModule</code> was audited against concrete module implementations to identify dead weight. Updated in Sprint 7 to reflect the new <code>pendingProps_</code> paradigm:</p>
 <table>
@@ -4123,12 +4229,13 @@ DriverLayer &quot;consumer1&quot; (parent, application)
 <p><strong>Current state (Release 2, Sprint 4):</strong> <code>"core"</code> is parsed and stored but not yet dispatched — all Modules run on Core 1. See <a href="../../development/#deferred-features">Release 2 backlog</a>.</p>
 <p>On PC and rPi, <code>std::thread</code> with one thread per <code>"core"</code> group replaces <code>xTaskCreatePinnedToCore</code>.</p>
 <h3 id="producermodule-consumermodule">ProducerModule / ConsumerModule — decision (Sprint 5)<a class="headerlink" href="#producermodule-consumermodule" title="Permanent link">&para;</a></h3>
-<p>Sprint 3b dropped <code>ProducerModule</code> and <code>ConsumerModule</code> as inheritance layers. Sprint 5 confirmed the decision: <strong>they stay dropped (Option A)</strong>.</p>
+<p>Sprint 3b dropped <code>ProducerModule</code> and <code>ConsumerModule</code> as inheritance layers. Sprint 5 confirmed the decision: <strong>they stay dropped (Option A)</strong>. Sprint 9 reconfirmed it.</p>
 <p>Rationale:
 - Core affinity (<code>"core": 0</code> or <code>"core": 1</code>) is already a per-entry field in <code>modulemanager.json</code> and stored in <code>Scheduler::cores_</code>. No marker base class is needed to convey this.
 - <code>EffectsLayer</code> and <code>DriverLayer</code> already carry all semantics that <code>ProducerModule</code> / <code>ConsumerModule</code> would have provided — ownership of the pixel buffer, double-buffering, and the atomic <code>Channel*</code> handoff.
 - Reintroducing empty marker bases adds inheritance depth with no behaviour, which makes <code>dynamic_cast</code>-free code harder to read and future base-class changes more impactful.
 - If <code>xTaskCreatePinnedToCore</code> dispatch is ever wired (see <a href="../../development/#deferred-features">backlog</a>), the <code>"core"</code> JSON field is the right place to declare affinity, not a C++ class hierarchy.</p>
+<p><strong>Re-open condition (R5 Sprint 5 — library packaging):</strong> When projectMM is packaged as a domain-independent library (Release 5 Sprint 5), the question of whether light-domain concepts (<code>EffectsLayer</code>, <code>DriverLayer</code>) belong in the core library or in a domain adapter will be revisited. If the domain adapter pattern requires a common interface between producers and consumers, lean marker bases may become appropriate at that layer boundary. This is explicitly a Release 5 decision.</p>
 <h3 id="module-ordering-and-connections">Module Ordering and Connections<a class="headerlink" href="#module-ordering-and-connections" title="Permanent link">&para;</a></h3>
 <p>Modules execute in a defined order each tick. The initial model is a <strong>sequential ordered list</strong> — the same approach used in MoonLight. Each Module may additionally declare <strong>successors</strong> (Modules that must run after it) and/or <strong>predecessors</strong>. The scheduler uses these to refine the sequential order into a valid execution sequence.</p>
 <hr />

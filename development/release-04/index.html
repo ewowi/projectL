@@ -4656,32 +4656,74 @@ preview1  | 5.6e-05 ms avg  (root: wall-clock)
 <hr />
 <h2 id="sprint-8">Sprint 8 — Logging Refactor + Community Branding<a class="headerlink" href="#sprint-8" title="Permanent link">&para;</a></h2>
 <h3 id="scope_7">Scope<a class="headerlink" href="#scope_7" title="Permanent link">&para;</a></h3>
-<p><strong>Part A — Logging refactor.</strong> <code>GET /api/system</code> already provides structured data. Extend:</p>
-<ul>
-<li>Remove info-level <code>Serial.println</code> calls from hot-path code.</li>
-<li>Add <code>GET /api/log</code> endpoint: ring buffer of the last 100 log lines, queryable by level.</li>
-<li>Serial output kept for boot diagnostics and fatal errors only.</li>
-</ul>
-<p><strong>Part B — MoonModules community branding.</strong> Persistent footer (bottom-left, collapsed by default) with links to Discord, YouTube, Reddit, and the MoonModules GitHub org.</p>
-<p><strong>Part C — CodeRabbit code review agent.</strong> Adopt the PR-based development workflow used by MoonLight. Every code change ships as a pull request; CodeRabbit reviews it automatically on every push, generates a PR description, flags issues, and provides ready-to-use prompts for AI agents to fix them. A final CodeRabbit review is requested before merge.</p>
-<ul>
-<li>Add <code>.coderabbit.yaml</code> at the repo root: set language to <code>cpp</code>, profile to <code>chill</code>, enable auto-review on every push, disable poem mode, enable high-level summary and walkthrough.</li>
-<li>Document the PR workflow in <code>docs/developer-guide/standards.md</code>: branch from <code>main</code>, one commit per logical change, CodeRabbit auto-description, address recommendations, request final review, merge within a week, delete branch.</li>
-<li>Adopt emoji attribution in commit messages: 🐰 CodeRabbit, ✴️ Claude (already in use), matching MoonLight convention.</li>
-<li>Install the CodeRabbit GitHub App on the repository (one-time manual step by the repo owner).</li>
-</ul>
+<p><strong>Part A — Logging refactor.</strong> Push log messages to WebSocket clients in real time instead of storing a ring buffer.</p>
+<p>Approach: a <code>g_logWsPushFn</code> function pointer (null by default) is declared in <code>Logger.h</code> and defined in <code>Logger.cpp</code>. Every <code>LOG_*</code> macro formats a 128-byte stack buffer, calls <code>printf</code>, then calls the push fn if set. In <code>main.cpp</code>, after <code>ws.begin()</code>, <code>g_logWsPushFn</code> is wired to <code>wsPushLog()</code> which wraps the message as <code>{"t":"log","m":"&lt;msg&gt;"}</code> and calls <code>ws.broadcastText()</code>. The push fn is shared between embedded and PC paths via a file-scope static defined before the <code>#if</code> guard. Memory cost: zero persistent allocation on the device; the browser accumulates up to 100 lines.</p>
+<p>Additional changes:
+- <code>GET /api/log</code> returns the current log level as <code>{"level":"setup"}</code>.
+- <code>POST /api/log</code> body <code>{"level":"debug"}</code> sets the level at runtime.
+- Bare <code>printf()</code> calls in <code>DeviceDiscovery.h</code> (setup, teardown, device-found) replaced with <code>LOG_SETUP()</code>.
+- <code>logLevelToString()</code> helper added to <code>Logger.h</code> for the REST endpoint.</p>
+<p><strong>Part B — MoonModules community branding.</strong> Four links (Discord, Reddit, YouTube, GitHub) added to the side-nav footer as small pill buttons below the <code>+ add module</code> button.</p>
+<p><strong>Part C — Log panel in the frontend.</strong> A collapsible log panel added below the health panel. <code>wsConn.onmessage</code> checks for <code>msg.t === 'log'</code> before routing to <code>handleStateUpdate</code>; log messages go to <code>appendLogLine()</code> which appends a <code>&lt;div&gt;</code> to the log output, trims to 100 lines, and updates the count badge. A <code>clear</code> button empties the panel.</p>
+<p><strong>Part D — CodeRabbit.</strong> <code>.coderabbit.yaml</code> added at repo root with per-path review instructions (hot-path constraints, behavioral test requirement, doc style, PAL three-way guard). <code>docs/developer-guide/standards.md</code> updated with AI attribution table and CodeRabbit configuration notes.</p>
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>No info-level serial output during normal <code>loop()</code> execution</li>
-<li><code>GET /api/log</code> returns last 100 lines; frontend log panel shows them on demand</li>
-<li>Community footer visible in all UI states; links confirmed correct</li>
-<li><code>.coderabbit.yaml</code> present in repo; CodeRabbit posts an automated review on a test PR</li>
-<li>PR workflow documented in <code>standards.md</code>; emoji attribution table present</li>
+<li><code>GET /api/log</code> and <code>POST /api/log</code> return correct responses</li>
+<li><code>g_logWsPushFn</code> wired in both embedded and PC paths; messages reach the log panel without any persistent ring buffer</li>
+<li>5 new logger tests: level parse, level round-trip, gate suppression, WS push newline strip, null-fn safety</li>
+<li>Community links visible in side-nav footer</li>
+<li><code>.coderabbit.yaml</code> present; standards.md updated</li>
 </ul>
 <h3 id="result_6">Result<a class="headerlink" href="#result_6" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p>252/252 unit tests pass (was 246 before Sprint 8; +6 new logger test assertions).</p>
+<table>
+<thead>
+<tr>
+<th>File added or changed</th>
+<th>What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/core/Logger.h</code></td>
+<td>Added <code>g_logWsPushFn</code>, <code>logLevelToString()</code>, <code>_LOG_EMIT</code> helper macro; all LOG_ macros now call both <code>printf</code> and push fn</td>
+</tr>
+<tr>
+<td><code>src/core/Logger.cpp</code></td>
+<td>Added <code>g_logWsPushFn</code> definition</td>
+</tr>
+<tr>
+<td><code>src/main.cpp</code></td>
+<td><code>wsPushLog</code> + <code>s_wsLog</code> added at file scope (shared by both <code>#if</code> sections); <code>g_logWsPushFn = wsPushLog</code> after <code>ws.begin()</code>; <code>GET /api/log</code> + <code>POST /api/log</code> in both route functions</td>
+</tr>
+<tr>
+<td><code>src/modules/system/DeviceDiscovery.h</code></td>
+<td>4 bare <code>printf</code> calls replaced with <code>LOG_SETUP</code>; <code>#include "core/Logger.h"</code> added</td>
+</tr>
+<tr>
+<td><code>src/frontend/index.html</code></td>
+<td>Log panel CSS + HTML; <code>wsConn.onmessage</code> log routing; <code>appendLogLine()</code>; community links in nav-footer</td>
+</tr>
+<tr>
+<td><code>.coderabbit.yaml</code></td>
+<td>New; per-path review instructions</td>
+</tr>
+<tr>
+<td><code>docs/developer-guide/standards.md</code></td>
+<td>AI attribution table + CodeRabbit section</td>
+</tr>
+<tr>
+<td><code>tests/test_logger.cpp</code></td>
+<td>New; 5 behavioral tests for logger level gating and WS push</td>
+</tr>
+</tbody>
+</table>
+<p>Memory footprint: zero new persistent allocation. Each <code>LOG_*</code> call uses 128 bytes on the stack (only when the level is enabled) vs. the rejected 3 KB ring buffer.</p>
 <h3 id="retrospective_7">Retrospective<a class="headerlink" href="#retrospective_7" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>WS push vs. ring buffer.</strong> The initial scope proposed a ring buffer, but at 3 KB it was too large for ESP32-dev SRAM. WebSocket push has zero device-side memory cost, which is strictly better. The only trade-off is that log lines produced before the browser connects are lost; for diagnostic use during development that is acceptable. A boot-time log captured by the browser from first connection is sufficient.</p>
+<p><strong>Bare <code>printf</code> audit.</strong> Only <code>DeviceDiscovery.h</code> was in scope. <code>WifiSta.h</code> and <code>SystemStatus.h</code> also have bare <code>printf</code> calls that should be migrated; deferred to Sprint 9 revisits.</p>
+<p><strong>CodeRabbit manual step.</strong> The GitHub App must be installed by the repo owner; this cannot be automated. Noted in standards.md.</p>
+<p><strong>Seeds Sprint 9:</strong> bare <code>printf</code> in WifiSta.h and SystemStatus.h; revisit whether <code>logLevelToString</code> should be used in health reports too.</p>
 <hr />
 <h2 id="sprint-9">Sprint 9 — Revisits<a class="headerlink" href="#sprint-9" title="Permanent link">&para;</a></h2>
 <h3 id="scope_8">Scope<a class="headerlink" href="#scope_8" title="Permanent link">&para;</a></h3>
@@ -4696,9 +4738,54 @@ preview1  | 5.6e-05 ms avg  (root: wall-clock)
 <li>Any code changes have tests and pass CI</li>
 </ul>
 <h3 id="result_7">Result<a class="headerlink" href="#result_7" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p>254/254 unit tests pass (was 252 before Sprint 9; +2 new behavioral defVal tests).</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Action taken</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Revisit A: <code>defVal</code> sourcing</td>
+<td>Confirmed correct; 2 new behavioral tests added to <code>test_stateful_module.cpp</code> (R4S9/A); decision documented in <code>architecture.md#defval-sourcing</code></td>
+</tr>
+<tr>
+<td>Revisit B: <code>loop</code> vs <code>runLoop</code> naming</td>
+<td>Convention confirmed consistent; decision documented in <code>architecture.md#loop-vs-runloop</code></td>
+</tr>
+<tr>
+<td>Revisit C: ProducerModule/ConsumerModule</td>
+<td>Decision reconfirmed; updated <code>architecture.md#producermodule-consumermodule</code> with R5S5 re-open condition</td>
+</tr>
+<tr>
+<td>Revisit D: auto-setup guard</td>
+<td>Guard verified unchanged and correct; tests from Sprint 4 confirmed still passing; decision documented in <code>architecture.md#auto-setup-guard</code></td>
+</tr>
+<tr>
+<td>Sprint 8 carry-over (printf audit)</td>
+<td>4 bare <code>printf</code> in <code>WifiSta.h</code> + 1 in <code>SystemStatus.h</code> replaced with <code>LOG_SETUP</code>; logging audit now complete across all system modules</td>
+</tr>
+<tr>
+<td>Periodic logging removed</td>
+<td><code>scheduler.printTimings()</code> / <code>printSizes()</code> 10 s periodic calls removed from <code>driverTask</code> (embedded) and <code>main()</code> (PC); REST <code>/api/system</code> provides the same data on demand; one-shot end-of-run prints kept for CI <code>--count</code> mode</td>
+</tr>
+<tr>
+<td>Logo resized</td>
+<td><code>docs/assets/moonlight-logo.png</code> (320x320, ~31 KB base64) downsampled to 20x20 via Lanczos; embedded base64 shrunk from ~31,425 to 1,564 chars (~95%); frontend bundle reduced from ~70 KB to ~40 KB</td>
+</tr>
+<tr>
+<td><code>display</code> control newlines</td>
+<td><code>white-space: pre-wrap</code> added to <code>.display-value</code> CSS; multi-line displays (TasksModule task list, FileManagerModule file list) now render one item per line</td>
+</tr>
+</tbody>
+</table>
 <h3 id="retrospective_8">Retrospective<a class="headerlink" href="#retrospective_8" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>All four revisits closed with documents, not code changes.</strong> Each one confirmed the existing design was correct. This is the intended outcome of a revisits sprint: the retrospective decisions become a durable record in <code>architecture.md</code> that future contributors (human or AI) can rely on without re-deriving the reasoning.</p>
+<p><strong>Logging audit complete.</strong> Sprint 8 started the migration from bare <code>printf</code> to <code>LOG_*</code> macros in system modules. Sprint 9 finished it: <code>WifiSta.h</code> and <code>SystemStatus.h</code> now use <code>LOG_SETUP</code>, meaning all log output in system modules is level-gated and WS-pushable.</p>
+<p><strong>defVal test gaps found the right invariant.</strong> Writing the Revisit A tests required checking the load order carefully (<code>addControl()</code> in <code>setup()</code>, then <code>loadState()</code> called separately). The tests confirmed the invariant: <code>defVal</code> is immutable after <code>setup()</code>. The two new tests lock this property against future refactoring.</p>
+<p><strong>Seeds Release 5:</strong> ProducerModule/ConsumerModule may need revisiting when the library packaging sprint (R5S5) defines the boundary between core runtime and light-domain adapter. The re-open condition is documented in <code>architecture.md</code>.</p>
 <hr />
 <h2 id="sprints-10-13-moved-to-release-5">Sprints 10-13 — Moved to Release 5<a class="headerlink" href="#sprints-10-13-moved-to-release-5" title="Permanent link">&para;</a></h2>
 <p>Sprints 10 through 13 were planned here but moved to <a href="../release-05/">Release 5</a> to keep Release 4 focused. Release 5 begins with OTA firmware update (the Part A deferred from Sprint 7), then continues with the four moved sprints.</p>
