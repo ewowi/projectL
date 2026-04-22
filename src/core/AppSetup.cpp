@@ -18,28 +18,6 @@ static Scheduler*     s_sched    = nullptr;
 static WsServer*      s_ws       = nullptr;
 static void*          s_frameSem = nullptr;
 
-// Ensures NetworkModule + WifiApModule + WifiStaModule always exist.
-// Without these the device has no AP and becomes unreachable after a full state wipe.
-// Also initialises the lwIP TCP/IP stack (via WifiApModule::setup) so server.begin()
-// can safely call tcpip_api_call — must be called before server.begin().
-void pal::ensureNetworkModules(ModuleManager& mm) {
-    JsonDocument doc;
-    mm.getModulesJson(doc.to<JsonArray>());
-    for (JsonObjectConst m : doc.as<JsonArray>()) {
-        if (strcmp(m["type"] | "", "NetworkModule") == 0) return;
-    }
-    printf("[main] no Network found — adding network + AP + STA modules\n");
-    JsonDocument apInputs;
-    apInputs["network"] = "network1";
-    mm.addModule("NetworkModule", "network1",
-                 JsonObjectConst{}, JsonObjectConst{}, 1, "");
-    mm.addModule("WifiStaModule", "sta1",
-                 JsonObjectConst{}, JsonObjectConst{}, 1, "network1");
-    mm.addModule("WifiApModule", "ap1",
-                 JsonObjectConst{}, apInputs.as<JsonObjectConst>(), 1, "network1");
-    mm.saveAllState();
-}
-
 // Core 0: run the effects pipeline, then signal Core 1 that a new frame is ready.
 static void effectsTask(void*) {
     for (;;) {
