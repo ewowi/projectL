@@ -39,6 +39,7 @@ nav:
     - Getting Started: user-guide/getting-started.md
     - UI Reference: user-guide/ui.md
     - Testing and Issues: user-guide/testing-and-issues.md
+    - FAQ: user-guide/faq.md
     - Modules:
       - Overview: user-guide/modules/index.md
       - Core:
@@ -86,6 +87,7 @@ nav:
     - API Reference: developer-guide/api.md
     - Deploy: developer-guide/deploy.md
     - Standards and Guidelines: developer-guide/standards.md
+    - FAQ: developer-guide/faq.md
   - Development:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md

@@ -121,3 +121,4 @@ The configuration is saved automatically to `state/modulemanager.json` and survi
 - [Modules overview](modules/index.md) — what each module does
 - [API reference](../developer-guide/api.md) — REST + WebSocket reference for scripting and integration
 - [Deploy guide](../developer-guide/deploy.md) — build from source, run tests, flash ESP32
+- [FAQ](faq.md) — common questions about deployment, platforms, and external libraries

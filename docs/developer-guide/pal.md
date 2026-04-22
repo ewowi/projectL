@@ -157,3 +157,5 @@ Most `#elif defined(IDF_VER)` branches call the same underlying ESP-IDF API that
 - [`src/pal/Pal.h`](https://github.com/ewowi/projectMM/blob/main/src/pal/Pal.h)
 - [`src/pal/FileSystem.h`](https://github.com/ewowi/projectMM/blob/main/src/pal/FileSystem.h)
 - [`src/pal/MemoryStats.h`](https://github.com/ewowi/projectMM/blob/main/src/pal/MemoryStats.h)
+
+For design questions about PAL threading, semaphore scope, OS handle abstraction, and cross-platform strategy, see the [Developer FAQ](faq.md).
