@@ -1,6 +1,6 @@
 # Testing Guide
 
-This page explains the test infrastructure, the four test-complexity levels, and how to write a new test — including how to lock down a specific bug so it can never silently reappear.
+This page covers the test infrastructure, the four test-complexity levels, and how to write a new test (including how to lock down a specific bug so it can never silently reappear).
 
 ---
 
@@ -14,7 +14,7 @@ grep -r "BrightnessModifier" tests/
 
 **Example: does changing brightness actually affect the raw pixel bytes?**
 
-Yes — `tests/test_brightness_mod.cpp` contains exactly this assertion:
+Yes: `tests/test_brightness_mod.cpp` contains exactly this assertion:
 
 ```cpp
 TEST_CASE("BrightnessModifierModule - loop() output scales with brightness from KvStore") {
@@ -58,15 +58,16 @@ This is a `behavioral` test: it drives the module through two states and checks 
 
 ## Test infrastructure
 
-**Framework:** [doctest](https://github.com/doctest/doctest) — single-header C++17, compiles and runs on PC, Raspberry Pi, and (with the ESP-IDF target) ESP32.
+**Framework:** [doctest](https://github.com/doctest/doctest), a single-header C++17 library that compiles and runs on PC, Raspberry Pi, and (with the ESP-IDF target) ESP32.
 
-**Location:** `tests/test_*.cpp` — one file per feature area.
+**Location:** `tests/test_*.cpp`, one file per feature area.
 
 **Run all unit tests:**
 
 ```sh
-python3 deploy/unittest.py            # builds and runs; writes test-results.json
-# or directly after a build:
+python3 deploy/build.py -target pc    # build first (required)
+python3 deploy/unittest.py            # run tests; writes test-results.json
+# or run the binary directly after a build:
 deploy/build/pc/tests/tests --no-header -m fail
 ```
 
@@ -75,7 +76,7 @@ deploy/build/pc/tests/tests --no-header -m fail
 ```cmake
 target_sources(tests PRIVATE
     ...
-    tests/test_my_feature.cpp
+    test_my_feature.cpp
 )
 ```
 
@@ -146,7 +147,7 @@ TEST_CASE("MyModule - getSchema has expected controls") {
 
 ## Writing a behavioral test
 
-Check that output changes correctly when inputs change. This is the most valuable level — use it for every non-trivial state transition and every bug fix.
+Check that output changes correctly when inputs change. This is the most valuable level: use it for every non-trivial state transition and every bug fix.
 
 **Pattern:**
 
@@ -224,7 +225,7 @@ TEST_CASE("SineEffect -> BrightnessModifier pipeline") {
 }
 ```
 
-**Via ModuleManager** (slower, exercises full lifecycle including state persistence — use for HTTP/WS and config-load tests; see `test_http_server.cpp`).
+**Via ModuleManager** (slower, exercises full lifecycle including state persistence; use for HTTP/WS and config-load tests, see `test_http_server.cpp`).
 
 ---
 
@@ -232,7 +233,7 @@ TEST_CASE("SineEffect -> BrightnessModifier pipeline") {
 
 When a bug is reported:
 
-1. Write a test that reproduces it — it should fail on the current code.
+1. Write a test that reproduces it (it should fail on the current code).
 2. Fix the bug.
 3. Verify the test now passes.
 4. The test stays in the suite forever, catching any future regression.
@@ -300,6 +301,7 @@ Live tests run on every push as part of `deploy/all.py` if hardware is reachable
 
 | Task | Command |
 |------|---------|
+| Build unit tests | `python3 deploy/build.py -target pc` |
 | Run all unit tests | `python3 deploy/unittest.py` |
 | Run one test file | `deploy/build/pc/tests/tests -tc="BrightnessModifier*"` |
 | Add a test file | Add to `tests/CMakeLists.txt` + `deploy/unittest.py FILE_TITLES` |

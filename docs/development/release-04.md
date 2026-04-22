@@ -591,16 +591,16 @@ Memory footprint: zero new persistent allocation. Each `LOG_*` call uses 128 byt
 
 #### Part A — FastLED-MM repository (done 2026-04-22)
 
-New public GitHub repo `ewowi/FastLED-MM`. A PlatformIO project (and library) that imports projectMM and FastLED as `lib_deps`. The architecture uses a shared `CRGB flm_leds[]` array as the pixel handoff between an effect module and a driver module — no EffectsLayer or DriverLayer involved.
+New public GitHub repo `ewowi/FastLED-MM`. A PlatformIO project (and library) that imports projectMM and FastLED as `lib_deps`. The architecture uses a shared `CRGB flm_leds[]` array as the pixel handoff between an effect module and a driver module (no EffectsLayer or DriverLayer involved).
 
 Files created:
 
 | File | Purpose |
 |------|---------|
-| `src/FlmConfig.h` | Pin + grid size constants — the only file a user edits for their hardware |
+| `src/FlmConfig.h` | Pin + grid size constants (the only file a user edits for their hardware) |
 | `src/FlmPixels.h` | `extern CRGB flm_leds[]`; `flm_idx(x,y)` grid helper |
-| `src/WaveRainbow2D.h` | `WaveRainbow2DEffect` — 2D diagonal rainbow with `sin8()` ripple, `speed` + `hue_offset` controls |
-| `src/FastLEDDriver.h` | `FastLEDDriverModule` — calls `FastLED.show()` on Core 1; `brightness` control |
+| `src/WaveRainbow2D.h` | `WaveRainbow2DEffect`: 2D diagonal rainbow with `sin8()` ripple, `speed` + `hue_offset` controls |
+| `src/FastLEDDriver.h` | `FastLEDDriverModule`: calls `FastLED.show()` on Core 1; `brightness` control |
 | `src/main.cpp` | Scheduler + ModuleManager + HTTP/WS server; dual-core FreeRTOS tasks |
 | `platformio.ini` | `esp32dev` + `esp32s3_n16r8` envs; `lib_deps: projectMM + FastLED` |
 | `library.json` | PlatformIO library descriptor; excludes `main.cpp` from lib build |
@@ -613,9 +613,9 @@ FastLED-MM bypasses projectMM's pixel pipeline (EffectsLayer → Channel → Dri
 
 Move the HTTP/WS setup, route registration, and FreeRTOS task creation out of `src/main.cpp` into reusable files so a library consumer's `main.cpp` can be minimal:
 
-- `src/core/AppSetup.h` / `AppSetup.cpp` — `pal::embeddedSetup(mm, scheduler, server, ws)` helper that wires routes, starts servers, creates tasks. Takes the four objects by reference; no globals inside.
-- `src/core/AppRoutes.h` — `registerCoreRoutes(mm, server)` covering `/api/modules`, `/api/control`, `/api/system`, `/api/log`, `/api/types`.
-- `src/main.cpp` (after refactor) — only globals + calls to the above helpers + `setup()` / `loop()`.
+- `src/core/AppSetup.h` / `AppSetup.cpp`: `pal::embeddedSetup(mm, scheduler, server, ws)` helper that wires routes, starts servers, creates tasks. Takes the four objects by reference; no globals inside.
+- `src/core/AppRoutes.h`: `registerCoreRoutes(mm, server)` covering `/api/modules`, `/api/control`, `/api/system`, `/api/log`, `/api/types`.
+- `src/main.cpp` (after refactor): only globals + calls to the above helpers + `setup()` / `loop()`.
 
 After Part B, FastLED-MM's `main.cpp` shrinks to:
 
@@ -694,7 +694,7 @@ The previous `registerRoutes()` duplication (identical function defined twice, o
 
 ## Sprint 11 — projectMM as a Domain-Independent Library {#sprint-11}
 
-> Moved from [Release 5 Sprint 5](release-05.md#sprint-5). Pulled forward after R4S10 created the [FastLED-MM](https://github.com/ewowi/FastLED-MM) bootstrap — the library separation is now the immediate next step.
+> Moved from [Release 5 Sprint 5](release-05.md#sprint-5). Pulled forward after R4S10 created the [FastLED-MM](https://github.com/ewowi/FastLED-MM) bootstrap; the library separation is now the immediate next step.
 
 ### Scope
 
@@ -704,9 +704,9 @@ The previous `registerRoutes()` duplication (identical function defined twice, o
 
 A FastLED consumer does not want or need EffectsLayer, DriverLayer, or the Channel pixel buffer. projectMM should not impose its internal pipeline on a domain that already has its own. The right abstraction:
 
-- **`ProducerModule`** — thin base class in `src/core/` that owns or references a pixel buffer. Subclass it to define what "a frame of pixel data" means in your domain.
-- **`ConsumerModule`** — thin base class in `src/core/` that reads from a `ProducerModule`. `setInput("producer", &p)` wires them.
-- **EffectsLayer / DriverLayer** remain in `src/modules/layers/` as the built-in LED pipeline. They become concrete subclasses of `ProducerModule` and `ConsumerModule` — not required by the core.
+- **`ProducerModule`**: thin base class in `src/core/` that owns or references a pixel buffer. Subclass it to define what "a frame of pixel data" means in your domain.
+- **`ConsumerModule`**: thin base class in `src/core/` that reads from a `ProducerModule`. `setInput("producer", &p)` wires them.
+- **EffectsLayer / DriverLayer** remain in `src/modules/layers/` as the built-in LED pipeline. They become concrete subclasses of `ProducerModule` and `ConsumerModule` (not required by the core).
 
 **Complexity estimate: Medium (3-5 days).** Parts A+B are mechanical; Part C (embeddedSetup) is the highest-risk piece requiring PC + ESP32 validation.
 
@@ -748,8 +748,8 @@ protected:
 
 Split `src/modules/ModuleRegistrations.cpp`:
 
-1. `src/core/CoreRegistrations.cpp` — infrastructure-only (`NetworkModule`, `SystemStatusModule`, `DeviceDiscoveryModule`). Always compiled into the library.
-2. `src/modules/ModuleRegistrations.cpp` — LED domain modules. Excluded from the library build via `library.json` `srcFilter`. Consumers provide their own.
+1. `src/core/CoreRegistrations.cpp`: infrastructure-only (`NetworkModule`, `SystemStatusModule`, `DeviceDiscoveryModule`). Always compiled into the library.
+2. `src/modules/ModuleRegistrations.cpp`: LED domain modules. Excluded from the library build via `library.json` `srcFilter`. Consumers provide their own.
 
 ---
 
@@ -796,7 +796,7 @@ Update or create `docs/developer-guide/library.md`:
 **Definition of Done:**
 
 - `ProducerModule` and `ConsumerModule` in `src/core/`; no LED-specific types in `src/core/`
-- `EffectsLayer` and `DriverLayer` do NOT subclass them (decided: incompatible buffer contracts — see Retrospective)
+- `EffectsLayer` and `DriverLayer` do NOT subclass them (decided: incompatible buffer contracts, see Retrospective)
 - `library.json` excludes `modules/ModuleRegistrations.cpp`; infrastructure modules still register via `CoreRegistrations.cpp`
 - 7 new behavioral tests for ProducerModule/ConsumerModule pass
 - FastLED-MM `WaveRainbow2DEffect` extends `ProducerModule`; `FastLEDDriverModule` extends `ConsumerModule`
@@ -838,7 +838,7 @@ Update or create `docs/developer-guide/library.md`:
 
 ### Retrospective
 
-**EffectsLayer and DriverLayer do not extend the new base classes — and that is the right call.** EffectsLayer owns a double-buffered atomic `Channel*`, not a flat `void*`. Wrapping it behind `bufferPtr()` would strip the type information the dual-core handoff relies on. DriverLayer has eight sources, not one. The question was raised before implementation and answered correctly: the new base classes are for new single-buffer, single-producer consumers, not for retrofitting the existing LED pipeline.
+**EffectsLayer and DriverLayer do not extend the new base classes, and that is the right call.** EffectsLayer owns a double-buffered atomic `Channel*`, not a flat `void*`. Wrapping it behind `bufferPtr()` would strip the type information the dual-core handoff relies on. DriverLayer has eight sources, not one. The question was raised before implementation and answered correctly: the new base classes are for new single-buffer, single-producer consumers, not for retrofitting the existing LED pipeline.
 
 **CoreRegistrations.cpp is the key deliverable for library packaging.** The split means a downstream project that excludes `ModuleRegistrations.cpp` still gets all infrastructure (WiFi, network, system status, device discovery, tasks, files) from `CoreRegistrations.cpp`. Without this, excluding LED modules would silently remove the networking stack too.
 
@@ -846,9 +846,9 @@ Update or create `docs/developer-guide/library.md`:
 
 **7 behavioral tests lock the ProducerModule/ConsumerModule contract.** Buffer null before setup, correct pointer/length/elemSize after `declareBuffer`, read access through `bufferPtr`, wiring via `setInput("producer", ...)`, unknown-key ignore, and end-to-end read through the wired consumer. These cover the full API surface of both classes.
 
-**FastLED-MM requires platformio.ini to mirror projectMM's platform settings.** Three fixes were needed before the integration build passed: (1) pin to `pioarduino espressif32 55.03.37` — the default `espressif32` latest uses a different FreeRTOS struct layout (`TaskStatus_t` missing `xCoreID`) and an older GCC that rejects C++17 aggregate init with default members; (2) add `-DBUILD_TARGET=\"$PIOENV\"` — required by `Pal.h`'s `platform_version()` string; (3) add `lib_compat_mode = strict` — avoids silent dependency resolution surprises. Use `~/.platformio/penv/bin/pio` (PlatformIO's own venv), not the system Homebrew `pio`; the system binary has an outdated `fatfs` Python package that fails with `cannot import name 'create_extended_partition'`.
+**FastLED-MM requires platformio.ini to mirror projectMM's platform settings.** Three fixes were needed before the integration build passed: (1) pin to `pioarduino espressif32 55.03.37` (the default `espressif32` latest uses a different FreeRTOS struct layout with `TaskStatus_t` missing `xCoreID`, and an older GCC that rejects C++17 aggregate init with default members); (2) add `-DBUILD_TARGET=\"$PIOENV\"` (required by `Pal.h`'s `platform_version()` string); (3) add `lib_compat_mode = strict` (avoids silent dependency resolution surprises). Use `~/.platformio/penv/bin/pio` (PlatformIO's own venv), not the system Homebrew `pio`; the system binary has an outdated `fatfs` Python package that fails with `cannot import name 'create_extended_partition'`.
 
-**Seeds Sprint 12 (R5S2):** The library boundary is now clean. The next step is `EffectsLayer` migration — deciding whether it eventually exposes a `ProducerModule`-compatible interface, or whether the LED pipeline stays separate from the domain-independent contract forever.
+**Seeds Sprint 12 (R5S2):** The library boundary is now clean. The next step is `EffectsLayer` migration: deciding whether it eventually exposes a `ProducerModule`-compatible interface, or whether the LED pipeline stays separate from the domain-independent contract forever.
 
 ---
 

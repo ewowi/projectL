@@ -77,11 +77,15 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     server.onGet("/api/test", [&mm](const std::string&) {
         FILE* f = fopen("deploy/test/test-results.json", "r");
         if (f) {
-            fseek(f, 0, SEEK_END); long sz = ftell(f); rewind(f);
-            std::string body(sz, '\0');
-            if (fread(&body[0], 1, sz, f) == (size_t)sz) {
-                fclose(f);
-                return HttpResponse{200, "application/json", body};
+            fseek(f, 0, SEEK_END);
+            long sz = ftell(f);
+            rewind(f);
+            if (sz > 0) {
+                std::string body(static_cast<size_t>(sz), '\0');
+                if (fread(&body[0], 1, static_cast<size_t>(sz), f) == static_cast<size_t>(sz)) {
+                    fclose(f);
+                    return HttpResponse{200, "application/json", body};
+                }
             }
             fclose(f);
         }

@@ -39,7 +39,7 @@
 | [Sprint 2](#sprint-2) | Rough ideas + ESP32-P4 target |
 | [Sprint 3](#sprint-3) | PPA accelerated blending (ESP32-S3/P4) |
 | [Sprint 4](#sprint-4) | Windows build + CI + release binary |
-| [Sprint 5](#sprint-5) | projectMM as a domain-independent library — **moved to [R4S11](release-04.md#sprint-11)** |
+| [Sprint 5](#sprint-5) | projectMM as a domain-independent library, **moved to [R4S11](release-04.md#sprint-11)** |
 | [Sprint 6](#sprint-6) | Table control type: structured display for tasks, files, and devices |
 
 ---

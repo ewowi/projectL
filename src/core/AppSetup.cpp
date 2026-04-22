@@ -101,9 +101,9 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler,
     mm.setup();
     scheduler.setup();
     printf("Scheduler setup complete\n");
-    mm.saveAllState();
 
     ensureNetworkModules(mm);
+    mm.saveAllState();
 
     registerCoreRoutes(mm, server);
     ws.begin();

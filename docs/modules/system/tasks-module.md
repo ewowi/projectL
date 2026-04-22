@@ -62,5 +62,5 @@ Unit tests in `tests/test_system_utils.cpp`:
 ## Source
 
 - [src/modules/system/TasksModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/system/TasksModule.h)
-- [src/pal/Pal.h — task_list](https://github.com/ewowi/projectMM/blob/main/src/pal/Pal.h)
+- [src/pal/Pal.h: task_list](https://github.com/ewowi/projectMM/blob/main/src/pal/Pal.h)
 - [tests/test_system_utils.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_system_utils.cpp)

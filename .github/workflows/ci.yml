@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, '*release*']
+    branches: [main, '*release*', '*Release*']
   pull_request:
     branches: [main]
 
@@ -60,7 +60,7 @@ jobs:
 
       # Upload the PC executable as a named artifact on release branches.
       - name: Upload PC executable (release)
-        if: contains(github.ref_name, 'release')
+        if: contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
         uses: actions/upload-artifact@v4
         with:
           name: projectMM-pc-${{ github.ref_name }}
@@ -74,10 +74,13 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          # PlatformIO 6.x requires Python <=3.12; Python 3.13+ breaks SCons
+          # internals that PlatformIO depends on (inject_build_info.py uses
+          # Import("env") from the SCons environment).
+          python-version: '3.12'
 
       - name: Install PlatformIO
-        # Pin to PlatformIO 6.x — PlatformIO 7 introduced breaking changes to the
+        # Pin to PlatformIO 6.x: PlatformIO 7 introduced breaking changes to the
         # SCons pre-script API used by inject_build_info.py and changed build output
         # formatting relied on by esp32_footprint.py.
         run: pip install "platformio<7"
@@ -110,7 +113,7 @@ jobs:
 
       # Build the S3 variant on release branches so both .bin files are available.
       - name: Build esp32s3_n16r8 (release)
-        if: contains(github.ref_name, 'release')
+        if: contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
         shell: bash
         run: |
           set -o pipefail
@@ -142,7 +145,7 @@ jobs:
 
       # Upload firmware .bin files as named artifacts on release branches.
       - name: Upload ESP32 firmware (release)
-        if: contains(github.ref_name, 'release')
+        if: contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
         uses: actions/upload-artifact@v4
         with:
           name: projectMM-esp32-${{ github.ref_name }}
@@ -168,7 +171,7 @@ jobs:
 
       # Deploy to GitHub Pages on main and release branches.
       - name: Deploy to GitHub Pages
-        if: github.ref_name == 'main' || contains(github.ref_name, 'release')
+        if: github.ref_name == 'main' || contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
