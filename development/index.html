@@ -3531,6 +3531,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> WS2812Driver is picked up.</p>
 </li>
 <li>
+<p><strong>ESP32 CI build: WiFiUDP.h not found.</strong> The ESP32 CI job fails with <code>WiFiUDP.h: No such file or directory</code> on core files (ModuleManager.cpp etc.). Multiple fixes attempted: <code>lib_deps = WiFi</code> in platformio.ini, moving <code>#include &lt;WiFiUDP.h&gt;</code> from the global ARDUINO block to the UDP implementation section in Pal.h. Neither resolved it. Root cause likely involves how PlatformIO's library scanner resolves transitive includes from project headers vs. library headers.
+  <em>When:</em> someone can reproduce the failure locally with PlatformIO and trace the exact scanner path.</p>
+</li>
+<li>
 <p><strong>rPi and Linux/Windows builds in CI.</strong>
   <em>When:</em> a rPi CI runner is available.</p>
 </li>
