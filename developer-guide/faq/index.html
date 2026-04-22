@@ -3097,7 +3097,7 @@
 
 
 <h1 id="developer-faq">Developer FAQ<a class="headerlink" href="#developer-faq" title="Permanent link">&para;</a></h1>
-<p>Questions raised by contributors and early reviewers about design decisions and known gaps.</p>
+<p>Questions raised by contributors and early reviewers about design decisions and known gaps. For end-user questions (deployment, hardware, platform support), see the <a href="../../user-guide/faq/">User FAQ</a>.</p>
 <hr />
 <h2 id="pal-threading-the-pc-path-is-no-ops-does-that-not-make-the-pc-build-pointless">PAL threading: the PC path is no-ops. Does that not make the PC build pointless?<a class="headerlink" href="#pal-threading-the-pc-path-is-no-ops-does-that-not-make-the-pc-build-pointless" title="Permanent link">&para;</a></h2>
 <p>Fair challenge. Currently <code>pal::task_create_pinned</code>, <code>pal::yield</code>, and the semaphore functions are no-ops on PC. That means the dual-core effects/driver pipeline does not run as real concurrent tasks; everything executes in the main thread in sequence.</p>
