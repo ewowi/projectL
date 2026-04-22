@@ -88,6 +88,12 @@ private:
             snprintf(autoSsid, sizeof(autoSsid), "MM-%02X%02X", mac[4], mac[5]);
             ssid = autoSsid;
         }
+#ifdef WIFI_LOLIN_FIX
+        // Lolin S3: explicit mode + reduced TX power are required for the AP
+        // to broadcast and appear in scan results on nearby devices.
+        WiFi.mode(WIFI_AP_STA);
+        WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
         WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
                           IPAddress(4, 3, 2, 1),
                           IPAddress(255, 255, 255, 0));
