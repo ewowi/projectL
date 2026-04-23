@@ -2252,10 +2252,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#register-additional-modules" class="md-nav__link">
+  <a href="#register-your-own-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Register additional modules
+        Register your own modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#producermodule-and-consumermodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProducerModule and ConsumerModule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-library-includes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the library includes
       
     </span>
   </a>
@@ -2267,28 +2289,6 @@
     <span class="md-ellipsis">
       
         Pin a specific release
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-the-library-exposes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What the library exposes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#exclude-built-in-modules-advanced" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Exclude built-in modules (advanced)
       
     </span>
   </a>
@@ -3011,10 +3011,32 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#register-additional-modules" class="md-nav__link">
+  <a href="#register-your-own-modules" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Register additional modules
+        Register your own modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#producermodule-and-consumermodule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ProducerModule and ConsumerModule
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-library-includes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the library includes
       
     </span>
   </a>
@@ -3026,28 +3048,6 @@
     <span class="md-ellipsis">
       
         Pin a specific release
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-the-library-exposes" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        What the library exposes
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#exclude-built-in-modules-advanced" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Exclude built-in modules (advanced)
       
     </span>
   </a>
@@ -3075,7 +3075,7 @@
 
 
 <h1 id="using-projectmm-as-a-library">Using projectMM as a Library<a class="headerlink" href="#using-projectmm-as-a-library" title="Permanent link">&para;</a></h1>
-<p>projectMM can be consumed as a PlatformIO library. Your project gets the full module runtime (Module, StatefulModule, ModuleManager, Scheduler, PAL, HTTP/WS server) plus all built-in modules (effects, layers, modifiers) without copying any source.</p>
+<p>projectMM can be consumed as a PlatformIO library. Your project gets the full module runtime (Module, StatefulModule, ModuleManager, Scheduler, PAL, HTTP/WS server) plus all infrastructure modules (WiFi, network, system status, device discovery, tasks, file manager) without copying any source. LED-domain modules (effects, layers, drivers) are excluded from the library build by default — your project provides only what it needs.</p>
 <hr />
 <h2 id="add-to-your-project">Add to your project<a class="headerlink" href="#add-to-your-project" title="Permanent link">&para;</a></h2>
 <p>In your <code>platformio.ini</code>:</p>
@@ -3084,49 +3084,99 @@
 <span class="w">    </span><span class="na">bblanchon/ArduinoJson @ ^7</span>
 <span class="w">    </span><span class="na">ESP32Async/ESPAsyncWebServer#v3.10.3</span>
 </code></pre></div>
-<p>PlatformIO fetches the repo, compiles <code>src/</code> (excluding <code>main.cpp</code>), and links it into your firmware. The <code>lib_compat_mode = strict</code> flag is recommended to suppress the Raspberry Pi TCP backend on ESP32:</p>
+<p>PlatformIO fetches the repo, compiles <code>src/</code> (excluding <code>main.cpp</code> and <code>modules/ModuleRegistrations.cpp</code>), and links it into your firmware. Add these flags to match projectMM's build requirements:</p>
 <div class="highlight"><pre><span></span><code><span class="na">lib_compat_mode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">strict</span>
+<span class="na">build_flags</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="na">-std</span><span class="o">=</span><span class="s">c++17</span>
+<span class="w">    </span><span class="na">-DBUILD_TARGET</span><span class="o">=</span><span class="s">\&quot;$PIOENV\&quot;</span>
 </code></pre></div>
+<p><code>lib_compat_mode = strict</code> avoids silent dependency resolution surprises. <code>-DBUILD_TARGET</code> is required by <code>Pal.h</code>'s <code>platform_version()</code> string.</p>
 <hr />
 <h2 id="provide-your-own-entry-point">Provide your own entry point<a class="headerlink" href="#provide-your-own-entry-point" title="Permanent link">&para;</a></h2>
-<p>The library omits <code>src/main.cpp</code>. Your project must provide a <code>src/main.cpp</code> (or equivalent) with the Arduino <code>setup()</code> and <code>loop()</code> functions. The simplest starting point:</p>
-<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/ModuleManager.h&quot;</span>
+<p>The library omits <code>src/main.cpp</code>. Your project must provide <code>setup()</code> and <code>loop()</code>. The minimal form using <code>pal::embeddedSetup()</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/AppSetup.h&quot;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/Scheduler.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/ModuleManager.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/HttpServer.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/WsServer.h&quot;</span>
 
-<span class="k">static</span><span class="w"> </span><span class="n">ModuleManager</span><span class="w"> </span><span class="n">mgr</span><span class="p">;</span>
-<span class="k">static</span><span class="w"> </span><span class="n">Scheduler</span><span class="w">     </span><span class="n">sched</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="n">Scheduler</span><span class="w">     </span><span class="n">scheduler</span><span class="p">;</span>
+<span class="k">static</span><span class="w"> </span><span class="n">ModuleManager</span><span class="w"> </span><span class="nf">mm</span><span class="p">(</span><span class="n">scheduler</span><span class="p">);</span>
+<span class="k">static</span><span class="w"> </span><span class="n">HttpServer</span><span class="w">    </span><span class="nf">server</span><span class="p">(</span><span class="mi">80</span><span class="p">);</span>
+<span class="k">static</span><span class="w"> </span><span class="n">WsServer</span><span class="w">      </span><span class="n">ws</span><span class="p">;</span>
 
 <span class="kt">void</span><span class="w"> </span><span class="nf">setup</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">Serial</span><span class="p">.</span><span class="n">begin</span><span class="p">(</span><span class="mi">115200</span><span class="p">);</span>
-<span class="w">    </span><span class="n">mgr</span><span class="p">.</span><span class="n">begin</span><span class="p">(</span><span class="n">sched</span><span class="p">);</span><span class="w">         </span><span class="c1">// loads state/modulemanager.json or auto-creates defaults</span>
+<span class="w">    </span><span class="n">pal</span><span class="o">::</span><span class="n">embeddedSetup</span><span class="p">(</span><span class="n">mm</span><span class="p">,</span><span class="w"> </span><span class="n">scheduler</span><span class="p">,</span><span class="w"> </span><span class="n">server</span><span class="p">,</span><span class="w"> </span><span class="n">ws</span><span class="p">,</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">,</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
 <span class="p">}</span>
 
-<span class="kt">void</span><span class="w"> </span><span class="nf">loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="n">sched</span><span class="p">.</span><span class="n">loop</span><span class="p">();</span>
-<span class="p">}</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">loop</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">pal</span><span class="o">::</span><span class="n">suspend_forever</span><span class="p">();</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<blockquote>
-<p>The real <code>src/main.cpp</code> in this repo wires HTTP, WebSocket, WiFi and FreeRTOS tasks in addition to the above. Copy it as a starting point and strip what you do not need.</p>
-</blockquote>
+<p><code>pal::embeddedSetup()</code> wires HTTP routes, starts the WebSocket server, and creates the FreeRTOS tasks. The optional last argument is a <code>firstBootFn(ModuleManager&amp;)</code> callback invoked once when no saved state exists, which is the right place to register default modules.</p>
 <hr />
-<h2 id="register-additional-modules">Register additional modules<a class="headerlink" href="#register-additional-modules" title="Permanent link">&para;</a></h2>
-<p>All built-in modules are registered automatically via the library's <code>ModuleRegistrations.cpp</code>. To add your own:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// src/MyModuleRegistrations.cpp  (in your project, not the library)</span>
+<h2 id="register-your-own-modules">Register your own modules<a class="headerlink" href="#register-your-own-modules" title="Permanent link">&para;</a></h2>
+<p><code>src/modules/ModuleRegistrations.cpp</code> is excluded from the library build. Your project supplies its own registrations:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// src/MyRegistrations.cpp  (in your project, not the library)</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;core/TypeRegistry.h&quot;</span>
 <span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;MyEffect.h&quot;</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&quot;MyDriver.h&quot;</span>
 
 <span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">MyEffect</span><span class="p">)</span>
+<span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">MyDriver</span><span class="p">)</span>
 </code></pre></div>
-<p><code>REGISTER_MODULE</code> must be called from a translation unit that is part of the <strong>executable</strong>, not a static library — placing it in your project's <code>src/</code> satisfies that requirement.</p>
+<p><code>REGISTER_MODULE</code> must be in a translation unit compiled into the <strong>executable</strong>, not a static library. Infrastructure modules (WiFi, network, system status, device discovery, tasks, file manager) are registered automatically via the library's <code>src/core/CoreRegistrations.cpp</code> — you do not need to list them.</p>
 <hr />
-<h2 id="pin-a-specific-release">Pin a specific release<a class="headerlink" href="#pin-a-specific-release" title="Permanent link">&para;</a></h2>
-<p>To track a release tag rather than <code>main</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="na">lib_deps</span><span class="w"> </span><span class="o">=</span>
-<span class="w">    </span><span class="na">https</span><span class="o">:</span><span class="s">//github.com/ewowi/projectMM</span><span class="c1">#v1.3.0</span>
+<h2 id="producermodule-and-consumermodule">ProducerModule and ConsumerModule<a class="headerlink" href="#producermodule-and-consumermodule" title="Permanent link">&para;</a></h2>
+<p>For domain-specific pixel pipelines, extend <code>ProducerModule</code> (writes a pixel buffer) and <code>ConsumerModule</code> (reads one):</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// src/core/ProducerModule.h</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ProducerModule</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// Call once in setup() to declare the pixel buffer.</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">declareBuffer</span><span class="p">(</span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">elemSize</span><span class="p">);</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="o">*</span><span class="w">  </span><span class="nf">bufferPtr</span><span class="p">()</span><span class="w">      </span><span class="k">const</span><span class="p">;</span><span class="w">   </span><span class="c1">// pointer to the first element</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="nf">bufferLen</span><span class="p">()</span><span class="w">      </span><span class="k">const</span><span class="p">;</span><span class="w">   </span><span class="c1">// number of elements</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="nf">bufferElemSize</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span><span class="w">   </span><span class="c1">// bytes per element</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="nf">bufferBytes</span><span class="p">()</span><span class="w">    </span><span class="k">const</span><span class="p">;</span><span class="w">   </span><span class="c1">// total bytes (len * elemSize)</span>
+<span class="p">};</span>
+
+<span class="c1">// src/core/ConsumerModule.h</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">ConsumerModule</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// Wire at runtime: setInput(&quot;producer&quot;, &amp;myEffect)</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="p">;</span>
+
+<span class="k">protected</span><span class="o">:</span>
+<span class="w">    </span><span class="n">ProducerModule</span><span class="o">*</span><span class="w"> </span><span class="n">producer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span><span class="w">  </span><span class="c1">// available in loop()</span>
+<span class="p">};</span>
 </code></pre></div>
-<p>Check <a href="https://github.com/ewowi/projectMM/releases">GitHub releases</a> for available tags.</p>
+<p><strong>Typical pattern (FastLED example):</strong></p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">WaveRainbow2DEffect</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">ProducerModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setup</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">declareBuffer</span><span class="p">(</span><span class="n">leds</span><span class="p">,</span><span class="w"> </span><span class="n">NUM_LEDS</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">CRGB</span><span class="p">));</span>
+<span class="w">        </span><span class="n">addControl</span><span class="p">(</span><span class="n">speed_</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;speed&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;slider&quot;</span><span class="p">,</span><span class="w"> </span><span class="mf">1.0f</span><span class="p">,</span><span class="w"> </span><span class="mf">10.0f</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loop</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="cm">/* write to leds[] */</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="c1">// ...</span>
+<span class="k">private</span><span class="o">:</span>
+<span class="w">    </span><span class="n">CRGB</span><span class="w">  </span><span class="n">leds</span><span class="p">[</span><span class="n">NUM_LEDS</span><span class="p">];</span>
+<span class="w">    </span><span class="kt">float</span><span class="w"> </span><span class="n">speed_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">3.0f</span><span class="p">;</span>
+<span class="p">};</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyDriver</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">ConsumerModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">loop</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="o">!</span><span class="n">producer_</span><span class="p">)</span><span class="w"> </span><span class="k">return</span><span class="p">;</span>
+<span class="w">        </span><span class="c1">// producer_-&gt;bufferPtr() gives the CRGB array</span>
+<span class="w">        </span><span class="n">FastLED</span><span class="p">.</span><span class="n">show</span><span class="p">();</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>The buffer is owned by the <code>ProducerModule</code> subclass. The <code>ConsumerModule</code> reads it via <code>producer_-&gt;bufferPtr()</code> or, when both share a global array, directly.</p>
+<p>Note: <code>EffectsLayer</code> and <code>DriverLayer</code> (the built-in LED pipeline) do not extend these base classes. They use a double-buffered atomic <code>Channel*</code> designed for the dual-core handoff. <code>ProducerModule</code> / <code>ConsumerModule</code> are for new single-buffer domain consumers.</p>
 <hr />
-<h2 id="what-the-library-exposes">What the library exposes<a class="headerlink" href="#what-the-library-exposes" title="Permanent link">&para;</a></h2>
+<h2 id="what-the-library-includes">What the library includes<a class="headerlink" href="#what-the-library-includes" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -3137,15 +3187,19 @@
 <tbody>
 <tr>
 <td><code>src/core/</code></td>
-<td>Module, StatefulModule, ModuleManager, Scheduler, TypeRegistry, HTTP/WS servers, KvStore, Logger</td>
+<td>Module, StatefulModule, ModuleManager, Scheduler, TypeRegistry, HTTP/WS servers, KvStore, Logger, ProducerModule, ConsumerModule</td>
+</tr>
+<tr>
+<td><code>src/core/CoreRegistrations.cpp</code></td>
+<td>Auto-registered infrastructure: Network, WifiAp, WifiSta, SystemStatus, DeviceDiscovery, Tasks, FileManager</td>
 </tr>
 <tr>
 <td><code>src/pal/</code></td>
-<td>Pal.h, MemoryStats.h, FileSystem.h — platform abstraction layer</td>
+<td>Pal.h — platform abstraction (timing, GPIO, heap, WiFi, UDP, OTA, filesystem)</td>
 </tr>
 <tr>
 <td><code>src/modules/</code></td>
-<td>Effects, layers, modifiers, drivers, system modules + ModuleRegistrations.cpp</td>
+<td>Built-in LED modules (compiled but NOT auto-registered; excluded from <code>library.json</code> srcFilter)</td>
 </tr>
 <tr>
 <td><code>src/frontend/</code></td>
@@ -3153,10 +3207,13 @@
 </tr>
 </tbody>
 </table>
-<p><code>src/main.cpp</code> is excluded from the library build via <code>library.json</code>'s <code>srcFilter</code>.</p>
+<p><code>src/main.cpp</code> and <code>src/modules/ModuleRegistrations.cpp</code> are excluded from the library build via <code>library.json</code>'s <code>srcFilter</code>.</p>
 <hr />
-<h2 id="exclude-built-in-modules-advanced">Exclude built-in modules (advanced)<a class="headerlink" href="#exclude-built-in-modules-advanced" title="Permanent link">&para;</a></h2>
-<p>If you need a smaller binary and do not want all built-in modules, you can point to a fork or a specific commit and modify <code>ModuleRegistrations.cpp</code>, or use PlatformIO's <code>build_src_filter</code> to override which files are compiled from the dependency. This is an advanced use case; the details depend on your PlatformIO version.</p>
+<h2 id="pin-a-specific-release">Pin a specific release<a class="headerlink" href="#pin-a-specific-release" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="na">lib_deps</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="na">https</span><span class="o">:</span><span class="s">//github.com/ewowi/projectMM</span><span class="c1">#v1.4.0</span>
+</code></pre></div>
+<p>See <a href="https://github.com/ewowi/projectMM/releases">GitHub releases</a> for available tags.</p>
 
 
 

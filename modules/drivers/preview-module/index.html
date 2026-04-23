@@ -1529,10 +1529,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#platform-notes" class="md-nav__link">
+  <a href="#wiring-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Platform notes
+        Wiring example
       
     </span>
   </a>
@@ -1540,10 +1540,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-and-run-results" class="md-nav__link">
+  <a href="#footprint" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and run results
+        Footprint
       
     </span>
   </a>
@@ -3018,10 +3018,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#platform-notes" class="md-nav__link">
+  <a href="#wiring-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Platform notes
+        Wiring example
       
     </span>
   </a>
@@ -3029,10 +3029,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#build-and-run-results" class="md-nav__link">
+  <a href="#footprint" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Build and run results
+        Footprint
       
     </span>
   </a>
@@ -3083,56 +3083,78 @@
 
 <h1 id="previewmodule">PreviewModule<a class="headerlink" href="#previewmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>A consumer Module that reads the blended output from a DriverLayer each loop() and logs a checksum of the frame. Refactored in <a href="../../../development/release-01/#sprint-5-layer-refactor">Release 1, Sprint 5</a> — now reads from a DriverLayer instead of a specific SineEffectModule. <a href="../../../development/release-01/#sprint-7-modulemanager-and-persistence">Release 1, Sprint 7</a> adds ModuleManager wiring and state persistence.</p>
+<p>Owns the WebSocket pixel preview for any <code>DriverLayer</code> or <code>ProducerModule</code> source. Introduced in <a href="../../../development/release-05/#sprint-1">Release 5, Sprint 1</a> as the sole <code>snapshot()</code> owner in the pipeline — replacing the old fragile scan over all modules.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p>On each <code>loop()</code> call, <code>PreviewModule</code> reads the latest blended <code>Channel*</code> from a <code>DriverLayer</code> (via the atomic <code>readyChannel()</code> pointer), computes a byte-sum checksum over all pixels, and logs it every N ticks. The varying checksum confirms that the producer pipeline is writing new frames and the blend is reaching the preview. The module knows nothing about specific effects — the DriverLayer is its only dependency.</p>
+<p>On each <code>loop()</code> call, <code>PreviewModule</code> calls <code>source-&gt;pixelBuf()</code> to obtain a raw RGB pointer and source dimensions, then packs the data into a <code>0x02</code> wire frame cached in an internal <code>vector&lt;uint8_t&gt;</code>. <code>snapshot()</code> returns that cache. <code>ModuleManager::pixelSnapshot()</code> locates it by name ("PreviewModule") and forwards the frame to WebSocket clients for the WebGL preview.</p>
+<p>Wire frame format:</p>
+<div class="highlight"><pre><span></span><code>[0x02] [w_lo][w_hi] [h_lo][h_hi] [d_lo][d_hi] [R G B …]
+ 1 B       2 B          2 B          2 B        w×h×d×3 B
+</code></pre></div>
+<p>Source geometry (<code>w</code>, <code>h</code>, <code>d</code>) is always taken from <code>pixelBuf()</code>, not from the controls. Controls are virtual-grid hints for the frontend renderer; they do not gate the preview.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
-<th>Parameter</th>
-<th>Source</th>
+<th>Key</th>
+<th>Type</th>
+<th>Range</th>
 <th>Default</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>source</code></td>
-<td><code>setInput("source", ...)</code></td>
-<td>—</td>
-<td><code>DriverLayer*</code> to read from</td>
+<td><code>width</code></td>
+<td><code>slider</code></td>
+<td>1–512</td>
+<td>0 (auto)</td>
+<td>Virtual grid width hint for frontend</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td><code>slider</code></td>
+<td>1–512</td>
+<td>0 (auto)</td>
+<td>Virtual grid height hint for frontend</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td><code>slider</code></td>
+<td>1–64</td>
+<td>1</td>
+<td>Virtual grid depth hint for frontend</td>
 </tr>
 <tr>
 <td><code>logEveryN</code></td>
-<td><code>setProps</code> / <code>loadState</code></td>
-<td>100</td>
-<td>Log a checksum line every this many ticks</td>
+<td><code>slider</code></td>
+<td>1–1000</td>
+<td>0 (off)</td>
+<td>Log checksum every N ticks (0 = silent)</td>
 </tr>
 </tbody>
 </table>
-<p><code>source</code> is a data-flow input — wired by the ModuleManager before <code>setup()</code> via the <code>"inputs"</code> field in <code>state/modulemanager.json</code>. <code>logEveryN</code> is a persisted control: set by <code>setProps()</code> and/or <code>loadState()</code>, saved by <code>saveState()</code> to <code>state/&lt;id&gt;.json</code>.</p>
+<p><code>source</code> is a data-flow input wired via <code>setInput("source", m)</code> — typically a <code>DriverLayer</code>.</p>
 <hr />
-<h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p>Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels takes ~0.02 ms on ESP32 (~48 K fps) and is sub-microsecond on PC.</p>
+<h2 id="wiring-example">Wiring example<a class="headerlink" href="#wiring-example" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="w"> </span><span class="nt">&quot;id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;preview1&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;PreviewModule&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;inputs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;driver1&quot;</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">&quot;props&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;width&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;height&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;logEveryN&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">100</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
 <hr />
-<h2 id="build-and-run-results">Build and run results<a class="headerlink" href="#build-and-run-results" title="Permanent link">&para;</a></h2>
-<p>See <a href="../../../development/release-01/">Release 1 — Proof of Concept</a> for consolidated timings across all sprints.</p>
-<p><strong>Sprint 4 summary — PC:</strong> ~6.5 M fps own (sub-microsecond). <strong>ESP32:</strong> ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. <strong>Sprint 5 summary — ESP32:</strong> ~47.7 K fps (unchanged; DriverLayer, not PreviewModule, owns the blend cost).</p>
+<h2 id="footprint">Footprint<a class="headerlink" href="#footprint" title="Permanent link">&para;</a></h2>
+<p><code>classSize()</code> returns <code>sizeof(PreviewModule)</code> (~72 B on ESP32). <code>heapSize()</code> returns the capacity of <code>snapBuf_</code> — for a 16×16×1 grid: <code>7 + 768 = 775 B</code>.</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/PreviewModule.h">src/modules/PreviewModule.h</a></li>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/drivers/PreviewModule.h">src/modules/drivers/PreviewModule.h</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_preview_e2e.cpp">tests/test_preview_e2e.cpp</a></li>
-<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp">tests/test_layers.cpp</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_websocket.cpp">tests/test_websocket.cpp</a> — 8 snapshot/header/payload tests</li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/tests/test_health_checks.cpp">tests/test_health_checks.cpp</a> — checksum and zero-residue tests</li>
 </ul>
 <h2 id="test-coverage">Test coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h2>
-<p>→ <a href="../../../status/test-results/#preview-pipeline">Preview Pipeline</a> — non-zero output after 50 ticks, checksum variation across ticks, fps &gt; 0 via HTTP.</p>
-<p>→ <a href="../../../status/test-results/#health-checks">Health Checks</a> — healthReport format, checksum consistency with SineEffectModule, zero-residue after teardown.</p>
+<p>Wire frame header (type byte, little-endian dimensions, payload size), non-zero pixel values after <code>SineEffectModule</code> runs, <code>snapshot()</code> returns <code>false</code> before first <code>loop()</code>, <code>ModuleManager::pixelSnapshot()</code> routing, checksum consistency with <code>DriverLayer::readyChannel()</code>.</p>
 
 
 

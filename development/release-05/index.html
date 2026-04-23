@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#release-5-ota-platform-reach-and-library-packaging" class="md-skip">
+        <a href="#release-5-virtualphysical-layer-architecture" class="md-skip">
           Skip to content
         </a>
       
@@ -2622,12 +2622,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — FirmwareUpdateModule (OTA)
+        Sprint 1 — PreviewModule
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — FirmwareUpdateModule (OTA)">
+    <nav class="md-nav" aria-label="Sprint 1 — PreviewModule">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2638,78 +2638,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Scope">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#why-it-was-deferred-from-release-4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why it was deferred from Release 4
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-a-pal-ota-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part A — PAL OTA functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-b-http-upload-endpoint" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part B — HTTP upload endpoint
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-c-firmwareupdatemodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part C — FirmwareUpdateModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-d-frontend-file-picker" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part D — Frontend file picker
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-e-hardware-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part E — Hardware verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -2744,12 +2672,12 @@
   <a href="#sprint-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 2 — Rough Ideas + ESP32-P4
+        Sprint 2 — Virtual/Physical Layer Split + PhysMap
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 2 — Rough Ideas + ESP32-P4">
+    <nav class="md-nav" aria-label="Sprint 2 — Virtual/Physical Layer Split + PhysMap">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2760,6 +2688,67 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-physmap-data-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — PhysMap data structure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-layout-builds-the-physmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — Layout builds the PhysMap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-driverlayer-owns-the-physical-buffer-projects-via-physmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — DriverLayer owns the physical buffer, projects via PhysMap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-effectslayer-reads-dims-from-its-driverlayer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — EffectsLayer reads dims from its DriverLayer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-e-previewmodule-wires-to-the-virtual-side-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part E — PreviewModule wires to the virtual side by default
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -2794,12 +2783,12 @@
   <a href="#sprint-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 3 — PPA Accelerated Blending
+        Sprint 3 — Non-Rectangular Layouts + 3D Preview
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 3 — PPA Accelerated Blending">
+    <nav class="md-nav" aria-label="Sprint 3 — Non-Rectangular Layouts + 3D Preview">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2810,6 +2799,45 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-layoutphysicalcoords-virtual" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — Layout::physicalCoords() virtual
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-new-preview-wire-format-0x03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — New preview wire format (0x03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-frontend-point-cloud-renderer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — Frontend point-cloud renderer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -2844,12 +2872,12 @@
   <a href="#sprint-4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 4 — Windows Build + CI + Release Binary
+        Sprint 4 — Multi-Layout per DriverLayer
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 4 — Windows Build + CI + Release Binary">
+    <nav class="md-nav" aria-label="Sprint 4 — Multi-Layout per DriverLayer">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2860,6 +2888,45 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-layout-offset-and-aggregated-extent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — Layout offset and aggregated extent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-composed-physmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — Composed PhysMap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-preview-of-aggregated-fixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — Preview of aggregated fixture
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -2894,12 +2961,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — projectMM as a Domain-Independent Library
+        Sprint 5 — Virtual-Space Modifiers
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — projectMM as a Domain-Independent Library">
+    <nav class="md-nav" aria-label="Sprint 5 — Virtual-Space Modifiers">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -2911,16 +2978,44 @@
     </span>
   </a>
   
-</li>
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#backlog-seeded-by-this-sprint" class="md-nav__link">
+  <a href="#part-a-modifiermodule-base-class" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backlog seeded by this sprint
+        Part A — ModifierModule base class
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-mirrormodifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — MirrorModifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-rotatemodifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — RotateModifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -2952,124 +3047,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sprint-6" class="md-nav__link">
+  <a href="#deferred-to-release-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Table Control Type
+        Deferred to Release 6
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Sprint 6 — Table Control Type">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#scope_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scope
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Scope">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#why-a-new-control-type-rather-than-a-frontend-workaround" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why a new control type rather than a frontend workaround
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-a-table-control-type-in-the-frontend" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part A — "table" control type in the frontend
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-b-addtablecontrol-in-statefulmodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part B — addTableControl() in StatefulModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-c-update-tasksmodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part C — Update TasksModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-d-update-filemanagermodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part D — Update FileManagerModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-e-update-devicediscoverymodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part E — Update DeviceDiscoveryModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#result_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Result
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#retrospective_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Retrospective
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3495,12 +3479,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — FirmwareUpdateModule (OTA)
+        Sprint 1 — PreviewModule
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — FirmwareUpdateModule (OTA)">
+    <nav class="md-nav" aria-label="Sprint 1 — PreviewModule">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3511,78 +3495,6 @@
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Scope">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#why-it-was-deferred-from-release-4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why it was deferred from Release 4
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-a-pal-ota-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part A — PAL OTA functions
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-b-http-upload-endpoint" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part B — HTTP upload endpoint
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-c-firmwareupdatemodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part C — FirmwareUpdateModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-d-frontend-file-picker" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part D — Frontend file picker
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-e-hardware-verification" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part E — Hardware verification
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
         
@@ -3617,12 +3529,12 @@
   <a href="#sprint-2" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 2 — Rough Ideas + ESP32-P4
+        Sprint 2 — Virtual/Physical Layer Split + PhysMap
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 2 — Rough Ideas + ESP32-P4">
+    <nav class="md-nav" aria-label="Sprint 2 — Virtual/Physical Layer Split + PhysMap">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3633,6 +3545,67 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-physmap-data-structure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — PhysMap data structure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-layout-builds-the-physmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — Layout builds the PhysMap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-driverlayer-owns-the-physical-buffer-projects-via-physmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — DriverLayer owns the physical buffer, projects via PhysMap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-effectslayer-reads-dims-from-its-driverlayer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — EffectsLayer reads dims from its DriverLayer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-e-previewmodule-wires-to-the-virtual-side-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part E — PreviewModule wires to the virtual side by default
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -3667,12 +3640,12 @@
   <a href="#sprint-3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 3 — PPA Accelerated Blending
+        Sprint 3 — Non-Rectangular Layouts + 3D Preview
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 3 — PPA Accelerated Blending">
+    <nav class="md-nav" aria-label="Sprint 3 — Non-Rectangular Layouts + 3D Preview">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3683,6 +3656,45 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-layoutphysicalcoords-virtual" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — Layout::physicalCoords() virtual
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-new-preview-wire-format-0x03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — New preview wire format (0x03)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-frontend-point-cloud-renderer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — Frontend point-cloud renderer
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -3717,12 +3729,12 @@
   <a href="#sprint-4" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 4 — Windows Build + CI + Release Binary
+        Sprint 4 — Multi-Layout per DriverLayer
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 4 — Windows Build + CI + Release Binary">
+    <nav class="md-nav" aria-label="Sprint 4 — Multi-Layout per DriverLayer">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3733,6 +3745,45 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-layout-offset-and-aggregated-extent" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — Layout offset and aggregated extent
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-composed-physmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — Composed PhysMap
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-preview-of-aggregated-fixture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — Preview of aggregated fixture
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -3767,12 +3818,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — projectMM as a Domain-Independent Library
+        Sprint 5 — Virtual-Space Modifiers
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — projectMM as a Domain-Independent Library">
+    <nav class="md-nav" aria-label="Sprint 5 — Virtual-Space Modifiers">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3784,16 +3835,44 @@
     </span>
   </a>
   
-</li>
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#backlog-seeded-by-this-sprint" class="md-nav__link">
+  <a href="#part-a-modifiermodule-base-class" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Backlog seeded by this sprint
+        Part A — ModifierModule base class
       
     </span>
   </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-mirrormodifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — MirrorModifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-rotatemodifier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — RotateModifier
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
         
@@ -3825,124 +3904,13 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#sprint-6" class="md-nav__link">
+  <a href="#deferred-to-release-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Table Control Type
+        Deferred to Release 6
       
     </span>
   </a>
-  
-    <nav class="md-nav" aria-label="Sprint 6 — Table Control Type">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#scope_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scope
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Scope">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#why-a-new-control-type-rather-than-a-frontend-workaround" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Why a new control type rather than a frontend workaround
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-a-table-control-type-in-the-frontend" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part A — "table" control type in the frontend
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-b-addtablecontrol-in-statefulmodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part B — addTableControl() in StatefulModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-c-update-tasksmodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part C — Update TasksModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-d-update-filemanagermodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part D — Update FileManagerModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#part-e-update-devicediscoverymodule" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Part E — Update DeviceDiscoveryModule
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#result_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Result
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#retrospective_5" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Retrospective
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -3977,9 +3945,9 @@
   
 
 
-<h1 id="release-5-ota-platform-reach-and-library-packaging">Release 5 — OTA, Platform Reach, and Library Packaging<a class="headerlink" href="#release-5-ota-platform-reach-and-library-packaging" title="Permanent link">&para;</a></h1>
+<h1 id="release-5-virtualphysical-layer-architecture">Release 5 — Virtual/Physical Layer Architecture<a class="headerlink" href="#release-5-virtualphysical-layer-architecture" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Theme:</strong> Release 5 completes what Release 4 deferred: OTA firmware update, Windows native build, PPA hardware acceleration, ESP32-P4 support, and projectMM as an importable library for FastLED and other domain consumers.</p>
+<p><strong>Theme:</strong> Release 5 rebuilds the pixel pipeline around a clean Virtual/Physical layer split inspired by MoonLight. Effects render into a virtual coordinate space; layouts own the mapping to arbitrary physical arrangements (rings, wheels, multi-strip installations). This enables non-rectangular fixtures to preview correctly, supports 1:0 / 1:1 / 1:N pixel mappings, and lays the foundation for virtual-space modifiers (mirror, rotate, …).</p>
 </blockquote>
 <hr />
 <h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
@@ -3998,7 +3966,7 @@
 </tr>
 <tr>
 <td>PSRAM pixel buffers</td>
-<td>Full 16×16+ grids without exhausting internal RAM</td>
+<td>Full 16x16+ grids without exhausting internal RAM</td>
 </tr>
 <tr>
 <td>Dual-core dispatch</td>
@@ -4017,8 +3985,8 @@
 <td>smoke / format / behavioral / integration badges in test-results.md</td>
 </tr>
 <tr>
-<td><code>library.json</code></td>
-<td>PlatformIO can resolve projectMM as a dependency (Sprint 3)</td>
+<td>Library packaging</td>
+<td>ProducerModule, ConsumerModule, CoreRegistrations.cpp, library.json srcFilter (R4S11)</td>
 </tr>
 </tbody>
 </table>
@@ -4032,31 +4000,30 @@
 </thead>
 <tbody>
 <tr>
-<td>No OTA update path; firmware update requires USB cable</td>
-<td>Sprint 1 (FirmwareUpdateModule)</td>
+<td>Preview system is fragile; snapshot() scan order determines output</td>
+<td>Sprint 1 (PreviewModule stopgap — rectangular only)</td>
 </tr>
 <tr>
-<td>Rough ideas unexplored; no ESP32-P4 support</td>
-<td>Sprint 2 (Rough ideas + P4)</td>
+<td>Effects and drivers share one rectangular buffer; no way to express non-rectangular fixtures</td>
+<td>Sprint 2 (Virtual/Physical split + PhysMap)</td>
 </tr>
 <tr>
-<td>Software blend loop bottleneck on S3/P4</td>
-<td>Sprint 3 (PPA accelerated blending)</td>
+<td>Rings, wheels, and 3D fixtures cannot be previewed as their actual shape</td>
+<td>Sprint 3 (Non-rectangular layouts + 3D preview)</td>
 </tr>
 <tr>
-<td>No Windows build or CI; macOS-only release binary</td>
-<td>Sprint 4 (Windows build)</td>
+<td>Cannot compose an installation from multiple independent strips under one driver</td>
+<td>Sprint 4 (Multi-layout per DriverLayer)</td>
 </tr>
 <tr>
-<td>No clean library entry point; no FastLED adapter</td>
-<td>Sprint 5 (Library packaging)</td>
-</tr>
-<tr>
-<td>Tasks, files, and devices show as raw text; no table rendering</td>
-<td>Sprint 6 (Table control type)</td>
+<td>No way to mirror, rotate, or otherwise transform virtual output before driving</td>
+<td>Sprint 5 (Virtual-space modifiers)</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>OTA, PPA blending, Windows build, ESP32-P4, and table controls — originally planned for Release 5 — are deferred to Release 6. See the "Deferred to Release 6" section below.</p>
+</blockquote>
 <hr />
 <h2 id="sprints">Sprints<a class="headerlink" href="#sprints" title="Permanent link">&para;</a></h2>
 <table>
@@ -4069,93 +4036,37 @@
 <tbody>
 <tr>
 <td><a href="#sprint-1">Sprint 1</a></td>
-<td>OTA firmware update: PAL OTA functions + FirmwareUpdateModule + file-picker UI</td>
+<td>PreviewModule stopgap: dedicated module owns WebSocket pixel preview (rectangular layouts only)</td>
 </tr>
 <tr>
 <td><a href="#sprint-2">Sprint 2</a></td>
-<td>Rough ideas + ESP32-P4 target</td>
+<td>Virtual/Physical layer split + PhysMap (1:0, 1:1, 1:N mappings)</td>
 </tr>
 <tr>
 <td><a href="#sprint-3">Sprint 3</a></td>
-<td>PPA accelerated blending (ESP32-S3/P4)</td>
+<td>Non-rectangular layouts (RingLayout, WheelLayout) + 3D point-cloud preview</td>
 </tr>
 <tr>
 <td><a href="#sprint-4">Sprint 4</a></td>
-<td>Windows build + CI + release binary</td>
+<td>Multi-layout per DriverLayer: one driver covers many strips / an installation</td>
 </tr>
 <tr>
 <td><a href="#sprint-5">Sprint 5</a></td>
-<td>projectMM as a domain-independent library, <strong>moved to <a href="../release-04/#sprint-11">R4S11</a></strong></td>
-</tr>
-<tr>
-<td><a href="#sprint-6">Sprint 6</a></td>
-<td>Table control type: structured display for tasks, files, and devices</td>
+<td>Virtual-space modifiers (mirror, rotate) — first real 1:N use case</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<h2 id="sprint-1">Sprint 1 — FirmwareUpdateModule (OTA)<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-1">Sprint 1 — PreviewModule<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Scope note:</strong> Sprint 1 is a rectangular-only stopgap that fixes the immediate snapshot-ordering fragility. The fuller virtual/physical redesign — which allows PreviewModule geometry to be derived from <code>Layout</code> rather than set by the operator, and supports non-rectangular fixtures — lands in Sprint 2–3.</p>
+</blockquote>
 <h3 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> let an operator upload new firmware to an ESP32 through the web UI without a USB cable. This was Part A of Release 4 Sprint 7; it was deferred because binary HTTP upload, <code>Update.h</code>, and hardware-in-the-loop verification were not yet in place. This sprint addresses all three.</p>
-<h4 id="why-it-was-deferred-from-release-4">Why it was deferred from Release 4<a class="headerlink" href="#why-it-was-deferred-from-release-4" title="Permanent link">&para;</a></h4>
-<p>The prerequisites that were missing:</p>
-<ol>
-<li><strong>Binary HTTP POST.</strong> The HTTP server (<code>cpp-httplib</code>) can handle raw body uploads, but the route handler and size limits were not wired. This is a one-time addition to the server setup.</li>
-<li><strong><code>Update.h</code> / ESP-IDF OTA.</strong> The Arduino OTA API requires running on real ESP32 hardware; there is no PC equivalent. CI cannot verify OTA without a hardware-in-the-loop runner. A PC stub returning <code>true</code> lets unit tests pass, but end-to-end verification requires a physical device.</li>
-<li><strong>File picker UI.</strong> <code>&lt;input type="file"&gt;</code> + XHR upload with progress events was not in the frontend. Adding it is straightforward but was not prioritised.</li>
-<li><strong>Progress reporting.</strong> The module needs to push upload progress (0-100%) to the frontend; WebSocket push is the natural path, but the upload handler and the WebSocket path run in different threads, requiring careful synchronisation.</li>
-</ol>
-<p>Release 5 Sprint 1 addresses all four. OTA is less complex here than in Release 4 because the binary HTTP handler pattern is now better understood (see Sprint 4 Windows work which exercises multipart handling), and the WebSocket thread model is stable.</p>
-<h4 id="part-a-pal-ota-functions">Part A — PAL OTA functions<a class="headerlink" href="#part-a-pal-ota-functions" title="Permanent link">&para;</a></h4>
-<p>Add to <code>src/pal/Pal.h</code>:</p>
-<table>
-<thead>
-<tr>
-<th>Function</th>
-<th>Arduino</th>
-<th>IDF stub</th>
-<th>PC</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>pal::ota_begin(size_t total)</code></td>
-<td><code>Update.begin(total)</code></td>
-<td>stub returns false</td>
-<td>stub returns true (dry-run)</td>
-</tr>
-<tr>
-<td><code>pal::ota_write(const uint8_t* buf, size_t len)</code></td>
-<td><code>Update.write(buf, len)</code></td>
-<td>stub</td>
-<td>memcpy to /dev/null</td>
-</tr>
-<tr>
-<td><code>pal::ota_end()</code></td>
-<td><code>Update.end()</code> + <code>esp_restart()</code></td>
-<td>stub</td>
-<td>stub</td>
-</tr>
-<tr>
-<td><code>pal::ota_error()</code></td>
-<td><code>Update.getError()</code> as string</td>
-<td><code>""</code></td>
-<td><code>""</code></td>
-</tr>
-</tbody>
-</table>
-<p>All four functions follow the existing three-way platform switch in <code>Pal.h</code>. On PC, <code>ota_begin</code> / <code>ota_end</code> return true (allowing dry-run unit tests); <code>ota_write</code> silently discards bytes.</p>
-<h4 id="part-b-http-upload-endpoint">Part B — HTTP upload endpoint<a class="headerlink" href="#part-b-http-upload-endpoint" title="Permanent link">&para;</a></h4>
-<p>Add <code>POST /api/firmware</code> to the server. The handler:</p>
-<ol>
-<li>Reads <code>Content-Length</code> to call <code>pal::ota_begin(total)</code>.</li>
-<li>Streams the body in chunks, calling <code>pal::ota_write(chunk, len)</code> per chunk and updating <code>progress_</code> in the module state.</li>
-<li>On completion calls <code>pal::ota_end()</code>.</li>
-<li>Returns <code>200 OK</code> with <code>{"status":"ok"}</code> or <code>{"error":"..."}</code>.</li>
-</ol>
-<p>The handler runs in the HTTP thread (Core 0 on ESP32). It updates <code>progress_</code> atomically — <code>FirmwareUpdateModule::loop1s()</code> reads it and pushes a WebSocket update each second.</p>
-<h4 id="part-c-firmwareupdatemodule">Part C — FirmwareUpdateModule<a class="headerlink" href="#part-c-firmwareupdatemodule" title="Permanent link">&para;</a></h4>
-<p>New module at <code>src/modules/system/FirmwareUpdateModule.h</code>:</p>
+<p><strong>Goal:</strong> replace the ad-hoc <code>snapshot()</code> scanning in <code>pixelSnapshot()</code> with a dedicated <code>PreviewModule</code> that explicitly owns grid geometry and WebSocket pixel delivery. The current approach — scanning all modules for the first one that returns <code>true</code> from <code>snapshot()</code> — is fragile: iteration order determines which module wins, library version affects whether <code>ProducerModule::snapshot()</code> fires, and every new domain (FastLED-MM, audio, servo) must suppress or implement <code>snapshot()</code> manually.</p>
+<p><strong>The right model (Sprint 1 scope):</strong> the operator adds a <code>PreviewModule</code> to the pipeline, wires it to a source, and sets its <code>width</code>/<code>height</code> controls. Everything else is inert. <em>(Sprint 2 makes the width/height controls redundant by deriving them from the wired <code>DriverLayer</code>'s layout.)</em></p>
+<hr />
+<p><strong>Part A — <code>PreviewModule</code> class.</strong></p>
+<p>New module at <code>src/modules/system/PreviewModule.h</code>:</p>
 <table>
 <thead>
 <tr>
@@ -4166,350 +4077,390 @@
 </thead>
 <tbody>
 <tr>
-<td><code>progress</code></td>
-<td><code>progress</code> (0-100)</td>
-<td>Upload progress percentage</td>
+<td><code>width</code></td>
+<td><code>slider</code> (1-512)</td>
+<td>Panel width in pixels</td>
 </tr>
 <tr>
-<td><code>status</code></td>
-<td><code>display</code></td>
-<td>Current status: <code>idle</code>, <code>uploading</code>, <code>rebooting</code>, or <code>error: &lt;msg&gt;</code></td>
+<td><code>height</code></td>
+<td><code>slider</code> (1-512)</td>
+<td>Panel height in pixels</td>
 </tr>
 <tr>
-<td><code>upload_size_kb</code></td>
-<td><code>display</code></td>
-<td>Total firmware size of the current/last upload (KB)</td>
+<td><code>depth</code></td>
+<td><code>slider</code> (1-64)</td>
+<td>Panel depth (1 for flat panels)</td>
 </tr>
 </tbody>
 </table>
-<p>No user-facing buttons — the upload is triggered entirely from the file picker. The module exposes state only.</p>
-<h4 id="part-d-frontend-file-picker">Part D — Frontend file picker<a class="headerlink" href="#part-d-frontend-file-picker" title="Permanent link">&para;</a></h4>
-<p>Add to the module card rendering when <code>ctrl.type === 'firmware_upload'</code> (a new virtual control type the module advertises via a sentinel in its schema). The frontend renders:</p>
-<div class="highlight"><pre><span></span><code><span class="p">&lt;</span><span class="nt">input</span> <span class="na">type</span><span class="o">=</span><span class="s">&quot;file&quot;</span> <span class="na">accept</span><span class="o">=</span><span class="s">&quot;.bin&quot;</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">button</span><span class="p">&gt;</span>Upload<span class="p">&lt;/</span><span class="nt">button</span><span class="p">&gt;</span>
-<span class="p">&lt;</span><span class="nt">progress</span> <span class="na">value</span><span class="o">=</span><span class="s">&quot;0&quot;</span> <span class="na">max</span><span class="o">=</span><span class="s">&quot;100&quot;</span><span class="p">&gt;&lt;/</span><span class="nt">progress</span><span class="p">&gt;</span>
-</code></pre></div>
-<p>On button click: read the file, POST to <code>/api/firmware</code> with <code>Content-Type: application/octet-stream</code>, track <code>xhr.upload.onprogress</code>, update the progress bar. On completion, poll <code>GET /api/modules/&lt;id&gt;</code> until <code>status</code> changes from <code>uploading</code>.</p>
-<p>If this virtual control type adds too much complexity to the frontend, fall back to a standalone <code>/update</code> HTML page (same approach as ESPAsyncWebServer's built-in OTA page).</p>
-<h4 id="part-e-hardware-verification">Part E — Hardware verification<a class="headerlink" href="#part-e-hardware-verification" title="Permanent link">&para;</a></h4>
-<p>The sprint is not complete until a real ESP32 has been OTA-flashed through the UI:</p>
-<ol>
-<li>Build firmware for <code>esp32s3_n16r8</code>, noting the firmware version.</li>
-<li>Increment <code>APP_VERSION</code>, build a new <code>.bin</code>.</li>
-<li>Open the web UI on the device, add <code>FirmwareUpdateModule</code>, select the <code>.bin</code> file.</li>
-<li>Confirm the device reboots, <code>SystemStatusModule.firmware_version</code> shows the new version.</li>
-<li>Capture the serial log showing <code>[pal] OTA complete</code> before reboot.</li>
-</ol>
-<p><strong>Definition of Done:</strong></p>
-<ul>
-<li><code>pal::ota_begin/write/end/error</code> compile on Arduino + PC (IDF stub compiles)</li>
-<li><code>POST /api/firmware</code> accepts a binary stream; returns <code>{"status":"ok"}</code> on PC dry-run</li>
-<li><code>FirmwareUpdateModule</code> registered, loadable, schema has <code>progress</code> + <code>status</code> controls</li>
-<li>Frontend renders file picker for <code>firmware_upload</code> sentinel or standalone <code>/update</code> page</li>
-<li>Hardware test: ESP32-S3-N16R8 OTA-flashed and rebooted; firmware version confirmed updated</li>
-<li>Unit test: dry-run on PC — <code>ota_begin(1024)</code> + 16 × <code>ota_write(64B)</code> + <code>ota_end()</code> returns true, no crash</li>
-</ul>
-<h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
-<h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><code>setInput("producer", m)</code> wires to any <code>ProducerModule</code>. In <code>loop()</code>, the module reads the producer's buffer and caches the packed wire frame (<code>0x02</code> format) into a pre-allocated <code>vector&lt;uint8_t&gt;</code>. <code>snapshot()</code> returns that cache.</p>
+<p>No <code>snapshot()</code> implementation is needed anywhere else. <code>DriverLayer</code>, <code>ProducerModule</code>, and <code>FastLEDDriverModule</code> all revert to the default <code>return false</code>.</p>
 <hr />
-<h2 id="sprint-2">Sprint 2 — Rough Ideas + ESP32-P4<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>Moved from <a href="../release-04/">Release 4 Sprint 10</a>.</p>
-</blockquote>
-<h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> explore two rough ideas and land ESP32-P4 as a third supported hardware target. With PAL v1 in place (R4 Sprint 1), adding P4 is mostly a CI job addition.</p>
-<p><strong>Rough Idea A — Per-sprint progress indicator.</strong> Each sprint gets a visual summary of visible (user-facing) vs. invisible (refactor/test) improvements. Evaluate whether this adds navigational value in the release docs; implement if yes.</p>
-<p><strong>Rough Idea B — Per-module WebGL window.</strong> Each module card could embed a miniature WebGL preview showing only that module's pixel output before compositing. Investigate feasibility (canvas per card vs. shared canvas with module selector); prototype if feasible.</p>
-<p><strong>ESP32-P4.</strong> Add <code>[env:esp32p4]</code> to <code>platformio.ini</code>. Key difference from S3: no onboard WiFi — <code>NetworkModule</code> shows <code>"not available"</code> rather than crashing (PAL isolates the capability check). Add <code>esp32p4</code> CI compile job.</p>
+<p><strong>Part B — <code>pixelSnapshot()</code> targets <code>PreviewModule</code> first.</strong></p>
+<p>Change <code>ModuleManager::pixelSnapshot()</code> to scan for a <code>PreviewModule</code> by type name before falling back to the general scan. If none is wired, fall back silently (no preview). Remove the general scan entirely if the fallback proves unnecessary.</p>
+<hr />
+<p><strong>Part C — FastLED-MM integration.</strong></p>
+<p>In <code>FastLED-MM/src/main.cpp</code>:</p>
+<ul>
+<li>Remove <code>snapshot()</code> override from <code>FastLEDDriverModule</code>.</li>
+<li>Add <code>REGISTER_MODULE(PreviewModule)</code>.</li>
+<li>In <code>firstBoot()</code>, add a <code>PreviewModule</code> instance wired to <code>WaveRainbow2DEffect</code> with <code>width=16, height=16</code>.</li>
+</ul>
+<p>The preview renders correctly regardless of which library version of <code>ProducerModule</code> is cached.</p>
+<hr />
+<p><strong>Part D — Remove <code>snapshot()</code> from <code>ProducerModule</code> and <code>DriverLayer</code>.</strong></p>
+<p>Once <code>PreviewModule</code> is the sole snapshot source, remove the <code>snapshot()</code> / <code>snapshotWidth/Height/Depth()</code> virtual methods from <code>ProducerModule</code> and the <code>snapshot()</code> override from <code>DriverLayer</code>. This simplifies both classes and eliminates the ordering ambiguity.</p>
+<hr />
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li>Each rough idea has a written feasibility note; at least one ships as a feature or is promoted to backlog with rationale</li>
-<li><code>[env:esp32p4]</code> compiles cleanly; CI job green</li>
-<li><code>NetworkModule</code> degrades gracefully on P4</li>
+<li><code>PreviewModule</code> registered; loadable via REST/UI; <code>width</code>, <code>height</code>, <code>depth</code> controls persist to state</li>
+<li><code>pixelSnapshot()</code> uses the wired <code>PreviewModule</code>; no fallback scan needed</li>
+<li><code>ProducerModule</code> has no <code>snapshot()</code> virtual methods; <code>DriverLayer</code> has no <code>snapshot()</code> override</li>
+<li>FastLED-MM <code>main.cpp</code> uses <code>PreviewModule</code>; no <code>snapshot()</code> in effect or driver classes</li>
+<li>WebGL preview renders a 16x16 grid correctly on ESP32-S3-N16R8</li>
+<li>Unit test: <code>PreviewModule</code> wired to a stub producer returns a correctly formed <code>0x02</code> wire frame</li>
 </ul>
+<p><strong>Complexity estimate: Low-Medium (1-2 days).</strong> <code>PreviewModule</code> itself is straightforward; the tricky part is cleanly removing <code>snapshot()</code> from <code>ProducerModule</code> and <code>DriverLayer</code> without breaking the existing projectMM pipeline tests.</p>
+<h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
+<p><strong>Status: Complete.</strong> All DoD items met.</p>
+<table>
+<thead>
+<tr>
+<th>DoD item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PreviewModule</code> registered; loadable via REST/UI; <code>width</code>, <code>height</code>, <code>depth</code>, <code>logEveryN</code> controls persist</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>pixelSnapshot()</code> targets <code>PreviewModule</code> by name; no fallback scan</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ProducerModule</code> has no <code>snapshot()</code> virtual methods; <code>DriverLayer</code> has no <code>snapshot()</code> override</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>FastLED-MM <code>main.cpp</code> uses <code>PreviewModule</code>; no <code>snapshot()</code> in effect or driver classes</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>WebGL preview renders a 16x16 grid correctly on ESP32-S3-N16R8</td>
+<td>✅ (verified via pixelSnapshot live test; visual confirmed by pixel checksum)</td>
+</tr>
+<tr>
+<td>Unit test: <code>PreviewModule</code> wired to a stub producer returns a correctly formed <code>0x02</code> wire frame</td>
+<td>✅ 8 new tests in <code>test_websocket.cpp</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test count:</strong> 261/261 unit tests passing. All 6 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev).</p>
+<p><strong>Wire format:</strong> <code>[0x02][w_lo][w_hi][h_lo][h_hi][d_lo][d_hi][RGB...]</code> — 7-byte header (was 5 in the old <code>DriverLayer::snapshot()</code> format).</p>
+<p><strong>Key design change from spec:</strong> <code>PreviewModule</code> always uses actual source geometry (<code>sw/sh/sd</code> from <code>pixelBuf()</code>) for the wire frame header, ignoring the <code>width</code>/<code>height</code>/<code>depth</code> control values. This prevents stale persisted state files from silently suppressing the preview. Controls become virtual-grid hints for the frontend renderer — consistent with their Sprint 2 role, where they will be derived from the <code>Layout</code> extent rather than set manually.</p>
+<h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong>
+- <code>pixelBuf()</code> virtual on <code>StatefulModule</code> is a cleaner API than <code>snapshot()</code>: returns dimensions alongside the data pointer, eliminating the separate <code>snapshotWidth/Height/Depth()</code> accessors.
+- Removing the geometry-mismatch validation gate simplified <code>PreviewModule::loop()</code> and made the module resilient to state-file drift.
+- The test suite caught three distinct bugs: geometry mismatch (6 failures), a SIGSEGV from <code>CHECK</code> on an empty buffer after a failed assertion, and missing <code>pl.publish()</code> before <code>cl.loop()</code> (zero-pixel test).</p>
+<p><strong>What was tricky:</strong>
+- State file contamination: <code>state/consumer1.json</code> persisting <code>10x10x10</code> dimensions overrode <code>test_modules.json</code> props (which expected <code>16x16</code>), producing a geometry mismatch that showed up only in <code>ModuleManager</code>-level tests. Root cause took time to identify from the <code>tick=0</code> health report.
+- <code>EffectsLayer::loop()</code> is intentionally a no-op; <code>publish()</code> must be called explicitly after effects write pixels. This is non-obvious and tripped a test that checked for non-zero pixel values.</p>
+<p><strong>Seeds for Sprint 2:</strong>
+- <code>PreviewModule</code> controls (<code>width</code>/<code>height</code>/<code>depth</code>) are now purely informational. Sprint 2 should derive them from the wired <code>DriverLayer</code>'s <code>Layout::extent()</code> and hide them from the operator.
+- <code>EffectsLayer</code> still owns its own buffer dimensions; Sprint 2 Part D makes it read them from its <code>DriverLayer</code> input instead.
+- <code>PhysMap</code> design is fully documented in this file and ready to implement.</p>
+<hr />
+<h2 id="sprint-2">Sprint 2 — Virtual/Physical Layer Split + PhysMap<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
+<h3 id="scope_1">Scope<a class="headerlink" href="#scope_1" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> decouple <em>where</em> effects render (the virtual coordinate space) from <em>where</em> pixels are physically driven (the LED arrangement). This is the foundation that makes Sprints 3–5 possible.</p>
+<p><strong>Why now:</strong> today <code>EffectsLayer</code> and <code>DriverLayer</code> each own an identically-sized rectangular RGB buffer, and <code>Layout</code> only declares the extent of that shared geometry. To support rings, wheels, or installations of multiple strips under one logical driver, the driver needs its own <strong>physical</strong> space whose mapping to/from the <strong>virtual</strong> space is owned by the layout. Sprint 1 fixed the preview symptom; this sprint fixes the root cause.</p>
+<p>Architecture inspired by <a href="https://moonmodules.org/MoonLight/develop/layers">MoonLight's virtual/physical layers</a> and its <code>PhysMap</code> primitive, adapted to projectMM's module system.</p>
+<hr />
+<h4 id="part-a-physmap-data-structure">Part A — <code>PhysMap</code> data structure<a class="headerlink" href="#part-a-physmap-data-structure" title="Permanent link">&para;</a></h4>
+<p><code>src/core/PhysMap.h</code> — the single mapping primitive between virtual and physical coordinates.</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">PhysMap</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="c1">// Index width picked at allocation time based on pal::total_psram_kb():</span>
+<span class="w">    </span><span class="c1">//   no  PSRAM → uint16_t (caps virtual grid at ~65k pixels; 256×256 or 40×40×40)</span>
+<span class="w">    </span><span class="c1">//   has PSRAM → uint32_t (4B virtual pixels; suitable for large installations)</span>
+<span class="w">    </span><span class="c1">// Follows MoonLight&#39;s convention.</span>
+
+<span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="k">constexpr</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">NO_VIRT</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mh">0xFFFFFFFFu</span><span class="p">;</span><span class="w">  </span><span class="c1">// sentinel for 1:0 mapping</span>
+
+<span class="w">    </span><span class="kt">void</span><span class="w">     </span><span class="nf">resize</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">physCount</span><span class="p">);</span><span class="w">         </span><span class="c1">// allocate; layout-change path only</span>
+<span class="w">    </span><span class="kt">void</span><span class="w">     </span><span class="nf">set</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">p</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">virtIdx</span><span class="p">);</span><span class="w">  </span><span class="c1">// map[p] = v, or NO_VIRT</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="nf">at</span><span class="p">(</span><span class="kt">size_t</span><span class="w"> </span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="p">;</span><span class="w">               </span><span class="c1">// hot path read (inlined)</span>
+<span class="w">    </span><span class="kt">size_t</span><span class="w">   </span><span class="nf">physCount</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p>Supported mappings, each handled by the same flat table:</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>How it looks in the table</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1:0</strong> (virtual has no physical)</td>
+<td><code>map[p] == NO_VIRT</code> → physical stays black</td>
+</tr>
+<tr>
+<td><strong>1:1 identity</strong></td>
+<td><code>map[p] == p</code></td>
+</tr>
+<tr>
+<td><strong>1:1 shuffled</strong> (serpentine, reverse)</td>
+<td><code>map[p] == permuted index</code></td>
+</tr>
+<tr>
+<td><strong>1:N</strong> (one virtual drives N physical; e.g. mirror modifier)</td>
+<td>same <code>virtIdx</code> appears in multiple <code>map[p]</code> slots — free, no extra storage</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Memory:</strong> 2 or 4 bytes per physical LED. 5 000 LEDs without PSRAM = 10 KB. Rebuild happens only on layout change, never per frame.</p>
+<p><strong>Why flat table and not <code>forEachLightIndex</code>-style callback:</strong>
+- O(1) hot-path lookup, cache-friendly (16 entries / cache line at <code>uint16_t</code>).
+- Zero virtual-dispatch per LED.
+- Layouts with a too-large synthetic-coordinate space can override <code>buildPhysMap()</code> with RLE or on-demand computation; the hot path is still flat reads.</p>
+<hr />
+<h4 id="part-b-layout-builds-the-physmap">Part B — <code>Layout</code> builds the <code>PhysMap</code><a class="headerlink" href="#part-b-layout-builds-the-physmap" title="Permanent link">&para;</a></h4>
+<p>Extend <code>src/modules/layouts/Layout.h</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Layout</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">extent</span><span class="p">(</span><span class="kt">uint16_t</span><span class="o">&amp;</span><span class="w"> </span><span class="n">w</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="o">&amp;</span><span class="w"> </span><span class="n">h</span><span class="p">,</span><span class="w"> </span><span class="kt">uint16_t</span><span class="o">&amp;</span><span class="w"> </span><span class="n">d</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+
+<span class="w">    </span><span class="c1">// NEW: populate the physical→virtual index table. Called by DriverLayer</span>
+<span class="w">    </span><span class="c1">// in onChildrenReady() (layout-change path, never hot path).</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">buildPhysMap</span><span class="p">(</span><span class="n">PhysMap</span><span class="o">&amp;</span><span class="w"> </span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+<p><code>GridLayout::buildPhysMap()</code> reuses the existing <code>buildMappings_()</code> logic and produces:
+- identity when <code>serpentine_ == false</code>,
+- row-reversing on odd rows when <code>serpentine_ == true</code>.</p>
+<p>No ring / wheel layouts yet — those are Sprint 3.</p>
+<hr />
+<h4 id="part-c-driverlayer-owns-the-physical-buffer-projects-via-physmap">Part C — <code>DriverLayer</code> owns the physical buffer, projects via <code>PhysMap</code><a class="headerlink" href="#part-c-driverlayer-owns-the-physical-buffer-projects-via-physmap" title="Permanent link">&para;</a></h4>
+<p><code>DriverLayer</code> becomes the Physical Layer:</p>
+<ul>
+<li>Holds a <code>physical_</code> <code>RGB*</code> buffer sized by <code>layout.extent()</code> × 1 virtual source (or union of sources).</li>
+<li>In <code>onChildrenReady()</code>: calls <code>layout-&gt;buildPhysMap(physMap_)</code> once.</li>
+<li>In <code>loop()</code>, hot path becomes:</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="c1">// blend all virtual sources into virtualBlend_ (existing additive-blend logic)</span>
+<span class="c1">// then project virtual → physical through PhysMap</span>
+<span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">p</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">physMap_</span><span class="p">.</span><span class="n">physCount</span><span class="p">();</span><span class="w"> </span><span class="o">++</span><span class="n">p</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">physMap_</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="n">p</span><span class="p">);</span>
+<span class="w">    </span><span class="n">physical_</span><span class="p">[</span><span class="n">p</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PhysMap</span><span class="o">::</span><span class="n">NO_VIRT</span><span class="p">)</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="n">RGB</span><span class="p">{</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">}</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">virtualBlend_</span><span class="p">[</span><span class="n">v</span><span class="p">];</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>In Sprint 2 the virtual and physical extents still coincide (GridLayout is rectangular). Sprint 4 generalises this when union of layouts expands the virtual canvas beyond any single physical sub-region.</p>
+<hr />
+<h4 id="part-d-effectslayer-reads-dims-from-its-driverlayer">Part D — <code>EffectsLayer</code> reads dims from its <code>DriverLayer</code><a class="headerlink" href="#part-d-effectslayer-reads-dims-from-its-driverlayer" title="Permanent link">&para;</a></h4>
+<p>New wiring — not parent/child, just a reference (per user decision):</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// In state/modulemanager.json:</span>
+<span class="p">{</span><span class="w"> </span><span class="s">&quot;id&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;effects1&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;type&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;EffectsLayer&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="s">&quot;inputs&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s">&quot;driver&quot;</span><span class="o">:</span><span class="w"> </span><span class="s">&quot;driver1&quot;</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<p>On <code>setInput("driver", m)</code>: <code>EffectsLayer</code> remembers its reference and, during <code>setup()</code> (or on <code>onInputExtentChanged()</code> — a new hook on <code>DriverLayer</code> that fires after <code>buildPhysMap()</code>), sizes its own buffer from <code>driver.extent()</code>. <code>EffectsLayer</code> loses its own <code>width</code> / <code>height</code> / <code>depth</code> props.</p>
+<p>Existing effect modules (<code>SineEffect</code>, <code>RipplesEffect</code>, …) keep writing into the rectangular virtual buffer. Their rendering code does not change.</p>
+<hr />
+<h4 id="part-e-previewmodule-wires-to-the-virtual-side-by-default">Part E — <code>PreviewModule</code> wires to the virtual side by default<a class="headerlink" href="#part-e-previewmodule-wires-to-the-virtual-side-by-default" title="Permanent link">&para;</a></h4>
+<p>Sprint 1 leaves <code>PreviewModule</code> accepting any <code>StatefulModule</code> as <code>source</code>. In Sprint 2 the recommended wiring is <code>preview.source = effectsLayer</code> so operators preview <em>what effects render</em> independent of physical mapping. Previewing the physical side (post-<code>PhysMap</code>) becomes Sprint 3's concern when the wire format gains coordinates.</p>
+<hr />
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>PhysMap</code> class with unit tests for 1:0, 1:1 identity, 1:1 shuffled, 1:N</li>
+<li>Index-width selection (uint16_t vs uint32_t) driven by <code>pal::total_psram_kb() &gt; 0</code> at allocation time; unit test forces both paths</li>
+<li><code>Layout::buildPhysMap()</code> virtual added; <code>GridLayout</code> implements identity and serpentine</li>
+<li><code>EffectsLayer</code> loses <code>width</code> / <code>height</code> / <code>depth</code> props; sizes from <code>setInput("driver", …)</code></li>
+<li><code>DriverLayer</code> projects virtual → physical through <code>PhysMap</code> in <code>loop()</code>; output is byte-identical to R4 baseline for an identity mapping (existing pipeline tests stay green)</li>
+<li>Frame time on esp32s3_n16r8 at 16×16×1 within 5 % of R4 baseline; measurement published in Result</li>
+<li>All Sprint 1 tests still green</li>
+</ul>
+<p><strong>Complexity estimate: High (4–6 days).</strong> Touches the hot path; requires careful regression testing.</p>
 <h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-3">Sprint 3 — PPA Accelerated Blending<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>Moved from <a href="../release-04/">Release 4 Sprint 11</a>.</p>
-</blockquote>
+<h2 id="sprint-3">Sprint 3 — Non-Rectangular Layouts + 3D Preview<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
 <h3 id="scope_2">Scope<a class="headerlink" href="#scope_2" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> replace the software saturating-ADD blend loop in <code>DriverLayer</code> with the ESP32-S3/P4 Pixel Processing Accelerator (PPA), and lay the PAL foundation so future PPA operations (fill, SRM) follow the same pattern.</p>
-<p><strong>Background (from hardware experience):</strong> The PPA exposes three hardware operations: Fill (2D-aware DMA memset), SRM (Scale/Rotate/Mirror), and Blend (alpha-compositing). Each operation requires a registered client handle. The key performance rules are: register handles once at boot in a global and never deregister them (teardown/re-register on every frame causes measurable slowdown and potential memory fragmentation). Each FreeRTOS task should register its own client. On PC and on <code>esp32dev</code> (no PPA hardware) all calls are no-ops or software fallbacks.</p>
-<p><strong>Part A — PAL PPA foundation.</strong> Add <code>pal::ppa_blend_handle</code> and <code>pal::ppa_fill_handle</code> as process-global handles. On ESP32-S3/P4: registered with <code>ppa_register_client()</code> in <code>pal::init()</code>, never deregistered. On PC/esp32dev: empty stubs. Add <code>pal::ppa_blend(src_a, src_b, dst, w, h)</code> and <code>pal::ppa_fill(dst, color, w, h)</code> helpers that dispatch to hardware or fall back to software.</p>
-<p><strong>Part B — DriverLayer uses PPA Blend.</strong> Replace the manual saturating-ADD pixel loop in <code>DriverLayer::loop()</code> with <code>pal::ppa_blend()</code>. For more than two sources, chain calls (blend source 1+2 into a scratch buffer, then blend result with source 3, etc.). The PPA Blend operation requires source and destination pointers to be different when blending two distinct inputs; the PAL wrapper enforces this. Gate the scratch buffer allocation in <code>setup()</code> when more than one source is wired.</p>
-<p><strong>Part C — Blocking vs. non-blocking strategy.</strong> For the current dual-core model (DriverLayer on Core 1 behind a binary semaphore), use blocking PPA calls: the driver task already waits for Core 0 effects, so a synchronous blend is safe and avoids adding a second semaphore. Document the non-blocking option (queue commands, block only on the final gather) in the PAL header for future use when a dedicated PPA task is introduced.</p>
+<p><strong>Goal:</strong> with the virtual/physical split in place, add layouts for fixtures that are not a rectangle — most notably a 241-LED ring and a radial wheel — and extend the previewer to render them as their actual shape rather than a masked rectangle.</p>
+<p><strong>Concrete layouts in this sprint:</strong></p>
+<ul>
+<li><strong><code>RingLayout</code></strong> — N LEDs arranged on a circle (N configurable; 241 is the MoonLight reference). See the MoonLight <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonLight/Nodes/Layouts/L_MoonLight.h#L480-L574">ring layout</a>.</li>
+<li><strong><code>WheelLayout</code></strong> — spokes radiating from a centre. See the MoonLight <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonLight/Nodes/Layouts/L_MoonLight.h#L798-L831">wheel layout</a>.</li>
+</ul>
+<p>Each provides both a <code>PhysMap</code> (for the hot path) <strong>and</strong> a per-LED <code>(x, y, z)</code> coordinate list (for the previewer). Coordinates are computed in <code>setup()</code> and whenever relevant controls change — never on the hot path.</p>
+<hr />
+<h4 id="part-a-layoutphysicalcoords-virtual">Part A — <code>Layout::physicalCoords()</code> virtual<a class="headerlink" href="#part-a-layoutphysicalcoords-virtual" title="Permanent link">&para;</a></h4>
+<p>Extend <code>Layout</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Per-physical-LED 3D position in the virtual extent. In the same coordinate</span>
+<span class="c1">// system used by PhysMap (i.e. inside the extent() box), with floating-point</span>
+<span class="c1">// positions so off-grid fixtures (rings, spirals) render accurately.</span>
+<span class="k">struct</span><span class="w"> </span><span class="nc">PhysCoord</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kt">float</span><span class="w"> </span><span class="n">x</span><span class="p">,</span><span class="w"> </span><span class="n">y</span><span class="p">,</span><span class="w"> </span><span class="n">z</span><span class="p">;</span><span class="w"> </span><span class="p">};</span>
+
+<span class="k">virtual</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">PhysCoord</span><span class="o">*</span><span class="w"> </span><span class="nf">physicalCoords</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="k">virtual</span><span class="w"> </span><span class="kt">size_t</span><span class="w">           </span><span class="nf">physicalCoordCount</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</code></pre></div>
+<p><code>GridLayout</code> implements this trivially (<code>x = i % w</code>, <code>y = (i / w) % h</code>, etc.). Ring / wheel compute once at setup, cache in a small array. Memory is <code>12 × physCount</code> bytes (3 floats per LED).</p>
+<hr />
+<h4 id="part-b-new-preview-wire-format-0x03">Part B — New preview wire format (<code>0x03</code>)<a class="headerlink" href="#part-b-new-preview-wire-format-0x03" title="Permanent link">&para;</a></h4>
+<p>Current <code>0x02</code> header is rectangular-only. Add a coord-per-LED frame:</p>
+<div class="highlight"><pre><span></span><code>[0x03]              1 byte
+[count lo hi]       2 bytes (physical LED count)
+[x0 y0 z0]          12 bytes (3 × float32)
+[r0 g0 b0]          3 bytes
+…                   per-LED
+</code></pre></div>
+<p><code>PreviewModule</code> emits <code>0x03</code> when its source layout provides <code>physicalCoords()</code>, <code>0x02</code> otherwise. Frontend <code>PreviewWidget</code> branches on the first byte.</p>
+<hr />
+<h4 id="part-c-frontend-point-cloud-renderer">Part C — Frontend point-cloud renderer<a class="headerlink" href="#part-c-frontend-point-cloud-renderer" title="Permanent link">&para;</a></h4>
+<p>Add a WebGL / Three.js-ish renderer that plots N coloured points at <code>(x, y, z)</code>. Camera: orbit + zoom. Starts top-down (z-axis toward viewer). Graceful fallback: if WebGL unavailable or coord count too high, fall back to the existing rectangular canvas with masked pixels.</p>
+<hr />
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li><code>pal::ppa_blend</code> and <code>pal::ppa_fill</code> compile and link on esp32s3_n16r8 and PC</li>
-<li><code>DriverLayer</code> blend output is pixel-identical to the previous software loop (unit test)</li>
-<li>On ESP32-S3-N16R8: DriverLayer <code>healthReport()</code> reports <code>ppa=1</code>; frame time measured at 16x16x1 vs previous sprint</li>
-<li>Handles registered once at boot; no <code>ppa_unregister_client()</code> calls in normal operation</li>
+<li><code>RingLayout</code> renders 241 LEDs; physical coords form a circle; <code>buildPhysMap</code> identity by default, reverse by toggle</li>
+<li><code>WheelLayout</code> with N spokes × M LEDs per spoke; coords form radial lines</li>
+<li><code>PreviewModule</code> emits <code>0x03</code> frames when source has <code>physicalCoords</code>; rectangular sources still get <code>0x02</code></li>
+<li>Frontend renders ring fixture recognisably as a circle at 30 FPS+</li>
+<li>Unit tests: per-layout, check that coord count matches PhysMap physCount; check a few landmark coords (first, middle, last)</li>
 </ul>
+<p><strong>Complexity: Medium-High (3-5 days).</strong> Backend layout math + frontend 3D renderer.</p>
 <h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-4">Sprint 4 — Windows Build + CI + Release Binary<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p>Moved from <a href="../release-04/">Release 4 Sprint 12</a>.</p>
-</blockquote>
+<h2 id="sprint-4">Sprint 4 — Multi-Layout per DriverLayer<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
 <h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> make projectMM build and run natively on Windows, add a Windows CI job, and publish a Windows binary alongside the macOS one on every release.</p>
-<p><strong>Background.</strong> <code>cpp-httplib</code> (HTTP server) already supports Windows via Winsock2. The two remaining POSIX blockers are <code>WsServer.h</code> (raw TCP sockets: <code>sys/socket.h</code>, <code>unistd.h</code>, <code>fcntl</code>) and <code>Pal.h</code> (UDP sockets: same headers). Both need <code>#ifdef _WIN32</code> guards that swap in <code>winsock2.h</code> equivalents. CMake already works on Windows; it just needs <code>ws2_32</code> linked on Windows.</p>
-<p><strong>Part A — Winsock2 in WsServer.h.</strong> Add <code>#ifdef _WIN32</code> guards replacing:</p>
-<ul>
-<li><code>sys/socket.h</code> / <code>netinet/in.h</code> / <code>arpa/inet.h</code> with <code>winsock2.h</code> + <code>ws2tcpip.h</code></li>
-<li><code>close(fd)</code> with <code>closesocket(fd)</code></li>
-<li><code>fcntl(fd, F_SETFL, O_NONBLOCK)</code> with <code>ioctlsocket(fd, FIONBIO, &amp;mode)</code></li>
-<li><code>recv</code> / <code>send</code> signatures are identical on Windows (same names, different headers)</li>
-<li>Call <code>WSAStartup</code> once in <code>WsServer::begin()</code> and <code>WSACleanup</code> in the destructor</li>
-</ul>
-<p><strong>Part B — Winsock2 in Pal.h (UDP).</strong> Same guard pattern for the PC UDP socket path: replace POSIX includes with Winsock2, <code>close()</code> with <code>closesocket()</code>, <code>fcntl</code> non-blocking with <code>ioctlsocket</code>. <code>WSAStartup</code> is called once per process so coordinate with Part A (call it in a shared PAL init helper).</p>
-<p><strong>Part C — CMakeLists.txt.</strong> Add Windows socket library link:</p>
-<div class="highlight"><pre><span></span><code><span class="nb">if</span><span class="p">(</span><span class="s">WIN32</span><span class="p">)</span>
-<span class="w">    </span><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">core</span><span class="w"> </span><span class="s">PUBLIC</span><span class="w"> </span><span class="s">ws2_32</span><span class="p">)</span>
-<span class="w">    </span><span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">projectMM</span><span class="w"> </span><span class="s">PRIVATE</span><span class="w"> </span><span class="s">ws2_32</span><span class="p">)</span>
-<span class="nb">endif</span><span class="p">()</span>
+<p><strong>Goal:</strong> let a single <code>DriverLayer</code> host multiple <code>Layout</code> children that together form one installation — e.g. three independent LED strips wired to the same microcontroller, or a ring + a grid behind it. Each layout contributes its own PhysMap segment; the virtual canvas becomes the union bounding box of all layouts.</p>
+<p><strong>Use cases:</strong>
+- Multi-strip art installations where individual strips map into one conceptual virtual space.
+- Mixed fixture types under a single driver (a ring <em>plus</em> a grid).
+- Future: parts of one installation sent to GPIO, parts to Art-Net — a separate driver per output but layouts can be offset-positioned consistently in the shared virtual space.</p>
+<hr />
+<h4 id="part-a-layout-offset-and-aggregated-extent">Part A — Layout offset and aggregated extent<a class="headerlink" href="#part-a-layout-offset-and-aggregated-extent" title="Permanent link">&para;</a></h4>
+<p>Add offset controls to <code>Layout</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1">// Position of this layout&#39;s (0,0,0) corner inside its parent DriverLayer&#39;s</span>
+<span class="c1">// virtual canvas. Defaults to (0,0,0) for backwards compatibility.</span>
+<span class="kt">float</span><span class="w"> </span><span class="n">offsetX_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">offsetY_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">offsetZ_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 </code></pre></div>
-<p><strong>Part D — Python deploy scripts.</strong> <code>deploy/build.py</code>, <code>deploy/unittest.py</code>, and <code>deploy/run.py</code> reference binary paths without <code>.exe</code>. Add a helper to <code>deploy/_lib.py</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">exe</span><span class="p">(</span><span class="n">name</span><span class="p">):</span> <span class="k">return</span> <span class="n">name</span> <span class="o">+</span> <span class="p">(</span><span class="s2">&quot;.exe&quot;</span> <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">&quot;win32&quot;</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+<p><code>DriverLayer::onChildrenReady()</code> recomputes its extent as the union bounding box of every child layout (<code>offset + extent</code>), then concatenates each child's PhysMap into its own <code>physMap_</code> in order — physical indices are layout-0-first, then layout-1, etc.</p>
+<hr />
+<h4 id="part-b-composed-physmap">Part B — Composed <code>PhysMap</code><a class="headerlink" href="#part-b-composed-physmap" title="Permanent link">&para;</a></h4>
+<div class="highlight"><pre><span></span><code>physical[0..n0)        ← layout 0 pixels at coordinates (layout0.offset + layout0.localCoord)
+physical[n0..n0+n1)    ← layout 1 pixels
+…
 </code></pre></div>
-<p>Use it wherever a built binary is invoked.</p>
-<p><strong>Part E — CI and release workflow.</strong></p>
-<ul>
-<li>Add <code>windows-latest</code> job to <code>ci.yml</code> (CMake configure, build, test) mirroring the existing macOS job.</li>
-<li>Add <code>build-pc-windows</code> job to <code>release.yml</code> that produces <code>projectMM-pc-windows.zip</code> (zipped <code>.exe</code>) and uploads it alongside the macOS and ESP32 artifacts.</li>
-</ul>
+<p>Each layout's <code>buildPhysMap</code> still returns indices into the <em>virtual</em> canvas. The driver adjusts by the layout's offset when computing virtual indices before storing. Aggregation is O(sum of physCounts) and runs once per layout-change.</p>
+<hr />
+<h4 id="part-c-preview-of-aggregated-fixture">Part C — Preview of aggregated fixture<a class="headerlink" href="#part-c-preview-of-aggregated-fixture" title="Permanent link">&para;</a></h4>
+<p><code>PreviewModule</code> in <code>0x03</code> mode emits all physical coords across all layouts in one frame; the frontend point-cloud renders them together. A single installation shows as its actual combined shape.</p>
+<hr />
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li><code>cmake -B build -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build</code> succeeds on a Windows machine or <code>windows-latest</code> CI runner</li>
-<li>All unit tests pass on Windows</li>
-<li><code>projectMM.exe</code> starts, serves the UI on port 80, and responds to <code>GET /api/modules</code></li>
-<li>CI <code>windows-latest</code> job green</li>
-<li><code>release.yml</code> uploads <code>projectMM-pc-windows.zip</code> on tag push</li>
+<li><code>DriverLayer</code> supports N ≥ 2 <code>Layout</code> children; extent = union bounding box</li>
+<li>Aggregated PhysMap correctly routes virtual pixels to each layout's physical strip</li>
+<li>Unit test: two offset GridLayouts produce a composite map that preserves each sub-region's pixel values</li>
+<li>Preview shows combined fixture (tested with ring + grid)</li>
+<li>All Sprint 2/3 tests stay green</li>
 </ul>
+<p><strong>Complexity: Medium (3-4 days).</strong></p>
 <h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-5">Sprint 5 — projectMM as a Domain-Independent Library<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
-<blockquote>
-<p><strong>Pulled forward to <a href="../release-04/#sprint-11">Release 4 Sprint 11</a>.</strong> The full scope, design, and Definition of Done live there. This entry is kept as a cross-reference only.</p>
-</blockquote>
+<h2 id="sprint-5">Sprint 5 — Virtual-Space Modifiers<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is <a href="https://github.com/MoonModules/FastLED-MM">FastLED-MM</a>, which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.</p>
-<p><strong>Revised design (after R4S10 experience):</strong></p>
-<p>The key insight from the FastLED-MM bootstrap is that a FastLED consumer does not want or need EffectsLayer, DriverLayer, or the Channel pixel buffer. They write to <code>CRGB leds[]</code> directly. projectMM should not impose its internal pipeline on a domain that already has its own. The right abstraction is leaner:</p>
-<ul>
-<li><strong><code>ProducerModule</code></strong> — a thin base class in <code>src/core/</code> that owns or references a pixel buffer. Subclass it to define what "a frame of pixel data" means in your domain (CRGB array, ArtNet buffer, audio samples, servo positions).</li>
-<li><strong><code>ConsumerModule</code></strong> — a thin base class in <code>src/core/</code> that reads from a <code>ProducerModule</code>. <code>setInput("producer", &amp;p)</code> wires them; core assignment routes each to the right FreeRTOS task.</li>
-<li><strong>EffectsLayer / DriverLayer</strong> remain in <code>src/modules/layers/</code> as the built-in LED pipeline. They become concrete subclasses of <code>ProducerModule</code> and <code>ConsumerModule</code> respectively — not required by the core.</li>
-</ul>
-<p>This reopens the decision documented in <a href="../../developer-guide/architecture/#producermodule-consumermodule">architecture.md: ProducerModule/ConsumerModule</a>, with the re-open condition (library packaging sprint) now met.</p>
+<p><strong>Goal:</strong> introduce modifier modules that transform the virtual layer before it is projected through <code>PhysMap</code>. First modifier: <strong>mirror</strong> — demonstrates the 1:N mapping end-to-end. Second: <strong>rotate</strong> by multiples of 90° (trivial coord transform).</p>
+<p><strong>Design.</strong> Modifiers sit between the effects' virtual output and the driver's <code>PhysMap</code> projection. They can either:
+- <strong>Rewrite the virtual buffer</strong> (CPU pass; straightforward) — default for prototypes.
+- <strong>Rewrite the driver's <code>PhysMap</code></strong> so the hot path stays a single pass — preferred for modifiers expressible as index permutation (mirror, rotate, offset, tile). The modifier registers in <code>onChildrenReady()</code> and transforms the <code>PhysMap</code> in place; no per-frame cost beyond the existing projection.</p>
+<p>Mirror is the canonical 1:N example: physical LEDs on both halves of the fixture point to the same virtual index.</p>
 <hr />
-<p><strong>Part A — <code>ProducerModule</code> and <code>ConsumerModule</code> base classes.</strong></p>
-<p>Add to <code>src/core/</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// src/core/ProducerModule.h</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ProducerModule</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
+<h4 id="part-a-modifiermodule-base-class">Part A — <code>ModifierModule</code> base class<a class="headerlink" href="#part-a-modifiermodule-base-class" title="Permanent link">&para;</a></h4>
+<p><code>src/modules/modifiers/ModifierModule.h</code> — parent/child of a <code>DriverLayer</code>; called at the end of <code>onChildrenReady()</code> with a reference to the driver's <code>PhysMap</code> so it can transform it. Chained by insertion order under the driver.</p>
+<div class="highlight"><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">ModifierModule</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
 <span class="k">public</span><span class="o">:</span>
-<span class="w">    </span><span class="c1">// Subclasses call this in setup() to declare their pixel buffer type.</span>
-<span class="w">    </span><span class="c1">// buf: pointer to the pixel data, len: number of elements, elemSize: sizeof one element.</span>
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">declareBuffer</span><span class="p">(</span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">elemSize</span><span class="p">);</span>
-
-<span class="w">    </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="nf">bufferPtr</span><span class="p">()</span><span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">buf_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="nf">bufferLen</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">len_</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-
-<span class="k">private</span><span class="o">:</span>
-<span class="w">    </span><span class="kt">void</span><span class="o">*</span><span class="w"> </span><span class="n">buf_</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
-<span class="w">    </span><span class="kt">size_t</span><span class="w"> </span><span class="n">len_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
-<span class="p">};</span>
-
-<span class="c1">// src/core/ConsumerModule.h</span>
-<span class="k">class</span><span class="w"> </span><span class="nc">ConsumerModule</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="n">StatefulModule</span><span class="w"> </span><span class="p">{</span>
-<span class="k">public</span><span class="o">:</span>
-<span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">setInput</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="n">Module</span><span class="o">*</span><span class="w"> </span><span class="n">m</span><span class="p">)</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">strcmp</span><span class="p">(</span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;producer&quot;</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span>
-<span class="w">            </span><span class="n">producer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">ProducerModule</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">m</span><span class="p">);</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="k">protected</span><span class="o">:</span>
-<span class="w">    </span><span class="n">ProducerModule</span><span class="o">*</span><span class="w"> </span><span class="n">producer_</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span>
+<span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">category</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;modifier&quot;</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">applyToPhysMap</span><span class="p">(</span><span class="n">PhysMap</span><span class="o">&amp;</span><span class="w"> </span><span class="n">inout</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">Layout</span><span class="o">&amp;</span><span class="w"> </span><span class="n">layout</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
 <span class="p">};</span>
 </code></pre></div>
-<p><code>EffectsLayer</code> and <code>DriverLayer</code> are updated to subclass these. No other module logic changes.</p>
 <hr />
-<p><strong>Part B — Replaceable module registrations.</strong></p>
-<p>Split <code>src/modules/ModuleRegistrations.cpp</code> into:</p>
-<ol>
-<li><code>src/core/CoreRegistrations.cpp</code> — infrastructure-only: <code>NetworkModule</code>, <code>SystemStatusModule</code>, <code>DeviceDiscoveryModule</code>. Always compiled into the library.</li>
-<li><code>src/modules/ModuleRegistrations.cpp</code> — LED domain modules (effects, layers, drivers). Excluded from the library build via <code>library.json</code> <code>srcFilter</code>. Consumers provide their own.</li>
-</ol>
-<p>FastLED-MM's <code>main.cpp</code> then has:</p>
-<div class="highlight"><pre><span></span><code><span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">WaveRainbow2DEffect</span><span class="p">)</span>
-<span class="n">REGISTER_MODULE</span><span class="p">(</span><span class="n">FastLEDDriverModule</span><span class="p">)</span>
-<span class="c1">// No SineEffect, EffectsLayer, DriverLayer, GridLayout pulled in.</span>
-</code></pre></div>
+<h4 id="part-b-mirrormodifier">Part B — <code>MirrorModifier</code><a class="headerlink" href="#part-b-mirrormodifier" title="Permanent link">&para;</a></h4>
+<p>Controls: <code>axis</code> (<code>x</code> / <code>y</code> / <code>xy</code>). Rewrites <code>PhysMap</code> so that for each physical LED <code>p</code>, its virtual index becomes the mirrored-across-axis value. Physical LEDs on opposite sides of the mirror axis now share a virtual source — the 1:N case.</p>
 <hr />
-<p><strong>Part C — <code>embeddedSetup()</code> helper (prerequisite: R4S10 Part B).</strong></p>
-<p>If R4S10 Part B landed, <code>pal::embeddedSetup()</code> is already available. This part validates it works from a library consumer's context and documents it in <code>library.md</code>.</p>
-<p>If R4S10 Part B did not land, scope it here.</p>
-<hr />
-<p><strong>Part D — <code>library.json</code> and <code>CMakeLists.txt</code> updates.</strong></p>
-<p>Update <code>library.json</code> to exclude both <code>main.cpp</code> and <code>ModuleRegistrations.cpp</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">&quot;build&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<span class="w">  </span><span class="nt">&quot;srcDir&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;src&quot;</span><span class="p">,</span>
-<span class="w">  </span><span class="nt">&quot;srcFilter&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;+&lt;**/*&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-&lt;main.cpp&gt;&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;-&lt;modules/ModuleRegistrations.cpp&gt;&quot;</span><span class="p">]</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>Add a <code>projectMMLib</code> CMake target that excludes the same files for PC/Raspberry Pi consumers.</p>
-<hr />
-<p><strong>Part E — FastLED-MM integration test.</strong></p>
-<p>In the <a href="https://github.com/MoonModules/FastLED-MM">FastLED-MM repo</a>, update to use <code>ProducerModule</code> / <code>ConsumerModule</code>:</p>
-<ul>
-<li><code>WaveRainbow2DEffect</code> extends <code>ProducerModule</code>; calls <code>declareBuffer(flm_leds, FLM_NUM_LEDS, sizeof(CRGB))</code> in setup.</li>
-<li><code>FastLEDDriverModule</code> extends <code>ConsumerModule</code>; reads <code>producer_-&gt;bufferPtr()</code> in loop if needed (or keeps the shared array as-is for simplicity).</li>
-</ul>
-<p>Verify the FastLED-MM project builds cleanly after the projectMM changes.</p>
-<hr />
-<p><strong>Part F — Documentation.</strong></p>
-<p>Update <code>docs/developer-guide/library.md</code>:</p>
-<ul>
-<li><code>ProducerModule</code> / <code>ConsumerModule</code> API.</li>
-<li>How to provide a custom <code>ModuleRegistrations.cpp</code>.</li>
-<li>FastLED-MM as the worked example.</li>
-<li>Domain-independence principle: <code>src/core/</code> is stable public API; <code>src/modules/</code> is the built-in LED domain, which consumers can replace.</li>
-</ul>
+<h4 id="part-c-rotatemodifier">Part C — <code>RotateModifier</code><a class="headerlink" href="#part-c-rotatemodifier" title="Permanent link">&para;</a></h4>
+<p>Controls: <code>rotation</code> (<code>0</code> / <code>90</code> / <code>180</code> / <code>270</code>). Permutes virtual indices in the PhysMap. 0°/180° are trivial; 90°/270° require the driver's virtual extent to be square (validated at setup time).</p>
 <hr />
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li><code>ProducerModule</code> and <code>ConsumerModule</code> in <code>src/core/</code>; <code>EffectsLayer</code> + <code>DriverLayer</code> subclass them; all existing tests pass</li>
-<li><code>library.json</code> excludes <code>ModuleRegistrations.cpp</code>; a consumer providing their own compiles without duplicate-symbol errors</li>
-<li>FastLED-MM builds with the updated projectMM and the two new base classes</li>
-<li><code>docs/developer-guide/library.md</code> updated with ProducerModule/ConsumerModule API</li>
-<li>No LED-specific types in <code>src/core/</code></li>
+<li><code>ModifierModule</code> base class added; DriverLayer consults each child modifier after building its PhysMap</li>
+<li><code>MirrorModifier</code> works end-to-end: set up a 16×16 grid, apply <code>axis=x</code>, verify each virtual pixel appears at both <code>(x, y)</code> and <code>(w-1-x, y)</code> in the physical output</li>
+<li><code>RotateModifier</code> works for 0/90/180/270 on a square grid; errors cleanly on non-square</li>
+<li>1:N mapping verified in unit test: after <code>MirrorModifier</code>, at least one virtual index appears at ≥ 2 physical positions in PhysMap</li>
+<li>All Sprint 2-4 tests stay green</li>
 </ul>
-<h3 id="backlog-seeded-by-this-sprint">Backlog seeded by this sprint<a class="headerlink" href="#backlog-seeded-by-this-sprint" title="Permanent link">&para;</a></h3>
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Where</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Audio module: <code>StatefulModule</code> that reads microphone data and publishes float values to KvStore; assignable to its own FreeRTOS task</td>
-<td>R6 or FastLED-MM repo</td>
-</tr>
-<tr>
-<td>FastLED Channels API support in <code>FastLEDDriverModule</code> (multi-strip, per-strip GPIO via new FastLED <code>fl::Channel</code>)</td>
-<td>FastLED-MM repo</td>
-</tr>
-<tr>
-<td>FastLED-MM WiFi STA: connect to home network instead of AP-only</td>
-<td>FastLED-MM repo</td>
-</tr>
-<tr>
-<td>MIDI adapter module: ConsumerModule that maps CRGB pixel data to MIDI note velocities</td>
-<td>Future release</td>
-</tr>
-</tbody>
-</table>
+<p><strong>Complexity: Medium (2-3 days).</strong></p>
 <h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
-<h2 id="sprint-6">Sprint 6 — Table Control Type<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
-<h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> replace the flat-string display in <code>TasksModule</code>, <code>FileManagerModule</code>, and <code>DeviceDiscoveryModule</code> with a proper HTML table rendered by the frontend. Currently all three write a newline-separated formatted string into a <code>display</code> control, which the UI renders as a single text block. Users cannot scan columns, sort rows, or distinguish fields at a glance.</p>
-<h4 id="why-a-new-control-type-rather-than-a-frontend-workaround">Why a new control type rather than a frontend workaround<a class="headerlink" href="#why-a-new-control-type-rather-than-a-frontend-workaround" title="Permanent link">&para;</a></h4>
-<p>Parsing a display string client-side (splitting on <code>\n</code> and whitespace) is fragile and ties the frontend to the exact output format of the PAL functions. A dedicated <code>"table"</code> control type keeps the schema clean: the module declares column names and the frontend owns all rendering decisions (alignment, sorting, row highlighting).</p>
-<hr />
-<h4 id="part-a-table-control-type-in-the-frontend">Part A — <code>"table"</code> control type in the frontend<a class="headerlink" href="#part-a-table-control-type-in-the-frontend" title="Permanent link">&para;</a></h4>
-<p>Add a new branch to <code>buildControl()</code> in <code>src/frontend/index.html</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">ctrl</span><span class="p">.</span><span class="nx">type</span><span class="w"> </span><span class="o">===</span><span class="w"> </span><span class="s1">&#39;table&#39;</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">tbl</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">&#39;table&#39;</span><span class="p">);</span>
-<span class="w">    </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">className</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;ctrl-table&#39;</span><span class="p">;</span>
-<span class="w">    </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">mid</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">moduleId</span><span class="p">;</span>
-<span class="w">    </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">dataset</span><span class="p">.</span><span class="nx">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">ctrl</span><span class="p">.</span><span class="nx">key</span><span class="p">;</span>
-<span class="w">    </span><span class="c1">// ctrl.value is a JSON array-of-arrays: first row is headers.</span>
-<span class="w">    </span><span class="kd">const</span><span class="w"> </span><span class="nx">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">JSON</span><span class="p">.</span><span class="nx">parse</span><span class="p">(</span><span class="nx">ctrl</span><span class="p">.</span><span class="nx">value</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="s1">&#39;[]&#39;</span><span class="p">);</span>
-<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nx">rows</span><span class="p">.</span><span class="nx">length</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mf">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">head</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">createTHead</span><span class="p">();</span>
-<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">hr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">head</span><span class="p">.</span><span class="nx">insertRow</span><span class="p">();</span>
-<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">h</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">rows</span><span class="p">[</span><span class="mf">0</span><span class="p">])</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">th</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">document</span><span class="p">.</span><span class="nx">createElement</span><span class="p">(</span><span class="s1">&#39;th&#39;</span><span class="p">);</span><span class="w"> </span><span class="nx">th</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">h</span><span class="p">;</span><span class="w"> </span><span class="nx">hr</span><span class="p">.</span><span class="nx">appendChild</span><span class="p">(</span><span class="nx">th</span><span class="p">);</span><span class="w"> </span><span class="p">}</span>
-<span class="w">        </span><span class="kd">const</span><span class="w"> </span><span class="nx">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tbl</span><span class="p">.</span><span class="nx">createTBody</span><span class="p">();</span>
-<span class="w">        </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">let</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">1</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="nx">rows</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span><span class="w"> </span><span class="nx">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
-<span class="w">            </span><span class="kd">const</span><span class="w"> </span><span class="nx">tr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">body</span><span class="p">.</span><span class="nx">insertRow</span><span class="p">();</span>
-<span class="w">            </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kd">const</span><span class="w"> </span><span class="nx">cell</span><span class="w"> </span><span class="k">of</span><span class="w"> </span><span class="nx">rows</span><span class="p">[</span><span class="nx">i</span><span class="p">])</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="kd">const</span><span class="w"> </span><span class="nx">td</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">tr</span><span class="p">.</span><span class="nx">insertCell</span><span class="p">();</span><span class="w"> </span><span class="nx">td</span><span class="p">.</span><span class="nx">textContent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nx">cell</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
-<span class="w">        </span><span class="p">}</span>
-<span class="w">    </span><span class="p">}</span>
-<span class="w">    </span><span class="nx">row</span><span class="p">.</span><span class="nx">appendChild</span><span class="p">(</span><span class="nx">tbl</span><span class="p">);</span>
-<span class="p">}</span>
-</code></pre></div>
-<p>WebSocket updates for table controls: the existing <code>applyUpdate()</code> path reads <code>ctrl.value</code> — re-parse and re-render the table in place by replacing <code>tbl.innerHTML</code>.</p>
-<p>Add minimal CSS for <code>.ctrl-table</code>: <code>border-collapse: collapse</code>, alternating row background, monospace font for the task/file data.</p>
-<hr />
-<h4 id="part-b-addtablecontrol-in-statefulmodule">Part B — <code>addTableControl()</code> in <code>StatefulModule</code><a class="headerlink" href="#part-b-addtablecontrol-in-statefulmodule" title="Permanent link">&para;</a></h4>
-<p>Add an overload that stores a JSON array-of-arrays in a <code>char[]</code> buffer:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// buf must remain valid for the module&#39;s lifetime (member variable).</span>
-<span class="c1">// maxLen is the buffer capacity including the null terminator.</span>
-<span class="c1">// Schema emits type:&quot;table&quot;; value is a JSON string: [[&quot;col1&quot;,&quot;col2&quot;],[row...],...]</span>
-<span class="kt">void</span><span class="w"> </span><span class="nf">addControl</span><span class="p">(</span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">buf</span><span class="p">,</span><span class="w"> </span><span class="kt">size_t</span><span class="w"> </span><span class="n">maxLen</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">key</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">uiType</span><span class="p">);</span>
-</code></pre></div>
-<p>This already exists as the <code>EditStr</code> overload (<code>"text"</code> / <code>"password"</code> types); <code>"table"</code> reuses the same <code>CtrlType::EditStr</code> storage path but is treated as read-only in <code>setControl()</code> (table values are not writable from outside). No new <code>CtrlType</code> is needed — the <code>uiType</code> string <code>"table"</code> is sufficient for the frontend to distinguish it.</p>
-<hr />
-<h4 id="part-c-update-tasksmodule">Part C — Update <code>TasksModule</code><a class="headerlink" href="#part-c-update-tasksmodule" title="Permanent link">&para;</a></h4>
-<p>Replace the flat <code>task_list_</code> char buffer with a JSON-formatted version. <code>task_list()</code> still writes the raw string internally; <code>TasksModule::loop1s()</code> parses it into JSON:</p>
-<div class="highlight"><pre><span></span><code><span class="c1">// loop1s() fragment</span>
-<span class="kt">char</span><span class="w"> </span><span class="n">raw</span><span class="p">[</span><span class="mi">1024</span><span class="p">];</span>
-<span class="n">pal</span><span class="o">::</span><span class="n">task_list</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">raw</span><span class="p">));</span>
-<span class="c1">// Parse raw lines into JSON array-of-arrays</span>
-<span class="n">JsonDocument</span><span class="w"> </span><span class="n">doc</span><span class="p">;</span>
-<span class="n">JsonArray</span><span class="w"> </span><span class="n">arr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">doc</span><span class="p">.</span><span class="n">to</span><span class="o">&lt;</span><span class="n">JsonArray</span><span class="o">&gt;</span><span class="p">();</span>
-<span class="n">arr</span><span class="p">.</span><span class="n">add</span><span class="p">(</span><span class="n">JsonArray</span><span class="p">{});</span><span class="w">  </span><span class="c1">// header row</span>
-<span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Name&quot;</span><span class="p">);</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Core&quot;</span><span class="p">);</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Pri&quot;</span><span class="p">);</span><span class="w"> </span><span class="n">arr</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="n">add</span><span class="p">(</span><span class="s">&quot;Stack&quot;</span><span class="p">);</span>
-<span class="c1">// ... split raw on &#39;\n&#39;, split each line on whitespace, append rows</span>
-<span class="n">serializeJson</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span><span class="w"> </span><span class="n">taskTable_</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">taskTable_</span><span class="p">));</span>
-</code></pre></div>
-<p>Control registration changes from <code>addControl(taskList_, "tasks", "display")</code> to <code>addControl(taskTable_, sizeof(taskTable_), "tasks", "table")</code>. The <code>task_count_</code> display control remains unchanged.</p>
-<hr />
-<h4 id="part-d-update-filemanagermodule">Part D — Update <code>FileManagerModule</code><a class="headerlink" href="#part-d-update-filemanagermodule" title="Permanent link">&para;</a></h4>
-<p>Same treatment: <code>loop1s()</code> parses the <code>fs_list()</code> output into JSON rows with columns <code>["Filename", "Size"]</code>, stores in a <code>char[]</code> buffer, registered as <code>"table"</code>. The <code>filename</code> text input and <code>delete</code> button are unaffected.</p>
-<hr />
-<h4 id="part-e-update-devicediscoverymodule">Part E — Update <code>DeviceDiscoveryModule</code><a class="headerlink" href="#part-e-update-devicediscoverymodule" title="Permanent link">&para;</a></h4>
-<p><code>DeviceDiscoveryModule</code> currently exposes discovered peers as a display string (or similar flat control). Switch it to a <code>"table"</code> control with columns <code>["Name", "IP", "MAC", "Version"]</code>, populated from the discovery result list in <code>loop1s()</code>.</p>
-<hr />
-<p><strong>Definition of Done:</strong></p>
-<ul>
-<li><code>buildControl()</code> handles <code>type === 'table'</code>; renders an HTML table with header row</li>
-<li>WebSocket updates re-render the table in place without full page reload</li>
-<li><code>TasksModule</code> <code>tasks</code> control is <code>"table"</code> type; columns: Name, Core, Pri, Stack</li>
-<li><code>FileManagerModule</code> <code>files</code> control is <code>"table"</code> type; columns: Filename, Size</li>
-<li><code>DeviceDiscoveryModule</code> peer list is <code>"table"</code> type; columns: Name, IP, MAC, Version</li>
-<li>All three modules still pass their existing tests (format tests updated for new type)</li>
-<li>One new behavioral test per module: verifies JSON array structure in the table control value</li>
-</ul>
-<h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
-<h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
-<hr />
+<h2 id="deferred-to-release-6">Deferred to Release 6<a class="headerlink" href="#deferred-to-release-6" title="Permanent link">&para;</a></h2>
+<p>These sprints were originally scoped for Release 5 but deferred so Release 5 can focus on the virtual/physical pipeline. Full scope text is preserved in git history of this file (see commit moving them out) and summarised here:</p>
+<table>
+<thead>
+<tr>
+<th>Deferred Sprint</th>
+<th>One-line scope</th>
+<th>Prereqs still valid?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>OTA / FirmwareUpdateModule</strong></td>
+<td><code>pal::ota_*</code> + <code>POST /api/firmware</code> + <code>FirmwareUpdateModule</code> + frontend file picker. Hardware-in-the-loop verification required.</td>
+<td>Yes — independent of virtual/physical work.</td>
+</tr>
+<tr>
+<td><strong>ESP32-P4 target + rough ideas</strong></td>
+<td>Add <code>[env:esp32p4]</code>, P4 CI job, evaluate per-sprint progress indicator and per-module WebGL window ideas.</td>
+<td>Yes.</td>
+</tr>
+<tr>
+<td><strong>PPA accelerated blending</strong></td>
+<td>Use ESP32-S3/P4 Pixel Processing Accelerator for <code>DriverLayer</code> blend. Register PPA handles once at boot.</td>
+<td>Partly — the blend step moves inside the new Virtual/Physical pipeline; PPA will accelerate the virtual-composite loop rather than the per-PhysMap projection.</td>
+</tr>
+<tr>
+<td><strong>Windows build + CI + release binary</strong></td>
+<td><code>#ifdef _WIN32</code> in WsServer.h and Pal.h; <code>ws2_32</code> link; CI job; <code>.zip</code> release artifact.</td>
+<td>Yes — independent.</td>
+</tr>
+<tr>
+<td><strong>Table control type</strong></td>
+<td><code>"table"</code> control in frontend + <code>addControl(char*, size_t, …, "table")</code> in StatefulModule; migrate TasksModule, FileManagerModule, DeviceDiscoveryModule.</td>
+<td>Yes — independent.</td>
+</tr>
+</tbody>
+</table>
 <h2 id="release-5-backlog">Release 5 Backlog<a class="headerlink" href="#release-5-backlog" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>PPA SRM (Scale/Rotate/Mirror).</strong> Hardware-accelerated transform for EffectsLayer outputs. Pick up after Sprint 3 PPA foundation lands.</li>
-<li><strong>PPA dual-task post-processing.</strong> Dedicated PPA core for frame post-processing. Requires Sprint 3 and dual-core concurrency analysis.</li>
-<li><strong>JPEG decoder handle.</strong> Register <code>esp_jpeg_decode_one_picture</code> at boot (same pattern as PPA handles). Prerequisite for image-loading effects.</li>
-<li><strong>Palette system.</strong> <code>PaletteModule</code> with 7 FastLED presets. Pick up alongside modifiers.</li>
+<li><strong>3D previewer camera presets.</strong> Sprint 3 delivers orbit + zoom; presets per fixture type (top-down for rings, side-on for matrix walls) would be a nice-to-have. Pick up after Sprint 3 if user feedback demands it.</li>
+<li><strong>Per-module WebGL preview pane.</strong> Miniature canvas per module card. Deferred from old Sprint 3; revisit alongside the frontend work in Sprint 3 of this plan.</li>
+<li><strong>Modifier: palette remapping.</strong> Map virtual RGB through a palette LUT before driving physical pixels. Natural companion to Sprint 5 modifiers; backlogged to keep Sprint 5 small.</li>
+<li><strong>Non-rectangular modifiers.</strong> <code>FoldModifier</code>, <code>TileModifier</code>, arbitrary permutation via LUT — pick up once MirrorModifier lands and we see which patterns recur.</li>
+<li><strong>Performance telemetry for PhysMap projection.</strong> Once PPA enters the picture (Release 6), measure the projection loop's share of frame time and decide whether to accelerate it too.</li>
+<li><strong>FastLED-MM worked example.</strong> Full step-by-step walkthrough in <code>library.md</code> showing how to build a FastLED consumer from scratch. Pick up when a second library consumer exists to generalise from.</li>
 </ul>
 
 

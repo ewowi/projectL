@@ -3427,7 +3427,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>261 total | 261 passed | 0 failed</strong> — <em>2026-04-22 11:42</em></p>
+<p><strong>261 total | 261 passed | 0 failed</strong> — <em>2026-04-23 22:53</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3503,7 +3503,7 @@
 <li>✅ <code>format</code> StatefulModule - getSchema reflects current field value after setControl</li>
 <li>✅ <code>format</code> SineEffectModule - getSchema exposes frequency and amplitude</li>
 <li>✅ <code>behavioral</code> SineEffectModule - setControl updates live frequency</li>
-<li>✅ <code>format</code> PreviewModule - getSchema exposes logEveryN</li>
+<li>✅ <code>format</code> PreviewModule - getSchema exposes width height depth logEveryN</li>
 <li>✅ <code>behavioral</code> KvStore - setFloat / getFloat round-trip</li>
 <li>✅ <code>behavioral</code> KvStore - setUint8 / getUint8 round-trip</li>
 <li>✅ <code>behavioral</code> KvStore - setBool / getBool round-trip</li>
@@ -3795,17 +3795,17 @@
 <li>✅ <code>behavioral</code> getControlValues returns empty object for module with no controls</li>
 <li>✅ <code>behavioral</code> getControlValues reflects live field values</li>
 <li>✅ <code>behavioral</code> getControlValues updates after second setControl</li>
-<li>✅ <code>behavioral</code> snapshot returns false before first loop()</li>
-<li>✅ <code>behavioral</code> snapshot returns true after first loop() and fills buffer</li>
-<li>✅ <code>behavioral</code> snapshot header: byte 0 is 0x01 (pixel frame type)</li>
-<li>✅ <code>behavioral</code> snapshot header: width and height encoded little-endian</li>
-<li>✅ <code>behavioral</code> snapshot payload size matches width * height * 3</li>
-<li>✅ <code>behavioral</code> snapshot pixel values are non-zero after SineEffectModule runs</li>
+<li>✅ <code>behavioral</code> PreviewModule snapshot returns false before first loop()</li>
+<li>✅ <code>behavioral</code> PreviewModule snapshot returns true after DriverLayer loop() and fills buffer</li>
+<li>✅ <code>behavioral</code> PreviewModule snapshot header: byte 0 is 0x02 (pixel frame type)</li>
+<li>✅ <code>behavioral</code> PreviewModule snapshot header: width and height encoded little-endian</li>
+<li>✅ <code>behavioral</code> PreviewModule snapshot payload size matches width * height * 3</li>
+<li>✅ <code>behavioral</code> PreviewModule snapshot pixel values are non-zero after SineEffectModule runs</li>
 <li>✅ <code>behavioral</code> getStateJson returns one entry per module</li>
 <li>✅ <code>behavioral</code> getStateJson entries have id, controls, and timing fields</li>
 <li>✅ <code>behavioral</code> getStateJson timing fps is positive after one tick</li>
 <li>✅ <code>behavioral</code> getStateJson control values reflect live state</li>
-<li>✅ <code>behavioral</code> pixelSnapshot returns true for consumer1 after one tick</li>
+<li>✅ <code>behavioral</code> pixelSnapshot returns true for preview1 after one tick</li>
 <li>✅ <code>behavioral</code> pixelSnapshot returns false for unknown module id</li>
 <li>✅ <code>behavioral</code> getStateJson valid before and after runtime addModule (root)</li>
 <li>✅ <code>behavioral</code> getStateJson valid before and after runtime removeModule (child)</li>
