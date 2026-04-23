@@ -41,6 +41,7 @@
 | [Sprint 4](#sprint-4) | Windows build + CI + release binary |
 | [Sprint 5](#sprint-5) | projectMM as a domain-independent library, **moved to [R4S11](release-04.md#sprint-11)** |
 | [Sprint 6](#sprint-6) | Table control type: structured display for tasks, files, and devices |
+| [Sprint 7](#sprint-7) | PreviewModule: dedicated module owns WebSocket pixel preview and grid geometry |
 
 ---
 
@@ -510,6 +511,75 @@ Same treatment: `loop1s()` parses the `fs_list()` output into JSON rows with col
 - `DeviceDiscoveryModule` peer list is `"table"` type; columns: Name, IP, MAC, Version
 - All three modules still pass their existing tests (format tests updated for new type)
 - One new behavioral test per module: verifies JSON array structure in the table control value
+
+### Result
+
+*To be completed after implementation.*
+
+### Retrospective
+
+*To be completed after implementation.*
+
+---
+
+## Sprint 7 — PreviewModule {#sprint-7}
+
+### Scope
+
+**Goal:** replace the ad-hoc `snapshot()` scanning in `pixelSnapshot()` with a dedicated `PreviewModule` that explicitly owns grid geometry and WebSocket pixel delivery. The current approach — scanning all modules for the first one that returns `true` from `snapshot()` — is fragile: iteration order determines which module wins, library version affects whether `ProducerModule::snapshot()` fires, and every new domain (FastLED-MM, audio, servo) must suppress or implement `snapshot()` manually.
+
+**The right model:** the operator adds a `PreviewModule` to the pipeline, wires it to a source, and sets its `width`/`height` controls. Everything else is inert.
+
+---
+
+**Part A — `PreviewModule` class.**
+
+New module at `src/modules/system/PreviewModule.h`:
+
+| Control | Type | Description |
+|---------|------|-------------|
+| `width` | `slider` (1-512) | Panel width in pixels |
+| `height` | `slider` (1-512) | Panel height in pixels |
+| `depth` | `slider` (1-64) | Panel depth (1 for flat panels) |
+
+`setInput("producer", m)` wires to any `ProducerModule`. In `loop()`, the module reads the producer's buffer and caches the packed wire frame (`0x02` format) into a pre-allocated `vector<uint8_t>`. `snapshot()` returns that cache.
+
+No `snapshot()` implementation is needed anywhere else. `DriverLayer`, `ProducerModule`, and `FastLEDDriverModule` all revert to the default `return false`.
+
+---
+
+**Part B — `pixelSnapshot()` targets `PreviewModule` first.**
+
+Change `ModuleManager::pixelSnapshot()` to scan for a `PreviewModule` by type name before falling back to the general scan. If none is wired, fall back silently (no preview). Remove the general scan entirely if the fallback proves unnecessary.
+
+---
+
+**Part C — FastLED-MM integration.**
+
+In `FastLED-MM/src/main.cpp`:
+
+- Remove `snapshot()` override from `FastLEDDriverModule`.
+- Add `REGISTER_MODULE(PreviewModule)`.
+- In `firstBoot()`, add a `PreviewModule` instance wired to `WaveRainbow2DEffect` with `width=16, height=16`.
+
+The preview renders correctly regardless of which library version of `ProducerModule` is cached.
+
+---
+
+**Part D — Remove `snapshot()` from `ProducerModule` and `DriverLayer`.**
+
+Once `PreviewModule` is the sole snapshot source, remove the `snapshot()` / `snapshotWidth/Height/Depth()` virtual methods from `ProducerModule` and the `snapshot()` override from `DriverLayer`. This simplifies both classes and eliminates the ordering ambiguity.
+
+---
+
+**Definition of Done:**
+
+- `PreviewModule` registered; loadable via REST/UI; `width`, `height`, `depth` controls persist to state
+- `pixelSnapshot()` uses the wired `PreviewModule`; no fallback scan needed
+- `ProducerModule` has no `snapshot()` virtual methods; `DriverLayer` has no `snapshot()` override
+- FastLED-MM `main.cpp` uses `PreviewModule`; no `snapshot()` in effect or driver classes
+- WebGL preview renders a 16x16 grid correctly on ESP32-S3-N16R8
+- Unit test: `PreviewModule` wired to a stub producer returns a correctly formed `0x02` wire frame
 
 ### Result
 

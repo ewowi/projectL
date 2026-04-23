@@ -27,6 +27,7 @@
 // opens. If included inside the namespace, NetworkUDP and cbuf land in pal::,
 // breaking ESPAsyncWebServer (expects ::cbuf) and the linker (prebuilt Arduino
 // library exports ::NetworkUDP symbols, not pal::NetworkUDP).
+#  include <WiFi.h>
 #  include <WiFiUDP.h>
 #elif defined(IDF_VER)
 #  include <esp_timer.h>

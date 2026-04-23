@@ -40,7 +40,7 @@ for video in "$INPUT_DIR"/*.{mp4,mov,avi,mkv,m4v,MP4,MOV,AVI,MKV,M4V}; do
     # -vf: video filters for quality and size
     # fps=10: 10 frames per second (adjust for quality vs file size)
     # scale=128:-1: width of 128px, height auto-scaled (adjust as needed)
-    ffmpeg -i "$video" -t 15 -vf "fps=10,scale=1280:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 "$OUTPUT_DIR/${name}.gif" -y
+    ffmpeg -i "$video" -t 5 -vf "fps=10,scale=640:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 "$OUTPUT_DIR/${name}.gif" -y
     
     ((count++))
 done
