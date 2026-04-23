@@ -270,7 +270,7 @@ Use it wherever a built binary is invoked.
 
 ### Scope
 
-**Goal:** make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is [FastLED-MM](https://github.com/ewowi/FastLED-MM), which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.
+**Goal:** make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is [FastLED-MM](https://github.com/MoonModules/FastLED-MM), which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.
 
 **Revised design (after R4S10 experience):**
 
@@ -362,7 +362,7 @@ Add a `projectMMLib` CMake target that excludes the same files for PC/Raspberry 
 
 **Part E — FastLED-MM integration test.**
 
-In the [FastLED-MM repo](https://github.com/ewowi/FastLED-MM), update to use `ProducerModule` / `ConsumerModule`:
+In the [FastLED-MM repo](https://github.com/MoonModules/FastLED-MM), update to use `ProducerModule` / `ConsumerModule`:
 
 - `WaveRainbow2DEffect` extends `ProducerModule`; calls `declareBuffer(flm_leds, FLM_NUM_LEDS, sizeof(CRGB))` in setup.
 - `FastLEDDriverModule` extends `ConsumerModule`; reads `producer_->bufferPtr()` in loop if needed (or keeps the shared array as-is for simplicity).

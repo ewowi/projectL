@@ -587,11 +587,11 @@ Memory footprint: zero new persistent allocation. Each `LOG_*` call uses 128 byt
 
 ### Scope
 
-**Goal:** create the [ewowi/FastLED-MM](https://github.com/ewowi/FastLED-MM) repository as the first real consumer of projectMM as a library, and refactor `src/main.cpp` so the boilerplate moves to a reusable helper — making FastLED-MM's entry point minimal.
+**Goal:** create the [MoonModules/FastLED-MM](https://github.com/MoonModules/FastLED-MM) repository as the first real consumer of projectMM as a library, and refactor `src/main.cpp` so the boilerplate moves to a reusable helper — making FastLED-MM's entry point minimal.
 
 #### Part A — FastLED-MM repository (done 2026-04-22)
 
-New public GitHub repo `ewowi/FastLED-MM`. A PlatformIO project (and library) that imports projectMM and FastLED as `lib_deps`. The architecture uses a shared `CRGB flm_leds[]` array as the pixel handoff between an effect module and a driver module (no EffectsLayer or DriverLayer involved).
+New public GitHub repo `MoonModules/FastLED-MM`. A PlatformIO project (and library) that imports projectMM and FastLED as `lib_deps`. The architecture uses a shared `CRGB flm_leds[]` array as the pixel handoff between an effect module and a driver module (no EffectsLayer or DriverLayer involved).
 
 Files created:
 
@@ -694,11 +694,11 @@ The previous `registerRoutes()` duplication (identical function defined twice, o
 
 ## Sprint 11 — projectMM as a Domain-Independent Library {#sprint-11}
 
-> Moved from [Release 5 Sprint 5](release-05.md#sprint-5). Pulled forward after R4S10 created the [FastLED-MM](https://github.com/ewowi/FastLED-MM) bootstrap; the library separation is now the immediate next step.
+> Moved from [Release 5 Sprint 5](release-05.md#sprint-5). Pulled forward after R4S10 created the [FastLED-MM](https://github.com/MoonModules/FastLED-MM) bootstrap; the library separation is now the immediate next step.
 
 ### Scope
 
-**Goal:** make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is [FastLED-MM](https://github.com/ewowi/FastLED-MM), which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.
+**Goal:** make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is [FastLED-MM](https://github.com/MoonModules/FastLED-MM), which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.
 
 **Revised design (after R4S10 experience):**
 
@@ -774,7 +774,7 @@ Add `projectMMLib` CMake target excluding the same files.
 
 **Part E — FastLED-MM integration test.**
 
-Update [FastLED-MM](https://github.com/ewowi/FastLED-MM) to use `ProducerModule` / `ConsumerModule`:
+Update [FastLED-MM](https://github.com/MoonModules/FastLED-MM) to use `ProducerModule` / `ConsumerModule`:
 
 - `WaveRainbow2DEffect` extends `ProducerModule`; calls `declareBuffer(flm_leds, FLM_NUM_LEDS, sizeof(CRGB))` in setup.
 - `FastLEDDriverModule` extends `ConsumerModule`.

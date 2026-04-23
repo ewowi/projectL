@@ -342,7 +342,7 @@ On PC and rPi, `std::thread` with one thread per `"core"` group replaces `xTaskC
 
 #### What they are (R4S11)
 
-Thin base classes in `src/core/` for **new domain-specific modules** — primarily library consumers such as [FastLED-MM](https://github.com/ewowi/FastLED-MM).
+Thin base classes in `src/core/` for **new domain-specific modules** — primarily library consumers such as [FastLED-MM](https://github.com/MoonModules/FastLED-MM).
 
 ```cpp
 // src/core/ProducerModule.h
