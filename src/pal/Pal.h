@@ -567,7 +567,7 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
 // PC/IDF: returns 0.
 inline float wifi_tx_power_dbm() {
 #if defined(ARDUINO)
-    return WiFi.getTxPower() / 4.0f;
+    return static_cast<int>(WiFi.getTxPower()) / 4.0f; // getTxPower unit is 0.25DB
 #else
     return 0.0f;
 #endif
