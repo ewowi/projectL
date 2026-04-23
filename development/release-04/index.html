@@ -5259,9 +5259,9 @@ preview1  | 5.6e-05 ms avg  (root: wall-clock)
 <hr />
 <h2 id="sprint-10">Sprint 10 — FastLED-MM Bootstrap + main.cpp Refactor<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
 <h3 id="scope_9">Scope<a class="headerlink" href="#scope_9" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> create the <a href="https://github.com/ewowi/FastLED-MM">ewowi/FastLED-MM</a> repository as the first real consumer of projectMM as a library, and refactor <code>src/main.cpp</code> so the boilerplate moves to a reusable helper — making FastLED-MM's entry point minimal.</p>
+<p><strong>Goal:</strong> create the <a href="https://github.com/MoonModules/FastLED-MM">MoonModules/FastLED-MM</a> repository as the first real consumer of projectMM as a library, and refactor <code>src/main.cpp</code> so the boilerplate moves to a reusable helper — making FastLED-MM's entry point minimal.</p>
 <h4 id="part-a-fastled-mm-repository-done-2026-04-22">Part A — FastLED-MM repository (done 2026-04-22)<a class="headerlink" href="#part-a-fastled-mm-repository-done-2026-04-22" title="Permanent link">&para;</a></h4>
-<p>New public GitHub repo <code>ewowi/FastLED-MM</code>. A PlatformIO project (and library) that imports projectMM and FastLED as <code>lib_deps</code>. The architecture uses a shared <code>CRGB flm_leds[]</code> array as the pixel handoff between an effect module and a driver module (no EffectsLayer or DriverLayer involved).</p>
+<p>New public GitHub repo <code>MoonModules/FastLED-MM</code>. A PlatformIO project (and library) that imports projectMM and FastLED as <code>lib_deps</code>. The architecture uses a shared <code>CRGB flm_leds[]</code> array as the pixel handoff between an effect module and a driver module (no EffectsLayer or DriverLayer involved).</p>
 <p>Files created:</p>
 <table>
 <thead>
@@ -5451,10 +5451,10 @@ FastLED-MM bypasses projectMM's pixel pipeline (EffectsLayer → Channel → Dri
 <hr />
 <h2 id="sprint-11">Sprint 11 — projectMM as a Domain-Independent Library<a class="headerlink" href="#sprint-11" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p>Moved from <a href="../release-05/#sprint-5">Release 5 Sprint 5</a>. Pulled forward after R4S10 created the <a href="https://github.com/ewowi/FastLED-MM">FastLED-MM</a> bootstrap; the library separation is now the immediate next step.</p>
+<p>Moved from <a href="../release-05/#sprint-5">Release 5 Sprint 5</a>. Pulled forward after R4S10 created the <a href="https://github.com/MoonModules/FastLED-MM">FastLED-MM</a> bootstrap; the library separation is now the immediate next step.</p>
 </blockquote>
 <h3 id="scope_10">Scope<a class="headerlink" href="#scope_10" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is <a href="https://github.com/ewowi/FastLED-MM">FastLED-MM</a>, which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.</p>
+<p><strong>Goal:</strong> make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is <a href="https://github.com/MoonModules/FastLED-MM">FastLED-MM</a>, which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.</p>
 <p><strong>Revised design (after R4S10 experience):</strong></p>
 <p>A FastLED consumer does not want or need EffectsLayer, DriverLayer, or the Channel pixel buffer. projectMM should not impose its internal pipeline on a domain that already has its own. The right abstraction:</p>
 <ul>
@@ -5509,7 +5509,7 @@ FastLED-MM bypasses projectMM's pixel pipeline (EffectsLayer → Channel → Dri
 <p>Add <code>projectMMLib</code> CMake target excluding the same files.</p>
 <hr />
 <p><strong>Part E — FastLED-MM integration test.</strong></p>
-<p>Update <a href="https://github.com/ewowi/FastLED-MM">FastLED-MM</a> to use <code>ProducerModule</code> / <code>ConsumerModule</code>:</p>
+<p>Update <a href="https://github.com/MoonModules/FastLED-MM">FastLED-MM</a> to use <code>ProducerModule</code> / <code>ConsumerModule</code>:</p>
 <ul>
 <li><code>WaveRainbow2DEffect</code> extends <code>ProducerModule</code>; calls <code>declareBuffer(flm_leds, FLM_NUM_LEDS, sizeof(CRGB))</code> in setup.</li>
 <li><code>FastLEDDriverModule</code> extends <code>ConsumerModule</code>.</li>

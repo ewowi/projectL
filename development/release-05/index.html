@@ -4306,7 +4306,7 @@
 <p><strong>Pulled forward to <a href="../release-04/#sprint-11">Release 4 Sprint 11</a>.</strong> The full scope, design, and Definition of Done live there. This entry is kept as a cross-reference only.</p>
 </blockquote>
 <h3 id="scope_4">Scope<a class="headerlink" href="#scope_4" title="Permanent link">&para;</a></h3>
-<p><strong>Goal:</strong> make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is <a href="https://github.com/ewowi/FastLED-MM">FastLED-MM</a>, which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.</p>
+<p><strong>Goal:</strong> make projectMM a clean, domain-independent library that downstream projects can import without pulling in LED-specific logic. The primary use case is <a href="https://github.com/MoonModules/FastLED-MM">FastLED-MM</a>, which already exists (R4S10) but currently imports the full projectMM including EffectsLayer, DriverLayer, and all built-in effects.</p>
 <p><strong>Revised design (after R4S10 experience):</strong></p>
 <p>The key insight from the FastLED-MM bootstrap is that a FastLED consumer does not want or need EffectsLayer, DriverLayer, or the Channel pixel buffer. They write to <code>CRGB leds[]</code> directly. projectMM should not impose its internal pipeline on a domain that already has its own. The right abstraction is leaner:</p>
 <ul>
@@ -4372,7 +4372,7 @@
 <p>Add a <code>projectMMLib</code> CMake target that excludes the same files for PC/Raspberry Pi consumers.</p>
 <hr />
 <p><strong>Part E — FastLED-MM integration test.</strong></p>
-<p>In the <a href="https://github.com/ewowi/FastLED-MM">FastLED-MM repo</a>, update to use <code>ProducerModule</code> / <code>ConsumerModule</code>:</p>
+<p>In the <a href="https://github.com/MoonModules/FastLED-MM">FastLED-MM repo</a>, update to use <code>ProducerModule</code> / <code>ConsumerModule</code>:</p>
 <ul>
 <li><code>WaveRainbow2DEffect</code> extends <code>ProducerModule</code>; calls <code>declareBuffer(flm_leds, FLM_NUM_LEDS, sizeof(CRGB))</code> in setup.</li>
 <li><code>FastLEDDriverModule</code> extends <code>ConsumerModule</code>; reads <code>producer_-&gt;bufferPtr()</code> in loop if needed (or keeps the shared array as-is for simplicity).</li>
