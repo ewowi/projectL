@@ -69,7 +69,11 @@ add_library(core STATIC
 )
 target_include_directories(core PUBLIC src)
 target_link_libraries(core PUBLIC ArduinoJson)
-target_compile_definitions(core PUBLIC BUILD_TARGET="PC")
+# Read version from library.json — single source of truth shared with PlatformIO.
+file(READ "${CMAKE_SOURCE_DIR}/library.json" _lib_json)
+string(REGEX MATCH "\"version\"[ \t]*:[ \t]*\"([^\"]+)\"" _ "${_lib_json}")
+set(_app_version "${CMAKE_MATCH_1}")
+target_compile_definitions(core PUBLIC BUILD_TARGET="PC" APP_VERSION="${_app_version}")
 
 # Main binary — ModuleRegistrations.cpp is in the executable (not the lib)
 # to avoid the static-library dead-stripping problem with REGISTER_MODULE statics.

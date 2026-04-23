@@ -98,7 +98,7 @@ struct TestServer {
                     serializeJson(doc, msg);
                     ws.broadcastText(msg);
                     // Binary: pixel snapshot (mirrors production main.cpp broadcast).
-                    if (mm.pixelSnapshot("consumer1", pixBuf))
+                    if (mm.pixelSnapshot("preview1", pixBuf))
                         ws.broadcastBinary(pixBuf.data(), pixBuf.size());
                 }
                 std::this_thread::sleep_for(milliseconds(1));
@@ -288,9 +288,9 @@ TEST_CASE("integration/B: pixel snapshot header is stable across consecutive tic
     srv.tick(10);
 
     std::vector<uint8_t> snap1, snap2;
-    REQUIRE(srv.mm.pixelSnapshot("consumer1", snap1));
+    REQUIRE(srv.mm.pixelSnapshot("preview1", snap1));
     srv.tick(1);
-    REQUIRE(srv.mm.pixelSnapshot("consumer1", snap2));
+    REQUIRE(srv.mm.pixelSnapshot("preview1", snap2));
 
     // The frame header (7 bytes: type + width + height + depth) must be identical.
     REQUIRE(snap1.size() >= 7u);
@@ -310,7 +310,7 @@ TEST_CASE("integration/B: pixel snapshot contains non-zero pixels after SineEffe
     srv.tick(5);
 
     std::vector<uint8_t> snap;
-    REQUIRE(srv.mm.pixelSnapshot("consumer1", snap));
+    REQUIRE(srv.mm.pixelSnapshot("preview1", snap));
     REQUIRE(snap.size() > 5u);
 
     uint64_t total = 0;
@@ -341,7 +341,7 @@ TEST_CASE("integration/B: GET /api/modules + pixel snapshot are consistent") {
 
     // And the pixel snapshot for consumer1 must be valid.
     std::vector<uint8_t> snap;
-    CHECK(srv.mm.pixelSnapshot("consumer1", snap));
+    CHECK(srv.mm.pixelSnapshot("preview1", snap));
     CHECK(snap.size() >= 5u);
 }
 
@@ -471,7 +471,7 @@ TEST_CASE("integration/D4: binary WS frame header byte and size match pixelSnaps
 
     // Cross-check: pixelSnapshot returns the same dimensions.
     std::vector<uint8_t> snap;
-    REQUIRE(srv.mm.pixelSnapshot("consumer1", snap));
+    REQUIRE(srv.mm.pixelSnapshot("preview1", snap));
     REQUIRE(snap.size() >= 7u);
     uint16_t snapW = (uint16_t)(snap[1] | (snap[2] << 8));
     uint16_t snapH = (uint16_t)(snap[3] | (snap[4] << 8));

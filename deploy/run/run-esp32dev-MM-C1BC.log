@@ -1,1 +1,1 @@
-FAIL: /api/system error: <urlopen error timed out>
+FAIL: /api/system error: <urlopen error [Errno 64] Host is down>

@@ -12,7 +12,7 @@
 #include "modules/layouts/Layout.h"
 
 // DriverLayer — blends all registered EffectsLayers into its own buffer each loop() tick.
-// Drivers and preview modules read from this layer via readyChannel().
+// Drivers and preview modules read from this layer via readyChannel() or pixelBuf().
 //
 // Buffer sizing (Phase 1): if any Layout children are present when onChildrenReady() fires,
 // their declared extent sets width/height/depth. Otherwise falls back to props or
@@ -23,7 +23,6 @@
 // have published at least one frame. Additive blending lets every source
 // contribute at full brightness; overlapping pixels saturate to white.
 // Pixel layout: pixels[z * width * height + y * width + x]
-// Binary frame format (snapshot): [0x02][w lo][w hi][h lo][h hi][d lo][d hi][RGB…]
 //
 // PSRAM: output buffer uses ps_malloc() on devices with PSRAM, malloc() otherwise.
 
@@ -162,21 +161,13 @@ public:
     size_t classSize() const override { return sizeof(*this); }
     size_t heapSize()  const override { return (uint32_t)width_ * height_ * depth_ * sizeof(RGB); }
 
-    // Binary frame: [0x02][w lo][w hi][h lo][h hi][d lo][d hi][R G B …]
-    bool snapshot(std::vector<uint8_t>& buf) const override {
+    bool pixelBuf(const uint8_t*& rgb, size_t& len,
+                  uint16_t& w, uint16_t& h, uint16_t& d) const override {
         Channel* ch = ready_.load();
-        if (!ch || !ch->pixels) { buf.clear(); return false; }
-        const uint32_t npix = (uint32_t)width_ * height_ * depth_;
-        buf.resize(7 + npix * 3);
-        buf[0] = 0x02;
-        buf[1] = (uint8_t)(width_  & 0xFF); buf[2] = (uint8_t)(width_  >> 8);
-        buf[3] = (uint8_t)(height_ & 0xFF); buf[4] = (uint8_t)(height_ >> 8);
-        buf[5] = (uint8_t)(depth_  & 0xFF); buf[6] = (uint8_t)(depth_  >> 8);
-        for (uint32_t i = 0; i < npix; ++i) {
-            buf[7 + i*3 + 0] = ch->pixels[i].r;
-            buf[7 + i*3 + 1] = ch->pixels[i].g;
-            buf[7 + i*3 + 2] = ch->pixels[i].b;
-        }
+        if (!ch || !ch->pixels) return false;
+        rgb = reinterpret_cast<const uint8_t*>(ch->pixels);
+        w = width_; h = height_; d = depth_;
+        len = (size_t)w * h * d;
         return true;
     }
 

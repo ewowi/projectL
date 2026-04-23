@@ -424,6 +424,8 @@ body {
     border-radius: 4px;
 }
 .toggle-input { cursor: pointer; }
+.peek-btn { background: none; border: none; cursor: pointer; padding: 0 0.3rem; font-size: 0.9rem; opacity: 0.6; }
+.peek-btn:hover { opacity: 1; }
 /* ---- Part B: reset-to-default button ---- */
 .reset-btn {
     font-size: 0.85rem;
@@ -1706,6 +1708,17 @@ function buildControl(moduleId, ctrl) {
                 () => postControl(moduleId, ctrl.key, input.value), 500);
         });
         row.appendChild(input);
+
+        if (ctrl.type === 'password') {
+            const peek = document.createElement('button');
+            peek.className = 'peek-btn';
+            peek.textContent = '👁';
+            peek.title = 'Show / hide';
+            peek.addEventListener('click', () => {
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+            row.appendChild(peek);
+        }
 
     } else if (ctrl.type === 'toggle') {
         const cb = document.createElement('input');

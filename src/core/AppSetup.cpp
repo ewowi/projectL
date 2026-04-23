@@ -2,7 +2,6 @@
 
 #include "core/AppSetup.h"
 #include "core/AppRoutes.h"
-#include "core/AppVersion.h"
 #include "core/Logger.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"

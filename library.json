@@ -1,6 +1,6 @@
 {
     "name": "projectMM",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Cross-platform module runtime for loop-driven LED control pipelines. Provides Module, StatefulModule, ModuleManager, Scheduler, TypeRegistry, PAL, HTTP/WS server, and built-in effect/layer modules.",
     "keywords": ["LED", "ESP32", "WLED", "modules", "pixel", "effects", "Art-Net"],
     "homepage": "https://ewowi.github.io/projectMM",

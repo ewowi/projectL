@@ -1,7 +1,6 @@
 // projectMM — entry point
 // See docs/development/release-01.md for the development history.
 
-#include "core/AppVersion.h"
 #include "core/Logger.h"
 #include "core/Scheduler.h"
 #include "core/ModuleManager.h"

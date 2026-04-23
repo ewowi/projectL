@@ -3,7 +3,6 @@
 #include "pal/MemoryStats.h"
 #include "pal/Pal.h"
 #include "core/Logger.h"
-#include "core/AppVersion.h"
 #include <cstdio>
 #include <cstring>
 

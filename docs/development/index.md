@@ -73,7 +73,7 @@ When the AI requests permission for a tool call (shell command, file write, etc.
 Before committing, verify the sprint is complete:
 If complete, ask an AI agent to do the commit with a descriptive commit message.
 
-> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"
+> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"
 
 ---
 

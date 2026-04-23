@@ -1,1 +1,91 @@
-[ERROR] Cannot reach http://192.168.1.234:80: <urlopen error timed out>
+Connected to http://192.168.1.234:80
+
+── test0 ─────────────────────────────────────────────────────
+   Verify infrastructure modules (network, system status) are present; add any that are missing.
+    ✓  NetworkModule already present
+    ✓  SystemStatusModule already present
+    ✓  WifiStaModule already present
+    ✓  WifiApModule already present
+    ✓  DeviceDiscoveryModule already present
+
+── test1 ─────────────────────────────────────────────────────
+   Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.
+    ✓  add driver1
+    ✓  add grid1 as child of driver1
+    ✓  set grid1 width=10
+    ✓  set grid1 height=10
+    ✓  set grid1 depth=1
+    ✓  add effects1
+    ✓  add ripples1 as child of effects1
+    ✓  driver1 present
+    ✓  grid1 present
+    ✓  effects1 present
+    ✓  ripples1 present
+    ✓  driver1 fps > 0  [fps=15323]
+    ✓  effects1 fps > 0  [fps=2971]
+    ✓  grid1 width=10  [got 10]
+    ✓  grid1 height=10  [got 10]
+    ✓  grid1 depth=1  [got 1]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=38827]
+
+── test2 ─────────────────────────────────────────────────────
+   Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
+    ✓  add effects2
+    ✓  add lines1 as child of effects2
+    ✓  effects2 present
+    ✓  lines1 present
+    ✓  effects2 fps > 0  [fps=39420]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 23297}]
+    ✓  ripples1 still running after lines added  [checksum=36756]
+    ✓  driver1 blending two sources, fps > 0  [fps=13091]
+
+── test3 ─────────────────────────────────────────────────────
+   Change GridLayout depth then width and verify the pipeline resizes without crashing.
+    ✓  set grid1 depth=5
+    ✓  grid1 depth=5 applied  [got 5]
+    ✓  ripples1 running after depth resize  [checksum=17502]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=36756 after=17502]
+    ✓  driver1 running after depth resize
+    ✓  set grid1 width=20
+    ✓  grid1 width=20 applied  [got 20]
+    ✓  ripples1 running after width resize  [checksum=36482]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=17502 after=36482]
+    ✓  driver1 running after width resize
+
+── test4 ─────────────────────────────────────────────────────
+   Verify DeviceDiscoveryModule is running and has discovered at least one peer.
+    ✓  discovery1 present
+    ✓  healthReport format ok ('devices=0 port=23452')
+    ✓  at least 1 peer discovered (devices=1)  [devices=1 — expected ≥1 (both PC and ESP32 must be running)]
+
+── test5 ─────────────────────────────────────────────────────
+   Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
+    ✓  add tx_eff
+    ✓  add tx_sine
+    ✓  add tx_drv
+    ✓  wire tx_eff -> tx_drv (ok if auto-wired)
+    ✓  add artout
+    ✓  add rx_eff
+    ✓  add artin
+    ✓  add rx_drv
+    ✓  artout sent packets
+    ✓  artin loopback skipped on ESP32 (covered by two-device test)
+
+──────────────────────────────────────────────────────────────
+  Summary
+──────────────────────────────────────────────────────────────
+  PASS  test0                     ●●●●●  5/5
+  PASS  test1                     ●●●●●●●●●●●●●●●●●  17/17
+  PASS  test2                     ●●●●●●●●  8/8
+  PASS  test3                     ●●●●●●●●●●  10/10
+  PASS  test4                     ●●●  3/3
+  PASS  test5                     ●●●●●●●●●●  10/10
+──────────────────────────────────────────────────────────────
+
+  ip:       192.168.1.234
+  mac:      24:DC:C3:A0:C1:BC
+  version:  1.4.0
+  built:    2026-04-23 20:53:12
+  platform: arduino-esp32 3.3.7 (esp32dev)
+  chip:     ESP32-D0WD-V3 Rev 301
+  Results saved to deploy/live/live-results-esp32dev-MM-C1BC.json

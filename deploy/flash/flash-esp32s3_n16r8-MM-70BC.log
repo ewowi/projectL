@@ -1,7 +1,7 @@
 esptool v5.1.2
-Serial port /dev/cu.usbmodem101:
+Serial port /dev/cu.usbmodem2021401:
 Connecting...
-Connected to ESP32-S3 on /dev/cu.usbmodem101:
+Connected to ESP32-S3 on /dev/cu.usbmodem2021401:
 Chip type:          ESP32-S3 (QFN56) (revision v0.2)
 Features:           Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded PSRAM 8MB (AP_3v3)
 Crystal frequency:  40MHz
@@ -23,19 +23,19 @@ Flash will be erased from 0x00010000 to 0x00137fff...
 SHA digest in image updated.
 Compressed 19984 bytes to 13030...
 
-Wrote 19984 bytes (13030 compressed) at 0x00000000 in 0.4 seconds (413.1 kbit/s).
+Wrote 19984 bytes (13030 compressed) at 0x00000000 in 0.4 seconds (451.7 kbit/s).
 Hash of data verified.
 Compressed 3072 bytes to 129...
 
-Wrote 3072 bytes (129 compressed) at 0x00008000 in 0.1 seconds (285.9 kbit/s).
+Wrote 3072 bytes (129 compressed) at 0x00008000 in 0.1 seconds (478.2 kbit/s).
 Hash of data verified.
 Compressed 8192 bytes to 47...
 
-Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.1 seconds (492.5 kbit/s).
+Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.1 seconds (670.3 kbit/s).
 Hash of data verified.
-Compressed 1210016 bytes to 735252...
+Compressed 1212176 bytes to 736233...
 
-Wrote 1210016 bytes (735252 compressed) at 0x00010000 in 12.2 seconds (790.5 kbit/s).
+Wrote 1212176 bytes (736233 compressed) at 0x00010000 in 11.7 seconds (832.2 kbit/s).
 Hash of data verified.
 
 Hard resetting via RTS pin...

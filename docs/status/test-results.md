@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**261 total | 261 passed | 0 failed** — *2026-04-22 11:42*
+**261 total | 261 passed | 0 failed** — *2026-04-23 22:53*
 
 ## By complexity
 
@@ -56,7 +56,7 @@
 - ✅ `format` StatefulModule - getSchema reflects current field value after setControl
 - ✅ `format` SineEffectModule - getSchema exposes frequency and amplitude
 - ✅ `behavioral` SineEffectModule - setControl updates live frequency
-- ✅ `format` PreviewModule - getSchema exposes logEveryN
+- ✅ `format` PreviewModule - getSchema exposes width height depth logEveryN
 - ✅ `behavioral` KvStore - setFloat / getFloat round-trip
 - ✅ `behavioral` KvStore - setUint8 / getUint8 round-trip
 - ✅ `behavioral` KvStore - setBool / getBool round-trip
@@ -366,17 +366,17 @@
 - ✅ `behavioral` getControlValues returns empty object for module with no controls
 - ✅ `behavioral` getControlValues reflects live field values
 - ✅ `behavioral` getControlValues updates after second setControl
-- ✅ `behavioral` snapshot returns false before first loop()
-- ✅ `behavioral` snapshot returns true after first loop() and fills buffer
-- ✅ `behavioral` snapshot header: byte 0 is 0x01 (pixel frame type)
-- ✅ `behavioral` snapshot header: width and height encoded little-endian
-- ✅ `behavioral` snapshot payload size matches width * height * 3
-- ✅ `behavioral` snapshot pixel values are non-zero after SineEffectModule runs
+- ✅ `behavioral` PreviewModule snapshot returns false before first loop()
+- ✅ `behavioral` PreviewModule snapshot returns true after DriverLayer loop() and fills buffer
+- ✅ `behavioral` PreviewModule snapshot header: byte 0 is 0x02 (pixel frame type)
+- ✅ `behavioral` PreviewModule snapshot header: width and height encoded little-endian
+- ✅ `behavioral` PreviewModule snapshot payload size matches width * height * 3
+- ✅ `behavioral` PreviewModule snapshot pixel values are non-zero after SineEffectModule runs
 - ✅ `behavioral` getStateJson returns one entry per module
 - ✅ `behavioral` getStateJson entries have id, controls, and timing fields
 - ✅ `behavioral` getStateJson timing fps is positive after one tick
 - ✅ `behavioral` getStateJson control values reflect live state
-- ✅ `behavioral` pixelSnapshot returns true for consumer1 after one tick
+- ✅ `behavioral` pixelSnapshot returns true for preview1 after one tick
 - ✅ `behavioral` pixelSnapshot returns false for unknown module id
 - ✅ `behavioral` getStateJson valid before and after runtime addModule (root)
 - ✅ `behavioral` getStateJson valid before and after runtime removeModule (child)

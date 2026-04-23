@@ -354,10 +354,15 @@ public:
         }
     }
 
+    // Returns raw RGB pixel bytes and frame geometry. Called only by PreviewModule::loop().
+    // Default: returns false (module has no pixel data).
+    // Override in DriverLayer (blended output) and ProducerModule (declared buffer).
+    virtual bool pixelBuf(const uint8_t*& /*rgb*/, size_t& /*len*/,
+                          uint16_t& /*w*/, uint16_t& /*h*/, uint16_t& /*d*/) const { return false; }
+
     // Pack current pixel output into a binary frame buffer.
-    // Returns true and fills buf with [0x01][width LE 2B][height LE 2B][R G B ...]
-    // Default: returns false (module has no pixel output).
-    // DriverLayer overrides this to expose the blended pixel buffer.
+    // Format: [0x02][w lo][w hi][h lo][h hi][d lo][d hi][R G B ...]
+    // Default: returns false. Overridden only by PreviewModule.
     virtual bool snapshot(std::vector<uint8_t>& /*buf*/) const { return false; }
 
     // Clear all registered controls. Call at the start of setup() when the same

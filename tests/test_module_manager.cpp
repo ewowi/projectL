@@ -89,7 +89,7 @@ static void writeTmpConfig() {
   {"id":"p1","type":"EffectsLayer","props":{"width":4,"height":4}},
   {"id":"s1","type":"SineEffectModule","props":{"frequency":2.0,"amplitude":0.5},"inputs":{"layer":"p1"}},
   {"id":"c1","type":"DriverLayer","props":{"width":4,"height":4},"inputs":{"source":"p1"}},
-  {"id":"pv1","type":"PreviewModule","props":{"logEveryN":9999},"inputs":{"source":"c1"}}
+  {"id":"pv1","type":"PreviewModule","props":{"width":4,"height":4},"inputs":{"source":"c1"}}
 ])";
 }
 

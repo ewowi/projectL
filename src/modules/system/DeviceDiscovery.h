@@ -16,7 +16,6 @@
 
 #pragma once
 #include "core/StatefulModule.h"
-#include "core/AppVersion.h"
 #include "modules/system/Network.h"
 #include "pal/Pal.h"
 #include "core/Logger.h"

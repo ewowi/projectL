@@ -332,7 +332,7 @@ void ModuleManager::instantiateDefaultPipeline_() {
         {"id":"grid1","type":"GridLayout","parent_id":"driver1"},
         {"id":"effects1","type":"EffectsLayer"},
         {"id":"ripples1","type":"RipplesEffectModule","parent_id":"effects1"},
-        {"id":"preview1","type":"PreviewModule","inputs":{"source":"driver1"}}
+        {"id":"preview1","type":"PreviewModule","props":{"width":10,"height":10},"inputs":{"source":"driver1"}}
     ])";
     JsonDocument doc;
     DeserializationError err = deserializeJson(doc, json);
@@ -640,7 +640,8 @@ bool ModuleManager::pixelSnapshot(const std::string& id,
 
 bool ModuleManager::pixelSnapshot(std::vector<uint8_t>& buf) const {
     for (const auto& entry : owned_)
-        if (entry.module->snapshot(buf)) return true;
+        if (strcmp(entry.module->name(), "PreviewModule") == 0)
+            return entry.module->snapshot(buf);
     return false;
 }
 

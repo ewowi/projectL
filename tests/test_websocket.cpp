@@ -1,5 +1,5 @@
 // Phase 11 tests: WebSocket live state push and WebGL pixel previewer.
-// Covers: getControlValues, DriverLayer::snapshot, ModuleManager::getStateJson,
+// Covers: getControlValues, PreviewModule::snapshot, ModuleManager::getStateJson,
 //         ModuleManager::pixelSnapshot, pixel frame header format.
 
 #include <doctest/doctest.h>
@@ -9,6 +9,7 @@
 #include "modules/layers/DriverLayer.h"
 #include "modules/layers/EffectsLayer.h"
 #include "modules/effects/SineEffect.h"
+#include "modules/drivers/PreviewModule.h"
 #include <ArduinoJson.h>
 #include <cstdlib>
 
@@ -60,21 +61,22 @@ TEST_CASE("getControlValues updates after second setControl") {
     m.teardown();
 }
 
-// ---- DriverLayer::snapshot ------------------------------------------------
+// ---- PreviewModule::snapshot ------------------------------------------------
 
-TEST_CASE("snapshot returns false before first loop()") {
+TEST_CASE("PreviewModule snapshot returns false before first loop()") {
     DriverLayer cl(4, 4);
     cl.setup();
+    PreviewModule pv;
+    pv.setInput("source", &cl);
+    pv.setup();
     std::vector<uint8_t> buf;
-    CHECK_FALSE(cl.snapshot(buf));
-    CHECK(buf.empty());
-    cl.teardown();
+    CHECK_FALSE(pv.snapshot(buf));
+    pv.teardown(); cl.teardown();
 }
 
-TEST_CASE("snapshot returns true after first loop() and fills buffer") {
+TEST_CASE("PreviewModule snapshot returns true after DriverLayer loop() and fills buffer") {
     EffectsLayer pl;
     pl.setup();
-
     SineEffectModule se;
     se.setInput("layer", &pl);
     se.setup();
@@ -86,14 +88,21 @@ TEST_CASE("snapshot returns true after first loop() and fills buffer") {
     cl.setup();
     cl.loop();
 
+    PreviewModule pv;
+    pv.setInput("source", &cl);
+    pv.setup();
+    pv.setControl("width",  16.0f);
+    pv.setControl("height", 16.0f);
+    pv.loop();
+
     std::vector<uint8_t> buf;
-    CHECK(cl.snapshot(buf));
+    CHECK(pv.snapshot(buf));
     CHECK_FALSE(buf.empty());
 
-    se.teardown(); pl.teardown(); cl.teardown();
+    se.teardown(); pl.teardown(); cl.teardown(); pv.teardown();
 }
 
-TEST_CASE("snapshot header: byte 0 is 0x01 (pixel frame type)") {
+TEST_CASE("PreviewModule snapshot header: byte 0 is 0x02 (pixel frame type)") {
     EffectsLayer pl;
     pl.setup();
     DriverLayer cl(8, 8);
@@ -102,14 +111,21 @@ TEST_CASE("snapshot header: byte 0 is 0x01 (pixel frame type)") {
     pl.loop();
     cl.loop();
 
+    PreviewModule pv;
+    pv.setInput("source", &cl);
+    pv.setup();
+    pv.setControl("width",  8.0f);
+    pv.setControl("height", 8.0f);
+    pv.loop();
+
     std::vector<uint8_t> buf;
-    REQUIRE(cl.snapshot(buf));
+    REQUIRE(pv.snapshot(buf));
     CHECK(buf[0] == 0x02);
 
-    pl.teardown(); cl.teardown();
+    pl.teardown(); cl.teardown(); pv.teardown();
 }
 
-TEST_CASE("snapshot header: width and height encoded little-endian") {
+TEST_CASE("PreviewModule snapshot header: width and height encoded little-endian") {
     EffectsLayer pl;
     pl.setup();
     DriverLayer cl(12, 8);
@@ -118,8 +134,15 @@ TEST_CASE("snapshot header: width and height encoded little-endian") {
     pl.loop();
     cl.loop();
 
+    PreviewModule pv;
+    pv.setInput("source", &cl);
+    pv.setup();
+    pv.setControl("width",  12.0f);
+    pv.setControl("height",  8.0f);
+    pv.loop();
+
     std::vector<uint8_t> buf;
-    REQUIRE(cl.snapshot(buf));
+    REQUIRE(pv.snapshot(buf));
 
     uint16_t w = (uint16_t)buf[1] | ((uint16_t)buf[2] << 8);
     uint16_t h = (uint16_t)buf[3] | ((uint16_t)buf[4] << 8);
@@ -128,10 +151,10 @@ TEST_CASE("snapshot header: width and height encoded little-endian") {
     CHECK(h == 8);
     CHECK(d == 1);
 
-    pl.teardown(); cl.teardown();
+    pl.teardown(); cl.teardown(); pv.teardown();
 }
 
-TEST_CASE("snapshot payload size matches width * height * 3") {
+TEST_CASE("PreviewModule snapshot payload size matches width * height * 3") {
     EffectsLayer pl;
     pl.setup();
     DriverLayer cl(16, 16);
@@ -140,35 +163,49 @@ TEST_CASE("snapshot payload size matches width * height * 3") {
     pl.loop();
     cl.loop();
 
+    PreviewModule pv;
+    pv.setInput("source", &cl);
+    pv.setup();
+    pv.setControl("width",  16.0f);
+    pv.setControl("height", 16.0f);
+    pv.loop();
+
     std::vector<uint8_t> buf;
-    REQUIRE(cl.snapshot(buf));
+    REQUIRE(pv.snapshot(buf));
     CHECK(buf.size() == 7u + 16u * 16u * 1u * 3u);  // 7-byte header + w*h*d*3
 
-    pl.teardown(); cl.teardown();
+    pl.teardown(); cl.teardown(); pv.teardown();
 }
 
-TEST_CASE("snapshot pixel values are non-zero after SineEffectModule runs") {
+TEST_CASE("PreviewModule snapshot pixel values are non-zero after SineEffectModule runs") {
     EffectsLayer pl(16, 16);
     pl.setup();
     SineEffectModule se;
     se.setInput("layer", &pl);
     se.setup();
     se.loop();
-    pl.loop();
+    pl.publish();  // make sine pixels visible to DriverLayer (EffectsLayer::loop() is a no-op)
 
     DriverLayer cl(16, 16);
     cl.addSource(&pl);
     cl.setup();
     cl.loop();
 
+    PreviewModule pv;
+    pv.setInput("source", &cl);
+    pv.setup();
+    pv.setControl("width",  16.0f);
+    pv.setControl("height", 16.0f);
+    pv.loop();
+
     std::vector<uint8_t> buf;
-    REQUIRE(cl.snapshot(buf));
+    REQUIRE(pv.snapshot(buf));
 
     uint64_t total = 0;
-    for (size_t i = 5; i < buf.size(); ++i) total += buf[i];
+    for (size_t i = 7; i < buf.size(); ++i) total += buf[i];
     CHECK(total > 0);
 
-    se.teardown(); pl.teardown(); cl.teardown();
+    se.teardown(); pl.teardown(); cl.teardown(); pv.teardown();
 }
 
 // ---- ModuleManager::getStateJson + pixelSnapshot ----------------------------
@@ -276,7 +313,7 @@ TEST_CASE("getStateJson control values reflect live state") {
     mm.teardown();
 }
 
-TEST_CASE("pixelSnapshot returns true for consumer1 after one tick") {
+TEST_CASE("pixelSnapshot returns true for preview1 after one tick") {
     Scheduler sched;
     ModuleManager mm(sched);
     mm.setConfigPaths("/dev/null", "tests/test_modules.json");
@@ -285,8 +322,8 @@ TEST_CASE("pixelSnapshot returns true for consumer1 after one tick") {
     sched.loop();
 
     std::vector<uint8_t> buf;
-    CHECK(mm.pixelSnapshot("consumer1", buf));
-    CHECK(buf.size() >= 5u);
+    REQUIRE(mm.pixelSnapshot("preview1", buf));
+    REQUIRE(buf.size() >= 7u);
     CHECK(buf[0] == 0x02);
 
     sched.teardown();
