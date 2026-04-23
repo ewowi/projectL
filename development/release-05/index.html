@@ -3074,6 +3074,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — PreviewModule
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — PreviewModule">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-5-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3947,6 +3997,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — PreviewModule
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — PreviewModule">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-5-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4090,6 +4190,10 @@
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
 <td>Table control type: structured display for tasks, files, and devices</td>
+</tr>
+<tr>
+<td><a href="#sprint-7">Sprint 7</a></td>
+<td>PreviewModule: dedicated module owns WebSocket pixel preview and grid geometry</td>
 </tr>
 </tbody>
 </table>
@@ -4502,6 +4606,71 @@
 <h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<hr />
+<h2 id="sprint-7">Sprint 7 — PreviewModule<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
+<h3 id="scope_6">Scope<a class="headerlink" href="#scope_6" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> replace the ad-hoc <code>snapshot()</code> scanning in <code>pixelSnapshot()</code> with a dedicated <code>PreviewModule</code> that explicitly owns grid geometry and WebSocket pixel delivery. The current approach — scanning all modules for the first one that returns <code>true</code> from <code>snapshot()</code> — is fragile: iteration order determines which module wins, library version affects whether <code>ProducerModule::snapshot()</code> fires, and every new domain (FastLED-MM, audio, servo) must suppress or implement <code>snapshot()</code> manually.</p>
+<p><strong>The right model:</strong> the operator adds a <code>PreviewModule</code> to the pipeline, wires it to a source, and sets its <code>width</code>/<code>height</code> controls. Everything else is inert.</p>
+<hr />
+<p><strong>Part A — <code>PreviewModule</code> class.</strong></p>
+<p>New module at <code>src/modules/system/PreviewModule.h</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>width</code></td>
+<td><code>slider</code> (1-512)</td>
+<td>Panel width in pixels</td>
+</tr>
+<tr>
+<td><code>height</code></td>
+<td><code>slider</code> (1-512)</td>
+<td>Panel height in pixels</td>
+</tr>
+<tr>
+<td><code>depth</code></td>
+<td><code>slider</code> (1-64)</td>
+<td>Panel depth (1 for flat panels)</td>
+</tr>
+</tbody>
+</table>
+<p><code>setInput("producer", m)</code> wires to any <code>ProducerModule</code>. In <code>loop()</code>, the module reads the producer's buffer and caches the packed wire frame (<code>0x02</code> format) into a pre-allocated <code>vector&lt;uint8_t&gt;</code>. <code>snapshot()</code> returns that cache.</p>
+<p>No <code>snapshot()</code> implementation is needed anywhere else. <code>DriverLayer</code>, <code>ProducerModule</code>, and <code>FastLEDDriverModule</code> all revert to the default <code>return false</code>.</p>
+<hr />
+<p><strong>Part B — <code>pixelSnapshot()</code> targets <code>PreviewModule</code> first.</strong></p>
+<p>Change <code>ModuleManager::pixelSnapshot()</code> to scan for a <code>PreviewModule</code> by type name before falling back to the general scan. If none is wired, fall back silently (no preview). Remove the general scan entirely if the fallback proves unnecessary.</p>
+<hr />
+<p><strong>Part C — FastLED-MM integration.</strong></p>
+<p>In <code>FastLED-MM/src/main.cpp</code>:</p>
+<ul>
+<li>Remove <code>snapshot()</code> override from <code>FastLEDDriverModule</code>.</li>
+<li>Add <code>REGISTER_MODULE(PreviewModule)</code>.</li>
+<li>In <code>firstBoot()</code>, add a <code>PreviewModule</code> instance wired to <code>WaveRainbow2DEffect</code> with <code>width=16, height=16</code>.</li>
+</ul>
+<p>The preview renders correctly regardless of which library version of <code>ProducerModule</code> is cached.</p>
+<hr />
+<p><strong>Part D — Remove <code>snapshot()</code> from <code>ProducerModule</code> and <code>DriverLayer</code>.</strong></p>
+<p>Once <code>PreviewModule</code> is the sole snapshot source, remove the <code>snapshot()</code> / <code>snapshotWidth/Height/Depth()</code> virtual methods from <code>ProducerModule</code> and the <code>snapshot()</code> override from <code>DriverLayer</code>. This simplifies both classes and eliminates the ordering ambiguity.</p>
+<hr />
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>PreviewModule</code> registered; loadable via REST/UI; <code>width</code>, <code>height</code>, <code>depth</code> controls persist to state</li>
+<li><code>pixelSnapshot()</code> uses the wired <code>PreviewModule</code>; no fallback scan needed</li>
+<li><code>ProducerModule</code> has no <code>snapshot()</code> virtual methods; <code>DriverLayer</code> has no <code>snapshot()</code> override</li>
+<li>FastLED-MM <code>main.cpp</code> uses <code>PreviewModule</code>; no <code>snapshot()</code> in effect or driver classes</li>
+<li>WebGL preview renders a 16x16 grid correctly on ESP32-S3-N16R8</li>
+<li>Unit test: <code>PreviewModule</code> wired to a stub producer returns a correctly formed <code>0x02</code> wire frame</li>
+</ul>
+<h3 id="result_6">Result<a class="headerlink" href="#result_6" title="Permanent link">&para;</a></h3>
+<p><em>To be completed after implementation.</em></p>
+<h3 id="retrospective_6">Retrospective<a class="headerlink" href="#retrospective_6" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
 <h2 id="release-5-backlog">Release 5 Backlog<a class="headerlink" href="#release-5-backlog" title="Permanent link">&para;</a></h2>
