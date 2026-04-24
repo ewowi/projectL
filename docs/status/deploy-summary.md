@@ -1,4 +1,4 @@
-# Deploy Summary — 2026-04-24 09:45
+# Deploy Summary — 2026-04-24 13:39
 
 | Device | Type | Build | Flash | Run | Live |
 |---|---|---|---|---|---|
@@ -8,13 +8,13 @@
 
 ## Unit Tests
 
-✅ **279/279 passed** — see [full test-results](test-results.md)
+✅ **302/302 passed** — see [full test-results](test-results.md)
 
 | Level | Count |
 |-------|-------|
 | `smoke` | 13 |
-| `format` | 37 |
-| `behavioral` | 200 |
+| `format` | 36 |
+| `behavioral` | 224 |
 | `integration` | 29 |
 
 ## Live System Tests
@@ -23,7 +23,7 @@
 |-------|-------|-------------|
 | `format` | 1 | presence / format checks |
 | `behavioral` | 1 | single-device behavior |
-| `integration` | 5 | multi-module or cross-device pipeline |
+| `integration` | 4 | multi-module or cross-device pipeline |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -75,9 +75,10 @@
 - ✅ MM-70BC
 - ✅ MM-ESP32
 
-### two-device Art-Net — `integration` — PC ArtNetOut broadcast to ESP32 ArtNetIn; verify packets_rx > 0.
+### test6 — `smoke` — GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
 
-✅ **PASS** — PC sends (packets_tx=27193); ESP32 receives (packets_rx=454).
+✅ **3/3 devices passed**
 
-- ✅ PC ArtNetOut sends (packets_tx > 0)
-- ✅ ESP32 ArtNetIn receives (packets_rx > 0)
+- ✅ PC
+- ✅ MM-70BC
+- ✅ MM-ESP32

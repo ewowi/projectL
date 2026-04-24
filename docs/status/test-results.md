@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**288 total | 288 passed | 0 failed** — *2026-04-24 13:09*
+**302 total | 302 passed | 0 failed** — *2026-04-24 13:31*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 212 | actual module behavior: output, state, counts |
+| `behavioral` | 226 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -163,6 +163,25 @@
 - ✅ `behavioral` StatefulModule timing_ accumulates self loop() time
 - ✅ `behavioral` StatefulModule parent self-timing excludes child time
 - ✅ `behavioral` StatefulModule timing resets on runSetup
+
+## test_layouts.cpp
+
+✅ **14/14 passed** — `test_layouts.cpp`
+
+- ✅ `behavioral` RingLayout - extent is (2*radius+1) squared by 1
+- ✅ `behavioral` RingLayout - physCount matches ledCount
+- ✅ `behavioral` RingLayout - LED 0 maps to rightmost grid cell (angle=0)
+- ✅ `behavioral` RingLayout - LEDs are distributed around the circle (no clustering at one point)
+- ✅ `behavioral` WheelLayout - extent is (2*ledsPerSpoke+1) squared by 1
+- ✅ `behavioral` WheelLayout - physCount equals spokes x ledsPerSpoke
+- ✅ `behavioral` WheelLayout - spoke 0 innermost LED is one step right of centre
+- ✅ `behavioral` WheelLayout - spoke 0 outermost LED is 15 steps right of centre
+- ✅ `behavioral` XmasTreeLayout - extent is (2h-1) x h x 1
+- ✅ `behavioral` XmasTreeLayout - physCount equals height squared
+- ✅ `behavioral` XmasTreeLayout - apex LED (row 0) maps to top-centre of virtual grid
+- ✅ `behavioral` XmasTreeLayout - row 1 maps to three consecutive cells centred in row
+- ✅ `behavioral` XmasTreeLayout - bottom row spans full virtual width
+- ✅ `behavioral` XmasTreeLayout - all virtual indices within grid bounds
 
 ## Logger
 

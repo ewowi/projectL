@@ -21,12 +21,12 @@ Connected to http://192.168.1.234:80
     ✓  grid1 present
     ✓  effects1 present
     ✓  ripples1 present
-    ✓  driver1 fps > 0  [fps=9185]
-    ✓  effects1 fps > 0  [fps=2240]
+    ✓  driver1 fps > 0  [fps=8642]
+    ✓  effects1 fps > 0  [fps=2502]
     ✓  grid1 width=10  [got 10]
     ✓  grid1 height=10  [got 10]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=37712]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=36929]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -34,22 +34,22 @@ Connected to http://192.168.1.234:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 fps > 0  [fps=24891]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 48332}]
-    ✓  ripples1 still running after lines added  [checksum=36972]
-    ✓  driver1 blending two sources, fps > 0  [fps=7854]
+    ✓  effects2 fps > 0  [fps=32300]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 18349}]
+    ✓  ripples1 still running after lines added  [checksum=36485]
+    ✓  driver1 blending two sources, fps > 0  [fps=8071]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
     ✓  set grid1 depth=5
     ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=16341]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=36978 after=16341]
+    ✓  ripples1 running after depth resize  [checksum=15915]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=36485 after=15915]
     ✓  driver1 running after depth resize
     ✓  set grid1 width=20
     ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=38687]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=16341 after=38687]
+    ✓  ripples1 running after width resize  [checksum=38947]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=15915 after=38947]
     ✓  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────

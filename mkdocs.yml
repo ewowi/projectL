@@ -51,6 +51,9 @@ nav:
         - DriverLayer: modules/layers/driver-layer.md
       - Layouts:
         - GridLayout: modules/layouts/grid-layout.md
+        - RingLayout: modules/layouts/ring-layout.md
+        - WheelLayout: modules/layouts/wheel-layout.md
+        - XmasTreeLayout: modules/layouts/xmas-tree-layout.md
       - Effects:
         - SineEffectModule: modules/effects/sine-effect-module.md
         - RipplesEffectModule: modules/effects/ripples-effect-module.md

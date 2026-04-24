@@ -22,6 +22,9 @@
 ## Layouts
 
 - **[GridLayout](layouts/grid-layout.md)** (`layout`) — a regular 3D grid; declares its `width × height × depth` extent to the parent DriverLayer. First concrete Layout implementation.
+- **[RingLayout](layouts/ring-layout.md)** (`layout`) — N LEDs arranged in a circle on a sparse `(2r+1)^2` virtual grid. Reference non-rectangular fixture.
+- **[WheelLayout](layouts/wheel-layout.md)** (`layout`) — spokes x ledsPerSpoke LEDs as radial lines from centre on a sparse square virtual grid.
+- **[XmasTreeLayout](layouts/xmas-tree-layout.md)** (`layout`) — triangular tree fixture; row `r` has `2r+1` LEDs. Demonstrates the 1:0 `NO_VIRT` path in `PhysMap`.
 
 ---
 

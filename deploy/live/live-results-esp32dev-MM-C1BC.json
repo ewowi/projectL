@@ -1,6 +1,6 @@
 {
   "host": "http://192.168.1.234:80",
-  "timestamp": "2026-04-24T13:10:53",
+  "timestamp": "2026-04-24T13:39:51",
   "device": {
     "host": "http://192.168.1.234:80",
     "ip": "192.168.1.234",
@@ -113,12 +113,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=9185"
+          "detail": "fps=8642"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=2240"
+          "detail": "fps=2502"
         },
         {
           "status": "PASS",
@@ -138,7 +138,7 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=37712"
+          "detail": "checksum=36929"
         }
       ]
     },
@@ -173,22 +173,22 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=24891"
+          "detail": "fps=32300"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 48332}"
+          "detail": "{'bpm': 30, 'beat': 18349}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=36972"
+          "detail": "checksum=36485"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=7854"
+          "detail": "fps=8071"
         }
       ]
     },
@@ -213,12 +213,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=16341"
+          "detail": "checksum=15915"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=36978 after=16341"
+          "detail": "before=36485 after=15915"
         },
         {
           "status": "PASS",
@@ -238,12 +238,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=38687"
+          "detail": "checksum=38947"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=16341 after=38687"
+          "detail": "before=15915 after=38947"
         },
         {
           "status": "PASS",

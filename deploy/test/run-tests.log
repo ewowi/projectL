@@ -50,7 +50,7 @@
 [DriverLayer] teardown
 [SineEffect] teardown
 [EffectsLayer] teardown
-[ArtNetIn] teardown packets_rx=5
+[ArtNetIn] teardown packets_rx=4
 [EffectsLayer] teardown
 [EffectsLayer] setup 4x4x1 (region 4x4x1)
 [SineEffect] setup freq=1 amp=255
@@ -867,6 +867,34 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [EffectsLayer] setup 4x4x1 (region 4x4x1)
 [EffectsLayer] setup 4x4x1 (region 4x4x1)
 [EffectsLayer] teardown
+[RingLayout] setup ledCount=60 radius=30
+[RingLayout] teardown
+[RingLayout] setup ledCount=60 radius=30
+[RingLayout] teardown
+[RingLayout] setup ledCount=60 radius=30
+[RingLayout] teardown
+[RingLayout] setup ledCount=60 radius=30
+[RingLayout] teardown
+[WheelLayout] setup spokes=8 ledsPerSpoke=15
+[WheelLayout] teardown
+[WheelLayout] setup spokes=8 ledsPerSpoke=15
+[WheelLayout] teardown
+[WheelLayout] setup spokes=8 ledsPerSpoke=15
+[WheelLayout] teardown
+[WheelLayout] setup spokes=8 ledsPerSpoke=15
+[WheelLayout] teardown
+[XmasTreeLayout] setup height=8 totalLeds=64
+[XmasTreeLayout] teardown
+[XmasTreeLayout] setup height=8 totalLeds=64
+[XmasTreeLayout] teardown
+[XmasTreeLayout] setup height=8 totalLeds=64
+[XmasTreeLayout] teardown
+[XmasTreeLayout] setup height=8 totalLeds=64
+[XmasTreeLayout] teardown
+[XmasTreeLayout] setup height=8 totalLeds=64
+[XmasTreeLayout] teardown
+[XmasTreeLayout] setup height=8 totalLeds=64
+[XmasTreeLayout] teardown
 should appear
 hello world
 null push fn test
@@ -1470,6 +1498,79 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [PreviewModule] tick 16300 checksum=381100
 [PreviewModule] tick 16400 checksum=381100
 [PreviewModule] tick 16500 checksum=380900
+[PreviewModule] tick 16600 checksum=381000
+[PreviewModule] tick 16700 checksum=381000
+[PreviewModule] tick 16800 checksum=381100
+[PreviewModule] tick 16900 checksum=381100
+[PreviewModule] tick 17000 checksum=380800
+[PreviewModule] tick 17100 checksum=380900
+[PreviewModule] tick 17200 checksum=380700
+[PreviewModule] tick 17300 checksum=381100
+[PreviewModule] tick 17400 checksum=381000
+[PreviewModule] tick 17500 checksum=381100
+[PreviewModule] tick 17600 checksum=381100
+[PreviewModule] tick 17700 checksum=381200
+[PreviewModule] tick 17800 checksum=380900
+[PreviewModule] tick 17900 checksum=381200
+[PreviewModule] tick 18000 checksum=381100
+[PreviewModule] tick 18100 checksum=381100
+[PreviewModule] tick 18200 checksum=380900
+[PreviewModule] tick 18300 checksum=381100
+[PreviewModule] tick 18400 checksum=381200
+[PreviewModule] tick 18500 checksum=381000
+[PreviewModule] tick 18600 checksum=381300
+[PreviewModule] tick 18700 checksum=381100
+[PreviewModule] tick 18800 checksum=380900
+[PreviewModule] tick 18900 checksum=381200
+[PreviewModule] tick 19000 checksum=380900
+[PreviewModule] tick 19100 checksum=381000
+[PreviewModule] tick 19200 checksum=381100
+[PreviewModule] tick 19300 checksum=381000
+[PreviewModule] tick 19400 checksum=380900
+[PreviewModule] tick 19500 checksum=380900
+[PreviewModule] tick 19600 checksum=381100
+[PreviewModule] tick 19700 checksum=380900
+[PreviewModule] tick 19800 checksum=380700
+[PreviewModule] tick 19900 checksum=381100
+[PreviewModule] tick 20000 checksum=380900
+[PreviewModule] tick 20100 checksum=380800
+[PreviewModule] tick 20200 checksum=381100
+[PreviewModule] tick 20300 checksum=381100
+[PreviewModule] tick 20400 checksum=381200
+[PreviewModule] tick 20500 checksum=381100
+[PreviewModule] tick 20600 checksum=380900
+[PreviewModule] tick 20700 checksum=381000
+[PreviewModule] tick 20800 checksum=381000
+[PreviewModule] tick 20900 checksum=381100
+[PreviewModule] tick 21000 checksum=380900
+[PreviewModule] tick 21100 checksum=381100
+[PreviewModule] tick 21200 checksum=380900
+[PreviewModule] tick 21300 checksum=381100
+[PreviewModule] tick 21400 checksum=381100
+[PreviewModule] tick 21500 checksum=381100
+[PreviewModule] tick 21600 checksum=380800
+[PreviewModule] tick 21700 checksum=381000
+[PreviewModule] tick 21800 checksum=380700
+[PreviewModule] tick 21900 checksum=381000
+[PreviewModule] tick 22000 checksum=380900
+[PreviewModule] tick 22100 checksum=381000
+[PreviewModule] tick 22200 checksum=381100
+[PreviewModule] tick 22300 checksum=380900
+[PreviewModule] tick 22400 checksum=381200
+[PreviewModule] tick 22500 checksum=380900
+[PreviewModule] tick 22600 checksum=381100
+[PreviewModule] tick 22700 checksum=381100
+[PreviewModule] tick 22800 checksum=380900
+[PreviewModule] tick 22900 checksum=381100
+[PreviewModule] tick 23000 checksum=381100
+[PreviewModule] tick 23100 checksum=380800
+[PreviewModule] tick 23200 checksum=381100
+[PreviewModule] tick 23300 checksum=381000
+[PreviewModule] tick 23400 checksum=381100
+[PreviewModule] tick 23500 checksum=381000
+[PreviewModule] tick 23600 checksum=380900
+[PreviewModule] tick 23700 checksum=381000
+[PreviewModule] tick 23800 checksum=380900
 [SineEffect] teardown
 [EffectsLayer] teardown
 [EffectsLayer] teardown
@@ -1844,10 +1945,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
-[doctest] test cases:  288 |  288 passed | 0 failed | 0 skipped
-[doctest] assertions: 1418 | 1418 passed | 0 failed |
+[doctest] test cases:  302 |  302 passed | 0 failed | 0 skipped
+[doctest] assertions: 1516 | 1516 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote deploy/test/test-results.json (288 total, 288 passed, 0 failed)
-[doctest] test cases:  288 | 288 passed | 0 failed | 0 skipped
-[doctest] assertions: 1418 | 1418 passed | 0 failed |
+[JsonReporter] wrote deploy/test/test-results.json (302 total, 302 passed, 0 failed)
+[doctest] test cases:  302 | 302 passed | 0 failed | 0 skipped
+[doctest] assertions: 1516 | 1516 passed | 0 failed |
 [doctest] Status: SUCCESS!

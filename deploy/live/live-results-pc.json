@@ -1,13 +1,13 @@
 {
   "host": "http://localhost:80",
-  "timestamp": "2026-04-24T11:48:47",
+  "timestamp": "2026-04-24T13:39:36",
   "device": {
     "host": "http://localhost:80",
     "ip": "localhost",
     "mac": "00:00:00:00:00:00",
     "firmware_version": "1.4.0",
     "build_date": "2026-04-24",
-    "build_time": "09:47:02",
+    "build_time": "11:31:36",
     "platform_version": "PC (PC)",
     "chip_model": ""
   },
@@ -108,12 +108,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=4119548"
+          "detail": "fps=2424557"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=345256"
+          "detail": "fps=277463"
         },
         {
           "status": "PASS",
@@ -133,7 +133,7 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=36929"
+          "detail": "checksum=39815"
         }
       ]
     },
@@ -168,22 +168,22 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=3804859"
+          "detail": "fps=3005670"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 63634}"
+          "detail": "{'bpm': 30, 'beat': 51510}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=36410"
+          "detail": "checksum=40094"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=3442255"
+          "detail": "fps=1972266"
         }
       ]
     },
@@ -208,12 +208,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=16476"
+          "detail": "checksum=22015"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=36410 after=16476"
+          "detail": "before=40094 after=22015"
         },
         {
           "status": "PASS",
@@ -233,12 +233,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=37448"
+          "detail": "checksum=38842"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=16476 after=37448"
+          "detail": "before=22015 after=38842"
         },
         {
           "status": "PASS",
@@ -262,7 +262,7 @@
         },
         {
           "status": "PASS",
-          "description": "healthReport format ok ('devices=0 port=23452')",
+          "description": "healthReport format ok ('devices=1 port=23452')",
           "detail": ""
         },
         {
@@ -323,12 +323,42 @@
         {
           "status": "PASS",
           "description": "artout sent packets",
-          "detail": "packets_tx=26650"
+          "detail": "packets_tx=25275"
         },
         {
           "status": "PASS",
           "description": "artin received packets (broadcast loopback)",
-          "detail": "packets_rx=4236"
+          "detail": "packets_rx=4093"
+        }
+      ]
+    },
+    {
+      "name": "test6",
+      "description": "GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).",
+      "level": "smoke",
+      "passed": 4,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "GET / returns HTTP 200",
+          "detail": "got 200"
+        },
+        {
+          "status": "PASS",
+          "description": "response body non-empty (frontend bundle present in firmware)",
+          "detail": "19286 bytes"
+        },
+        {
+          "status": "PASS",
+          "description": "Content-Encoding: gzip",
+          "detail": "got 'gzip'"
+        },
+        {
+          "status": "PASS",
+          "description": "decompressed body is HTML",
+          "detail": "starts with: '<!DOCTYPE html>\\n<html lang=\"en\">\\n<head>\\n<meta charset=\"UTF-8'"
         }
       ]
     }

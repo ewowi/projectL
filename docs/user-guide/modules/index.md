@@ -57,6 +57,9 @@ Detailed per-module documentation:
 - [EffectsLayer](../../modules/layers/effects-layer.md) — pixel buffer owner
 - [DriverLayer](../../modules/layers/driver-layer.md) — blends producers
 - [GridLayout](../../modules/layouts/grid-layout.md) — 3D grid pixel layout
+- [RingLayout](../../modules/layouts/ring-layout.md) — circular ring fixture; sparse virtual grid
+- [WheelLayout](../../modules/layouts/wheel-layout.md) — spoke-radial fixture; sparse virtual grid
+- [XmasTreeLayout](../../modules/layouts/xmas-tree-layout.md) — triangular tree fixture; demonstrates 1:0 NO_VIRT mapping
 - [SineEffectModule](../../modules/effects/sine-effect-module.md) — RGB 2D sine effect
 - [RipplesEffectModule](../../modules/effects/ripples-effect-module.md) — radial ripple effect
 - [LinesEffectModule](../../modules/effects/lines-effect-module.md) — sweeping lines effect

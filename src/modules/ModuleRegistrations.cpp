@@ -13,6 +13,9 @@
 #include "modules/layers/EffectsLayer.h"
 #include "modules/layers/DriverLayer.h"
 #include "modules/layouts/GridLayout.h"
+#include "modules/layouts/RingLayout.h"
+#include "modules/layouts/WheelLayout.h"
+#include "modules/layouts/XmasTreeLayout.h"
 #include "modules/effects/SineEffect.h"
 #include "modules/effects/RipplesEffect.h"
 #include "modules/effects/LinesEffect.h"
@@ -29,6 +32,9 @@
 REGISTER_MODULE(EffectsLayer)
 REGISTER_MODULE(DriverLayer)
 REGISTER_MODULE(GridLayout)
+REGISTER_MODULE(RingLayout)
+REGISTER_MODULE(WheelLayout)
+REGISTER_MODULE(XmasTreeLayout)
 REGISTER_MODULE(SineEffectModule)
 REGISTER_MODULE(RipplesEffectModule)
 REGISTER_MODULE(LinesEffectModule)
