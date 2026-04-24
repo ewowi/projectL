@@ -2369,6 +2369,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test_reordercpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_reorder.cpp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scheduler" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3553,6 +3564,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test_reordercpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_reorder.cpp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scheduler" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3639,7 +3661,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>314 total | 314 passed | 0 failed</strong> — <em>2026-04-24 17:09</em></p>
+<p><strong>328 total | 328 passed | 0 failed</strong> — <em>2026-04-25 00:48</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3662,7 +3684,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>238</td>
+<td>251</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3703,7 +3725,7 @@
 <li>✅ <code>format</code> StatefulModule - getSchema reflects current field value after setControl</li>
 <li>✅ <code>format</code> SineEffectModule - getSchema exposes frequency and amplitude</li>
 <li>✅ <code>behavioral</code> SineEffectModule - setControl updates live frequency</li>
-<li>✅ <code>format</code> PreviewModule - getSchema exposes width height depth logEveryN</li>
+<li>✅ <code>format</code> PreviewModule - getSchema has only enabled control</li>
 <li>✅ <code>behavioral</code> KvStore - setFloat / getFloat round-trip</li>
 <li>✅ <code>behavioral</code> KvStore - setUint8 / getUint8 round-trip</li>
 <li>✅ <code>behavioral</code> KvStore - setBool / getBool round-trip</li>
@@ -3890,7 +3912,7 @@
 <li>✅ <code>behavioral</code> RotateModifier dynamic: angle advances with tick</li>
 </ul>
 <h2 id="module-manager">Module Manager<a class="headerlink" href="#module-manager" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>25/25 passed</strong> — <code>test_module_manager.cpp</code></p>
+<p>✅ <strong>30/30 passed</strong> — <code>test_module_manager.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> TypeRegistry - registered types are findable</li>
 <li>✅ <code>behavioral</code> TypeRegistry - create returns correct type</li>
@@ -3917,6 +3939,11 @@
 <li>✅ <code>behavioral</code> ModuleManager - removeModule child: detached from parent, not Scheduler</li>
 <li>✅ <code>integration</code> ModuleManager - auto-creates default pipeline when no modules exist</li>
 <li>✅ <code>integration</code> ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist</li>
+<li>✅ <code>behavioral</code> replaceModule - leaf effect child changes type, preserves id</li>
+<li>✅ <code>behavioral</code> replaceModule - layout child triggers DriverLayer remap</li>
+<li>✅ <code>behavioral</code> replaceModule - parent with children re-wires children to new instance</li>
+<li>✅ <code>behavioral</code> replaceModule - unknown id returns false</li>
+<li>✅ <code>behavioral</code> replaceModule - unknown type returns false and leaves original intact</li>
 </ul>
 <h2 id="network-and-wifi">Network and WiFi<a class="headerlink" href="#network-and-wifi" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>31/31 passed</strong> — <code>test_network.cpp</code></p>
@@ -3929,14 +3956,14 @@
 <li>✅ <code>format</code> NetworkModule - healthReport contains device= and mac=</li>
 <li>✅ <code>behavioral</code> EditStr - setControl round-trip via JsonVariant</li>
 <li>✅ <code>behavioral</code> EditStr - setControl(float) returns false for EditStr type</li>
-<li>✅ <code>format</code> EditStr - getSchema includes value for non-sensitive control</li>
+<li>✅ <code>format</code> EditStr - getSchema includes value</li>
 <li>✅ <code>smoke</code> WifiStaModule - lifecycle on PC does not crash</li>
-<li>✅ <code>behavioral</code> WifiStaModule - password absent from getControlValues (sensitive)</li>
-<li>✅ <code>format</code> WifiStaModule - password in getSchema without value field</li>
+<li>✅ <code>behavioral</code> WifiStaModule - password present in getControlValues</li>
+<li>✅ <code>format</code> WifiStaModule - password in getSchema has value field</li>
 <li>✅ <code>behavioral</code> WifiStaModule - saveState/loadState round-trip for ssid</li>
 <li>✅ <code>format</code> WifiStaModule - category is network</li>
 <li>✅ <code>behavioral</code> WifiStaModule - setControl ssid triggers pendingConnect via loop</li>
-<li>✅ <code>behavioral</code> WifiStaModule - password setLen is 0 when empty, actual length when set</li>
+<li>✅ <code>behavioral</code> WifiStaModule - password value is empty when unset, matches when set</li>
 <li>✅ <code>behavioral</code> WifiStaModule - password control uiType is password</li>
 <li>✅ <code>smoke</code> WifiApModule - lifecycle on PC does not crash</li>
 <li>✅ <code>behavioral</code> WifiApModule - setInput network accepted without crash</li>
@@ -3993,6 +4020,22 @@
 <li>✅ <code>behavioral</code> setInput ignores unknown keys</li>
 <li>✅ <code>behavioral</code> consumer reads producer buffer after wiring</li>
 </ul>
+<h2 id="test_reordercpp">test_reorder.cpp<a class="headerlink" href="#test_reordercpp" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>12/12 passed</strong> — <code>test_reorder.cpp</code></p>
+<ul>
+<li>✅ <code>behavioral</code> Scheduler::reorderModules - execution order changes after reorder</li>
+<li>✅ <code>behavioral</code> Scheduler::reorderModules - timing entry moves with its module</li>
+<li>✅ <code>behavioral</code> Scheduler::reorderModules - wrong size returns false</li>
+<li>✅ <code>behavioral</code> Scheduler::reorderModules - unknown pointer returns false</li>
+<li>✅ <code>behavioral</code> ModuleManager::reorderChildren - root order changes in JSON and loop</li>
+<li>✅ <code>behavioral</code> ModuleManager::reorderChildren - root: unknown id returns false</li>
+<li>✅ <code>behavioral</code> ModuleManager::reorderChildren - root: wrong count returns false</li>
+<li>✅ <code>behavioral</code> ModuleManager::reorderChildren - child order changes in JSON</li>
+<li>✅ <code>behavioral</code> ModuleManager::reorderChildren - child: parent childCount unchanged</li>
+<li>✅ <code>behavioral</code> ModuleManager::reorderChildren - child: unknown parent returns false</li>
+<li>✅ <code>behavioral</code> ModuleManager::reorderChildren - child: unknown child id returns false</li>
+<li>✅ <code>behavioral</code> EffectsLayer modifierGen bumps after modifier reorder</li>
+</ul>
 <h2 id="scheduler">Scheduler<a class="headerlink" href="#scheduler" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>4/4 passed</strong> — <code>test_scheduler.cpp</code></p>
 <ul>
@@ -4009,21 +4052,17 @@
 <li>✅ <code>integration</code> PreviewModule - consumer sees producer frame checksum via layers</li>
 </ul>
 <h2 id="stateful-module">Stateful Module<a class="headerlink" href="#stateful-module" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>16/18 passed</strong> — <code>test_stateful_module.cpp</code></p>
+<p>✅ <strong>13/14 passed</strong> — <code>test_stateful_module.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule has 'progress' type controls</li>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule progress controls have min=0 and max&gt;0</li>
-<li>✅ <code>behavioral</code> sprint9/C: SystemStatusModule has 'button' type control for reboot</li>
-<li>✅ <code>behavioral</code> sprint9/C: SystemStatusModule reboot button is sensitive (absent from getControlValues)</li>
 <li>✅ <code>format</code> sprint9/D: SystemStatusModule string controls have string value in schema</li>
 <li>❓ <code>behavioral</code> sprint9/E: WifiApModule loadState/saveState round-trip for ap_password</li>
-<li>❓ <code>behavioral</code> sprint9/E: WifiApModule ap_password control is sensitive (not in getControlValues)</li>
 <li>✅ <code>smoke</code> sprint9/F: ModuleManager with disableStatePersistence does not write state files</li>
 <li>✅ <code>behavioral</code> sprint9/G: SineEffectModule frequency and amplitude are uint8_t</li>
 <li>✅ <code>format</code> sprint9/G: SineEffectModule getSchema includes integer=true for frequency</li>
 <li>✅ <code>behavioral</code> sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range</li>
 <li>✅ <code>behavioral</code> sprint9/G: SineEffectModule saveState/loadState round-trips integer frequency</li>
-<li>✅ <code>behavioral</code> sprint9: bool addControl with sensitive=true excludes value from getControlValues</li>
 <li>✅ <code>behavioral</code> sprint7/D: meta() const on uninitialised store returns empty document</li>
 <li>✅ <code>behavioral</code> sprint7/D: meta() stores and retrieves non-control fields</li>
 <li>✅ <code>behavioral</code> sprint7/D: meta() store survives teardown/runSetup cycle</li>
