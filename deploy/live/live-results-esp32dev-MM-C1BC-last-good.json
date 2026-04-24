@@ -1,13 +1,13 @@
 {
   "host": "http://192.168.1.234:80",
-  "timestamp": "2026-04-24T10:56:01",
+  "timestamp": "2026-04-24T13:10:53",
   "device": {
     "host": "http://192.168.1.234:80",
     "ip": "192.168.1.234",
     "mac": "24:DC:C3:A0:C1:BC",
     "firmware_version": "1.4.0",
     "build_date": "2026-04-24",
-    "build_time": "05:26:10",
+    "build_time": "10:52:29",
     "platform_version": "arduino-esp32 3.3.7 (esp32dev)",
     "chip_model": "ESP32-D0WD-V3 Rev 301"
   },
@@ -113,12 +113,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=7207"
+          "detail": "fps=9185"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=914"
+          "detail": "fps=2240"
         },
         {
           "status": "PASS",
@@ -138,7 +138,7 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=39931"
+          "detail": "checksum=37712"
         }
       ]
     },
@@ -173,22 +173,22 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=36156"
+          "detail": "fps=24891"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 3342}"
+          "detail": "{'bpm': 30, 'beat': 48332}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=36683"
+          "detail": "checksum=36972"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=7713"
+          "detail": "fps=7854"
         }
       ]
     },
@@ -213,12 +213,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=22301"
+          "detail": "checksum=16341"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=36881 after=22301"
+          "detail": "before=36978 after=16341"
         },
         {
           "status": "PASS",
@@ -238,12 +238,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=35562"
+          "detail": "checksum=38687"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=22301 after=35562"
+          "detail": "before=16341 after=38687"
         },
         {
           "status": "PASS",
@@ -267,13 +267,13 @@
         },
         {
           "status": "PASS",
-          "description": "healthReport format ok ('devices=2 port=23452')",
+          "description": "healthReport format ok ('devices=1 port=23452')",
           "detail": ""
         },
         {
           "status": "PASS",
-          "description": "at least 1 peer discovered (devices=2)",
-          "detail": "devices=2 \u2014 expected \u22651 (both PC and ESP32 must be running)"
+          "description": "at least 1 peer discovered (devices=1)",
+          "detail": "devices=1 \u2014 expected \u22651 (both PC and ESP32 must be running)"
         }
       ]
     },
@@ -334,6 +334,36 @@
           "status": "PASS",
           "description": "artin loopback skipped on ESP32 (covered by two-device test)",
           "detail": ""
+        }
+      ]
+    },
+    {
+      "name": "test6",
+      "description": "GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).",
+      "level": "smoke",
+      "passed": 4,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "GET / returns HTTP 200",
+          "detail": "got 200"
+        },
+        {
+          "status": "PASS",
+          "description": "response body non-empty (frontend bundle present in firmware)",
+          "detail": "19286 bytes"
+        },
+        {
+          "status": "PASS",
+          "description": "Content-Encoding: gzip",
+          "detail": "got 'gzip'"
+        },
+        {
+          "status": "PASS",
+          "description": "decompressed body is HTML",
+          "detail": "starts with: '<!DOCTYPE html>\\n<html lang=\"en\">\\n<head>\\n<meta charset=\"UTF-8'"
         }
       ]
     }

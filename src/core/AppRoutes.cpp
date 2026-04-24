@@ -8,7 +8,7 @@
 #include <cstring>
 
 void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
-    server.onGetStatic("/", "text/html", FRONTEND_HTML);
+    server.onGetStaticGzip("/", "text/html", FRONTEND_HTML_GZ, FRONTEND_HTML_GZ_LEN);
 
     server.onGet("/api/modules", [&mm](const std::string&) {
         JsonDocument doc;

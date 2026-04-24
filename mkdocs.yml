@@ -60,7 +60,9 @@ nav:
         - DistortionWaves2DEffect: modules/effects/distortion-waves-2d-effect.md
         - ArtNetInModule: modules/effects/artnet-in-module.md
       - Modifiers:
-        - BrightnessModifierModule: modules/modifiers/brightness-mod-module.md
+        - MirrorModifier: modules/modifiers/mirror-modifier.md
+        - CheckerboardModifier: modules/modifiers/checkerboard-modifier.md
+        - ScrollModifier: modules/modifiers/scroll-modifier.md
       - Drivers:
         - PreviewModule: modules/drivers/preview-module.md
         - ArtNetOutModule: modules/drivers/artnet-out-module.md

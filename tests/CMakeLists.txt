@@ -22,7 +22,6 @@ add_executable(tests
     test_health_checks.cpp
     test_module_manager.cpp
     test_controls_and_kv.cpp
-    test_brightness_mod.cpp
     test_http_server.cpp
     test_websocket.cpp
     test_system_info.cpp
@@ -37,6 +36,7 @@ add_executable(tests
     test_logger.cpp
     test_producer_consumer.cpp
     test_physmap.cpp
+    test_modifiers.cpp
     # Registration files compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/core/CoreRegistrations.cpp

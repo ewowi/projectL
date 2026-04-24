@@ -105,6 +105,6 @@ On PC all modules run sequentially — core affinity has no effect.
 
 → [Effect and Driver Layers](../../status/test-results.md#effect-and-driver-layers) — zero-source black output, single-producer pass-through, two-producer saturating blend, GridLayout child override, OOB blend guard.
 
-→ [Brightness Modifier](../../status/test-results.md#brightness-modifier) — multi-producer wiring (`source` + `source2`).
+→ [Modifiers](../../status/test-results.md#test_modifierscpp) — two-layer additive blend, static-chain bake, MirrorModifier per-layer map rebuild.
 
 Live pipeline: [test2](../../status/deploy-summary.md#live-system-tests) — DriverLayer blending two EffectsLayers simultaneously on real hardware.

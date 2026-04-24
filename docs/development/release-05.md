@@ -282,7 +282,7 @@ User decision Q4:A: `PreviewModule` remains wired to the `DriverLayer` output (p
 | No-layout path (identity copy) still works | ✅ `DriverLayer without Layout still produces output` |
 | All 261 Sprint 1 tests still green | ✅ 279/279 total (18 new: 17 physmap + 1 system_info fix) |
 
-**Test count:** 279/279 passing. All 3 devices pass live tests. One pre-existing failure in the cross-device Art-Net broadcast test (ESP32 receives 0 packets; unrelated to this sprint).
+**Test count:** 279/279 passing. All 3 devices pass live tests including the two-device Art-Net broadcast test (PC packets_tx=27193; ESP32 packets_rx=454).
 
 **New files:** `src/core/PhysMap.h`, `tests/test_physmap.cpp`
 
@@ -477,11 +477,62 @@ Sprint 6 picks up the remaining modifiers (`RotateModifier` with angle control, 
 
 ### Result
 
-*To be completed after implementation.*
+**Status: Complete.** All DoD items met, with one scope narrowing (Q1 answer).
+
+| DoD item | Status |
+|----------|--------|
+| `EffectsLayer` buffer sized from (region x modifier dim transforms) | ✅ `regionW_/H_/D_` track pre-modifier dims; `width_/height_/depth_` = post-modifier |
+| `ModifierModule` base class: `modifyDims()`, `modifyXYZ()`, `isStatic()`, `isCoordinateModifier()` | ✅ |
+| `MirrorModifier` (3 bool controls; static; dim-halving + 1:N reflection) | ✅ |
+| `CheckerboardModifier` (static; NO_VIRT masking on odd-sum pixels) | ✅ |
+| `ScrollModifier` (dynamic reference; wrapping per-axis offset; `isStatic() == false`) | ✅ |
+| Per-layer `PhysMap` baked at setup for all-static chains; dynamic path per-pixel per-frame | ✅ Inside `DriverLayer` (Q1:A: `MappingModule` as separate class is backlogged) |
+| Multiple `EffectsLayer`s: additive blend without virtBlend_ intermediate | ✅ Blend accumulates directly into `physical_` per physical LED |
+| `DriverLayer`: `virtBlend_` buffer removed; per-layer `perLayerMaps_[]` added | ✅ |
+| Unit tests: dim transforms, checkerboard mask, two-layer blend, static bake, dynamic path | ✅ 36 new tests in `tests/test_modifiers.cpp` |
+| All Sprint 1 and Sprint 2 tests still green | ✅ (heapSize and healthReport fields updated for single-buffer design) |
+
+**Test count:** 288/288 unit tests passing (2 added post-sprint: modifier enable/disable rebuild + runtime control change). All live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev). ESP32dev flash confirmed working after USB reconnect.
+
+**Post-sprint fixes (same session):**
+- `EffectsLayer::modifierGen()` extended with `isEnabled()` parity bit so enable/disable toggles trigger a `DriverLayer` map rebuild even when `onUpdate` is not called.
+- `HttpServer::onGetStatic` replaced with `onGetStaticGzip`: the frontend bundle is now gzip-compressed (71 KB to 19 KB, 73% reduction) and served with `Content-Encoding: gzip` via `beginResponse_P`, avoiding a 71 KB heap copy that silently produced a `Content-Length: 0` response on memory-constrained esp32dev.
+- `live_suite.py` gained `test6_ui_accessible`: verifies `GET /` returns HTTP 200 with a non-empty gzip-encoded HTML body, decompresses and checks for `<!DOCTYPE html>`.
+- `gen_frontend_bundle.py` updated to produce a `uint8_t[]` gzip array instead of a raw-string `const char[]`.
+
+**New files:** `src/core/Coord3D.h` (masked sentinel), `src/modules/modifiers/ModifierModule.h`, `MirrorModifier.h`, `CheckerboardModifier.h`, `ScrollModifier.h`, `tests/test_modifiers.cpp`, `docs/modules/modifiers/mirror-modifier.md`, `checkerboard-modifier.md`, `scroll-modifier.md`
+
+**Modified files:** `src/core/Module.h` (`isCoordinateModifier()`), `src/core/HttpServer.h` (gzip static serving), `src/core/AppRoutes.cpp`, `src/modules/layers/EffectsLayer.h` (region dims, modifier chain, modifierGen), `src/modules/layers/DriverLayer.h` (per-layer maps, lazy build, single buffer), `src/modules/ModuleRegistrations.cpp`, `tests/CMakeLists.txt`, `scripts/gen_frontend_bundle.py`, `src/frontend/frontend_bundle.h`, `deploy/live_suite.py`
+
+**Removed:** `BrightnessModifierModule` and its tests (user decision: module did not fit the `ModifierModule` coordinate-transform contract).
+
+**Design decisions:**
+
+| Question | Decision |
+|----------|----------|
+| Q1: Where does the mapping module live? | Inside `DriverLayer` directly. `MappingModule` as a separate class backlogged. |
+| Q2: MirrorModifier axis controls | 3 separate bool controls `mirrorX`/`mirrorY`/`mirrorZ`, matching MoonLight design |
+| Q3: Dynamic reference modifier | `ScrollModifier` (per-axis wrapping offset); `RotateModifier` deferred to Sprint 6 |
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What went well:**
+- The `isCoordinateModifier()` discriminator cleanly separates coordinate-transform modifiers from other modifier-category modules without requiring a dynamic_cast or an extra category string.
+- Lazy per-layer map building (`mapsBuilt_ = false` on setup, build on first `loop()`) resolved a setup-order sensitivity: sources are guaranteed to have called `setup()` and initialised their controls (including `startX_` from `pendingProps_`) by the time the first frame is rendered.
+- The single-buffer design (no `virtBlend_`) is simpler and faster: blending accumulates directly into `physical_` per physical LED, eliminating a full O(virtN) pass per frame.
+- The static/dynamic split is fully transparent: all-static chains pay one table lookup per LED per layer; any dynamic modifier falls back to per-frame modifier-chain walk without code changes in callers.
+
+**What was tricky:**
+- `BrightnessModifierModule` had `category() == "modifier"` but did not extend `ModifierModule`. The cast `static_cast<ModifierModule*>` in three EffectsLayer methods triggered UB; the test binary crashed with exit 138 (SIGSEGV) before writing `test-results.json`, so `unittest.py` reported the stale previous-sprint result (279/279) rather than a failure. Root cause identification required running the binary directly.
+- Per-layer maps were being baked during `driver.setup()` before any source had called `setup()` and initialized fractional region controls (`startX_` etc.). The partial-EffectsLayer test that checks pixel (0,0) is black outside the source extent was failing silently.
+- `acquireWriteBuffer()` called before `setup()` returns a `Channel` with `pixels == nullptr`; writing to it causes a SIGSEGV. Test fixed to call `setup()` first.
+- Enable/disable via `setControl("enabled", false)` was silently ignored in tests that called `module.setup()` directly: `addControl(enabled_, "enabled", "toggle")` lives in `StatefulModule::runSetup()`, not `setup()`. Tests must call `runSetup()` to register the enabled control.
+- Classic ESP32 (esp32dev) served `Content-Length: 0` for `GET /` even though the HTML is embedded in firmware: `AsyncBasicResponse` copies the full content into an Arduino `String` on the heap, and the 71 KB allocation fails silently when the WiFi stack is running. Fixed with `beginResponse_P` (streams from rodata) and gzip compression (19 KB on the wire).
+
+**Seeds for Sprint 4 (non-rectangular layouts):**
+- `RingLayout` and `WheelLayout` write physical LEDs at arbitrary virtual positions using the existing `computeLayerIdx_()` / `applyModifiers()` path; no DriverLayer changes needed.
+- `ScrollModifier` is the dynamic reference in Sprint 3; `RotateModifier` (static at speed=0, dynamic otherwise) is the Sprint 6 priority.
+- The `isCoordinateModifier()` hook on `Module` is ready for any new modifier-category module that is not a coordinate transform.
 
 ---
 

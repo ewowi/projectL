@@ -60,7 +60,9 @@ Detailed per-module documentation:
 - [SineEffectModule](../../modules/effects/sine-effect-module.md) — RGB 2D sine effect
 - [RipplesEffectModule](../../modules/effects/ripples-effect-module.md) — radial ripple effect
 - [LinesEffectModule](../../modules/effects/lines-effect-module.md) — sweeping lines effect
-- [BrightnessModifierModule](../../modules/modifiers/brightness-mod-module.md) — per-pixel brightness modifier
+- [MirrorModifier](../../modules/modifiers/mirror-modifier.md) — folds axes for visual symmetry; static chain
+- [CheckerboardModifier](../../modules/modifiers/checkerboard-modifier.md) — masks alternating pixels; static chain
+- [ScrollModifier](../../modules/modifiers/scroll-modifier.md) — scrolls the layer buffer over time; dynamic chain
 - [PreviewModule](../../modules/drivers/preview-module.md) — WebGL canvas preview
 - [SystemStatusModule](../../modules/system/system-info-module.md) — heap, CPU, and health reporting
 - [NetworkModule](../../modules/network/network-module.md) — device name and MAC address; puts radio into AP+STA mode

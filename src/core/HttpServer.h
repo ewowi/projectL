@@ -56,12 +56,15 @@ public:
         });
     }
 
-    // Serve a static const char* directly from flash without heap allocation.
-    // Use for large embedded assets (e.g. the frontend bundle) where the double
-    // malloc (std::string + Arduino String) would exhaust the classic ESP32 heap.
-    void onGetStatic(const char* path, const char* contentType, const char* content) {
-        server_.on(path, HTTP_GET, [contentType, content](AsyncWebServerRequest* req) {
-            req->send(200, contentType, content);
+    // Serve a gzip-compressed byte array with Content-Encoding: gzip.
+    // beginResponse_P streams directly from rodata — no heap copy of the payload.
+    void onGetStaticGzip(const char* path, const char* contentType,
+                         const uint8_t* data, size_t len) {
+        server_.on(path, HTTP_GET, [contentType, data, len](AsyncWebServerRequest* req) {
+            AsyncWebServerResponse* resp =
+                req->beginResponse_P(200, String(contentType), data, len);
+            resp->addHeader("Content-Encoding", "gzip");
+            req->send(resp);
         });
     }
 
@@ -143,11 +146,13 @@ public:
         });
     }
 
-    void onGetStatic(const char* path, const char* contentType, const char* content) {
-        server_.Get(path, [contentType, content](const httplib::Request& /*req*/,
-                                                  httplib::Response& res) {
+    void onGetStaticGzip(const char* path, const char* contentType,
+                         const uint8_t* data, size_t len) {
+        server_.Get(path, [contentType, data, len](const httplib::Request& /*req*/,
+                                                    httplib::Response& res) {
             res.status = 200;
-            res.set_content(content, contentType);
+            res.set_header("Content-Encoding", "gzip");
+            res.set_content(reinterpret_cast<const char*>(data), len, contentType);
         });
     }
 

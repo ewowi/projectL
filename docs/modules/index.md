@@ -35,7 +35,9 @@
 
 ## Modifiers
 
-- **[BrightnessModifierModule](modifiers/brightness-mod-module.md)** (`modifier`) — reads a brightness scalar from the KvStore and applies it to a pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.
+- **[MirrorModifier](modifiers/mirror-modifier.md)** (`modifier`) — folds one or more axes of the layer buffer; halves buffer size per mirrored axis and reflects output symmetrically. Static chain.
+- **[CheckerboardModifier](modifiers/checkerboard-modifier.md)** (`modifier`) — masks alternating pixels (`(x+y+z) % 2 == 1` goes black) without changing buffer dimensions. Static chain.
+- **[ScrollModifier](modifiers/scroll-modifier.md)** (`modifier`) — shifts the layer buffer along configurable axes each frame with wrap-around. Dynamic chain.
 
 ---
 

@@ -24,6 +24,7 @@ Usage:
 """
 
 import argparse
+import gzip
 import json
 import sys
 import time
@@ -112,6 +113,19 @@ class Client:
 
     def delete_module(self, id_: str) -> dict:
         return self.delete(f"/api/modules/{id_}")
+
+    def get_raw(self, path: str) -> tuple:
+        """Return (status_code, headers_dict, body_bytes). Returns (0, {}, b'') on error."""
+        url = self.base + path
+        req = urllib.request.Request(url, method="GET")
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                headers = {k.lower(): v for k, v in resp.headers.items()}
+                return resp.status, headers, resp.read()
+        except urllib.error.HTTPError as e:
+            return e.code, {}, b""
+        except Exception:
+            return 0, {}, b""
 
     def delete_all_modules(self, *, max_passes: int = 10):
         """
@@ -594,6 +608,27 @@ def test4_device_discovery(client: Client, r: R, settle_s: float):
             f"devices={devices_found} — expected ≥1 (both PC and ESP32 must be running)")
 
 
+def test6_ui_accessible(client: Client, r: R, settle_s: float):
+    """GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware)."""
+    status, headers, body = client.get_raw("/")
+    r.check(status == 200, "GET / returns HTTP 200", f"got {status}")
+    r.check(len(body) > 0,
+            "response body non-empty (frontend bundle present in firmware)",
+            f"{len(body)} bytes")
+    encoding = headers.get("content-encoding", "")
+    r.check(encoding == "gzip", "Content-Encoding: gzip", f"got {encoding!r}")
+    if body and encoding == "gzip":
+        try:
+            html = gzip.decompress(body).decode("utf-8", errors="replace").lstrip()
+            r.check(
+                html.lower().startswith("<!doctype") or "<html" in html.lower(),
+                "decompressed body is HTML",
+                f"starts with: {html[:60]!r}",
+            )
+        except Exception as exc:
+            r.check(False, "gzip decompression succeeded", str(exc))
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
@@ -628,6 +663,7 @@ def main():
     runner.register("test3", test3_resize_grid,       level="behavioral")
     runner.register("test4", test4_device_discovery,  level="integration")
     runner.register("test5", test5_artnet_loopback,   level="integration")
+    runner.register("test6", test6_ui_accessible,     level="smoke")
     # Add new tests here
 
     names   = [n.strip() for n in args.tests.split(",") if n.strip()] or None

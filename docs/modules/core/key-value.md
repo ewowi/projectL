@@ -69,7 +69,6 @@ void loop() override {
 
 → [Controls and KV Store](../../status/test-results.md#controls-and-kv-store) — set/get round-trips for float/uint8/bool, default for unknown key, type mismatch default, exists(), update of existing entry, capacity limit.
 
-→ [Brightness Modifier](../../status/test-results.md#brightness-modifier) — cross-module KvStore communication (SineEffectModule publishes, BrightnessModifierModule reads).
 
 ## Backlog
 

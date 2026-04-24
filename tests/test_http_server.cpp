@@ -19,7 +19,6 @@
 #include "core/ModuleManager.h"
 #include "core/Scheduler.h"
 #include "modules/effects/SineEffect.h"
-#include "modules/modifiers/BrightnessModifier.h"
 #include "modules/layers/EffectsLayer.h"
 #include "modules/layers/DriverLayer.h"
 
@@ -38,23 +37,6 @@ TEST_CASE("SineEffectModule - getSchema includes category 'effect'") {
 
     CHECK(strcmp(doc["category"] | "", "effect") == 0);
     CHECK(strcmp(doc["schema"]   | "", "0.1") == 0);
-
-    m.teardown();
-    layer.teardown();
-}
-
-TEST_CASE("BrightnessModifierModule - getSchema includes category 'modifier'") {
-    EffectsLayer layer(4, 4);
-    layer.setup();
-
-    BrightnessModifierModule m;
-    m.setInput("layer", &layer);
-    m.setup();
-
-    JsonDocument doc;
-    m.getSchema(doc.to<JsonObject>());
-
-    CHECK(strcmp(doc["category"] | "", "modifier") == 0);
 
     m.teardown();
     layer.teardown();

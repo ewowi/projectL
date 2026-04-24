@@ -15,6 +15,11 @@ struct Coord3D {
 
     bool operator==(const Coord3D& o) const { return x == o.x && y == o.y && z == o.z; }
     bool operator!=(const Coord3D& o) const { return !(*this == o); }
+
+    // Sentinel used by modifiers to black out a physical LED.
+    // CheckerboardModifier sets p = Coord3D::masked(); DriverLayer outputs black.
+    static Coord3D masked() { return {0xFFFFu, 0xFFFFu, 0xFFFFu}; }
+    bool isMasked() const { return x == 0xFFFFu && y == 0xFFFFu && z == 0xFFFFu; }
 };
 
 // Convert a logical (x, y, z) coordinate to a flat pixel-buffer index.

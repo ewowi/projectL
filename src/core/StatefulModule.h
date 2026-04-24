@@ -243,6 +243,8 @@ public:
     // Override to recompute derived values (e.g. a lookup table after frequency changes).
     virtual void onUpdate(const char* /*key*/) {}
 
+    bool isEnabled() const override { return enabled_; }
+
     // Returns true for modules that must always be present and cannot be removed
     // at runtime (e.g. ModuleManager itself). Default: false.
     // See docs/design.md#module-hierarchy-and-master-detail.

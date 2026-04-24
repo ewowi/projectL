@@ -520,7 +520,6 @@ TEST_CASE("DriverLayer healthReport contains expected fields") {
     driver.healthReport(buf, sizeof(buf));
     std::string s(buf);
 
-    CHECK(s.find("virt_kb=") != std::string::npos);
     CHECK(s.find("phys_kb=") != std::string::npos);
     CHECK(s.find("psram=") != std::string::npos);
     CHECK(s.find("sources=0") != std::string::npos);

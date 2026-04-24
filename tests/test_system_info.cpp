@@ -50,13 +50,13 @@ TEST_CASE("EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)") {
     pl.teardown();
 }
 
-TEST_CASE("DriverLayer heapSize equals 2 * width * height * sizeof(RGB) (virt + phys buffers)") {
+TEST_CASE("DriverLayer heapSize equals width * height * sizeof(RGB) (single physical buffer)") {
     EffectsLayer pl(8, 4);
     DriverLayer cl(8, 4);
     cl.addSource(&pl);
     pl.setup();
     cl.setup();
-    CHECK(cl.heapSize() == 2u * 8u * 4u * sizeof(RGB));
+    CHECK(cl.heapSize() == 8u * 4u * sizeof(RGB));
     cl.teardown();
     pl.teardown();
 }

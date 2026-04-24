@@ -20,7 +20,9 @@
 #include "modules/effects/GameOfLifeEffect.h"
 #include "modules/effects/NoiseEffect2D.h"
 #include "modules/effects/DistortionWaves2DEffect.h"
-#include "modules/modifiers/BrightnessModifier.h"
+#include "modules/modifiers/MirrorModifier.h"
+#include "modules/modifiers/CheckerboardModifier.h"
+#include "modules/modifiers/ScrollModifier.h"
 #include "modules/drivers/PreviewModule.h"
 #include "modules/drivers/ArtNetOutModule.h"
 
@@ -33,7 +35,9 @@ REGISTER_MODULE(LinesEffectModule)
 REGISTER_MODULE(GameOfLifeEffect)
 REGISTER_MODULE(NoiseEffect2D)
 REGISTER_MODULE(DistortionWaves2DEffect)
-REGISTER_MODULE(BrightnessModifierModule)
+REGISTER_MODULE(MirrorModifier)
+REGISTER_MODULE(CheckerboardModifier)
+REGISTER_MODULE(ScrollModifier)
 REGISTER_MODULE(ArtNetInModule)
 REGISTER_MODULE(ArtNetOutModule)
 REGISTER_MODULE(PreviewModule)

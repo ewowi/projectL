@@ -1,14 +1,14 @@
 # Unit Test Results
 
-**279 total | 279 passed | 0 failed** — *2026-04-24 07:26*
+**288 total | 288 passed | 0 failed** — *2026-04-24 13:09*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
-| `format` | 37 | string or schema format checks |
-| `behavioral` | 202 | actual module behavior: output, state, counts |
+| `format` | 36 | string or schema format checks |
+| `behavioral` | 212 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -24,19 +24,6 @@
 - ✅ `smoke` ArtNetInModule - lifecycle without layer (should not crash)
 - ✅ `format` ArtNetInModule - healthReport format
 - ✅ `integration` ArtNetOut loopback to ArtNetIn on 127.0.0.1
-
-## Brightness Modifier
-
-✅ **8/8 passed** — `test_brightness_mod.cpp`
-
-- ✅ `behavioral` BrightnessModifierModule - setup registers frequency control
-- ✅ `behavioral` BrightnessModifierModule - setControl updates live frequency
-- ✅ `behavioral` BrightnessModifierModule - loop() output scales with brightness from KvStore
-- ✅ `behavioral` BrightnessModifierModule - loop() uses KvStore default when key absent
-- ✅ `behavioral` DriverLayer - setInput source2 registers a second producer
-- ✅ `behavioral` DriverLayer - setInput source only still works (single source)
-- ✅ `behavioral` SineEffectModule - loop() publishes amplitude as KvStore 'brightness'
-- ✅ `integration` Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessMod reads it
 
 ## Controls and KV Store
 
@@ -105,10 +92,9 @@
 
 ## HTTP Server
 
-✅ **18/18 passed** — `test_http_server.cpp`
+✅ **17/17 passed** — `test_http_server.cpp`
 
 - ✅ `format` SineEffectModule - getSchema includes category 'effect'
-- ✅ `format` BrightnessModifierModule - getSchema includes category 'modifier'
 - ✅ `format` EffectsLayer - getSchema includes category 'layer'
 - ✅ `format` DriverLayer - getSchema includes category 'layer'
 - ✅ `behavioral` SineEffectModule - setControl updates frequency live
@@ -196,6 +182,31 @@
 - ✅ `behavioral` MemoryStats - filesystem stats are available
 - ✅ `behavioral` MemoryStats - memory sanity checks
 - ✅ `behavioral` MemoryStats - multiple snapshots are consistent
+
+## test_modifiers.cpp
+
+✅ **20/20 passed** — `test_modifiers.cpp`
+
+- ✅ `behavioral` Coord3D masked sentinel round-trips through isMasked
+- ✅ `behavioral` MirrorModifier modifyDims halves each active axis (rounding up)
+- ✅ `behavioral` MirrorModifier modifyDims rounds up for odd sizes
+- ✅ `behavioral` MirrorModifier modifyXYZ reflects coordinates above midpoint
+- ✅ `behavioral` MirrorModifier isStatic returns true
+- ✅ `behavioral` MirrorModifier all-axes: dims reduce to 1/8 for 8x8x8
+- ✅ `behavioral` CheckerboardModifier masks pixels where (x+y+z) is odd
+- ✅ `behavioral` CheckerboardModifier does not change dims
+- ✅ `behavioral` CheckerboardModifier isStatic returns true
+- ✅ `behavioral` ScrollModifier isStatic returns false
+- ✅ `behavioral` ScrollModifier does not change dims
+- ✅ `behavioral` ScrollModifier wraps coordinate by tick and speed
+- ✅ `behavioral` EffectsLayer with no modifiers: hasStaticModifierChain is true
+- ✅ `behavioral` EffectsLayer with no modifiers: applyModifiers is identity
+- ✅ `behavioral` DriverLayer with MirrorModifier(X): physical output mirrors left half
+- ✅ `behavioral` DriverLayer with CheckerboardModifier: odd pixels are black
+- ✅ `behavioral` DriverLayer with ScrollModifier: output changes across frames
+- ✅ `behavioral` DriverLayer rebuilds maps when MirrorModifier control changes at runtime
+- ✅ `behavioral` Disabling a MirrorModifier reverts to identity output
+- ✅ `integration` DriverLayer two static layers blend additively
 
 ## Module Manager
 
@@ -325,7 +336,7 @@
 
 ## Stateful Module
 
-✅ **18/20 passed** — `test_stateful_module.cpp`
+✅ **16/18 passed** — `test_stateful_module.cpp`
 
 - ✅ `behavioral` sprint9/B: SystemStatusModule has 'progress' type controls
 - ✅ `behavioral` sprint9/B: SystemStatusModule progress controls have min=0 and max>0
@@ -339,8 +350,6 @@
 - ✅ `format` sprint9/G: SineEffectModule getSchema includes integer=true for frequency
 - ✅ `behavioral` sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range
 - ✅ `behavioral` sprint9/G: SineEffectModule saveState/loadState round-trips integer frequency
-- ✅ `behavioral` sprint9/G: BrightnessModifierModule frequency is uint8_t
-- ✅ `behavioral` sprint9/G: BrightnessModifierModule setControl with integer value
 - ✅ `behavioral` sprint9: bool addControl with sensitive=true excludes value from getControlValues
 - ✅ `behavioral` sprint7/D: meta() const on uninitialised store returns empty document
 - ✅ `behavioral` sprint7/D: meta() stores and retrieves non-control fields
@@ -356,7 +365,7 @@
 - ✅ `behavioral` logLevelFromString parses all valid names
 - ✅ `behavioral` logLevelFromString rejects unknown names and nullptr
 - ✅ `behavioral` EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)
-- ✅ `behavioral` DriverLayer heapSize equals 2 * width * height * sizeof(RGB) (virt + phys buffers)
+- ✅ `behavioral` DriverLayer heapSize equals width * height * sizeof(RGB) (single physical buffer)
 - ✅ `behavioral` EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance
 - ✅ `format` healthReport default writes empty string into buffer
 - ✅ `format` healthReport respects buffer length limit

@@ -7,8 +7,9 @@
 #include "core/Logger.h"
 #include "pal/Pal.h"
 #include "Channel.h"
+#include "modules/modifiers/ModifierModule.h"
 
-// EffectsLayer — owns a double-buffered 3D pixel array that effects and modifiers write into.
+// EffectsLayer — owns a double-buffered 3D pixel array that effects write into.
 //
 // An effect calls acquireWriteBuffer() to get the current write slot, fills it,
 // then calls publish() to make it visible to consumers atomically.
@@ -24,6 +25,15 @@
 //   EffectsLayer computes its pixel extent as round((end-start)*driverDim) per axis.
 //   If the driver hasn't reported a size yet, falls back to props width/height/depth.
 //
+// Sprint 3 — modifier chain:
+//   ModifierModule children declared with category "modifier" can shrink or
+//   expand the layer buffer via modifyDims(), and transform pixel coordinates via
+//   modifyXYZ(). Static modifier chains (isStatic() == true for all modifiers) are
+//   baked into DriverLayer's per-layer PhysMap at setup; dynamic chains are applied
+//   per pixel per frame.
+//   regionWidth/Height/Depth() return pre-modifier dims for bounds checking.
+//   width/height/depth() return post-modifier dims (= actual buffer size).
+//
 // PSRAM: on devices with PSRAM (ESP32-S3-N16R8) pixel buffers are allocated in
 // PSRAM via ps_malloc(), freeing internal RAM for WiFi / JSON / WS infrastructure.
 // On devices without PSRAM (esp32dev, PC) standard heap allocation is used.
@@ -33,7 +43,8 @@ public:
 
     // Direct constructor — for backward-compatible use in tests.
     EffectsLayer(uint16_t width, uint16_t height, uint16_t depth = 1)
-        : width_(width), height_(height), depth_(depth) {}
+        : width_(width), height_(height), depth_(depth),
+          regionW_(width), regionH_(height), regionD_(depth) {}
 
     void setProps(JsonObjectConst props) override {
         // width/height/depth: direct-ctor backward-compat (not registered as controls).
@@ -68,12 +79,10 @@ public:
     const char* name()     const override { return "EffectsLayer"; }
     const char* category() const override { return "layer"; }
     const char* allowedChildCategories() const override { return "effect modifier"; }
-    uint8_t preferredCore() const override { return 0; }  // effects run on the Net/WiFi core
+    uint8_t preferredCore() const override { return 0; }
 
-    // loadState: stash scalars generically into pendingProps_, then set useDriverSize_
-    // side effect if any start/end values were persisted (controls only registered when true).
     void loadState(JsonObjectConst state) override {
-        StatefulModule::loadState(state);  // merges all keys into pendingProps_
+        StatefulModule::loadState(state);
         bool any = !state["startX"].isNull() || !state["startY"].isNull() ||
                    !state["startZ"].isNull() || !state["endX"].isNull()   ||
                    !state["endY"].isNull()   || !state["endZ"].isNull();
@@ -81,8 +90,6 @@ public:
     }
 
     void setup() override {
-        // Fractional sizing controls — only registered when driver-size mode is active.
-        // In fixed-size mode (width/height/depth props), no controls are needed here.
         if (useDriverSize_) {
             addControl(startX_, "startX", "slider", 0.0f, 1.0f);
             addControl(startY_, "startY", "slider", 0.0f, 1.0f);
@@ -91,16 +98,38 @@ public:
             addControl(endY_,   "endY",   "slider", 0.0f, 1.0f);
             addControl(endZ_,   "endZ",   "slider", 0.0f, 1.0f);
         }
-        computeDims_();
+        computeDims_();   // sets regionW_/H_/D_ and width_/height_/depth_
         allocate_();
         isSetUp_ = true;
     }
 
-    void loop() override {}
+    // Monotonically increasing version: sum of topologyGen_ (add/remove events) and every
+    // modifier child's changeGen_ (control-change events). Monotonic → no false negatives.
+    // DriverLayer polls this to detect when its baked PhysMap tables must be rebuilt.
+    uint32_t modifierGen() const {
+        uint32_t gen = topologyGen_;
+        for (uint8_t i = 0; i < childCount_; ++i) {
+            if (!children_[i]->isCoordinateModifier()) continue;
+            auto* m = static_cast<const ModifierModule*>(children_[i]);
+            // changeGen_ * 2 is monotonically increasing; the +1 for disabled state
+            // adds a distinct parity bit so enable/disable is detectable even if
+            // it doesn't go through onUpdate (e.g. direct enabled_ mutation).
+            gen += m->changeGen() * 2u + (m->isEnabled() ? 0u : 1u);
+        }
+        return gen;
+    }
 
-    // When driven by the module hierarchy, all child effects write pixels then
-    // publish() is called once here — not per-effect — so the buffer flip happens
-    // exactly once per frame regardless of how many effects share this layer.
+    void loop() override {
+        // Re-apply modifier dims and reallocate when any modifier control changes.
+        // This keeps the layer buffer correctly sized (e.g. MirrorModifier halves dims).
+        const uint32_t gen = modifierGen();
+        if (gen != lastModifierCheckGen_) {
+            lastModifierCheckGen_ = gen;
+            applyModifierDims_();
+            if (isSetUp_) allocate_();
+        }
+    }
+
     void runLoop() override {
         if (enabled_) {
             int64_t t0 = pal::micros();
@@ -111,12 +140,20 @@ public:
         if (childCount_ > 0) publish();
     }
 
-    // Called by setControl() after any start/end slider changes.
-    // Recomputes pixel extent from the new fractions and reallocates the buffer.
     void onUpdate(const char* /*key*/) override {
         if (!isSetUp_) return;
         computeDims_();
+        // Modifier dims not re-applied on runtime control change (fixed at setup).
         allocate_();
+    }
+
+    // Called after all children (modifiers, effects) have been set up.
+    // Applies modifier dim transforms on top of the region dims, then reallocates.
+    void onChildrenReady() override {
+        ++topologyGen_;
+        applyModifierDims_();
+        if (isSetUp_) allocate_();
+        lastModifierCheckGen_ = modifierGen(); // mark as seen so loop() doesn't double-apply
     }
 
     void teardown() override {
@@ -130,29 +167,61 @@ public:
     }
 
     // Called by DriverLayer after it finalises its pixel-buffer size.
-    // If driver-sizing is enabled, recomputes own extent and reallocates.
     void onSizeChanged(uint16_t w, uint16_t h, uint16_t d) override {
         driverW_ = w; driverH_ = h; driverD_ = d;
         if (!useDriverSize_) return;
         computeDims_();
+        // Modifier dims are re-applied: the region changed so the modifier output changes.
+        applyModifierDims_();
         if (isSetUp_) allocate_();
     }
 
     void     publish()           { ready_.store(&buffers_[writeIdx_]); writeIdx_ ^= 1; }
-    uint16_t width()  const      { return width_; }
-    uint16_t height() const      { return height_; }
-    uint16_t depth()  const      { return depth_; }
 
-    // Offset of this layer's pixel (0,0,0) within the driver's coordinate space.
-    // For fixed-size layers (no driver sizing): always (0,0,0).
-    // For driver-sized sub-region layers: (startFrac * driverDim) per axis.
-    // Used by DriverLayer's Coord3D-aware blend loop for bounds checking.
+    // Post-modifier dims — these are the actual pixel buffer dimensions.
+    uint16_t width()  const { return width_; }
+    uint16_t height() const { return height_; }
+    uint16_t depth()  const { return depth_; }
+
+    // Pre-modifier region dims — used by DriverLayer for virtual-space bounds checks.
+    uint16_t regionWidth()  const { return regionW_; }
+    uint16_t regionHeight() const { return regionH_; }
+    uint16_t regionDepth()  const { return regionD_; }
+
     uint16_t pixelOffsetX() const { return (useDriverSize_ && driverW_ > 0) ? (uint16_t)roundf(startX_ * driverW_) : 0; }
     uint16_t pixelOffsetY() const { return (useDriverSize_ && driverH_ > 0) ? (uint16_t)roundf(startY_ * driverH_) : 0; }
     uint16_t pixelOffsetZ() const { return (useDriverSize_ && driverD_ > 0) ? (uint16_t)roundf(startZ_ * driverD_) : 0; }
 
     Channel* acquireWriteBuffer() { return &buffers_[writeIdx_]; }
     Channel* readyChannel()       const { return ready_.load(); }
+
+    // Apply modifier chain to a layer-local coordinate.
+    // Returns false if the coordinate is masked (physical LED should be black).
+    // p is in the pre-modifier (region) coordinate space on entry; on exit it is
+    // in the post-modifier (buffer) coordinate space.
+    bool applyModifiers(Coord3D& p) const {
+        uint16_t w = regionW_, h = regionH_, d = regionD_;
+        for (uint8_t i = 0; i < childCount_; ++i) {
+            if (!children_[i]->isCoordinateModifier()) continue;
+            if (!children_[i]->isEnabled()) continue;
+            auto* m = static_cast<const ModifierModule*>(children_[i]);
+            m->modifyDims(w, h, d);
+            m->modifyXYZ(p, {w, h, d});
+            if (p.isMasked()) return false;
+        }
+        return true;
+    }
+
+    // True if every enabled modifier in the chain is static (or no enabled modifiers).
+    bool hasStaticModifierChain() const {
+        for (uint8_t i = 0; i < childCount_; ++i) {
+            if (!children_[i]->isCoordinateModifier()) continue;
+            if (!children_[i]->isEnabled()) continue;
+            if (!static_cast<const ModifierModule*>(children_[i])->isStatic())
+                return false;
+        }
+        return true;
+    }
 
     size_t classSize() const override { return sizeof(*this); }
     size_t heapSize()  const override { return 2u * width_ * height_ * depth_ * sizeof(RGB); }
@@ -162,30 +231,60 @@ private:
     uint16_t height_ = 10;
     uint16_t depth_  = 10;
 
-    // Fractional sizing — defaults cover the full driver extent (0..1).
+    // Pre-modifier region dims (bounds-check reference for DriverLayer).
+    uint16_t regionW_ = 10;
+    uint16_t regionH_ = 10;
+    uint16_t regionD_ = 10;
+
     float    startX_ = 0.0f, startY_ = 0.0f, startZ_ = 0.0f;
     float    endX_   = 1.0f, endY_   = 1.0f, endZ_   = 1.0f;
     uint16_t driverW_ = 0, driverH_ = 0, driverD_ = 0;
     bool     useDriverSize_ = false;
     bool     isSetUp_       = false;
 
+    // Modifier chain change tracking. topologyGen_ increments when modifiers are added
+    // or removed (onChildrenReady). changeGen_ of each modifier increments on control
+    // changes. modifierGen() = sum of these — monotonically increasing.
+    uint32_t topologyGen_          = 0;
+    uint32_t lastModifierCheckGen_ = 0;
+
     Channel  buffers_[2];
     int      writeIdx_ = 0;
 
     std::atomic<Channel*> ready_{nullptr};
 
-    // Recompute width_/height_/depth_ from driver dims × start/end fractions.
-    // Falls back to current props values if no driver size has been reported yet.
+    // Compute region dims from driver fractions or props/ctor values.
+    // Sets regionW_/H_/D_; also resets width_/height_/depth_ to region dims
+    // (modifier dims are applied separately in applyModifierDims_).
     void computeDims_() {
-        if (!useDriverSize_ || driverW_ == 0) return;
+        if (!useDriverSize_ || driverW_ == 0) {
+            regionW_ = width_; regionH_ = height_; regionD_ = depth_;
+            return;
+        }
         auto clamp1 = [](uint16_t v) -> uint16_t { return v < 1 ? 1 : v; };
-        width_  = clamp1((uint16_t)roundf((endX_ - startX_) * driverW_));
-        height_ = clamp1((uint16_t)roundf((endY_ - startY_) * driverH_));
-        depth_  = clamp1((uint16_t)roundf((endZ_ - startZ_) * driverD_));
+        regionW_ = clamp1((uint16_t)roundf((endX_ - startX_) * driverW_));
+        regionH_ = clamp1((uint16_t)roundf((endY_ - startY_) * driverH_));
+        regionD_ = clamp1((uint16_t)roundf((endZ_ - startZ_) * driverD_));
+        width_  = regionW_;
+        height_ = regionH_;
+        depth_  = regionD_;
+    }
+
+    // Walk modifier children and apply modifyDims() in chain order.
+    // Updates width_/height_/depth_ to reflect the final buffer size.
+    void applyModifierDims_() {
+        uint16_t w = regionW_, h = regionH_, d = regionD_;
+        for (uint8_t i = 0; i < childCount_; ++i) {
+            if (!children_[i]->isCoordinateModifier()) continue;
+            if (!children_[i]->isEnabled()) continue;
+            static_cast<ModifierModule*>(children_[i])->modifyDims(w, h, d);
+        }
+        if (w > 0) width_  = w;
+        if (h > 0) height_ = h;
+        if (d > 0) depth_  = d;
     }
 
     void allocate_() {
-        // Free existing buffers before reallocating (handles resize).
         ready_.store(nullptr);
         for (int i = 0; i < 2; ++i) {
             pal::psram_free(buffers_[i].pixels);
@@ -199,6 +298,7 @@ private:
             buffers_[i].pixels = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
         }
         writeIdx_ = 0;
-        LOG_SETUP("[%s] setup %ux%ux%u\n", name(), width_, height_, depth_);
+        LOG_SETUP("[%s] setup %ux%ux%u (region %ux%ux%u)\n",
+                  name(), width_, height_, depth_, regionW_, regionH_, regionD_);
     }
 };

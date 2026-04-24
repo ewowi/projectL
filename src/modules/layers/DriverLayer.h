@@ -12,24 +12,26 @@
 #include "modules/layers/EffectsLayer.h"
 #include "modules/layouts/Layout.h"
 
-// DriverLayer — blends all registered EffectsLayers into a virtual buffer, then
-// projects the result to a physical buffer via its PhysMap.
+// DriverLayer — blends all registered EffectsLayers into a physical buffer and
+// exposes it to driver modules (ArtNet, FastLED, Preview).
 //
-// Two-buffer design (Sprint 2):
-//   virtBlend_  — blend output from all EffectsLayer sources (virtual coordinate space)
-//   physical_   — projection of virtBlend_ through PhysMap (physical strip order)
+// Sprint 3 redesign: per-physical-LED loop replaces the old two-pass approach.
 //
-// readyChannel() / pixelBuf() always return the physical_ buffer, which is what
-// preview and driver modules (ArtNet, FastLED) consume.
+//   Static modifier chain (isStatic() == true for all modifiers in a layer):
+//     buildPerLayerMaps_() bakes a PhysMap[p] -> layer-buffer-index table at setup.
+//     loop() does one table lookup per physical LED per layer. Zero modifier cost.
 //
-// PhysMap: built by the child Layout in onChildrenReady(). For identity/serpentine
-// GridLayout the physical count equals the virtual count. When no Layout child is
-// present, the identity path is taken (memcpy virtBlend_ -> physical_).
+//   Dynamic modifier chain (any modifier returns isStatic() == false):
+//     No baked table. loop() calls computeLayerIdx_() per pixel per frame, which
+//     walks the modifier chain via EffectsLayer::applyModifiers().
 //
-// Buffer sizing: if any Layout children are present in onChildrenReady(), their
-// union extent sets width/height/depth. Otherwise falls back to props or ctor values.
+// PhysMap: built by the first Layout child in onChildrenReady(). Union of all Layout
+// extents sets the virtual canvas size. Multi-layout PhysMap merge is backlogged.
 //
-// PSRAM: both buffers use ps_malloc() on devices with PSRAM, malloc() otherwise.
+// Buffer: single physical_ buffer (no virtBlend_ — blending now happens per physical
+// LED directly into physical_).
+//
+// PSRAM: physical_ uses ps_malloc() on devices with PSRAM, malloc() otherwise.
 
 static constexpr uint8_t kMaxDriverSources = 8;
 
@@ -57,14 +59,19 @@ public:
 
     void setup() override {
         ready_.store(nullptr);
-        allocate_();
+        mapsBuilt_ = false;
+        allocate_();          // allocates physical_, calls notifySources_()
+        // Per-layer maps are built lazily on first loop() call so that
+        // sources have a chance to call setup() and initialise their controls
+        // (e.g. startX_ from pendingProps_) before we bake offsets.
         LOG_SETUP("[%s] setup %ux%ux%u with %u source(s)%s\n",
                   name(), width_, height_, depth_, sourceCount_,
                   pal::total_psram_kb() > 0 ? " (PSRAM)" : "");
     }
 
-    // Called by StatefulModule::runSetup() after all children have finished setup().
-    // Rebuilds the PhysMap from any Layout children, then reallocates if dims changed.
+    // Called after all Layout children have been set up.
+    // Recomputes union dims, rebuilds the base PhysMap, notifies sources, then
+    // rebuilds per-layer maps (sources now have their final modifier-adjusted dims).
     void onChildrenReady() override {
         bool found = false;
         uint16_t w = 0, h = 0, d = 0;
@@ -87,84 +94,77 @@ public:
         if (firstLayout) firstLayout->buildPhysMap(physMap_);
 
         if (w == width_ && h == height_ && d == depth_) {
-            // Dims unchanged; PhysMap rebuilt above. Notify sources in case
-            // they depend on driver dimensions, then bail early (no realloc).
+            // Dims unchanged; PhysMap rebuilt above. Notify sources so they can
+            // update sub-region dims, then invalidate per-layer maps.
             notifySources_();
+            mapsBuilt_ = false;
             return;
         }
         width_ = w; height_ = h; depth_ = d;
-        allocate_();
+        allocate_(); // calls notifySources_()
         LOG_SETUP("[%s] onChildrenReady: resized to %ux%ux%u from layouts\n",
                   name(), width_, height_, depth_);
         for (uint8_t i = 0; i < childCount_; ++i) {
             if (strcmp(children_[i]->category(), "layout") == 0)
                 static_cast<Layout*>(children_[i])->setLayoutParent(this);
         }
+        mapsBuilt_ = false; // will rebuild on next loop() after sources have final dims
     }
 
     void loop() override {
-        if (!virtBlend_.pixels || !physical_.pixels) return;
-        const uint32_t virt_npix = (uint32_t)width_ * height_ * depth_;
-
-        // Collect per-source metadata once per tick (stack allocation, no heap).
-        struct SrcFrame {
-            Channel* ch;
-            uint16_t offX, offY, offZ;
-            uint16_t w, h, d;
-        };
-        SrcFrame srcs[kMaxDriverSources];
-        uint8_t nSrcs = 0;
-        for (uint8_t s = 0; s < sourceCount_; ++s) {
-            Channel* ch = sources_[s]->readyChannel();
-            if (!ch) continue;
-            srcs[nSrcs++] = {ch,
-                sources_[s]->pixelOffsetX(), sources_[s]->pixelOffsetY(), sources_[s]->pixelOffsetZ(),
-                sources_[s]->width(),        sources_[s]->height(),        sources_[s]->depth()};
-        }
-
-        // Coord3D-aware blend into the virtual buffer.
-        for (uint32_t i = 0; i < virt_npix; ++i) {
-            Coord3D dc = index_to_coords(i, width_, height_);
-            uint32_t r = 0, g = 0, b = 0;
-            for (uint8_t s = 0; s < nSrcs; ++s) {
-                const SrcFrame& sf = srcs[s];
-                if (dc.x < sf.offX || dc.x >= (uint16_t)(sf.offX + sf.w)) continue;
-                if (dc.y < sf.offY || dc.y >= (uint16_t)(sf.offY + sf.h)) continue;
-                if (dc.z < sf.offZ || dc.z >= (uint16_t)(sf.offZ + sf.d)) continue;
-                uint32_t si = coords_to_index(
-                    {(uint16_t)(dc.x - sf.offX), (uint16_t)(dc.y - sf.offY), (uint16_t)(dc.z - sf.offZ)},
-                    sf.w, sf.h);
-                r += sf.ch->pixels[si].r;
-                g += sf.ch->pixels[si].g;
-                b += sf.ch->pixels[si].b;
+        if (!physical_.pixels) return;
+        if (!mapsBuilt_) {
+            buildPerLayerMaps_();
+            mapsBuilt_ = true;
+        } else {
+            // Rebuild baked maps when any source's modifier chain changed since last build.
+            for (uint8_t s = 0; s < sourceCount_; ++s) {
+                if (sources_[s]->modifierGen() != lastModifierGen_[s]) {
+                    buildPerLayerMaps_();
+                    break;
+                }
             }
-            virtBlend_.pixels[i] = RGB{
+        }
+        const uint32_t physCount = physMap_.empty()
+            ? (uint32_t)width_ * height_ * depth_
+            : physMap_.physCount();
+
+        for (uint32_t p = 0; p < physCount; ++p) {
+            uint32_t r = 0, g = 0, b = 0;
+            for (uint8_t s = 0; s < sourceCount_; ++s) {
+                Channel* ch = sources_[s]->readyChannel();
+                if (!ch || !ch->pixels) continue;
+
+                const uint32_t layerIdx = isDynamic_[s]
+                    ? computeLayerIdx_(p, s)
+                    : perLayerMaps_[s].at(p);
+
+                if (layerIdx == PhysMap::NO_VIRT) continue;
+                const uint32_t bufSize = (uint32_t)ch->width * ch->height * ch->depth;
+                if (layerIdx >= bufSize) continue;
+
+                r += ch->pixels[layerIdx].r;
+                g += ch->pixels[layerIdx].g;
+                b += ch->pixels[layerIdx].b;
+            }
+            physical_.pixels[p] = {
                 (uint8_t)(r > 255 ? 255 : r),
                 (uint8_t)(g > 255 ? 255 : g),
                 (uint8_t)(b > 255 ? 255 : b)
             };
         }
-
-        // Project virtual -> physical via PhysMap.
-        if (!physMap_.empty()) {
-            const uint32_t phys_npix = physMap_.physCount();
-            for (uint32_t p = 0; p < phys_npix; ++p) {
-                const uint32_t v = physMap_.at(p);
-                physical_.pixels[p] = (v < virt_npix) ? virtBlend_.pixels[v] : RGB{0, 0, 0};
-            }
-        } else {
-            // No Layout child: physical == virtual (identity copy).
-            memcpy(physical_.pixels, virtBlend_.pixels, virt_npix * sizeof(RGB));
-        }
-
         ready_.store(&physical_);
     }
 
     void teardown() override {
         ready_.store(nullptr);
-        pal::psram_free(virtBlend_.pixels); virtBlend_.pixels = nullptr;
-        pal::psram_free(physical_.pixels);  physical_.pixels  = nullptr;
+        pal::psram_free(physical_.pixels); physical_.pixels = nullptr;
         physMap_.clear();
+        for (uint8_t s = 0; s < kMaxDriverSources; ++s) {
+            perLayerMaps_[s].clear();
+            isDynamic_[s] = false;
+        }
+        mapsBuilt_ = false;
         sourceCount_ = 0;
         LOG_SETUP("[%s] teardown\n", name());
     }
@@ -176,20 +176,20 @@ public:
     uint16_t depth()  const { return depth_; }
 
     void healthReport(char* buf, size_t len) const override {
-        const uint32_t virtKb = (uint32_t)width_ * height_ * depth_ * sizeof(RGB) / 1024;
         const uint32_t physKb = physMap_.empty()
-            ? virtKb
+            ? (uint32_t)width_ * height_ * depth_ * sizeof(RGB) / 1024
             : physMap_.physCount() * sizeof(RGB) / 1024;
-        snprintf(buf, len, "virt_kb=%u phys_kb=%u psram=%d sources=%u %ux%ux%u",
-                 virtKb, physKb, (int)(pal::total_psram_kb() > 0),
+        snprintf(buf, len, "phys_kb=%u psram=%d sources=%u %ux%ux%u",
+                 physKb, (int)(pal::total_psram_kb() > 0),
                  sourceCount_, width_, height_, depth_);
     }
 
     size_t classSize() const override { return sizeof(*this); }
     size_t heapSize()  const override {
-        const uint32_t virtN = (uint32_t)width_ * height_ * depth_;
-        const uint32_t physN = physMap_.empty() ? virtN : physMap_.physCount();
-        return (virtN + physN) * sizeof(RGB);
+        const uint32_t physN = physMap_.empty()
+            ? (uint32_t)width_ * height_ * depth_
+            : physMap_.physCount();
+        return physN * sizeof(RGB);
     }
 
     bool pixelBuf(const uint8_t*& rgb, size_t& len,
@@ -208,21 +208,70 @@ private:
     uint16_t depth_  = 10;
     uint8_t  sourceCount_ = 0;
 
-    EffectsLayer* sources_[kMaxDriverSources] = {};
-    Channel       virtBlend_;                   // blend output (virtual coordinate order)
-    Channel       physical_;                    // projection output (physical strip order)
+    EffectsLayer* sources_[kMaxDriverSources]      = {};
+    PhysMap       perLayerMaps_[kMaxDriverSources];
+    bool          isDynamic_[kMaxDriverSources]    = {};
+    uint32_t      lastModifierGen_[kMaxDriverSources] = {};
+
+    Channel       physical_;
     PhysMap       physMap_;
+    bool          mapsBuilt_ = false;
     std::atomic<Channel*> ready_{nullptr};
 
+    // Compute the layer-buffer index for physical LED p in source s.
+    // Used for both baking (setup) and dynamic (per-frame) paths.
+    uint32_t computeLayerIdx_(uint32_t p, uint8_t s) const {
+        const uint32_t v = physMap_.empty() ? p : physMap_.at(p);
+        if (v == PhysMap::NO_VIRT) return PhysMap::NO_VIRT;
+
+        const Coord3D coord = index_to_coords(v, width_, height_);
+        EffectsLayer* src = sources_[s];
+
+        const uint16_t ox = src->pixelOffsetX();
+        const uint16_t oy = src->pixelOffsetY();
+        const uint16_t oz = src->pixelOffsetZ();
+        if (coord.x < ox || coord.y < oy || coord.z < oz) return PhysMap::NO_VIRT;
+
+        Coord3D local = {
+            (uint16_t)(coord.x - ox),
+            (uint16_t)(coord.y - oy),
+            (uint16_t)(coord.z - oz)
+        };
+        if (local.x >= src->regionWidth()  ||
+            local.y >= src->regionHeight() ||
+            local.z >= src->regionDepth())  return PhysMap::NO_VIRT;
+
+        if (!src->applyModifiers(local)) return PhysMap::NO_VIRT;
+
+        return coords_to_index(local, src->width(), src->height());
+    }
+
+    // Build per-layer baked PhysMap tables for static chains; mark dynamic chains.
+    // Called at the end of setup() and onChildrenReady() so sources have final dims.
+    void buildPerLayerMaps_() {
+        if (sourceCount_ == 0) return;
+        const uint32_t physCount = physMap_.empty()
+            ? (uint32_t)width_ * height_ * depth_
+            : physMap_.physCount();
+
+        for (uint8_t s = 0; s < sourceCount_; ++s) {
+            lastModifierGen_[s] = sources_[s]->modifierGen();
+            isDynamic_[s] = !sources_[s]->hasStaticModifierChain();
+            if (isDynamic_[s]) {
+                perLayerMaps_[s].clear();
+                continue;
+            }
+            perLayerMaps_[s].resize(physCount);
+            for (uint32_t p = 0; p < physCount; ++p)
+                perLayerMaps_[s].set(p, computeLayerIdx_(p, s));
+        }
+    }
+
     void allocate_() {
-        pal::psram_free(virtBlend_.pixels); virtBlend_.pixels = nullptr;
-        pal::psram_free(physical_.pixels);  physical_.pixels  = nullptr;
+        pal::psram_free(physical_.pixels); physical_.pixels = nullptr;
 
         const uint32_t virt_npix = (uint32_t)width_ * height_ * depth_;
         const uint32_t phys_npix = physMap_.empty() ? virt_npix : physMap_.physCount();
-
-        virtBlend_.width  = width_; virtBlend_.height = height_; virtBlend_.depth  = depth_;
-        virtBlend_.pixels = (RGB*)pal::psram_malloc(virt_npix * sizeof(RGB));
 
         physical_.width  = width_; physical_.height = height_; physical_.depth  = depth_;
         physical_.pixels = (RGB*)pal::psram_malloc(phys_npix * sizeof(RGB));

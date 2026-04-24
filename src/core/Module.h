@@ -94,4 +94,13 @@ public:
     // Override in modules that allocate buffers (e.g. EffectsLayer pixel arrays).
     // Default returns 0 (no heap allocations).
     virtual size_t heapSize() const { return 0; }
+
+    // True only for ModifierModule subclasses (coordinate transforms).
+    // Lets EffectsLayer safely cast modifier-category children without hitting
+    // unrelated modifier-category modules that extend StatefulModule directly.
+    virtual bool isCoordinateModifier() const { return false; }
+
+    // Runtime enable state. StatefulModule overrides to return enabled_.
+    // Default true so plain Module subclasses are always considered active.
+    virtual bool isEnabled() const { return true; }
 };

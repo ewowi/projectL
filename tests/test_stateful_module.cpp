@@ -16,7 +16,6 @@
 #include "modules/system/SystemStatus.h"
 #include "modules/system/WifiAp.h"
 #include "modules/effects/SineEffect.h"
-#include "modules/modifiers/BrightnessModifier.h"
 #include "modules/layers/EffectsLayer.h"
 #include "core/StatefulModule.h"
 #include "core/Scheduler.h"
@@ -241,26 +240,6 @@ TEST_CASE("sprint9/G: SineEffectModule saveState/loadState round-trips integer f
     CHECK(m2.frequency() == 7);
     CHECK(m2.amplitude() == 200);
     m2.teardown();
-}
-
-TEST_CASE("sprint9/G: BrightnessModifierModule frequency is uint8_t") {
-    BrightnessModifierModule m;
-    CHECK(sizeof(m.frequency()) == 1u);
-}
-
-TEST_CASE("sprint9/G: BrightnessModifierModule setControl with integer value") {
-    EffectsLayer layer(4, 4);
-    layer.setup();
-
-    BrightnessModifierModule m;
-    m.setInput("layer", &layer);
-    m.setup();
-
-    m.setControl("frequency", 5.0f);
-    CHECK(m.frequency() == 5);
-
-    m.teardown();
-    layer.teardown();
 }
 
 // ---- bool addControl with sensitive flag (StatefulModule infra) ---------------

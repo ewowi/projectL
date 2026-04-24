@@ -21,12 +21,12 @@ Connected to http://192.168.1.156:80
     ✓  grid1 present
     ✓  effects1 present
     ✓  ripples1 present
-    ✓  driver1 fps > 0  [fps=7406]
-    ✓  effects1 fps > 0  [fps=1505]
+    ✓  driver1 fps > 0  [fps=14239]
+    ✓  effects1 fps > 0  [fps=646]
     ✓  grid1 width=10  [got 10]
     ✓  grid1 height=10  [got 10]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=38486]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=36464]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -34,29 +34,29 @@ Connected to http://192.168.1.156:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 fps > 0  [fps=26112]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 8585}]
-    ✓  ripples1 still running after lines added  [checksum=38750]
-    ✓  driver1 blending two sources, fps > 0  [fps=7636]
+    ✓  effects2 fps > 0  [fps=23456]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 5799}]
+    ✓  ripples1 still running after lines added  [checksum=36881]
+    ✓  driver1 blending two sources, fps > 0  [fps=13141]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
     ✓  set grid1 depth=5
     ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=18210]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=38509 after=18210]
+    ✓  ripples1 running after depth resize  [checksum=16098]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=36881 after=16098]
     ✓  driver1 running after depth resize
     ✓  set grid1 width=20
     ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=38687]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=18210 after=38687]
+    ✓  ripples1 running after width resize  [checksum=39926]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=16098 after=39926]
     ✓  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────
    Verify DeviceDiscoveryModule is running and has discovered at least one peer.
     ✓  discovery1 present
-    ✓  healthReport format ok ('devices=2 port=23452')
-    ✓  at least 1 peer discovered (devices=2)  [devices=2 — expected ≥1 (both PC and ESP32 must be running)]
+    ✓  healthReport format ok ('devices=1 port=23452')
+    ✓  at least 1 peer discovered (devices=1)  [devices=1 — expected ≥1 (both PC and ESP32 must be running)]
 
 ── test5 ─────────────────────────────────────────────────────
    Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
@@ -71,6 +71,13 @@ Connected to http://192.168.1.156:80
     ✓  artout sent packets
     ✓  artin loopback skipped on ESP32 (covered by two-device test)
 
+── test6 ─────────────────────────────────────────────────────
+   GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
+    ✓  GET / returns HTTP 200  [got 200]
+    ✓  response body non-empty (frontend bundle present in firmware)  [19286 bytes]
+    ✓  Content-Encoding: gzip  [got 'gzip']
+    ✓  decompressed body is HTML  [starts with: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8']
+
 ──────────────────────────────────────────────────────────────
   Summary
 ──────────────────────────────────────────────────────────────
@@ -80,12 +87,13 @@ Connected to http://192.168.1.156:80
   PASS  test3                     ●●●●●●●●●●  10/10
   PASS  test4                     ●●●  3/3
   PASS  test5                     ●●●●●●●●●●  10/10
+  PASS  test6                     ●●●●  4/4
 ──────────────────────────────────────────────────────────────
 
   ip:       192.168.1.156
   mac:      24:58:7C:DE:70:BC
   version:  1.4.0
-  built:    2026-04-24 05:31:31
+  built:    2026-04-24 10:53:55
   platform: arduino-esp32 3.3.7 (esp32s3_n16r8)
   chip:     ESP32-S3 Rev 2
   Results saved to deploy/live/live-results-esp32s3_n16r8-MM-70BC.json
