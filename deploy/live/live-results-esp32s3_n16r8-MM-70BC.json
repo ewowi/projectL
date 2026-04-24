@@ -1,13 +1,13 @@
 {
   "host": "http://192.168.1.156:80",
-  "timestamp": "2026-04-24T13:39:44",
+  "timestamp": "2026-04-24T15:49:19",
   "device": {
     "host": "http://192.168.1.156:80",
     "ip": "192.168.1.156",
     "mac": "24:58:7C:DE:70:BC",
     "firmware_version": "1.4.0",
     "build_date": "2026-04-24",
-    "build_time": "10:53:55",
+    "build_time": "12:23:34",
     "platform_version": "arduino-esp32 3.3.7 (esp32s3_n16r8)",
     "chip_model": "ESP32-S3 Rev 2"
   },
@@ -16,7 +16,7 @@
       "name": "test0",
       "description": "Verify infrastructure modules (network, system status) are present; add any that are missing.",
       "level": "format",
-      "passed": 5,
+      "passed": 6,
       "failed": 0,
       "ok": true,
       "assertions": [
@@ -27,7 +27,7 @@
         },
         {
           "status": "PASS",
-          "description": "SystemStatusModule already present",
+          "description": "SystemStatusModule present after add attempt",
           "detail": ""
         },
         {
@@ -42,7 +42,12 @@
         },
         {
           "status": "PASS",
-          "description": "DeviceDiscoveryModule already present",
+          "description": "DeviceDiscoveryModule present after add attempt",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "PreviewModule already present",
           "detail": ""
         }
       ]
@@ -113,12 +118,12 @@
         {
           "status": "PASS",
           "description": "driver1 fps > 0",
-          "detail": "fps=14996"
+          "detail": "fps=17611"
         },
         {
           "status": "PASS",
           "description": "effects1 fps > 0",
-          "detail": "fps=639"
+          "detail": "fps=3500"
         },
         {
           "status": "PASS",
@@ -138,7 +143,7 @@
         {
           "status": "PASS",
           "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=38390"
+          "detail": "checksum=36719"
         }
       ]
     },
@@ -173,22 +178,22 @@
         {
           "status": "PASS",
           "description": "effects2 fps > 0",
-          "detail": "fps=25543"
+          "detail": "fps=31397"
         },
         {
           "status": "PASS",
           "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 3243}"
+          "detail": "{'bpm': 30, 'beat': 47742}"
         },
         {
           "status": "PASS",
           "description": "ripples1 still running after lines added",
-          "detail": "checksum=36997"
+          "detail": "checksum=38353"
         },
         {
           "status": "PASS",
           "description": "driver1 blending two sources, fps > 0",
-          "detail": "fps=12296"
+          "detail": "fps=16082"
         }
       ]
     },
@@ -213,12 +218,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after depth resize",
-          "detail": "checksum=16767"
+          "detail": "checksum=17822"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=36978 after=16767"
+          "detail": "before=38353 after=17822"
         },
         {
           "status": "PASS",
@@ -238,12 +243,12 @@
         {
           "status": "PASS",
           "description": "ripples1 running after width resize",
-          "detail": "checksum=37700"
+          "detail": "checksum=41159"
         },
         {
           "status": "PASS",
           "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=16767 after=37700"
+          "detail": "before=17822 after=41159"
         },
         {
           "status": "PASS",
@@ -267,13 +272,13 @@
         },
         {
           "status": "PASS",
-          "description": "healthReport format ok ('devices=2 port=23452')",
+          "description": "healthReport format ok ('devices=1 port=23452')",
           "detail": ""
         },
         {
           "status": "PASS",
-          "description": "at least 1 peer discovered (devices=2)",
-          "detail": "devices=2 \u2014 expected \u22651 (both PC and ESP32 must be running)"
+          "description": "at least 1 peer discovered (devices=1)",
+          "detail": "devices=1 \u2014 expected \u22651 (both PC and ESP32 must be running)"
         }
       ]
     },
@@ -364,6 +369,126 @@
           "status": "PASS",
           "description": "decompressed body is HTML",
           "detail": "starts with: '<!DOCTYPE html>\\n<html lang=\"en\">\\n<head>\\n<meta charset=\"UTF-8'"
+        }
+      ]
+    },
+    {
+      "name": "test7",
+      "description": "Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver fps > 0.",
+      "level": "behavioral",
+      "passed": 22,
+      "failed": 0,
+      "ok": true,
+      "assertions": [
+        {
+          "status": "PASS",
+          "description": "add driver7",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add grid7a as child of driver7",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7a width=4",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7a height=2",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7a depth=1",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7a offsetX=0",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add grid7b as child of driver7",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7b width=4",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7b height=2",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7b depth=1",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "set grid7b offsetX=4",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add eff7",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "add ripples7",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "driver7 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "grid7a present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "grid7b present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "eff7 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "ripples7 present",
+          "detail": ""
+        },
+        {
+          "status": "PASS",
+          "description": "driver7 health parseable",
+          "detail": "{'phys_kb': 0, 'psram': 1, 'sources': 1}"
+        },
+        {
+          "status": "PASS",
+          "description": "driver7 fps > 0 (pipeline running)",
+          "detail": "fps=55249"
+        },
+        {
+          "status": "PASS",
+          "description": "eff7 fps > 0",
+          "detail": "fps=2628"
+        },
+        {
+          "status": "PASS",
+          "description": "ripples7 producing pixels (checksum non-zero)",
+          "detail": "checksum=39263"
         }
       ]
     }

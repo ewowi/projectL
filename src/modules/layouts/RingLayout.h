@@ -20,6 +20,7 @@ public:
     const char* tags() const override { return "🔵💡"; }
 
     void setup() override {
+        addOffsetControls();
         addControl(ledCount_, "ledCount", "slider", 3.0f,   512.0f);
         addControl(radius_,   "radius",   "slider", 1.0f,   255.0f);
         LOG_SETUP("[RingLayout] setup ledCount=%u radius=%u\n", ledCount_, radius_);
@@ -46,8 +47,8 @@ public:
             double angle = i * 2.0 * M_PI / ledCount_;
             int32_t xi = (int32_t)std::round(cx + radius_ * std::cos(angle));
             int32_t yi = (int32_t)std::round(cy + radius_ * std::sin(angle));
-            xi = std::max(0, std::min(xi, (int32_t)(dim - 1)));
-            yi = std::max(0, std::min(yi, (int32_t)(dim - 1)));
+            xi = std::max((int32_t)0, std::min(xi, (int32_t)(dim - 1)));
+            yi = std::max((int32_t)0, std::min(yi, (int32_t)(dim - 1)));
             out.set(i, coords_to_index({(uint16_t)xi, (uint16_t)yi, 0}, dim, dim));
         }
     }

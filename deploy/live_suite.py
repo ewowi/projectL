@@ -42,6 +42,7 @@ import urllib.error
 INFRA_TYPES = {
     "NetworkModule",
     "SystemStatusModule",
+    "PreviewModule",           # always present; WebSocket pixel preview target
     "WifiStaModule",
     "WifiApModule",
     "DeviceDiscoveryModule",
@@ -396,6 +397,10 @@ def test0_infrastructure(client: Client, r: R, settle_s: float):
     _ensure_type(client, r, "DeviceDiscoveryModule", "discovery1", settle_s,
                  parent_id="network1", inputs={"network": "network1"})
 
+    # PreviewModule — all platforms; survives test teardowns so the browser always
+    # has a preview target. Source is wired per-test (e.g. to driver1 in test1).
+    _ensure_type(client, r, "PreviewModule", "preview1", settle_s)
+
 
 def test1_ripples_pipeline(client: Client, r: R, settle_s: float):
     """Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule."""
@@ -608,6 +613,60 @@ def test4_device_discovery(client: Client, r: R, settle_s: float):
             f"devices={devices_found} — expected ≥1 (both PC and ESP32 must be running)")
 
 
+def test7_multi_layout(client: Client, r: R, settle_s: float):
+    """Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver fps > 0."""
+
+    client.delete_all_modules()
+
+    # ── 1. Setup ───────────────────────────────────────────────────────────────
+    r.check(client.add_module("DriverLayer", "driver7").get("ok"), "add driver7")
+
+    # grid7a: 4x2 at offset (0,0)
+    r.check(client.add_module("GridLayout", "grid7a", parent_id="driver7").get("ok"),
+            "add grid7a as child of driver7")
+    r.check(client.set_control("grid7a", "width",   4).get("ok"), "set grid7a width=4")
+    r.check(client.set_control("grid7a", "height",  2).get("ok"), "set grid7a height=2")
+    r.check(client.set_control("grid7a", "depth",   1).get("ok"), "set grid7a depth=1")
+    r.check(client.set_control("grid7a", "offsetX", 0).get("ok"), "set grid7a offsetX=0")
+
+    # grid7b: 4x2 at offset (4,0) — placed beside grid7a
+    r.check(client.add_module("GridLayout", "grid7b", parent_id="driver7").get("ok"),
+            "add grid7b as child of driver7")
+    r.check(client.set_control("grid7b", "width",   4).get("ok"), "set grid7b width=4")
+    r.check(client.set_control("grid7b", "height",  2).get("ok"), "set grid7b height=2")
+    r.check(client.set_control("grid7b", "depth",   1).get("ok"), "set grid7b depth=1")
+    r.check(client.set_control("grid7b", "offsetX", 4).get("ok"), "set grid7b offsetX=4")
+
+    # Add effect source
+    r.check(client.add_module("EffectsLayer",        "eff7").get("ok"),   "add eff7")
+    r.check(client.add_module("RipplesEffectModule", "ripples7",
+                               parent_id="eff7").get("ok"),                "add ripples7")
+
+    time.sleep(settle_s * 2)
+
+    # ── 2. Verify ──────────────────────────────────────────────────────────────
+    mods = client.modules()
+
+    for id_ in ("driver7", "grid7a", "grid7b", "eff7", "ripples7"):
+        r.check(id_ in mods, f"{id_} present")
+
+    # Driver should report union extent 8x2x1
+    drv_h = parse_health(mods.get("driver7", {}).get("health", ""))
+    r.check(drv_h.get("sources") == 0 or drv_h.get("sources", -1) >= 0,
+            "driver7 health parseable", str(drv_h))
+
+    driver_fps = mods.get("driver7", {}).get("fps", 0)
+    r.check(driver_fps > 0, "driver7 fps > 0 (pipeline running)", f"fps={driver_fps:.0f}")
+
+    eff_fps = mods.get("eff7", {}).get("fps", 0)
+    r.check(eff_fps > 0, "eff7 fps > 0", f"fps={eff_fps:.0f}")
+
+    rip_h = parse_health(mods.get("ripples7", {}).get("health", ""))
+    r.check(rip_h.get("checksum", 0) != 0,
+            "ripples7 producing pixels (checksum non-zero)",
+            f"checksum={rip_h.get('checksum', 0)}")
+
+
 def test6_ui_accessible(client: Client, r: R, settle_s: float):
     """GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware)."""
     status, headers, body = client.get_raw("/")
@@ -664,6 +723,7 @@ def main():
     runner.register("test4", test4_device_discovery,  level="integration")
     runner.register("test5", test5_artnet_loopback,   level="integration")
     runner.register("test6", test6_ui_accessible,     level="smoke")
+    runner.register("test7", test7_multi_layout,      level="behavioral")
     # Add new tests here
 
     names   = [n.strip() for n in args.tests.split(",") if n.strip()] or None

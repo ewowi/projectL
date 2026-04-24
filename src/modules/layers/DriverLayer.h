@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <atomic>
 #include <cstdlib>
 #include <cstdio>
@@ -15,23 +16,18 @@
 // DriverLayer — blends all registered EffectsLayers into a physical buffer and
 // exposes it to driver modules (ArtNet, FastLED, Preview).
 //
-// Sprint 3 redesign: per-physical-LED loop replaces the old two-pass approach.
+// Physical buffer: indexed by physical LED strip position (0..physCount-1).
+// For non-rectangular layouts the physical buffer is sparse: physCount < w*h*d.
+// pixelBuf() reports physCount (not w*h*d) so callers do not overread.
+// physicalMap() exposes the physmap so PreviewModule can reverse-map to a virtual
+// grid frame (correct shape in WebGL) without any extra buffer in DriverLayer.
 //
-//   Static modifier chain (isStatic() == true for all modifiers in a layer):
-//     buildPerLayerMaps_() bakes a PhysMap[p] -> layer-buffer-index table at setup.
-//     loop() does one table lookup per physical LED per layer. Zero modifier cost.
+// Multi-layout: onChildrenReady() merges PhysMaps from ALL Layout children.
+// Each layout's virtual indices are offset-shifted into the shared canvas.
+// Union bounding box: W = max(layout.offsetX + lw) across all layouts.
 //
-//   Dynamic modifier chain (any modifier returns isStatic() == false):
-//     No baked table. loop() calls computeLayerIdx_() per pixel per frame, which
-//     walks the modifier chain via EffectsLayer::applyModifiers().
-//
-// PhysMap: built by the first Layout child in onChildrenReady(). Union of all Layout
-// extents sets the virtual canvas size. Multi-layout PhysMap merge is backlogged.
-//
-// Buffer: single physical_ buffer (no virtBlend_ — blending now happens per physical
-// LED directly into physical_).
-//
-// PSRAM: physical_ uses ps_malloc() on devices with PSRAM, malloc() otherwise.
+// Static modifier chain: buildPerLayerMaps_() bakes a PhysMap table at setup.
+// Dynamic modifier chain: computeLayerIdx_() is called per pixel per frame.
 
 static constexpr uint8_t kMaxDriverSources = 8;
 
@@ -39,7 +35,6 @@ class DriverLayer : public StatefulModule {
 public:
     DriverLayer() = default;
 
-    // Direct constructor — for backward-compatible use in tests (no Layout children).
     DriverLayer(uint16_t width, uint16_t height, uint16_t depth = 1)
         : width_(width), height_(height), depth_(depth) {}
 
@@ -60,55 +55,74 @@ public:
     void setup() override {
         ready_.store(nullptr);
         mapsBuilt_ = false;
-        allocate_();          // allocates physical_, calls notifySources_()
-        // Per-layer maps are built lazily on first loop() call so that
-        // sources have a chance to call setup() and initialise their controls
-        // (e.g. startX_ from pendingProps_) before we bake offsets.
+        allocate_();
         LOG_SETUP("[%s] setup %ux%ux%u with %u source(s)%s\n",
                   name(), width_, height_, depth_, sourceCount_,
                   pal::total_psram_kb() > 0 ? " (PSRAM)" : "");
     }
 
-    // Called after all Layout children have been set up.
-    // Recomputes union dims, rebuilds the base PhysMap, notifies sources, then
-    // rebuilds per-layer maps (sources now have their final modifier-adjusted dims).
     void onChildrenReady() override {
+        // Pass 1: union bounding box (offset + local extent) and total physical count.
+        uint32_t W = 0, H = 0, D = 0, totalPhys = 0;
         bool found = false;
-        uint16_t w = 0, h = 0, d = 0;
-        Layout* firstLayout = nullptr;
         for (uint8_t i = 0; i < childCount_; ++i) {
             if (strcmp(children_[i]->category(), "layout") != 0) continue;
             auto* layout = static_cast<Layout*>(children_[i]);
-            if (!firstLayout) firstLayout = layout;
             uint16_t lw, lh, ld;
             layout->extent(lw, lh, ld);
-            if (lw > w) w = lw;
-            if (lh > h) h = lh;
-            if (ld > d) d = ld;
+            W = std::max(W, (uint32_t)layout->offsetX() + lw);
+            H = std::max(H, (uint32_t)layout->offsetY() + lh);
+            D = std::max(D, (uint32_t)layout->offsetZ() + ld);
+            PhysMap tmp; layout->buildPhysMap(tmp);
+            totalPhys += tmp.physCount();
             found = true;
         }
         if (!found) return;
 
-        // Always rebuild PhysMap: mapping may change without dimension change
-        // (e.g. serpentine toggle keeps same extent but changes strip order).
-        if (firstLayout) firstLayout->buildPhysMap(physMap_);
+        // Pass 2: composed PhysMap with offset-shifted virtual indices.
+        physMap_.resize(totalPhys);
+        uint32_t physOffset = 0;
+        for (uint8_t i = 0; i < childCount_; ++i) {
+            if (strcmp(children_[i]->category(), "layout") != 0) continue;
+            auto* layout = static_cast<Layout*>(children_[i]);
+            uint16_t lw, lh, ld;
+            layout->extent(lw, lh, ld);
+            const uint32_t ox = layout->offsetX();
+            const uint32_t oy = layout->offsetY();
+            const uint32_t oz = layout->offsetZ();
+            PhysMap localMap; layout->buildPhysMap(localMap);
+            for (uint32_t p = 0; p < localMap.physCount(); ++p) {
+                const uint32_t v = localMap.at(p);
+                if (v == PhysMap::NO_VIRT) {
+                    physMap_.set(physOffset + p, PhysMap::NO_VIRT);
+                } else {
+                    Coord3D local = index_to_coords(v, lw, lh);
+                    Coord3D global = {
+                        (uint16_t)(local.x + ox),
+                        (uint16_t)(local.y + oy),
+                        (uint16_t)(local.z + oz)
+                    };
+                    physMap_.set(physOffset + p,
+                                 coords_to_index(global, (uint16_t)W, (uint16_t)H));
+                }
+            }
+            physOffset += localMap.physCount();
+        }
 
+        const uint16_t w = (uint16_t)W, h = (uint16_t)H, d = (uint16_t)D;
         if (w == width_ && h == height_ && d == depth_) {
-            // Dims unchanged; PhysMap rebuilt above. Notify sources so they can
-            // update sub-region dims, then invalidate per-layer maps.
             notifySources_();
             mapsBuilt_ = false;
             return;
         }
         width_ = w; height_ = h; depth_ = d;
-        allocate_(); // calls notifySources_()
-        LOG_SETUP("[%s] onChildrenReady: resized to %ux%ux%u from layouts\n",
-                  name(), width_, height_, depth_);
-        for (uint8_t i = 0; i < childCount_; ++i) {
+        allocate_();
+        LOG_SETUP("[%s] onChildrenReady: %ux%ux%u totalPhys=%u\n",
+                  name(), width_, height_, depth_, totalPhys);
+        for (uint8_t i = 0; i < childCount_; ++i)
             if (strcmp(children_[i]->category(), "layout") == 0)
                 static_cast<Layout*>(children_[i])->setLayoutParent(this);
-        }
-        mapsBuilt_ = false; // will rebuild on next loop() after sources have final dims
+        mapsBuilt_ = false;
     }
 
     void loop() override {
@@ -117,7 +131,6 @@ public:
             buildPerLayerMaps_();
             mapsBuilt_ = true;
         } else {
-            // Rebuild baked maps when any source's modifier chain changed since last build.
             for (uint8_t s = 0; s < sourceCount_; ++s) {
                 if (sources_[s]->modifierGen() != lastModifierGen_[s]) {
                     buildPerLayerMaps_();
@@ -169,11 +182,13 @@ public:
         LOG_SETUP("[%s] teardown\n", name());
     }
 
-    Channel* readyChannel() const { return ready_.load(); }
-
-    uint16_t width()  const { return width_; }
-    uint16_t height() const { return height_; }
-    uint16_t depth()  const { return depth_; }
+    Channel*        readyChannel()  const { return ready_.load(); }
+    uint16_t        width()         const { return width_; }
+    uint16_t        height()        const { return height_; }
+    uint16_t        depth()         const { return depth_; }
+    const PhysMap*  physicalMap()   const override {
+        return physMap_.empty() ? nullptr : &physMap_;
+    }
 
     void healthReport(char* buf, size_t len) const override {
         const uint32_t physKb = physMap_.empty()
@@ -192,13 +207,16 @@ public:
         return physN * sizeof(RGB);
     }
 
+    // Returns physical pixels in strip order (physCount entries, not w*h*d).
+    // For non-rectangular layouts physCount < w*h*d — callers must not overread.
+    // Use physicalMap() + reverse-mapping to reconstruct a virtual-grid frame.
     bool pixelBuf(const uint8_t*& rgb, size_t& len,
                   uint16_t& w, uint16_t& h, uint16_t& d) const override {
         Channel* ch = ready_.load();
         if (!ch || !ch->pixels) return false;
         rgb = reinterpret_cast<const uint8_t*>(ch->pixels);
         w = width_; h = height_; d = depth_;
-        len = (size_t)w * h * d;
+        len = physMap_.empty() ? (size_t)w * h * d : physMap_.physCount();
         return true;
     }
 
@@ -208,18 +226,16 @@ private:
     uint16_t depth_  = 10;
     uint8_t  sourceCount_ = 0;
 
-    EffectsLayer* sources_[kMaxDriverSources]      = {};
+    EffectsLayer* sources_[kMaxDriverSources]         = {};
     PhysMap       perLayerMaps_[kMaxDriverSources];
-    bool          isDynamic_[kMaxDriverSources]    = {};
+    bool          isDynamic_[kMaxDriverSources]       = {};
     uint32_t      lastModifierGen_[kMaxDriverSources] = {};
 
-    Channel       physical_;
-    PhysMap       physMap_;
-    bool          mapsBuilt_ = false;
+    Channel  physical_;
+    PhysMap  physMap_;
+    bool     mapsBuilt_ = false;
     std::atomic<Channel*> ready_{nullptr};
 
-    // Compute the layer-buffer index for physical LED p in source s.
-    // Used for both baking (setup) and dynamic (per-frame) paths.
     uint32_t computeLayerIdx_(uint32_t p, uint8_t s) const {
         const uint32_t v = physMap_.empty() ? p : physMap_.at(p);
         if (v == PhysMap::NO_VIRT) return PhysMap::NO_VIRT;
@@ -246,8 +262,6 @@ private:
         return coords_to_index(local, src->width(), src->height());
     }
 
-    // Build per-layer baked PhysMap tables for static chains; mark dynamic chains.
-    // Called at the end of setup() and onChildrenReady() so sources have final dims.
     void buildPerLayerMaps_() {
         if (sourceCount_ == 0) return;
         const uint32_t physCount = physMap_.empty()
@@ -273,7 +287,7 @@ private:
         const uint32_t virt_npix = (uint32_t)width_ * height_ * depth_;
         const uint32_t phys_npix = physMap_.empty() ? virt_npix : physMap_.physCount();
 
-        physical_.width  = width_; physical_.height = height_; physical_.depth  = depth_;
+        physical_.width  = width_; physical_.height = height_; physical_.depth = depth_;
         physical_.pixels = (RGB*)pal::psram_malloc(phys_npix * sizeof(RGB));
 
         ready_.store(nullptr);

@@ -1,6 +1,6 @@
 {
-  "total": 302,
-  "passed": 302,
+  "total": 305,
+  "passed": 305,
   "failed": 0,
   "cases": [
     {"name": "ArtNetOutModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
@@ -128,6 +128,9 @@
     {"name": "XmasTreeLayout - row 1 maps to three consecutive cells centred in row", "suite": "", "status": "passed"},
     {"name": "XmasTreeLayout - bottom row spans full virtual width", "suite": "", "status": "passed"},
     {"name": "XmasTreeLayout - all virtual indices within grid bounds", "suite": "", "status": "passed"},
+    {"name": "Multi-layout: two offset GridLayouts produce union bounding box", "suite": "", "status": "passed"},
+    {"name": "Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region", "suite": "", "status": "passed"},
+    {"name": "Multi-layout: physMap covers entire union canvas without gaps", "suite": "", "status": "passed"},
     {"name": "Logger - logLevelFromString parses all levels", "suite": "", "status": "passed"},
     {"name": "Logger - logLevelFromString rejects unknown string", "suite": "", "status": "passed"},
     {"name": "Logger - logLevelToString round-trips all levels", "suite": "", "status": "passed"},

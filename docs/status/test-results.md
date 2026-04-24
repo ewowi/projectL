@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**302 total | 302 passed | 0 failed** — *2026-04-24 13:31*
+**305 total | 305 passed | 0 failed** — *2026-04-24 14:20*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 226 | actual module behavior: output, state, counts |
+| `behavioral` | 229 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -166,7 +166,7 @@
 
 ## test_layouts.cpp
 
-✅ **14/14 passed** — `test_layouts.cpp`
+✅ **17/17 passed** — `test_layouts.cpp`
 
 - ✅ `behavioral` RingLayout - extent is (2*radius+1) squared by 1
 - ✅ `behavioral` RingLayout - physCount matches ledCount
@@ -182,6 +182,9 @@
 - ✅ `behavioral` XmasTreeLayout - row 1 maps to three consecutive cells centred in row
 - ✅ `behavioral` XmasTreeLayout - bottom row spans full virtual width
 - ✅ `behavioral` XmasTreeLayout - all virtual indices within grid bounds
+- ✅ `behavioral` Multi-layout: two offset GridLayouts produce union bounding box
+- ✅ `behavioral` Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region
+- ✅ `behavioral` Multi-layout: physMap covers entire union canvas without gaps
 
 ## Logger
 

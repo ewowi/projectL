@@ -1,6 +1,7 @@
 #pragma once
 #include "Module.h"
 #include "Timing.h"
+class PhysMap;  // forward-declared; only pointer used here (full def in PhysMap.h)
 #include "Logger.h"
 #include <ArduinoJson.h>
 #include <cstring>
@@ -361,6 +362,12 @@ public:
     // Override in DriverLayer (blended output) and ProducerModule (declared buffer).
     virtual bool pixelBuf(const uint8_t*& /*rgb*/, size_t& /*len*/,
                           uint16_t& /*w*/, uint16_t& /*h*/, uint16_t& /*d*/) const { return false; }
+
+    // Returns the physical-to-virtual PhysMap when pixels are not in virtual-grid order.
+    // Non-null only when a non-rectangular layout (ring, wheel, tree) is in use.
+    // PreviewModule uses this to reverse-map physical pixels to virtual grid positions
+    // so the browser WebGL renderer sees the correct fixture shape.
+    virtual const PhysMap* physicalMap() const { return nullptr; }
 
     // Pack current pixel output into a binary frame buffer.
     // Format: [0x02][w lo][w hi][h lo][h hi][d lo][d hi][R G B ...]

@@ -19,6 +19,7 @@ public:
     const char* tags() const override { return "🎡💡"; }
 
     void setup() override {
+        addOffsetControls();
         addControl(spokes_,       "spokes",       "slider", 2.0f,  64.0f);
         addControl(ledsPerSpoke_, "ledsPerSpoke", "slider", 1.0f, 128.0f);
         LOG_SETUP("[WheelLayout] setup spokes=%u ledsPerSpoke=%u\n", spokes_, ledsPerSpoke_);
@@ -47,8 +48,8 @@ public:
             for (uint32_t p = 1; p <= ledsPerSpoke_; ++p) {
                 int32_t xi = (int32_t)std::round(cx + p * std::cos(angle));
                 int32_t yi = (int32_t)std::round(cy + p * std::sin(angle));
-                xi = std::max(0, std::min(xi, (int32_t)(dim - 1)));
-                yi = std::max(0, std::min(yi, (int32_t)(dim - 1)));
+                xi = std::max((int32_t)0, std::min(xi, (int32_t)(dim - 1)));
+                yi = std::max((int32_t)0, std::min(yi, (int32_t)(dim - 1)));
                 out.set(phys++, coords_to_index({(uint16_t)xi, (uint16_t)yi, 0}, dim, dim));
             }
         }

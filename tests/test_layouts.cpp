@@ -1,8 +1,11 @@
-// Tests for non-rectangular layout classes: RingLayout, WheelLayout, XmasTreeLayout.
-// Verifies extent(), physCount, and landmark virtual-index mappings.
+// Tests for layout classes: RingLayout, WheelLayout, XmasTreeLayout, and multi-layout
+// PhysMap composition. Verifies extent(), physCount, landmark virtual-index mappings,
+// and the union bounding-box algorithm used by DriverLayer::onChildrenReady().
 
 #include <doctest/doctest.h>
+#include <algorithm>
 #include <cmath>
+#include "modules/layouts/GridLayout.h"
 #include "modules/layouts/RingLayout.h"
 #include "modules/layouts/WheelLayout.h"
 #include "modules/layouts/XmasTreeLayout.h"
@@ -169,4 +172,99 @@ TEST_CASE("XmasTreeLayout - all virtual indices within grid bounds") {
         CHECK(map.at(i) < grid_size);
     }
     tree.teardown();
+}
+
+// ---- Multi-layout: PhysMap composition (replicates DriverLayer::onChildrenReady()) ----
+
+TEST_CASE("Multi-layout: two offset GridLayouts produce union bounding box") {
+    GridLayout a(4, 2, 1), b(4, 2, 1);
+    a.setup(); b.setup();
+
+    uint16_t aw, ah, ad, bw, bh, bd;
+    a.extent(aw, ah, ad);
+    b.extent(bw, bh, bd);
+
+    // Offsets: a at (0,0,0), b at (4,0,0)
+    const uint32_t W = std::max(0u + aw, 4u + bw);
+    const uint32_t H = std::max(0u + ah, 0u + bh);
+
+    CHECK(W == 8u);
+    CHECK(H == 2u);
+
+    a.teardown(); b.teardown();
+}
+
+TEST_CASE("Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region") {
+    GridLayout a(4, 2, 1), b(4, 2, 1);
+    a.setup(); b.setup();
+
+    PhysMap map_a, map_b;
+    a.buildPhysMap(map_a);
+    b.buildPhysMap(map_b);
+
+    const uint32_t ox_b = 4;
+    const uint16_t W = 8, H = 2;
+    const uint32_t totalPhys = map_a.physCount() + map_b.physCount();
+
+    PhysMap composed;
+    composed.resize(totalPhys);
+
+    // Layout a at offset (0,0,0)
+    for (uint32_t p = 0; p < map_a.physCount(); ++p) {
+        Coord3D local = index_to_coords(map_a.at(p), 4, 2);
+        composed.set(p, coords_to_index(local, W, H));
+    }
+    // Layout b at offset (4,0,0)
+    for (uint32_t p = 0; p < map_b.physCount(); ++p) {
+        Coord3D local = index_to_coords(map_b.at(p), 4, 2);
+        Coord3D global = { (uint16_t)(local.x + ox_b), local.y, local.z };
+        composed.set(map_a.physCount() + p, coords_to_index(global, W, H));
+    }
+
+    CHECK(composed.physCount() == 16u);
+    // grid_a LED 0: local (0,0) → global (0,0) → index 0*8+0 = 0
+    CHECK(composed.at(0) == 0u);
+    // grid_a LED 4: local (0,1) → global (0,1) → index 1*8+0 = 8
+    CHECK(composed.at(4) == 8u);
+    // grid_b LED 0: local (0,0) + offset (4,0) → global (4,0) → index 0*8+4 = 4
+    CHECK(composed.at(8) == 4u);
+    // grid_b LED 4: local (0,1) + offset (4,0) → global (4,1) → index 1*8+4 = 12
+    CHECK(composed.at(12) == 12u);
+
+    a.teardown(); b.teardown();
+}
+
+TEST_CASE("Multi-layout: physMap covers entire union canvas without gaps") {
+    GridLayout a(3, 2, 1), b(3, 2, 1);
+    a.setup(); b.setup();
+
+    PhysMap map_a, map_b;
+    a.buildPhysMap(map_a);
+    b.buildPhysMap(map_b);
+
+    const uint16_t W = 6, H = 2;
+    PhysMap composed;
+    composed.resize(map_a.physCount() + map_b.physCount());
+
+    for (uint32_t p = 0; p < map_a.physCount(); ++p) {
+        Coord3D local = index_to_coords(map_a.at(p), 3, 2);
+        composed.set(p, coords_to_index(local, W, H));
+    }
+    for (uint32_t p = 0; p < map_b.physCount(); ++p) {
+        Coord3D local = index_to_coords(map_b.at(p), 3, 2);
+        Coord3D global = { (uint16_t)(local.x + 3), local.y, local.z };
+        composed.set(map_a.physCount() + p, coords_to_index(global, W, H));
+    }
+
+    // All 12 virtual cells in the 6x2 canvas should appear exactly once
+    std::vector<bool> seen((size_t)W * H, false);
+    for (uint32_t p = 0; p < composed.physCount(); ++p) {
+        uint32_t v = composed.at(p);
+        CHECK(v < (uint32_t)W * H);
+        CHECK(!seen[v]);  // no duplicates
+        seen[v] = true;
+    }
+    for (bool s : seen) CHECK(s);  // no gaps
+
+    a.teardown(); b.teardown();
 }

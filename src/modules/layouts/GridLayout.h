@@ -26,7 +26,7 @@ public:
     const char* tags()     const override { return "🚥💡"; }
 
     void setup() override {
-        // Register controls first — addControl() applies any pending prop/state values.
+        addOffsetControls();  // shared offsetX/Y/Z from Layout base
         addControl(width_,      "width",      "slider", 1.0f, 1024.0f);
         addControl(height_,     "height",     "slider", 1.0f, 1024.0f);
         addControl(depth_,      "depth",      "slider", 1.0f,  32.0f);

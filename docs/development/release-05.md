@@ -43,6 +43,7 @@
 | [Sprint 4](#sprint-4) | Non-rectangular layouts (RingLayout, WheelLayout) + 3D point-cloud preview |
 | [Sprint 5](#sprint-5) | Multi-layout installation demo — end-to-end validation of a ring + grid fixture |
 | [Sprint 6](#sprint-6) | Modifier library: `RotateModifier` with angle control, `CheckerboardModifier`, `ScrollModifier`, `TileModifier` |
+| [Sprint 7](#sprint-7) | Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, PreviewModule wiring API |
 
 ---
 
@@ -702,11 +703,44 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 
 ### Result
 
-*To be completed after implementation.*
+**Status: Complete.** All DoD items met.
+
+| DoD item | Status |
+|----------|--------|
+| `Layout` base class: `offsetX_/Y_/Z_` controls + `addOffsetControls()` helper + getters | ✅ All four layout classes call `addOffsetControls()` in `setup()` |
+| `DriverLayer::onChildrenReady()` two-pass union bounding box + offset-shifted PhysMap composition | ✅ Pass 1: union W/H/D; Pass 2: concatenated PhysMap with global virtual indices |
+| `pixelBuf()` returns `physMap_.physCount()` length for non-rectangular layouts (buffer overread fix) | ✅ Previously returned `w*h*d`, risking 11 KB overread for a 60-LED ring on 61x61 virtual grid |
+| `StatefulModule::physicalMap()` virtual (forward-declared, no domain include in core) | ✅ `class PhysMap;` forward declaration; `DriverLayer` overrides to return `&physMap_` |
+| `PreviewModule` reverse-maps sparse layouts via `physicalMap()`: ring/wheel/tree previews correctly | ✅ Memset virtual frame to 0, then `virt[v*3..v*3+2] = rgb[p*3..p*3+2]` for each physical LED |
+| `INFRA_TYPES` includes `PreviewModule`; `test0_infrastructure` ensures it is always present | ✅ Survives `delete_all_modules()` between tests |
+| `test7_multi_layout` live test: two offset GridLayouts under one DriverLayer, fps > 0 | ✅ Registered as `behavioral` level |
+| 3 new unit tests in `test_layouts.cpp`: union bounding box, composed PhysMap routing, no-gap coverage | ✅ |
+| All Sprint 1-4 tests still green | ✅ |
+
+**Test count:** 305/305 unit tests passing (3 new: multi-layout bounding box, PhysMap composition, no-gap coverage). All 8 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev) — 79/79 assertions per device.
+
+**Note:** after adding `PreviewModule` to `INFRA_TYPES`, an accumulated LittleFS state (preview1 saved with `parent_id=driver1` from a prior manual test) blocked `delete_all_modules()` from deleting driver1. Fixed by `flashfs.py` (clean state). Sprint 7 should add protection: `delete_all_modules()` must handle infra modules that are children of non-infra parents.
+
+**Key design change from spec:** the `MappingModule` referred to in Sprint 3's scope was absorbed into `DriverLayer` (Q1:A from Sprint 3 retrospective). The `physicalMap()` virtual on `StatefulModule` uses a forward declaration rather than a full `#include "PhysMap.h"`, keeping the core library free of domain-specific includes.
 
 ### Retrospective
 
-*To be completed after implementation.*
+**What went well:**
+
+- The two-pass algorithm in `onChildrenReady()` is clean: one pass counts total physicals and computes the union bounding box, the second composites the offset-shifted virtual indices into one flat PhysMap. Only one extra `buildPhysMap()` call per layout compared to the single-layout path.
+- `PreviewModule`'s reverse-mapping approach (memset virtual frame black, then scatter physical LED colours into their virtual grid positions) is cache-friendly and keeps DriverLayer at exactly one physical buffer.
+- Forward-declaring `PhysMap` in `StatefulModule.h` decouples the core from the lights domain: headers that don't call PhysMap methods never pay for the include.
+
+**What was tricky:**
+
+- The buffer overread bug (ring: 60 pixels allocated, 3721 returned as `len`) was latent since Sprint 4 but only discovered during Sprint 5 scoping. The fix required tracking two separate sizes: `physMap_.physCount()` for the allocation and the wire frame, and `w*h*d` for the virtual canvas reported in the header.
+- Placing `PreviewModule` in `INFRA_TYPES` prevents it from being deleted between tests, but also prevents re-wiring it to a new DriverLayer mid-suite. This is acceptable for Sprint 5: the module is always present as a WebSocket target; wiring it to a specific pipeline is a Sprint 7 concern (dedicated PreviewModule API endpoint).
+
+**Seeds for Sprint 6 (modifier library) and Sprint 7 (hotpath + memory):**
+
+- `RotateModifier` is the natural next modifier: static at speed=0 (bakes into PhysMap), dynamic otherwise (per-pixel per-frame). Sprint 6's full `ScrollModifier` finishes what Sprint 3's reference implementation started.
+- Sprint 7 should audit the single-buffer constraint end-to-end: EffectsLayer currently double-buffers (ping/pong `buffers_[2]`); reducing to one buffer with a mutex is the Sprint 7 goal. DriverLayer already has one physical buffer.
+- The forward declaration of `PhysMap` in `StatefulModule.h` is the first step toward library-level domain separation. Sprint 7 should audit all other domain-specific includes in `src/core/` and enforce the rule via a CI check or documentation convention.
 
 ---
 
@@ -762,6 +796,57 @@ Control: `repeats` per axis. Expands the layer buffer dim to `region_dim / repea
 *To be completed after implementation.*
 
 ---
+
+---
+
+## Sprint 7 — Hotpath and Memory Optimisations {#sprint-7}
+
+### Scope
+
+**Goal:** reduce per-frame memory footprint to its theoretical minimum: each `EffectsLayer` owns exactly one virtual buffer; `DriverLayer` owns exactly one physical buffer. No intermediate copies or duplicate allocations anywhere in the pixel pipeline.
+
+**Why now:** Sprints 2-5 established the virtual/physical split and confirmed that the pipeline is correct. Before adding more layout types or modifiers that multiply buffer counts, this sprint locks in the memory model so future work cannot accidentally re-introduce extra copies.
+
+---
+
+#### Part A — `EffectsLayer` single buffer
+
+Current design: `EffectsLayer` double-buffers (`buffers_[2]` ping/pong, toggled atomically on `publish()`). This was the safe concurrency choice in Sprint 2. With one buffer:
+
+- Effects write directly into the single buffer.
+- `DriverLayer::loop()` reads via `readyChannel()` while effects are potentially mid-write. A lightweight mutex (or the existing binary semaphore from dual-core dispatch) guards the read/write window.
+- `publish()` becomes a no-op (or signals the semaphore); `readyChannel()` always returns the single buffer pointer.
+
+Measure frame-time impact on ESP32-S3-N16R8 before and after. Accept the change only if frame time stays within 5% of the Sprint 3 baseline.
+
+---
+
+#### Part B — Audit core library for domain-specific includes
+
+`StatefulModule.h` currently uses `class PhysMap;` forward declaration (introduced in Sprint 5). Extend this audit to all files in `src/core/`:
+
+- No `src/core/*.h` file should `#include` anything from `src/modules/` or domain-specific types from `src/modules/layers/`.
+- `PhysMap.h` itself is borderline: it is a data structure used exclusively by the lighting pipeline. Evaluate whether it belongs in `src/core/` or `src/modules/layers/`.
+- Establish a CI lint step (or a documented convention checked in code review) that flags new domain-specific includes in `src/core/`.
+
+This is the "projectMM as a library" check: the core runtime should be compilable and testable with zero knowledge of LED strips, PhysMaps, or pixel buffers.
+
+---
+
+#### Part C — PreviewModule wiring API
+
+`PreviewModule` is always present after Sprint 5 (in `INFRA_TYPES`) but cannot be re-wired to a new DriverLayer without deleting and re-creating it. Add a `PATCH /api/modules/<id>` endpoint (or reuse `POST /api/modules` with `inputs` to update an existing module's inputs) so the live suite can wire `preview1` to whichever DriverLayer is active in each test.
+
+---
+
+**Definition of Done:**
+
+- `EffectsLayer` uses one buffer; `readyChannel()` returns the single buffer with appropriate synchronisation; frame time on ESP32-S3-N16R8 at 16x16x1 within 5% of Sprint 3 baseline
+- All `src/core/*.h` files have no domain-specific includes; audit documented in a brief note in `architecture.md`
+- `PATCH /api/modules/<id>` updates inputs on an existing module; `test0_infrastructure` wires `preview1` to the test pipeline's DriverLayer
+- All Sprint 1-6 tests still green
+
+**Complexity estimate: Medium (3-4 days).** The buffer change is the risky part; the API extension and audit are lower risk.
 
 ## Deferred to Release 6
 

@@ -21,6 +21,7 @@ public:
     const char* tags() const override { return "🎄💡"; }
 
     void setup() override {
+        addOffsetControls();
         addControl(height_, "height", "slider", 2.0f, 32.0f);
         LOG_SETUP("[XmasTreeLayout] setup height=%u totalLeds=%u\n",
                   height_, height_ * height_);

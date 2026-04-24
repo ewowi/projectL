@@ -3,6 +3,7 @@
 #include <cstring>
 #include <vector>
 #include "core/StatefulModule.h"
+#include "core/PhysMap.h"
 #include "core/Logger.h"
 
 // PreviewModule — owns the WebSocket pixel preview for a wired source module.
@@ -55,15 +56,32 @@ public:
         // not a filter; mismatched state files would otherwise silently suppress preview.
         lastSW_ = sw; lastSH_ = sh; lastSD_ = sd;
 
-        snapBuf_.resize(7 + len * 3);
+        snapBuf_.resize(7 + (size_t)sw * sh * sd * 3);
         snapBuf_[0] = 0x02;
         snapBuf_[1] = (uint8_t)(sw & 0xFF); snapBuf_[2] = (uint8_t)(sw >> 8);
         snapBuf_[3] = (uint8_t)(sh & 0xFF); snapBuf_[4] = (uint8_t)(sh >> 8);
         snapBuf_[5] = (uint8_t)(sd & 0xFF); snapBuf_[6] = (uint8_t)(sd >> 8);
-        memcpy(snapBuf_.data() + 7, rgb, len * 3);
+
+        const PhysMap* physmap = source_->physicalMap();
+        if (physmap && !physmap->empty()) {
+            // Sparse layout: physical buffer is strip-ordered, not virtual-grid-ordered.
+            // Reverse-map each physical LED into the virtual grid frame so the WebGL
+            // renderer sees the correct fixture shape (ring, wheel, tree, etc.).
+            uint8_t* virt = snapBuf_.data() + 7;
+            memset(virt, 0, (size_t)sw * sh * sd * 3);
+            const uint32_t virtSize = (uint32_t)sw * sh * sd;
+            for (uint32_t p = 0; p < len; ++p) {
+                const uint32_t v = physmap->at(p);
+                if (v == PhysMap::NO_VIRT || v >= virtSize) continue;
+                virt[v * 3]     = rgb[p * 3];
+                virt[v * 3 + 1] = rgb[p * 3 + 1];
+                virt[v * 3 + 2] = rgb[p * 3 + 2];
+            }
+        } else {
+            memcpy(snapBuf_.data() + 7, rgb, len * 3);
+        }
         valid_ = true;
 
-        // Byte-sum checksum matches Channel::checksum() for test compatibility.
         lastChecksum_ = 0;
         for (size_t i = 7; i < snapBuf_.size(); ++i) lastChecksum_ += snapBuf_[i];
 

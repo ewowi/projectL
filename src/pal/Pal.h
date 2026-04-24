@@ -8,6 +8,7 @@
 //
 // All platform-specific calls route through pal:: so modules have zero #ifdef.
 
+#include "core/BuildInfo.h"  // fallback defines for APP_VERSION, BUILD_TARGET, BUILD_DATE, BUILD_TIME
 #include <cstdint>
 #include <cstdlib>
 #include <cstdio>

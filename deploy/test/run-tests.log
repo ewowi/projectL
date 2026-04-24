@@ -50,7 +50,7 @@
 [DriverLayer] teardown
 [SineEffect] teardown
 [EffectsLayer] teardown
-[ArtNetIn] teardown packets_rx=4
+[ArtNetIn] teardown packets_rx=5
 [EffectsLayer] teardown
 [EffectsLayer] setup 4x4x1 (region 4x4x1)
 [SineEffect] setup freq=1 amp=255
@@ -302,21 +302,19 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from test_debounce_tmp.json
 [ModuleManager] no pipeline found — creating default
-[ModuleManager] state state/grid1.json -> {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json -> {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"dbt1","type":"SineEffectModule","core":1,"props":{"frequency":1,"amplitud[SineEffect] setup freq=1 amp=1
 [DriverLayer] setup 10x10x10 with 1 source(s)
 [GridLayout] setup 127x146x1 serpentine=0
-[DriverLayer] onChildrenReady: resized to 127x146x1 from layouts
+[DriverLayer] onChildrenReady: 127x146x1 totalPhys=18542
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
 [RipplesEffect] setup speed=50 interval=128
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
 [PreviewModule] setup 16x16x1
 [ModuleManager] state state/dbt1.json <- {"frequency":7,"amplitude":1}
-[ModuleManager] state state/grid1.json <- {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json <- {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"dbt1","type":"SineEffectModule","core":1,"props":{"frequency":1,"amplitud[SineEffect] teardown
@@ -326,8 +324,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [EffectsLayer] teardown
 [PreviewModule] teardown
 [ModuleManager] state state/dbt1.json <- {"frequency":7,"amplitude":1}
-[ModuleManager] state state/grid1.json <- {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json <- {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"dbt1","type":"SineEffectModule","core":1,"props":{"frequency":1,"amplitud[ModuleManager] first boot — loading from tests/test_modules.json
@@ -790,12 +787,12 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [DriverLayer] teardown
 [DriverLayer] setup 10x10x10 with 0 source(s)
 [GridLayout] setup 4x6x2 serpentine=0
-[DriverLayer] onChildrenReady: resized to 4x6x2 from layouts
+[DriverLayer] onChildrenReady: 4x6x2 totalPhys=48
 [GridLayout] teardown
 [DriverLayer] teardown
 [DriverLayer] setup 8x8x1 with 0 source(s)
 [GridLayout] setup 3x3x1 serpentine=0
-[DriverLayer] onChildrenReady: resized to 3x3x1 from layouts
+[DriverLayer] onChildrenReady: 3x3x1 totalPhys=9
 [GridLayout] teardown
 [DriverLayer] teardown
 [EffectsLayer] setup 5x6x1 (region 5x6x1)
@@ -813,7 +810,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [DriverLayer] setup 8x8x1 with 1 source(s)
 [GridLayout] setup 4x4x1 serpentine=0
 [EffectsLayer] setup 4x4x1 (region 4x4x1)
-[DriverLayer] onChildrenReady: resized to 4x4x1 from layouts
+[DriverLayer] onChildrenReady: 4x4x1 totalPhys=16
 [EffectsLayer] teardown
 [GridLayout] teardown
 [DriverLayer] teardown
@@ -895,6 +892,18 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [XmasTreeLayout] teardown
 [XmasTreeLayout] setup height=8 totalLeds=64
 [XmasTreeLayout] teardown
+[GridLayout] setup 4x2x1 serpentine=0
+[GridLayout] setup 4x2x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] teardown
+[GridLayout] setup 4x2x1 serpentine=0
+[GridLayout] setup 4x2x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] teardown
+[GridLayout] setup 3x2x1 serpentine=0
+[GridLayout] setup 3x2x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] teardown
 should appear
 hello world
 null push fn test
@@ -1025,13 +1034,12 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [ModuleManager] state state/pv1.json <- {"width":4,"height":4,"depth":1,"logEveryN":9999}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":0,"props":{"width":4,"height":4},"inputs[ModuleManager] neither /dev/null nor nonexistent_legacy.json found
 [ModuleManager] no pipeline found — creating default
-[ModuleManager] state state/grid1.json -> {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json -> {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":[DriverLayer] setup 10x10x10 with 1 source(s)
 [GridLayout] setup 127x146x1 serpentine=0
-[DriverLayer] onChildrenReady: resized to 127x146x1 from layouts
+[DriverLayer] onChildrenReady: 127x146x1 totalPhys=18542
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
 [RipplesEffect] setup speed=50 interval=128
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
@@ -1042,8 +1050,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [RipplesEffect] teardown
 [EffectsLayer] teardown
 [PreviewModule] teardown
-[ModuleManager] state state/grid1.json <- {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json <- {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":[ModuleManager] first boot — loading from test_mm_config_tmp.json
@@ -1065,13 +1072,12 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [ModuleManager] state state/s1.json <- {"frequency":2,"amplitude":0}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":0,"props":{"width":4,"height":4},"inputs[ModuleManager] neither /dev/null nor nonexistent_legacy.json found
 [ModuleManager] no pipeline found — creating default
-[ModuleManager] state state/grid1.json -> {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json -> {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":[DriverLayer] setup 10x10x10 with 1 source(s)
 [GridLayout] setup 127x146x1 serpentine=0
-[DriverLayer] onChildrenReady: resized to 127x146x1 from layouts
+[DriverLayer] onChildrenReady: 127x146x1 totalPhys=18542
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
 [RipplesEffect] setup speed=50 interval=128
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
@@ -1082,8 +1088,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [RipplesEffect] teardown
 [EffectsLayer] teardown
 [PreviewModule] teardown
-[ModuleManager] state state/grid1.json <- {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json <- {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":[ModuleManager] first boot — loading from test_mm_config_tmp.json
@@ -1220,13 +1225,12 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [EffectsLayer] teardown
 [ModuleManager] state /dev/null <- {"modules":[{"id":"root1","type":"EffectsLayer","core":0,"props":{"width":4,"height":4},"inp[ModuleManager] neither /dev/null nor /dev/null found
 [ModuleManager] no pipeline found — creating default
-[ModuleManager] state state/grid1.json -> {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json -> {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":[DriverLayer] setup 10x10x10 with 1 source(s)
 [GridLayout] setup 127x146x1 serpentine=0
-[DriverLayer] onChildrenReady: resized to 127x146x1 from layouts
+[DriverLayer] onChildrenReady: 127x146x1 totalPhys=18542
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
 [RipplesEffect] setup speed=50 interval=128
 [EffectsLayer] setup 127x146x1 (region 127x146x1)
@@ -1236,8 +1240,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [RipplesEffect] teardown
 [EffectsLayer] teardown
 [PreviewModule] teardown
-[ModuleManager] state state/grid1.json <- {"width":127,"height":146,"depth":1,"serpentine":false}
-[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[ModuleManager] state state/grid1.json <- {"offsetX":0,"offsetY":0,"offsetZ":0,"width":127,"height":146,"depth":1,"serpentine":[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128,"enabled":false}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"driver1","type":"DriverLayer","core":1,"props":null,"inputs":null},{"id":[ModuleManager] first boot — loading from /tmp/mm_test_has_pipeline.json
@@ -1277,7 +1280,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [SineEffect] setup freq=1 amp=255
 [GridLayout] setup 4x4x1 serpentine=0
 [DriverLayer] setup 10x10x10 with 1 source(s)
-[DriverLayer] onChildrenReady: resized to 4x4x1 from layouts
+[DriverLayer] onChildrenReady: 4x4x1 totalPhys=16
 [SineEffect] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
@@ -1289,7 +1292,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [SineEffect] setup freq=1 amp=255
 [GridLayout] setup 4x2x1 serpentine=0
 [DriverLayer] setup 10x10x10 with 1 source(s)
-[DriverLayer] onChildrenReady: resized to 4x2x1 from layouts
+[DriverLayer] onChildrenReady: 4x2x1 totalPhys=8
 [SineEffect] teardown
 [EffectsLayer] teardown
 [GridLayout] teardown
@@ -1510,67 +1513,6 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [PreviewModule] tick 17500 checksum=381100
 [PreviewModule] tick 17600 checksum=381100
 [PreviewModule] tick 17700 checksum=381200
-[PreviewModule] tick 17800 checksum=380900
-[PreviewModule] tick 17900 checksum=381200
-[PreviewModule] tick 18000 checksum=381100
-[PreviewModule] tick 18100 checksum=381100
-[PreviewModule] tick 18200 checksum=380900
-[PreviewModule] tick 18300 checksum=381100
-[PreviewModule] tick 18400 checksum=381200
-[PreviewModule] tick 18500 checksum=381000
-[PreviewModule] tick 18600 checksum=381300
-[PreviewModule] tick 18700 checksum=381100
-[PreviewModule] tick 18800 checksum=380900
-[PreviewModule] tick 18900 checksum=381200
-[PreviewModule] tick 19000 checksum=380900
-[PreviewModule] tick 19100 checksum=381000
-[PreviewModule] tick 19200 checksum=381100
-[PreviewModule] tick 19300 checksum=381000
-[PreviewModule] tick 19400 checksum=380900
-[PreviewModule] tick 19500 checksum=380900
-[PreviewModule] tick 19600 checksum=381100
-[PreviewModule] tick 19700 checksum=380900
-[PreviewModule] tick 19800 checksum=380700
-[PreviewModule] tick 19900 checksum=381100
-[PreviewModule] tick 20000 checksum=380900
-[PreviewModule] tick 20100 checksum=380800
-[PreviewModule] tick 20200 checksum=381100
-[PreviewModule] tick 20300 checksum=381100
-[PreviewModule] tick 20400 checksum=381200
-[PreviewModule] tick 20500 checksum=381100
-[PreviewModule] tick 20600 checksum=380900
-[PreviewModule] tick 20700 checksum=381000
-[PreviewModule] tick 20800 checksum=381000
-[PreviewModule] tick 20900 checksum=381100
-[PreviewModule] tick 21000 checksum=380900
-[PreviewModule] tick 21100 checksum=381100
-[PreviewModule] tick 21200 checksum=380900
-[PreviewModule] tick 21300 checksum=381100
-[PreviewModule] tick 21400 checksum=381100
-[PreviewModule] tick 21500 checksum=381100
-[PreviewModule] tick 21600 checksum=380800
-[PreviewModule] tick 21700 checksum=381000
-[PreviewModule] tick 21800 checksum=380700
-[PreviewModule] tick 21900 checksum=381000
-[PreviewModule] tick 22000 checksum=380900
-[PreviewModule] tick 22100 checksum=381000
-[PreviewModule] tick 22200 checksum=381100
-[PreviewModule] tick 22300 checksum=380900
-[PreviewModule] tick 22400 checksum=381200
-[PreviewModule] tick 22500 checksum=380900
-[PreviewModule] tick 22600 checksum=381100
-[PreviewModule] tick 22700 checksum=381100
-[PreviewModule] tick 22800 checksum=380900
-[PreviewModule] tick 22900 checksum=381100
-[PreviewModule] tick 23000 checksum=381100
-[PreviewModule] tick 23100 checksum=380800
-[PreviewModule] tick 23200 checksum=381100
-[PreviewModule] tick 23300 checksum=381000
-[PreviewModule] tick 23400 checksum=381100
-[PreviewModule] tick 23500 checksum=381000
-[PreviewModule] tick 23600 checksum=380900
-[PreviewModule] tick 23700 checksum=381000
-[PreviewModule] tick 23800 checksum=380900
 [SineEffect] teardown
 [EffectsLayer] teardown
 [EffectsLayer] teardown
@@ -1945,10 +1887,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
-[doctest] test cases:  302 |  302 passed | 0 failed | 0 skipped
-[doctest] assertions: 1516 | 1516 passed | 0 failed |
+[doctest] test cases:  305 |  305 passed | 0 failed | 0 skipped
+[doctest] assertions: 1559 | 1559 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote deploy/test/test-results.json (302 total, 302 passed, 0 failed)
-[doctest] test cases:  302 | 302 passed | 0 failed | 0 skipped
-[doctest] assertions: 1516 | 1516 passed | 0 failed |
+[JsonReporter] wrote deploy/test/test-results.json (305 total, 305 passed, 0 failed)
+[doctest] test cases:  305 | 305 passed | 0 failed | 0 skipped
+[doctest] assertions: 1559 | 1559 passed | 0 failed |
 [doctest] Status: SUCCESS!
