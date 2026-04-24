@@ -12,9 +12,11 @@ credentials into a LittleFS image and flash to devices.
 If called with no args, prints current credentials (same as --show).
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, json
+import argparse
+import json
 from pathlib import Path
 
 WIFI_FILE = Path("data/state/sta1.json")
@@ -60,8 +62,8 @@ def main():
     print(f"  wrote {WIFI_FILE}")
     print(f"  ssid:     {existing.get('ssid', '(not set)')}")
     print(f"  password: {'*' * len(pw) if pw else '(not set)'}")
-    print(f"  => run deploy/flashfs.py --wifi to bake into LittleFS and flash")
-    print(f"  => data/state/sta1.json is gitignored — credentials stay local")
+    print("  => run deploy/flashfs.py --wifi to bake into LittleFS and flash")
+    print("  => data/state/sta1.json is gitignored — credentials stay local")
     return 0
 
 

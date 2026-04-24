@@ -14,13 +14,17 @@ Behaviour:
     are promoted to firmware:projectmm with last_seen updated.
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, datetime, glob, re, time
-from pathlib import Path
+import argparse
+import datetime
+import glob
+import re
+import time
 
 sys.path.insert(0, ".")
-from deploy._lib import load_devices, save_devices, pio_paths
+from deploy._lib import load_devices, save_devices
 
 
 def discover_ports():

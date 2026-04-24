@@ -9,11 +9,14 @@ Outputs:
   docs/status/test-results.md     human-readable; one section per test source file
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, json, re, subprocess
+import argparse
+import json
+import re
+import subprocess
 from pathlib import Path
-
 
 # Test complexity levels — used as inline badges in test-results.md.
 #   smoke       — verifies only that the code does not crash (lifecycle tests)
@@ -33,9 +36,12 @@ _FORMAT_KEYS      = ("format", "schema", "category is", "startswith",
 
 def classify_test(name: str) -> str:
     n = name.lower()
-    if any(k in n for k in _INTEGRATION_KEYS): return "integration"
-    if any(k in n for k in _SMOKE_KEYS):       return "smoke"
-    if any(k in n for k in _FORMAT_KEYS):       return "format"
+    if any(k in n for k in _INTEGRATION_KEYS):
+        return "integration"
+    if any(k in n for k in _SMOKE_KEYS):
+        return "smoke"
+    if any(k in n for k in _FORMAT_KEYS):
+        return "format"
     return "behavioral"
 
 
@@ -67,7 +73,7 @@ def main():
     log = Path("deploy/test/run-tests.log")
     print(f"==> unit tests -> {log}", file=sys.stderr)
 
-    rc = run_tee([str(tests_bin)], log)
+    run_tee([str(tests_bin)], log)
 
     results_path = Path("deploy/test/test-results.json")
     if not results_path.exists():

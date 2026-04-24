@@ -11,6 +11,31 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang-format
+        run: sudo apt-get install -y clang-format
+
+      - name: Check C++ formatting
+        run: |
+          find src tests -name "*.h" -o -name "*.cpp" \
+            | grep -v "frontend_bundle.h" \
+            | xargs clang-format --dry-run --Werror
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: Check Python style
+        run: ruff check
+
   build:
     name: PC (macOS)
     runs-on: macos-latest

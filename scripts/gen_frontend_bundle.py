@@ -11,7 +11,9 @@ Usage:
     pre:scripts/gen_frontend_bundle.py           # PlatformIO extra_scripts
     # or triggered automatically via CMake custom_command
 """
-import gzip, os, sys
+import gzip
+import os
+import sys
 
 # When run as a PlatformIO pre-script, SCons injects Import/Export into the
 # module globals. __file__ is not defined in that context, so derive REPO_ROOT
@@ -69,6 +71,7 @@ def main():
 // Regenerate: python3 scripts/gen_frontend_bundle.py
 // Sources:    src/frontend/index.html + style.css + app.js
 // Original:   {len(raw)} bytes  Compressed: {len(compressed)} bytes  ({ratio:.0f}%)
+// clang-format off
 
 static const uint8_t FRONTEND_HTML_GZ[] = {{
 {to_c_array(compressed)}

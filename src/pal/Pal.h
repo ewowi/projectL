@@ -8,48 +8,50 @@
 //
 // All platform-specific calls route through pal:: so modules have zero #ifdef.
 
-#include "core/BuildInfo.h"  // fallback defines for APP_VERSION, BUILD_TARGET, BUILD_DATE, BUILD_TIME
 #include <cstdint>
-#include <cstdlib>
 #include <cstdio>
+#include <cstdlib>
+
+#include "core/BuildInfo.h"  // fallback defines for APP_VERSION, BUILD_TARGET, BUILD_DATE, BUILD_TIME
 
 #if defined(ARDUINO)
-#  include <esp_timer.h>
-#  include <esp_heap_caps.h>
-#  include <esp_system.h>
-#  include <esp_chip_info.h>
-#  include <esp_mac.h>
-#  include <LittleFS.h>
-#  include <freertos/FreeRTOS.h>
-#  include <freertos/task.h>
-#  include <freertos/semphr.h>
-#  include <Arduino.h>
-// WiFiUDP.h (and its transitive cbuf.h) must be included before namespace pal
-// opens. If included inside the namespace, NetworkUDP and cbuf land in pal::,
-// breaking ESPAsyncWebServer (expects ::cbuf) and the linker (prebuilt Arduino
-// library exports ::NetworkUDP symbols, not pal::NetworkUDP).
-#  include <WiFi.h>
-#  include <WiFiUDP.h>
+  #include <Arduino.h>
+  #include <LittleFS.h>
+  #include <esp_chip_info.h>
+  #include <esp_heap_caps.h>
+  #include <esp_mac.h>
+  #include <esp_system.h>
+  #include <esp_timer.h>
+  #include <freertos/FreeRTOS.h>
+  #include <freertos/semphr.h>
+  #include <freertos/task.h>
+  // WiFiUDP.h (and its transitive cbuf.h) must be included before namespace pal
+  // opens. If included inside the namespace, NetworkUDP and cbuf land in pal::,
+  // breaking ESPAsyncWebServer (expects ::cbuf) and the linker (prebuilt Arduino
+  // library exports ::NetworkUDP symbols, not pal::NetworkUDP).
+  #include <WiFi.h>
+  #include <WiFiUDP.h>
 #elif defined(IDF_VER)
-#  include <esp_timer.h>
-#  include <esp_heap_caps.h>
-#  include <esp_system.h>
-#  include <esp_chip_info.h>
-#  include <esp_mac.h>
-#  include <esp_flash.h>
-#  include <esp_vfs_littlefs.h>
-#  include <driver/gpio.h>
-#  include <freertos/FreeRTOS.h>
-#  include <freertos/task.h>
-#  include <freertos/semphr.h>
+  #include <driver/gpio.h>
+  #include <esp_chip_info.h>
+  #include <esp_flash.h>
+  #include <esp_heap_caps.h>
+  #include <esp_mac.h>
+  #include <esp_system.h>
+  #include <esp_timer.h>
+  #include <esp_vfs_littlefs.h>
+  #include <freertos/FreeRTOS.h>
+  #include <freertos/semphr.h>
+  #include <freertos/task.h>
 #else
-#  include <chrono>
-#  include <filesystem>
-#  include <sys/socket.h>
-#  include <netinet/in.h>
-#  include <arpa/inet.h>
-#  include <fcntl.h>
-#  include <unistd.h>
+  #include <arpa/inet.h>
+  #include <fcntl.h>
+  #include <netinet/in.h>
+  #include <sys/socket.h>
+  #include <unistd.h>
+
+  #include <chrono>
+  #include <filesystem>
 #endif
 
 #define PAL_XSTR(x) PAL_STR(x)
@@ -62,21 +64,19 @@ namespace pal {
 
 inline int64_t micros() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return esp_timer_get_time();
+  return esp_timer_get_time();
 #else
-    using namespace std::chrono;
-    return duration_cast<std::chrono::microseconds>(
-        std::chrono::steady_clock::now().time_since_epoch()).count();
+  using namespace std::chrono;
+  return duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 #endif
 }
 
 inline uint32_t millis() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return (uint32_t)(esp_timer_get_time() / 1000);
+  return (uint32_t)(esp_timer_get_time() / 1000);
 #else
-    using namespace std::chrono;
-    return (uint32_t)duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now().time_since_epoch()).count();
+  using namespace std::chrono;
+  return (uint32_t)duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
 #endif
 }
 
@@ -86,11 +86,9 @@ inline uint32_t millis() {
 
 inline void* psram_malloc(size_t n) {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0)
-        ? heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT)
-        : malloc(n);
+  return (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0) ? heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) : malloc(n);
 #else
-    return malloc(n);
+  return malloc(n);
 #endif
 }
 
@@ -100,23 +98,24 @@ inline void psram_free(void* p) { free(p); }
 
 inline void gpio_write(int pin, bool value) {
 #if defined(ARDUINO)
-    digitalWrite(pin, value ? HIGH : LOW);
+  digitalWrite(pin, value ? HIGH : LOW);
 #elif defined(IDF_VER)
-    gpio_set_level((gpio_num_t)pin, value ? 1 : 0);
+  gpio_set_level((gpio_num_t)pin, value ? 1 : 0);
 #else
-    (void)pin; (void)value;
+  (void)pin;
+  (void)value;
 #endif
 }
 
 // --- Logging -----------------------------------------------------------------
 // On IDF, printf() routes to UART0 by default — no Serial wrapper needed.
 
-template<typename... Args>
+template <typename... Args>
 inline void log(const char* fmt, Args... args) {
 #if defined(ARDUINO)
-    Serial.printf(fmt, args...);
+  Serial.printf(fmt, args...);
 #else
-    printf(fmt, args...);
+  printf(fmt, args...);
 #endif
 }
 
@@ -126,25 +125,25 @@ inline void log(const char* fmt, Args... args) {
 
 inline float cpu_freq_mhz() {
 #if defined(ARDUINO)
-    return (float)ESP.getCpuFreqMHz();
+  return (float)ESP.getCpuFreqMHz();
 #elif defined(IDF_VER)
-    // CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ is a compile-time constant from sdkconfig.
-#  ifdef CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ
-    return (float)CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ;
-#  else
-    return 0.0f;
-#  endif
+  // CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ is a compile-time constant from sdkconfig.
+  #ifdef CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ
+  return (float)CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ;
+  #else
+  return 0.0f;
+  #endif
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 // portNUM_PROCESSORS is a FreeRTOS constant available on both ARDUINO and IDF.
 inline float cpu_cores() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return (float)portNUM_PROCESSORS;
+  return (float)portNUM_PROCESSORS;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
@@ -152,211 +151,236 @@ inline float cpu_cores() {
 // internally, so the IDF path is identical in behaviour.
 inline float total_heap_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return heap_caps_get_total_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+  return heap_caps_get_total_size(MALLOC_CAP_INTERNAL) / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float free_heap_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+  return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float max_alloc_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024.0f;
+  return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float heap_min_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+  return heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float core_temp() {
 #if defined(ARDUINO)
-    return temperatureRead();
+  return temperatureRead();
 #elif defined(IDF_VER)
-    // IDF 5.x temperature_sensor driver requires stateful init/enable/read/disable.
-    // Implement in a future sprint when migrating to bare IDF.
-    return 0.0f;
+  // IDF 5.x temperature_sensor driver requires stateful init/enable/read/disable.
+  // Implement in a future sprint when migrating to bare IDF.
+  return 0.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float total_psram_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return heap_caps_get_total_size(MALLOC_CAP_SPIRAM) / 1024.0f;
+  return heap_caps_get_total_size(MALLOC_CAP_SPIRAM) / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float free_psram_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024.0f;
+  return heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float flash_size_mb() {
 #if defined(ARDUINO)
-    return ESP.getFlashChipSize() / (1024.0f * 1024.0f);
+  return ESP.getFlashChipSize() / (1024.0f * 1024.0f);
 #elif defined(IDF_VER)
-    uint32_t size = 0;
-    esp_flash_get_size(NULL, &size);
-    return size / (1024.0f * 1024.0f);
+  uint32_t size = 0;
+  esp_flash_get_size(NULL, &size);
+  return size / (1024.0f * 1024.0f);
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float flash_speed_mhz() {
 #if defined(ARDUINO)
-    return ESP.getFlashChipSpeed() / 1000000.0f;
+  return ESP.getFlashChipSpeed() / 1000000.0f;
 #else
-    // Not exposed via IDF public API; query from flash driver if needed.
-    return 0.0f;
+  // Not exposed via IDF public API; query from flash driver if needed.
+  return 0.0f;
 #endif
 }
 
 // sketch_kb / free_sketch_kb are Arduino OTA-partition concepts; no IDF equivalent.
 inline float sketch_kb() {
 #if defined(ARDUINO)
-    return ESP.getSketchSize() / 1024.0f;
+  return ESP.getSketchSize() / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float free_sketch_kb() {
 #if defined(ARDUINO)
-    return ESP.getFreeSketchSpace() / 1024.0f;
+  return ESP.getFreeSketchSpace() / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float fs_total_kb() {
 #if defined(ARDUINO)
-    return LittleFS.totalBytes() / 1024.0f;
+  return LittleFS.totalBytes() / 1024.0f;
 #elif defined(IDF_VER)
-    size_t total = 0, used = 0;
-    esp_littlefs_info("spiffs", &total, &used);
-    return total / 1024.0f;
+  size_t total = 0, used = 0;
+  esp_littlefs_info("spiffs", &total, &used);
+  return total / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float fs_used_kb() {
 #if defined(ARDUINO)
-    return LittleFS.usedBytes() / 1024.0f;
+  return LittleFS.usedBytes() / 1024.0f;
 #elif defined(IDF_VER)
-    size_t total = 0, used = 0;
-    esp_littlefs_info("spiffs", &total, &used);
-    return used / 1024.0f;
+  size_t total = 0, used = 0;
+  esp_littlefs_info("spiffs", &total, &used);
+  return used / 1024.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline float reset_reason() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return (float)esp_reset_reason();
+  return (float)esp_reset_reason();
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline const char* reset_reason_str() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    switch (esp_reset_reason()) {
-        case ESP_RST_POWERON:    return "power-on";
-        case ESP_RST_EXT:        return "ext-pin";
-        case ESP_RST_SW:         return "software";
-        case ESP_RST_PANIC:      return "panic";
-        case ESP_RST_INT_WDT:    return "int-watchdog";
-        case ESP_RST_TASK_WDT:   return "task-watchdog";
-        case ESP_RST_WDT:        return "watchdog";
-        case ESP_RST_DEEPSLEEP:  return "deep-sleep";
-        case ESP_RST_BROWNOUT:   return "brownout";
-        case ESP_RST_SDIO:       return "sdio";
-        case ESP_RST_USB:        return "usb";
-        case ESP_RST_JTAG:       return "jtag";
-        case ESP_RST_EFUSE:      return "efuse";
-        case ESP_RST_PWR_GLITCH: return "pwr-glitch";
-        case ESP_RST_CPU_LOCKUP: return "cpu-lockup";
-        default:                 return "unknown";
-    }
+  switch (esp_reset_reason()) {
+  case ESP_RST_POWERON:
+    return "power-on";
+  case ESP_RST_EXT:
+    return "ext-pin";
+  case ESP_RST_SW:
+    return "software";
+  case ESP_RST_PANIC:
+    return "panic";
+  case ESP_RST_INT_WDT:
+    return "int-watchdog";
+  case ESP_RST_TASK_WDT:
+    return "task-watchdog";
+  case ESP_RST_WDT:
+    return "watchdog";
+  case ESP_RST_DEEPSLEEP:
+    return "deep-sleep";
+  case ESP_RST_BROWNOUT:
+    return "brownout";
+  case ESP_RST_SDIO:
+    return "sdio";
+  case ESP_RST_USB:
+    return "usb";
+  case ESP_RST_JTAG:
+    return "jtag";
+  case ESP_RST_EFUSE:
+    return "efuse";
+  case ESP_RST_PWR_GLITCH:
+    return "pwr-glitch";
+  case ESP_RST_CPU_LOCKUP:
+    return "cpu-lockup";
+  default:
+    return "unknown";
+  }
 #else
-    return "n/a";
+  return "n/a";
 #endif
 }
 
 inline bool is_crash_reset() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    esp_reset_reason_t r = esp_reset_reason();
-    return r == ESP_RST_PANIC    || r == ESP_RST_INT_WDT  ||
-           r == ESP_RST_TASK_WDT || r == ESP_RST_WDT      ||
-           r == ESP_RST_CPU_LOCKUP;
+  esp_reset_reason_t r = esp_reset_reason();
+  return r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT || r == ESP_RST_CPU_LOCKUP;
 #else
-    return false;
+  return false;
 #endif
 }
 
 inline const char* sdk_version() {
 #if defined(ARDUINO)
-    return ESP.getSdkVersion();
+  return ESP.getSdkVersion();
 #elif defined(IDF_VER)
-    return esp_get_idf_version();
+  return esp_get_idf_version();
 #else
-    return "";
+  return "";
 #endif
 }
 
 inline void chip_model(char* buf, size_t len) {
 #if defined(ARDUINO)
-    esp_chip_info_t chip;
-    esp_chip_info(&chip);
-    snprintf(buf, len, "%s Rev %d", ESP.getChipModel(), chip.revision);
+  esp_chip_info_t chip;
+  esp_chip_info(&chip);
+  snprintf(buf, len, "%s Rev %d", ESP.getChipModel(), chip.revision);
 #elif defined(IDF_VER)
-    esp_chip_info_t chip;
-    esp_chip_info(&chip);
-    const char* model;
-    switch (chip.model) {
-        case CHIP_ESP32:   model = "ESP32";    break;
-        case CHIP_ESP32S2: model = "ESP32-S2"; break;
-        case CHIP_ESP32S3: model = "ESP32-S3"; break;
-        case CHIP_ESP32C3: model = "ESP32-C3"; break;
-        case CHIP_ESP32H2: model = "ESP32-H2"; break;
-        default:           model = "ESP32-??"; break;
-    }
-    snprintf(buf, len, "%s Rev %d", model, chip.revision);
+  esp_chip_info_t chip;
+  esp_chip_info(&chip);
+  const char* model;
+  switch (chip.model) {
+  case CHIP_ESP32:
+    model = "ESP32";
+    break;
+  case CHIP_ESP32S2:
+    model = "ESP32-S2";
+    break;
+  case CHIP_ESP32S3:
+    model = "ESP32-S3";
+    break;
+  case CHIP_ESP32C3:
+    model = "ESP32-C3";
+    break;
+  case CHIP_ESP32H2:
+    model = "ESP32-H2";
+    break;
+  default:
+    model = "ESP32-??";
+    break;
+  }
+  snprintf(buf, len, "%s Rev %d", model, chip.revision);
 #else
-    buf[0] = '\0';
+  buf[0] = '\0';
 #endif
 }
 
 inline void mac_address(char* buf, size_t len) {
 #if defined(ARDUINO) || defined(IDF_VER)
-    uint8_t mac[6] = {};
-    esp_efuse_mac_get_default(mac);
-    snprintf(buf, len, "%02X:%02X:%02X:%02X:%02X:%02X",
-             mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+  uint8_t mac[6] = {};
+  esp_efuse_mac_get_default(mac);
+  snprintf(buf, len, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 #else
-    snprintf(buf, len, "%s", "00:00:00:00:00:00");
+  snprintf(buf, len, "%s", "00:00:00:00:00:00");
 #endif
 }
 
@@ -364,19 +388,19 @@ inline void mac_address(char* buf, size_t len) {
 
 inline bool fs_begin() {
 #if defined(ARDUINO)
-    if (LittleFS.begin(/*format_on_fail=*/false)) return true;
-    printf("[pal] LittleFS mount failed — formatting (all state will be lost)\n");
-    return LittleFS.begin(/*format_on_fail=*/true);
+  if (LittleFS.begin(/*format_on_fail=*/false)) return true;
+  printf("[pal] LittleFS mount failed — formatting (all state will be lost)\n");
+  return LittleFS.begin(/*format_on_fail=*/true);
 #elif defined(IDF_VER)
-    esp_vfs_littlefs_conf_t conf = {
-        .base_path           = "/spiffs",
-        .partition_label     = "spiffs",
-        .format_if_mount_failed = true,
-        .dont_mount          = false,
-    };
-    return esp_vfs_littlefs_register(&conf) == ESP_OK;
+  esp_vfs_littlefs_conf_t conf = {
+      .base_path = "/spiffs",
+      .partition_label = "spiffs",
+      .format_if_mount_failed = true,
+      .dont_mount = false,
+  };
+  return esp_vfs_littlefs_register(&conf) == ESP_OK;
 #else
-    return true;
+  return true;
 #endif
 }
 
@@ -384,14 +408,18 @@ inline bool fs_begin() {
 // FreeRTOS API is identical under ARDUINO and IDF_VER.
 // On PC the scheduler runs in the main thread; task_create_pinned is a no-op.
 
-using TaskFn = void(*)(void*);
+using TaskFn = void (*)(void*);
 
-inline void task_create_pinned(TaskFn fn, const char* name, uint32_t stack,
-                                void* arg, uint32_t priority, uint8_t core) {
+inline void task_create_pinned(TaskFn fn, const char* name, uint32_t stack, void* arg, uint32_t priority, uint8_t core) {
 #if defined(ARDUINO) || defined(IDF_VER)
-    xTaskCreatePinnedToCore(fn, name, stack, arg, priority, nullptr, core);
+  xTaskCreatePinnedToCore(fn, name, stack, arg, priority, nullptr, core);
 #else
-    (void)fn; (void)name; (void)stack; (void)arg; (void)priority; (void)core;
+  (void)fn;
+  (void)name;
+  (void)stack;
+  (void)arg;
+  (void)priority;
+  (void)core;
 #endif
 }
 
@@ -403,57 +431,60 @@ inline void task_create_pinned(TaskFn fn, const char* name, uint32_t stack,
 
 inline void* sem_binary_create() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return (void*)xSemaphoreCreateBinary();
+  return (void*)xSemaphoreCreateBinary();
 #else
-    return nullptr;
+  return nullptr;
 #endif
 }
 
 inline void sem_give(void* h) {
 #if defined(ARDUINO) || defined(IDF_VER)
-    xSemaphoreGive((SemaphoreHandle_t)h);
+  xSemaphoreGive((SemaphoreHandle_t)h);
 #else
-    (void)h;
+  (void)h;
 #endif
 }
 
 // Returns true if the semaphore was taken before the timeout expired.
 inline bool sem_take(void* h, uint32_t timeoutMs) {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return xSemaphoreTake((SemaphoreHandle_t)h, pdMS_TO_TICKS(timeoutMs)) == pdTRUE;
+  return xSemaphoreTake((SemaphoreHandle_t)h, pdMS_TO_TICKS(timeoutMs)) == pdTRUE;
 #else
-    (void)h; (void)timeoutMs; return true;
+  (void)h;
+  (void)timeoutMs;
+  return true;
 #endif
 }
 
 inline void sem_delete(void* h) {
 #if defined(ARDUINO) || defined(IDF_VER)
-    vSemaphoreDelete((SemaphoreHandle_t)h);
+  vSemaphoreDelete((SemaphoreHandle_t)h);
 #else
-    (void)h;
+  (void)h;
 #endif
 }
 
 inline void yield() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    vTaskDelay(1);
+  vTaskDelay(1);
 #endif
 }
 
 inline void suspend_forever() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    vTaskDelay(portMAX_DELAY);
+  vTaskDelay(portMAX_DELAY);
 #else
-    while (true) {}
+  while (true) {
+  }
 #endif
 }
 
 inline void reboot() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    vTaskDelay(pdMS_TO_TICKS(100));
-    esp_restart();
+  vTaskDelay(pdMS_TO_TICKS(100));
+  esp_restart();
 #else
-    printf("[pal] reboot requested (no-op on PC)\n");
+  printf("[pal] reboot requested (no-op on PC)\n");
 #endif
 }
 
@@ -466,135 +497,144 @@ inline void reboot() {
 #if defined(ARDUINO)
 
 namespace _detail {
-    static constexpr int UDP_SLOTS = 4;
-    struct UdpSlot { WiFiUDP udp; bool used = false; };
-    // Local static in an inline function: ODR-safe, shared across all TUs (C++17).
-    inline UdpSlot& udp_slot(int i) { static UdpSlot s[UDP_SLOTS]; return s[i]; }
+static constexpr int UDP_SLOTS = 4;
+struct UdpSlot {
+  WiFiUDP udp;
+  bool used = false;
+};
+// Local static in an inline function: ODR-safe, shared across all TUs (C++17).
+inline UdpSlot& udp_slot(int i) {
+  static UdpSlot s[UDP_SLOTS];
+  return s[i];
 }
+}  // namespace _detail
 
 inline int udp_bind(uint16_t port) {
-    for (int i = 0; i < _detail::UDP_SLOTS; i++) {
-        auto& s = _detail::udp_slot(i);
-        if (!s.used) {
-            if (s.udp.begin(port)) { s.used = true; return i; }
-            return -1;
-        }
+  for (int i = 0; i < _detail::UDP_SLOTS; i++) {
+    auto& s = _detail::udp_slot(i);
+    if (!s.used) {
+      if (s.udp.begin(port)) {
+        s.used = true;
+        return i;
+      }
+      return -1;
     }
-    return -1;
+  }
+  return -1;
 }
 
 inline void udp_close(int h) {
-    if (h < 0 || h >= _detail::UDP_SLOTS) return;
-    _detail::udp_slot(h).udp.stop();
-    _detail::udp_slot(h).used = false;
+  if (h < 0 || h >= _detail::UDP_SLOTS) return;
+  _detail::udp_slot(h).udp.stop();
+  _detail::udp_slot(h).used = false;
 }
 
 inline int udp_recv(int h, char* buf, size_t len, char* from_ip, size_t ip_len) {
-    if (h < 0 || h >= _detail::UDP_SLOTS) return 0;
-    WiFiUDP& udp = _detail::udp_slot(h).udp;
-    int pkt = udp.parsePacket();
-    if (pkt <= 0) return 0;
-    if (from_ip && ip_len > 0) {
-        strncpy(from_ip, udp.remoteIP().toString().c_str(), ip_len - 1);
-        from_ip[ip_len - 1] = '\0';
-    }
-    int n = (int)udp.read((uint8_t*)buf, len - 1);
-    if (n > 0) buf[n] = '\0';
-    return n > 0 ? n : 0;
+  if (h < 0 || h >= _detail::UDP_SLOTS) return 0;
+  WiFiUDP& udp = _detail::udp_slot(h).udp;
+  int pkt = udp.parsePacket();
+  if (pkt <= 0) return 0;
+  if (from_ip && ip_len > 0) {
+    strncpy(from_ip, udp.remoteIP().toString().c_str(), ip_len - 1);
+    from_ip[ip_len - 1] = '\0';
+  }
+  int n = (int)udp.read((uint8_t*)buf, len - 1);
+  if (n > 0) buf[n] = '\0';
+  return n > 0 ? n : 0;
 }
 
 inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
-    WiFiUDP tx;
-    if (!tx.beginPacket("255.255.255.255", port)) return false;
-    tx.write((const uint8_t*)buf, len);
-    return tx.endPacket() != 0;
+  WiFiUDP tx;
+  if (!tx.beginPacket("255.255.255.255", port)) return false;
+  tx.write((const uint8_t*)buf, len);
+  return tx.endPacket() != 0;
 }
 
 inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len) {
-    WiFiUDP tx;
-    if (!tx.beginPacket(ip, port)) return false;
-    tx.write((const uint8_t*)buf, len);
-    return tx.endPacket() != 0;
+  WiFiUDP tx;
+  if (!tx.beginPacket(ip, port)) return false;
+  tx.write((const uint8_t*)buf, len);
+  return tx.endPacket() != 0;
 }
 
 #elif defined(IDF_VER)
 
 // Bare IDF: UDP not yet wired. Discovery is inactive; stubs return safe values.
-inline int  udp_bind(uint16_t)                                          { return -1; }
-inline void udp_close(int)                                               {}
-inline int  udp_recv(int, char*, size_t, char*, size_t)                 { return 0; }
-inline bool udp_broadcast(uint16_t, const char*, size_t)                { return false; }
-inline bool udp_send(const char*, uint16_t, const char*, size_t)        { return false; }
+inline int udp_bind(uint16_t) { return -1; }
+inline void udp_close(int) {}
+inline int udp_recv(int, char*, size_t, char*, size_t) { return 0; }
+inline bool udp_broadcast(uint16_t, const char*, size_t) { return false; }
+inline bool udp_send(const char*, uint16_t, const char*, size_t) { return false; }
 
 #else  // PC / Raspberry Pi — POSIX sockets
 
 inline int udp_bind(uint16_t port) {
-    int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (fd < 0) return -1;
-    int yes = 1;
-    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
-#  ifdef SO_REUSEPORT
-    setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
-#  endif
-    setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
-    struct sockaddr_in addr = {};
-    addr.sin_family      = AF_INET;
-    addr.sin_port        = htons(port);
-    addr.sin_addr.s_addr = INADDR_ANY;
-    if (bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
-        close(fd);
-        return -1;
-    }
-    int flags = fcntl(fd, F_GETFL, 0);
-    fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-    return fd;
+  int fd = socket(AF_INET, SOCK_DGRAM, 0);
+  if (fd < 0) return -1;
+  int yes = 1;
+  setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
+  #ifdef SO_REUSEPORT
+  setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
+  #endif
+  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  struct sockaddr_in addr = {};
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(port);
+  addr.sin_addr.s_addr = INADDR_ANY;
+  if (bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
+    close(fd);
+    return -1;
+  }
+  int flags = fcntl(fd, F_GETFL, 0);
+  fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+  return fd;
 }
 
 inline void udp_close(int fd) {
-    if (fd >= 0) close(fd);
+  if (fd >= 0) close(fd);
 }
 
 inline int udp_recv(int fd, char* buf, size_t len, char* from_ip, size_t ip_len) {
-    if (fd < 0 || len == 0) return 0;
-    struct sockaddr_in from = {};
-    socklen_t from_len = sizeof(from);
-    ssize_t n = recvfrom(fd, buf, len - 1, 0, (struct sockaddr*)&from, &from_len);
-    if (n <= 0) return 0;
-    buf[n] = '\0';
-    if (from_ip && ip_len > 0) {
-        const char* ip = inet_ntoa(from.sin_addr);
-        strncpy(from_ip, ip, ip_len - 1);
-        from_ip[ip_len - 1] = '\0';
-    }
-    return (int)n;
+  if (fd < 0 || len == 0) return 0;
+  struct sockaddr_in from = {};
+  socklen_t from_len = sizeof(from);
+  ssize_t n = recvfrom(fd, buf, len - 1, 0, (struct sockaddr*)&from, &from_len);
+  if (n <= 0) return 0;
+  buf[n] = '\0';
+  if (from_ip && ip_len > 0) {
+    const char* ip = inet_ntoa(from.sin_addr);
+    strncpy(from_ip, ip, ip_len - 1);
+    from_ip[ip_len - 1] = '\0';
+  }
+  return (int)n;
 }
 
 inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
-    int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (fd < 0) return false;
-    int yes = 1;
-    setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
-    struct sockaddr_in addr = {};
-    addr.sin_family      = AF_INET;
-    addr.sin_port        = htons(port);
-    addr.sin_addr.s_addr = inet_addr("255.255.255.255");
-    ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
-    close(fd);
-    return sent == (ssize_t)len;
+  int fd = socket(AF_INET, SOCK_DGRAM, 0);
+  if (fd < 0) return false;
+  int yes = 1;
+  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  struct sockaddr_in addr = {};
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(port);
+  addr.sin_addr.s_addr = inet_addr("255.255.255.255");
+  ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
+  close(fd);
+  return sent == (ssize_t)len;
 }
 
 inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len) {
-    int fd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (fd < 0) return false;
-    int yes = 1;
-    setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
-    struct sockaddr_in addr = {};
-    addr.sin_family      = AF_INET;
-    addr.sin_port        = htons(port);
-    addr.sin_addr.s_addr = inet_addr(ip);
-    ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
-    close(fd);
-    return sent == (ssize_t)len;
+  int fd = socket(AF_INET, SOCK_DGRAM, 0);
+  if (fd < 0) return false;
+  int yes = 1;
+  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  struct sockaddr_in addr = {};
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(port);
+  addr.sin_addr.s_addr = inet_addr(ip);
+  ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
+  close(fd);
+  return sent == (ssize_t)len;
 }
 
 #endif  // UDP platform switch
@@ -603,9 +643,9 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
 // has_wifi: compile-time constant; false on PC so modules avoid ifdefs.
 inline constexpr bool has_wifi() {
 #if defined(ARDUINO) || defined(IDF_VER)
-    return true;
+  return true;
 #else
-    return false;
+  return false;
 #endif
 }
 
@@ -614,18 +654,18 @@ inline constexpr bool has_wifi() {
 // Returns true on success; always false on PC / bare IDF (not yet wired).
 inline bool wifi_ap_start(const char* ssid, const char* password = nullptr) {
 #if defined(ARDUINO)
-    WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
-                      IPAddress(4, 3, 2, 1),
-                      IPAddress(255, 255, 255, 0));
-    return WiFi.softAP(ssid, (password && password[0]) ? password : nullptr);
+  WiFi.softAPConfig(IPAddress(4, 3, 2, 1), IPAddress(4, 3, 2, 1), IPAddress(255, 255, 255, 0));
+  return WiFi.softAP(ssid, (password && password[0]) ? password : nullptr);
 #else
-    (void)ssid; (void)password; return false;
+  (void)ssid;
+  (void)password;
+  return false;
 #endif
 }
 
 inline void wifi_ap_stop() {
 #if defined(ARDUINO)
-    WiFi.softAPdisconnect(/*wifioff=*/false);
+  WiFi.softAPdisconnect(/*wifioff=*/false);
 #endif
 }
 
@@ -633,39 +673,40 @@ inline void wifi_ap_stop() {
 // MAC bytes. Falls back to "MM-0000" on PC.
 inline void wifi_ap_default_ssid(char* buf, size_t len) {
 #if defined(ARDUINO) || defined(IDF_VER)
-    uint8_t mac[6] = {};
-    esp_efuse_mac_get_default(mac);
-    snprintf(buf, len, "MM-%02X%02X", mac[4], mac[5]);
+  uint8_t mac[6] = {};
+  esp_efuse_mac_get_default(mac);
+  snprintf(buf, len, "MM-%02X%02X", mac[4], mac[5]);
 #else
-    snprintf(buf, len, "MM-0000");
+  snprintf(buf, len, "MM-0000");
 #endif
 }
 
 // wifi_sta_connect: enable STA mode and begin an async connection attempt.
 inline void wifi_sta_connect(const char* ssid, const char* password) {
 #if defined(ARDUINO)
-    WiFi.enableSTA(true);
-    WiFi.begin(ssid, (password && password[0]) ? password : nullptr);
+  WiFi.enableSTA(true);
+  WiFi.begin(ssid, (password && password[0]) ? password : nullptr);
 #else
-    (void)ssid; (void)password;
+  (void)ssid;
+  (void)password;
 #endif
 }
 
 inline bool wifi_sta_is_connected() {
 #if defined(ARDUINO)
-    return WiFi.status() == WL_CONNECTED;
+  return WiFi.status() == WL_CONNECTED;
 #else
-    return false;
+  return false;
 #endif
 }
 
 // wifi_sta_local_ip: write the current STA IP address as a string into buf.
 inline void wifi_sta_local_ip(char* buf, size_t len) {
 #if defined(ARDUINO)
-    strncpy(buf, WiFi.localIP().toString().c_str(), len - 1);
-    buf[len - 1] = '\0';
+  strncpy(buf, WiFi.localIP().toString().c_str(), len - 1);
+  buf[len - 1] = '\0';
 #else
-    if (len > 0) buf[0] = '\0';
+  if (len > 0) buf[0] = '\0';
 #endif
 }
 
@@ -673,30 +714,26 @@ inline void wifi_sta_local_ip(char* buf, size_t len) {
 // Active only when WIFI_LOLIN_FIX is defined; a no-op on all other builds.
 inline void wifi_set_tx_power() {
 #if defined(ARDUINO) && defined(WIFI_LOLIN_FIX)
-    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
 #endif
 }
 
 // wifi_tx_power_dbm: read current TX power in dBm (Arduino WiFi driver unit: 0.25 dBm).
 inline float wifi_tx_power_dbm() {
 #if defined(ARDUINO)
-    return static_cast<int>(WiFi.getTxPower()) / 4.0f;
+  return static_cast<int>(WiFi.getTxPower()) / 4.0f;
 #else
-    return 0.0f;
+  return 0.0f;
 #endif
 }
 
 inline const char* platform_version() {
 #if defined(ARDUINO)
-    return "arduino-esp32 "
-           PAL_XSTR(ESP_ARDUINO_VERSION_MAJOR) "."
-           PAL_XSTR(ESP_ARDUINO_VERSION_MINOR) "."
-           PAL_XSTR(ESP_ARDUINO_VERSION_PATCH)
-           " (" BUILD_TARGET ")";
+  return "arduino-esp32 " PAL_XSTR(ESP_ARDUINO_VERSION_MAJOR) "." PAL_XSTR(ESP_ARDUINO_VERSION_MINOR) "." PAL_XSTR(ESP_ARDUINO_VERSION_PATCH) " (" BUILD_TARGET ")";
 #elif defined(IDF_VER)
-    return "esp-idf " IDF_VER " (" BUILD_TARGET ")";
+  return "esp-idf " IDF_VER " (" BUILD_TARGET ")";
 #else
-    return "PC (" BUILD_TARGET ")";
+  return "PC (" BUILD_TARGET ")";
 #endif
 }
 
@@ -705,11 +742,11 @@ inline const char* platform_version() {
 
 inline const char* state_dir() {
 #if defined(ARDUINO)
-    return "/state";
+  return "/state";
 #elif defined(IDF_VER)
-    return "/spiffs/state";
+  return "/spiffs/state";
 #else
-    return "state";
+  return "state";
 #endif
 }
 
@@ -718,25 +755,23 @@ inline const char* state_dir() {
 // No-op on IDF and PC (returns empty string).
 
 inline void task_list(char* buf, size_t len) {
-    if (len == 0) return;
-    buf[0] = '\0';
+  if (len == 0) return;
+  buf[0] = '\0';
 #if defined(ARDUINO)
-    TaskStatus_t* tasks = static_cast<TaskStatus_t*>(malloc(sizeof(TaskStatus_t) * 32));
-    if (!tasks) return;
-    uint32_t count = uxTaskGetSystemState(tasks, 32, nullptr);
-    size_t pos = 0;
-    for (uint32_t i = 0; i < count && pos + 64 < len; ++i) {
-        int c = (int)tasks[i].xCoreID;
-        const char* cs = (c == 0) ? "0" : (c == 1) ? "1" : "-";
-        int n = snprintf(buf + pos, len - pos, "%-16s  c=%s  pri=%-2u  stk=%u\n",
-                         tasks[i].pcTaskName, cs,
-                         (unsigned)tasks[i].uxCurrentPriority,
-                         (unsigned)tasks[i].usStackHighWaterMark);
-        if (n > 0 && (size_t)n < len - pos) pos += n;
-    }
-    free(tasks);
+  TaskStatus_t* tasks = static_cast<TaskStatus_t*>(malloc(sizeof(TaskStatus_t) * 32));
+  if (!tasks) return;
+  uint32_t count = uxTaskGetSystemState(tasks, 32, nullptr);
+  size_t pos = 0;
+  for (uint32_t i = 0; i < count && pos + 64 < len; ++i) {
+    int c = (int)tasks[i].xCoreID;
+    const char* cs = (c == 0) ? "0" : (c == 1) ? "1" : "-";
+    int n = snprintf(buf + pos, len - pos, "%-16s  c=%s  pri=%-2u  stk=%u\n", tasks[i].pcTaskName, cs, (unsigned)tasks[i].uxCurrentPriority, (unsigned)tasks[i].usStackHighWaterMark);
+    if (n > 0 && (size_t)n < len - pos) pos += n;
+  }
+  free(tasks);
 #else
-    (void)buf; (void)len;
+  (void)buf;
+  (void)len;
 #endif
 }
 
@@ -745,47 +780,47 @@ inline void task_list(char* buf, size_t len) {
 // fs_remove — deletes a single file; returns true on success.
 
 inline void fs_list(const char* dir, char* buf, size_t len) {
-    if (len == 0) return;
-    buf[0] = '\0';
+  if (len == 0) return;
+  buf[0] = '\0';
 #if defined(ARDUINO)
-    File root = LittleFS.open(dir);
-    if (!root || !root.isDirectory()) return;
-    size_t pos = 0;
-    File f = root.openNextFile();
-    while (f) {
-        if (!f.isDirectory() && pos + 64 < len) {
-            int n = snprintf(buf + pos, len - pos, "%s  %u\n",
-                             f.name(), (unsigned)f.size());
-            if (n > 0 && (size_t)n < len - pos) pos += n;
-        }
-        f = root.openNextFile();
+  File root = LittleFS.open(dir);
+  if (!root || !root.isDirectory()) return;
+  size_t pos = 0;
+  File f = root.openNextFile();
+  while (f) {
+    if (!f.isDirectory() && pos + 64 < len) {
+      int n = snprintf(buf + pos, len - pos, "%s  %u\n", f.name(), (unsigned)f.size());
+      if (n > 0 && (size_t)n < len - pos) pos += n;
     }
+    f = root.openNextFile();
+  }
 #elif defined(IDF_VER)
-    (void)dir; (void)buf; (void)len;
+  (void)dir;
+  (void)buf;
+  (void)len;
 #else
-    std::error_code ec;
-    if (!std::filesystem::is_directory(dir, ec)) return;
-    size_t pos = 0;
-    for (auto& e : std::filesystem::directory_iterator(dir, ec)) {
-        if (!e.is_regular_file()) continue;
-        auto sz = e.file_size(ec);
-        int n = snprintf(buf + pos, len - pos, "%s  %llu\n",
-                         e.path().filename().string().c_str(),
-                         (unsigned long long)sz);
-        if (n > 0 && (size_t)n < len - pos) pos += n;
-    }
+  std::error_code ec;
+  if (!std::filesystem::is_directory(dir, ec)) return;
+  size_t pos = 0;
+  for (auto& e : std::filesystem::directory_iterator(dir, ec)) {
+    if (!e.is_regular_file()) continue;
+    auto sz = e.file_size(ec);
+    int n = snprintf(buf + pos, len - pos, "%s  %llu\n", e.path().filename().string().c_str(), (unsigned long long)sz);
+    if (n > 0 && (size_t)n < len - pos) pos += n;
+  }
 #endif
 }
 
 inline bool fs_remove(const char* path) {
 #if defined(ARDUINO)
-    return LittleFS.remove(path);
+  return LittleFS.remove(path);
 #elif defined(IDF_VER)
-    (void)path; return false;
+  (void)path;
+  return false;
 #else
-    std::error_code ec;
-    return std::filesystem::remove(path, ec);
+  std::error_code ec;
+  return std::filesystem::remove(path, ec);
 #endif
 }
 
-} // namespace pal
+}  // namespace pal

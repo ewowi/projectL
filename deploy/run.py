@@ -22,14 +22,17 @@ Log: deploy/run/run-<env>-MM-<last4>.log  (ESP32)
      deploy/run/run-pc.log                (PC)
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, subprocess, time
+import argparse
+import subprocess
+import time
 from pathlib import Path
 from urllib.request import urlopen
 
 sys.path.insert(0, ".")
-from deploy._lib import select, parse_filters
+from deploy._lib import parse_filters, select
 
 
 def main():
@@ -95,7 +98,7 @@ def main():
                 with open(log_path, "a") as logf:
                     logf.write("\n--- /api/system ---\n")
                     logf.write(body + "\nPASS: run\n")
-                print(f"  PASS: run [PC]", flush=True)
+                print("  PASS: run [PC]", flush=True)
                 pass_count += 1
             except Exception as e:
                 with open(log_path, "a") as logf:

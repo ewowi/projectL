@@ -16,9 +16,12 @@ Each step runs regardless of prior failures so the full summary is always
 produced. Exit code is non-zero if any step failed.
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, subprocess, time
+import argparse
+import subprocess
+import time
 from urllib.request import urlopen
 
 sys.path.insert(0, ".")

@@ -15,22 +15,25 @@ Requires firmware built by deploy/build.py -target <env>.
 Log: deploy/flash/flash-<env>-MM-<last4>.log per device
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, json, os, subprocess
+import argparse
+import json
+import subprocess
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from deploy._lib import select, parse_filters, pio_paths
+from deploy._lib import parse_filters, pio_paths, select
 
 
 def filter_lines(output):
     """Remove 'Writing at' progress lines and collapse blank runs."""
-    lines = [l for l in output.splitlines() if "Writing at " not in l]
+    lines = [line for line in output.splitlines() if "Writing at " not in line]
     result = []
-    for i, l in enumerate(lines):
-        if l.strip() or (i == 0 or lines[i - 1].strip()):
-            result.append(l)
+    for i, line in enumerate(lines):
+        if line.strip() or (i == 0 or lines[i - 1].strip()):
+            result.append(line)
     return "\n".join(result)
 
 

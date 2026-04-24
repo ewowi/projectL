@@ -1,6 +1,6 @@
 #pragma once
-#include "core/StatefulModule.h"
 #include "core/Coord3D.h"
+#include "core/StatefulModule.h"
 
 // ModifierModule — base class for coordinate transforms attached as children of
 // an EffectsLayer.
@@ -20,27 +20,27 @@
 //
 // To black out a physical LED from modifyXYZ, set p = Coord3D::masked().
 class ModifierModule : public StatefulModule {
-public:
-    const char* category() const override { return "modifier"; }
+ public:
+  const char* category() const override { return "modifier"; }
 
-    // How this modifier changes layer buffer dims. Called once at setup per chain step.
-    virtual void modifyDims(uint16_t& /*w*/, uint16_t& /*h*/, uint16_t& /*d*/) const {}
+  // How this modifier changes layer buffer dims. Called once at setup per chain step.
+  virtual void modifyDims(uint16_t& /*w*/, uint16_t& /*h*/, uint16_t& /*d*/) const {}
 
-    // Coordinate transform. dims is the layer-buffer size AFTER this modifier's
-    // modifyDims has been applied. Set p to Coord3D::masked() to output black.
-    virtual void modifyXYZ(Coord3D& p, const Coord3D& dims) const = 0;
+  // Coordinate transform. dims is the layer-buffer size AFTER this modifier's
+  // modifyDims has been applied. Set p to Coord3D::masked() to output black.
+  virtual void modifyXYZ(Coord3D& p, const Coord3D& dims) const = 0;
 
-    // True if modifyXYZ depends only on control values (safe to bake at setup).
-    // False if it depends on time, frame counter, or external signals (per-frame).
-    virtual bool isStatic() const { return true; }
+  // True if modifyXYZ depends only on control values (safe to bake at setup).
+  // False if it depends on time, frame counter, or external signals (per-frame).
+  virtual bool isStatic() const { return true; }
 
-    bool isCoordinateModifier() const override { return true; }
+  bool isCoordinateModifier() const override { return true; }
 
-    // Monotonically increasing counter: increments whenever any control changes.
-    // EffectsLayer sums all modifier changeGens to detect when maps must be rebuilt.
-    void onUpdate(const char* /*key*/) override { ++changeGen_; }
-    uint32_t changeGen() const { return changeGen_; }
+  // Monotonically increasing counter: increments whenever any control changes.
+  // EffectsLayer sums all modifier changeGens to detect when maps must be rebuilt.
+  void onUpdate(const char* /*key*/) override { ++changeGen_; }
+  uint32_t changeGen() const { return changeGen_; }
 
-private:
-    uint32_t changeGen_ = 0;
+ private:
+  uint32_t changeGen_ = 0;
 };

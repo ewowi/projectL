@@ -7,19 +7,18 @@
 // so the DriverLayer outputs black for that physical LED. Does not change buffer dims.
 // The effect halves the visible pixel count without changing the layer buffer size.
 class CheckerboardModifier : public ModifierModule {
-public:
-    const char* name() const override { return "CheckerboardModifier"; }
+ public:
+  const char* name() const override { return "CheckerboardModifier"; }
 
-    void setup()    override {}
-    void loop()     override {}
-    void teardown() override {}
+  void setup() override {}
+  void loop() override {}
+  void teardown() override {}
 
-    void modifyXYZ(Coord3D& p, const Coord3D& /*dims*/) const override {
-        if ((p.x + p.y + p.z) % 2 == 1)
-            p = Coord3D::masked();
-    }
+  void modifyXYZ(Coord3D& p, const Coord3D& /*dims*/) const override {
+    if ((p.x + p.y + p.z) % 2 == 1) p = Coord3D::masked();
+  }
 
-    bool isStatic() const override { return true; }
+  bool isStatic() const override { return true; }
 
-    size_t classSize() const override { return sizeof(*this); }
+  size_t classSize() const override { return sizeof(*this); }
 };

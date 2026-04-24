@@ -15,7 +15,9 @@ Examples:
   python3 deploy/_lib.py select -env esp32dev            # all test:true with this env
   python3 deploy/_lib.py select -ip 192.168.1.234
 """
-import json, sys, os
+import json
+import os
+import sys
 from pathlib import Path
 
 DEVICELIST = "deploy/devicelist.json"
