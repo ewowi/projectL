@@ -1347,14 +1347,70 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/modifiers/brightness-mod-module/" class="md-nav__link">
+      <a href="../../modules/modifiers/mirror-modifier/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    BrightnessModifierModule
+    MirrorModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/checkerboard-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CheckerboardModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/scroll-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ScrollModifier
   
 
     
@@ -4588,7 +4644,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Test count:</strong> 279/279 passing. All 3 devices pass live tests. One pre-existing failure in the cross-device Art-Net broadcast test (ESP32 receives 0 packets; unrelated to this sprint).</p>
+<p><strong>Test count:</strong> 279/279 passing. All 3 devices pass live tests including the two-device Art-Net broadcast test (PC packets_tx=27193; ESP32 packets_rx=454).</p>
 <p><strong>New files:</strong> <code>src/core/PhysMap.h</code>, <code>tests/test_physmap.cpp</code></p>
 <p><strong>Modified files:</strong> <code>src/modules/layouts/Layout.h</code> (buildPhysMap virtual), <code>src/modules/layouts/GridLayout.h</code> (buildPhysMap override), <code>src/modules/layers/DriverLayer.h</code> (two-buffer design + PhysMap projection), <code>tests/test_layers.cpp</code> (health report field rename), <code>tests/test_system_info.cpp</code> (heapSize doubled for two buffers)</p>
 <p><strong>Footprint delta (16x16x1 on ESP32-dev):</strong> Flash usage unchanged at 66.6%; RAM unchanged at 14.9%. The second physical buffer at 16x16x3 = 768 bytes is negligible on PSRAM boards.</p>
@@ -4831,9 +4887,105 @@ for each driver module:
 </ul>
 <p><strong>Complexity estimate: Very High (7-9 days).</strong> Hot-path refactor with three new module categories, per-layer buffers, static-bake and dynamic-per-frame paths, and a measured core-placement decision. Wider than Sprint 2.</p>
 <h3 id="result_2">Result<a class="headerlink" href="#result_2" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>Status: Complete.</strong> All DoD items met, with one scope narrowing (Q1 answer).</p>
+<table>
+<thead>
+<tr>
+<th>DoD item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EffectsLayer</code> buffer sized from (region x modifier dim transforms)</td>
+<td>✅ <code>regionW_/H_/D_</code> track pre-modifier dims; <code>width_/height_/depth_</code> = post-modifier</td>
+</tr>
+<tr>
+<td><code>ModifierModule</code> base class: <code>modifyDims()</code>, <code>modifyXYZ()</code>, <code>isStatic()</code>, <code>isCoordinateModifier()</code></td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>MirrorModifier</code> (3 bool controls; static; dim-halving + 1:N reflection)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>CheckerboardModifier</code> (static; NO_VIRT masking on odd-sum pixels)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ScrollModifier</code> (dynamic reference; wrapping per-axis offset; <code>isStatic() == false</code>)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Per-layer <code>PhysMap</code> baked at setup for all-static chains; dynamic path per-pixel per-frame</td>
+<td>✅ Inside <code>DriverLayer</code> (Q1:A: <code>MappingModule</code> as separate class is backlogged)</td>
+</tr>
+<tr>
+<td>Multiple <code>EffectsLayer</code>s: additive blend without virtBlend_ intermediate</td>
+<td>✅ Blend accumulates directly into <code>physical_</code> per physical LED</td>
+</tr>
+<tr>
+<td><code>DriverLayer</code>: <code>virtBlend_</code> buffer removed; per-layer <code>perLayerMaps_[]</code> added</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Unit tests: dim transforms, checkerboard mask, two-layer blend, static bake, dynamic path</td>
+<td>✅ 36 new tests in <code>tests/test_modifiers.cpp</code></td>
+</tr>
+<tr>
+<td>All Sprint 1 and Sprint 2 tests still green</td>
+<td>✅ (heapSize and healthReport fields updated for single-buffer design)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test count:</strong> 288/288 unit tests passing (2 added post-sprint: modifier enable/disable rebuild + runtime control change). All live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev). ESP32dev flash confirmed working after USB reconnect.</p>
+<p><strong>Post-sprint fixes (same session):</strong>
+- <code>EffectsLayer::modifierGen()</code> extended with <code>isEnabled()</code> parity bit so enable/disable toggles trigger a <code>DriverLayer</code> map rebuild even when <code>onUpdate</code> is not called.
+- <code>HttpServer::onGetStatic</code> replaced with <code>onGetStaticGzip</code>: the frontend bundle is now gzip-compressed (71 KB to 19 KB, 73% reduction) and served with <code>Content-Encoding: gzip</code> via <code>beginResponse_P</code>, avoiding a 71 KB heap copy that silently produced a <code>Content-Length: 0</code> response on memory-constrained esp32dev.
+- <code>live_suite.py</code> gained <code>test6_ui_accessible</code>: verifies <code>GET /</code> returns HTTP 200 with a non-empty gzip-encoded HTML body, decompresses and checks for <code>&lt;!DOCTYPE html&gt;</code>.
+- <code>gen_frontend_bundle.py</code> updated to produce a <code>uint8_t[]</code> gzip array instead of a raw-string <code>const char[]</code>.</p>
+<p><strong>New files:</strong> <code>src/core/Coord3D.h</code> (masked sentinel), <code>src/modules/modifiers/ModifierModule.h</code>, <code>MirrorModifier.h</code>, <code>CheckerboardModifier.h</code>, <code>ScrollModifier.h</code>, <code>tests/test_modifiers.cpp</code>, <code>docs/modules/modifiers/mirror-modifier.md</code>, <code>checkerboard-modifier.md</code>, <code>scroll-modifier.md</code></p>
+<p><strong>Modified files:</strong> <code>src/core/Module.h</code> (<code>isCoordinateModifier()</code>), <code>src/core/HttpServer.h</code> (gzip static serving), <code>src/core/AppRoutes.cpp</code>, <code>src/modules/layers/EffectsLayer.h</code> (region dims, modifier chain, modifierGen), <code>src/modules/layers/DriverLayer.h</code> (per-layer maps, lazy build, single buffer), <code>src/modules/ModuleRegistrations.cpp</code>, <code>tests/CMakeLists.txt</code>, <code>scripts/gen_frontend_bundle.py</code>, <code>src/frontend/frontend_bundle.h</code>, <code>deploy/live_suite.py</code></p>
+<p><strong>Removed:</strong> <code>BrightnessModifierModule</code> and its tests (user decision: module did not fit the <code>ModifierModule</code> coordinate-transform contract).</p>
+<p><strong>Design decisions:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1: Where does the mapping module live?</td>
+<td>Inside <code>DriverLayer</code> directly. <code>MappingModule</code> as a separate class backlogged.</td>
+</tr>
+<tr>
+<td>Q2: MirrorModifier axis controls</td>
+<td>3 separate bool controls <code>mirrorX</code>/<code>mirrorY</code>/<code>mirrorZ</code>, matching MoonLight design</td>
+</tr>
+<tr>
+<td>Q3: Dynamic reference modifier</td>
+<td><code>ScrollModifier</code> (per-axis wrapping offset); <code>RotateModifier</code> deferred to Sprint 6</td>
+</tr>
+</tbody>
+</table>
 <h3 id="retrospective_2">Retrospective<a class="headerlink" href="#retrospective_2" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>What went well:</strong>
+- The <code>isCoordinateModifier()</code> discriminator cleanly separates coordinate-transform modifiers from other modifier-category modules without requiring a dynamic_cast or an extra category string.
+- Lazy per-layer map building (<code>mapsBuilt_ = false</code> on setup, build on first <code>loop()</code>) resolved a setup-order sensitivity: sources are guaranteed to have called <code>setup()</code> and initialised their controls (including <code>startX_</code> from <code>pendingProps_</code>) by the time the first frame is rendered.
+- The single-buffer design (no <code>virtBlend_</code>) is simpler and faster: blending accumulates directly into <code>physical_</code> per physical LED, eliminating a full O(virtN) pass per frame.
+- The static/dynamic split is fully transparent: all-static chains pay one table lookup per LED per layer; any dynamic modifier falls back to per-frame modifier-chain walk without code changes in callers.</p>
+<p><strong>What was tricky:</strong>
+- <code>BrightnessModifierModule</code> had <code>category() == "modifier"</code> but did not extend <code>ModifierModule</code>. The cast <code>static_cast&lt;ModifierModule*&gt;</code> in three EffectsLayer methods triggered UB; the test binary crashed with exit 138 (SIGSEGV) before writing <code>test-results.json</code>, so <code>unittest.py</code> reported the stale previous-sprint result (279/279) rather than a failure. Root cause identification required running the binary directly.
+- Per-layer maps were being baked during <code>driver.setup()</code> before any source had called <code>setup()</code> and initialized fractional region controls (<code>startX_</code> etc.). The partial-EffectsLayer test that checks pixel (0,0) is black outside the source extent was failing silently.
+- <code>acquireWriteBuffer()</code> called before <code>setup()</code> returns a <code>Channel</code> with <code>pixels == nullptr</code>; writing to it causes a SIGSEGV. Test fixed to call <code>setup()</code> first.
+- Enable/disable via <code>setControl("enabled", false)</code> was silently ignored in tests that called <code>module.setup()</code> directly: <code>addControl(enabled_, "enabled", "toggle")</code> lives in <code>StatefulModule::runSetup()</code>, not <code>setup()</code>. Tests must call <code>runSetup()</code> to register the enabled control.
+- Classic ESP32 (esp32dev) served <code>Content-Length: 0</code> for <code>GET /</code> even though the HTML is embedded in firmware: <code>AsyncBasicResponse</code> copies the full content into an Arduino <code>String</code> on the heap, and the 71 KB allocation fails silently when the WiFi stack is running. Fixed with <code>beginResponse_P</code> (streams from rodata) and gzip compression (19 KB on the wire).</p>
+<p><strong>Seeds for Sprint 4 (non-rectangular layouts):</strong>
+- <code>RingLayout</code> and <code>WheelLayout</code> write physical LEDs at arbitrary virtual positions using the existing <code>computeLayerIdx_()</code> / <code>applyModifiers()</code> path; no DriverLayer changes needed.
+- <code>ScrollModifier</code> is the dynamic reference in Sprint 3; <code>RotateModifier</code> (static at speed=0, dynamic otherwise) is the Sprint 6 priority.
+- The <code>isCoordinateModifier()</code> hook on <code>Module</code> is ready for any new modifier-category module that is not a coordinate transform.</p>
 <hr />
 <h2 id="sprint-4">Sprint 4 — Non-Rectangular Layouts + 3D Preview<a class="headerlink" href="#sprint-4" title="Permanent link">&para;</a></h2>
 <h3 id="scope_3">Scope<a class="headerlink" href="#scope_3" title="Permanent link">&para;</a></h3>

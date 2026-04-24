@@ -1347,14 +1347,70 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/modifiers/brightness-mod-module/" class="md-nav__link">
+      <a href="../../modules/modifiers/mirror-modifier/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    BrightnessModifierModule
+    MirrorModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/checkerboard-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CheckerboardModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/scroll-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ScrollModifier
   
 
     
@@ -2025,17 +2081,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#brightness-modifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Brightness Modifier
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#controls-and-kv-store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2128,6 +2173,17 @@
     <span class="md-ellipsis">
       
         Memory and Filesystem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test_modifierscpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_modifiers.cpp
       
     </span>
   </a>
@@ -3198,17 +3254,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#brightness-modifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Brightness Modifier
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#controls-and-kv-store" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3301,6 +3346,17 @@
     <span class="md-ellipsis">
       
         Memory and Filesystem
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#test_modifierscpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_modifiers.cpp
       
     </span>
   </a>
@@ -3449,7 +3505,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>279 total | 279 passed | 0 failed</strong> — <em>2026-04-24 07:26</em></p>
+<p><strong>288 total | 288 passed | 0 failed</strong> — <em>2026-04-24 13:09</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3467,12 +3523,12 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>37</td>
+<td>36</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>202</td>
+<td>212</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3495,18 +3551,6 @@
 <li>✅ <code>smoke</code> ArtNetInModule - lifecycle without layer (should not crash)</li>
 <li>✅ <code>format</code> ArtNetInModule - healthReport format</li>
 <li>✅ <code>integration</code> ArtNetOut loopback to ArtNetIn on 127.0.0.1</li>
-</ul>
-<h2 id="brightness-modifier">Brightness Modifier<a class="headerlink" href="#brightness-modifier" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>8/8 passed</strong> — <code>test_brightness_mod.cpp</code></p>
-<ul>
-<li>✅ <code>behavioral</code> BrightnessModifierModule - setup registers frequency control</li>
-<li>✅ <code>behavioral</code> BrightnessModifierModule - setControl updates live frequency</li>
-<li>✅ <code>behavioral</code> BrightnessModifierModule - loop() output scales with brightness from KvStore</li>
-<li>✅ <code>behavioral</code> BrightnessModifierModule - loop() uses KvStore default when key absent</li>
-<li>✅ <code>behavioral</code> DriverLayer - setInput source2 registers a second producer</li>
-<li>✅ <code>behavioral</code> DriverLayer - setInput source only still works (single source)</li>
-<li>✅ <code>behavioral</code> SineEffectModule - loop() publishes amplitude as KvStore 'brightness'</li>
-<li>✅ <code>integration</code> Phase 9 pipeline - SineEffectModule publishes brightness, BrightnessMod reads it</li>
 </ul>
 <h2 id="controls-and-kv-store">Controls and KV Store<a class="headerlink" href="#controls-and-kv-store" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>26/26 passed</strong> — <code>test_controls_and_kv.cpp</code></p>
@@ -3570,10 +3614,9 @@
 <li>✅ <code>format</code> Scheduler - printHealthReports fires for participating modules</li>
 </ul>
 <h2 id="http-server">HTTP Server<a class="headerlink" href="#http-server" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>18/18 passed</strong> — <code>test_http_server.cpp</code></p>
+<p>✅ <strong>17/17 passed</strong> — <code>test_http_server.cpp</code></p>
 <ul>
 <li>✅ <code>format</code> SineEffectModule - getSchema includes category 'effect'</li>
-<li>✅ <code>format</code> BrightnessModifierModule - getSchema includes category 'modifier'</li>
 <li>✅ <code>format</code> EffectsLayer - getSchema includes category 'layer'</li>
 <li>✅ <code>format</code> DriverLayer - getSchema includes category 'layer'</li>
 <li>✅ <code>behavioral</code> SineEffectModule - setControl updates frequency live</li>
@@ -3657,6 +3700,30 @@
 <li>✅ <code>behavioral</code> MemoryStats - filesystem stats are available</li>
 <li>✅ <code>behavioral</code> MemoryStats - memory sanity checks</li>
 <li>✅ <code>behavioral</code> MemoryStats - multiple snapshots are consistent</li>
+</ul>
+<h2 id="test_modifierscpp">test_modifiers.cpp<a class="headerlink" href="#test_modifierscpp" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>20/20 passed</strong> — <code>test_modifiers.cpp</code></p>
+<ul>
+<li>✅ <code>behavioral</code> Coord3D masked sentinel round-trips through isMasked</li>
+<li>✅ <code>behavioral</code> MirrorModifier modifyDims halves each active axis (rounding up)</li>
+<li>✅ <code>behavioral</code> MirrorModifier modifyDims rounds up for odd sizes</li>
+<li>✅ <code>behavioral</code> MirrorModifier modifyXYZ reflects coordinates above midpoint</li>
+<li>✅ <code>behavioral</code> MirrorModifier isStatic returns true</li>
+<li>✅ <code>behavioral</code> MirrorModifier all-axes: dims reduce to 1/8 for 8x8x8</li>
+<li>✅ <code>behavioral</code> CheckerboardModifier masks pixels where (x+y+z) is odd</li>
+<li>✅ <code>behavioral</code> CheckerboardModifier does not change dims</li>
+<li>✅ <code>behavioral</code> CheckerboardModifier isStatic returns true</li>
+<li>✅ <code>behavioral</code> ScrollModifier isStatic returns false</li>
+<li>✅ <code>behavioral</code> ScrollModifier does not change dims</li>
+<li>✅ <code>behavioral</code> ScrollModifier wraps coordinate by tick and speed</li>
+<li>✅ <code>behavioral</code> EffectsLayer with no modifiers: hasStaticModifierChain is true</li>
+<li>✅ <code>behavioral</code> EffectsLayer with no modifiers: applyModifiers is identity</li>
+<li>✅ <code>behavioral</code> DriverLayer with MirrorModifier(X): physical output mirrors left half</li>
+<li>✅ <code>behavioral</code> DriverLayer with CheckerboardModifier: odd pixels are black</li>
+<li>✅ <code>behavioral</code> DriverLayer with ScrollModifier: output changes across frames</li>
+<li>✅ <code>behavioral</code> DriverLayer rebuilds maps when MirrorModifier control changes at runtime</li>
+<li>✅ <code>behavioral</code> Disabling a MirrorModifier reverts to identity output</li>
+<li>✅ <code>integration</code> DriverLayer two static layers blend additively</li>
 </ul>
 <h2 id="module-manager">Module Manager<a class="headerlink" href="#module-manager" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>25/25 passed</strong> — <code>test_module_manager.cpp</code></p>
@@ -3778,7 +3845,7 @@
 <li>✅ <code>integration</code> PreviewModule - consumer sees producer frame checksum via layers</li>
 </ul>
 <h2 id="stateful-module">Stateful Module<a class="headerlink" href="#stateful-module" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>18/20 passed</strong> — <code>test_stateful_module.cpp</code></p>
+<p>✅ <strong>16/18 passed</strong> — <code>test_stateful_module.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule has 'progress' type controls</li>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule progress controls have min=0 and max&gt;0</li>
@@ -3792,8 +3859,6 @@
 <li>✅ <code>format</code> sprint9/G: SineEffectModule getSchema includes integer=true for frequency</li>
 <li>✅ <code>behavioral</code> sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range</li>
 <li>✅ <code>behavioral</code> sprint9/G: SineEffectModule saveState/loadState round-trips integer frequency</li>
-<li>✅ <code>behavioral</code> sprint9/G: BrightnessModifierModule frequency is uint8_t</li>
-<li>✅ <code>behavioral</code> sprint9/G: BrightnessModifierModule setControl with integer value</li>
 <li>✅ <code>behavioral</code> sprint9: bool addControl with sensitive=true excludes value from getControlValues</li>
 <li>✅ <code>behavioral</code> sprint7/D: meta() const on uninitialised store returns empty document</li>
 <li>✅ <code>behavioral</code> sprint7/D: meta() stores and retrieves non-control fields</li>
@@ -3808,7 +3873,7 @@
 <li>✅ <code>behavioral</code> logLevelFromString parses all valid names</li>
 <li>✅ <code>behavioral</code> logLevelFromString rejects unknown names and nullptr</li>
 <li>✅ <code>behavioral</code> EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)</li>
-<li>✅ <code>behavioral</code> DriverLayer heapSize equals 2 * width * height * sizeof(RGB) (virt + phys buffers)</li>
+<li>✅ <code>behavioral</code> DriverLayer heapSize equals width * height * sizeof(RGB) (single physical buffer)</li>
 <li>✅ <code>behavioral</code> EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance</li>
 <li>✅ <code>format</code> healthReport default writes empty string into buffer</li>
 <li>✅ <code>format</code> healthReport respects buffer length limit</li>

@@ -1347,14 +1347,70 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/modifiers/brightness-mod-module/" class="md-nav__link">
+      <a href="../modules/modifiers/mirror-modifier/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    BrightnessModifierModule
+    MirrorModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/modifiers/checkerboard-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CheckerboardModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/modifiers/scroll-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ScrollModifier
   
 
     
@@ -3532,8 +3588,8 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> the virtual/physical pipeline is proven in production and at least one non-rectangular layout (Sprint 3) is shipping.</p>
 </li>
 <li>
-<p><strong>DriverLayer identity-skip optimisation.</strong> <code>DriverLayer</code> always allocates and fills both <code>virtBlend_</code> and <code>physical_</code> buffers (R5S2 Q3:A). When <code>physMap_</code> is an identity permutation, the physical-projection loop could be skipped and <code>readyChannel()</code> could alias <code>virtBlend_</code>. Saves one O(n) pass per frame.
-  <em>When:</em> profiling shows the projection loop is a meaningful fraction of frame time at the target LED count.</p>
+<p><strong>DriverLayer identity-skip optimisation.</strong> <code>DriverLayer</code> now uses a single <code>physical_</code> buffer (Sprint 3); <code>virtBlend_</code> was removed. For an identity mapping the blend loop still walks all physical LEDs. The skip would alias the single-source channel directly to <code>readyChannel()</code>. Saves one O(n) pass per frame.
+  <em>When:</em> profiling shows the blend loop is a meaningful fraction of frame time at the target LED count.</p>
 </li>
 <li>
 <p><strong>PreviewModule virtual-side wiring.</strong> <code>PreviewModule</code> is wired to <code>DriverLayer</code> output (physical pixels) by default (R5S2 Q4:A). Operators who want to preview virtual-space effects independently of the physical mapping need a <code>preview.source = effectsLayer</code> wiring option.

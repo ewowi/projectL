@@ -1341,14 +1341,70 @@
   
   
     <li class="md-nav__item">
-      <a href="modifiers/brightness-mod-module/" class="md-nav__link">
+      <a href="modifiers/mirror-modifier/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    BrightnessModifierModule
+    MirrorModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="modifiers/checkerboard-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CheckerboardModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="modifiers/scroll-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ScrollModifier
   
 
     
@@ -3015,7 +3071,9 @@
 <hr />
 <h2 id="modifiers">Modifiers<a class="headerlink" href="#modifiers" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong><a href="modifiers/brightness-mod-module/">BrightnessModifierModule</a></strong> (<code>modifier</code>) — reads a brightness scalar from the KvStore and applies it to a pixel output. Demonstrates multi-producer blending and cross-module KvStore communication.</li>
+<li><strong><a href="modifiers/mirror-modifier/">MirrorModifier</a></strong> (<code>modifier</code>) — folds one or more axes of the layer buffer; halves buffer size per mirrored axis and reflects output symmetrically. Static chain.</li>
+<li><strong><a href="modifiers/checkerboard-modifier/">CheckerboardModifier</a></strong> (<code>modifier</code>) — masks alternating pixels (<code>(x+y+z) % 2 == 1</code> goes black) without changing buffer dimensions. Static chain.</li>
+<li><strong><a href="modifiers/scroll-modifier/">ScrollModifier</a></strong> (<code>modifier</code>) — shifts the layer buffer along configurable axes each frame with wrap-around. Dynamic chain.</li>
 </ul>
 <hr />
 <h2 id="drivers">Drivers<a class="headerlink" href="#drivers" title="Permanent link">&para;</a></h2>
