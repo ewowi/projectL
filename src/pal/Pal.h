@@ -280,6 +280,42 @@ inline float reset_reason() {
 #endif
 }
 
+inline const char* reset_reason_str() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    switch (esp_reset_reason()) {
+        case ESP_RST_POWERON:    return "power-on";
+        case ESP_RST_EXT:        return "ext-pin";
+        case ESP_RST_SW:         return "software";
+        case ESP_RST_PANIC:      return "panic";
+        case ESP_RST_INT_WDT:    return "int-watchdog";
+        case ESP_RST_TASK_WDT:   return "task-watchdog";
+        case ESP_RST_WDT:        return "watchdog";
+        case ESP_RST_DEEPSLEEP:  return "deep-sleep";
+        case ESP_RST_BROWNOUT:   return "brownout";
+        case ESP_RST_SDIO:       return "sdio";
+        case ESP_RST_USB:        return "usb";
+        case ESP_RST_JTAG:       return "jtag";
+        case ESP_RST_EFUSE:      return "efuse";
+        case ESP_RST_PWR_GLITCH: return "pwr-glitch";
+        case ESP_RST_CPU_LOCKUP: return "cpu-lockup";
+        default:                 return "unknown";
+    }
+#else
+    return "n/a";
+#endif
+}
+
+inline bool is_crash_reset() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    esp_reset_reason_t r = esp_reset_reason();
+    return r == ESP_RST_PANIC    || r == ESP_RST_INT_WDT  ||
+           r == ESP_RST_TASK_WDT || r == ESP_RST_WDT      ||
+           r == ESP_RST_CPU_LOCKUP;
+#else
+    return false;
+#endif
+}
+
 inline const char* sdk_version() {
 #if defined(ARDUINO)
     return ESP.getSdkVersion();
@@ -563,12 +599,88 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
 
 #endif  // UDP platform switch
 
-// --- WiFi diagnostics --------------------------------------------------------
-// Returns the current TX power in dBm. Arduino: from WiFi driver (units of 0.25 dBm).
-// PC/IDF: returns 0.
+// --- WiFi --------------------------------------------------------------------
+// has_wifi: compile-time constant; false on PC so modules avoid ifdefs.
+inline constexpr bool has_wifi() {
+#if defined(ARDUINO) || defined(IDF_VER)
+    return true;
+#else
+    return false;
+#endif
+}
+
+// wifi_ap_start: configure AP IP (fixed 4.3.2.1) and start the access point.
+// password may be nullptr or "" for an open network.
+// Returns true on success; always false on PC / bare IDF (not yet wired).
+inline bool wifi_ap_start(const char* ssid, const char* password = nullptr) {
+#if defined(ARDUINO)
+    WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
+                      IPAddress(4, 3, 2, 1),
+                      IPAddress(255, 255, 255, 0));
+    return WiFi.softAP(ssid, (password && password[0]) ? password : nullptr);
+#else
+    (void)ssid; (void)password; return false;
+#endif
+}
+
+inline void wifi_ap_stop() {
+#if defined(ARDUINO)
+    WiFi.softAPdisconnect(/*wifioff=*/false);
+#endif
+}
+
+// wifi_ap_default_ssid: fill buf with "MM-XXYY" where XX/YY are the last two
+// MAC bytes. Falls back to "MM-0000" on PC.
+inline void wifi_ap_default_ssid(char* buf, size_t len) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    uint8_t mac[6] = {};
+    esp_efuse_mac_get_default(mac);
+    snprintf(buf, len, "MM-%02X%02X", mac[4], mac[5]);
+#else
+    snprintf(buf, len, "MM-0000");
+#endif
+}
+
+// wifi_sta_connect: enable STA mode and begin an async connection attempt.
+inline void wifi_sta_connect(const char* ssid, const char* password) {
+#if defined(ARDUINO)
+    WiFi.enableSTA(true);
+    WiFi.begin(ssid, (password && password[0]) ? password : nullptr);
+#else
+    (void)ssid; (void)password;
+#endif
+}
+
+inline bool wifi_sta_is_connected() {
+#if defined(ARDUINO)
+    return WiFi.status() == WL_CONNECTED;
+#else
+    return false;
+#endif
+}
+
+// wifi_sta_local_ip: write the current STA IP address as a string into buf.
+inline void wifi_sta_local_ip(char* buf, size_t len) {
+#if defined(ARDUINO)
+    strncpy(buf, WiFi.localIP().toString().c_str(), len - 1);
+    buf[len - 1] = '\0';
+#else
+    if (len > 0) buf[0] = '\0';
+#endif
+}
+
+// wifi_set_tx_power: restore board-specific TX power after WiFi.begin()/softAP().
+// Active only when WIFI_LOLIN_FIX is defined; a no-op on all other builds.
+inline void wifi_set_tx_power() {
+#if defined(ARDUINO) && defined(WIFI_LOLIN_FIX)
+    WiFi.setTxPower(WIFI_POWER_8_5dBm);
+#endif
+}
+
+// wifi_tx_power_dbm: read current TX power in dBm (Arduino WiFi driver unit: 0.25 dBm).
 inline float wifi_tx_power_dbm() {
 #if defined(ARDUINO)
-    return static_cast<int>(WiFi.getTxPower()) / 4.0f; // getTxPower unit is 0.25DB
+    return static_cast<int>(WiFi.getTxPower()) / 4.0f;
 #else
     return 0.0f;
 #endif

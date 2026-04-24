@@ -23,6 +23,15 @@ inline bool hasModuleType(ModuleManager& mm, const char* type) {
     return false;
 }
 
+// Returns the id of the first module matching the given type, or "" if none found.
+inline std::string firstModuleIdOfType(ModuleManager& mm, const char* type) {
+    JsonDocument doc;
+    mm.getModulesJson(doc.to<JsonArray>());
+    for (JsonObjectConst m : doc.as<JsonArray>())
+        if (strcmp(m["type"] | "", type) == 0) return m["id"] | "";
+    return "";
+}
+
 // Ensures NetworkModule + WifiStaModule + WifiApModule are in the module list.
 // Must be called before server.begin() so the lwIP TCP/IP stack is initialised.
 // Safe to call on every boot — exits immediately if a NetworkModule already exists.
@@ -40,16 +49,59 @@ inline void ensureNetworkModules(ModuleManager& mm) {
     mm.saveAllState();
 }
 
-// Ensures PreviewModule and SystemStatus are in the module list on every boot.
-// Both are infrastructure: PreviewModule drives the WebSocket pixel preview;
-// SystemStatus exposes heap/fps/uptime via the UI and REST. Safe to call on
-// every boot — exits immediately if the type already exists.
-inline void ensureInfraModules(ModuleManager& mm) {
-    if (!hasModuleType(mm, "PreviewModule")) {
-        printf("[AppSetup] no PreviewModule found — adding preview1\n");
-        mm.addModule("PreviewModule", "preview1",
+// Ensures a complete default pixel pipeline exists on every boot.
+// If no DriverLayer is present the full default pipeline is created:
+//   driver1 (DriverLayer) + grid1 (GridLayout, child of driver1)
+//   + effects1 (EffectsLayer, standalone — auto-wires to driver1)
+//   + ripples1 (RipplesEffectModule, child of effects1)
+//   + preview1 (PreviewModule, child of driver1)
+// If a DriverLayer exists but EffectsLayer or PreviewModule are missing,
+// only the absent pieces are added.
+// SystemStatus is always created top-level if not present.
+// Safe to call on every boot — each type is skipped when already present.
+inline void ensureDefaultPipeline(ModuleManager& mm) {
+    bool hasDriver  = hasModuleType(mm, "DriverLayer");
+    bool hasEffects = hasModuleType(mm, "EffectsLayer");
+    bool hasPreview = hasModuleType(mm, "PreviewModule");
+
+    if (!hasDriver) {
+        printf("[AppSetup] no DriverLayer found — creating default pipeline\n");
+        mm.addModule("DriverLayer",         "driver1",
                      JsonObjectConst{}, JsonObjectConst{}, 1, "");
+        mm.addModule("GridLayout",          "grid1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "driver1");
+        // EffectsLayer added standalone: auto-wires to driver1 as pixel source.
+        mm.addModule("EffectsLayer",        "effects1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "");
+        mm.addModule("RipplesEffectModule", "ripples1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "effects1");
+        mm.addModule("PreviewModule",       "preview1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "driver1");
+        return; // everything created; no need for the partial checks below
     }
+
+    // DriverLayer already exists — add only what is missing.
+    std::string driverId = firstModuleIdOfType(mm, "DriverLayer");
+
+    if (!hasEffects) {
+        printf("[AppSetup] no EffectsLayer found — adding effects1 + ripples1\n");
+        mm.addModule("EffectsLayer",        "effects1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "");
+        mm.addModule("RipplesEffectModule", "ripples1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "effects1");
+    }
+
+    if (!hasPreview) {
+        printf("[AppSetup] no PreviewModule found — adding preview1 (parent=%s)\n",
+               driverId.c_str());
+        mm.addModule("PreviewModule", "preview1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1,
+                     driverId.c_str());
+    }
+}
+
+inline void ensureInfraModules(ModuleManager& mm) {
+    ensureDefaultPipeline(mm);
     if (!hasModuleType(mm, "SystemStatus")) {
         printf("[AppSetup] no SystemStatus found — adding sysinfo1\n");
         mm.addModule("SystemStatus", "sysinfo1",

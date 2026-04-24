@@ -50,6 +50,10 @@ public:
     // Must be called before setup(). Defaults: 10 s interval, 60 s duration.
     void setHealthInterval(int64_t intervalUs, int64_t durationUs);
 
+    // Reorder root modules to match newOrder (must be a permutation of the current
+    // list). Returns false if sizes don't match or any pointer is unrecognised.
+    bool reorderModules(const std::vector<Module*>& newOrder);
+
     size_t              moduleCount()           const { return modules_.size(); }
     const ModuleTiming& timingFor(size_t idx)  const { return timings_[idx]; }
     uint32_t            healthChecksDone()      const { return healthChecksDone_; }

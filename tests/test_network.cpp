@@ -11,16 +11,14 @@
 //   - EditStr: setControl round-trip via JsonVariant (string value written to buffer)
 //   - EditStr: setControl returns false for float overload (wrong type)
 //   - WifiSta: lifecycle on PC does not crash
-//   - WifiSta: password control is sensitive (absent from getControlValues)
-//   - WifiSta: password absent from getControlValues, present in getSchema without "value"
-//   - WifiSta: ssid present in getControlValues (not sensitive)
+//   - WifiSta: password and ssid present in getControlValues
+//   - WifiSta: password in getSchema has value field
 //   - WifiSta: saveState/loadState round-trip for ssid and enabled
 //   - WifiAp: lifecycle on PC does not crash
 //   - WifiAp: setInput("network") accepted without crash
 //   - Ethernet: lifecycle does not crash
 //   - Ethernet: status is "unsupported" after setup
 //   - Ethernet: category is "network"
-//   - Sensitive flag: controls with sensitive=true are excluded from getControlValues
 //   - DeviceDiscovery: lifecycle on PC does not crash
 //   - DeviceDiscovery: category is "network"
 //   - DeviceDiscovery: setup registers expected controls (broadcast_interval, status, device_1..8)
@@ -134,7 +132,7 @@ TEST_CASE("EditStr - setControl(float) returns false for EditStr type") {
     nm.teardown();
 }
 
-TEST_CASE("EditStr - getSchema includes value for non-sensitive control") {
+TEST_CASE("EditStr - getSchema includes value") {
     NetworkModule nm;
     nm.setup();
     JsonDocument doc;
@@ -142,7 +140,6 @@ TEST_CASE("EditStr - getSchema includes value for non-sensitive control") {
     JsonArray controls = doc["controls"].as<JsonArray>();
     for (JsonObjectConst c : controls) {
         if (strcmp(c["key"] | "", "device_name") == 0) {
-            // Non-sensitive: value field must be present
             CHECK(c["value"].is<const char*>());
         }
     }
@@ -158,20 +155,17 @@ TEST_CASE("WifiStaModule - lifecycle on PC does not crash") {
     sta.teardown();
 }
 
-TEST_CASE("WifiStaModule - password absent from getControlValues (sensitive)") {
+TEST_CASE("WifiStaModule - password present in getControlValues") {
     WifiStaModule sta;
     sta.setup();
     JsonDocument doc;
     sta.getControlValues(doc.to<JsonObject>());
-    // password must NOT appear — it is marked sensitive
-    CHECK_FALSE(doc["password"].is<const char*>());
-    CHECK_FALSE(doc["password"].is<float>());
-    // ssid MUST appear — it is not sensitive
+    CHECK(doc["password"].is<const char*>());
     CHECK(doc["ssid"].is<const char*>());
     sta.teardown();
 }
 
-TEST_CASE("WifiStaModule - password in getSchema without value field") {
+TEST_CASE("WifiStaModule - password in getSchema has value field") {
     WifiStaModule sta;
     sta.setup();
     JsonDocument doc;
@@ -181,9 +175,7 @@ TEST_CASE("WifiStaModule - password in getSchema without value field") {
     for (JsonObjectConst c : controls) {
         if (strcmp(c["key"] | "", "password") == 0) {
             foundPassword = true;
-            // Sensitive: "value" field must be absent
-            CHECK_FALSE(c["value"].is<const char*>());
-            CHECK_FALSE(c["value"].is<float>());
+            CHECK(c["value"].is<const char*>());
         }
     }
     CHECK(foundPassword);
@@ -237,25 +229,25 @@ TEST_CASE("WifiStaModule - setControl ssid triggers pendingConnect via loop") {
     sta.getControlValues(vals1.to<JsonObject>());
     CHECK(strcmp(vals1["status"] | "", "connecting...") == 0);
 
-    // After loop() the deferred connect runs → status is "PC (no WiFi)" on PC build.
+    // After loop() the deferred connect runs → status is "no WiFi" on PC build.
     sta.loop();
     JsonDocument vals2;
     sta.getControlValues(vals2.to<JsonObject>());
-    CHECK(strcmp(vals2["status"] | "", "PC (no WiFi)") == 0);
+    CHECK(strcmp(vals2["status"] | "", "no WiFi") == 0);
 
     sta.teardown();
 }
 
-TEST_CASE("WifiStaModule - password setLen is 0 when empty, actual length when set") {
+TEST_CASE("WifiStaModule - password value is empty when unset, matches when set") {
     WifiStaModule sta;
     sta.setup();
 
-    // No password — setLen must be 0.
+    // No password — value must be empty string.
     JsonDocument schema1;
     sta.getSchema(schema1.to<JsonObject>());
     for (JsonObjectConst c : schema1["controls"].as<JsonArray>()) {
         if (strcmp(c["key"] | "", "password") == 0) {
-            CHECK(c["setLen"].as<int>() == 0);
+            CHECK(strcmp(c["value"] | "x", "") == 0);
         }
     }
 
@@ -264,13 +256,12 @@ TEST_CASE("WifiStaModule - password setLen is 0 when empty, actual length when s
     pwVal.set("secret");
     sta.setControl("password", pwVal.as<JsonVariantConst>());
 
-    // setLen must equal the password length; value must be absent.
+    // value must now be the actual password.
     JsonDocument schema2;
     sta.getSchema(schema2.to<JsonObject>());
     for (JsonObjectConst c : schema2["controls"].as<JsonArray>()) {
         if (strcmp(c["key"] | "", "password") == 0) {
-            CHECK(c["setLen"].as<int>() == 6);
-            CHECK_FALSE(c["value"].is<const char*>());
+            CHECK(strcmp(c["value"] | "", "secret") == 0);
         }
     }
     sta.teardown();

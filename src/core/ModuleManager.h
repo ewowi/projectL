@@ -92,6 +92,20 @@ public:
     // children first). Returns RemoveResult::Permanent if isPermanent().
     RemoveResult removeModule(const char* id);
 
+    // Reorder the children of parentId (or root modules when parentId is "")
+    // to match orderedIds. orderedIds must be a permutation of the current
+    // children. Returns false if any id is unrecognised or the set doesn't match.
+    // Persists the new order and, for EffectsLayer parents, triggers PhysMap rebuild.
+    bool reorderChildren(const char* parentId, const std::vector<std::string>& orderedIds);
+
+    // Replace the type of an existing module in-place, keeping its id, parent,
+    // core, and children. Tears down the old instance, creates a new one of
+    // newType, re-wires children to the new parent, re-runs setup on the whole
+    // subtree, and calls parent->onChildrenReady() so layouts trigger PhysMap
+    // rebuilds. Returns false if id is not found, newType is unknown, or the
+    // module is permanent.
+    bool replaceModule(const char* id, const char* newType);
+
     // --- REST API helpers -----------------------------------------------------
 
     // Look up a module by id. Returns nullptr if not found.
@@ -131,6 +145,10 @@ public:
     // Scan all owned modules and return the first non-empty pixel snapshot found.
     // Used when no specific id is known (e.g. user-added DriverLayer with auto id).
     bool pixelSnapshot(std::vector<uint8_t>& buf) const;
+
+    // Zero-copy variant: returns a direct pointer into PreviewModule's PSRAM buffer.
+    // No heap allocation; pointer is valid until the next loop() tick.
+    bool pixelSnapshotRaw(const uint8_t*& data, size_t& len) const;
 
     // Apply a control update received via REST POST.
     bool setModuleControl(const char* id, const char* key, JsonVariantConst value);

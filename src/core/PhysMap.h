@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
-#include <vector>
+#include <cstring>
+#include "pal/Pal.h"
 
 // PhysMap — flat physical-to-virtual index table for a DriverLayer's LED strip.
 //
@@ -15,6 +16,9 @@
 // Rebuild: O(physCount), in DriverLayer::onChildrenReady() only — never on the hot path.
 // Hot-path read: at() is a single array lookup.
 //
+// Memory: backing array is allocated via pal::psram_malloc so that large layouts
+// (e.g. 12,000+ LEDs) don't exhaust contiguous internal SRAM on ESP32.
+//
 // Index type: always uint32_t (caps at ~4B pixels). A uint16_t optimisation
 // (saves 2 B/LED; sufficient for typical strips up to 65535 pixels) is backlogged.
 class PhysMap {
@@ -22,10 +26,34 @@ public:
     // Sentinel: physical LED has no virtual source; output stays black.
     static constexpr uint32_t NO_VIRT = 0xFFFFFFFFu;
 
+    PhysMap() = default;
+    ~PhysMap() { _free(); }
+
+    PhysMap(const PhysMap&)            = delete;
+    PhysMap& operator=(const PhysMap&) = delete;
+
+    PhysMap(PhysMap&& o) noexcept : map_(o.map_), count_(o.count_) {
+        o.map_ = nullptr; o.count_ = 0;
+    }
+    PhysMap& operator=(PhysMap&& o) noexcept {
+        if (this != &o) { _free(); map_ = o.map_; count_ = o.count_; o.map_ = nullptr; o.count_ = 0; }
+        return *this;
+    }
+
     // (Re)allocate and initialise all slots to NO_VIRT.
+    // If psram_malloc fails, the map stays empty (count_=0) so set()/at() are no-ops
+    // and no write through a NULL pointer occurs.
     void resize(uint32_t physCount) {
-        map_.assign(physCount, NO_VIRT);
-        count_ = physCount;
+        if (count_ != physCount) {
+            _free();
+            if (physCount > 0) {
+                map_   = static_cast<uint32_t*>(pal::psram_malloc(physCount * sizeof(uint32_t)));
+                count_ = map_ ? physCount : 0;  // stay empty on alloc failure
+            } else {
+                count_ = 0;
+            }
+        }
+        if (map_) memset(map_, 0xFF, count_ * sizeof(uint32_t));  // 0xFF byte-fill == NO_VIRT
     }
 
     // Set the virtual index for physical LED p.
@@ -40,9 +68,11 @@ public:
 
     uint32_t physCount() const { return count_; }
     bool     empty()     const { return count_ == 0; }
-    void     clear()           { map_.clear(); count_ = 0; }
+    void     clear()           { _free(); map_ = nullptr; count_ = 0; }
 
 private:
-    std::vector<uint32_t> map_;
-    uint32_t              count_ = 0;
+    void _free() { if (map_) { pal::psram_free(map_); map_ = nullptr; } }
+
+    uint32_t* map_   = nullptr;
+    uint32_t  count_ = 0;
 };

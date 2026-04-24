@@ -29,8 +29,6 @@ public:
         lastSampleUs_ = startUs_;
         lastTick_     = 0;
         tickCount_    = 0;
-        rebootTrigger_ = false;
-
         totalHeapKb_  = pal::total_heap_kb();
         totalPsramKb_ = pal::total_psram_kb();
         totalFsKb_    = pal::fs_total_kb();
@@ -68,7 +66,7 @@ public:
         addControl(pal::flash_speed_mhz(),"flash_speed_mhz","display", 0.0f, 160.0f);
         addControl(sketchKb,              "sketch_kb",      "display", 0.0f, 65536.0f);
         addControl(freeSketchKb,          "free_sketch_kb", "display", 0.0f, 65536.0f);
-        addControl(pal::reset_reason(),   "reset_reason",   "display", 0.0f, 20.0f);
+        addControl(pal::reset_reason_str(), "reset_reason", "display");
 
         addControl(APP_VERSION,           "firmware_version", "display");
 #ifdef BUILD_DATE
@@ -85,8 +83,6 @@ public:
         addControl(chipModel_,            "chip_model",       "display");
         addControl(macAddress_,           "mac_address",      "display");
         addControl(pal::platform_version(),"platform_version","display");
-
-        addControl(rebootTrigger_, "reboot", "button", 0.0f, 1.0f, /*sensitive=*/true);
 
         LOG_SETUP("[SystemStatus] setup\n");
     }
@@ -128,14 +124,6 @@ public:
         LOG_SETUP("[SystemStatus] teardown\n");
     }
 
-    void onUpdate(const char* key) override {
-        if (strcmp(key, "reboot") == 0) {
-            LOG_SETUP("[SystemStatus] rebooting...\n");
-            pal::reboot();
-            rebootTrigger_ = false;
-        }
-    }
-
     void healthReport(char* buf, size_t len) const override {
         snprintf(buf, len, "fps=%.1f heap_free_kb=%.1f uptime_s=%.0f temp=%.1f",
                  fps_, heapFreeKb_, uptimeSec_, coreTemp_);
@@ -169,6 +157,8 @@ public:
         out["build_time"]       = __TIME__;
 #endif
         out["platform_version"] = pal::platform_version();
+        out["reset_reason"]     = pal::reset_reason_str();
+        out["is_crash"]         = pal::is_crash_reset();
     }
 
     size_t classSize() const override { return sizeof(*this); }
@@ -192,8 +182,6 @@ private:
 
     char     chipModel_[32]        = {};
     char     macAddress_[18]       = {};
-
-    bool     rebootTrigger_ = false;
 
     int64_t  startUs_      = 0;
     int64_t  lastSampleUs_ = 0;

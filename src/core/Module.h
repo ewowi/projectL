@@ -95,6 +95,10 @@ public:
     // Default returns 0 (no heap allocations).
     virtual size_t heapSize() const { return 0; }
 
+    // Portion of heapSize() that lives in PSRAM (subset, not additional).
+    // Returns 0 on platforms without PSRAM or for modules that don't use it.
+    virtual size_t psramSize() const { return 0; }
+
     // True only for ModifierModule subclasses (coordinate transforms).
     // Lets EffectsLayer safely cast modifier-category children without hitting
     // unrelated modifier-category modules that extend StatefulModule directly.

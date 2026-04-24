@@ -25,7 +25,6 @@
   {
     "id": "preview1",
     "type": "PreviewModule",
-    "props": { "width": 16, "height": 16, "logEveryN": 100 },
     "inputs": { "source": "consumer1" }
   },
   {

@@ -104,7 +104,7 @@ TEST_CASE("SystemStatusModule exposes key controls by name") {
     CHECK(si.hasControl("heap_free_kb"));
     CHECK(si.hasControl("firmware_version"));
     CHECK(si.hasControl("mac_address"));
-    CHECK(si.hasControl("reboot"));
+    CHECK(si.hasControl("reset_reason"));
     si.teardown();
 }
 

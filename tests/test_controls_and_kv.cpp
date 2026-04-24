@@ -248,7 +248,7 @@ TEST_CASE("SineEffectModule - setControl updates live frequency") {
 
 // ---- Schema round-trip for PreviewModule -------------------------------------
 
-TEST_CASE("PreviewModule - getSchema exposes width height depth logEveryN") {
+TEST_CASE("PreviewModule - getSchema has only enabled control") {
     DriverLayer consumer(4, 4);
     EffectsLayer producer(4, 4);
     producer.setup();
@@ -257,18 +257,15 @@ TEST_CASE("PreviewModule - getSchema exposes width height depth logEveryN") {
 
     PreviewModule m;
     m.setInput("source", &consumer);
-    m.setup();
+    m.runSetup();
 
     JsonDocument doc;
     m.getSchema(doc.to<JsonObject>());
 
     CHECK(strcmp(doc["name"] | "", "PreviewModule") == 0);
     JsonArray controls = doc["controls"].as<JsonArray>();
-    REQUIRE(controls.size() == 4);
-    CHECK(strcmp(controls[0]["key"] | "", "width")     == 0);
-    CHECK(strcmp(controls[1]["key"] | "", "height")    == 0);
-    CHECK(strcmp(controls[2]["key"] | "", "depth")     == 0);
-    CHECK(strcmp(controls[3]["key"] | "", "logEveryN") == 0);
+    REQUIRE(controls.size() == 1);  // only enabled
+    CHECK(strcmp(controls[0]["key"] | "", "enabled") == 0);
 
     m.teardown();
     consumer.teardown();

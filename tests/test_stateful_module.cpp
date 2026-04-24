@@ -2,7 +2,6 @@
 //
 // Covers:
 //   Part B — SystemStatusModule exposes "progress" type controls for heap/flash
-//   Part C — SystemStatusModule exposes a "button" type control for reboot
 //   Part D — String display controls: getSchema returns string value (not NaN)
 //   Part E — WifiApModule AP password: loadState/saveState round-trip
 //   Part F — ModuleManager disableStatePersistence: no state written on teardown
@@ -60,37 +59,6 @@ TEST_CASE("sprint9/B: SystemStatusModule progress controls have min=0 and max>0"
     si.teardown();
 }
 
-// ---- Part C: SystemStatusModule reboot button ------------------------------------
-
-TEST_CASE("sprint9/C: SystemStatusModule has 'button' type control for reboot") {
-    SystemStatusModule si;
-    si.setup();
-
-    JsonDocument doc;
-    si.getSchema(doc.to<JsonObject>());
-    JsonArray controls = doc["controls"].as<JsonArray>();
-
-    bool foundReboot = false;
-    for (JsonObject ctrl : controls) {
-        if (strcmp(ctrl["key"] | "", "reboot") == 0 &&
-            strcmp(ctrl["type"] | "", "button") == 0) {
-            foundReboot = true;
-        }
-    }
-    CHECK(foundReboot);
-    si.teardown();
-}
-
-TEST_CASE("sprint9/C: SystemStatusModule reboot button is sensitive (absent from getControlValues)") {
-    SystemStatusModule si;
-    si.setup();
-
-    JsonDocument doc;
-    si.getControlValues(doc.to<JsonObject>());
-    CHECK(doc["reboot"].isNull());  // sensitive=true: should not appear
-    si.teardown();
-}
-
 // ---- Part D: String display controls ----------------------------------------
 
 TEST_CASE("sprint9/D: SystemStatusModule string controls have string value in schema") {
@@ -137,15 +105,6 @@ TEST_CASE("sprint9/E: WifiApModule loadState/saveState round-trip for ap_passwor
     ap.teardown();
 }
 
-TEST_CASE("sprint9/E: WifiApModule ap_password control is sensitive (not in getControlValues)") {
-    WifiApModule ap;
-    ap.setup();
-
-    JsonDocument doc;
-    ap.getControlValues(doc.to<JsonObject>());
-    CHECK(doc["ap_password"].isNull());  // sensitive — must not appear in WS broadcast
-    ap.teardown();
-}
 #endif // WIFIAP_PASSWORD
 
 // ---- Part F: ModuleManager disableStatePersistence ----------------------------
@@ -240,31 +199,6 @@ TEST_CASE("sprint9/G: SineEffectModule saveState/loadState round-trips integer f
     CHECK(m2.frequency() == 7);
     CHECK(m2.amplitude() == 200);
     m2.teardown();
-}
-
-// ---- bool addControl with sensitive flag (StatefulModule infra) ---------------
-
-TEST_CASE("sprint9: bool addControl with sensitive=true excludes value from getControlValues") {
-    // Use SystemStatus's reboot button as a proxy for this test —
-    // the reboot trigger is a bool with sensitive=true.
-    SystemStatusModule si;
-    si.setup();
-
-    // reboot must appear in getSchema (UI needs to render the button).
-    JsonDocument schemaDoc;
-    si.getSchema(schemaDoc.to<JsonObject>());
-    bool inSchema = false;
-    for (JsonObject ctrl : schemaDoc["controls"].as<JsonArray>()) {
-        if (strcmp(ctrl["key"] | "", "reboot") == 0) { inSchema = true; break; }
-    }
-    CHECK(inSchema);
-
-    // But must NOT appear in getControlValues (no WS broadcast).
-    JsonDocument valDoc;
-    si.getControlValues(valDoc.to<JsonObject>());
-    CHECK(valDoc["reboot"].isNull());
-
-    si.teardown();
 }
 
 // ---- Sprint 7 Part D: meta() opt-in store ------------------------------------

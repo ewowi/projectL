@@ -5,6 +5,8 @@
 #include "Logger.h"
 #include "pal/Pal.h"
 #include <ArduinoJson.h>
+#include <algorithm>
+#include <unordered_map>
 #include <cstdio>
 #include <cstring>
 
@@ -564,6 +566,168 @@ RemoveResult ModuleManager::removeModule(const char* id) {
     return RemoveResult::NotFound;
 }
 
+bool ModuleManager::replaceModule(const char* id, const char* newType) {
+    std::lock_guard<std::mutex> sk(schedulerMutex_);
+    std::lock_guard<std::mutex> lk(controlMutex_);
+
+    // Find entry.
+    size_t idx = owned_.size();
+    for (size_t i = 0; i < owned_.size(); ++i) {
+        if (owned_[i].id == id) { idx = i; break; }
+    }
+    if (idx == owned_.size()) return false;
+    auto& entry = owned_[idx];
+    if (entry.module->isPermanent()) return false;
+
+    StatefulModule* oldModule = entry.module.get();
+    const std::string parentId = entry.parentId;
+    const uint8_t core = entry.core;
+
+    // Create new module first — bail before any teardown if type is unknown.
+    StatefulModule* newModule = TypeRegistry::instance().create(newType);
+    if (!newModule) return false;
+
+    // Tear down old module's own resources only (not children — they stay alive).
+    oldModule->teardown();
+
+    // Detach old module from its parent or the scheduler.
+    if (!parentId.empty()) {
+        StatefulModule* parent = findById(parentId);
+        if (parent) parent->removeChild(oldModule);
+    } else {
+        scheduler_.remove(oldModule);
+    }
+
+    // Wire new module's inputs using the same conventions as addModule().
+    if (!parentId.empty()) {
+        StatefulModule* parent = findById(parentId);
+        if (parent) {
+            newModule->setInput("layer",  parent);
+            newModule->setInput("source", parent);
+        }
+    }
+    if (strcmp(newType, "DriverLayer") == 0) {
+        for (const auto& e : owned_)
+            if (e.type == "EffectsLayer")
+                newModule->setInput("source", e.module.get());
+    }
+    if (strcmp(newType, "EffectsLayer") == 0) {
+        for (const auto& e : owned_) {
+            if (e.type == "DriverLayer") {
+                newModule->setInput("driver", e.module.get());
+                e.module->setInput("source", newModule);
+                break;
+            }
+        }
+    }
+
+    // Re-wire and re-attach children to the new module, then run the full subtree setup.
+    for (const auto& e : owned_) {
+        if (e.parentId != std::string(id)) continue;
+        StatefulModule* child = e.module.get();
+        child->setInput("layer",  newModule);
+        child->setInput("source", newModule);
+        newModule->addChild(child);
+    }
+    // runSetup clears controls, calls setup(), then recursively re-setups all children.
+    newModule->runSetup();
+
+    // Attach new module to its parent or the scheduler.
+    if (!parentId.empty()) {
+        StatefulModule* parent = findById(parentId);
+        if (parent) {
+            parent->addChild(newModule);
+            parent->onChildrenReady();  // e.g. DriverLayer rebuilds PhysMap for new Layout
+        }
+    } else {
+        scheduler_.add(newModule, core);
+    }
+
+    // Swap the entry in-place (children keep their own entries unchanged).
+    entry.module.reset(newModule);
+    entry.type    = newType;
+    entry.propsJson  = "{}";
+    entry.inputsJson = "{}";
+
+    saveManagerState();
+    LOG_SETUP("[ModuleManager] replaced id='%s' with type='%s'\n", id, newType);
+    return true;
+}
+
+bool ModuleManager::reorderChildren(const char* parentId,
+                                    const std::vector<std::string>& orderedIds) {
+    std::lock_guard<std::mutex> sk(schedulerMutex_);
+    std::lock_guard<std::mutex> lk(controlMutex_);
+
+    const bool isRoot = (!parentId || parentId[0] == '\0');
+
+    // Collect current entries that match the requested parent.
+    std::vector<size_t> positions;  // indices into owned_
+    for (size_t i = 0; i < owned_.size(); ++i)
+        if (owned_[i].parentId == (isRoot ? "" : std::string(parentId)))
+            positions.push_back(i);
+
+    if (positions.size() != orderedIds.size()) return false;
+
+    // Map id → owned_ index.
+    std::unordered_map<std::string, size_t> idToIdx;
+    for (size_t pos : positions) idToIdx[owned_[pos].id] = pos;
+
+    // Build the new ordered sequence of owned_ indices.
+    std::vector<size_t> newPositions;
+    newPositions.reserve(orderedIds.size());
+    for (const auto& id : orderedIds) {
+        auto it = idToIdx.find(id);
+        if (it == idToIdx.end()) return false;
+        newPositions.push_back(it->second);
+    }
+
+    // Build new Module* order for Scheduler / parent children_ array.
+    std::vector<Module*> newModulePtrs;
+    newModulePtrs.reserve(newPositions.size());
+    for (size_t pos : newPositions)
+        newModulePtrs.push_back(owned_[pos].module.get());
+
+    if (isRoot) {
+        if (!scheduler_.reorderModules(newModulePtrs)) return false;
+    } else {
+        StatefulModule* parent = nullptr;
+        for (const auto& e : owned_)
+            if (e.id == parentId) { parent = e.module.get(); break; }
+        if (!parent) return false;
+        if (!parent->reorderChildren(newModulePtrs.data(),
+                                     (uint8_t)newModulePtrs.size())) return false;
+    }
+
+    // Reorder owned_ entries to match — keeps JSON serialisation order consistent.
+    // Swap entries in-place using the position map.
+    std::vector<Entry> reordered;
+    reordered.reserve(owned_.size());
+    std::vector<bool> moved(owned_.size(), false);
+
+    // First: emit non-affected entries in original order, interleaving the
+    // reordered block at the position of the first affected entry.
+    bool blockEmitted = false;
+    for (size_t i = 0; i < owned_.size(); ++i) {
+        if (moved[i]) continue;
+        bool isAffected = (std::find(positions.begin(), positions.end(), i) != positions.end());
+        if (isAffected && !blockEmitted) {
+            for (size_t pos : newPositions) {
+                reordered.push_back(std::move(owned_[pos]));
+                moved[pos] = true;
+            }
+            blockEmitted = true;
+        } else if (!isAffected) {
+            reordered.push_back(std::move(owned_[i]));
+            moved[i] = true;
+        }
+    }
+    owned_ = std::move(reordered);
+
+    saveAllState();
+    return true;
+}
+
 // ---------------------------------------------------------------------------
 // REST API
 // ---------------------------------------------------------------------------
@@ -588,6 +752,7 @@ void ModuleManager::getModulesJson(JsonArray out) const {
             obj["parent_id"] = entry.parentId;
         obj["class_size_bytes"] = (unsigned)entry.module->classSize();
         obj["heap_size_bytes"]  = (unsigned)entry.module->heapSize();
+        obj["psram_size_bytes"] = (unsigned)entry.module->psramSize();
         // Root modules: Scheduler wall-clock (self + children). Children: own self-timing.
         const ModuleTiming* schT = scheduler_.timingFor(entry.module.get());
         const ModuleTiming& selfT = entry.module->timing();
@@ -642,6 +807,13 @@ bool ModuleManager::pixelSnapshot(std::vector<uint8_t>& buf) const {
     for (const auto& entry : owned_)
         if (strcmp(entry.module->name(), "PreviewModule") == 0)
             return entry.module->snapshot(buf);
+    return false;
+}
+
+bool ModuleManager::pixelSnapshotRaw(const uint8_t*& data, size_t& len) const {
+    for (const auto& entry : owned_)
+        if (strcmp(entry.module->name(), "PreviewModule") == 0)
+            return entry.module->snapshotRaw(data, len);
     return false;
 }
 

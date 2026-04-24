@@ -9,7 +9,6 @@
 #include "core/WsServer.h"
 #include "pal/Pal.h"
 #include <ArduinoJson.h>
-#include <vector>
 
 // File-scope pointers set by embeddedSetup() and used by both task functions.
 static ModuleManager* s_mm       = nullptr;
@@ -31,7 +30,6 @@ static void effectsTask(void*) {
 static void driverTask(void*) {
     uint32_t lastWsMs  = 0;
     uint32_t lastPixMs = 0;
-    static std::vector<uint8_t> pixBuf;
 
     for (;;) {
         pal::sem_take(s_frameSem, 100);
@@ -51,8 +49,9 @@ static void driverTask(void*) {
             }
             if (now - lastPixMs >= 20) {
                 lastPixMs = now;
-                if (s_mm->pixelSnapshot(pixBuf))
-                    s_ws->broadcastBinary(pixBuf.data(), pixBuf.size());
+                const uint8_t* pixData = nullptr; size_t pixLen = 0;
+                if (s_mm->pixelSnapshotRaw(pixData, pixLen))
+                    s_ws->broadcastBinary(pixData, pixLen);
             }
         }
         pal::yield();

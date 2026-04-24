@@ -5,6 +5,28 @@
 #include <cstdio>
 #include <cstring>
 
+bool Scheduler::reorderModules(const std::vector<Module*>& newOrder) {
+    if (newOrder.size() != modules_.size()) return false;
+    std::vector<uint8_t>       newCores;
+    std::vector<ModuleTiming>  newTimings;
+    newCores.reserve(modules_.size());
+    newTimings.reserve(modules_.size());
+    for (Module* m : newOrder) {
+        bool found = false;
+        for (size_t i = 0; i < modules_.size(); ++i) {
+            if (modules_[i] != m) continue;
+            newCores.push_back(cores_[i]);
+            newTimings.push_back(timings_[i]);
+            found = true; break;
+        }
+        if (!found) return false;
+    }
+    modules_ = newOrder;
+    cores_   = std::move(newCores);
+    timings_ = std::move(newTimings);
+    return true;
+}
+
 void Scheduler::add(Module* module, uint8_t core) {
     modules_.push_back(module);
     timings_.emplace_back();

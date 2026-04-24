@@ -225,6 +225,9 @@ public:
 
     size_t classSize() const override { return sizeof(*this); }
     size_t heapSize()  const override { return 2u * width_ * height_ * depth_ * sizeof(RGB); }
+    size_t psramSize() const override {
+        return pal::total_psram_kb() > 0 ? heapSize() : 0;
+    }
 
 private:
     uint16_t width_  = 10;

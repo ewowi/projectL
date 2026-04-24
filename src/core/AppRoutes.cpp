@@ -3,6 +3,7 @@
 #include "core/ModuleManager.h"
 #include "core/HttpServer.h"
 #include "frontend/frontend_bundle.h"
+#include "pal/Pal.h"
 #include <ArduinoJson.h>
 #include <cstdio>
 #include <cstring>
@@ -110,6 +111,40 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
         char body[32];
         snprintf(body, sizeof(body), "{\"level\":\"%s\"}", logLevelToString(g_logLevel));
         return HttpResponse{200, "application/json", std::string(body)};
+    });
+
+    server.onPost("/api/modules/replace", [&mm](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* id      = doc["id"]   | "";
+        const char* newType = doc["type"] | "";
+        if (!id[0] || !newType[0])
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"id and type required"})"};
+        bool ok = mm.replaceModule(id, newType);
+        return HttpResponse{ok ? 200 : 400, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found, unknown type, or permanent"})"};
+    });
+
+    server.onPost("/api/modules/reorder", [&mm](const std::string& body) {
+        JsonDocument doc;
+        if (deserializeJson(doc, body))
+            return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+        const char* parentId = doc["parent_id"] | "";
+        JsonArray idsArr = doc["ids"].as<JsonArray>();
+        std::vector<std::string> ids;
+        for (JsonVariant v : idsArr) {
+            const char* s = v.as<const char*>();
+            if (s) ids.push_back(s);
+        }
+        bool ok = mm.reorderChildren(parentId, ids);
+        return HttpResponse{ok ? 200 : 400, "application/json",
+                            ok ? R"({"ok":true})" : R"({"ok":false,"error":"invalid reorder"})"};
+    });
+
+    server.onPost("/api/reboot", [](const std::string&) {
+        pal::reboot();
+        return HttpResponse{200, "application/json", R"({"ok":true})"};
     });
 
     server.onPost("/api/log", [](const std::string& body) {

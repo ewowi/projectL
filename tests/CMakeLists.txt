@@ -38,6 +38,7 @@ add_executable(tests
     test_physmap.cpp
     test_modifiers.cpp
     test_layouts.cpp
+    test_reorder.cpp
     # Registration files compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/core/CoreRegistrations.cpp

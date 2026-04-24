@@ -39,7 +39,7 @@ FetchContent_Declare(
 set(HTTPLIB_COMPILE OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(httplib)
 
-# Frontend bundle — regenerate frontend_bundle.h when index.html changes.
+# Frontend bundle — regenerate frontend_bundle.h when any frontend source changes.
 # Requires Python3; if not found, the committed header is used as-is.
 find_package(Python3 QUIET)
 if(Python3_FOUND)
@@ -48,6 +48,8 @@ if(Python3_FOUND)
         COMMAND ${Python3_EXECUTABLE}
                 ${CMAKE_SOURCE_DIR}/scripts/gen_frontend_bundle.py
         DEPENDS ${CMAKE_SOURCE_DIR}/src/frontend/index.html
+                ${CMAKE_SOURCE_DIR}/src/frontend/style.css
+                ${CMAKE_SOURCE_DIR}/src/frontend/app.js
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Regenerating frontend_bundle.h"
     )

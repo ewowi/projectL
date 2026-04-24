@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**314 total | 314 passed | 0 failed** — *2026-04-24 17:09*
+**328 total | 328 passed | 0 failed** — *2026-04-25 00:48*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 238 | actual module behavior: output, state, counts |
+| `behavioral` | 251 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -43,7 +43,7 @@
 - ✅ `format` StatefulModule - getSchema reflects current field value after setControl
 - ✅ `format` SineEffectModule - getSchema exposes frequency and amplitude
 - ✅ `behavioral` SineEffectModule - setControl updates live frequency
-- ✅ `format` PreviewModule - getSchema exposes width height depth logEveryN
+- ✅ `format` PreviewModule - getSchema has only enabled control
 - ✅ `behavioral` KvStore - setFloat / getFloat round-trip
 - ✅ `behavioral` KvStore - setUint8 / getUint8 round-trip
 - ✅ `behavioral` KvStore - setBool / getBool round-trip
@@ -241,7 +241,7 @@
 
 ## Module Manager
 
-✅ **25/25 passed** — `test_module_manager.cpp`
+✅ **30/30 passed** — `test_module_manager.cpp`
 
 - ✅ `behavioral` TypeRegistry - registered types are findable
 - ✅ `behavioral` TypeRegistry - create returns correct type
@@ -268,6 +268,11 @@
 - ✅ `behavioral` ModuleManager - removeModule child: detached from parent, not Scheduler
 - ✅ `integration` ModuleManager - auto-creates default pipeline when no modules exist
 - ✅ `integration` ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist
+- ✅ `behavioral` replaceModule - leaf effect child changes type, preserves id
+- ✅ `behavioral` replaceModule - layout child triggers DriverLayer remap
+- ✅ `behavioral` replaceModule - parent with children re-wires children to new instance
+- ✅ `behavioral` replaceModule - unknown id returns false
+- ✅ `behavioral` replaceModule - unknown type returns false and leaves original intact
 
 ## Network and WiFi
 
@@ -281,14 +286,14 @@
 - ✅ `format` NetworkModule - healthReport contains device= and mac=
 - ✅ `behavioral` EditStr - setControl round-trip via JsonVariant
 - ✅ `behavioral` EditStr - setControl(float) returns false for EditStr type
-- ✅ `format` EditStr - getSchema includes value for non-sensitive control
+- ✅ `format` EditStr - getSchema includes value
 - ✅ `smoke` WifiStaModule - lifecycle on PC does not crash
-- ✅ `behavioral` WifiStaModule - password absent from getControlValues (sensitive)
-- ✅ `format` WifiStaModule - password in getSchema without value field
+- ✅ `behavioral` WifiStaModule - password present in getControlValues
+- ✅ `format` WifiStaModule - password in getSchema has value field
 - ✅ `behavioral` WifiStaModule - saveState/loadState round-trip for ssid
 - ✅ `format` WifiStaModule - category is network
 - ✅ `behavioral` WifiStaModule - setControl ssid triggers pendingConnect via loop
-- ✅ `behavioral` WifiStaModule - password setLen is 0 when empty, actual length when set
+- ✅ `behavioral` WifiStaModule - password value is empty when unset, matches when set
 - ✅ `behavioral` WifiStaModule - password control uiType is password
 - ✅ `smoke` WifiApModule - lifecycle on PC does not crash
 - ✅ `behavioral` WifiApModule - setInput network accepted without crash
@@ -348,6 +353,23 @@
 - ✅ `behavioral` setInput ignores unknown keys
 - ✅ `behavioral` consumer reads producer buffer after wiring
 
+## test_reorder.cpp
+
+✅ **12/12 passed** — `test_reorder.cpp`
+
+- ✅ `behavioral` Scheduler::reorderModules - execution order changes after reorder
+- ✅ `behavioral` Scheduler::reorderModules - timing entry moves with its module
+- ✅ `behavioral` Scheduler::reorderModules - wrong size returns false
+- ✅ `behavioral` Scheduler::reorderModules - unknown pointer returns false
+- ✅ `behavioral` ModuleManager::reorderChildren - root order changes in JSON and loop
+- ✅ `behavioral` ModuleManager::reorderChildren - root: unknown id returns false
+- ✅ `behavioral` ModuleManager::reorderChildren - root: wrong count returns false
+- ✅ `behavioral` ModuleManager::reorderChildren - child order changes in JSON
+- ✅ `behavioral` ModuleManager::reorderChildren - child: parent childCount unchanged
+- ✅ `behavioral` ModuleManager::reorderChildren - child: unknown parent returns false
+- ✅ `behavioral` ModuleManager::reorderChildren - child: unknown child id returns false
+- ✅ `behavioral` EffectsLayer modifierGen bumps after modifier reorder
+
 ## Scheduler
 
 ✅ **4/4 passed** — `test_scheduler.cpp`
@@ -367,21 +389,17 @@
 
 ## Stateful Module
 
-✅ **16/18 passed** — `test_stateful_module.cpp`
+✅ **13/14 passed** — `test_stateful_module.cpp`
 
 - ✅ `behavioral` sprint9/B: SystemStatusModule has 'progress' type controls
 - ✅ `behavioral` sprint9/B: SystemStatusModule progress controls have min=0 and max>0
-- ✅ `behavioral` sprint9/C: SystemStatusModule has 'button' type control for reboot
-- ✅ `behavioral` sprint9/C: SystemStatusModule reboot button is sensitive (absent from getControlValues)
 - ✅ `format` sprint9/D: SystemStatusModule string controls have string value in schema
 - ❓ `behavioral` sprint9/E: WifiApModule loadState/saveState round-trip for ap_password
-- ❓ `behavioral` sprint9/E: WifiApModule ap_password control is sensitive (not in getControlValues)
 - ✅ `smoke` sprint9/F: ModuleManager with disableStatePersistence does not write state files
 - ✅ `behavioral` sprint9/G: SineEffectModule frequency and amplitude are uint8_t
 - ✅ `format` sprint9/G: SineEffectModule getSchema includes integer=true for frequency
 - ✅ `behavioral` sprint9/G: SineEffectModule setControl with integer value clamps to uint8_t range
 - ✅ `behavioral` sprint9/G: SineEffectModule saveState/loadState round-trips integer frequency
-- ✅ `behavioral` sprint9: bool addControl with sensitive=true excludes value from getControlValues
 - ✅ `behavioral` sprint7/D: meta() const on uninitialised store returns empty document
 - ✅ `behavioral` sprint7/D: meta() stores and retrieves non-control fields
 - ✅ `behavioral` sprint7/D: meta() store survives teardown/runSetup cycle

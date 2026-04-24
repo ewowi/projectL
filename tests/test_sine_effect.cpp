@@ -53,7 +53,7 @@ TEST_CASE("PreviewModule - consumer sees producer frame checksum via layers") {
     EffectsLayer    producer(8, 8);
     DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1.0f, 1.0f);
-    PreviewModule    preview(&consumer, 9999);  // suppress logging
+    PreviewModule    preview(&consumer);
 
     consumer.addSource(&producer);
     producer.setup();

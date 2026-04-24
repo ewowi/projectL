@@ -46,7 +46,21 @@ public:
     }
 
     void loop() override {
-        if (!layer_ || !cur_ || !nxt_) return;
+        if (!layer_) return;
+
+        // Reallocate grids when the layer buffer is resized (e.g. modifier added/removed).
+        // Same pattern as EffectsLayer::loop() calling allocate_() on modifier-gen change.
+        const uint16_t lw = layer_->width();
+        const uint16_t lh = layer_->height();
+        if (lw != w_ || lh != h_ || !cur_ || !nxt_) {
+            pal::psram_free(cur_);
+            pal::psram_free(nxt_);
+            w_ = lw; h_ = lh;
+            cur_ = static_cast<uint8_t*>(pal::psram_malloc((size_t)w_ * h_));
+            nxt_ = static_cast<uint8_t*>(pal::psram_malloc((size_t)w_ * h_));
+            if (!cur_ || !nxt_) return;
+            randomise();
+        }
 
         uint32_t changed = 0;
         uint32_t alive   = 0;

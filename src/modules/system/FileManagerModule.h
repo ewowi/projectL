@@ -28,7 +28,7 @@ public:
 
         addControl(fileList_,      "files",          "display");
         addControl(filename_,      sizeof(filename_), "filename", "text");
-        addControl(deleteTrigger_, "delete",          "button", 0.0f, 1.0f, /*sensitive=*/true);
+        addControl(deleteTrigger_, "delete",          "button");
         addControl(deleteResult_,  "delete_result",  "display");
     }
 

@@ -23,7 +23,6 @@ struct ControlDescriptor {
     float       minVal;
     float       maxVal;  // for EditStr: buffer capacity (maxLen)
     float       defVal;  // snapshot of value at addControl() time (unused for String/EditStr)
-    bool        sensitive = false;  // if true: value is omitted from WS state and schema
 };
 
 // StatefulModule — extends Module with JSON-driven configuration, persistence,
@@ -136,13 +135,12 @@ public:
     }
 
     // Register a bool control and apply any pending prop/state value.
-    // sensitive=true excludes the value from WS state broadcasts (useful for action triggers).
     void addControl(bool& variable, const char* key, const char* uiType,
-                    float minVal = 0.0f, float maxVal = 1.0f, bool sensitive = false) {
+                    float minVal = 0.0f, float maxVal = 1.0f) {
         ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::Bool,
-            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable ? 1.0f : 0.0f, sensitive
+            reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, variable ? 1.0f : 0.0f
         };
         applyPending_(controls_[controlCount_ - 1]);
     }
@@ -154,7 +152,7 @@ public:
         ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::String,
-            reinterpret_cast<uintptr_t>(variable), 0.0f, 0.0f, 0.0f, false
+            reinterpret_cast<uintptr_t>(variable), 0.0f, 0.0f, 0.0f
         };
     }
 
@@ -166,7 +164,7 @@ public:
         ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::FloatConst,
-            0, minVal, maxVal, value, false
+            0, minVal, maxVal, value
         };
     }
 
@@ -177,20 +175,18 @@ public:
         ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::String,
-            reinterpret_cast<uintptr_t>(literal), 0.0f, 0.0f, 0.0f, false
+            reinterpret_cast<uintptr_t>(literal), 0.0f, 0.0f, 0.0f
         };
     }
 
     // Register an editable string control and apply any pending prop/state value.
     // 'buf' must be a char[] field inside the module (must outlive the descriptor).
     // maxLen is the buffer capacity including the null terminator.
-    // sensitive=true: value is excluded from WS state broadcasts and schema (e.g. passwords).
-    void addControl(char* buf, size_t maxLen, const char* key, const char* uiType,
-                    bool sensitive = false) {
+    void addControl(char* buf, size_t maxLen, const char* key, const char* uiType) {
         ensureCapacity();
         controls_[controlCount_++] = {
             key, uiType, CtrlType::EditStr,
-            reinterpret_cast<uintptr_t>(buf), 0.0f, (float)maxLen, 0.0f, sensitive
+            reinterpret_cast<uintptr_t>(buf), 0.0f, (float)maxLen, 0.0f
         };
         applyPending_(controls_[controlCount_ - 1]);
     }
@@ -318,26 +314,19 @@ public:
                     c["value"]   = d.defVal; break;
                 case CtrlType::String:
                     c["value"]   = reinterpret_cast<const char*>(d.ptr); break;
-                case CtrlType::EditStr: {
-                    const char* buf = reinterpret_cast<const char*>(d.ptr);
+                case CtrlType::EditStr:
                     c["maxLen"] = (int)d.maxVal;
-                    if (d.sensitive)
-                        c["setLen"] = (int)strlen(buf);  // length reveals "is set" and enables ••• placeholder without revealing value
-                    else
-                        c["value"] = buf;
+                    c["value"]  = reinterpret_cast<const char*>(d.ptr);
                     break;
-                }
             }
         }
     }
 
     // Write live control values as a flat JSON object {key: value, ...}.
     // Lighter alternative to getSchema() for frequent WebSocket state broadcasts.
-    // Sensitive controls (e.g. passwords) are excluded entirely.
     void getControlValues(JsonObject out) const {
         for (uint8_t i = 0; i < controlCount_; ++i) {
             const ControlDescriptor& d = controls_[i];
-            if (d.sensitive) continue;  // never broadcast passwords or tokens
             switch (d.type) {
                 case CtrlType::Float:
                     out[d.key] = *reinterpret_cast<const float*>(d.ptr); break;
@@ -374,6 +363,10 @@ public:
     // Default: returns false. Overridden only by PreviewModule.
     virtual bool snapshot(std::vector<uint8_t>& /*buf*/) const { return false; }
 
+    // Zero-copy variant: returns a pointer directly into the module's PSRAM buffer.
+    // Caller must not free the pointer; it is valid until the next loop() tick.
+    virtual bool snapshotRaw(const uint8_t*& /*data*/, size_t& /*len*/) const { return false; }
+
     // Clear all registered controls. Call at the start of setup() when the same
     // instance may be set up more than once (hot-reload scenario).
     void clearControls() { controlCount_ = 0; }
@@ -403,6 +396,16 @@ public:
             childCapacity_  = newCap;
         }
         children_[childCount_++] = child;
+    }
+
+    // Reorder children to match newOrder (must be a permutation of the current
+    // children list). Calls onChildrenReady() so EffectsLayer re-applies modifier
+    // dims and bumps topologyGen_, which signals DriverLayer to rebuild its PhysMap.
+    bool reorderChildren(Module* const* newOrder, uint8_t count) {
+        if (count != childCount_) return false;
+        memcpy(children_, newOrder, count * sizeof(Module*));
+        onChildrenReady();
+        return true;
     }
 
     // Remove a child from the list (called by ModuleManager on removeModule).

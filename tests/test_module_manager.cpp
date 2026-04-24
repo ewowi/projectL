@@ -531,3 +531,162 @@ TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+Effect
     mm.teardown();
     std::remove(kCfg);
 }
+
+// ---- Sprint 7: replaceModule ------------------------------------------------
+
+TEST_CASE("replaceModule - leaf effect child changes type, preserves id") {
+    // Config: EffectsLayer "p1" with SineEffectModule child "s1".
+    // parent_id makes s1 a hierarchical child so replaceModule re-wires it correctly.
+    static const char* kCfg = "/tmp/mm_test_replace1.json";
+    {
+        std::ofstream f(kCfg);
+        f << R"([
+  {"id":"p1","type":"EffectsLayer","props":{"width":4,"height":4}},
+  {"id":"s1","type":"SineEffectModule","parent_id":"p1","inputs":{"layer":"p1"}}
+])";
+    }
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kCfg);
+    mm.disableStatePersistence();
+    mm.setup();
+    sched.setup();
+
+    REQUIRE(mm.findById("s1") != nullptr);
+    CHECK(strcmp(mm.findById("s1")->name(), "SineEffect") == 0);
+    size_t countBefore = mm.ownedCount();
+
+    bool ok = mm.replaceModule("s1", "RipplesEffectModule");
+    CHECK(ok);
+    REQUIRE(mm.findById("s1") != nullptr);
+    CHECK(strcmp(mm.findById("s1")->name(), "RipplesEffect") == 0);
+    CHECK(mm.ownedCount() == countBefore);  // no modules added or removed
+
+    // A loop tick must not crash (validates no dangling pointers).
+    sched.loop();
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kCfg);
+}
+
+TEST_CASE("replaceModule - layout child triggers DriverLayer remap") {
+    // GridLayout must be a child of DriverLayer (not EffectsLayer) so that
+    // replacing it calls DriverLayer::onChildrenReady() and rebuilds the PhysMap.
+    // heapSize = physMap_.physCount() * sizeof(RGB) — changes from 16*3=48 to 60*3=180.
+    static const char* kCfg = "/tmp/mm_test_replace2.json";
+    {
+        std::ofstream f(kCfg);
+        f << R"([
+  {"id":"p1","type":"EffectsLayer","props":{"width":4,"height":4}},
+  {"id":"c1","type":"DriverLayer","inputs":{"source":"p1"}},
+  {"id":"g1","type":"GridLayout","props":{"width":4,"height":4},"parent_id":"c1"}
+])";
+    }
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kCfg);
+    mm.disableStatePersistence();
+    mm.setup();
+    sched.setup();
+
+    StatefulModule* driver = mm.findById("c1");
+    REQUIRE(driver != nullptr);
+    size_t heapBefore = driver->heapSize();  // GridLayout 4x4 -> physCount=16 -> 48 bytes
+    CHECK(heapBefore == 16 * 3);
+
+    bool ok = mm.replaceModule("g1", "RingLayout");
+    CHECK(ok);
+    CHECK(strcmp(mm.findById("g1")->name(), "RingLayout") == 0);
+
+    // RingLayout default ledCount=60 -> physCount=60 -> heapSize=180.
+    size_t heapAfter = driver->heapSize();
+    CHECK(heapAfter > heapBefore);
+    CHECK(heapAfter == 60 * 3);
+
+    sched.loop();
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kCfg);
+}
+
+TEST_CASE("replaceModule - parent with children re-wires children to new instance") {
+    // Replace EffectsLayer "p1" with a fresh EffectsLayer. s1 has parent_id:"p1"
+    // so it is a hierarchical child; replaceModule must re-wire it to the new instance
+    // before deleting the old one. A dangling layer_ pointer would crash loop().
+    static const char* kCfg = "/tmp/mm_test_replace3.json";
+    {
+        std::ofstream f(kCfg);
+        f << R"([
+  {"id":"p1","type":"EffectsLayer","props":{"width":4,"height":4}},
+  {"id":"s1","type":"SineEffectModule","parent_id":"p1","inputs":{"layer":"p1"}}
+])";
+    }
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kCfg);
+    mm.disableStatePersistence();
+    mm.setup();
+    sched.setup();
+
+    StatefulModule* oldParent = mm.findById("p1");
+    REQUIRE(oldParent != nullptr);
+
+    bool ok = mm.replaceModule("p1", "EffectsLayer");
+    CHECK(ok);
+
+    StatefulModule* newParent = mm.findById("p1");
+    REQUIRE(newParent != nullptr);
+    CHECK(newParent != oldParent);  // new instance
+
+    // Five loop ticks to catch any dangling pointer crash.
+    for (int i = 0; i < 5; ++i) sched.loop();
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kCfg);
+}
+
+TEST_CASE("replaceModule - unknown id returns false") {
+    writeTmpConfig();
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kTmpConfig);
+    mm.disableStatePersistence();
+    mm.setup();
+    sched.setup();
+
+    CHECK_FALSE(mm.replaceModule("no_such_id", "SineEffectModule"));
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kTmpConfig);
+}
+
+TEST_CASE("replaceModule - unknown type returns false and leaves original intact") {
+    writeTmpConfig();
+    Scheduler     sched;
+    ModuleManager mm(sched);
+    mm.setConfigPaths("/dev/null", kTmpConfig);
+    mm.disableStatePersistence();
+    mm.setup();
+    sched.setup();
+
+    StatefulModule* before = mm.findById("s1");
+    REQUIRE(before != nullptr);
+    const char* nameBefore = before->name();
+
+    CHECK_FALSE(mm.replaceModule("s1", "NoSuchType"));
+
+    // Original module must still be alive and unchanged.
+    StatefulModule* after = mm.findById("s1");
+    REQUIRE(after != nullptr);
+    CHECK(strcmp(after->name(), nameBefore) == 0);
+
+    sched.loop();
+
+    sched.teardown();
+    mm.teardown();
+    std::remove(kTmpConfig);
+}

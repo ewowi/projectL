@@ -43,7 +43,8 @@
 | [Sprint 4](#sprint-4) | Non-rectangular layouts (RingLayout, WheelLayout) + 3D point-cloud preview |
 | [Sprint 5](#sprint-5) | Multi-layout installation demo — end-to-end validation of a ring + grid fixture |
 | [Sprint 6](#sprint-6) | Modifier library: `RotateModifier` (2D, static/dynamic), `ScrollModifier` `isStatic()` fix; `TileModifier` deferred |
-| [Sprint 7](#sprint-7) | Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, `TileModifier`, PreviewModule wiring API |
+| [Sprint 7](#sprint-7) | UI/UX polish, platform hardening, module reorder persistence, frontend split; PSRAM crash hardening (5 production crashes fixed); PreviewModule cleanup; heap+PSRAM display |
+| [Sprint 8](#sprint-8) | Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, `TileModifier`, PreviewModule wiring API |
 
 ---
 
@@ -719,7 +720,7 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 
 **Test count:** 305/305 unit tests passing (3 new: multi-layout bounding box, PhysMap composition, no-gap coverage). All 8 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev) — 79/79 assertions per device.
 
-**Note:** after adding `PreviewModule` to `INFRA_TYPES`, an accumulated LittleFS state (preview1 saved with `parent_id=driver1` from a prior manual test) blocked `delete_all_modules()` from deleting driver1. Fixed by `flashfs.py` (clean state). Sprint 7 should add protection: `delete_all_modules()` must handle infra modules that are children of non-infra parents.
+**Note:** after adding `PreviewModule` to `INFRA_TYPES`, an accumulated LittleFS state (preview1 saved with `parent_id=driver1` from a prior manual test) blocked `delete_all_modules()` from deleting driver1. Fixed by `flashfs.py` (clean state). Sprint 8 should add protection: `delete_all_modules()` must handle infra modules that are children of non-infra parents.
 
 **Key design change from spec:** the `MappingModule` referred to in Sprint 3's scope was absorbed into `DriverLayer` (Q1:A from Sprint 3 retrospective). The `physicalMap()` virtual on `StatefulModule` uses a forward declaration rather than a full `#include "PhysMap.h"`, keeping the core library free of domain-specific includes.
 
@@ -734,13 +735,13 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 **What was tricky:**
 
 - The buffer overread bug (ring: 60 pixels allocated, 3721 returned as `len`) was latent since Sprint 4 but only discovered during Sprint 5 scoping. The fix required tracking two separate sizes: `physMap_.physCount()` for the allocation and the wire frame, and `w*h*d` for the virtual canvas reported in the header.
-- Placing `PreviewModule` in `INFRA_TYPES` prevents it from being deleted between tests, but also prevents re-wiring it to a new DriverLayer mid-suite. This is acceptable for Sprint 5: the module is always present as a WebSocket target; wiring it to a specific pipeline is a Sprint 7 concern (dedicated PreviewModule API endpoint).
+- Placing `PreviewModule` in `INFRA_TYPES` prevents it from being deleted between tests, but also prevents re-wiring it to a new DriverLayer mid-suite. This is acceptable for Sprint 5: the module is always present as a WebSocket target; wiring it to a specific pipeline is a Sprint 8 concern (dedicated PreviewModule API endpoint).
 
-**Seeds for Sprint 6 (modifier library) and Sprint 7 (hotpath + memory):**
+**Seeds for Sprint 6 (modifier library) and Sprint 8 (hotpath + memory):**
 
 - `RotateModifier` is the natural next modifier: static at speed=0 (bakes into PhysMap), dynamic otherwise (per-pixel per-frame). Sprint 6's full `ScrollModifier` finishes what Sprint 3's reference implementation started.
-- Sprint 7 should audit the single-buffer constraint end-to-end: EffectsLayer currently double-buffers (ping/pong `buffers_[2]`); reducing to one buffer with a mutex is the Sprint 7 goal. DriverLayer already has one physical buffer.
-- The forward declaration of `PhysMap` in `StatefulModule.h` is the first step toward library-level domain separation. Sprint 7 should audit all other domain-specific includes in `src/core/` and enforce the rule via a CI check or documentation convention.
+- Sprint 8 should audit the single-buffer constraint end-to-end: EffectsLayer currently double-buffers (ping/pong `buffers_[2]`); reducing to one buffer with a mutex is the Sprint 8 goal. DriverLayer already has one physical buffer.
+- The forward declaration of `PhysMap` in `StatefulModule.h` is the first step toward library-level domain separation. Sprint 8 should audit all other domain-specific includes in `src/core/` and enforce the rule via a CI check or documentation convention.
 
 ---
 
@@ -756,7 +757,7 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 
 #### Part A — `RotateModifier` with angle control
 
-Controls: `angle` slider (0..359 degrees) and `speed` slider (degrees per frame; 0 = static angle). When `speed == 0`, the modifier is static (`isStatic() == true`) and bakes into `PhysMap`. When `speed != 0`, the angle advances each frame and `modifyXYZ()` runs per pixel per frame. Speed is expressed in degrees per frame (consistent with `ScrollModifier`'s pixels-per-frame convention) for simplicity; wall-clock time conversion is a Sprint 7+ concern.
+Controls: `angle` slider (0..359 degrees) and `speed` slider (degrees per frame; 0 = static angle). When `speed == 0`, the modifier is static (`isStatic() == true`) and bakes into `PhysMap`. When `speed != 0`, the angle advances each frame and `modifyXYZ()` runs per pixel per frame. Speed is expressed in degrees per frame (consistent with `ScrollModifier`'s pixels-per-frame convention) for simplicity; wall-clock time conversion is a Sprint 8+ concern.
 
 Scope decisions (Q&A before implementation):
 - **2D only (Z-axis rotation)**: `z` is passed through unchanged; 3D rotation is deferred to backlog.
@@ -774,7 +775,7 @@ The Sprint 3 version already delivered per-axis speed controls, wrapping behavio
 
 #### Part C — `TileModifier` (deferred)
 
-`TileModifier` was scoped for Sprint 6 but deferred to Sprint 7 backlog. Sprint 6's new items (RotateModifier + ScrollModifier fix) are the higher-value additions, and TileModifier's `modifyDims` expand case is symmetric to MirrorModifier's shrink case — straightforward to add later without risk of destabilising the modifier pipeline.
+`TileModifier` was scoped for Sprint 6 but deferred to Sprint 8 backlog. Sprint 6's new items (RotateModifier + ScrollModifier fix) are the higher-value additions, and TileModifier's `modifyDims` expand case is symmetric to MirrorModifier's shrink case — straightforward to add later without risk of destabilising the modifier pipeline.
 
 ---
 
@@ -802,7 +803,7 @@ The Sprint 3 version already delivered per-axis speed controls, wrapping behavio
 | `ScrollModifier`: default `speedY_` changed from 1.0 to 0.0 | ✅ |
 | `ScrollModifier`: 3 updated/new assertions | ✅ |
 | Registered in `ModuleRegistrations.cpp`; doc page + mkdocs.yml | ✅ `docs/modules/modifiers/rotate-modifier.md` |
-| `TileModifier` deferred | ✅ moved to Sprint 7 backlog |
+| `TileModifier` deferred | ✅ moved to Sprint 8 backlog |
 | All Sprint 2-5 tests still green | ✅ |
 
 **Test count:** 314/314 unit tests passing (9 new RotateModifier + 2 ScrollModifier additions). All 8 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev, ran on previous firmware; USB port was busy at flash time but device was online and all live assertions passed).
@@ -827,10 +828,10 @@ The Sprint 3 version already delivered per-axis speed controls, wrapping behavio
 - The `modifyDims` / `modifyXYZ` call sequence: `modifyDims` is called first (from `applyModifiers` for each physical pixel), which updates the mutable cache including `inW_/inH_`. Then `modifyXYZ` reads the cache. This is safe because `applyModifiers` always calls the two methods in order within the same pixel iteration. The coupling is implicit but reliable given the `applyModifiers` contract.
 - `APP_VERSION` quoting issues (separate from Sprint 6 code): `!python3` one-liners in `platformio.ini` strip double-quotes from `-DFOO="bar"` output, producing a bare float `1.4.0` that fails to compile as a C numeric literal. Resolved by reverting to `inject_build_info.py` using `env.StringifyMacro()` for all three defines, and removing the one-liner from `platformio.ini`.
 
-**Seeds for Sprint 7 (Hotpath and Memory Optimisations):**
+**Seeds for Sprint 8 (Hotpath and Memory Optimisations):**
 
-- `TileModifier` is the obvious next modifier: pure static, expand case symmetric to MirrorModifier. Straightforward to add in Sprint 7 alongside the memory audit.
-- Sprint 7's `EffectsLayer` single-buffer change (replace ping/pong with a mutex-guarded single buffer) is the highest-risk item: measure frame time before and after on ESP32-S3-N16R8.
+- `TileModifier` is the obvious next modifier: pure static, expand case symmetric to MirrorModifier. Straightforward to add in Sprint 8 alongside the memory audit.
+- Sprint 8's `EffectsLayer` single-buffer change (replace ping/pong with a mutex-guarded single buffer) is the highest-risk item: measure frame time before and after on ESP32-S3-N16R8.
 - The `src/core/` domain audit (no lights-specific includes) should check whether `PhysMap.h` itself belongs in `src/core/` or `src/modules/layers/` — its use is confined to the pixel pipeline.
 - `delete_all_modules()` in `live_suite.py` should handle the case where an INFRA module is a child of a non-infra parent (discovered in Sprint 5 with PreviewModule as a child of driver1 in stale LittleFS state).
 
@@ -838,7 +839,194 @@ The Sprint 3 version already delivered per-axis speed controls, wrapping behavio
 
 ---
 
-## Sprint 7 — Hotpath and Memory Optimisations {#sprint-7}
+## Sprint 7 — UI/UX Polish, Platform Hardening, Module Reorder Persistence, Frontend Split {#sprint-7}
+
+### Scope
+
+**Goal:** raise the daily-use quality bar across four areas: (1) make module order controllable and persistent; (2) harden the WiFi platform abstraction to remove all `#ifdef ARDUINO` from module code; (3) split the monolithic 1990-line `index.html` into separately maintained source files without changing the served bundle; (4) polish small but high-friction UI details.
+
+---
+
+#### Part A — Module reorder persistence
+
+Add drag-to-reorder or explicit ordering of modules under a parent, with the new order surviving a device reboot.
+
+New backend:
+- `Scheduler::reorderModules(const vector<Module*>& newOrder)` — validates all pointers and rebuilds the scheduler's internal lists in the requested order.
+- `StatefulModule::reorderChildren(Module* const* newOrder, uint8_t count)` — memcpy and calls `onChildrenReady()`.
+- `ModuleManager::reorderChildren(parentId, orderedIds)` — validates ids, dispatches to `scheduler_.reorderModules()` for root-level modules or to the parent's `reorderChildren()` for children; then reorders `owned_[]` and calls `saveAllState()`.
+- `POST /api/modules/reorder` endpoint wired in `AppRoutes.cpp`.
+- Remove frontend `localStorage` order overrides; order is now authoritative on the device.
+- `test_reorder.cpp` (11 tests) added to `tests/CMakeLists.txt`.
+
+---
+
+#### Part B — WiFi PAL hardening
+
+Move all WiFi calls from `WifiAp.h` and `WifiSta.h` into `src/pal/Pal.h` so module code contains zero `#ifdef ARDUINO` blocks and is ready for ESP32-P4.
+
+New PAL functions: `has_wifi()`, `wifi_ap_start()`, `wifi_ap_stop()`, `wifi_ap_default_ssid()`, `wifi_sta_connect()`, `wifi_sta_is_connected()`, `wifi_sta_local_ip()`, `wifi_set_tx_power()`. PC stubs return `false` / empty strings. ESP32 implementations call the IDF/Arduino WiFi API.
+
+`WifiAp.h` and `WifiSta.h` fully rewritten using only `pal::` calls; no `#include <WiFi.h>` in module headers.
+
+---
+
+#### Part C — Frontend source split
+
+Split `src/frontend/index.html` (~1990 lines) into three separate source files:
+- `src/frontend/index.html` — 82-line HTML shell with `<link rel="stylesheet" href="style.css">` and `<script src="app.js"></script>`.
+- `src/frontend/style.css` — all CSS (~635 lines).
+- `src/frontend/app.js` — all JavaScript (~1283 lines).
+
+`scripts/gen_frontend_bundle.py` inlines both files back into `index.html` before gzip, so the served bundle is byte-identical to the pre-split version. CMakeLists.txt `DEPENDS` updated to track all three source files. `platformio.ini` adds `pre:scripts/gen_frontend_bundle.py` so the bundle rebuilds automatically in PlatformIO/VS Code; the script handles the PlatformIO SCons environment where `__file__` is not defined.
+
+---
+
+#### Part D — Sensitive field removal
+
+The `sensitive = true` flag on `ControlDescriptor` was originally used to suppress WiFi passwords from WebSocket state (sending `setLen` instead of the value). Decision: passwords on local networks are low security risk; `type="password"` is the correct signal for the frontend; the masking adds code without meaningful security.
+
+Removed: `bool sensitive` from `ControlDescriptor` struct, all call-site arguments, `getControlValues()` skip logic, and `getSchema()` `setLen` branch. All tests updated.
+
+---
+
+#### Part E — UI polish
+
+Several small but impactful improvements:
+
+| Item | Change |
+|------|--------|
+| Preview window | Sticky and shrinks when content scrolls past it |
+| Keyboard nav in type picker | Arrow keys navigate the module-type dropdown |
+| Peek button for passwords | Push-to-reveal (`mousedown`/`touchstart`) rather than toggle; password re-hides on release |
+| NaN in peek button | WS update handler now skips `input.type === 'password'` elements to avoid writing `fmt(passwordValue)` to the sibling button node |
+| Navigate to new module | `apiAddModule` sets `selectedRootId` before `loadModules()` so the UI jumps to the newly created module |
+| Category emoji badges | `CATEGORY_EMOJI` map in `buildCard()` adds per-category emoji (⚙️ system, 🌐 network, ✨ effect, 💡 driver, 📐 layout) |
+| Copyright footer | `© 2026 MoonModules ⚖️ GPLv3` with MoonModules linked to moonmodules.org; community links (Discord, Reddit, YouTube, GitHub) |
+| GitHub star button | `⭐` link opens the repo page in a new tab (OAuth auto-starring not possible without user consent) |
+| Reset reason | `SystemStatus` replaces the `reboot` button control with a `reset_reason` read-only string |
+
+---
+
+#### Part F — PSRAM crash hardening (production-driven, ESP32-S3-N16R8)
+
+Five consecutive crashes on a 116x105 GridLayout revealed that the pipeline made internal-SRAM allocations proportional to pixel count during loop(), which exhausted the heap and corrupted the PSRAM allocator metadata. Four root causes were fixed:
+
+**Crash 1: PhysMap on internal heap.** `std::vector<uint32_t>` in `PhysMap` triggered a 48 KB contiguous internal-SRAM allocation. Fixed by replacing with a PSRAM-backed raw pointer (`uint32_t* map_`). Added destructor, deleted copy, added move semantics, `_free()` helper, `clear()`. `resize()` sets `count_=0` on allocation failure to prevent NULL-pointer writes.
+
+**Crash 2: `perLayerMaps_` allocated in `loop()`.** `buildPerLayerMaps_()` called `resize()` (and therefore `psram_malloc`) on the first loop tick. Fixed by adding `preAllocateLayerMaps_()` to `DriverLayer`, called from `onChildrenReady()`. `buildPerLayerMaps_()` now only fills pre-allocated maps; no allocation on the hot path.
+
+**Crash 3: `PreviewModule::snapBuf_` on internal heap.** `std::vector<uint8_t>` in `PreviewModule` allocated 36 KB on the internal heap during loop(). Fixed by replacing with a PSRAM-backed raw pointer (`uint8_t* snapBuf_`). Buffer is allocated once when size changes; `_freeSnap()` guards teardown and the destructor.
+
+**Crash 4: 36 KB copy to internal heap for WS broadcast.** `driverTask` held a `static std::vector<uint8_t> pixBuf` that received a full `assign()` on every WebSocket tick. Fixed by adding `snapshotRaw()` to `StatefulModule` and `PreviewModule`, and `pixelSnapshotRaw()` to `ModuleManager`. `AppSetup.cpp` now broadcasts directly from PreviewModule's PSRAM buffer with no intermediate copy.
+
+**Crash 5: GameOfLifeEffect buffer overflow.** `GameOfLifeEffect::setup()` cached `w_` and `h_` from `layer_->width/height()` at setup time (116x105). `EffectsLayer::onChildrenReady()` then resized the pixel buffer to 58x53 after applying the MirrorModifier. On the first loop tick, `memset(buf->pixels, 0, 116*105*3)` overflowed a 9 KB buffer by 27 KB, corrupting PSRAM heap metadata. Fixed by adding a layer-size check at the top of `loop()`: if `layer_->width/height()` differs from `w_`/`h_`, reallocate `cur_`/`nxt_` to match (same on-change-reallocate pattern `EffectsLayer::loop()` uses for modifier-dim changes).
+
+---
+
+#### Part G — PreviewModule cleanup
+
+Two dead items removed:
+
+- `logEveryN` control: made redundant by the live REST `/api/modules` health endpoint. Removed the field, constructor parameter, `addControl` call, and conditional log line.
+- `width`, `height`, `depth` controls: PreviewModule always uses the actual source geometry from `DriverLayer::pixelBuf()`. These controls were virtual-grid hints that were never read in `loop()`. Removed the three controls and their backing fields. `psramSize()` override added (returns `snapBufLen_` when PSRAM is available).
+
+---
+
+#### Part H — PSRAM usage display
+
+Module status cards in the frontend now break out heap and PSRAM separately. A new `psramSize()` virtual method was added to `Module`, overridden in `EffectsLayer`, `DriverLayer`, and `PreviewModule`. `getModulesJson()` adds `psram_size_bytes` to each module entry. `app.js` `buildCard()` renders "X heap + Y PSRAM" when both are non-zero.
+
+---
+
+#### Part I — `replaceModule` test coverage
+
+Five new tests added to `test_module_manager.cpp` for the `replaceModule()` path introduced in Sprint 6:
+
+- Replace a leaf effect child (SineEffectModule swap).
+- Replace a Layout child — verifies DriverLayer physMap rebuild (heap size changes from 16 pixels to 60 pixels).
+- Replace a parent (EffectsLayer) with children re-wired to the new instance.
+- Unknown id returns `false`.
+- Unknown type returns `false`.
+
+---
+
+**Definition of Done:**
+
+- `POST /api/modules/reorder` changes and persists module order; order survives reboot
+- `test_reorder.cpp`: 11 tests covering Scheduler, ModuleManager root and child reorder, error cases
+- `WifiAp.h` and `WifiSta.h` contain zero `#ifdef ARDUINO`; all WiFi calls route through `pal::`
+- `src/frontend/` has three source files; bundle rebuilds automatically in both CMake and PlatformIO
+- `sensitive` field removed from `ControlDescriptor`; password values sent over WebSocket
+- All UI polish items ship and pass manual verification; peek button does not show NaN
+- All PSRAM crash fixes applied; 116x105 layout stable on ESP32-S3-N16R8
+- `GameOfLifeEffect` handles post-modifier layer resize without buffer overflow
+- `PreviewModule` has no dead controls; only `enabled` remains
+- `replaceModule` 5-case test coverage added
+- All Sprint 1-7 tests still green
+
+### Result
+
+**Status: Complete.** All DoD items met.
+
+| DoD item | Status |
+|----------|--------|
+| `POST /api/modules/reorder` persists order across reboot | ✅ |
+| `test_reorder.cpp`: 11 tests (Scheduler, ModuleManager, EffectsLayer modifierGen) | ✅ |
+| `WifiAp.h`, `WifiSta.h`: zero `#ifdef ARDUINO` | ✅ `has_wifi()`, `wifi_ap_start/stop()`, `wifi_sta_connect/is_connected/local_ip()`, `wifi_set_tx_power()` in Pal.h |
+| Frontend split: `style.css` + `app.js` + `index.html` shell | ✅ |
+| PlatformIO pre-script (`pre:scripts/gen_frontend_bundle.py`) | ✅ SCons `__file__` workaround via `env.get("PROJECT_DIR")` |
+| CMakeLists.txt `DEPENDS` tracks all three source files | ✅ |
+| `sensitive` field removed; passwords sent over WebSocket | ✅ All callers updated; `getControlValues()` and `getSchema()` simplified |
+| Peek button: push-to-reveal, no NaN | ✅ `mousedown`/`touchstart` + WS handler `input.type !== 'password'` guard |
+| Navigate to newly created module | ✅ `selectedRootId` set in `apiAddModule` before `loadModules()` |
+| Category emoji badges | ✅ `CATEGORY_EMOJI` map in `buildCard()` |
+| Copyright + community links + GitHub star | ✅ |
+| Reset reason replaces reboot button in SystemStatus | ✅ Tests updated: `test_stateful_module.cpp`, `test_system_info.cpp`, `test_network.cpp` |
+| PhysMap uses PSRAM raw pointer; no internal-SRAM vector | ✅ move semantics, `_free()`, alloc-failure guard |
+| `DriverLayer::preAllocateLayerMaps_()` called in `onChildrenReady()` | ✅ no psram_malloc in loop() |
+| `PreviewModule::snapBuf_` is PSRAM raw pointer | ✅ allocated once on size change; freed in teardown and destructor |
+| Zero-copy WS broadcast via `pixelSnapshotRaw()` | ✅ `static std::vector<uint8_t> pixBuf` removed from driverTask |
+| `GameOfLifeEffect` detects and adapts to post-modifier layer resize | ✅ reallocates `cur_`/`nxt_` in loop() when `layer_->width/height()` changes |
+| `PreviewModule` dead controls removed (`width`, `height`, `depth`, `logEveryN`) | ✅ only `enabled` remains; dimensions come from `pixelBuf()` |
+| `psramSize()` virtual method; frontend shows "X heap + Y PSRAM" | ✅ EffectsLayer, DriverLayer, PreviewModule override; `psram_size_bytes` in REST response |
+| `replaceModule` 5-case test coverage | ✅ leaf swap, layout rebuild, parent re-wire, unknown id, unknown type |
+| All Sprint 1-6 tests still green | ✅ |
+
+**Test count:** 328/328 unit tests passing (11 new in `test_reorder.cpp`; 5 new in `test_module_manager.cpp` for replaceModule; 3 tests removed for reboot button and sensitive field; net +13).
+
+**New files:** `src/frontend/style.css`, `src/frontend/app.js`, `tests/test_reorder.cpp`
+
+**Modified files:** `src/frontend/index.html` (shell only), `scripts/gen_frontend_bundle.py` (three-file inline + SCons compat), `CMakeLists.txt` (DEPENDS), `platformio.ini` (pre-script), `src/pal/Pal.h` (8 new WiFi functions), `src/modules/system/WifiAp.h` (full rewrite), `src/modules/system/WifiSta.h` (full rewrite), `src/core/StatefulModule.h` (sensitive removed; `psramSize()` + `snapshotRaw()` virtuals), `src/core/Module.h` (`psramSize()` virtual), `src/core/PhysMap.h` (PSRAM raw pointer, move semantics), `src/core/AppRoutes.cpp` (reorder + reboot routes), `src/core/AppSetup.cpp` (pixelSnapshotRaw, removed pixBuf), `src/core/ModuleManager.h/.cpp` (reorderChildren, `psram_size_bytes`, `pixelSnapshotRaw`), `src/core/Scheduler.h/.cpp` (reorderModules), `src/modules/layers/DriverLayer.h` (`psramSize()`, `preAllocateLayerMaps_()`), `src/modules/layers/EffectsLayer.h` (`psramSize()`), `src/modules/drivers/PreviewModule.h` (PSRAM snapBuf_, `snapshotRaw()`, dead controls removed), `src/modules/effects/GameOfLifeEffect.h` (layer resize detection), `src/frontend/app.js` (heap+PSRAM display), `tests/CMakeLists.txt`, `tests/test_module_manager.cpp` (5 replaceModule tests), `tests/test_controls_and_kv.cpp` (PreviewModule schema test updated), `tests/test_stateful_module.cpp`, `tests/test_system_info.cpp`, `tests/test_network.cpp`, `tests/test_modules.json`
+
+### Retrospective
+
+**What went well:**
+
+- The PAL WiFi abstraction removes `#ifdef ARDUINO` from both WiFi modules cleanly. `has_wifi()` returning `false` on PC gives `WifiSta` a natural "no WiFi" status string without a platform check in the module code.
+- The frontend split is purely mechanical: `gen_frontend_bundle.py` does string replacement to inline the files back before gzip, so the served bundle is bit-for-bit identical to the single-file version. Separating the three files makes the codebase dramatically more navigable.
+- SCons compatibility in the bundle script: wrapping `Import("env")` in `try/except` and reading `PROJECT_DIR` from the SCons environment handles both standalone and PlatformIO invocation in one code path.
+- The `sensitive` removal simplified `getControlValues()` and `getSchema()` by removing the conditional branch. `type="password"` is the correct abstraction boundary: the frontend decides what to display; the backend should send the value.
+- The PSRAM crash series was valuable: each fix was small and targeted, and the backtrace pinpointed the exact allocation site each time. The pattern of "replace std::vector with a PSRAM raw pointer + move semantics + alloc-failure guard" is now the established idiom for any large pixel-count buffer.
+- The GameOfLifeEffect overflow was a good example of the "no-alloc in loop" rule having an exception: a one-time reallocation when external dimensions change (the same pattern EffectsLayer::loop() already used) is the correct response, not a strict prohibition.
+- Removing the dead `width`/`height`/`depth` controls from PreviewModule prompted the observation that the module had been carrying vestigial state for several sprints. The principle "if a control is not read in loop(), it should not exist" is a useful audit rule for future modules.
+
+**What was tricky:**
+
+- PlatformIO SCons environment does not define `__file__`, so the bundle script needed a guard around `Import("env")` and a fallback `REPO_ROOT` computation from `env.get("PROJECT_DIR")`.
+- Three tests broke when the `reboot` button control was removed from `SystemStatus`: `test_stateful_module.cpp` sprint9/C and sensitive-bool tests, and `test_system_info.cpp` reboot check. Each required targeted fixes rather than wholesale removal.
+- The `localStorage` order removal required verifying that all order-related frontend state now comes from the device's `GET /api/modules` response, with no stale client-side override.
+- Crash 5 (GameOfLifeEffect overflow) was the hardest to diagnose: the TLSF assert fired in an unrelated allocation site (PreviewModule) because the overflow had already corrupted heap metadata several frames earlier. The root cause (cached `w_`/`h_` vs. post-modifier buffer size) was only visible by reading both `GameOfLifeEffect::setup()` and `EffectsLayer::onChildrenReady()` together.
+
+**Seeds for Sprint 8 (Hotpath and Memory Optimisations):**
+
+- `EffectsLayer` single-buffer change is the highest-risk item in Sprint 8; measure frame time on ESP32-S3-N16R8 before and after. The double-buffer was retained in Sprint 7 because the PSRAM crash work was already scope-heavy.
+- `TileModifier` (deferred from Sprint 6) is the natural first addition in Sprint 8's modifier work.
+- The `src/core/` domain audit (no lights-specific includes) should start by checking whether `PhysMap.h` belongs in `src/core/` or `src/modules/layers/`.
+
+---
+
+## Sprint 8 — Hotpath and Memory Optimisations {#sprint-8}
 
 ### Scope
 
@@ -911,6 +1099,6 @@ These sprints were originally scoped for Release 5 but deferred so Release 5 can
 - **3D previewer camera presets.** Sprint 3 delivers orbit + zoom; presets per fixture type (top-down for rings, side-on for matrix walls) would be a nice-to-have. Pick up after Sprint 3 if user feedback demands it.
 - **Per-module WebGL preview pane.** Miniature canvas per module card. Deferred from old Sprint 3; revisit alongside the frontend work in Sprint 3 of this plan.
 - **Modifier: palette remapping.** Map virtual RGB through a palette LUT before driving physical pixels. Natural companion to Sprint 5 modifiers; backlogged to keep Sprint 5 small.
-- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT — pick up once the modifier library is mature. (`TileModifier` is in Sprint 7 scope.)
+- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT — pick up once the modifier library is mature. (`TileModifier` is in Sprint 8 scope.)
 - **Performance telemetry for PhysMap projection.** Once PPA enters the picture (Release 6), measure the projection loop's share of frame time and decide whether to accelerate it too.
 - **FastLED-MM worked example.** Full step-by-step walkthrough in `library.md` showing how to build a FastLED consumer from scratch. Pick up when a second library consumer exists to generalise from.

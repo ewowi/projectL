@@ -32,7 +32,7 @@ TEST_CASE("PreviewModule - healthReport format after one tick") {
     EffectsLayer    producer(8, 8);
     DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
-    PreviewModule    preview(&consumer, 9999);  // suppress tick logging
+    PreviewModule    preview(&consumer);
 
     consumer.addSource(&producer);
     producer.setup(); effect.setup(); consumer.setup(); preview.setup();
@@ -56,7 +56,7 @@ TEST_CASE("Health check - SineEffectModule and Preview checksums match") {
     EffectsLayer    producer(8, 8);
     DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
-    PreviewModule    preview(&consumer, 9999);
+    PreviewModule    preview(&consumer);
 
     consumer.addSource(&producer);
     producer.setup(); effect.setup(); consumer.setup(); preview.setup();
@@ -96,7 +96,7 @@ TEST_CASE("Health check - zero-residue: PreviewModule state reset after teardown
     EffectsLayer    producer(8, 8);
     DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
-    PreviewModule    preview(&consumer, 9999);
+    PreviewModule    preview(&consumer);
 
     consumer.addSource(&producer);
     producer.setup(); effect.setup(); consumer.setup(); preview.setup();
@@ -118,7 +118,7 @@ TEST_CASE("Scheduler - printHealthReports fires for participating modules") {
     EffectsLayer    producer(8, 8);
     DriverLayer    consumer(8, 8);
     SineEffectModule effect(&producer, 1, 255);
-    PreviewModule    preview(&consumer, 9999);
+    PreviewModule    preview(&consumer);
 
     consumer.addSource(&producer);
 

@@ -112,6 +112,7 @@ public:
         const uint16_t w = (uint16_t)W, h = (uint16_t)H, d = (uint16_t)D;
         if (w == width_ && h == height_ && d == depth_) {
             notifySources_();
+            preAllocateLayerMaps_();
             mapsBuilt_ = false;
             return;
         }
@@ -122,6 +123,7 @@ public:
         for (uint8_t i = 0; i < childCount_; ++i)
             if (strcmp(children_[i]->category(), "layout") == 0)
                 static_cast<Layout*>(children_[i])->setLayoutParent(this);
+        preAllocateLayerMaps_();
         mapsBuilt_ = false;
     }
 
@@ -206,6 +208,9 @@ public:
             : physMap_.physCount();
         return physN * sizeof(RGB);
     }
+    size_t psramSize() const override {
+        return pal::total_psram_kb() > 0 ? heapSize() : 0;
+    }
 
     // Returns physical pixels in strip order (physCount entries, not w*h*d).
     // For non-rectangular layouts physCount < w*h*d — callers must not overread.
@@ -260,6 +265,18 @@ private:
         if (!src->applyModifiers(local)) return PhysMap::NO_VIRT;
 
         return coords_to_index(local, src->width(), src->height());
+    }
+
+    // Reserve perLayerMaps_ in PSRAM so loop() never needs to call psram_malloc.
+    // Called from onChildrenReady() after physMap_ is built and physCount is known.
+    // buildPerLayerMaps_() in loop() then only fills (memset + compute), no alloc.
+    void preAllocateLayerMaps_() {
+        const uint32_t physCount = physMap_.empty()
+            ? (uint32_t)width_ * height_ * depth_
+            : physMap_.physCount();
+        if (physCount == 0) return;
+        for (uint8_t s = 0; s < sourceCount_; ++s)
+            perLayerMaps_[s].resize(physCount);
     }
 
     void buildPerLayerMaps_() {
