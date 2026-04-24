@@ -3611,7 +3611,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>302 total | 302 passed | 0 failed</strong> — <em>2026-04-24 13:31</em></p>
+<p><strong>305 total | 305 passed | 0 failed</strong> — <em>2026-04-24 14:20</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3634,7 +3634,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>226</td>
+<td>229</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3791,7 +3791,7 @@
 <li>✅ <code>behavioral</code> StatefulModule timing resets on runSetup</li>
 </ul>
 <h2 id="test_layoutscpp">test_layouts.cpp<a class="headerlink" href="#test_layoutscpp" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>14/14 passed</strong> — <code>test_layouts.cpp</code></p>
+<p>✅ <strong>17/17 passed</strong> — <code>test_layouts.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> RingLayout - extent is (2*radius+1) squared by 1</li>
 <li>✅ <code>behavioral</code> RingLayout - physCount matches ledCount</li>
@@ -3807,6 +3807,9 @@
 <li>✅ <code>behavioral</code> XmasTreeLayout - row 1 maps to three consecutive cells centred in row</li>
 <li>✅ <code>behavioral</code> XmasTreeLayout - bottom row spans full virtual width</li>
 <li>✅ <code>behavioral</code> XmasTreeLayout - all virtual indices within grid bounds</li>
+<li>✅ <code>behavioral</code> Multi-layout: two offset GridLayouts produce union bounding box</li>
+<li>✅ <code>behavioral</code> Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region</li>
+<li>✅ <code>behavioral</code> Multi-layout: physMap covers entire union canvas without gaps</li>
 </ul>
 <h2 id="logger">Logger<a class="headerlink" href="#logger" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>6/6 passed</strong> — <code>test_logger.cpp</code></p>

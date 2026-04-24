@@ -3320,6 +3320,73 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — Hotpath and Memory Optimisations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — Hotpath and Memory Optimisations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-effectslayer-single-buffer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — EffectsLayer single buffer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-audit-core-library-for-domain-specific-includes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — Audit core library for domain-specific includes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-previewmodule-wiring-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — PreviewModule wiring API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#deferred-to-release-6" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4310,6 +4377,73 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 7 — Hotpath and Memory Optimisations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 7 — Hotpath and Memory Optimisations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#scope_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Scope">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#part-a-effectslayer-single-buffer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A — EffectsLayer single buffer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-b-audit-core-library-for-domain-specific-includes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B — Audit core library for domain-specific includes
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-c-previewmodule-wiring-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C — PreviewModule wiring API
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#deferred-to-release-6" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4467,6 +4601,10 @@
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
 <td>Modifier library: <code>RotateModifier</code> with angle control, <code>CheckerboardModifier</code>, <code>ScrollModifier</code>, <code>TileModifier</code></td>
+</tr>
+<tr>
+<td><a href="#sprint-7">Sprint 7</a></td>
+<td>Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, PreviewModule wiring API</td>
 </tr>
 </tbody>
 </table>
@@ -5214,9 +5352,74 @@ physical[n0..n0+n1)    ← layout 1 pixels
 </ul>
 <p><strong>Complexity: Medium (3-4 days).</strong></p>
 <h3 id="result_4">Result<a class="headerlink" href="#result_4" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>Status: Complete.</strong> All DoD items met.</p>
+<table>
+<thead>
+<tr>
+<th>DoD item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Layout</code> base class: <code>offsetX_/Y_/Z_</code> controls + <code>addOffsetControls()</code> helper + getters</td>
+<td>✅ All four layout classes call <code>addOffsetControls()</code> in <code>setup()</code></td>
+</tr>
+<tr>
+<td><code>DriverLayer::onChildrenReady()</code> two-pass union bounding box + offset-shifted PhysMap composition</td>
+<td>✅ Pass 1: union W/H/D; Pass 2: concatenated PhysMap with global virtual indices</td>
+</tr>
+<tr>
+<td><code>pixelBuf()</code> returns <code>physMap_.physCount()</code> length for non-rectangular layouts (buffer overread fix)</td>
+<td>✅ Previously returned <code>w*h*d</code>, risking 11 KB overread for a 60-LED ring on 61x61 virtual grid</td>
+</tr>
+<tr>
+<td><code>StatefulModule::physicalMap()</code> virtual (forward-declared, no domain include in core)</td>
+<td>✅ <code>class PhysMap;</code> forward declaration; <code>DriverLayer</code> overrides to return <code>&amp;physMap_</code></td>
+</tr>
+<tr>
+<td><code>PreviewModule</code> reverse-maps sparse layouts via <code>physicalMap()</code>: ring/wheel/tree previews correctly</td>
+<td>✅ Memset virtual frame to 0, then <code>virt[v*3..v*3+2] = rgb[p*3..p*3+2]</code> for each physical LED</td>
+</tr>
+<tr>
+<td><code>INFRA_TYPES</code> includes <code>PreviewModule</code>; <code>test0_infrastructure</code> ensures it is always present</td>
+<td>✅ Survives <code>delete_all_modules()</code> between tests</td>
+</tr>
+<tr>
+<td><code>test7_multi_layout</code> live test: two offset GridLayouts under one DriverLayer, fps &gt; 0</td>
+<td>✅ Registered as <code>behavioral</code> level</td>
+</tr>
+<tr>
+<td>3 new unit tests in <code>test_layouts.cpp</code>: union bounding box, composed PhysMap routing, no-gap coverage</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>All Sprint 1-4 tests still green</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test count:</strong> 305/305 unit tests passing (3 new: multi-layout bounding box, PhysMap composition, no-gap coverage). All 8 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev) — 79/79 assertions per device.</p>
+<p><strong>Note:</strong> after adding <code>PreviewModule</code> to <code>INFRA_TYPES</code>, an accumulated LittleFS state (preview1 saved with <code>parent_id=driver1</code> from a prior manual test) blocked <code>delete_all_modules()</code> from deleting driver1. Fixed by <code>flashfs.py</code> (clean state). Sprint 7 should add protection: <code>delete_all_modules()</code> must handle infra modules that are children of non-infra parents.</p>
+<p><strong>Key design change from spec:</strong> the <code>MappingModule</code> referred to in Sprint 3's scope was absorbed into <code>DriverLayer</code> (Q1:A from Sprint 3 retrospective). The <code>physicalMap()</code> virtual on <code>StatefulModule</code> uses a forward declaration rather than a full <code>#include "PhysMap.h"</code>, keeping the core library free of domain-specific includes.</p>
 <h3 id="retrospective_4">Retrospective<a class="headerlink" href="#retrospective_4" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The two-pass algorithm in <code>onChildrenReady()</code> is clean: one pass counts total physicals and computes the union bounding box, the second composites the offset-shifted virtual indices into one flat PhysMap. Only one extra <code>buildPhysMap()</code> call per layout compared to the single-layout path.</li>
+<li><code>PreviewModule</code>'s reverse-mapping approach (memset virtual frame black, then scatter physical LED colours into their virtual grid positions) is cache-friendly and keeps DriverLayer at exactly one physical buffer.</li>
+<li>Forward-declaring <code>PhysMap</code> in <code>StatefulModule.h</code> decouples the core from the lights domain: headers that don't call PhysMap methods never pay for the include.</li>
+</ul>
+<p><strong>What was tricky:</strong></p>
+<ul>
+<li>The buffer overread bug (ring: 60 pixels allocated, 3721 returned as <code>len</code>) was latent since Sprint 4 but only discovered during Sprint 5 scoping. The fix required tracking two separate sizes: <code>physMap_.physCount()</code> for the allocation and the wire frame, and <code>w*h*d</code> for the virtual canvas reported in the header.</li>
+<li>Placing <code>PreviewModule</code> in <code>INFRA_TYPES</code> prevents it from being deleted between tests, but also prevents re-wiring it to a new DriverLayer mid-suite. This is acceptable for Sprint 5: the module is always present as a WebSocket target; wiring it to a specific pipeline is a Sprint 7 concern (dedicated PreviewModule API endpoint).</li>
+</ul>
+<p><strong>Seeds for Sprint 6 (modifier library) and Sprint 7 (hotpath + memory):</strong></p>
+<ul>
+<li><code>RotateModifier</code> is the natural next modifier: static at speed=0 (bakes into PhysMap), dynamic otherwise (per-pixel per-frame). Sprint 6's full <code>ScrollModifier</code> finishes what Sprint 3's reference implementation started.</li>
+<li>Sprint 7 should audit the single-buffer constraint end-to-end: EffectsLayer currently double-buffers (ping/pong <code>buffers_[2]</code>); reducing to one buffer with a mutex is the Sprint 7 goal. DriverLayer already has one physical buffer.</li>
+<li>The forward declaration of <code>PhysMap</code> in <code>StatefulModule.h</code> is the first step toward library-level domain separation. Sprint 7 should audit all other domain-specific includes in <code>src/core/</code> and enforce the rule via a CI check or documentation convention.</li>
+</ul>
 <hr />
 <h2 id="sprint-6">Sprint 6 — Modifier Library<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
 <blockquote>
@@ -5251,6 +5454,41 @@ physical[n0..n0+n1)    ← layout 1 pixels
 <h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
 <p><em>To be completed after implementation.</em></p>
 <hr />
+<hr />
+<h2 id="sprint-7">Sprint 7 — Hotpath and Memory Optimisations<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
+<h3 id="scope_6">Scope<a class="headerlink" href="#scope_6" title="Permanent link">&para;</a></h3>
+<p><strong>Goal:</strong> reduce per-frame memory footprint to its theoretical minimum: each <code>EffectsLayer</code> owns exactly one virtual buffer; <code>DriverLayer</code> owns exactly one physical buffer. No intermediate copies or duplicate allocations anywhere in the pixel pipeline.</p>
+<p><strong>Why now:</strong> Sprints 2-5 established the virtual/physical split and confirmed that the pipeline is correct. Before adding more layout types or modifiers that multiply buffer counts, this sprint locks in the memory model so future work cannot accidentally re-introduce extra copies.</p>
+<hr />
+<h4 id="part-a-effectslayer-single-buffer">Part A — <code>EffectsLayer</code> single buffer<a class="headerlink" href="#part-a-effectslayer-single-buffer" title="Permanent link">&para;</a></h4>
+<p>Current design: <code>EffectsLayer</code> double-buffers (<code>buffers_[2]</code> ping/pong, toggled atomically on <code>publish()</code>). This was the safe concurrency choice in Sprint 2. With one buffer:</p>
+<ul>
+<li>Effects write directly into the single buffer.</li>
+<li><code>DriverLayer::loop()</code> reads via <code>readyChannel()</code> while effects are potentially mid-write. A lightweight mutex (or the existing binary semaphore from dual-core dispatch) guards the read/write window.</li>
+<li><code>publish()</code> becomes a no-op (or signals the semaphore); <code>readyChannel()</code> always returns the single buffer pointer.</li>
+</ul>
+<p>Measure frame-time impact on ESP32-S3-N16R8 before and after. Accept the change only if frame time stays within 5% of the Sprint 3 baseline.</p>
+<hr />
+<h4 id="part-b-audit-core-library-for-domain-specific-includes">Part B — Audit core library for domain-specific includes<a class="headerlink" href="#part-b-audit-core-library-for-domain-specific-includes" title="Permanent link">&para;</a></h4>
+<p><code>StatefulModule.h</code> currently uses <code>class PhysMap;</code> forward declaration (introduced in Sprint 5). Extend this audit to all files in <code>src/core/</code>:</p>
+<ul>
+<li>No <code>src/core/*.h</code> file should <code>#include</code> anything from <code>src/modules/</code> or domain-specific types from <code>src/modules/layers/</code>.</li>
+<li><code>PhysMap.h</code> itself is borderline: it is a data structure used exclusively by the lighting pipeline. Evaluate whether it belongs in <code>src/core/</code> or <code>src/modules/layers/</code>.</li>
+<li>Establish a CI lint step (or a documented convention checked in code review) that flags new domain-specific includes in <code>src/core/</code>.</li>
+</ul>
+<p>This is the "projectMM as a library" check: the core runtime should be compilable and testable with zero knowledge of LED strips, PhysMaps, or pixel buffers.</p>
+<hr />
+<h4 id="part-c-previewmodule-wiring-api">Part C — PreviewModule wiring API<a class="headerlink" href="#part-c-previewmodule-wiring-api" title="Permanent link">&para;</a></h4>
+<p><code>PreviewModule</code> is always present after Sprint 5 (in <code>INFRA_TYPES</code>) but cannot be re-wired to a new DriverLayer without deleting and re-creating it. Add a <code>PATCH /api/modules/&lt;id&gt;</code> endpoint (or reuse <code>POST /api/modules</code> with <code>inputs</code> to update an existing module's inputs) so the live suite can wire <code>preview1</code> to whichever DriverLayer is active in each test.</p>
+<hr />
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li><code>EffectsLayer</code> uses one buffer; <code>readyChannel()</code> returns the single buffer with appropriate synchronisation; frame time on ESP32-S3-N16R8 at 16x16x1 within 5% of Sprint 3 baseline</li>
+<li>All <code>src/core/*.h</code> files have no domain-specific includes; audit documented in a brief note in <code>architecture.md</code></li>
+<li><code>PATCH /api/modules/&lt;id&gt;</code> updates inputs on an existing module; <code>test0_infrastructure</code> wires <code>preview1</code> to the test pipeline's DriverLayer</li>
+<li>All Sprint 1-6 tests still green</li>
+</ul>
+<p><strong>Complexity estimate: Medium (3-4 days).</strong> The buffer change is the risky part; the API extension and audit are lower risk.</p>
 <h2 id="deferred-to-release-6">Deferred to Release 6<a class="headerlink" href="#deferred-to-release-6" title="Permanent link">&para;</a></h2>
 <p>These sprints were originally scoped for Release 5 but deferred so Release 5 can focus on the virtual/physical pipeline. Full scope text is preserved in git history of this file (see commit moving them out) and summarised here:</p>
 <table>
