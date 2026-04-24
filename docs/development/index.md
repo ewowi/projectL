@@ -160,6 +160,27 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ---
 
+### Linting and code quality {#deferred-linting}
+
+- ~~**cppcheck — C++ static analysis.**~~ *Active as of Sprint 7. Configured with `--enable=warning`, POSIX socket cast and ESP32 macro suppressions in `.cppcheck-suppressions`, inline suppression for intentional `sizeof(expr)` assertions in tests. CI blocks PR on any finding.*
+
+- **clang-tidy — deep C++ analysis.** Understands the full call graph and type system. Good candidates for projectMM: `modernize-*` (C++17 idioms), `readability-*` (naming), `bugprone-*` (common error patterns). Requires a `compile_commands.json` from CMake and a platform-split suppression strategy for ESP32-only headers.
+  *When:* cppcheck is in place and a sprint is dedicated to code quality; not before because the setup cost is high.
+
+- **ruff stricter rules.** Currently enforcing E/W/F/I. Next tier: add `N` (naming conventions), `B` (bugbear — common Python gotchas), `UP` (pyupgrade — modern Python idioms). All auto-fixable. Add to `pyproject.toml` `select` list.
+  *When:* the `deploy/` Python scripts grow significantly or a naming inconsistency causes a real bug.
+
+- **JavaScript linting (ESLint).** `app.js` is currently excluded from linting. ESLint would require a `package.json` and Node.js in CI.
+  *When:* `app.js` is refactored or split into modules.
+
+- **clang-format include ordering.** Add `SortIncludes: true` and `IncludeBlocks: Regroup` to `.clang-format` to enforce include ordering across the project. Currently omitted because the initial reformat pass showed several include-order changes that needed manual review.
+  *When:* a sprint dedicates time to auditing and fixing include order across all files.
+
+- **C++ standard upgrade to C++20.** The most useful C++20 additions for this codebase are `std::span` (buffer views in the PAL layer, avoids raw pointer/length pairs) and concepts (cleaner template constraints for module wiring). The PlatformIO `espressif32` platform must ship GCC 13 by default before this is safe; earlier GCC versions have incomplete Xtensa C++20 support.
+  *When:* `espressif32` platform ships GCC 13 as default and the ESP32 CI build passes with `-std=c++20` without modification.
+
+---
+
 ### Hardware and CI
 
 - **WS2812Driver** — GPIO LED driver module using FastLED (or ESP-IDF RMT directly). Reads `DriverLayer` output and `GridLayout` mapping to write physical pixel data. Stub on PC. Art-NET out is the higher-priority output path; this is deferred until the Art-NET driver story is clearer.

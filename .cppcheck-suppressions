@@ -1,0 +1,62 @@
+# cppcheck suppression list for projectMM.
+# Format: errorId[:file[:line]]
+# See: https://cppcheck.sourceforge.io/manual.html#suppressing-warnings
+
+# ── Platform abstraction false positives ────────────────────────────────────────
+# PAL functions (total_psram_kb, sketch_kb, wifi_ap_start, ...) return 0/false on
+# PC. cppcheck sees the PC implementation and flags all runtime guards as
+# "condition always false". On ESP32 these return real values.
+knownConditionTrueFalse
+
+# POSIX socket API requires (struct sockaddr*) casts — not replaceable with
+# reinterpret_cast in portable POSIX code.
+dangerousTypeCast:src/pal/Pal.h
+
+# IDF_VER and BUILD_TARGET are ESP-IDF macros only defined when building for
+# ESP32. The block is inside #elif defined(IDF_VER) so it is dead on PC, but
+# cppcheck still parses it and reports a syntax error for the undefined macros.
+syntaxError:src/pal/Pal.h
+
+# ── Lifecycle override documentation ────────────────────────────────────────────
+# Empty teardown() {} and setup() {} overrides are kept as explicit signals that
+# the lifecycle was considered and has nothing to do. Removing them would make
+# incomplete-teardown bugs harder to spot on review.
+uselessOverride
+
+# ── Adopted from MoonLight (style noise with low signal value) ──────────────────
+# Single-argument constructors without explicit: not a concern here; we use
+# default constructors everywhere (module registration pattern requires it).
+noExplicitConstructor
+
+# Member functions that could be static: not enforced; moving them to free
+# functions or static would break the virtual dispatch pattern.
+functionStatic
+
+# Parameters that could be const ref/pointer: style improvement, not a bug.
+# These would be a clang-tidy modernize-* pass, not a cppcheck concern.
+constParameterReference
+constParameterPointer
+
+# Variables that could be const pointer/ref/value: same rationale.
+constVariablePointer
+constVariableReference
+constVariable
+
+# C-style casts (cstyleCast): many are in ESP32/POSIX platform code where
+# reinterpret_cast would be more verbose with no safety gain.
+cstyleCast
+
+# Struct members that are never used: cross-platform structs often have fields
+# only used on one target; cppcheck only sees the PC path.
+unusedStructMember
+
+# Raw loops that could use STL algorithms: intentional where readability
+# is better served by an explicit loop.
+useStlAlgorithm
+
+# Variable declared in wider scope: not enforced in this codebase.
+variableScope
+
+# Shadow variable/argument: common in nested lambdas and test helpers.
+shadowVariable
+shadowArgument

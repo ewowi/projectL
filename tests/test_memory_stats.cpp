@@ -9,6 +9,7 @@ TEST_CASE("MemoryStats - filesystem stats are available") {
   // Filesystem stats should be available on all platforms
   CHECK(stats.fs_total > 0);
   CHECK(stats.fs_free > 0);
+  // cppcheck-suppress unsignedPositive -- intentional: guards against platform returning wrapped value
   CHECK(stats.fs_used >= 0);
   CHECK(stats.fs_used + stats.fs_free <= stats.fs_total);
 }

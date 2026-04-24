@@ -55,7 +55,6 @@ void ModuleManager::setup() {
         if (arr) {
           LOG_SETUP("[ModuleManager] first boot — loading from %s\n", configLegacyPath_);
           instantiateFromArray(arr);
-          loaded = true;
         } else {
           LOG_SETUP("[ModuleManager] %s must be a JSON array\n", configLegacyPath_);
         }

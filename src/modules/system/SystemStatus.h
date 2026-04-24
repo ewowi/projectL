@@ -23,7 +23,6 @@
 class SystemStatusModule : public StatefulModule {
  public:
   const char* name() const override { return "SystemStatus"; }
-  const char* category() const override { return "system"; }
 
   void setup() override {
     startUs_ = pal::micros();

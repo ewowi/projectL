@@ -38,8 +38,6 @@ class MirrorModifier : public ModifierModule {
     if (mirrorZ_ && p.z >= dims.z) p.z = (uint16_t)(dims.z * 2 - 1 - p.z);
   }
 
-  bool isStatic() const override { return true; }
-
   size_t classSize() const override { return sizeof(*this); }
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "mirrorX=%d mirrorY=%d mirrorZ=%d", mirrorX_, mirrorY_, mirrorZ_); }
 

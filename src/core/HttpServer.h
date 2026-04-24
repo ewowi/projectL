@@ -102,7 +102,7 @@ class HttpServer {
     // regex. Convert a trailing "/.+" (used on the PC side with httplib) to
     // "/*" so DELETE /api/modules/<id> is matched correctly.
     std::string pattern(path);
-    if (pattern.size() >= 3 && pattern.substr(pattern.size() - 3) == "/.+") pattern = pattern.substr(0, pattern.size() - 3) + "/*";
+    if (pattern.size() >= 3 && pattern.substr(pattern.size() - 3) == "/.+") pattern.replace(pattern.size() - 3, 3, "/*");
     server_.on(pattern.c_str(), HTTP_DELETE, [handler](AsyncWebServerRequest* req) {
       auto resp = handler(req->url().c_str());
       req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());

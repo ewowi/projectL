@@ -135,7 +135,9 @@ TEST_CASE("sprint9/F: ModuleManager with disableStatePersistence does not write 
 
 TEST_CASE("sprint9/G: SineEffectModule frequency and amplitude are uint8_t") {
   SineEffectModule m;
-  CHECK(sizeof(m.frequency()) == 1u);  // uint8_t
+  // cppcheck-suppress sizeofFunctionCall -- intentional: verifies return type is uint8_t (1 byte)
+  CHECK(sizeof(m.frequency()) == 1u);
+  // cppcheck-suppress sizeofFunctionCall
   CHECK(sizeof(m.amplitude()) == 1u);
 }
 
@@ -217,6 +219,7 @@ class MetaUserModule : public StatefulModule {
   }
   void teardown() override {}
   const char* ssid() const { return meta()["ssid"] | ""; }
+  // cppcheck-suppress badBitmaskCheck -- ArduinoJson uses | as default-value operator, not bitwise OR
   int channel() const { return meta()["channel"] | 0; }
   size_t classSize() const override { return sizeof(*this); }
 };

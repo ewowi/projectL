@@ -13,7 +13,6 @@
 class TasksModule : public StatefulModule {
  public:
   const char* name() const override { return "Tasks"; }
-  const char* category() const override { return "system"; }
 
   void setup() override {
     taskList_[0] = '\0';

@@ -18,7 +18,5 @@ class CheckerboardModifier : public ModifierModule {
     if ((p.x + p.y + p.z) % 2 == 1) p = Coord3D::masked();
   }
 
-  bool isStatic() const override { return true; }
-
   size_t classSize() const override { return sizeof(*this); }
 };

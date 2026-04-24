@@ -42,7 +42,6 @@ TEST_CASE("MirrorModifier modifyDims halves each active axis (rounding up)") {
   // mirrorX only
   {
     uint16_t w = 16, h = 8, d = 4;
-    bool b = true;
     JsonDocument doc;
     doc["mirrorX"] = true;
     m.setControl("mirrorX", doc["mirrorX"].as<JsonVariantConst>());

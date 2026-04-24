@@ -17,7 +17,6 @@
 class FileManagerModule : public StatefulModule {
  public:
   const char* name() const override { return "FileManager"; }
-  const char* category() const override { return "system"; }
 
   void setup() override {
     fileList_[0] = '\0';

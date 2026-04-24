@@ -28,7 +28,7 @@ class PreviewModule : public StatefulModule {
   // Direct constructor for tests.
   explicit PreviewModule(StatefulModule* source) : source_(source) {}
 
-  ~PreviewModule() { _freeSnap(); }
+  ~PreviewModule() override { _freeSnap(); }
 
   void setInput(const char* key, Module* m) override {
     if (strcmp(key, "source") == 0) source_ = static_cast<StatefulModule*>(m);
