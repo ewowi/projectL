@@ -26,6 +26,7 @@
 #include "modules/modifiers/MirrorModifier.h"
 #include "modules/modifiers/CheckerboardModifier.h"
 #include "modules/modifiers/ScrollModifier.h"
+#include "modules/modifiers/RotateModifier.h"
 #include "modules/drivers/PreviewModule.h"
 #include "modules/drivers/ArtNetOutModule.h"
 
@@ -44,6 +45,7 @@ REGISTER_MODULE(DistortionWaves2DEffect)
 REGISTER_MODULE(MirrorModifier)
 REGISTER_MODULE(CheckerboardModifier)
 REGISTER_MODULE(ScrollModifier)
+REGISTER_MODULE(RotateModifier)
 REGISTER_MODULE(ArtNetInModule)
 REGISTER_MODULE(ArtNetOutModule)
 REGISTER_MODULE(PreviewModule)

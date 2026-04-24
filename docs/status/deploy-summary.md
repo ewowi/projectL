@@ -1,20 +1,20 @@
-# Deploy Summary — 2026-04-24 13:39
+# Deploy Summary — 2026-04-24 17:11
 
 | Device | Type | Build | Flash | Run | Live |
 |---|---|---|---|---|---|
 | PC | pc | ✅ | — | ✅ | ✅ |
 | MM-70BC | esp32 | ✅ | ✅ | ✅ | ✅ |
-| MM-ESP32 | esp32 | ✅ | ✅ | ✅ | ✅ |
+| MM-ESP32 | esp32 | ✅ | ❌ | ✅ | ✅ |
 
 ## Unit Tests
 
-✅ **302/302 passed** — see [full test-results](test-results.md)
+✅ **314/314 passed** — see [full test-results](test-results.md)
 
 | Level | Count |
 |-------|-------|
 | `smoke` | 13 |
 | `format` | 36 |
-| `behavioral` | 224 |
+| `behavioral` | 236 |
 | `integration` | 29 |
 
 ## Live System Tests
@@ -22,7 +22,7 @@
 | Level | Tests | Description |
 |-------|-------|-------------|
 | `format` | 1 | presence / format checks |
-| `behavioral` | 1 | single-device behavior |
+| `behavioral` | 2 | single-device behavior |
 | `integration` | 4 | multi-module or cross-device pipeline |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -76,6 +76,14 @@
 - ✅ MM-ESP32
 
 ### test6 — `smoke` — GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
+
+✅ **3/3 devices passed**
+
+- ✅ PC
+- ✅ MM-70BC
+- ✅ MM-ESP32
+
+### test7 — `behavioral` — Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver fps > 0.
 
 ✅ **3/3 devices passed**
 

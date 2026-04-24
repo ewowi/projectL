@@ -5,12 +5,8 @@
 //
 // speedX/Y/Z (pixels per frame, positive or negative) control scroll direction and
 // rate per axis. The offset wraps at the layer edge so the pattern tiles seamlessly.
-//
-// isStatic() returns false: modifyXYZ is called per pixel per frame.
-// This exercises the dynamic modifier code path in DriverLayer.
-//
-// Full-featured ScrollModifier (speed ramp, pause, reverse) is Sprint 6 scope;
-// this version is the minimal proof that the dynamic path works end-to-end.
+// isStatic() returns true when all speeds are 0 (DriverLayer bakes the identity map);
+// any non-zero speed makes the chain dynamic (modifyXYZ runs per pixel per frame).
 class ScrollModifier : public ModifierModule {
 public:
     const char* name() const override { return "ScrollModifier"; }
@@ -25,7 +21,9 @@ public:
     void loop()     override { tick_++; }
     void teardown() override { tick_ = 0; }
 
-    bool isStatic() const override { return false; }
+    // Static when all speeds are zero: DriverLayer bakes the identity map at setup.
+    // Becomes dynamic as soon as any axis is non-zero (modifyXYZ runs per-frame).
+    bool isStatic() const override { return speedX_ == 0.0f && speedY_ == 0.0f && speedZ_ == 0.0f; }
 
     void modifyXYZ(Coord3D& p, const Coord3D& dims) const override {
         if (dims.x > 0 && speedX_ != 0.0f) {
@@ -49,7 +47,7 @@ public:
 
 private:
     float    speedX_ = 0.0f;
-    float    speedY_ = 1.0f;
+    float    speedY_ = 0.0f;
     float    speedZ_ = 0.0f;
     uint32_t tick_   = 0;
 };

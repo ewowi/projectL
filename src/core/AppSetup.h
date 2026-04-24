@@ -40,6 +40,23 @@ inline void ensureNetworkModules(ModuleManager& mm) {
     mm.saveAllState();
 }
 
+// Ensures PreviewModule and SystemStatus are in the module list on every boot.
+// Both are infrastructure: PreviewModule drives the WebSocket pixel preview;
+// SystemStatus exposes heap/fps/uptime via the UI and REST. Safe to call on
+// every boot — exits immediately if the type already exists.
+inline void ensureInfraModules(ModuleManager& mm) {
+    if (!hasModuleType(mm, "PreviewModule")) {
+        printf("[AppSetup] no PreviewModule found — adding preview1\n");
+        mm.addModule("PreviewModule", "preview1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "");
+    }
+    if (!hasModuleType(mm, "SystemStatus")) {
+        printf("[AppSetup] no SystemStatus found — adding sysinfo1\n");
+        mm.addModule("SystemStatus", "sysinfo1",
+                     JsonObjectConst{}, JsonObjectConst{}, 1, "");
+    }
+}
+
 // Wire routes, start servers, create FreeRTOS tasks.
 // wsPushFn:    optional callback assigned to g_logWsPushFn so LOG_* calls reach WebSocket clients.
 // firstBootFn: optional callback invoked after network setup; use it to add the app's default

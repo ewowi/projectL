@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**305 total | 305 passed | 0 failed** — *2026-04-24 14:20*
+**314 total | 314 passed | 0 failed** — *2026-04-24 17:09*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 229 | actual module behavior: output, state, counts |
+| `behavioral` | 238 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -207,7 +207,7 @@
 
 ## test_modifiers.cpp
 
-✅ **20/20 passed** — `test_modifiers.cpp`
+✅ **29/29 passed** — `test_modifiers.cpp`
 
 - ✅ `behavioral` Coord3D masked sentinel round-trips through isMasked
 - ✅ `behavioral` MirrorModifier modifyDims halves each active axis (rounding up)
@@ -218,7 +218,7 @@
 - ✅ `behavioral` CheckerboardModifier masks pixels where (x+y+z) is odd
 - ✅ `behavioral` CheckerboardModifier does not change dims
 - ✅ `behavioral` CheckerboardModifier isStatic returns true
-- ✅ `behavioral` ScrollModifier isStatic returns false
+- ✅ `behavioral` ScrollModifier isStatic: true when all speeds 0, false when any non-zero
 - ✅ `behavioral` ScrollModifier does not change dims
 - ✅ `behavioral` ScrollModifier wraps coordinate by tick and speed
 - ✅ `behavioral` EffectsLayer with no modifiers: hasStaticModifierChain is true
@@ -229,6 +229,15 @@
 - ✅ `behavioral` DriverLayer rebuilds maps when MirrorModifier control changes at runtime
 - ✅ `behavioral` Disabling a MirrorModifier reverts to identity output
 - ✅ `integration` DriverLayer two static layers blend additively
+- ✅ `behavioral` RotateModifier isStatic: true at speed=0, false when speed!=0
+- ✅ `behavioral` RotateModifier modifyDims: identity at 0 degrees
+- ✅ `behavioral` RotateModifier modifyDims: 90 degrees swaps width and height
+- ✅ `behavioral` RotateModifier modifyDims: 45 degrees on 8x8 expands to bounding box
+- ✅ `behavioral` RotateModifier modifyXYZ: identity at 0 degrees
+- ✅ `behavioral` RotateModifier modifyXYZ: 180 degrees maps (0,0) to (w-1,h-1)
+- ✅ `behavioral` RotateModifier modifyXYZ: 90 degrees maps corners correctly on 4x8
+- ✅ `behavioral` RotateModifier modifyXYZ: center pixel maps to center of bbox
+- ✅ `behavioral` RotateModifier dynamic: angle advances with tick
 
 ## Module Manager
 

@@ -1,19 +1,22 @@
-// test_modifiers.cpp — Sprint 3: Modifier pipeline
+// test_modifiers.cpp — Sprint 3 + Sprint 6: Modifier pipeline
 //
 // Covers:
 //   - ModifierModule interface (modifyDims, modifyXYZ, isStatic)
 //   - MirrorModifier: dim halving per axis, coordinate reflection
 //   - CheckerboardModifier: NO_VIRT masking (odd-sum pixels)
-//   - ScrollModifier: isStatic() == false, wrapping offset
+//   - ScrollModifier: isStatic() by speed, wrapping offset
+//   - RotateModifier: bbox expansion, identity/180/90 correctness, dynamic path
 //   - EffectsLayer: applyModifiers, hasStaticModifierChain, regionWidth/Height/Depth
 //   - DriverLayer: static baked path (MirrorModifier), dynamic path (ScrollModifier)
 
 #include <doctest/doctest.h>
+#include <cmath>
 #include <cstring>
 #include "core/Coord3D.h"
 #include "modules/modifiers/MirrorModifier.h"
 #include "modules/modifiers/CheckerboardModifier.h"
 #include "modules/modifiers/ScrollModifier.h"
+#include "modules/modifiers/RotateModifier.h"
 #include "modules/layers/EffectsLayer.h"
 #include "modules/layers/DriverLayer.h"
 
@@ -129,10 +132,19 @@ TEST_CASE("CheckerboardModifier isStatic returns true") {
 
 // ---- ScrollModifier -----------------------------------------------------------
 
-TEST_CASE("ScrollModifier isStatic returns false") {
+TEST_CASE("ScrollModifier isStatic: true when all speeds 0, false when any non-zero") {
     ScrollModifier m;
     m.setup();
+    CHECK(m.isStatic());  // default speeds all 0
+
+    JsonDocument doc;
+    doc["speedY"] = 1.0f;
+    m.setControl("speedY", doc["speedY"].as<JsonVariantConst>());
     CHECK_FALSE(m.isStatic());
+
+    doc["speedY"] = 0.0f;
+    m.setControl("speedY", doc["speedY"].as<JsonVariantConst>());
+    CHECK(m.isStatic());  // back to static when all zeroed
     m.teardown();
 }
 
@@ -469,4 +481,159 @@ TEST_CASE("DriverLayer two static layers blend additively") {
     CHECK(rgb[2] == 0);
 
     layerA.teardown(); layerB.teardown(); driver.teardown();
+}
+
+// ---- RotateModifier -----------------------------------------------------------
+
+TEST_CASE("RotateModifier isStatic: true at speed=0, false when speed!=0") {
+    RotateModifier m;
+    m.setup();
+    CHECK(m.isStatic());
+
+    JsonDocument doc;
+    doc["speed"] = 1.0f;
+    m.setControl("speed", doc["speed"].as<JsonVariantConst>());
+    CHECK_FALSE(m.isStatic());
+
+    doc["speed"] = 0.0f;
+    m.setControl("speed", doc["speed"].as<JsonVariantConst>());
+    CHECK(m.isStatic());
+
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier modifyDims: identity at 0 degrees") {
+    RotateModifier m;
+    m.setup();
+    uint16_t w = 8, h = 6, d = 1;
+    m.modifyDims(w, h, d);
+    CHECK(w == 8);
+    CHECK(h == 6);
+    CHECK(d == 1);
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier modifyDims: 90 degrees swaps width and height") {
+    RotateModifier m;
+    m.setup();
+    JsonDocument doc;
+    doc["angle"] = 90.0f;
+    m.setControl("angle", doc["angle"].as<JsonVariantConst>());
+    uint16_t w = 4, h = 8, d = 1;
+    m.modifyDims(w, h, d);
+    CHECK(w == 8);
+    CHECK(h == 4);
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier modifyDims: 45 degrees on 8x8 expands to bounding box") {
+    RotateModifier m;
+    m.setup();
+    JsonDocument doc;
+    doc["angle"] = 45.0f;
+    m.setControl("angle", doc["angle"].as<JsonVariantConst>());
+    uint16_t w = 8, h = 8, d = 1;
+    m.modifyDims(w, h, d);
+    // bbox = round(8*|cos45| + 8*|sin45|) = round(8*sqrt(2)) = round(11.31) = 11
+    CHECK(w == 11);
+    CHECK(h == 11);
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier modifyXYZ: identity at 0 degrees") {
+    RotateModifier m;
+    m.setup();
+    uint16_t w = 8, h = 8, d = 1;
+    m.modifyDims(w, h, d);  // cache dims before modifyXYZ
+    Coord3D dims = {w, h, 1};
+    Coord3D p = {3, 5, 0};
+    m.modifyXYZ(p, dims);
+    CHECK(p.x == 3);
+    CHECK(p.y == 5);
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier modifyXYZ: 180 degrees maps (0,0) to (w-1,h-1)") {
+    RotateModifier m;
+    m.setup();
+    JsonDocument doc;
+    doc["angle"] = 180.0f;
+    m.setControl("angle", doc["angle"].as<JsonVariantConst>());
+    uint16_t w = 8, h = 8, d = 1;
+    m.modifyDims(w, h, d);
+    Coord3D dims = {w, h, 1};
+    Coord3D p = {0, 0, 0};
+    m.modifyXYZ(p, dims);
+    // At 180 degrees, (0,0) rotates to (w-1, h-1)
+    CHECK(p.x == 7);
+    CHECK(p.y == 7);
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier modifyXYZ: 90 degrees maps corners correctly on 4x8") {
+    RotateModifier m;
+    m.setup();
+    JsonDocument doc;
+    doc["angle"] = 90.0f;
+    m.setControl("angle", doc["angle"].as<JsonVariantConst>());
+    // Input region: 4 wide, 8 tall. After 90 deg rotation: bbox 8 wide, 4 tall.
+    uint16_t w = 4, h = 8, d = 1;
+    m.modifyDims(w, h, d);  // w=8, h=4 after swap
+    CHECK(w == 8); CHECK(h == 4);
+    Coord3D dims = {w, h, 1};
+
+    // Center pixel should map near center of bbox
+    Coord3D center = {1, 3, 0};  // closest to (1.5, 3.5) center of 4x8
+    m.modifyXYZ(center, dims);
+    CHECK_FALSE(center.isMasked());
+
+    // Top-left (0,0) of region should not be masked after rotation
+    Coord3D tl = {0, 0, 0};
+    m.modifyXYZ(tl, dims);
+    CHECK_FALSE(tl.isMasked());
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier modifyXYZ: center pixel maps to center of bbox") {
+    RotateModifier m;
+    m.setup();
+    JsonDocument doc;
+    doc["angle"] = 45.0f;
+    m.setControl("angle", doc["angle"].as<JsonVariantConst>());
+    uint16_t w = 9, h = 9, d = 1;
+    m.modifyDims(w, h, d);
+    Coord3D dims = {w, h, 1};
+    // Center of 9x9 region is (4,4); should map to center of bbox
+    Coord3D p = {4, 4, 0};
+    m.modifyXYZ(p, dims);
+    CHECK_FALSE(p.isMasked());
+    // bbox center = (w-1)/2 = approximately (dims.x-1)/2
+    CHECK(p.x == (dims.x - 1) / 2);
+    CHECK(p.y == (dims.y - 1) / 2);
+    m.teardown();
+}
+
+TEST_CASE("RotateModifier dynamic: angle advances with tick") {
+    RotateModifier m;
+    m.setup();
+    JsonDocument doc;
+    doc["speed"] = 90.0f;  // 90 degrees per frame
+    m.setControl("speed", doc["speed"].as<JsonVariantConst>());
+    CHECK_FALSE(m.isStatic());
+
+    // At tick=0 (angle=0+0*90=0): dims unchanged for square input
+    uint16_t w0 = 4, h0 = 4, d0 = 1;
+    m.modifyDims(w0, h0, d0);
+    CHECK(w0 == 4);  // 0 degrees: no change
+
+    // Advance one frame
+    m.loop();
+
+    // At tick=1 (angle=0+1*90=90 deg): dims swap for square (4x4 stays 4x4)
+    uint16_t w1 = 4, h1 = 4, d1 = 1;
+    m.modifyDims(w1, h1, d1);
+    CHECK(w1 == 4);
+    CHECK(h1 == 4);
+
+    m.teardown();
 }

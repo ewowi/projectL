@@ -23,19 +23,19 @@ Flash will be erased from 0x00010000 to 0x0012efff...
 SHA digest in image updated.
 Compressed 19984 bytes to 13030...
 
-Wrote 19984 bytes (13030 compressed) at 0x00000000 in 0.3 seconds (464.3 kbit/s).
+Wrote 19984 bytes (13030 compressed) at 0x00000000 in 0.3 seconds (458.2 kbit/s).
 Hash of data verified.
 Compressed 3072 bytes to 129...
 
-Wrote 3072 bytes (129 compressed) at 0x00008000 in 0.1 seconds (473.5 kbit/s).
+Wrote 3072 bytes (129 compressed) at 0x00008000 in 0.1 seconds (473.7 kbit/s).
 Hash of data verified.
 Compressed 8192 bytes to 47...
 
-Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.1 seconds (678.7 kbit/s).
+Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.1 seconds (665.5 kbit/s).
 Hash of data verified.
-Compressed 1174192 bytes to 745650...
+Compressed 1175488 bytes to 746367...
 
-Wrote 1174192 bytes (745650 compressed) at 0x00010000 in 11.3 seconds (828.0 kbit/s).
+Wrote 1175488 bytes (746367 compressed) at 0x00010000 in 11.6 seconds (812.7 kbit/s).
 Hash of data verified.
 
 Hard resetting via RTS pin...

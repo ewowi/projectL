@@ -62,7 +62,7 @@ public:
                          const uint8_t* data, size_t len) {
         server_.on(path, HTTP_GET, [contentType, data, len](AsyncWebServerRequest* req) {
             AsyncWebServerResponse* resp =
-                req->beginResponse_P(200, String(contentType), data, len);
+                req->beginResponse(200, String(contentType), data, len);
             resp->addHeader("Content-Encoding", "gzip");
             req->send(resp);
         });

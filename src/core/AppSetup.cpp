@@ -83,6 +83,7 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler,
     printf("Scheduler setup complete\n");
 
     pal::ensureNetworkModules(mm);
+    pal::ensureInfraModules(mm);
     if (firstBootFn) firstBootFn(mm);
     mm.saveAllState();
 
