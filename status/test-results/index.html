@@ -2157,6 +2157,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test_physmapcpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_physmap.cpp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#preview-pipeline" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3319,6 +3330,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test_physmapcpp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        test_physmap.cpp
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#preview-pipeline" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3427,7 +3449,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>261 total | 261 passed | 0 failed</strong> — <em>2026-04-23 22:53</em></p>
+<p><strong>279 total | 279 passed | 0 failed</strong> — <em>2026-04-24 07:26</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3450,12 +3472,12 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>185</td>
+<td>202</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
 <td><code>integration</code></td>
-<td>28</td>
+<td>29</td>
 <td>multi-module pipeline or cross-device</td>
 </tr>
 </tbody>
@@ -3700,6 +3722,28 @@
 <li>✅ <code>behavioral</code> DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip</li>
 <li>✅ <code>behavioral</code> DeviceDiscoveryModule - getControlValues includes status field</li>
 </ul>
+<h2 id="test_physmapcpp">test_physmap.cpp<a class="headerlink" href="#test_physmapcpp" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>18/18 passed</strong> — <code>test_physmap.cpp</code></p>
+<ul>
+<li>✅ <code>behavioral</code> PhysMap - default constructed is empty</li>
+<li>✅ <code>behavioral</code> PhysMap - resize initialises all slots to NO_VIRT</li>
+<li>✅ <code>behavioral</code> PhysMap - set and at round-trip</li>
+<li>✅ <code>behavioral</code> PhysMap - out-of-range at returns NO_VIRT</li>
+<li>✅ <code>behavioral</code> PhysMap - out-of-range set is a no-op</li>
+<li>✅ <code>behavioral</code> PhysMap - clear resets to empty</li>
+<li>✅ <code>behavioral</code> PhysMap - resize again re-initialises</li>
+<li>✅ <code>behavioral</code> PhysMap - 1:0 mapping (NO_VIRT slot)</li>
+<li>✅ <code>behavioral</code> PhysMap - 1:1 identity mapping</li>
+<li>✅ <code>behavioral</code> PhysMap - 1:1 shuffled mapping</li>
+<li>✅ <code>behavioral</code> PhysMap - 1:N mapping (shared virtual index)</li>
+<li>✅ <code>behavioral</code> GridLayout buildPhysMap - straight 2x2 is identity</li>
+<li>✅ <code>behavioral</code> GridLayout buildPhysMap - straight 3x2 is identity</li>
+<li>✅ <code>behavioral</code> GridLayout buildPhysMap - serpentine 4x2: row 0 forward, row 1 reversed</li>
+<li>✅ <code>behavioral</code> GridLayout buildPhysMap - straight same as buildMappings identity</li>
+<li>✅ <code>integration</code> DriverLayer with straight GridLayout: output byte-identical to no-layout blend</li>
+<li>✅ <code>behavioral</code> DriverLayer with serpentine GridLayout: physical pixel at strip 4 matches logical (3,1)</li>
+<li>✅ <code>behavioral</code> DriverLayer without Layout still produces output (identity path)</li>
+</ul>
 <h2 id="preview-pipeline">Preview Pipeline<a class="headerlink" href="#preview-pipeline" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_preview_e2e.cpp</code></p>
 <ul>
@@ -3764,7 +3808,7 @@
 <li>✅ <code>behavioral</code> logLevelFromString parses all valid names</li>
 <li>✅ <code>behavioral</code> logLevelFromString rejects unknown names and nullptr</li>
 <li>✅ <code>behavioral</code> EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)</li>
-<li>✅ <code>behavioral</code> DriverLayer heapSize equals width * height * sizeof(RGB)</li>
+<li>✅ <code>behavioral</code> DriverLayer heapSize equals 2 * width * height * sizeof(RGB) (virt + phys buffers)</li>
 <li>✅ <code>behavioral</code> EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance</li>
 <li>✅ <code>format</code> healthReport default writes empty string into buffer</li>
 <li>✅ <code>format</code> healthReport respects buffer length limit</li>
