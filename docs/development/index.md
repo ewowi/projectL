@@ -111,6 +111,18 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ### Runtime and infrastructure {#deferred-features}
 
+- **PhysMap index-width optimisation.** `PhysMap` uses `uint32_t` always (R5S2 Q1:A). On boards without PSRAM, `uint16_t` would halve the map's memory footprint (20 KB to 10 KB at 5000 LEDs). Requires a PAL-gated allocation or a template parameter.
+  *When:* large installations on non-PSRAM boards make the 4-byte-per-LED cost visible in RAM budget.
+
+- **EffectsLayer dim wiring to DriverLayer.** `EffectsLayer` retains its own `width`/`height`/`depth` controls as a fallback (R5S2 Q2:A). Removing these props and having `EffectsLayer` size from `setInput("driver", …)` eliminates operator redundancy and is consistent with the virtual/physical split.
+  *When:* the virtual/physical pipeline is proven in production and at least one non-rectangular layout (Sprint 3) is shipping.
+
+- **DriverLayer identity-skip optimisation.** `DriverLayer` always allocates and fills both `virtBlend_` and `physical_` buffers (R5S2 Q3:A). When `physMap_` is an identity permutation, the physical-projection loop could be skipped and `readyChannel()` could alias `virtBlend_`. Saves one O(n) pass per frame.
+  *When:* profiling shows the projection loop is a meaningful fraction of frame time at the target LED count.
+
+- **PreviewModule virtual-side wiring.** `PreviewModule` is wired to `DriverLayer` output (physical pixels) by default (R5S2 Q4:A). Operators who want to preview virtual-space effects independently of the physical mapping need a `preview.source = effectsLayer` wiring option.
+  *When:* Sprint 3 introduces the `0x03` coordinate-per-LED wire format, which requires virtual and physical coordinates to be distinct.
+
 - **Supersync.** Multi-instance synchronization (passive mirror → active control → group control → shared processing with synchronized clocks). Includes discovery (mDNS / MQTT / explicit config) and clock sync. See [architecture.md](../developer-guide/architecture.md#inter-instance-synchronization-supersync).
   *When:* single-instance runtime is stable on all three platforms and real users run more than one device together.
 

@@ -167,7 +167,7 @@
 [DriverLayer] setup 8x8x1 with 1 source(s)
 [PreviewModule] setup 0x0x1
 HEALTH module=SineEffect tick=1 checksum=0
-HEALTH module=DriverLayer buffer_kb=0 psram=0 sources=1 8x8x1
+HEALTH module=DriverLayer virt_kb=0 phys_kb=0 psram=0 sources=1 8x8x1
 HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [EffectsLayer] teardown
 [SineEffect] teardown
@@ -544,7 +544,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -663,7 +663,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -687,7 +687,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -711,7 +711,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -735,32 +735,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
-HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
-[WsServer] client connected fd=6
-[SineEffect] teardown
-[EffectsLayer] teardown
-[BrightnessModifier] teardown
-[EffectsLayer] teardown
-[DriverLayer] teardown
-[PreviewModule] teardown
-[SystemStatus] teardown
-[ModuleManager] first boot — loading from tests/test_modules.json
-[EffectsLayer] setup 16x16x10
-[SineEffect] setup freq=1 amp=255
-[EffectsLayer] setup 16x16x10
-[BrightnessModifier] setup freq=2
-[EffectsLayer] setup 10x10x10
-[EffectsLayer] setup 10x10x10
-[DriverLayer] setup 10x10x10 with 2 source(s)
-[PreviewModule] setup 16x16x1
-[SystemStatus] setup
-[HttpServer] listening on http://0.0.0.0:18080
-[WsServer] listening on ws://0.0.0.0:18081
-HEALTH module=SineEffect tick=1 checksum=381000
-HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
@@ -785,7 +760,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
@@ -810,7 +785,32 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] listening on ws://0.0.0.0:18081
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
+[WsServer] client connected fd=6
+[SineEffect] teardown
+[EffectsLayer] teardown
+[BrightnessModifier] teardown
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[PreviewModule] teardown
+[SystemStatus] teardown
+[ModuleManager] first boot — loading from tests/test_modules.json
+[EffectsLayer] setup 16x16x10
+[SineEffect] setup freq=1 amp=255
+[EffectsLayer] setup 16x16x10
+[BrightnessModifier] setup freq=2
+[EffectsLayer] setup 10x10x10
+[EffectsLayer] setup 10x10x10
+[DriverLayer] setup 10x10x10 with 2 source(s)
+[PreviewModule] setup 16x16x1
+[SystemStatus] setup
+[HttpServer] listening on http://0.0.0.0:18080
+[WsServer] listening on ws://0.0.0.0:18081
+HEALTH module=SineEffect tick=1 checksum=381000
+HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
@@ -951,7 +951,7 @@ null push fn test
 [DriverLayer] setup 10x10x10 with 1 source(s)
 [PreviewModule] setup 4x4x1
 HEALTH module=SineEffect tick=1 checksum=0
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=1 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=1 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [EffectsLayer] teardown
 [SineEffect] teardown
@@ -970,7 +970,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [DriverLayer] setup 10x10x10 with 1 source(s)
 [PreviewModule] setup 4x4x1
 HEALTH module=SineEffect tick=1 checksum=0
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=1 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=1 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [EffectsLayer] teardown
 [SineEffect] teardown
@@ -991,7 +991,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [EffectsLayer] setup 4x4x10
 [ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":0,"props":{"width":4,"height":4},"inputs[ModuleManager] added module id='p_runtime' type='EffectsLayer' parent=''
 HEALTH module=SineEffect tick=1 checksum=0
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [EffectsLayer] teardown
 [SineEffect] teardown
@@ -1238,6 +1238,44 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [DeviceDiscovery] teardown
 [DeviceDiscovery] setup port=23452 interval=5000ms
 [DeviceDiscovery] teardown
+[GridLayout] setup 2x2x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] setup 3x2x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] setup 4x2x1 serpentine=0
+[GridLayout] teardown
+[GridLayout] setup 3x3x2 serpentine=0
+[GridLayout] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 4x4x1 with 1 source(s)
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[GridLayout] setup 4x4x1 serpentine=0
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[DriverLayer] onChildrenReady: resized to 4x4x1 from layouts
+[SineEffect] teardown
+[EffectsLayer] teardown
+[DriverLayer] teardown
+[SineEffect] teardown
+[EffectsLayer] teardown
+[GridLayout] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 4x2x1
+[SineEffect] setup freq=1 amp=255
+[GridLayout] setup 4x2x1 serpentine=0
+[DriverLayer] setup 10x10x10 with 1 source(s)
+[DriverLayer] onChildrenReady: resized to 4x2x1 from layouts
+[SineEffect] teardown
+[EffectsLayer] teardown
+[GridLayout] teardown
+[DriverLayer] teardown
+[EffectsLayer] setup 4x4x1
+[SineEffect] setup freq=1 amp=255
+[DriverLayer] setup 4x4x1 with 1 source(s)
+[SineEffect] teardown
+[EffectsLayer] teardown
+[DriverLayer] teardown
 [EffectsLayer] setup 16x16x1
 [SineEffect] setup freq=1 amp=255
 [DriverLayer] setup 16x16x1 with 1 source(s)
@@ -1268,7 +1306,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [WsServer] listening on ws://0.0.0.0:18091
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [PreviewModule] tick 100 checksum=397997
@@ -1443,6 +1481,34 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [PreviewModule] tick 17000 checksum=400012
 [PreviewModule] tick 17100 checksum=404370
 [PreviewModule] tick 17200 checksum=408068
+[PreviewModule] tick 17300 checksum=410325
+[PreviewModule] tick 17400 checksum=410530
+[PreviewModule] tick 17500 checksum=409919
+[PreviewModule] tick 17600 checksum=407158
+[PreviewModule] tick 17700 checksum=403956
+[PreviewModule] tick 17800 checksum=400034
+[PreviewModule] tick 17900 checksum=397808
+[PreviewModule] tick 18000 checksum=396340
+[PreviewModule] tick 18100 checksum=397878
+[PreviewModule] tick 18200 checksum=400550
+[PreviewModule] tick 18300 checksum=405694
+[PreviewModule] tick 18400 checksum=408728
+[PreviewModule] tick 18500 checksum=410610
+[PreviewModule] tick 18600 checksum=410591
+[PreviewModule] tick 18700 checksum=409804
+[PreviewModule] tick 18800 checksum=406268
+[PreviewModule] tick 18900 checksum=403607
+[PreviewModule] tick 19000 checksum=399341
+[PreviewModule] tick 19100 checksum=397595
+[PreviewModule] tick 19200 checksum=396148
+[PreviewModule] tick 19300 checksum=398333
+[PreviewModule] tick 19400 checksum=400997
+[PreviewModule] tick 19500 checksum=406423
+[PreviewModule] tick 19600 checksum=408798
+[PreviewModule] tick 19700 checksum=410695
+[PreviewModule] tick 19800 checksum=409835
+[PreviewModule] tick 19900 checksum=409633
+[PreviewModule] tick 20000 checksum=405406
 [SineEffect] teardown
 [EffectsLayer] teardown
 [BrightnessModifier] teardown
@@ -1492,7 +1558,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=38870
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=408902
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1604,7 +1670,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=391060
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=617112
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1636,7 +1702,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392400
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=539472
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1668,7 +1734,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392400
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=539472
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1700,7 +1766,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392400
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=613692
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1732,7 +1798,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=541642
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1764,7 +1830,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=541642
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1796,7 +1862,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=541642
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
@@ -1831,7 +1897,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=BrightnessModifier tick=1 brightness=1.00 checksum=392090
-HEALTH module=DriverLayer buffer_kb=2 psram=0 sources=2 10x10x10
+HEALTH module=DriverLayer virt_kb=2 phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=541642
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [SineEffect] teardown
@@ -1847,10 +1913,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 uptime_s=0 temp=0.0
 [ModuleManager] state state/brightness1.json <- {"frequency":2}
 [ModuleManager] state state/preview1.json <- {"width":16,"height":16,"depth":1,"logEveryN":100}
 [ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"core_temp[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
-[doctest] test cases:  261 |  261 passed | 0 failed | 0 skipped
-[doctest] assertions: 1238 | 1238 passed | 0 failed |
+[doctest] test cases:  279 |  279 passed | 0 failed | 0 skipped
+[doctest] assertions: 1377 | 1377 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote deploy/test/test-results.json (261 total, 261 passed, 0 failed)
-[doctest] test cases:  261 | 261 passed | 0 failed | 0 skipped
-[doctest] assertions: 1238 | 1238 passed | 0 failed |
+[JsonReporter] wrote deploy/test/test-results.json (279 total, 279 passed, 0 failed)
+[doctest] test cases:  279 | 279 passed | 0 failed | 0 skipped
+[doctest] assertions: 1377 | 1377 passed | 0 failed |
 [doctest] Status: SUCCESS!

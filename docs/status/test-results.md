@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**261 total | 261 passed | 0 failed** — *2026-04-23 22:53*
+**279 total | 279 passed | 0 failed** — *2026-04-24 07:26*
 
 ## By complexity
 
@@ -8,8 +8,8 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 37 | string or schema format checks |
-| `behavioral` | 185 | actual module behavior: output, state, counts |
-| `integration` | 28 | multi-module pipeline or cross-device |
+| `behavioral` | 202 | actual module behavior: output, state, counts |
+| `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -263,6 +263,29 @@
 - ✅ `behavioral` DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip
 - ✅ `behavioral` DeviceDiscoveryModule - getControlValues includes status field
 
+## test_physmap.cpp
+
+✅ **18/18 passed** — `test_physmap.cpp`
+
+- ✅ `behavioral` PhysMap - default constructed is empty
+- ✅ `behavioral` PhysMap - resize initialises all slots to NO_VIRT
+- ✅ `behavioral` PhysMap - set and at round-trip
+- ✅ `behavioral` PhysMap - out-of-range at returns NO_VIRT
+- ✅ `behavioral` PhysMap - out-of-range set is a no-op
+- ✅ `behavioral` PhysMap - clear resets to empty
+- ✅ `behavioral` PhysMap - resize again re-initialises
+- ✅ `behavioral` PhysMap - 1:0 mapping (NO_VIRT slot)
+- ✅ `behavioral` PhysMap - 1:1 identity mapping
+- ✅ `behavioral` PhysMap - 1:1 shuffled mapping
+- ✅ `behavioral` PhysMap - 1:N mapping (shared virtual index)
+- ✅ `behavioral` GridLayout buildPhysMap - straight 2x2 is identity
+- ✅ `behavioral` GridLayout buildPhysMap - straight 3x2 is identity
+- ✅ `behavioral` GridLayout buildPhysMap - serpentine 4x2: row 0 forward, row 1 reversed
+- ✅ `behavioral` GridLayout buildPhysMap - straight same as buildMappings identity
+- ✅ `integration` DriverLayer with straight GridLayout: output byte-identical to no-layout blend
+- ✅ `behavioral` DriverLayer with serpentine GridLayout: physical pixel at strip 4 matches logical (3,1)
+- ✅ `behavioral` DriverLayer without Layout still produces output (identity path)
+
 ## Preview Pipeline
 
 ✅ **3/3 passed** — `test_preview_e2e.cpp`
@@ -333,7 +356,7 @@
 - ✅ `behavioral` logLevelFromString parses all valid names
 - ✅ `behavioral` logLevelFromString rejects unknown names and nullptr
 - ✅ `behavioral` EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)
-- ✅ `behavioral` DriverLayer heapSize equals width * height * sizeof(RGB)
+- ✅ `behavioral` DriverLayer heapSize equals 2 * width * height * sizeof(RGB) (virt + phys buffers)
 - ✅ `behavioral` EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance
 - ✅ `format` healthReport default writes empty string into buffer
 - ✅ `format` healthReport respects buffer length limit

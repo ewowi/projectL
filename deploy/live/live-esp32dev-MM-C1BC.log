@@ -21,12 +21,12 @@ Connected to http://192.168.1.234:80
     ✓  grid1 present
     ✓  effects1 present
     ✓  ripples1 present
-    ✓  driver1 fps > 0  [fps=15323]
-    ✓  effects1 fps > 0  [fps=2971]
+    ✓  driver1 fps > 0  [fps=7207]
+    ✓  effects1 fps > 0  [fps=914]
     ✓  grid1 width=10  [got 10]
     ✓  grid1 height=10  [got 10]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=38827]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=39931]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -34,29 +34,29 @@ Connected to http://192.168.1.234:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 fps > 0  [fps=39420]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 23297}]
-    ✓  ripples1 still running after lines added  [checksum=36756]
-    ✓  driver1 blending two sources, fps > 0  [fps=13091]
+    ✓  effects2 fps > 0  [fps=36156]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 3342}]
+    ✓  ripples1 still running after lines added  [checksum=36683]
+    ✓  driver1 blending two sources, fps > 0  [fps=7713]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
     ✓  set grid1 depth=5
     ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=17502]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=36756 after=17502]
+    ✓  ripples1 running after depth resize  [checksum=22301]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=36881 after=22301]
     ✓  driver1 running after depth resize
     ✓  set grid1 width=20
     ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=36482]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=17502 after=36482]
+    ✓  ripples1 running after width resize  [checksum=35562]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=22301 after=35562]
     ✓  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────
    Verify DeviceDiscoveryModule is running and has discovered at least one peer.
     ✓  discovery1 present
-    ✓  healthReport format ok ('devices=0 port=23452')
-    ✓  at least 1 peer discovered (devices=1)  [devices=1 — expected ≥1 (both PC and ESP32 must be running)]
+    ✓  healthReport format ok ('devices=2 port=23452')
+    ✓  at least 1 peer discovered (devices=2)  [devices=2 — expected ≥1 (both PC and ESP32 must be running)]
 
 ── test5 ─────────────────────────────────────────────────────
    Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
@@ -85,7 +85,7 @@ Connected to http://192.168.1.234:80
   ip:       192.168.1.234
   mac:      24:DC:C3:A0:C1:BC
   version:  1.4.0
-  built:    2026-04-23 20:53:12
+  built:    2026-04-24 05:26:10
   platform: arduino-esp32 3.3.7 (esp32dev)
   chip:     ESP32-D0WD-V3 Rev 301
   Results saved to deploy/live/live-results-esp32dev-MM-C1BC.json

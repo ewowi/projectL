@@ -55,6 +55,26 @@ public:
         w = (uint16_t)width_; h = (uint16_t)height_; d = (uint16_t)depth_;
     }
 
+    // Populate physMap so that physMap.at(strip) == logical virtual pixel index.
+    // Straight grid: identity (strip == logical).
+    // Serpentine: odd rows run right-to-left, so the strip snakes continuously.
+    void buildPhysMap(PhysMap& out) const override {
+        const uint32_t npix = (uint32_t)width_ * height_ * depth_;
+        out.resize(npix);
+        uint32_t strip = 0;
+        for (uint16_t z = 0; z < (uint16_t)depth_; ++z) {
+            for (uint16_t y = 0; y < (uint16_t)height_; ++y) {
+                for (uint16_t xi = 0; xi < (uint16_t)width_; ++xi) {
+                    uint16_t x = (serpentine_ && (y % 2 == 1))
+                                 ? (uint16_t)(width_ - 1 - xi) : xi;
+                    uint32_t logical = coords_to_index({x, y, z},
+                                                       (uint16_t)width_, (uint16_t)height_);
+                    out.set(strip++, logical);
+                }
+            }
+        }
+    }
+
     // Returns a flat array: mappings[logical_pixel_index] = physical_strip_index.
     // Valid between setup() and teardown(). Returns nullptr before first setup().
     const uint32_t* requestMappings() const { return mappings_; }

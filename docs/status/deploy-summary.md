@@ -1,21 +1,21 @@
-# Deploy Summary — 2026-04-23 23:17
+# Deploy Summary — 2026-04-24 09:45
 
 | Device | Type | Build | Flash | Run | Live |
 |---|---|---|---|---|---|
 | PC | pc | ✅ | — | ✅ | ✅ |
-| MM-70BC | esp32 | ✅ | ✅ | ❌ | ✅ |
-| MM-ESP32 | esp32 | ✅ | ✅ | ❌ | ✅ |
+| MM-70BC | esp32 | ✅ | ✅ | ✅ | ✅ |
+| MM-ESP32 | esp32 | ✅ | ✅ | ✅ | ✅ |
 
 ## Unit Tests
 
-✅ **261/261 passed** — see [full test-results](test-results.md)
+✅ **279/279 passed** — see [full test-results](test-results.md)
 
 | Level | Count |
 |-------|-------|
 | `smoke` | 13 |
 | `format` | 37 |
-| `behavioral` | 183 |
-| `integration` | 28 |
+| `behavioral` | 200 |
+| `integration` | 29 |
 
 ## Live System Tests
 
@@ -23,7 +23,7 @@
 |-------|-------|-------------|
 | `format` | 1 | presence / format checks |
 | `behavioral` | 1 | single-device behavior |
-| `integration` | 4 | multi-module or cross-device pipeline |
+| `integration` | 5 | multi-module or cross-device pipeline |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -74,3 +74,10 @@
 - ✅ PC
 - ✅ MM-70BC
 - ✅ MM-ESP32
+
+### two-device Art-Net — `integration` — PC ArtNetOut broadcast to ESP32 ArtNetIn; verify packets_rx > 0.
+
+✅ **PASS** — PC sends (packets_tx=27193); ESP32 receives (packets_rx=454).
+
+- ✅ PC ArtNetOut sends (packets_tx > 0)
+- ✅ ESP32 ArtNetIn receives (packets_rx > 0)

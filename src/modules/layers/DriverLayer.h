@@ -7,24 +7,29 @@
 #include "core/StatefulModule.h"
 #include "core/Coord3D.h"
 #include "core/Logger.h"
+#include "core/PhysMap.h"
 #include "pal/Pal.h"
 #include "modules/layers/EffectsLayer.h"
 #include "modules/layouts/Layout.h"
 
-// DriverLayer — blends all registered EffectsLayers into its own buffer each loop() tick.
-// Drivers and preview modules read from this layer via readyChannel() or pixelBuf().
+// DriverLayer — blends all registered EffectsLayers into a virtual buffer, then
+// projects the result to a physical buffer via its PhysMap.
 //
-// Buffer sizing (Phase 1): if any Layout children are present when onChildrenReady() fires,
-// their declared extent sets width/height/depth. Otherwise falls back to props or
-// direct-constructor values. This allows GridLayout (or future layouts) to own the
-// coordinate space rather than hard-coding dims in props.
+// Two-buffer design (Sprint 2):
+//   virtBlend_  — blend output from all EffectsLayer sources (virtual coordinate space)
+//   physical_   — projection of virtBlend_ through PhysMap (physical strip order)
 //
-// Blend: pixel-wise saturating ADD (clamp to 255) across all sources that
-// have published at least one frame. Additive blending lets every source
-// contribute at full brightness; overlapping pixels saturate to white.
-// Pixel layout: pixels[z * width * height + y * width + x]
+// readyChannel() / pixelBuf() always return the physical_ buffer, which is what
+// preview and driver modules (ArtNet, FastLED) consume.
 //
-// PSRAM: output buffer uses ps_malloc() on devices with PSRAM, malloc() otherwise.
+// PhysMap: built by the child Layout in onChildrenReady(). For identity/serpentine
+// GridLayout the physical count equals the virtual count. When no Layout child is
+// present, the identity path is taken (memcpy virtBlend_ -> physical_).
+//
+// Buffer sizing: if any Layout children are present in onChildrenReady(), their
+// union extent sets width/height/depth. Otherwise falls back to props or ctor values.
+//
+// PSRAM: both buffers use ps_malloc() on devices with PSRAM, malloc() otherwise.
 
 static constexpr uint8_t kMaxDriverSources = 8;
 
@@ -44,8 +49,6 @@ public:
     const char* name()     const override { return "DriverLayer"; }
     const char* category() const override { return "layer"; }
     const char* allowedChildCategories() const override { return "layout driver"; }
-    // preferredCore() = 1 (App core, default): blending + output coordination run on Core 1
-    // after Core 0 signals that all EffectsLayers have published their frames.
 
     void addSource(EffectsLayer* src) {
         if (sourceCount_ < kMaxDriverSources)
@@ -54,8 +57,6 @@ public:
 
     void setup() override {
         ready_.store(nullptr);
-        // Allocate using current dims (from props or direct ctor).
-        // onChildrenReady() will reallocate if Layout children override the size.
         allocate_();
         LOG_SETUP("[%s] setup %ux%ux%u with %u source(s)%s\n",
                   name(), width_, height_, depth_, sourceCount_,
@@ -63,28 +64,38 @@ public:
     }
 
     // Called by StatefulModule::runSetup() after all children have finished setup().
-    // If any Layout children are present their union extent overrides our dims.
+    // Rebuilds the PhysMap from any Layout children, then reallocates if dims changed.
     void onChildrenReady() override {
         bool found = false;
         uint16_t w = 0, h = 0, d = 0;
+        Layout* firstLayout = nullptr;
         for (uint8_t i = 0; i < childCount_; ++i) {
             if (strcmp(children_[i]->category(), "layout") != 0) continue;
+            auto* layout = static_cast<Layout*>(children_[i]);
+            if (!firstLayout) firstLayout = layout;
             uint16_t lw, lh, ld;
-            static_cast<Layout*>(children_[i])->extent(lw, lh, ld);
-            // Union: take the max across each axis so multiple layouts can tile.
+            layout->extent(lw, lh, ld);
             if (lw > w) w = lw;
             if (lh > h) h = lh;
             if (ld > d) d = ld;
             found = true;
         }
         if (!found) return;
-        if (w == width_ && h == height_ && d == depth_) return;  // no change
+
+        // Always rebuild PhysMap: mapping may change without dimension change
+        // (e.g. serpentine toggle keeps same extent but changes strip order).
+        if (firstLayout) firstLayout->buildPhysMap(physMap_);
+
+        if (w == width_ && h == height_ && d == depth_) {
+            // Dims unchanged; PhysMap rebuilt above. Notify sources in case
+            // they depend on driver dimensions, then bail early (no realloc).
+            notifySources_();
+            return;
+        }
         width_ = w; height_ = h; depth_ = d;
         allocate_();
         LOG_SETUP("[%s] onChildrenReady: resized to %ux%ux%u from layouts\n",
                   name(), width_, height_, depth_);
-        // Tell every layout child who their parent is so they can re-trigger
-        // onChildrenReady() when a dimension control changes at runtime.
         for (uint8_t i = 0; i < childCount_; ++i) {
             if (strcmp(children_[i]->category(), "layout") == 0)
                 static_cast<Layout*>(children_[i])->setLayoutParent(this);
@@ -92,14 +103,14 @@ public:
     }
 
     void loop() override {
-        if (!buffer_.pixels) return;
-        const uint32_t npix = (uint32_t)width_ * height_ * depth_;
+        if (!virtBlend_.pixels || !physical_.pixels) return;
+        const uint32_t virt_npix = (uint32_t)width_ * height_ * depth_;
 
         // Collect per-source metadata once per tick (stack allocation, no heap).
         struct SrcFrame {
             Channel* ch;
-            uint16_t offX, offY, offZ;  // source origin in driver coordinate space
-            uint16_t w, h, d;           // source pixel extent
+            uint16_t offX, offY, offZ;
+            uint16_t w, h, d;
         };
         SrcFrame srcs[kMaxDriverSources];
         uint8_t nSrcs = 0;
@@ -111,10 +122,8 @@ public:
                 sources_[s]->width(),        sources_[s]->height(),        sources_[s]->depth()};
         }
 
-        // Coord3D-aware blend: decompose each driver index into (x,y,z), check
-        // whether it falls within each source's sub-region, and read only valid pixels.
-        // This prevents OOB reads when an EffectsLayer covers a sub-region of the driver.
-        for (uint32_t i = 0; i < npix; ++i) {
+        // Coord3D-aware blend into the virtual buffer.
+        for (uint32_t i = 0; i < virt_npix; ++i) {
             Coord3D dc = index_to_coords(i, width_, height_);
             uint32_t r = 0, g = 0, b = 0;
             for (uint8_t s = 0; s < nSrcs; ++s) {
@@ -129,19 +138,33 @@ public:
                 g += sf.ch->pixels[si].g;
                 b += sf.ch->pixels[si].b;
             }
-            buffer_.pixels[i] = RGB{
+            virtBlend_.pixels[i] = RGB{
                 (uint8_t)(r > 255 ? 255 : r),
                 (uint8_t)(g > 255 ? 255 : g),
                 (uint8_t)(b > 255 ? 255 : b)
             };
         }
-        ready_.store(&buffer_);
+
+        // Project virtual -> physical via PhysMap.
+        if (!physMap_.empty()) {
+            const uint32_t phys_npix = physMap_.physCount();
+            for (uint32_t p = 0; p < phys_npix; ++p) {
+                const uint32_t v = physMap_.at(p);
+                physical_.pixels[p] = (v < virt_npix) ? virtBlend_.pixels[v] : RGB{0, 0, 0};
+            }
+        } else {
+            // No Layout child: physical == virtual (identity copy).
+            memcpy(physical_.pixels, virtBlend_.pixels, virt_npix * sizeof(RGB));
+        }
+
+        ready_.store(&physical_);
     }
 
     void teardown() override {
         ready_.store(nullptr);
-        free(buffer_.pixels);
-        buffer_.pixels = nullptr;
+        pal::psram_free(virtBlend_.pixels); virtBlend_.pixels = nullptr;
+        pal::psram_free(physical_.pixels);  physical_.pixels  = nullptr;
+        physMap_.clear();
         sourceCount_ = 0;
         LOG_SETUP("[%s] teardown\n", name());
     }
@@ -153,13 +176,21 @@ public:
     uint16_t depth()  const { return depth_; }
 
     void healthReport(char* buf, size_t len) const override {
-        uint32_t bufKb = (uint32_t)width_ * height_ * depth_ * sizeof(RGB) / 1024;
-        snprintf(buf, len, "buffer_kb=%u psram=%d sources=%u %ux%ux%u",
-                 bufKb, (int)(pal::total_psram_kb() > 0), sourceCount_, width_, height_, depth_);
+        const uint32_t virtKb = (uint32_t)width_ * height_ * depth_ * sizeof(RGB) / 1024;
+        const uint32_t physKb = physMap_.empty()
+            ? virtKb
+            : physMap_.physCount() * sizeof(RGB) / 1024;
+        snprintf(buf, len, "virt_kb=%u phys_kb=%u psram=%d sources=%u %ux%ux%u",
+                 virtKb, physKb, (int)(pal::total_psram_kb() > 0),
+                 sourceCount_, width_, height_, depth_);
     }
 
     size_t classSize() const override { return sizeof(*this); }
-    size_t heapSize()  const override { return (uint32_t)width_ * height_ * depth_ * sizeof(RGB); }
+    size_t heapSize()  const override {
+        const uint32_t virtN = (uint32_t)width_ * height_ * depth_;
+        const uint32_t physN = physMap_.empty() ? virtN : physMap_.physCount();
+        return (virtN + physN) * sizeof(RGB);
+    }
 
     bool pixelBuf(const uint8_t*& rgb, size_t& len,
                   uint16_t& w, uint16_t& h, uint16_t& d) const override {
@@ -178,30 +209,28 @@ private:
     uint8_t  sourceCount_ = 0;
 
     EffectsLayer* sources_[kMaxDriverSources] = {};
-    Channel       buffer_;
+    Channel       virtBlend_;                   // blend output (virtual coordinate order)
+    Channel       physical_;                    // projection output (physical strip order)
+    PhysMap       physMap_;
     std::atomic<Channel*> ready_{nullptr};
 
-    // Allocate (or reallocate) the output buffer at the current width_/height_/depth_.
-    // Frees any previously allocated buffer first. Safe to call from setup() and
-    // onChildrenReady(). Not called from loop() — no allocations on the hot path.
-    // After allocation, notifies all registered EffectsLayer sources of the new size
-    // so they can resize their own buffers if they use driver-fractional sizing.
     void allocate_() {
-        if (buffer_.pixels) {
-            pal::psram_free(buffer_.pixels);
-            buffer_.pixels = nullptr;
-        }
-        const uint32_t npix = (uint32_t)width_ * height_ * depth_;
-        buffer_.width  = width_;
-        buffer_.height = height_;
-        buffer_.depth  = depth_;
-        buffer_.pixels = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
+        pal::psram_free(virtBlend_.pixels); virtBlend_.pixels = nullptr;
+        pal::psram_free(physical_.pixels);  physical_.pixels  = nullptr;
+
+        const uint32_t virt_npix = (uint32_t)width_ * height_ * depth_;
+        const uint32_t phys_npix = physMap_.empty() ? virt_npix : physMap_.physCount();
+
+        virtBlend_.width  = width_; virtBlend_.height = height_; virtBlend_.depth  = depth_;
+        virtBlend_.pixels = (RGB*)pal::psram_malloc(virt_npix * sizeof(RGB));
+
+        physical_.width  = width_; physical_.height = height_; physical_.depth  = depth_;
+        physical_.pixels = (RGB*)pal::psram_malloc(phys_npix * sizeof(RGB));
+
         ready_.store(nullptr);
         notifySources_();
     }
 
-    // Notify all registered EffectsLayers that the driver has a new pixel extent.
-    // Each source decides independently whether to resize (only if useDriverSize_ is set).
     void notifySources_() {
         for (uint8_t s = 0; s < sourceCount_; ++s)
             sources_[s]->onSizeChanged(width_, height_, depth_);

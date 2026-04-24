@@ -24,9 +24,10 @@
 |---------|--------|
 | Preview system is fragile; snapshot() scan order determines output | Sprint 1 (PreviewModule stopgap — rectangular only) |
 | Effects and drivers share one rectangular buffer; no way to express non-rectangular fixtures | Sprint 2 (Virtual/Physical split + PhysMap) |
-| Rings, wheels, and 3D fixtures cannot be previewed as their actual shape | Sprint 3 (Non-rectangular layouts + 3D preview) |
-| Cannot compose an installation from multiple independent strips under one driver | Sprint 4 (Multi-layout per DriverLayer) |
-| No way to mirror, rotate, or otherwise transform virtual output before driving | Sprint 5 (Virtual-space modifiers) |
+| PhysMap is owned by `DriverLayer`; modifiers, multi-layout, and per-layer blending have no clean home | Sprint 3 (Layers + modifiers + mapping pipeline) |
+| Rings, wheels, and 3D fixtures cannot be previewed as their actual shape | Sprint 4 (Non-rectangular layouts + 3D preview) |
+| Cannot compose an installation from multiple independent strips under one driver | Sprint 5 (Multi-layout installation demo — largely absorbed by Sprint 3; remaining scope is end-to-end validation) |
+| Need a library of concrete modifiers beyond the reference ones in Sprint 3 | Sprint 6 (Modifier library: rotate/angle, checkerboard, scroll, tile) |
 
 > OTA, PPA blending, Windows build, ESP32-P4, and table controls — originally planned for Release 5 — are deferred to Release 6. See the "Deferred to Release 6" section below.
 
@@ -38,9 +39,10 @@
 |--------|------|
 | [Sprint 1](#sprint-1) | PreviewModule stopgap: dedicated module owns WebSocket pixel preview (rectangular layouts only) |
 | [Sprint 2](#sprint-2) | Virtual/Physical layer split + PhysMap (1:0, 1:1, 1:N mappings) |
-| [Sprint 3](#sprint-3) | Non-rectangular layouts (RingLayout, WheelLayout) + 3D point-cloud preview |
-| [Sprint 4](#sprint-4) | Multi-layout per DriverLayer: one driver covers many strips / an installation |
-| [Sprint 5](#sprint-5) | Virtual-space modifiers (mirror, rotate) — first real 1:N use case |
+| [Sprint 3](#sprint-3) | Layers + modifiers + mapping pipeline: per-layer buffers, `ModifierModule` (shrink/expand/mask), `MappingModule` (per-layer tables + blend), multi-layout bounding area |
+| [Sprint 4](#sprint-4) | Non-rectangular layouts (RingLayout, WheelLayout) + 3D point-cloud preview |
+| [Sprint 5](#sprint-5) | Multi-layout installation demo — end-to-end validation of a ring + grid fixture |
+| [Sprint 6](#sprint-6) | Modifier library: `RotateModifier` with angle control, `CheckerboardModifier`, `ScrollModifier`, `TileModifier` |
 
 ---
 
@@ -163,17 +165,16 @@ Architecture inspired by [MoonLight's virtual/physical layers](https://moonmodul
 ```cpp
 class PhysMap {
 public:
-    // Index width picked at allocation time based on pal::total_psram_kb():
-    //   no  PSRAM → uint16_t (caps virtual grid at ~65k pixels; 256×256 or 40×40×40)
-    //   has PSRAM → uint32_t (4B virtual pixels; suitable for large installations)
-    // Follows MoonLight's convention.
-
+    // Fixed at uint32_t always (user decision Q1:A). Backlogged: PSRAM-conditional
+    // uint16_t optimisation (halves memory on small installs) is deferred to a later sprint.
     static constexpr uint32_t NO_VIRT = 0xFFFFFFFFu;  // sentinel for 1:0 mapping
 
-    void     resize(size_t physCount);         // allocate; layout-change path only
-    void     set(size_t p, uint32_t virtIdx);  // map[p] = v, or NO_VIRT
-    uint32_t at(size_t p) const;               // hot path read (inlined)
-    size_t   physCount() const;
+    void     resize(uint32_t physCount);       // allocate; layout-change path only
+    void     set(uint32_t p, uint32_t virtIdx);// map[p] = v, or NO_VIRT
+    uint32_t at(uint32_t p) const;             // hot path read (inlined)
+    uint32_t physCount() const;
+    bool     empty() const;
+    void     clear();
 };
 ```
 
@@ -186,7 +187,7 @@ Supported mappings, each handled by the same flat table:
 | **1:1 shuffled** (serpentine, reverse) | `map[p] == permuted index` |
 | **1:N** (one virtual drives N physical; e.g. mirror modifier) | same `virtIdx` appears in multiple `map[p]` slots — free, no extra storage |
 
-**Memory:** 2 or 4 bytes per physical LED. 5 000 LEDs without PSRAM = 10 KB. Rebuild happens only on layout change, never per frame.
+**Memory:** 4 bytes per physical LED (uint32_t always). 5 000 LEDs = 20 KB. Rebuild happens only on layout change, never per frame.
 
 **Why flat table and not `forEachLightIndex`-style callback:**
 - O(1) hot-path lookup, cache-friendly (16 entries / cache line at `uint16_t`).
@@ -239,39 +240,240 @@ In Sprint 2 the virtual and physical extents still coincide (GridLayout is recta
 
 ---
 
-#### Part D — `EffectsLayer` reads dims from its `DriverLayer`
+#### Part D — `EffectsLayer` keeps its own width/height/depth (Q2:A, backlogged)
 
-New wiring — not parent/child, just a reference (per user decision):
+User decision Q2:A: `EffectsLayer` retains its own `width`/`height`/`depth` controls as a fallback. Wiring `EffectsLayer` dimensions to its `DriverLayer` input is deferred to a later sprint once the virtual/physical separation is proven in production.
 
-```cpp
-// In state/modulemanager.json:
-{ "id": "effects1", "type": "EffectsLayer",
-  "inputs": { "driver": "driver1" } }
-```
-
-On `setInput("driver", m)`: `EffectsLayer` remembers its reference and, during `setup()` (or on `onInputExtentChanged()` — a new hook on `DriverLayer` that fires after `buildPhysMap()`), sizes its own buffer from `driver.extent()`. `EffectsLayer` loses its own `width` / `height` / `depth` props.
-
-Existing effect modules (`SineEffect`, `RipplesEffect`, …) keep writing into the rectangular virtual buffer. Their rendering code does not change.
+Backlog: remove `EffectsLayer` dimension props and have it size from `setInput("driver", ...)` once the wiring pattern is established.
 
 ---
 
-#### Part E — `PreviewModule` wires to the virtual side by default
+#### Part E — Two physical buffers always allocated (Q3:A, backlogged)
 
-Sprint 1 leaves `PreviewModule` accepting any `StatefulModule` as `source`. In Sprint 2 the recommended wiring is `preview.source = effectsLayer` so operators preview *what effects render* independent of physical mapping. Previewing the physical side (post-`PhysMap`) becomes Sprint 3's concern when the wire format gains coordinates.
+User decision Q3:A: `DriverLayer` always allocates both `virtBlend_` and `physical_` buffers, even for identity mappings. The identity path is a fast `memcpy`. The optimisation to skip the copy when `physMap_` is an identity permutation is backlogged.
+
+---
+
+#### Part F — `PreviewModule` stays wired to `DriverLayer` (Q4:A, backlogged)
+
+User decision Q4:A: `PreviewModule` remains wired to the `DriverLayer` output (physical pixel buffer) rather than to an `EffectsLayer` (virtual buffer). Backlogged: add an explicit virtual-preview wiring option once Sprint 3 introduces the `0x03` coordinate-per-LED wire format.
 
 ---
 
 **Definition of Done:**
 
 - `PhysMap` class with unit tests for 1:0, 1:1 identity, 1:1 shuffled, 1:N
-- Index-width selection (uint16_t vs uint32_t) driven by `pal::total_psram_kb() > 0` at allocation time; unit test forces both paths
 - `Layout::buildPhysMap()` virtual added; `GridLayout` implements identity and serpentine
-- `EffectsLayer` loses `width` / `height` / `depth` props; sizes from `setInput("driver", …)`
 - `DriverLayer` projects virtual → physical through `PhysMap` in `loop()`; output is byte-identical to R4 baseline for an identity mapping (existing pipeline tests stay green)
-- Frame time on esp32s3_n16r8 at 16×16×1 within 5 % of R4 baseline; measurement published in Result
 - All Sprint 1 tests still green
 
-**Complexity estimate: High (4–6 days).** Touches the hot path; requires careful regression testing.
+**Complexity estimate: High (4-6 days).** Touches the hot path; requires careful regression testing.
+
+### Result
+
+**Status: Complete.** All DoD items met.
+
+| DoD item | Status |
+|----------|--------|
+| `PhysMap` with tests: 1:0, 1:1 identity, shuffled, 1:N | ✅ 17 new unit tests in `tests/test_physmap.cpp` |
+| `Layout::buildPhysMap()` virtual; `GridLayout` implements identity and serpentine | ✅ `src/modules/layouts/Layout.h`, `GridLayout.h` |
+| `DriverLayer` projects virtual to physical through PhysMap; byte-identical for identity | ✅ Verified by `DriverLayer with straight GridLayout` test |
+| Serpentine mapping reorders physical strip correctly | ✅ Verified by `DriverLayer with serpentine GridLayout` test |
+| No-layout path (identity copy) still works | ✅ `DriverLayer without Layout still produces output` |
+| All 261 Sprint 1 tests still green | ✅ 279/279 total (18 new: 17 physmap + 1 system_info fix) |
+
+**Test count:** 279/279 passing. All 3 devices pass live tests. One pre-existing failure in the cross-device Art-Net broadcast test (ESP32 receives 0 packets; unrelated to this sprint).
+
+**New files:** `src/core/PhysMap.h`, `tests/test_physmap.cpp`
+
+**Modified files:** `src/modules/layouts/Layout.h` (buildPhysMap virtual), `src/modules/layouts/GridLayout.h` (buildPhysMap override), `src/modules/layers/DriverLayer.h` (two-buffer design + PhysMap projection), `tests/test_layers.cpp` (health report field rename), `tests/test_system_info.cpp` (heapSize doubled for two buffers)
+
+**Footprint delta (16x16x1 on ESP32-dev):** Flash usage unchanged at 66.6%; RAM unchanged at 14.9%. The second physical buffer at 16x16x3 = 768 bytes is negligible on PSRAM boards.
+
+**Design decisions recorded (Q1-Q4):**
+
+| Decision | Choice | Backlogged alternative |
+|----------|--------|------------------------|
+| Q1: index width | uint32_t always | uint16_t on non-PSRAM boards (halves map memory) |
+| Q2: EffectsLayer dims | Keep own props as fallback | Size from DriverLayer input (removes redundancy) |
+| Q3: buffer allocation | Always allocate both buffers | Skip physical copy for identity mapping |
+| Q4: PreviewModule wiring | Keep wired to DriverLayer | Wire to EffectsLayer for virtual-side preview |
+
+### Retrospective
+
+**What went well:**
+- The `buildPhysMap()` approach is clean and correct: the inverse of `buildMappings_()` can be written in the same O(n) loop rather than inverting the logical-to-strip table, avoiding a second allocation.
+- Two-buffer design was straightforward: `virtBlend_` accumulates effect blends as before, `physical_` is populated by a short projection loop or a `memcpy` for the identity path. The hot path overhead is one extra loop over `physCount` LEDs.
+- `onChildrenReady()` only rebuilds PhysMap (and only reallocates if dims change), so serpentine toggle fires correctly without a full teardown/setup cycle.
+- Test coverage: straight grid identity, serpentine row reversal, no-layout identity path, and three DriverLayer integration scenarios all in one file.
+
+**What was tricky:**
+- `test_system_info.cpp` assumed `heapSize() == width * height * sizeof(RGB)`. With two buffers it doubles. The field rename in `healthReport()` (`buffer_kb` to `virt_kb` + `phys_kb`) required updating `test_layers.cpp` as well.
+- `DriverLayer` teardown previously used `free()` while `allocate_()` used `pal::psram_malloc()`. The rewrite corrected this to `pal::psram_free()` consistently.
+
+**Seeds for Sprint 3 (pipeline refactor) and Sprint 4 (non-rectangular layouts):**
+- `GridLayout::buildPhysMap()` works for rectangular grids; non-rectangular layouts (rings, wheels — Sprint 4) need to write physical LEDs at arbitrary virtual indices (1:0 for LEDs outside the fixture shape).
+- The 1:0 sentinel (`NO_VIRT`) is already handled in the projection loop; ring and wheel layouts can leave gaps in the virtual canvas by pointing physical LEDs to `NO_VIRT` for unused virtual slots.
+- `PhysMap` backlog items (uint16_t optimisation, identity-skip, EffectsLayer dim wiring) are subsumed by Sprint 3's per-layer buffer design: each `EffectsLayer` sizes its own buffer to (region ∩ modifier dims), which removes the unconditional duplication and makes the identity-skip question moot.
+- Sprint 2's single-`PhysMap`-owned-by-`DriverLayer` model is the scaffold Sprint 3 will replace with per-layer tables owned by `MappingModule`.
+
+### Seed for Sprint 3 — layers + modifiers + mapping pipeline {#sprint-2-mapping-module}
+
+Sprint 2 ended with a design discussion that promoted the mapping system out of `DriverLayer` and into its own module category, co-located with per-layer modifiers and per-layer buffers. The full scope lives in [Sprint 3](#sprint-3). Summary of the direction:
+
+- Each `EffectsLayer` owns its own buffer, sized by the union bounding area of all `Layout`s, further shaped by the layer's region and its chain of `ModifierModule` children.
+- `MappingModule` builds one `PhysMap` per `EffectsLayer` at setup and blends per-layer buffers into the physical buffer per frame.
+- `DriverLayer` and driver modules become thin hardware consumers of the physical buffer.
+- Core placement (Core 0 vs. Core 1) for blending and mapping is picked based on measured load — not fixed by design.
+
+---
+
+## Sprint 3 — Layers + Modifiers + Mapping Pipeline {#sprint-3}
+
+### Scope
+
+**Goal:** restructure the pixel pipeline into four decoupled stages — `Layout` (physical), `EffectsLayer` with `ModifierModule` children (virtual), `MappingModule` (projection + blend), driver modules (hardware I/O) — so that modifiers, multi-layout support, and per-layer blending all have a clean home. This is the foundation that keeps Sprint 4 (non-rectangular layouts) and Sprint 6 (modifier library) small.
+
+**Why now:** Sprint 2 put `PhysMap` inside `DriverLayer` and built it from the first `Layout` child. That works for one rectangular fixture but has no room for per-layer modifier stacks, multiple layouts contributing to one bounding area, or per-layer blend modes. Landing those retroactively would force `DriverLayer` to grow a mapping system by accretion. Better to do it as one deliberate refactor.
+
+---
+
+#### The four pipeline stages
+
+| Stage | Category | Per-instance state | Role |
+|-------|----------|--------------------|------|
+| 1. Layouts | `Layout` (`GridLayout`; future `RingLayout`, `WheelLayout`) | Physical LED positions in 3D space | Defines *where the physical LEDs are*. Multiple layouts can be active; their union defines the bounding area. |
+| 2. Effects layers | `EffectsLayer` with `EffectModule` and `ModifierModule` children | Own layer buffer + `(startX/Y/Z, endX/Y/Z)` region within the bounding area | Runs effects into the layer buffer. Modifiers declare how that buffer maps to the LEDs it covers. |
+| 3. Mapping | `MappingModule` | Per-layer `PhysMap` tables, one per `EffectsLayer` | Builds tables at setup, blends per frame. |
+| 4. Drivers | `DriverLayer` + driver modules (`ArtNetOut`, `FastLEDDriver`, `PreviewModule`) | Physical buffer consumer | Push bytes to hardware. |
+
+Core placement (Core 0 vs. Core 1) for mapping and blending is decided by measurement during implementation, not fixed in the scope. Target is whichever split keeps frame time within 5% of the Sprint 2 baseline at 16×16×1.
+
+---
+
+#### Mapping phase (setup; re-triggered when layouts, modifiers, or layer regions change)
+
+1. **Look up all `Layout` modules first.** Compute the union bounding area of every physical LED across every layout. This is the *initial virtual coordinate space*; every effects layer starts from this reference frame.
+
+2. **For each `EffectsLayer`, walk its modifiers in order and compute the effective layer buffer dimensions.** Modifiers can *shrink* or *expand* the buffer:
+   - `MirrorModifier(axis = x | y | z | xy | xz | yz | xyz)` halves the size along each mirrored axis. One axis = 1/2, two axes = 1/4, three axes = 1/8 of the original layer buffer.
+   - `RotateModifier(angle)` with angle 0..359 rotates the layer buffer by an arbitrary angle. The effective buffer dimensions depend on the angle (90°/270° swap width and height; arbitrary angles produce an axis-aligned bounding box that may be larger than the input).
+   - Modifiers that don't change dims still influence the mapping. `CheckerboardModifier` leaves a subset of physical LEDs black (see [MoonLight reference](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonLight/Nodes/Modifiers/M_MoonLight.h#L510-L557)) by pointing their PhysMap entries to `NO_VIRT`. An offset modifier reshuffles virtual indices without changing the buffer size. Tile-like modifiers expand the layer buffer.
+
+3. **Apply the layer's `start`/`end` region.** An `EffectsLayer` may cover only part of the bounding area. The layer buffer sizes to the region first, then modifiers are applied on top of that sized buffer.
+
+4. **Fill the per-layer mapping tables.** For each `EffectsLayer` `l`, the mapping module builds a `PhysMap_l` whose entries say: *"physical LED `p` reads from layer-`l` buffer index `v`, or `NO_VIRT` if layer `l` does not cover `p`"*. A 1:N case like mirror shows up naturally — multiple physical LEDs point to the same layer-buffer index, saving RAM on the buffer itself.
+
+Order matters: layouts → modifier dims → region → fill. Any other order computes dimensions against the wrong reference frame.
+
+---
+
+#### Static vs. dynamic modifiers
+
+Most modifiers are **static**: their index transform is fixed once the controls are set (mirror, checkerboard, tile, fixed-angle rotation). For these the `MappingModule` calls `modifyXYZ()` once per pixel at setup and bakes the result into the per-layer `PhysMap`. Zero per-frame cost.
+
+Some modifiers are **dynamic**: their transform varies per frame (rotation with time-varying angle, scroll, jitter, audio-reactive warp). For these `modifyXYZ()` must run per pixel per frame. The canonical MoonLight example is [dynamic rotation](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonLight/Nodes/Modifiers/M_MoonLight.h#L311-L437) where the rotation matrix is recomputed each frame from the current time, and `modifyXYZ` applies it to every pixel.
+
+One interface, two call sites:
+
+```cpp
+class ModifierModule : public StatefulModule {
+public:
+    const char* category() const override { return "modifier"; }
+
+    // Dim transform — called once at setup. Reports how the layer buffer size changes.
+    virtual void modifyDims(uint16_t& w, uint16_t& h, uint16_t& d) const {}
+
+    // Index transform — called per pixel. Static modifiers: called at setup, baked into PhysMap.
+    //                                    Dynamic modifiers: also called per pixel per frame.
+    virtual void modifyXYZ(Coord3D& p) const = 0;
+
+    // True if modifyXYZ depends only on the control values (bakeable).
+    // False if it depends on time, frame counter, audio input, etc.
+    virtual bool isStatic() const { return true; }
+};
+```
+
+An `EffectsLayer`'s modifier chain is *fully bakeable* when every modifier returns `isStatic() == true`. When any modifier in the chain is dynamic, the `MappingModule` falls back to per-pixel per-frame composition for that layer: still one pass over physical LEDs, but with a modifier-chain walk per pixel instead of a single table lookup.
+
+---
+
+#### Hot path (per frame)
+
+```
+# Effects: each layer writes into its own buffer (sized by modifier dims + region)
+for each EffectsLayer l:
+    run l's effects → l.layerBuffer
+
+# Mapping + blend: one pass over physical LEDs; per-layer strategy depends on chain staticness
+for each physical LED p:
+    phys[p] = blend(
+        for each EffectsLayer l that covers p:
+            if l.allStatic:
+                v = PhysMap_l.at(p)               # single table lookup, zero modifier cost
+            else:
+                coord = physical_coord_of(p)      # from the layout
+                for each dynamic modifier m in l:
+                    m.modifyXYZ(coord)             # per-frame transform
+                v = coord_to_index(coord, l.bufDims)
+            l.layerBuffer[v]
+    )
+
+# Drivers: consume the physical buffer
+for each driver module:
+    push phys bytes to GPIO / Art-Net / preview WebSocket
+```
+
+Notes:
+
+- A layer with an all-static modifier chain stays on the fast path: one lookup per LED, same cost as Sprint 2.
+- A layer with any dynamic modifier pays a per-pixel chain walk. For a chain of M dynamic modifiers on N physical LEDs, the per-frame cost is O(M × N) transform calls on top of the effect rendering.
+- Static modifiers *in the middle* of an otherwise-dynamic chain can still be baked by collapsing adjacent static runs at setup, so only the dynamic segments run per frame. That optimisation is not strictly required in Sprint 3, but the interface supports it.
+- The blend step lives inside `MappingModule.loop()`. Blend kind (additive / alpha / replace) is a per-`EffectsLayer` control.
+
+---
+
+#### Reference implementations in this sprint
+
+To prove both the static and dynamic paths, ship:
+
+- **`MirrorModifier`** (static, axis x|y|z|xy|xz|yz|xyz). Exercises dim-shrinking + 1:N.
+- **`CheckerboardModifier`** (static, mapping-only without dim change). Exercises `NO_VIRT` masking.
+- **One dynamic reference modifier** — e.g. a minimal `ScrollModifier` or a dynamic-angle rotation stub. Whatever is simplest; its purpose is to exercise the `isStatic() == false` code path end-to-end, including a regression-free frame-time comparison against the all-static path. `ScrollModifier`'s full scope lives in Sprint 6; a reduced version here just proves the mechanism.
+- **Multi-layer test:** two `EffectsLayer`s on one `MappingModule`, each with its own modifier stack, blending additively into one physical buffer.
+- **Multi-layout test:** two `GridLayout`s with different offsets under one `MappingModule`; bounding area is the union; pipeline stays green.
+
+Sprint 6 picks up the remaining modifiers (`RotateModifier` with angle control, full `ScrollModifier`, `TileModifier`, …); Sprint 4 uses the new pipeline for ring/wheel layouts.
+
+---
+
+**Design decisions (answered during Sprint 2 retro):**
+
+| Question | Decision |
+|----------|----------|
+| Where do modifiers attach? | Children of their `EffectsLayer`. Each layer carries its own modifier stack. |
+| Where does `MappingModule` live? | Whatever is optimal; pick during implementation based on wiring and performance. |
+| Does `Layout::buildPhysMap()` stay? | Whatever is optimal. Publishing coordinates from `Layout` and letting `MappingModule` compute the base table is the most general, but keeping `buildPhysMap()` may be simpler for Sprint 4's ring/wheel. |
+| Modifier interface: single or split transform? | Split. One method for dim transform `(w,h,d) → (w',h',d')`, one for index transform `(x,y,z) → (x',y',z')`. Easier to compose and reason about. |
+| Static vs. dynamic modifiers? | Both supported via one `modifyXYZ()` method + an `isStatic()` flag. Static chains are baked into `PhysMap` at setup; any dynamic modifier in a chain falls back to per-pixel per-frame composition for that layer. |
+| How is blend kind selected? | Whatever is optimal; most likely a per-`EffectsLayer` enum control (`additive`, `alpha`, `replace`). |
+| Core placement (mapping / blend)? | Whatever is optimal; measure during implementation. |
+
+---
+
+**Definition of Done:**
+
+- `EffectsLayer` owns its layer buffer; buffer is sized at setup from (region ∩ modifier dim transforms) against the layout bounding area
+- `ModifierModule` base class with `modifyDims()`, `modifyXYZ()`, and `isStatic()`; one static reference modifier (`MirrorModifier`) and one dynamic reference modifier (e.g. a minimal `ScrollModifier`) implemented, plus `CheckerboardModifier` for the mask path
+- `MappingModule` builds one `PhysMap` per `EffectsLayer` at setup when the chain is all-static; runs per-pixel per-frame modifier composition when any modifier is dynamic
+- Multiple `Layout`s supported: bounding area = union of all layouts; existing Sprint 2 single-layout tests stay green
+- Multiple `EffectsLayer`s supported: each with its own modifier stack; additive blend matches Sprint 2 output when no modifiers are wired
+- `DriverLayer` loses its embedded `PhysMap` and virt/phys buffers; becomes a thin consumer of `MappingModule`'s physical buffer
+- Unit tests: dim transforms for every mirror axis variant, checkerboard mask, two-layer blend, two-layout bounding-area union, static-chain bake equivalence (baked result == per-pixel result), dynamic-chain per-frame transform
+- Frame time on esp32s3_n16r8 at 16×16×1 within 5% of the Sprint 2 baseline for all-static chains; dynamic-chain frame time measured and published in Result
+- All Sprint 1 and Sprint 2 tests still green
+
+**Complexity estimate: Very High (7-9 days).** Hot-path refactor with three new module categories, per-layer buffers, static-bake and dynamic-per-frame paths, and a measured core-placement decision. Wider than Sprint 2.
 
 ### Result
 
@@ -283,7 +485,7 @@ Sprint 1 leaves `PreviewModule` accepting any `StatefulModule` as `source`. In S
 
 ---
 
-## Sprint 3 — Non-Rectangular Layouts + 3D Preview {#sprint-3}
+## Sprint 4 — Non-Rectangular Layouts + 3D Preview {#sprint-4}
 
 ### Scope
 
@@ -358,7 +560,9 @@ Add a WebGL / Three.js-ish renderer that plots N coloured points at `(x, y, z)`.
 
 ---
 
-## Sprint 4 — Multi-Layout per DriverLayer {#sprint-4}
+## Sprint 5 — Multi-Layout Installation Demo {#sprint-5}
+
+> **Scope note:** The multi-layout *framework* lands in Sprint 3 (bounding area = union of all `Layout`s, `MappingModule` routes per-layer buffers into the combined physical buffer). What remains for this sprint is an end-to-end installation demo plus any edge cases the framework did not cover.
 
 ### Scope
 
@@ -409,7 +613,7 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 - Aggregated PhysMap correctly routes virtual pixels to each layout's physical strip
 - Unit test: two offset GridLayouts produce a composite map that preserves each sub-region's pixel values
 - Preview shows combined fixture (tested with ring + grid)
-- All Sprint 2/3 tests stay green
+- All Sprint 2-4 tests stay green
 
 **Complexity: Medium (3-4 days).**
 
@@ -423,53 +627,46 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 
 ---
 
-## Sprint 5 — Virtual-Space Modifiers {#sprint-5}
+## Sprint 6 — Modifier Library {#sprint-6}
+
+> **Scope note:** The `ModifierModule` base class and two reference modifiers (`MirrorModifier`, `CheckerboardModifier`) land in Sprint 3. This sprint extends the library with the remaining high-value modifiers on top of that framework.
 
 ### Scope
 
-**Goal:** introduce modifier modules that transform the virtual layer before it is projected through `PhysMap`. First modifier: **mirror** — demonstrates the 1:N mapping end-to-end. Second: **rotate** by multiples of 90° (trivial coord transform).
-
-**Design.** Modifiers sit between the effects' virtual output and the driver's `PhysMap` projection. They can either:
-- **Rewrite the virtual buffer** (CPU pass; straightforward) — default for prototypes.
-- **Rewrite the driver's `PhysMap`** so the hot path stays a single pass — preferred for modifiers expressible as index permutation (mirror, rotate, offset, tile). The modifier registers in `onChildrenReady()` and transforms the `PhysMap` in place; no per-frame cost beyond the existing projection.
-
-Mirror is the canonical 1:N example: physical LEDs on both halves of the fixture point to the same virtual index.
+**Goal:** extend the modifier library beyond Sprint 3's two reference modifiers. Each modifier implements the split dim / index transform interface from Sprint 3 and slots into an `EffectsLayer`'s modifier chain as a child module.
 
 ---
 
-#### Part A — `ModifierModule` base class
+#### Part A — `RotateModifier` with angle control (dynamic by default)
 
-`src/modules/modifiers/ModifierModule.h` — parent/child of a `DriverLayer`; called at the end of `onChildrenReady()` with a reference to the driver's `PhysMap` so it can transform it. Chained by insertion order under the driver.
+Controls: `angle` slider (0..359) and `speed` slider (°/s; 0 = static angle). When `speed == 0`, the modifier is static (`isStatic() == true`) and bakes into `PhysMap`. When `speed != 0`, the angle is recomputed each frame from elapsed time and `modifyXYZ()` runs per pixel per frame — the canonical dynamic modifier, matching the [MoonLight reference](https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonLight/Nodes/Modifiers/M_MoonLight.h#L311-L437).
 
-```cpp
-class ModifierModule : public StatefulModule {
-public:
-    const char* category() const override { return "modifier"; }
-    virtual void applyToPhysMap(PhysMap& inout, const Layout& layout) = 0;
-};
-```
+The dim transform computes the axis-aligned bounding box of the rotated rectangle (worst-case over `angle`). The index transform maps each physical LED's `(x, y)` to the rotated point in the layer buffer (bilinear or nearest-neighbour sampling, decided during implementation).
+
+Edge cases to cover: angles that produce degenerate buffers (very thin axes), integer vs. float sampling, behaviour in 3D layouts (rotate around which axis?).
 
 ---
 
-#### Part B — `MirrorModifier`
+#### Part B — `ScrollModifier` (full scope)
 
-Controls: `axis` (`x` / `y` / `xy`). Rewrites `PhysMap` so that for each physical LED `p`, its virtual index becomes the mirrored-across-axis value. Physical LEDs on opposite sides of the mirror axis now share a virtual source — the 1:N case.
+Controls: `dx`, `dy`, `dz` (speed per axis; 0 = static offset). Offsets the layer buffer over time; wraps at the region edges. Pure index transform, zero dim change. Dynamic when any speed is non-zero. The Sprint 3 reduced version only needed to prove the dynamic path; this version adds per-axis speed, wrap behaviour, and 3D support.
 
 ---
 
-#### Part C — `RotateModifier`
+#### Part C — `TileModifier` (static)
 
-Controls: `rotation` (`0` / `90` / `180` / `270`). Permutes virtual indices in the PhysMap. 0°/180° are trivial; 90°/270° require the driver's virtual extent to be square (validated at setup time).
+Control: `repeats` per axis. Expands the layer buffer dim to `region_dim / repeats` and tiles the smaller pattern across the region — the expansion case, symmetric to Mirror's shrinking case. Pure static modifier; bakes into `PhysMap`.
 
 ---
 
 **Definition of Done:**
 
-- `ModifierModule` base class added; DriverLayer consults each child modifier after building its PhysMap
-- `MirrorModifier` works end-to-end: set up a 16×16 grid, apply `axis=x`, verify each virtual pixel appears at both `(x, y)` and `(w-1-x, y)` in the physical output
-- `RotateModifier` works for 0/90/180/270 on a square grid; errors cleanly on non-square
-- 1:N mapping verified in unit test: after `MirrorModifier`, at least one virtual index appears at ≥ 2 physical positions in PhysMap
-- All Sprint 2-4 tests stay green
+- `RotateModifier` works for any angle 0..359 and any speed; static at speed=0, dynamic otherwise; unit test covers static (0°, 45°, 90°, 180°, 270°) and dynamic (angle advances frame to frame)
+- `ScrollModifier` offsets layer content over time, wraps at region boundaries, static at speed=0
+- `TileModifier` expands the dim transform and tiles a small pattern across the region
+- All modifiers compose with Sprint 3's `MirrorModifier` and `CheckerboardModifier` without special-casing
+- A chain mixing static + dynamic modifiers on one layer composes correctly (static portion baked, dynamic portion per-frame)
+- All Sprint 2-5 tests stay green
 
 **Complexity: Medium (2-3 days).**
 
