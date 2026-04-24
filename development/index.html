@@ -2758,6 +2758,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deferred-linting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Linting and code quality
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hardware-and-ci" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3476,6 +3487,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deferred-linting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Linting and code quality
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#hardware-and-ci" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3753,6 +3775,33 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>Module footprint optimization — non-hot-path metadata to JSON only.</strong> <code>isPermanent()</code>, platform constraints, display label, category — strip from compiled class, store in JSON manifest. Hot path stays in C++.
   <em>When:</em> Release 3 module count and footprint budgets make this worthwhile.</p>
+</li>
+</ul>
+<hr />
+<h3 id="deferred-linting">Linting and code quality<a class="headerlink" href="#deferred-linting" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p><del><strong>cppcheck — C++ static analysis.</strong></del> <em>Active as of Sprint 7. Configured with <code>--enable=warning</code>, POSIX socket cast and ESP32 macro suppressions in <code>.cppcheck-suppressions</code>, inline suppression for intentional <code>sizeof(expr)</code> assertions in tests. CI blocks PR on any finding.</em></p>
+</li>
+<li>
+<p><strong>clang-tidy — deep C++ analysis.</strong> Understands the full call graph and type system. Good candidates for projectMM: <code>modernize-*</code> (C++17 idioms), <code>readability-*</code> (naming), <code>bugprone-*</code> (common error patterns). Requires a <code>compile_commands.json</code> from CMake and a platform-split suppression strategy for ESP32-only headers.
+  <em>When:</em> cppcheck is in place and a sprint is dedicated to code quality; not before because the setup cost is high.</p>
+</li>
+<li>
+<p><strong>ruff stricter rules.</strong> Currently enforcing E/W/F/I. Next tier: add <code>N</code> (naming conventions), <code>B</code> (bugbear — common Python gotchas), <code>UP</code> (pyupgrade — modern Python idioms). All auto-fixable. Add to <code>pyproject.toml</code> <code>select</code> list.
+  <em>When:</em> the <code>deploy/</code> Python scripts grow significantly or a naming inconsistency causes a real bug.</p>
+</li>
+<li>
+<p><strong>JavaScript linting (ESLint).</strong> <code>app.js</code> is currently excluded from linting. ESLint would require a <code>package.json</code> and Node.js in CI.
+  <em>When:</em> <code>app.js</code> is refactored or split into modules.</p>
+</li>
+<li>
+<p><strong>clang-format include ordering.</strong> Add <code>SortIncludes: true</code> and <code>IncludeBlocks: Regroup</code> to <code>.clang-format</code> to enforce include ordering across the project. Currently omitted because the initial reformat pass showed several include-order changes that needed manual review.
+  <em>When:</em> a sprint dedicates time to auditing and fixing include order across all files.</p>
+</li>
+<li>
+<p><strong>C++ standard upgrade to C++20.</strong> The most useful C++20 additions for this codebase are <code>std::span</code> (buffer views in the PAL layer, avoids raw pointer/length pairs) and concepts (cleaner template constraints for module wiring). The PlatformIO <code>espressif32</code> platform must ship GCC 13 by default before this is safe; earlier GCC versions have incomplete Xtensa C++20 support.
+  <em>When:</em> <code>espressif32</code> platform ships GCC 13 as default and the ESP32 CI build passes with <code>-std=c++20</code> without modification.</p>
 </li>
 </ul>
 <hr />
