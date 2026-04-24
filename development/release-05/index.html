@@ -1024,6 +1024,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/ring-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RingLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/wheel-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WheelLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/xmas-tree-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XmasTreeLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -5032,9 +5116,64 @@ for each driver module:
 </ul>
 <p><strong>Complexity: Medium-High (3-5 days).</strong> Backend layout math + frontend 3D renderer.</p>
 <h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>Scope adjustment:</strong> the user confirmed that the existing WebGL renderer already handles sparse virtual grids correctly (<code>renderPixelFrame()</code> skips black pixels and normalises positions, so a ring on a 77x77 grid renders as a circle). The <code>0x03</code> wire format and <code>physicalCoords()</code> extension were therefore not needed. <code>XmasTreeLayout</code> was added in this sprint per user request to demonstrate irregular triangular fixtures.</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New layout modules</td>
+<td>3 (<code>RingLayout</code>, <code>WheelLayout</code>, <code>XmasTreeLayout</code>)</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td>14 (all passing)</td>
+</tr>
+<tr>
+<td>Total tests</td>
+<td>302 / 302</td>
+</tr>
+<tr>
+<td>New doc pages</td>
+<td>3 (ring-layout.md, wheel-layout.md, xmas-tree-layout.md)</td>
+</tr>
+<tr>
+<td>No frontend changes</td>
+<td>WebGL renderer already handles sparse grids</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Definition of Done:</strong></p>
+<ul>
+<li>[x] <code>RingLayout</code>: N LEDs on a circle, <code>(2r+1)^2</code> virtual grid, landmark LED 0 at angle 0</li>
+<li>[x] <code>WheelLayout</code>: spokes x ledsPerSpoke, square virtual grid, spoke 0 innermost/outermost landmarks</li>
+<li>[x] <code>XmasTreeLayout</code>: triangular tree, row <code>r</code> has <code>2r+1</code> LEDs, <code>height^2</code> total LEDs</li>
+<li>[x] All three registered in <code>ModuleRegistrations.cpp</code></li>
+<li>[x] 14 unit tests covering extent, physCount, and landmark virtual-index mappings</li>
+<li>[x] Doc pages + mkdocs.yml + module indexes updated</li>
+<li>[x] 302/302 tests passing</li>
+</ul>
 <h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The 2D virtual grid approach (MoonLight-inspired) required zero changes to <code>DriverLayer</code>, <code>EffectsLayer</code>, or <code>PreviewModule</code>. The sparse canvas is invisible to the pipeline: physical LEDs point to their virtual cell via PhysMap, unlit cells stay black, the WebGL renderer skips black pixels. Three new layout classes and a test file was the entire diff.</li>
+<li><code>buildPhysMap()</code> with trigonometric positioning is concise: one loop, <code>std::round()</code> for nearest-cell snapping, <code>std::clamp</code> for OOB guard. RingLayout is 25 lines of logic.</li>
+<li>XmasTreeLayout required no trig at all: pure integer row arithmetic. Row <code>r</code> at <code>x_start = height-1-r</code> with <code>2r+1</code> cells is two lines.</li>
+</ul>
+<p><strong>What was tricky:</strong></p>
+<ul>
+<li>Confirming that the existing <code>renderPixelFrame()</code> in <code>index.html</code> already skips black pixels (line 872: <code>if (r + g + b === 0) continue</code>) and normalises positions to <code>[-0.5, 0.5]</code> was the key insight. A ring in a 77x77 virtual grid renders as a circle without any frontend changes.</li>
+<li>The original Sprint 4 scope included <code>physicalCoords()</code> on <code>Layout</code> and a <code>0x03</code> wire format. After verifying the frontend already handles sparse grids, this complexity was correctly removed.</li>
+</ul>
+<p><strong>Seeds for Sprint 5 (multi-layout installation):</strong></p>
+<ul>
+<li><code>RingLayout</code> + <code>GridLayout</code> as siblings under one <code>DriverLayer</code> is the natural next demo: a ring fixture layered over a grid, both driven by the same effect. Sprint 5 adds offset controls to <code>Layout</code> and union bounding-box aggregation in <code>DriverLayer::onChildrenReady()</code>.</li>
+<li><code>XmasTreeLayout</code> with <code>LinesEffectModule</code> is a good live test candidate: vertical and horizontal lines should trace recognisably across the tree shape.</li>
+</ul>
 <hr />
 <h2 id="sprint-5">Sprint 5 — Multi-Layout Installation Demo<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <blockquote>
