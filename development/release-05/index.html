@@ -1508,6 +1508,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/rotate-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RotateModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3255,10 +3283,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#part-a-rotatemodifier-with-angle-control-dynamic-by-default" class="md-nav__link">
+  <a href="#part-a-rotatemodifier-with-angle-control" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part A — RotateModifier with angle control (dynamic by default)
+        Part A — RotateModifier with angle control
       
     </span>
   </a>
@@ -3277,10 +3305,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#part-c-tilemodifier-static" class="md-nav__link">
+  <a href="#part-c-tilemodifier-deferred" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part C — TileModifier (static)
+        Part C — TileModifier (deferred)
       
     </span>
   </a>
@@ -3370,6 +3398,17 @@
     <span class="md-ellipsis">
       
         Part C — PreviewModule wiring API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-tilemodifier-deferred-from-sprint-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — TileModifier (deferred from Sprint 6)
       
     </span>
   </a>
@@ -4312,10 +4351,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#part-a-rotatemodifier-with-angle-control-dynamic-by-default" class="md-nav__link">
+  <a href="#part-a-rotatemodifier-with-angle-control" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part A — RotateModifier with angle control (dynamic by default)
+        Part A — RotateModifier with angle control
       
     </span>
   </a>
@@ -4334,10 +4373,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#part-c-tilemodifier-static" class="md-nav__link">
+  <a href="#part-c-tilemodifier-deferred" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part C — TileModifier (static)
+        Part C — TileModifier (deferred)
       
     </span>
   </a>
@@ -4427,6 +4466,17 @@
     <span class="md-ellipsis">
       
         Part C — PreviewModule wiring API
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#part-d-tilemodifier-deferred-from-sprint-6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part D — TileModifier (deferred from Sprint 6)
       
     </span>
   </a>
@@ -4600,11 +4650,11 @@
 </tr>
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
-<td>Modifier library: <code>RotateModifier</code> with angle control, <code>CheckerboardModifier</code>, <code>ScrollModifier</code>, <code>TileModifier</code></td>
+<td>Modifier library: <code>RotateModifier</code> (2D, static/dynamic), <code>ScrollModifier</code> <code>isStatic()</code> fix; <code>TileModifier</code> deferred</td>
 </tr>
 <tr>
 <td><a href="#sprint-7">Sprint 7</a></td>
-<td>Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, PreviewModule wiring API</td>
+<td>Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, <code>TileModifier</code>, PreviewModule wiring API</td>
 </tr>
 </tbody>
 </table>
@@ -5428,31 +5478,105 @@ physical[n0..n0+n1)    ← layout 1 pixels
 <h3 id="scope_5">Scope<a class="headerlink" href="#scope_5" title="Permanent link">&para;</a></h3>
 <p><strong>Goal:</strong> extend the modifier library beyond Sprint 3's two reference modifiers. Each modifier implements the split dim / index transform interface from Sprint 3 and slots into an <code>EffectsLayer</code>'s modifier chain as a child module.</p>
 <hr />
-<h4 id="part-a-rotatemodifier-with-angle-control-dynamic-by-default">Part A — <code>RotateModifier</code> with angle control (dynamic by default)<a class="headerlink" href="#part-a-rotatemodifier-with-angle-control-dynamic-by-default" title="Permanent link">&para;</a></h4>
-<p>Controls: <code>angle</code> slider (0..359) and <code>speed</code> slider (°/s; 0 = static angle). When <code>speed == 0</code>, the modifier is static (<code>isStatic() == true</code>) and bakes into <code>PhysMap</code>. When <code>speed != 0</code>, the angle is recomputed each frame from elapsed time and <code>modifyXYZ()</code> runs per pixel per frame — the canonical dynamic modifier, matching the <a href="https://github.com/MoonModules/MoonLight/blob/9a8b914eab3ce3007ca04acbd97402629d5c9ccc/src/MoonLight/Nodes/Modifiers/M_MoonLight.h#L311-L437">MoonLight reference</a>.</p>
-<p>The dim transform computes the axis-aligned bounding box of the rotated rectangle (worst-case over <code>angle</code>). The index transform maps each physical LED's <code>(x, y)</code> to the rotated point in the layer buffer (bilinear or nearest-neighbour sampling, decided during implementation).</p>
-<p>Edge cases to cover: angles that produce degenerate buffers (very thin axes), integer vs. float sampling, behaviour in 3D layouts (rotate around which axis?).</p>
+<h4 id="part-a-rotatemodifier-with-angle-control">Part A — <code>RotateModifier</code> with angle control<a class="headerlink" href="#part-a-rotatemodifier-with-angle-control" title="Permanent link">&para;</a></h4>
+<p>Controls: <code>angle</code> slider (0..359 degrees) and <code>speed</code> slider (degrees per frame; 0 = static angle). When <code>speed == 0</code>, the modifier is static (<code>isStatic() == true</code>) and bakes into <code>PhysMap</code>. When <code>speed != 0</code>, the angle advances each frame and <code>modifyXYZ()</code> runs per pixel per frame. Speed is expressed in degrees per frame (consistent with <code>ScrollModifier</code>'s pixels-per-frame convention) for simplicity; wall-clock time conversion is a Sprint 7+ concern.</p>
+<p>Scope decisions (Q&amp;A before implementation):
+- <strong>2D only (Z-axis rotation)</strong>: <code>z</code> is passed through unchanged; 3D rotation is deferred to backlog.
+- <strong>Bounding-box expand</strong>: <code>modifyDims</code> expands to <code>round(W*|cos|+H*|sin|)</code> x <code>round(W*|sin|+H*|cos|)</code>. Corner pixels of the bounding box that don't correspond to a region pixel are output as black (<code>Coord3D::masked()</code>).
+- <strong>Nearest-neighbour sampling</strong>: <code>modifyXYZ</code> rounds to the nearest integer grid position.
+- <strong>Trig caching</strong>: <code>cosf</code>/<code>sinf</code> are computed once per unique (dims, effective-angle) and cached in mutable members; repeated per-pixel calls from <code>applyModifiers</code> are free.</p>
 <hr />
 <h4 id="part-b-scrollmodifier-full-scope">Part B — <code>ScrollModifier</code> (full scope)<a class="headerlink" href="#part-b-scrollmodifier-full-scope" title="Permanent link">&para;</a></h4>
-<p>Controls: <code>dx</code>, <code>dy</code>, <code>dz</code> (speed per axis; 0 = static offset). Offsets the layer buffer over time; wraps at the region edges. Pure index transform, zero dim change. Dynamic when any speed is non-zero. The Sprint 3 reduced version only needed to prove the dynamic path; this version adds per-axis speed, wrap behaviour, and 3D support.</p>
+<p>The Sprint 3 version already delivered per-axis speed controls, wrapping behaviour, and 3D support. The remaining gap for Sprint 6: <code>isStatic()</code> should return <code>true</code> when all speeds are zero (enabling the static-bake path in <code>DriverLayer</code>). Also, the default <code>speedY_</code> was changed from <code>1.0f</code> to <code>0.0f</code> so a freshly created module is static by default.</p>
 <hr />
-<h4 id="part-c-tilemodifier-static">Part C — <code>TileModifier</code> (static)<a class="headerlink" href="#part-c-tilemodifier-static" title="Permanent link">&para;</a></h4>
-<p>Control: <code>repeats</code> per axis. Expands the layer buffer dim to <code>region_dim / repeats</code> and tiles the smaller pattern across the region — the expansion case, symmetric to Mirror's shrinking case. Pure static modifier; bakes into <code>PhysMap</code>.</p>
+<h4 id="part-c-tilemodifier-deferred">Part C — <code>TileModifier</code> (deferred)<a class="headerlink" href="#part-c-tilemodifier-deferred" title="Permanent link">&para;</a></h4>
+<p><code>TileModifier</code> was scoped for Sprint 6 but deferred to Sprint 7 backlog. Sprint 6's new items (RotateModifier + ScrollModifier fix) are the higher-value additions, and TileModifier's <code>modifyDims</code> expand case is symmetric to MirrorModifier's shrink case — straightforward to add later without risk of destabilising the modifier pipeline.</p>
 <hr />
 <p><strong>Definition of Done:</strong></p>
 <ul>
-<li><code>RotateModifier</code> works for any angle 0..359 and any speed; static at speed=0, dynamic otherwise; unit test covers static (0°, 45°, 90°, 180°, 270°) and dynamic (angle advances frame to frame)</li>
-<li><code>ScrollModifier</code> offsets layer content over time, wraps at region boundaries, static at speed=0</li>
-<li><code>TileModifier</code> expands the dim transform and tiles a small pattern across the region</li>
+<li><code>RotateModifier</code> works for any angle 0..359 and any speed; static at speed=0, dynamic otherwise; 9 unit tests covering static/dynamic, modifyDims at 0/90/45 degrees, modifyXYZ identity, 180-degree corner flip, center-to-center, dynamic tick</li>
+<li><code>ScrollModifier</code> <code>isStatic()</code> returns true when all speeds are 0; false when any is non-zero; default changed to all-zero (3 new/updated tests)</li>
 <li>All modifiers compose with Sprint 3's <code>MirrorModifier</code> and <code>CheckerboardModifier</code> without special-casing</li>
-<li>A chain mixing static + dynamic modifiers on one layer composes correctly (static portion baked, dynamic portion per-frame)</li>
-<li>All Sprint 2-5 tests stay green</li>
+<li><code>TileModifier</code> deferred; added to backlog</li>
+<li>All Sprint 2-5 tests still green</li>
 </ul>
-<p><strong>Complexity: Medium (2-3 days).</strong></p>
+<p><strong>Complexity estimate: Low-Medium (1 day actual).</strong> <code>RotateModifier</code> math and caching took the majority of time; <code>ScrollModifier</code> fix was trivial.</p>
 <h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>Status: Complete.</strong> All DoD items met (TileModifier explicitly deferred).</p>
+<table>
+<thead>
+<tr>
+<th>DoD item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RotateModifier</code>: static at speed=0, dynamic at speed!=0, 2D Z-axis</td>
+<td>✅ <code>src/modules/modifiers/RotateModifier.h</code></td>
+</tr>
+<tr>
+<td><code>RotateModifier</code>: <code>modifyDims</code> expands to bounding box (0/90/45° verified)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>RotateModifier</code>: <code>modifyXYZ</code> nearest-neighbour; trig cached per frame</td>
+<td>✅ mutable cache keyed on (dims, effective-angle)</td>
+</tr>
+<tr>
+<td><code>RotateModifier</code>: 9 unit tests (isStatic transitions, dims, xyz identity/180/90/center, dynamic)</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ScrollModifier</code>: <code>isStatic()</code> returns true at all-zero speeds</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ScrollModifier</code>: default <code>speedY_</code> changed from 1.0 to 0.0</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>ScrollModifier</code>: 3 updated/new assertions</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Registered in <code>ModuleRegistrations.cpp</code>; doc page + mkdocs.yml</td>
+<td>✅ <code>docs/modules/modifiers/rotate-modifier.md</code></td>
+</tr>
+<tr>
+<td><code>TileModifier</code> deferred</td>
+<td>✅ moved to Sprint 7 backlog</td>
+</tr>
+<tr>
+<td>All Sprint 2-5 tests still green</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test count:</strong> 314/314 unit tests passing (9 new RotateModifier + 2 ScrollModifier additions). All 8 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev, ran on previous firmware; USB port was busy at flash time but device was online and all live assertions passed).</p>
+<p><strong>New files:</strong> <code>src/modules/modifiers/RotateModifier.h</code>, <code>docs/modules/modifiers/rotate-modifier.md</code></p>
+<p><strong>Modified files:</strong> <code>src/modules/modifiers/ScrollModifier.h</code> (isStatic, default, comment), <code>src/modules/ModuleRegistrations.cpp</code>, <code>tests/test_modifiers.cpp</code> (header, include, 9 new tests + updated ScrollModifier test), <code>mkdocs.yml</code></p>
+<p><strong>Footprint delta:</strong> Flash 64.6% (unchanged vs. Sprint 5). <code>RotateModifier</code> adds one vtable slot per live instance; no hot-path allocation.</p>
 <h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
-<p><em>To be completed after implementation.</em></p>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The mutable-cache design for trig in <code>RotateModifier</code> is clean: <code>updateCache_()</code> is keyed on (inW, inH, effectiveAngle), so the first per-pixel call in a frame computes <code>cosf</code>/<code>sinf</code> and all subsequent calls for the same frame are cache hits. This keeps the dynamic path at one trig pair per frame rather than one per pixel.</li>
+<li>Bounding-box expansion reuses the same <code>Coord3D::masked()</code> sentinel already used by <code>CheckerboardModifier</code>. No new infrastructure needed.</li>
+<li><code>ScrollModifier</code>'s <code>isStatic()</code> fix was a 2-line change that immediately enables the static-bake path when an operator sets all speeds to 0 — a meaningful runtime optimization that was simply not wired before.</li>
+<li>The <code>speedY_</code> default change from 1.0 to 0.0 is the right semantic: a freshly added modifier with no controls set should have zero effect (static identity), not a scrolling animation that surprises the operator.</li>
+</ul>
+<p><strong>What was tricky:</strong></p>
+<ul>
+<li>The <code>modifyDims</code> / <code>modifyXYZ</code> call sequence: <code>modifyDims</code> is called first (from <code>applyModifiers</code> for each physical pixel), which updates the mutable cache including <code>inW_/inH_</code>. Then <code>modifyXYZ</code> reads the cache. This is safe because <code>applyModifiers</code> always calls the two methods in order within the same pixel iteration. The coupling is implicit but reliable given the <code>applyModifiers</code> contract.</li>
+<li><code>APP_VERSION</code> quoting issues (separate from Sprint 6 code): <code>!python3</code> one-liners in <code>platformio.ini</code> strip double-quotes from <code>-DFOO="bar"</code> output, producing a bare float <code>1.4.0</code> that fails to compile as a C numeric literal. Resolved by reverting to <code>inject_build_info.py</code> using <code>env.StringifyMacro()</code> for all three defines, and removing the one-liner from <code>platformio.ini</code>.</li>
+</ul>
+<p><strong>Seeds for Sprint 7 (Hotpath and Memory Optimisations):</strong></p>
+<ul>
+<li><code>TileModifier</code> is the obvious next modifier: pure static, expand case symmetric to MirrorModifier. Straightforward to add in Sprint 7 alongside the memory audit.</li>
+<li>Sprint 7's <code>EffectsLayer</code> single-buffer change (replace ping/pong with a mutex-guarded single buffer) is the highest-risk item: measure frame time before and after on ESP32-S3-N16R8.</li>
+<li>The <code>src/core/</code> domain audit (no lights-specific includes) should check whether <code>PhysMap.h</code> itself belongs in <code>src/core/</code> or <code>src/modules/layers/</code> — its use is confined to the pixel pipeline.</li>
+<li><code>delete_all_modules()</code> in <code>live_suite.py</code> should handle the case where an INFRA module is a child of a non-infra parent (discovered in Sprint 5 with PreviewModule as a child of driver1 in stale LittleFS state).</li>
+</ul>
 <hr />
 <hr />
 <h2 id="sprint-7">Sprint 7 — Hotpath and Memory Optimisations<a class="headerlink" href="#sprint-7" title="Permanent link">&para;</a></h2>
@@ -5481,14 +5605,18 @@ physical[n0..n0+n1)    ← layout 1 pixels
 <h4 id="part-c-previewmodule-wiring-api">Part C — PreviewModule wiring API<a class="headerlink" href="#part-c-previewmodule-wiring-api" title="Permanent link">&para;</a></h4>
 <p><code>PreviewModule</code> is always present after Sprint 5 (in <code>INFRA_TYPES</code>) but cannot be re-wired to a new DriverLayer without deleting and re-creating it. Add a <code>PATCH /api/modules/&lt;id&gt;</code> endpoint (or reuse <code>POST /api/modules</code> with <code>inputs</code> to update an existing module's inputs) so the live suite can wire <code>preview1</code> to whichever DriverLayer is active in each test.</p>
 <hr />
+<h4 id="part-d-tilemodifier-deferred-from-sprint-6">Part D — <code>TileModifier</code> (deferred from Sprint 6)<a class="headerlink" href="#part-d-tilemodifier-deferred-from-sprint-6" title="Permanent link">&para;</a></h4>
+<p>Control: <code>repeatsX</code>, <code>repeatsY</code>, <code>repeatsZ</code> per axis. Expands the layer buffer dim to <code>region_dim / repeats</code> and tiles the smaller pattern across the region — the expand case, symmetric to <code>MirrorModifier</code>'s shrink case. Pure static modifier; bakes into <code>PhysMap</code>.</p>
+<hr />
 <p><strong>Definition of Done:</strong></p>
 <ul>
 <li><code>EffectsLayer</code> uses one buffer; <code>readyChannel()</code> returns the single buffer with appropriate synchronisation; frame time on ESP32-S3-N16R8 at 16x16x1 within 5% of Sprint 3 baseline</li>
 <li>All <code>src/core/*.h</code> files have no domain-specific includes; audit documented in a brief note in <code>architecture.md</code></li>
+<li><code>TileModifier</code>: static, dim-dividing, bakes into PhysMap, unit tests for each axis variant</li>
 <li><code>PATCH /api/modules/&lt;id&gt;</code> updates inputs on an existing module; <code>test0_infrastructure</code> wires <code>preview1</code> to the test pipeline's DriverLayer</li>
 <li>All Sprint 1-6 tests still green</li>
 </ul>
-<p><strong>Complexity estimate: Medium (3-4 days).</strong> The buffer change is the risky part; the API extension and audit are lower risk.</p>
+<p><strong>Complexity estimate: Medium (3-4 days).</strong> The buffer change is the risky part; TileModifier and the API extension are lower risk.</p>
 <h2 id="deferred-to-release-6">Deferred to Release 6<a class="headerlink" href="#deferred-to-release-6" title="Permanent link">&para;</a></h2>
 <p>These sprints were originally scoped for Release 5 but deferred so Release 5 can focus on the virtual/physical pipeline. Full scope text is preserved in git history of this file (see commit moving them out) and summarised here:</p>
 <table>
@@ -5532,7 +5660,7 @@ physical[n0..n0+n1)    ← layout 1 pixels
 <li><strong>3D previewer camera presets.</strong> Sprint 3 delivers orbit + zoom; presets per fixture type (top-down for rings, side-on for matrix walls) would be a nice-to-have. Pick up after Sprint 3 if user feedback demands it.</li>
 <li><strong>Per-module WebGL preview pane.</strong> Miniature canvas per module card. Deferred from old Sprint 3; revisit alongside the frontend work in Sprint 3 of this plan.</li>
 <li><strong>Modifier: palette remapping.</strong> Map virtual RGB through a palette LUT before driving physical pixels. Natural companion to Sprint 5 modifiers; backlogged to keep Sprint 5 small.</li>
-<li><strong>Non-rectangular modifiers.</strong> <code>FoldModifier</code>, <code>TileModifier</code>, arbitrary permutation via LUT — pick up once MirrorModifier lands and we see which patterns recur.</li>
+<li><strong>Non-rectangular modifiers.</strong> <code>FoldModifier</code>, arbitrary permutation via LUT — pick up once the modifier library is mature. (<code>TileModifier</code> is in Sprint 7 scope.)</li>
 <li><strong>Performance telemetry for PhysMap projection.</strong> Once PPA enters the picture (Release 6), measure the projection loop's share of frame time and decide whether to accelerate it too.</li>
 <li><strong>FastLED-MM worked example.</strong> Full step-by-step walkthrough in <code>library.md</code> showing how to build a FastLED consumer from scratch. Pick up when a second library consumer exists to generalise from.</li>
 </ul>

@@ -1508,6 +1508,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/rotate-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RotateModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3611,7 +3639,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>305 total | 305 passed | 0 failed</strong> — <em>2026-04-24 14:20</em></p>
+<p><strong>314 total | 314 passed | 0 failed</strong> — <em>2026-04-24 17:09</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3634,7 +3662,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>229</td>
+<td>238</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3829,7 +3857,7 @@
 <li>✅ <code>behavioral</code> MemoryStats - multiple snapshots are consistent</li>
 </ul>
 <h2 id="test_modifierscpp">test_modifiers.cpp<a class="headerlink" href="#test_modifierscpp" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>20/20 passed</strong> — <code>test_modifiers.cpp</code></p>
+<p>✅ <strong>29/29 passed</strong> — <code>test_modifiers.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> Coord3D masked sentinel round-trips through isMasked</li>
 <li>✅ <code>behavioral</code> MirrorModifier modifyDims halves each active axis (rounding up)</li>
@@ -3840,7 +3868,7 @@
 <li>✅ <code>behavioral</code> CheckerboardModifier masks pixels where (x+y+z) is odd</li>
 <li>✅ <code>behavioral</code> CheckerboardModifier does not change dims</li>
 <li>✅ <code>behavioral</code> CheckerboardModifier isStatic returns true</li>
-<li>✅ <code>behavioral</code> ScrollModifier isStatic returns false</li>
+<li>✅ <code>behavioral</code> ScrollModifier isStatic: true when all speeds 0, false when any non-zero</li>
 <li>✅ <code>behavioral</code> ScrollModifier does not change dims</li>
 <li>✅ <code>behavioral</code> ScrollModifier wraps coordinate by tick and speed</li>
 <li>✅ <code>behavioral</code> EffectsLayer with no modifiers: hasStaticModifierChain is true</li>
@@ -3851,6 +3879,15 @@
 <li>✅ <code>behavioral</code> DriverLayer rebuilds maps when MirrorModifier control changes at runtime</li>
 <li>✅ <code>behavioral</code> Disabling a MirrorModifier reverts to identity output</li>
 <li>✅ <code>integration</code> DriverLayer two static layers blend additively</li>
+<li>✅ <code>behavioral</code> RotateModifier isStatic: true at speed=0, false when speed!=0</li>
+<li>✅ <code>behavioral</code> RotateModifier modifyDims: identity at 0 degrees</li>
+<li>✅ <code>behavioral</code> RotateModifier modifyDims: 90 degrees swaps width and height</li>
+<li>✅ <code>behavioral</code> RotateModifier modifyDims: 45 degrees on 8x8 expands to bounding box</li>
+<li>✅ <code>behavioral</code> RotateModifier modifyXYZ: identity at 0 degrees</li>
+<li>✅ <code>behavioral</code> RotateModifier modifyXYZ: 180 degrees maps (0,0) to (w-1,h-1)</li>
+<li>✅ <code>behavioral</code> RotateModifier modifyXYZ: 90 degrees maps corners correctly on 4x8</li>
+<li>✅ <code>behavioral</code> RotateModifier modifyXYZ: center pixel maps to center of bbox</li>
+<li>✅ <code>behavioral</code> RotateModifier dynamic: angle advances with tick</li>
 </ul>
 <h2 id="module-manager">Module Manager<a class="headerlink" href="#module-manager" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>25/25 passed</strong> — <code>test_module_manager.cpp</code></p>
