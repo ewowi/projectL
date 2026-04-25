@@ -54,11 +54,11 @@ class WsServer {
     printf("[WsServer] listening on ws://0.0.0.0:%u\n", (unsigned)kWsPort);
   }
 
-  void broadcastText(const std::string& msg) {
+  void broadcastText(const char* data, size_t len) {
     // AsyncWebSocket::text() calls makeSharedBuffer() which uses operator new.
     // On ESP32 an uncaught bad_alloc hits std::terminate() → abort().
     // Guard: skip the broadcast when free heap is too close to the frame size.
-    uint32_t need = (uint32_t)msg.size() + 8192u;
+    uint32_t need = (uint32_t)len + 8192u;
     if (ESP.getFreeHeap() < need) {
       printf("[WsServer] skip broadcast: heap %u < need %u\n", ESP.getFreeHeap(), need);
       return;
@@ -67,8 +67,10 @@ class WsServer {
     // check and can stall the lwIP task when a slow/hidden browser tab
     // backs up; checking queueIsFull() per-client drops the frame instead.
     for (auto& c : ws_.getClients())
-      if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.text(msg.c_str(), msg.size());
+      if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.text(data, len);
   }
+
+  void broadcastText(const std::string& msg) { broadcastText(msg.c_str(), msg.size()); }
 
   void broadcastBinary(const uint8_t* data, size_t len) {
     for (auto& c : ws_.getClients())
@@ -273,7 +275,9 @@ class WsServer {
     printf("[WsServer] listening on ws://0.0.0.0:%u\n", (unsigned)port_);
   }
 
-  void broadcastText(const std::string& msg) { sendAll(_wsFrame(0x01, (const uint8_t*)msg.data(), msg.size())); }
+  void broadcastText(const char* data, size_t len) { sendAll(_wsFrame(0x01, (const uint8_t*)data, len)); }
+
+  void broadcastText(const std::string& msg) { broadcastText(msg.c_str(), msg.size()); }
 
   void broadcastBinary(const uint8_t* data, size_t len) { sendAll(_wsFrame(0x02, data, len)); }
 

@@ -1072,12 +1072,26 @@ Control: `repeatsX`, `repeatsY`, `repeatsZ` per axis. Expands the layer buffer d
 
 ---
 
+#### Part E — WS state JSON: eliminate double heap allocation
+
+**Implemented.** `driverTask` was serializing module state in two heap steps: `JsonDocument` (ArduinoJson pool) followed by `serializeJson` into a `std::string`. On ESP32, heap fragmentation meant `pal::free_heap_kb()` could show 134 KB free while no single contiguous block was large enough for the growing string, causing `std::bad_alloc` / `std::terminate` / `abort`.
+
+Fix applied: `serializeJson` now writes directly into a `static char stateBuf[12288]` in BSS — no heap allocation for the output. A `broadcastText(const char*, size_t)` overload was added to both `WsServer` implementations; the `std::string` overload delegates to it. A 16 KB heap guard remains for the `JsonDocument` pool allocation.
+
+Remaining options if `JsonDocument` pool allocation also becomes a problem:
+
+- Reduce state push frequency on embedded (e.g., 100ms instead of 20ms).
+- Send delta-only state (only modules whose controls changed since the last push) to shrink the document.
+
+---
+
 **Definition of Done:**
 
 - `EffectsLayer` uses one buffer; `readyChannel()` returns the single buffer with appropriate synchronisation; frame time on ESP32-S3-N16R8 at 16x16x1 within 5% of Sprint 3 baseline
 - All `src/core/*.h` files have no domain-specific includes; audit documented in a brief note in `architecture.md`
 - `TileModifier`: static, dim-dividing, bakes into PhysMap, unit tests for each axis variant
 - `PATCH /api/modules/<id>` updates inputs on an existing module; `test0_infrastructure` wires `preview1` to the test pipeline's DriverLayer
+- WS state JSON serializes into a static BSS buffer (no `std::string` heap allocation); no `bad_alloc` crash during a 16x16 WaveRainbow2D + FastLEDDriver run with a connected WebSocket client (Part E — done)
 - All Sprint 1-6 tests still green
 
 **Complexity estimate: Medium (3-4 days).** The buffer change is the risky part; TileModifier and the API extension are lower risk.

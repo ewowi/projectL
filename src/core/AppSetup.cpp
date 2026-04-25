@@ -50,11 +50,15 @@ static void driverTask(void*) {
     if (s_ws->hasClients()) {
       if (now - lastWsMs >= 20) {
         lastWsMs = now;
-        JsonDocument doc;
-        s_mm->getStateJson(doc.to<JsonArray>());
-        std::string stateMsg;
-        serializeJson(doc, stateMsg);
-        s_ws->broadcastText(stateMsg);
+        // Serialize into a static buffer so the output never touches the heap.
+        // JsonDocument still allocates its pool once; guard ensures that fits.
+        if (pal::free_heap_kb() > 16.0f) {
+          static char stateBuf[12288];
+          JsonDocument doc;
+          s_mm->getStateJson(doc.to<JsonArray>());
+          size_t n = serializeJson(doc, stateBuf, sizeof(stateBuf));
+          s_ws->broadcastText(stateBuf, n);
+        }
       }
       if (now - lastPixMs >= 20) {
         lastPixMs = now;
