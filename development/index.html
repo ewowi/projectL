@@ -1024,90 +1024,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../modules/layouts/ring-layout/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    RingLayout
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../modules/layouts/wheel-layout/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    WheelLayout
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../modules/layouts/xmas-tree-layout/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    XmasTreeLayout
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -1431,98 +1347,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../modules/modifiers/mirror-modifier/" class="md-nav__link">
+      <a href="../modules/modifiers/brightness-mod-module/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    MirrorModifier
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../modules/modifiers/checkerboard-modifier/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    CheckerboardModifier
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../modules/modifiers/scroll-modifier/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ScrollModifier
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../modules/modifiers/rotate-modifier/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    RotateModifier
+    BrightnessModifierModule
   
 
     
@@ -2758,17 +2590,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#deferred-linting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Linting and code quality
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#hardware-and-ci" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3487,17 +3308,6 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#deferred-linting" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Linting and code quality
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#hardware-and-ci" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3654,7 +3464,7 @@
 <p>Before committing, verify the sprint is complete:
 If complete, ask an AI agent to do the commit with a descriptive commit message.</p>
 <blockquote>
-<p><em>Prompt (maintainer will ask AI!):</em> "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"</p>
+<p><em>Prompt (maintainer will ask AI!):</em> "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"</p>
 </blockquote>
 <hr />
 <h2 id="style">Style<a class="headerlink" href="#style" title="Permanent link">&para;</a></h2>
@@ -3714,22 +3524,6 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <h3 id="deferred-features">Runtime and infrastructure<a class="headerlink" href="#deferred-features" title="Permanent link">&para;</a></h3>
 <ul>
 <li>
-<p><strong>PhysMap index-width optimisation.</strong> <code>PhysMap</code> uses <code>uint32_t</code> always (R5S2 Q1:A). On boards without PSRAM, <code>uint16_t</code> would halve the map's memory footprint (20 KB to 10 KB at 5000 LEDs). Requires a PAL-gated allocation or a template parameter.
-  <em>When:</em> large installations on non-PSRAM boards make the 4-byte-per-LED cost visible in RAM budget.</p>
-</li>
-<li>
-<p><strong>EffectsLayer dim wiring to DriverLayer.</strong> <code>EffectsLayer</code> retains its own <code>width</code>/<code>height</code>/<code>depth</code> controls as a fallback (R5S2 Q2:A). Removing these props and having <code>EffectsLayer</code> size from <code>setInput("driver", …)</code> eliminates operator redundancy and is consistent with the virtual/physical split.
-  <em>When:</em> the virtual/physical pipeline is proven in production and at least one non-rectangular layout (Sprint 3) is shipping.</p>
-</li>
-<li>
-<p><strong>DriverLayer identity-skip optimisation.</strong> <code>DriverLayer</code> now uses a single <code>physical_</code> buffer (Sprint 3); <code>virtBlend_</code> was removed. For an identity mapping the blend loop still walks all physical LEDs. The skip would alias the single-source channel directly to <code>readyChannel()</code>. Saves one O(n) pass per frame.
-  <em>When:</em> profiling shows the blend loop is a meaningful fraction of frame time at the target LED count.</p>
-</li>
-<li>
-<p><strong>PreviewModule virtual-side wiring.</strong> <code>PreviewModule</code> is wired to <code>DriverLayer</code> output (physical pixels) by default (R5S2 Q4:A). Operators who want to preview virtual-space effects independently of the physical mapping need a <code>preview.source = effectsLayer</code> wiring option.
-  <em>When:</em> Sprint 3 introduces the <code>0x03</code> coordinate-per-LED wire format, which requires virtual and physical coordinates to be distinct.</p>
-</li>
-<li>
 <p><strong>Supersync.</strong> Multi-instance synchronization (passive mirror → active control → group control → shared processing with synchronized clocks). Includes discovery (mDNS / MQTT / explicit config) and clock sync. See <a href="../developer-guide/architecture/#inter-instance-synchronization-supersync">architecture.md</a>.
   <em>When:</em> single-instance runtime is stable on all three platforms and real users run more than one device together.</p>
 </li>
@@ -3775,33 +3569,6 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>Module footprint optimization — non-hot-path metadata to JSON only.</strong> <code>isPermanent()</code>, platform constraints, display label, category — strip from compiled class, store in JSON manifest. Hot path stays in C++.
   <em>When:</em> Release 3 module count and footprint budgets make this worthwhile.</p>
-</li>
-</ul>
-<hr />
-<h3 id="deferred-linting">Linting and code quality<a class="headerlink" href="#deferred-linting" title="Permanent link">&para;</a></h3>
-<ul>
-<li>
-<p><del><strong>cppcheck — C++ static analysis.</strong></del> <em>Active as of Sprint 7. Configured with <code>--enable=warning</code>, POSIX socket cast and ESP32 macro suppressions in <code>.cppcheck-suppressions</code>, inline suppression for intentional <code>sizeof(expr)</code> assertions in tests. CI blocks PR on any finding.</em></p>
-</li>
-<li>
-<p><strong>clang-tidy — deep C++ analysis.</strong> Understands the full call graph and type system. Good candidates for projectMM: <code>modernize-*</code> (C++17 idioms), <code>readability-*</code> (naming), <code>bugprone-*</code> (common error patterns). Requires a <code>compile_commands.json</code> from CMake and a platform-split suppression strategy for ESP32-only headers.
-  <em>When:</em> cppcheck is in place and a sprint is dedicated to code quality; not before because the setup cost is high.</p>
-</li>
-<li>
-<p><strong>ruff stricter rules.</strong> Currently enforcing E/W/F/I. Next tier: add <code>N</code> (naming conventions), <code>B</code> (bugbear — common Python gotchas), <code>UP</code> (pyupgrade — modern Python idioms). All auto-fixable. Add to <code>pyproject.toml</code> <code>select</code> list.
-  <em>When:</em> the <code>deploy/</code> Python scripts grow significantly or a naming inconsistency causes a real bug.</p>
-</li>
-<li>
-<p><strong>JavaScript linting (ESLint).</strong> <code>app.js</code> is currently excluded from linting. ESLint would require a <code>package.json</code> and Node.js in CI.
-  <em>When:</em> <code>app.js</code> is refactored or split into modules.</p>
-</li>
-<li>
-<p><strong>clang-format include ordering.</strong> Add <code>SortIncludes: true</code> and <code>IncludeBlocks: Regroup</code> to <code>.clang-format</code> to enforce include ordering across the project. Currently omitted because the initial reformat pass showed several include-order changes that needed manual review.
-  <em>When:</em> a sprint dedicates time to auditing and fixing include order across all files.</p>
-</li>
-<li>
-<p><strong>C++ standard upgrade to C++20.</strong> The most useful C++20 additions for this codebase are <code>std::span</code> (buffer views in the PAL layer, avoids raw pointer/length pairs) and concepts (cleaner template constraints for module wiring). The PlatformIO <code>espressif32</code> platform must ship GCC 13 by default before this is safe; earlier GCC versions have incomplete Xtensa C++20 support.
-  <em>When:</em> <code>espressif32</code> platform ships GCC 13 as default and the ESP32 CI build passes with <code>-std=c++20</code> without modification.</p>
 </li>
 </ul>
 <hr />
