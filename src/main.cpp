@@ -1,66 +1,42 @@
 // projectMM — entry point
 // See docs/development/release-01.md for the development history.
 
-#include <ArduinoJson.h>
-
-#include "core/HttpServer.h"
-#include "core/Logger.h"
-#include "core/ModuleManager.h"
-#include "core/Scheduler.h"
-#include "core/WsServer.h"
-#include "pal/Pal.h"
-
-// Shared log-to-WS glue: set after WS server starts on both platforms.
-static WsServer* s_wsLog = nullptr;
-static void wsPushLog(const char* msg) {
-  if (!s_wsLog || !s_wsLog->hasClients()) return;
-  char frame[192];
-  int n = 0;
-  n += snprintf(frame + n, (int)sizeof(frame) - n, "{\"t\":\"log\",\"m\":\"");
-  for (const char* p = msg; *p && n < (int)sizeof(frame) - 4; ++p) {
-    if (*p == '"' || *p == '\\') frame[n++] = '\\';
-    frame[n++] = *p;
-  }
-  if (n < (int)sizeof(frame) - 2) {
-    frame[n++] = '"';
-    frame[n++] = '}';
-    frame[n] = '\0';
-  }
-  s_wsLog->broadcastText(std::string(frame));
-}
-
 #if defined(ARDUINO) || defined(IDF_VER)
 
-  #include "core/AppSetup.h"
-
-Scheduler scheduler;
-ModuleManager mm(scheduler);
-HttpServer server(80);
-WsServer ws;
+  #include "core/Runtime.h"
+  #include "pal/Pal.h"
 
   #if defined(ARDUINO)
 void setup() {
   Serial.begin(115200);
   delay(1500);
-  s_wsLog = &ws;
-  pal::embeddedSetup(mm, scheduler, server, ws, wsPushLog);
+  projectMM::setup();
 }
-void loop() { pal::suspend_forever(); }
+void loop() { projectMM::loop(); }
 
   #else  // IDF_VER
 extern "C" void app_main() {
-  s_wsLog = &ws;
-  pal::embeddedSetup(mm, scheduler, server, ws, wsPushLog);
-  pal::suspend_forever();
+  projectMM::setup();
+  projectMM::loop();
 }
   #endif
 
 #else  // PC / Raspberry Pi
 
+  #include <ArduinoJson.h>
   #include <cstdio>
   #include <cstring>
 
   #include "core/AppRoutes.h"
+  #include "core/HttpServer.h"
+  #include "core/Logger.h"
+  #include "core/ModuleManager.h"
+  #include "core/Scheduler.h"
+  #include "core/WsServer.h"
+  #include "pal/Pal.h"
+
+static WsServer* s_wsLog = nullptr;
+static void wsPushLog(const char* msg) { if (s_wsLog) s_wsLog->broadcastLog(msg); }
 
 int main(int argc, char* argv[]) {
   bool verbose = false;
@@ -81,9 +57,9 @@ int main(int argc, char* argv[]) {
   }
 
   // Log level defaults:
-  //   --count N  → Health  (CI / automated mode)
-  //   server     → None    (silent; startup printf always shows)
-  //   --verbose  → Setup   (all lifecycle messages)
+  //   --count N  -> Health  (CI / automated mode)
+  //   server     -> None    (silent; startup printf always shows)
+  //   --verbose  -> Setup   (all lifecycle messages)
   if (logLevelSet) {
     // already set above
   } else if (verbose) {

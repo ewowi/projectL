@@ -13,6 +13,7 @@
 #include "core/HttpServer.h"
 #include "core/ModuleManager.h"
 #include "core/ProducerModule.h"
+#include "core/Runtime.h"
 #include "core/Scheduler.h"
 #include "core/WsServer.h"
 #include "modules/drivers/PreviewModule.h"

@@ -77,6 +77,23 @@ class WsServer {
 
   bool hasClients() const { return ws_.count() > 0; }
 
+  // Format msg as a JSON log frame and broadcast to all connected clients.
+  void broadcastLog(const char* msg) {
+    if (!hasClients()) return;
+    char frame[192];
+    int n = snprintf(frame, sizeof(frame), "{\"t\":\"log\",\"m\":\"");
+    for (const char* p = msg; *p && n < (int)sizeof(frame) - 4; ++p) {
+      if (*p == '"' || *p == '\\') frame[n++] = '\\';
+      frame[n++] = *p;
+    }
+    if (n < (int)sizeof(frame) - 2) {
+      frame[n++] = '"';
+      frame[n++] = '}';
+      frame[n] = '\0';
+    }
+    broadcastText(std::string(frame));
+  }
+
   // Call every loop() iteration to reclaim memory from closed connections.
   void tick() { ws_.cleanupClients(); }
 
@@ -263,6 +280,23 @@ class WsServer {
   bool hasClients() const {
     std::lock_guard<std::mutex> lk(mx_);
     return !clients_.empty();
+  }
+
+  // Format msg as a JSON log frame and broadcast to all connected clients.
+  void broadcastLog(const char* msg) {
+    if (!hasClients()) return;
+    char frame[192];
+    int n = snprintf(frame, sizeof(frame), "{\"t\":\"log\",\"m\":\"");
+    for (const char* p = msg; *p && n < (int)sizeof(frame) - 4; ++p) {
+      if (*p == '"' || *p == '\\') frame[n++] = '\\';
+      frame[n++] = *p;
+    }
+    if (n < (int)sizeof(frame) - 2) {
+      frame[n++] = '"';
+      frame[n++] = '}';
+      frame[n] = '\0';
+    }
+    broadcastText(std::string(frame));
   }
 
   void tick() {}  // no-op on PC
