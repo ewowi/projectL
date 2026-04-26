@@ -3739,7 +3739,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>354 total | 354 passed | 0 failed</strong> — <em>2026-04-26 17:16</em></p>
+<p><strong>355 total | 355 passed | 0 failed</strong> — <em>2026-04-26 20:51</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3762,7 +3762,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>277</td>
+<td>278</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3789,18 +3789,18 @@
 <h2 id="controls-and-kv-store">Controls and KV Store<a class="headerlink" href="#controls-and-kv-store" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>26/26 passed</strong> — <code>test_controls_and_kv.cpp</code></p>
 <ul>
-<li>✅ <code>behavioral</code> StatefulModule - addControl registers controls correctly</li>
-<li>✅ <code>behavioral</code> StatefulModule - clearControls resets count</li>
-<li>✅ <code>behavioral</code> StatefulModule - setControl float writes through to field</li>
-<li>✅ <code>behavioral</code> StatefulModule - setControl uint8 writes through to field</li>
-<li>✅ <code>behavioral</code> StatefulModule - setControl uint32 writes through to field</li>
-<li>✅ <code>behavioral</code> StatefulModule - setControl bool writes through to field</li>
-<li>✅ <code>behavioral</code> StatefulModule - setControl unknown key is a no-op</li>
-<li>✅ <code>behavioral</code> StatefulModule - setControl JsonVariant writes through to field</li>
-<li>✅ <code>behavioral</code> StatefulModule - onUpdate is called after setControl</li>
-<li>✅ <code>behavioral</code> StatefulModule - onUpdate is NOT called for unknown key</li>
-<li>✅ <code>format</code> StatefulModule - getSchema produces correct JSON structure</li>
-<li>✅ <code>format</code> StatefulModule - getSchema reflects current field value after setControl</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - addControl registers controls correctly</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - clearControls resets count</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - setControl float writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - setControl uint8 writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - setControl uint32 writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - setControl bool writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - setControl unknown key is a no-op</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - setControl JsonVariant writes through to field</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - onUpdate is called after setControl</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - onUpdate is NOT called for unknown key</li>
+<li>✅ <code>format</code> StatefulModuleBase - getSchema produces correct JSON structure</li>
+<li>✅ <code>format</code> StatefulModuleBase - getSchema reflects current field value after setControl</li>
 <li>✅ <code>format</code> SineEffectModule - getSchema exposes frequency and amplitude</li>
 <li>✅ <code>behavioral</code> SineEffectModule - setControl updates live frequency</li>
 <li>✅ <code>format</code> PreviewModule - getSchema has only enabled control</li>
@@ -3914,12 +3914,12 @@
 <li>✅ <code>behavioral</code> DriverLayer preferredCore returns 1</li>
 <li>✅ <code>format</code> DriverLayer healthReport contains expected fields</li>
 <li>✅ <code>format</code> DriverLayer healthReport reports source count</li>
-<li>✅ <code>behavioral</code> StatefulModule timing_ accumulates self loop() time</li>
-<li>✅ <code>behavioral</code> StatefulModule parent self-timing excludes child time</li>
-<li>✅ <code>behavioral</code> StatefulModule timing resets on runSetup</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase timing_ accumulates self loop() time</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase parent self-timing excludes child time</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase timing resets on runSetup</li>
 </ul>
 <h2 id="test_layoutscpp">test_layouts.cpp<a class="headerlink" href="#test_layoutscpp" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>17/17 passed</strong> — <code>test_layouts.cpp</code></p>
+<p>✅ <strong>18/18 passed</strong> — <code>test_layouts.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> RingLayout - extent is (2*radius+1) squared by 1</li>
 <li>✅ <code>behavioral</code> RingLayout - physCount matches ledCount</li>
@@ -3929,12 +3929,13 @@
 <li>✅ <code>behavioral</code> WheelLayout - physCount equals spokes x ledsPerSpoke</li>
 <li>✅ <code>behavioral</code> WheelLayout - spoke 0 innermost LED is one step right of centre</li>
 <li>✅ <code>behavioral</code> WheelLayout - spoke 0 outermost LED is 15 steps right of centre</li>
-<li>✅ <code>behavioral</code> XmasTreeLayout - extent is (2h-1) x h x 1</li>
-<li>✅ <code>behavioral</code> XmasTreeLayout - physCount equals height squared</li>
-<li>✅ <code>behavioral</code> XmasTreeLayout - apex LED (row 0) maps to top-centre of virtual grid</li>
-<li>✅ <code>behavioral</code> XmasTreeLayout - row 1 maps to three consecutive cells centred in row</li>
-<li>✅ <code>behavioral</code> XmasTreeLayout - bottom row spans full virtual width</li>
-<li>✅ <code>behavioral</code> XmasTreeLayout - all virtual indices within grid bounds</li>
+<li>✅ <code>behavioral</code> XmasTreeLayout - extent is (2h-1) x h x (2h-1)</li>
+<li>✅ <code>behavioral</code> XmasTreeLayout - depth equals width (square footprint)</li>
+<li>✅ <code>behavioral</code> XmasTreeLayout - physCount equals strings * ledsPerString</li>
+<li>✅ <code>behavioral</code> XmasTreeLayout - first LED maps to bottom layer (y=0)</li>
+<li>✅ <code>behavioral</code> XmasTreeLayout - last LED maps to tip at centre top (y=height-1, x=cx, z=cz)</li>
+<li>✅ <code>behavioral</code> XmasTreeLayout - all virtual indices within 3D grid bounds</li>
+<li>✅ <code>behavioral</code> XmasTreeLayout - two strings produce double the LED count</li>
 <li>✅ <code>behavioral</code> Multi-layout: two offset GridLayouts produce union bounding box</li>
 <li>✅ <code>behavioral</code> Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region</li>
 <li>✅ <code>behavioral</code> Multi-layout: physMap covers entire union canvas without gaps</li>
