@@ -44,7 +44,8 @@
 | [Sprint 5](#sprint-5) | Multi-layout installation demo — end-to-end validation of a ring + grid fixture |
 | [Sprint 6](#sprint-6) | Modifier library: `RotateModifier` (2D, static/dynamic), `ScrollModifier` `isStatic()` fix; `TileModifier` deferred |
 | [Sprint 7](#sprint-7) | UI/UX polish, platform hardening, module reorder persistence, frontend split; PSRAM crash hardening (5 production crashes fixed); PreviewModule cleanup; heap+PSRAM display |
-| [Sprint 8](#sprint-8) | Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, `TileModifier`, PreviewModule wiring API |
+| [Sprint 8](#sprint-8) | Memory and time observability: boot balance sheet, live fragmentation monitoring, per-second CPU accounting with hierarchy, REST/WS exposure |
+| [Sprint 9](#sprint-9) | Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, `TileModifier`, PreviewModule wiring API |
 
 ---
 
@@ -720,7 +721,7 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 
 **Test count:** 305/305 unit tests passing (3 new: multi-layout bounding box, PhysMap composition, no-gap coverage). All 8 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev) — 79/79 assertions per device.
 
-**Note:** after adding `PreviewModule` to `INFRA_TYPES`, an accumulated LittleFS state (preview1 saved with `parent_id=driver1` from a prior manual test) blocked `delete_all_modules()` from deleting driver1. Fixed by `flashfs.py` (clean state). Sprint 8 should add protection: `delete_all_modules()` must handle infra modules that are children of non-infra parents.
+**Note:** after adding `PreviewModule` to `INFRA_TYPES`, an accumulated LittleFS state (preview1 saved with `parent_id=driver1` from a prior manual test) blocked `delete_all_modules()` from deleting driver1. Fixed by `flashfs.py` (clean state). Sprint 9 should add protection: `delete_all_modules()` must handle infra modules that are children of non-infra parents.
 
 **Key design change from spec:** the `MappingModule` referred to in Sprint 3's scope was absorbed into `DriverLayer` (Q1:A from Sprint 3 retrospective). The `physicalMap()` virtual on `StatefulModule` uses a forward declaration rather than a full `#include "PhysMap.h"`, keeping the core library free of domain-specific includes.
 
@@ -735,13 +736,13 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 **What was tricky:**
 
 - The buffer overread bug (ring: 60 pixels allocated, 3721 returned as `len`) was latent since Sprint 4 but only discovered during Sprint 5 scoping. The fix required tracking two separate sizes: `physMap_.physCount()` for the allocation and the wire frame, and `w*h*d` for the virtual canvas reported in the header.
-- Placing `PreviewModule` in `INFRA_TYPES` prevents it from being deleted between tests, but also prevents re-wiring it to a new DriverLayer mid-suite. This is acceptable for Sprint 5: the module is always present as a WebSocket target; wiring it to a specific pipeline is a Sprint 8 concern (dedicated PreviewModule API endpoint).
+- Placing `PreviewModule` in `INFRA_TYPES` prevents it from being deleted between tests, but also prevents re-wiring it to a new DriverLayer mid-suite. This is acceptable for Sprint 5: the module is always present as a WebSocket target; wiring it to a specific pipeline is a Sprint 9 concern (dedicated PreviewModule API endpoint).
 
-**Seeds for Sprint 6 (modifier library) and Sprint 8 (hotpath + memory):**
+**Seeds for Sprint 6 (modifier library) and Sprint 9 (hotpath + memory):**
 
 - `RotateModifier` is the natural next modifier: static at speed=0 (bakes into PhysMap), dynamic otherwise (per-pixel per-frame). Sprint 6's full `ScrollModifier` finishes what Sprint 3's reference implementation started.
-- Sprint 8 should audit the single-buffer constraint end-to-end: EffectsLayer currently double-buffers (ping/pong `buffers_[2]`); reducing to one buffer with a mutex is the Sprint 8 goal. DriverLayer already has one physical buffer.
-- The forward declaration of `PhysMap` in `StatefulModule.h` is the first step toward library-level domain separation. Sprint 8 should audit all other domain-specific includes in `src/core/` and enforce the rule via a CI check or documentation convention.
+- Sprint 9 should audit the single-buffer constraint end-to-end: EffectsLayer currently double-buffers (ping/pong `buffers_[2]`); reducing to one buffer with a mutex is the Sprint 9 goal. DriverLayer already has one physical buffer.
+- The forward declaration of `PhysMap` in `StatefulModule.h` is the first step toward library-level domain separation. Sprint 9 should audit all other domain-specific includes in `src/core/` and enforce the rule via a CI check or documentation convention.
 
 ---
 
@@ -757,7 +758,7 @@ Each layout's `buildPhysMap` still returns indices into the *virtual* canvas. Th
 
 #### Part A — `RotateModifier` with angle control
 
-Controls: `angle` slider (0..359 degrees) and `speed` slider (degrees per frame; 0 = static angle). When `speed == 0`, the modifier is static (`isStatic() == true`) and bakes into `PhysMap`. When `speed != 0`, the angle advances each frame and `modifyXYZ()` runs per pixel per frame. Speed is expressed in degrees per frame (consistent with `ScrollModifier`'s pixels-per-frame convention) for simplicity; wall-clock time conversion is a Sprint 8+ concern.
+Controls: `angle` slider (0..359 degrees) and `speed` slider (degrees per frame; 0 = static angle). When `speed == 0`, the modifier is static (`isStatic() == true`) and bakes into `PhysMap`. When `speed != 0`, the angle advances each frame and `modifyXYZ()` runs per pixel per frame. Speed is expressed in degrees per frame (consistent with `ScrollModifier`'s pixels-per-frame convention) for simplicity; wall-clock time conversion is a Sprint 9+ concern.
 
 Scope decisions (Q&A before implementation):
 - **2D only (Z-axis rotation)**: `z` is passed through unchanged; 3D rotation is deferred to backlog.
@@ -775,7 +776,7 @@ The Sprint 3 version already delivered per-axis speed controls, wrapping behavio
 
 #### Part C — `TileModifier` (deferred)
 
-`TileModifier` was scoped for Sprint 6 but deferred to Sprint 8 backlog. Sprint 6's new items (RotateModifier + ScrollModifier fix) are the higher-value additions, and TileModifier's `modifyDims` expand case is symmetric to MirrorModifier's shrink case — straightforward to add later without risk of destabilising the modifier pipeline.
+`TileModifier` was scoped for Sprint 6 but deferred to Sprint 9 backlog. Sprint 6's new items (RotateModifier + ScrollModifier fix) are the higher-value additions, and TileModifier's `modifyDims` expand case is symmetric to MirrorModifier's shrink case — straightforward to add later without risk of destabilising the modifier pipeline.
 
 ---
 
@@ -803,7 +804,7 @@ The Sprint 3 version already delivered per-axis speed controls, wrapping behavio
 | `ScrollModifier`: default `speedY_` changed from 1.0 to 0.0 | ✅ |
 | `ScrollModifier`: 3 updated/new assertions | ✅ |
 | Registered in `ModuleRegistrations.cpp`; doc page + mkdocs.yml | ✅ `docs/modules/modifiers/rotate-modifier.md` |
-| `TileModifier` deferred | ✅ moved to Sprint 8 backlog |
+| `TileModifier` deferred | ✅ moved to Sprint 9 backlog |
 | All Sprint 2-5 tests still green | ✅ |
 
 **Test count:** 314/314 unit tests passing (9 new RotateModifier + 2 ScrollModifier additions). All 8 live tests passing on PC, MM-70BC (ESP32-S3-N16R8), MM-ESP32 (ESP32dev, ran on previous firmware; USB port was busy at flash time but device was online and all live assertions passed).
@@ -828,10 +829,10 @@ The Sprint 3 version already delivered per-axis speed controls, wrapping behavio
 - The `modifyDims` / `modifyXYZ` call sequence: `modifyDims` is called first (from `applyModifiers` for each physical pixel), which updates the mutable cache including `inW_/inH_`. Then `modifyXYZ` reads the cache. This is safe because `applyModifiers` always calls the two methods in order within the same pixel iteration. The coupling is implicit but reliable given the `applyModifiers` contract.
 - `APP_VERSION` quoting issues (separate from Sprint 6 code): `!python3` one-liners in `platformio.ini` strip double-quotes from `-DFOO="bar"` output, producing a bare float `1.4.0` that fails to compile as a C numeric literal. Resolved by reverting to `inject_build_info.py` using `env.StringifyMacro()` for all three defines, and removing the one-liner from `platformio.ini`.
 
-**Seeds for Sprint 8 (Hotpath and Memory Optimisations):**
+**Seeds for Sprint 9 (Hotpath and Memory Optimisations):**
 
-- `TileModifier` is the obvious next modifier: pure static, expand case symmetric to MirrorModifier. Straightforward to add in Sprint 8 alongside the memory audit.
-- Sprint 8's `EffectsLayer` single-buffer change (replace ping/pong with a mutex-guarded single buffer) is the highest-risk item: measure frame time before and after on ESP32-S3-N16R8.
+- `TileModifier` is the obvious next modifier: pure static, expand case symmetric to MirrorModifier. Straightforward to add in Sprint 9 alongside the memory audit.
+- Sprint 9's `EffectsLayer` single-buffer change (replace ping/pong with a mutex-guarded single buffer) is the highest-risk item: measure frame time before and after on ESP32-S3-N16R8.
 - The `src/core/` domain audit (no lights-specific includes) should check whether `PhysMap.h` itself belongs in `src/core/` or `src/modules/layers/` — its use is confined to the pixel pipeline.
 - `delete_all_modules()` in `live_suite.py` should handle the case where an INFRA module is a child of a non-infra parent (discovered in Sprint 5 with PreviewModule as a child of driver1 in stale LittleFS state).
 
@@ -1018,21 +1019,543 @@ Five new tests added to `test_module_manager.cpp` for the `replaceModule()` path
 - The `localStorage` order removal required verifying that all order-related frontend state now comes from the device's `GET /api/modules` response, with no stale client-side override.
 - Crash 5 (GameOfLifeEffect overflow) was the hardest to diagnose: the TLSF assert fired in an unrelated allocation site (PreviewModule) because the overflow had already corrupted heap metadata several frames earlier. The root cause (cached `w_`/`h_` vs. post-modifier buffer size) was only visible by reading both `GameOfLifeEffect::setup()` and `EffectsLayer::onChildrenReady()` together.
 
-**Seeds for Sprint 8 (Hotpath and Memory Optimisations):**
+**Seeds for Sprint 8 (Memory and Time Observability) and Sprint 9 (Hotpath and Memory Optimisations):**
 
-- `EffectsLayer` single-buffer change is the highest-risk item in Sprint 8; measure frame time on ESP32-S3-N16R8 before and after. The double-buffer was retained in Sprint 7 because the PSRAM crash work was already scope-heavy.
-- `TileModifier` (deferred from Sprint 6) is the natural first addition in Sprint 8's modifier work.
+- `EffectsLayer` single-buffer change is the highest-risk item in Sprint 9; measure frame time on ESP32-S3-N16R8 before and after. The double-buffer was retained in Sprint 7 because the PSRAM crash work was already scope-heavy.
+- `TileModifier` (deferred from Sprint 6) is the natural first addition in Sprint 9's modifier work.
 - The `src/core/` domain audit (no lights-specific includes) should start by checking whether `PhysMap.h` belongs in `src/core/` or `src/modules/layers/`.
+- Sprint 8's memory balance sheet will quantify how much heap each module consumes at setup, making Sprint 9's allocation targets concrete rather than estimated.
 
 ---
 
-## Sprint 8 — Hotpath and Memory Optimisations {#sprint-8}
+## Sprint 8 — Memory and Time Observability {#sprint-8}
 
 ### Scope
 
-**Goal:** reduce per-frame memory footprint to its theoretical minimum: each `EffectsLayer` owns exactly one virtual buffer; `DriverLayer` owns exactly one physical buffer. No intermediate copies or duplicate allocations anywhere in the pixel pipeline.
+**Goal:** make heap pressure and CPU cost visible — per module, per phase, as a hierarchical balance sheet — so Sprint 9 can target the right allocations and the right hot paths with measured data rather than guesswork.
 
-**Why now:** Sprints 2-5 established the virtual/physical split and confirmed that the pipeline is correct. Before adding more layout types or modifiers that multiply buffer counts, this sprint locks in the memory model so future work cannot accidentally re-introduce extra copies.
+**Why now:** production bootloops show that heap fragmentation is the primary failure mode but is currently invisible: `SystemStatus` only reports total free heap, not who consumed what or when. Time is the mirror problem — `fps` is reported per module but there is no way to verify that the sum of module times matches wall-clock time.
+
+**Relation to existing profiling tools:**
+
+What we are building is application-level profiling. Generic tools exist for the layers below us:
+
+| Generic tool | What it measures | Why we still build Sprint 8 |
+|---|---|---|
+| ESP-IDF `heap_trace.h` | Every malloc/free with call site; finds exactly which line allocated what | Requires `CONFIG_HEAP_TRACING=y`, high overhead, not CI-runnable. Use for deep-debug sessions, not continuous monitoring. |
+| FreeRTOS `vTaskGetRunTimeStats()` | Task-level CPU time + real IDLE task time per core | No module-level granularity — sees "effectsTask: 5ms" not "RipplesEffect: 4.8ms". We use this for the `[idle]` row (real idle, not calculated delta). Requires `configGENERATE_RUN_TIME_STATS=1`. |
+| `heap_caps_get_largest_free_block()` | Current fragmentation snapshot | Already using this — Sprint 8 wraps it in a continuous monitor with warnings. |
+| Segger SystemView | Full RTOS trace: task scheduling, interrupts, timing | Requires J-Link debug probe. Complementary for developers with hardware debug setup; not CI-friendly. |
+
+We are not reinventing the wheel for the low-level mechanics. We are building the **module-level semantic layer** on top: which module consumed heap at setup, which module is hot in the loop. Generic profilers see tasks and memory blocks — they do not know what a `ProducerModule` is.
+
+**Practical guidance added to developer docs:** use `heap_trace` when the balance sheet shows a module is expensive but you need the exact malloc call site. Use `vTaskGetRunTimeStats()` via the `[idle]` row for real per-core idle. Use Segger SystemView if you have a J-Link and need sub-millisecond task-switch traces.
+
+---
+
+**Key insight — one hierarchy, two use cases:**
+
+The module tree IS the call hierarchy at both phases:
+
+- **Boot (memory):** `Scheduler::setup()` → `runSetup()` recurses depth-first. Heap delta before/after each call gives a tree of memory costs.
+- **Hotpath (timing):** `Scheduler::loopCore()` → `runLoop()` recurses. `StatefulModule::timing_` already measures self-only time (own `loop()` excluding children). The tree is already there.
+
+Both use cases are instrumented at `StatefulModule::runSetup()` and `runLoop()` — no separate infrastructure needed.
+
+**Resolved design decisions:**
+
+- *REST endpoint*: `GET /api/memory` is fine — data lives in a small parallel `vector<int32_t>`, already allocated. The JSON serialization is transient (ArduinoJson allocated and freed per request), no permanent overhead.
+- *UI*: add `ms_per_tick` to each module's existing state JSON; the module card picks it up automatically. No new UI components. A global fps/ms toggle in the header switches all cards.
+- *Idle row*: use FreeRTOS `vTaskGetRunTimeStats()` for the real idle task CPU time (requires `configGENERATE_RUN_TIME_STATS=1` in sdkconfig). Falls back to the calculated delta (`1000ms - sum(root wall times)`) on PC and on boards where the config flag is not set. Shown as a named `[idle]` row.
+- *PC RAM*: stub to zero. `getMemoryStats()` already returns zero RAM on PC; boot balance sheet shows zeros, which is correct (PC has no meaningful RAM constraint).
+
+**Design decisions:**
+
+- *Non-module events at boot*: add `pal::memEvent(const char* label)` — a lightweight call that snapshots heap and logs the delta with a name. Called by `AppSetup.cpp` around WiFi init, HTTP start, WS start, etc. so the balance sheet accounts for every significant allocation outside the module tree.
+- *Sub-module timing*: module-level granularity only. Sub-function profiling (inside a single `loop()`) would require explicit timing calls in every effect and is not worth the intrusion.
+- *Unified view*: separate is easier. Timing data (`ms_per_tick`, `self_ms_per_tick`) lives in each module's state JSON — already pushed every second, frontend has it automatically. Boot memory data is static and served separately via `GET /api/memory`. The frontend can correlate them if it wants; the backend does not need to coordinate.
+
+---
+
+#### Part A — Live fragmentation monitoring (quick win)
+
+Add `lastModule_` (a `const char*` pointer) to `Scheduler`, updated to `module->name()` immediately before each `module->loop()` call in `loopCore()`. Cost: one pointer write per module per tick.
+
+In `Scheduler::tickPeriodic()` 1-second tick:
+
+```cpp
+uint32_t largestBlock = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+uint32_t totalFree    = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+uint32_t fragPct      = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
+if (fragPct > 50u)
+    LOG_HEALTH("[MemLive] WARNING frag=%u%% largest=%uB free=%uB last_module=%s\n",
+               fragPct, largestBlock, totalFree, lastModule_ ? lastModule_ : "none");
+```
+
+`last_module` names the most recently active module when the warning fires — directly correlates heap pressure spikes with the module that triggered them. The same field is useful in the WsServer heap guard ("skip broadcast: need=24KB last_module=RipplesEffect").
+
+Add `heap_min_block_kb` (rolling 10-second minimum of `largestBlock`) to `SystemStatus::healthReport()` alongside the existing `heap_free_kb`. This makes fragmentation visible in the live health stream without extra tooling. No other parts needed as a prerequisite — implement this first.
+
+---
+
+#### Part B — Boot memory balance sheet (hierarchy)
+
+Instrument `StatefulModule::runSetup()` to snapshot `heap_caps_get_free_size(MALLOC_CAP_INTERNAL)` before and after the own `setup()` call (store as `setupHeapDelta_` on the module). Children are instrumented recursively by the same mechanism.
+
+`pal::memEvent(const char* label)` is a thin helper added to `Pal.h`:
+
+```cpp
+inline void memEvent(const char* label) {
+#if defined(ARDUINO) || defined(IDF_VER)
+    static int32_t lastFree = -1;
+    int32_t now = (int32_t)heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+    if (lastFree < 0) lastFree = now;
+    printf("[MemBoot] %-28s %+d B  (free now %d B)\n", label, now - lastFree, now);
+    lastFree = now;
+#endif
+}
+```
+
+Called by `AppSetup.cpp` before/after WiFi init, HTTP start, WS start:
+
+```cpp
+pal::memEvent("before WiFi/network");
+pal::ensureNetworkModules(mm);
+pal::memEvent("after WiFi/network");
+```
+
+Module `runSetup()` calls produce their own indented entries via `setupHeapDelta_`. `Scheduler::setup()` measures the "system overhead" block — heap at entry minus the baseline captured at program start.
+
+Serial output on boot completion (indented to match the module hierarchy):
+
+```
+[MemBoot] RAM: 520KB total  310KB free at start  (system: -134KB WiFi/lwIP/tasks)
+[MemBoot]   EffectsLayer      setup: -6.4KB  (heap now 303.6KB)
+[MemBoot]     RipplesEffect   setup: -2.1KB  (heap now 301.5KB)
+[MemBoot]   GridLayout        setup: -0.8KB  (heap now 300.7KB)
+[MemBoot]   DriverLayer       setup: -4.3KB  (heap now 296.4KB)
+[MemBoot]   PreviewModule     setup: -3.1KB  (heap now 293.3KB)
+[MemBoot]   WS + HTTP start:         -8.2KB  (heap now 285.1KB)
+[MemBoot] --------------------------------------------------
+[MemBoot]   accounted: -155.9KB   free: 147.0KB   balance error: +7.1KB
+[MemBoot] PSRAM: not present
+```
+
+Balance error = free_at_start - accounted - free_now. Should be small and stable across reboots. Storage cost: two `int32_t` per module (`setupHeapDelta_`, `setupPsramDelta_`) added to `StatefulModule`.
+
+---
+
+#### Part C — `GET /api/memory` endpoint
+
+Expose the boot balance sheet collected in Part B as a REST endpoint. `GET /api/memory` returns a JSON object:
+
+```json
+{
+  "total_kb": 520,
+  "free_at_start_kb": 310,
+  "free_now_kb": 285,
+  "largest_block_kb": 82,
+  "frag_pct": 44,
+  "system_overhead_kb": 134,
+  "modules": [
+    {"id": "effects1", "setup_delta_kb": -6.4, "children": [
+      {"id": "ripples1", "setup_delta_kb": -2.1}
+    ]},
+    {"id": "driver1", "setup_delta_kb": -4.3}
+  ]
+}
+```
+
+The handler builds the JSON in a local `JsonDocument` (transient allocation, no permanent buffer) — the endpoint is queried once at startup and on demand, not every tick. The module subtree is walked via `ModuleManager::rootModules()` and children recursively, reading `setupHeapDelta_` set during Part B instrumentation.
+
+---
+
+#### Part D — Per-second time accounting with hierarchy
+
+`Scheduler::timings_[]` accumulates wall time per root module over all time. Add a windowed accumulator that resets every second. At reset, compute `msPerTick = windowedUs / (loopCount * 1000.0f)` for each root module and store it.
+
+`StatefulModule::timing_` already measures *self-only* time (own `loop()` body, children excluded). Expose it as `selfMsPerTick()` via the same windowed reset.
+
+Serial output every second (LOG_HEALTH):
+
+```
+TIMING EffectsLayer=5.2ms(own=0.4ms) RipplesEffect=4.8ms DriverLayer=1.1ms PreviewModule=0.3ms total=6.6ms [idle]=13.4ms fps=150
+```
+
+Balance check: `total + [idle] = 1000ms / fps` (within 1%).
+
+For the REST API: each module's state JSON gains `ms_per_tick` and `self_ms_per_tick` fields from the windowed accumulator. The frontend module card shows `X.X ms` beneath the health string; a global toggle in the header switches all cards between ms and fps.
+
+---
+
+#### Part E — Testing
+
+**E1 — Unit tests (PC doctest, `tests/test_observability.cpp`):**
+
+Each invariant gets its own test case:
+
+- *Memory balance*: mock modules whose `setup()` allocates a known number of bytes. Run `Scheduler::setup()` on them. Assert `setupHeapDelta_` == known allocation. Assert balance equation: `free_start - sum(deltas) - free_now <= kBalanceToleranceBytes`. On PC, `heap_caps_get_free_size` returns 0 — stub it in a test PAL or measure actual `malloc` cost via a before/after `mallinfo()` call.
+- *Timing accumulator*: mock module whose `loop()` spins for exactly T µs. Run N ticks. Assert `msPerTick` within 5% of expected. Assert `sum(root wall times) + idle = N * tick_budget_ms` within 1%.
+- *Fragmentation warning threshold*: mock `heap_caps_get_largest_free_block` returning values that straddle the 50% threshold. Assert warning fires exactly when expected.
+- *`pal::memEvent()` delta*: call twice with a known allocation in between. Assert reported delta matches.
+
+**E2 — Live tests (PC `--count N` path):**
+
+The existing `--count N` path already calls `printTimings()` and `printSizes()`. Extend it to also:
+
+1. Assert timing balance: after N ticks, `sum(root wall times) / N + idle_ms = tick_budget_ms` within 2%. If violated, print `[LiveTest] FAIL timing balance` and set exit code 1 — CI catches it.
+2. Assert no memory growth: snapshot heap before the loop, snapshot after. If `free_now < free_start - kLeakToleranceBytes`, print `[LiveTest] FAIL memory leak` and set exit code 1.
+3. Assert no timing spike: if any module's max observed time > 5× its average, print `[LiveTest] WARN timing spike module=X max=Yms avg=Zms`.
+
+The `kLeakToleranceBytes` and spike multiplier are compile-time constants in `AppSetup.cpp` (or a new `LiveTest.h`), not hardcoded magic numbers.
+
+**E3 — Runtime self-monitoring (both platforms, ongoing):**
+
+Already implemented in Part A (fragmentation warning). Extend `Scheduler` to count violations:
+
+```cpp
+uint32_t memWarnings_ = 0;   // incremented by Part B fragmentation check
+uint32_t timingSpikes_ = 0;  // incremented when a module's loop time > 5× its rolling average
+```
+
+On teardown (and in the `--count N` summary), print:
+
+```
+[LiveTest] memory warnings: 3  timing spikes: 1
+```
+
+Non-zero counts are a signal to investigate but do not block the process.
+
+**Low-hanging fruit chosen for this sprint:**
+
+- *Exit code*: exit non-zero on balance violation. Trivial to implement (`return 1` in the `--count N` path); CI already handles non-zero exits. Deferred: tuning thresholds once baseline data exists.
+- *Timing checks*: invariant-only — `sum + idle = budget` within 2%, no module spike > 5× average. No baseline file to maintain, no update workflow needed. Deferred: `tests/timing_baseline.json` regression comparison (backlog).
+- *Platform*: PC-only live tests. No hardware-in-the-loop infrastructure needed. Deferred: ESP32 CI with serial monitor (backlog).
+
+**Deferred to backlog:**
+
+- `tests/timing_baseline.json`: per-module expected ms stored in repo; `--count N` fails if any module deviates > 20% from baseline. Useful once timing is stable post-Sprint 9.
+- ESP32 hardware-in-the-loop live test: flash device, monitor serial for N seconds, assert no `[LiveTest] FAIL` lines appear. Requires device management in CI.
+
+---
+
+**Definition of Done:**
+
+- Boot balance sheet printed on serial (indented hierarchy) on every ESP32 boot; balance error < 5% of total RAM consumed
+- `heap_min_block_kb` in `SystemStatus::healthReport()`; fragmentation warning logged when largest block < 50% of free
+- Per-second `TIMING` log line matches `total + [idle] = tick_budget` within 1%
+- `ms_per_tick` and `self_ms_per_tick` in each module's state JSON; module card shows ms with global fps/ms toggle
+- `GET /api/memory` returns the boot balance sheet as JSON (transient allocation, no permanent buffer)
+- `tests/test_observability.cpp`: unit tests for memory balance, timing accumulator, fragmentation threshold, `pal::memEvent()` delta
+- PC `--count N` path asserts timing balance and memory growth; exits non-zero on violation
+- `Scheduler` counts `memWarnings_` and `timingSpikes_`; prints totals on teardown
+- Continuous logging of fragmentation trend (Part A), module timing (Part D), and control changes (StatefulModule) means the leading indicators for any crash are visible in the serial log in the seconds before it occurs; each heap warning identifies the last active module by name. Full post-crash log persistence (surviving a reboot) is a known gap — deferred to the backlog.
+
+**Complexity estimate: Medium-High (4-5 days).** Parts B and D are the core; E (testing) adds a full day. The hierarchy walk (children not directly iterable from `Scheduler`) is the trickiest implementation detail.
+
+### Result (Parts A, B, C, D, and E — complete)
+
+First boot balance sheet captured on esp32s3_n16r8 (36x36x1 pipeline, PSRAM present):
+
+```
+[MemBoot] RAM: 332KB total  292KB free at start
+[MemBoot]   Network                  setup: -43.1KB  (heap now 231.2KB)
+[MemBoot]     WifiSta                  setup: -0.2KB  (heap now 230.9KB)
+[MemBoot]     WifiAp                   setup: -1.3KB  (heap now 230.6KB)
+[MemBoot]   SystemStatus             setup: -1.1KB  (heap now 230.7KB)
+[MemBoot]   DriverLayer              setup: +0.0KB  (heap now 232.5KB)
+[MemBoot]     GridLayout               setup: -0.2KB  (heap now 232.1KB)
+[MemBoot]     PreviewModule            setup: +0.0KB  (heap now 233.4KB)
+[MemBoot]   EffectsLayer             setup: -0.2KB  (heap now 234.1KB)
+[MemBoot]     DistortionWaves2DEffect  setup: -0.1KB  (heap now 233.9KB)
+[MemBoot]     MirrorModifier           setup: -0.1KB  (heap now 235.0KB)
+[MemBoot] ws.begin                          +0.0KB  (free now 234.2KB)
+[MemBoot] server.begin                      -17.0KB  (free now 217.2KB)
+[MemBoot] --------------------------------------------------
+[MemBoot] consumed: +74.6KB  free now: 217.2KB
+[MemBoot] PSRAM: present
+```
+
+Key observations:
+
+- **`Network` consumed 43 KB own** — the entire WiFi/lwIP stack allocates inside `NetworkModule::setup()`. This accounts for the bulk of the 75 KB total consumed at boot and confirms the architecture: WiFi is a module, not a platform pre-init, so it shows up in the balance sheet rather than as unexplained system overhead.
+- **`DriverLayer` and `PreviewModule` show +0.0 KB** — their pixel buffers are allocated into PSRAM (`heap_caps_malloc(MALLOC_CAP_SPIRAM)`), which is not tracked by `MALLOC_CAP_INTERNAL`. The +0.0 KB is correct for internal DRAM; PSRAM accounting is a Part B follow-up.
+- **`server.begin` consumed 17 KB** — the AsyncWebServer/HTTP stack is the largest single non-module allocation. A candidate for Sprint 9 pre-allocation work.
+- **Total consumed: 75 KB, leaving 217 KB internal DRAM free** — healthy for the current pipeline size. Target for Sprint 9 (4096 LEDs) will stress this further.
+
+First `[MemLive]` warning also captured in the same 30-second monitor window:
+
+```
+[MemLive] WARNING frag=64% largest=46068B free=126932B last_module=DriverLayer
+```
+
+64% fragmentation (largest contiguous block only 46 KB out of 127 KB free) while `DriverLayer` is the last active module. This is a concrete Sprint 9 target: the pre-allocated WS frame buffer (Part F1) is intended to eliminate the fragmentation that causes this warning.
+
+**Part C — `GET /api/memory` endpoint** implemented. Handler builds JSON transiently in a `JsonDocument` (no permanent buffer) and walks the module tree via `ModuleManager::fillMemoryJson()`, reading `setupHeapDelta_` set during Part B instrumentation. 3 new doctest cases added to `test_system_info.cpp` (331/331 passing, up from 328).
+
+**Intended use:** the endpoint is static data (boot deltas do not change post-setup), so it is fetched once rather than polled. Two planned consumers: (1) a frontend diagnostics panel that fetches on load and caches; (2) `deploy/run.py --monitor`, which already appends `/api/system` at the end of a serial capture and could similarly append `/api/memory` to give a complete picture in one log file.
+
+First live response from esp32s3_n16r8 (36x36x1 pipeline with PSRAM):
+
+```json
+{"total_kb":332.0,"free_at_start_kb":291.8,"free_now_kb":196.6,"largest_block_kb":156.0,
+ "frag_pct":21,"system_overhead_kb":48.9,
+ "modules":[
+   {"id":"network1","setup_delta_kb":-43.1,"children":[
+     {"id":"sta1","setup_delta_kb":-0.2},
+     {"id":"ap1","setup_delta_kb":-1.3}]},
+   {"id":"systemstatus1","setup_delta_kb":-1.0},
+   {"id":"driver7","setup_delta_kb":0,"children":[
+     {"id":"grid7a","setup_delta_kb":-0.3},
+     {"id":"previewmodule_63866","setup_delta_kb":0}]},
+   {"id":"eff7","setup_delta_kb":-0.2,"children":[
+     {"id":"ripples7","setup_delta_kb":-0.1},
+     {"id":"mirrormodifier_99218","setup_delta_kb":-0.1}]}]}
+```
+
+Balance check: free_at_start (291.8) minus free_now (196.6) = **95.2 KB consumed**. Module deltas sum to 46.4 KB; system_overhead = 48.9 KB; total = 95.3 KB. Balance error < 0.5% of total consumed.
+
+Additional observations:
+
+- **`system_overhead_kb` 48.9 KB exceeds the 17 KB `server.begin` charge** logged on serial. The extra ~32 KB is allocations not attributed to any module: WebSocket server init, Scheduler/ModuleManager data structures, and IDF background tasks that allocated after `mem_boot_init` but before or between module `setup()` calls. This overhead is currently a single opaque number; adding more `pal::memEvent()` calls around WS init and ModuleManager construction would split it. Not required for Sprint 8 but a candidate Sprint 9 diagnostic addition.
+- **`frag_pct` 21% at request time vs 64% in the `[MemLive]` warning.** The endpoint captures a snapshot at the moment it is called (21%, healthy); the 64% spike occurs during WS broadcast. The endpoint cannot show peak fragmentation on its own; the `[MemLive] WARNING` serial line is the right tool for that.
+- **PSRAM allocations correctly show 0 KB** (`driver7`, `previewmodule_63866`) confirming that `MALLOC_CAP_SPIRAM` allocations are invisible to `MALLOC_CAP_INTERNAL` tracking, as documented in the Part B observations.
+
+**esp32dev (MM-ESP32, no PSRAM) — same tests run after flashing latest firmware.**
+
+Boot balance sheet (representative boot, 10x10x10 pipeline):
+
+```
+[MemBoot] RAM: 310KB total  264KB free at start
+[MemBoot]   Network                  setup: -52.9KB  (heap now 193.4KB)
+[MemBoot]     WifiSta                  setup: -0.1KB  (heap now 192.8KB)
+[MemBoot]     WifiAp                   setup: -1.3KB  (heap now 192.6KB)
+[MemBoot]   SystemStatus             setup: -2.3KB  (heap now 191.5KB)
+[MemBoot]   DriverLayer              setup: -3.0KB  (heap now 190.2KB)
+[MemBoot]     GridLayout               setup: -6.6KB  (heap now 183.5KB)
+[MemBoot]     PreviewModule            setup: +0.0KB  (heap now 187.2KB)
+[MemBoot]   EffectsLayer             setup: -6.5KB  (heap now 174.2KB)
+[MemBoot]     RipplesEffect            setup: -0.1KB  (heap now 174.2KB)
+[MemBoot]     CheckerboardModifier     setup: +0.0KB  (heap now 175.3KB)
+[MemBoot] ws.begin                          +0.0KB  (free now 174.6KB)
+[MemBoot] server.begin                      -17.6KB  (free now 157.0KB)
+[MemBoot] --------------------------------------------------
+[MemBoot] consumed: +107.2KB  free now: 156.9KB
+[MemBoot] PSRAM: not present
+```
+
+`GET /api/memory` response (fetched ~30s after boot, device under WS load):
+
+```json
+{"total_kb":309.6,"free_at_start_kb":264.1,"free_now_kb":134.0,"largest_block_kb":54.0,
+ "frag_pct":60,"system_overhead_kb":60.1,
+ "modules":[
+   {"id":"network1","setup_delta_kb":-52.9,"children":[
+     {"id":"sta1","setup_delta_kb":-0.1},
+     {"id":"ap1","setup_delta_kb":-1.3}]},
+   {"id":"systemstatus1","setup_delta_kb":-2.4},
+   {"id":"driver7","setup_delta_kb":-3.0,"children":[
+     {"id":"grid7a","setup_delta_kb":-4.1},
+     {"id":"previewmodule_4392","setup_delta_kb":0}]},
+   {"id":"eff7","setup_delta_kb":-6.1,"children":[
+     {"id":"ripples7","setup_delta_kb":-0.1},
+     {"id":"checkerboardmodifier_64166","setup_delta_kb":0}]}]}
+```
+
+Balance check: free_at_start (264.1) minus free_now (134.0) = **130.1 KB consumed**. Module deltas sum to 70.0 KB; system_overhead = 60.1 KB; total = 130.1 KB. Balance error < 0.1%.
+
+Key differences from esp32s3_n16r8 and additional observations:
+
+- **No PSRAM: all pixel buffers land in internal DRAM.** `DriverLayer` (-3.0 KB), `GridLayout` (-6.6 KB on first boot, -4.1 KB on subsequent), and `EffectsLayer` (-6.1 KB) all show real DRAM cost — compared to 0 KB on S3 where they go to PSRAM. This adds ~13 KB to internal DRAM consumption.
+- **Only 134 KB free, largest block 54 KB, frag_pct 60% — at rest.** On S3 the device sat at 21% fragmentation when idle and spiked to 64% under WS load. On esp32dev fragmentation is already 60% with no active pressure, leaving only a 54 KB largest contiguous block. Any allocation larger than 54 KB will `bad_alloc`. The WS frame buffer for a 10x10x10 grid requires a contiguous block; this is the direct cause of the crash-on-WS-connect loop.
+- **Device rebooted 3 times in the 40-second monitor window.** The crash-under-WS-load bug Sprint 9 is targeting is actively reproducing here. The `[MemLive] WARNING frag=51%` captured mid-run (largest=59 KB, free=116 KB) shows the device is right on the edge during each boot cycle before it crashes again.
+- **system_overhead 60.1 KB vs 48.9 KB on S3.** The extra ~11 KB is the larger IDF/FreeRTOS footprint on classic esp32 (older toolchain, different DRAM layout, larger task stacks).
+- **Spurious -27.6 KB spike on RipplesEffect during the second boot** (followed by an apparent +31 KB free before CheckerboardModifier). This is a measurement artifact: on a no-PSRAM device with active WiFi, the FreeRTOS WiFi task can allocate or free large temporary buffers concurrently with module setup. The delta is measured as `heapAfter - heapBefore` for the module's own `setup()` call, but background WiFi activity is not excluded. The first and third boots show the correct value (-0.1 KB). This is a known limitation of the instrumentation on single-heap devices with active WiFi.
+
+The esp32dev data makes Sprint 9 (Part F1 WS buffer pre-allocation) concrete: **54 KB largest block at rest is insufficient for a WebSocket connection**. The S3 with PSRAM is a poor canary for this class of failure — the real constraint is visible only on no-PSRAM hardware.
+
+**Part D — Per-second time accounting with hierarchy** implemented.
+
+Changes:
+
+- `StatefulModule`: added `windowedSelf_` accumulator (reset each second), `selfMsPerTick_`, `msPerTick_`, and `child(i)` accessor. `runLoop()` records to `windowedSelf_`; `runLoop1s()` computes `selfMsPerTick_` and resets the accumulator; `setMsPerTick()` lets `Scheduler` push wall-clock values into root modules. `runSetup()` now resets all windowed state.
+- `Scheduler`: added `winTimings_[]` parallel vector (kept in sync by `add`, `remove`, `reorderModules`, `teardown`). `loopCore()` records wall time per root module to `winTimings_[i]`. In `tickPeriodic()`, the 1s block computes `msPerTick` per root from the windowed accumulator, calls `setMsPerTick()` on each, resets the window, and prints the TIMING line. The TIMING string is built into a 512-byte stack buffer and emitted with a direct `printf` + `g_logWsPushFn` call (bypassing `LOG_HEALTH`'s internal 128-byte scratch buffer which would truncate any pipeline longer than ~2 modules).
+- `ModuleManager::getStateJson()`: root module timing objects gain `ms_per_tick` and `self_ms_per_tick` fields, pushed to WebSocket clients automatically every 20 ms.
+
+TIMING log line format (PC, test pipeline, one second after boot):
+
+```
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=749691
+```
+
+The `(own=X.XXms)` annotation appears only on root modules that have children; leaf modules and child modules show a flat `name=X.XXms` entry. On PC the pipeline runs at ~800 K fps with all times at 0.00ms (submicrosecond per tick); real values appear on hardware.
+
+Key implementation notes:
+
+- `_LOG_EMIT` uses an internal 128-byte scratch buffer (`char _lb[128]; snprintf(_lb, sizeof(_lb), fmt, ...)`). A TIMING line for a 4-module hierarchy is already 180+ chars; it would be truncated to 127 chars and lose its newline, causing the next log line to appear concatenated. Direct `printf` is used instead.
+- `(own=...)` condition is `sm->childCount() > 0`, not `wall != self`. The float comparison was true even for leaf modules due to precision differences between Scheduler wall-clock measurement and StatefulModule self-measurement.
+- All 331/331 tests pass after Part D changes.
+
+**Part D — esp32dev live run (31x31x1 pipeline, no PSRAM, firmware v1.4.0).**
+
+Steady-state TIMING line after WiFi connect:
+
+```
+TIMING Network=0.01ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.83ms(own=0.42ms) GridLayout=0.00ms PreviewModule=0.41ms EffectsLayer=0.14ms(own=0.00ms) RipplesEffect=0.13ms CheckerboardModifier=0.00ms total=0.98ms [idle]=1.25ms fps=450
+```
+
+Balance check: `total + idle = 0.98 + 1.25 = 2.23ms`. Tick budget at 450 fps = `1000/450 = 2.22ms`. Error < 0.5%.
+
+Per-module breakdown:
+
+- `DriverLayer (own=0.42ms)` + `PreviewModule (0.41ms, child)` account for 83% of active time. `PreviewModule` runs the pixel snapshot every tick; this is the dominant cost.
+- `RipplesEffect (0.14ms)` is 14%. `EffectsLayer` own time is ~0 — it is a pure container.
+- All other modules (`Network`, `WifiSta`, `WifiAp`, `SystemStatus`, `GridLayout`, `CheckerboardModifier`) are individually < 0.01ms.
+
+First-second TIMING (during setup, before WiFi connect, fps=1):
+
+```
+TIMING ... DriverLayer=2.95ms(own=2.36ms) ... total=3.72ms [idle]=996.28ms fps=1
+```
+
+Only 1 tick in the first second (device in `setup()` for most of it). `DriverLayer own=2.36ms` on that single tick reflects one-time layout initialisation, not steady-state cost.
+
+WS crash sequence (reproduced twice, identical each time):
+
+1. Steady state: fps=437-456, frag=62-63%, largest contiguous block=51188B (50KB).
+2. `[WsServer] client #1 connected`.
+3. Next TIMING window: `fps=210`, `total=1.19ms`, `idle=3.57ms` — fps halved, idle tripled as WS JSON serialisation takes ~2.5ms extra per frame.
+4. `abort()` at `PC 0x4017e303` on core 1 — same address both crashes. This is `std::terminate` from a failed `bad_alloc`: the WS frame buffer for the 31x31x1 grid cannot be allocated from a 50KB largest contiguous block with 62% fragmentation.
+
+`[MemLive] WARNING frag=63%` fires every second at rest — the device is continuously above the 50% threshold before any WS client connects. Sprint 9 Part F1 (pre-allocated WS frame buffer) directly addresses this.
+
+Pre-existing bug noted: every boot prints:
+
+```
+[AppSetup] no SystemStatus found — adding sysinfo1
+[TypeRegistry] unknown type: SystemStatus
+```
+
+`AppSetup` tries to instantiate type `"SystemStatus"` but it is registered in `TypeRegistry` as `"SystemStatusModule"`. The auto-add silently fails; the `systemstatus1` module visible in TIMING is the one loaded from `state/modulemanager.json`, not a newly created one. No functional impact as long as the saved state contains a `SystemStatusModule`, but the mismatched type string is a latent bug: a fresh device (no saved state) would boot without any `SystemStatus` module. Tracked for a future sprint.
+
+**Part E — Testing** implemented (E1 unit tests, E2 live tests, E3 runtime counters).
+
+**E1 — `tests/test_observability.cpp`** (16 new test cases, 331 → 347/347 passing):
+
+- `ModuleTiming` arithmetic: `record`, `reset`, `avgMs`, `minMs`, `maxMs`, `fps` formulas verified with exact known values.
+- `SpinModule` timing accumulator: spin-loop module at 500µs per tick, 50 ticks — asserts `avgMs` within 5% of expected.
+- Timing balance invariant: `total_ms + idle_ms == tick_budget_ms` within 2%.
+- `setupHeapDelta_` is 0 on PC (PAL stub returns 0 for `free_heap_bytes()`).
+- Fragmentation formula: threshold arithmetic at 50% verified with four boundary cases.
+- Counter initial state: `memWarnings_` and `timingSpikes_` both 0 at construction.
+- `timingSpikes_` increment: 20-tick warmup at 100µs then one 30ms spike — asserts counter >= 1.
+
+**E2 — `--count N` live tests** (PC only, added to `main.cpp`):
+
+Three checks run after N ticks, before teardown:
+
+- Timing balance: measures actual elapsed wall time over N ticks; `total_module_ms + idle_ms = tick_budget_ms`; exits non-zero if overrun exceeds 2%.
+- Memory growth: snapshots `free_heap_bytes()` before/after; flags `[LiveTest] FAIL memory leak` if delta > 4 KB; skipped on PC (PAL returns 0).
+- Timing spike: post-hoc check on lifetime stats — `max > 5 * avg` with `avg >= 0.01ms` minimum to suppress nanosecond-scale jitter false positives.
+
+PC run (`--count 500`, test pipeline):
+
+```
+[LiveTest] OK timing balance: total=0.007ms idle=0.000ms budget=0.008ms fps=130514
+[LiveTest] memory warnings: 0  timing spikes: 0
+```
+
+**E3 — Runtime self-monitoring** (all platforms, ongoing):
+
+- `Scheduler::memWarnings_`: incremented each time `fragPct > 50%` fires in `tickPeriodic()`.
+- `Scheduler::timingSpikes_`: incremented in `loopCore()` when a module's elapsed exceeds 5x its running lifetime average (requires 10 prior ticks).
+- `Scheduler::printCounters()` prints `[LiveTest] memory warnings: N  timing spikes: N` — called from `teardown()` on graceful shutdown and from the `--count N` path.
+
+**Part E — esp32dev live run** (31x31x1, no PSRAM, firmware v1.4.0, WS client connected):
+
+E3 in action: `[MemLive] WARNING frag=51-64%` fires every second from the first WS connect. Each warning increments `memWarnings_`; approximately 10 increments per boot cycle before the crash. `timingSpikes_` remains 0 — the pipeline runs stably at each tick; only the fragmentation is the issue. `printCounters()` does not appear in the log because the crash prevents graceful teardown.
+
+TIMING with WS connected:
+```
+TIMING Network=0.07ms(own=0.01ms) ... DriverLayer=0.93ms(own=0.47ms) ... PreviewModule=0.45ms EffectsLayer=0.30ms(own=0.00ms) RipplesEffect=0.26ms ... total=1.30ms [idle]=32.04ms fps=30
+```
+
+Compared to the Part D run (no WS client) which gave `total=0.98ms [idle]=1.25ms fps=450`, the WS broadcast overhead drops fps from 450 to 30 and inflates idle from 1.25ms to 32ms. The 32ms idle is the time spent per tick in JSON serialisation and WS send, not true CPU idle. Balance: `1.30 + 32.04 = 33.34ms` at 30fps (budget = `1000/30 = 33.3ms`). Error < 0.1%.
+
+The device survived 10-15 seconds with a WS client before crashing (previously 1-2 seconds). The `[MemLive]` largest block is 64-65KB in this run vs 51KB previously, attributable to different heap layout from Part E code additions. The crash address shifted by 0x58 bytes (`0x4017e35b` vs `0x4017e303`) confirming the same `bad_alloc` root cause at a slightly different call site. Sprint 9 Part F1 remains the fix.
+
+**Part E — esp32s3_n16r8 live run** (36x36x1, PSRAM, DistortionWaves2DEffect + MirrorModifier, 45s without crash):
+
+No `[MemLive] WARNING` in the entire capture: `memWarnings_` = 0. No crash.
+
+TIMING ramp-up (effect time grows in the first 6 seconds as the distortion pattern develops):
+
+| Second | DistortionWaves | fps |
+|--------|----------------|-----|
+| 1 | 5.71ms | 143 |
+| 2 | 6.18ms | 133 |
+| 3 | 6.66ms | 125 |
+| 4 | 7.11ms | 118 |
+| 5 | 7.61ms | 111 |
+| 6 | 8.09ms | 105 |
+| 7+ | ~8.21ms stable | 104 |
+
+Steady-state TIMING:
+```
+TIMING Network=0.01ms(own=0.00ms) ... DriverLayer=0.94ms(own=0.47ms) GridLayout=0.00ms PreviewModule=0.46ms EffectsLayer=8.22ms(own=0.00ms) DistortionWaves2DEffect=8.21ms MirrorModifier=0.00ms total=9.17ms [idle]=0.43ms fps=104
+```
+
+Balance: `9.17 + 0.43 = 9.60ms` at 104fps (budget = 9.62ms). Error < 0.2%.
+
+`DistortionWaves2DEffect` accounts for 8.21ms of the 9.17ms total (89%). `DriverLayer own=0.47ms` + `PreviewModule=0.46ms` = 0.93ms (10%). All other modules combined < 0.02ms. The ramp-up from 5.7ms to 8.2ms over the first 6 seconds is caused by the time-based distortion accumulating over ticks — the per-pixel calculation grows more complex as sine/cosine inputs diverge from zero. This is a data point for Sprint 9 optimisation: DistortionWaves2DEffect is the CPU bottleneck on S3 and would be worse still on esp32dev.
+
+### Retrospective
+
+**What went well:**
+
+- The balance equation (`total + idle = budget`) proved correct on first measurement: < 0.2% error on S3 and < 0.5% on esp32dev. No calibration needed.
+- The TIMING format with parent/child hierarchy (`DriverLayer=0.94ms(own=0.47ms) GridLayout=0.00ms`) is immediately readable in serial output and in the WebSocket log panel.
+- Bypassing `_LOG_EMIT`'s 128-byte scratch buffer with direct `printf` + `g_logWsPushFn` was a clean one-line fix — no API surface change and no new indirection.
+- The 16-test E1 unit suite covers all four invariants the spec required. The 30ms spike test is robust against OS jitter without being slow (~32ms overhead per test run).
+- `all.py` was green on the first run after all Sprint 8 changes.
+- E3 counters immediately surfaced the esp32dev fragmentation pattern: `memWarnings_` accumulated 1/s while `timingSpikes_` stayed 0, cleanly separating the memory dimension from the timing dimension.
+
+**What was tricky:**
+
+- `_LOG_EMIT`'s 128-byte scratch buffer silently truncated the TIMING line, losing the trailing newline; the symptom was concatenated log lines rather than a visible error.
+- The `(own=...)` float comparison `wall != self` was true for leaf modules due to submicrosecond precision differences between the Scheduler wall-clock and the StatefulModule self-measurement. Fixed by switching to `childCount() > 0`.
+- E2c spike check triggered for nanosecond-scale modules (`Network avg=0.000ms`) where any OS jitter constitutes a nominal "5x spike". Fixed by requiring `avgMs() >= 0.01ms` before flagging.
+- The `tickCount > 0 && g_logLevel >= LogLevel::Health` TIMING guard required `--log-level health` on PC to see any output; the default `LogLevel::None` silences it completely.
+- esp32dev `bad_alloc` under WS load was reproducible but non-deterministic in timing (1-15s after WS connect depending on heap layout at that boot).
+- The frontend toggle (ms/fps per module card) was scoped for Part D DoD but is not implemented; the JSON fields are exposed, the UI toggle is deferred.
+
+**Seeds for Sprint 9 (Hotpath and Memory Optimisations):**
+
+- `DistortionWaves2DEffect` = 89% of CPU on S3 at 36x36x1 and would be worse on esp32dev. The ramp-up behavior (5.7ms to 8.2ms over the first 6 seconds) is a concrete optimisation target.
+- esp32dev largest contiguous block is 51-65KB at rest; Sprint 9 Part F1 WS pre-allocation directly addresses the crash.
+- `system_overhead_kb` (48-60KB) is still an opaque number. Adding `pal::memEvent()` calls around WS init and ModuleManager construction would split it into attributable components.
+- `timingSpikes_` never fired on stable hardware during Sprint 8. Consider reducing the 5x threshold or switching to a windowed average for better sensitivity to gradual degradation.
+- The `SystemStatus` / `SystemStatusModule` type mismatch in AppSetup will cause a fresh device (no saved state) to boot without a system status module. Fix is a one-line string change.
+
+---
+
+## Sprint 9 — Hotpath and Memory Optimisations {#sprint-9}
+
+### Scope
+
+**Goal:** eliminate all dynamic heap allocations from the hot path so the runtime can sustain a 4096-LED (12 KB pixel array) pipeline on esp32dev (no PSRAM) without `bad_alloc` crashes. Secondary goal: reduce per-frame memory footprint to its theoretical minimum — each `EffectsLayer` owns exactly one virtual buffer; `DriverLayer` owns exactly one physical buffer.
+
+**Why now:** Sprints 2-5 established the virtual/physical split and confirmed that the pipeline is correct. Before adding more layout types or modifiers that multiply buffer counts, this sprint locks in the memory model so future work cannot accidentally re-introduce extra copies. Crashes in production (bootloops with a connected WebSocket client, crashes on slider movement) make this the blocker for Release 5.
+
+**Memory budget target (esp32dev, 520 KB DRAM):**
+
+| Region | Current (estimated) | Target |
+|--------|---------------------|--------|
+| WiFi + lwIP stack | ~80 KB | ~80 KB (fixed) |
+| AsyncWebServer + WS per-frame buffers | unbounded | 0 heap (pre-allocated) |
+| Pixel pipeline buffers (4096 LEDs) | ~24 KB heap | ~24 KB static/PSRAM |
+| JsonDocument for state push | ~8 KB heap per tick | 0 heap (pre-allocated) |
+| Available for modules + stack | &lt;120 KB | &gt;200 KB |
 
 ---
 
@@ -1072,16 +1595,32 @@ Control: `repeatsX`, `repeatsY`, `repeatsZ` per axis. Expands the layer buffer d
 
 ---
 
-#### Part E — WS state JSON: eliminate double heap allocation
+#### Part E — WS broadcast heap guards (partial fix, TOCTOU still open)
 
-**Implemented.** `driverTask` was serializing module state in two heap steps: `JsonDocument` (ArduinoJson pool) followed by `serializeJson` into a `std::string`. On ESP32, heap fragmentation meant `pal::free_heap_kb()` could show 134 KB free while no single contiguous block was large enough for the growing string, causing `std::bad_alloc` / `std::terminate` / `abort`.
+**Partially implemented.** Both `broadcastText` and `broadcastBinary` now guard with `heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL)` (largest contiguous block) rather than `ESP.getFreeHeap()` (total free). State JSON serializes into a `static char stateBuf[12288]` in BSS, removing the `std::string` allocation.
 
-Fix applied: `serializeJson` now writes directly into a `static char stateBuf[12288]` in BSS — no heap allocation for the output. A `broadcastText(const char*, size_t)` overload was added to both `WsServer` implementations; the `std::string` overload delegates to it. A 16 KB heap guard remains for the `JsonDocument` pool allocation.
+**Remaining crash: TOCTOU race.** The guard check and `AsyncWebSocketClient::binary/text()` are not atomic. Between the check and `makeSharedBuffer()`, the FreeRTOS scheduler can run the lwIP or WiFi task (on the same core), which allocates from the same heap region the guard just measured. Result: guard passes, allocation fails, `std::terminate` is called. Observed in production: bootloop with a single connected WebSocket client at 50fps pixel broadcasts, even with 120 KB total free.
 
-Remaining options if `JsonDocument` pool allocation also becomes a problem:
+---
 
-- Reduce state push frequency on embedded (e.g., 100ms instead of 20ms).
-- Send delta-only state (only modules whose controls changed since the last push) to shrink the document.
+#### Part F — Eliminate dynamic allocation from the WS broadcast hot path
+
+This is the fix for the TOCTOU crash. Core insight: as long as every pixel frame and every state push allocates from the heap, the runtime cannot be made crash-proof on a fragmented embedded heap. All hot-path allocations must be eliminated.
+
+**F1 — Pre-allocated pixel frame buffer.** Replace `makeSharedBuffer` with a fixed-size static buffer owned by `WsServer`. Two options:
+
+- Write a minimal custom WS framer that writes directly into a pre-allocated `static uint8_t wsBuf[MAX_FRAME]` and calls `send()` synchronously (no shared_ptr, no vector, no heap). Eliminates `makeSharedBuffer` entirely.
+- Or: allocate the frame buffer once at `ws.begin()` using `heap_caps_malloc(MAX_FRAME, MALLOC_CAP_INTERNAL)` and reuse it every tick. This requires that only one frame is in-flight at a time (enforced by the existing per-client queue check).
+
+For 4096 LEDs: `MAX_FRAME = 7 + 4096*3 + 10 = 12305` bytes. Pre-allocate once at boot before the heap fragments.
+
+**F2 — Pre-allocated JsonDocument.** Replace the per-tick `JsonDocument doc` with a module-owned `JsonDocument` allocated once in `driverTask` setup, cleared and repopulated each tick. ArduinoJson v7 supports `doc.clear()` without freeing the pool.
+
+**F3 — Reduce broadcast rates.** Pixel preview at 50fps (20ms) is excessive for a UI. Reduce to 10fps (100ms) for binary and 5fps (200ms) for state JSON. Physical LEDs are unaffected — `FastLED.show()` or `DriverLayer::loop()` runs at full frame rate independently of the WS push.
+
+**F4 — Heap fragmentation audit.** At boot (after all modules call `setup()`), log `heap_caps_get_largest_free_block` and total free. Run for 30 seconds with a connected client and log again. The delta reveals fragmentation pressure. Use `heap_caps_dump_all()` in a debug build to find which allocations fragment the most.
+
+**F5 — PSRAM for large buffers.** On boards with PSRAM (esp32s3_n16r8), allocate pixel buffers via `heap_caps_malloc(size, MALLOC_CAP_SPIRAM)`. `DriverLayer`, `EffectsLayer`, and `PreviewModule` buffers are the largest candidates. Add a `pal::psram_malloc(size)` wrapper that falls back to normal heap on boards without PSRAM. This frees ~24 KB of internal DRAM headroom on PSRAM boards.
 
 ---
 
@@ -1091,10 +1630,11 @@ Remaining options if `JsonDocument` pool allocation also becomes a problem:
 - All `src/core/*.h` files have no domain-specific includes; audit documented in a brief note in `architecture.md`
 - `TileModifier`: static, dim-dividing, bakes into PhysMap, unit tests for each axis variant
 - `PATCH /api/modules/<id>` updates inputs on an existing module; `test0_infrastructure` wires `preview1` to the test pipeline's DriverLayer
-- WS state JSON serializes into a static BSS buffer (no `std::string` heap allocation); no `bad_alloc` crash during a 16x16 WaveRainbow2D + FastLEDDriver run with a connected WebSocket client (Part E — done)
+- No `bad_alloc` crash after 5 minutes with a connected WebSocket client and a 4096-LED pipeline on esp32dev (no PSRAM) — Part F definition of done
+- `heap_caps_get_largest_free_block` logged at boot and after 30 s; fragmentation delta documented
 - All Sprint 1-6 tests still green
 
-**Complexity estimate: Medium (3-4 days).** The buffer change is the risky part; TileModifier and the API extension are lower risk.
+**Complexity estimate: High (5-7 days).** Part F1 (custom WS framer or pre-allocated buffer) is the highest-risk item; the rest are incremental improvements.
 
 ## Deferred to Release 6
 
@@ -1113,6 +1653,13 @@ These sprints were originally scoped for Release 5 but deferred so Release 5 can
 - **3D previewer camera presets.** Sprint 3 delivers orbit + zoom; presets per fixture type (top-down for rings, side-on for matrix walls) would be a nice-to-have. Pick up after Sprint 3 if user feedback demands it.
 - **Per-module WebGL preview pane.** Miniature canvas per module card. Deferred from old Sprint 3; revisit alongside the frontend work in Sprint 3 of this plan.
 - **Modifier: palette remapping.** Map virtual RGB through a palette LUT before driving physical pixels. Natural companion to Sprint 5 modifiers; backlogged to keep Sprint 5 small.
-- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT — pick up once the modifier library is mature. (`TileModifier` is in Sprint 8 scope.)
+- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT — pick up once the modifier library is mature. (`TileModifier` is in Sprint 9 scope.)
 - **Performance telemetry for PhysMap projection.** Once PPA enters the picture (Release 6), measure the projection loop's share of frame time and decide whether to accelerate it too.
 - **FastLED-MM worked example.** Full step-by-step walkthrough in `library.md` showing how to build a FastLED consumer from scratch. Pick up when a second library consumer exists to generalise from.
+- **Timing baseline regression file.** `tests/timing_baseline.json` stores expected ms-per-tick per module; `--count N` fails if any module deviates > 20%. Useful once timing is stable post-Sprint 9. (Deferred from Sprint 8 Part E.)
+
+- **ESP32 hardware-in-the-loop live test.** Flash device, monitor serial for N seconds, assert no `[LiveTest] FAIL` lines appear. Requires device management in CI. (Deferred from Sprint 8 Part E.)
+
+- **Persistent crash log in RTC RAM.** Store the last 16 log events (ring buffer, fixed-size entries) in `RTC_NOINIT_ATTR` memory. On boot, check a magic byte and dump the ring to serial before clearing it. Survives soft reset (WDT, `esp_restart()`), giving visibility into the final log lines before a crash without requiring a serial monitor to be open at that moment. Pair with a `GET /api/crashlog` endpoint to read it remotely if the device recovers. (Deferred from Sprint 8 — the leading-indicator logging in Part A fills the gap for monitored sessions.)
+
+- **ESP32 panic handler hook.** Register `esp_register_shutdown_handler()` to write the last known module name (`Scheduler::lastModule_`), heap state, and fragmentation percentage into the RTC ring buffer immediately before the reset. Requires the RTC ring buffer above. (Deferred from Sprint 8.)

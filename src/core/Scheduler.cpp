@@ -1,24 +1,30 @@
 #include "Scheduler.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 
 #include "Logger.h"
+#include "StatefulModule.h"
 #include "Timing.h"
 #include "pal/MemoryStats.h"
+#include "pal/Pal.h"
 
 bool Scheduler::reorderModules(const std::vector<Module*>& newOrder) {
   if (newOrder.size() != modules_.size()) return false;
   std::vector<uint8_t> newCores;
   std::vector<ModuleTiming> newTimings;
+  std::vector<ModuleTiming> newWinTimings;
   newCores.reserve(modules_.size());
   newTimings.reserve(modules_.size());
+  newWinTimings.reserve(modules_.size());
   for (Module* m : newOrder) {
     bool found = false;
     for (size_t i = 0; i < modules_.size(); ++i) {
       if (modules_[i] != m) continue;
       newCores.push_back(cores_[i]);
       newTimings.push_back(timings_[i]);
+      newWinTimings.push_back(winTimings_[i]);
       found = true;
       break;
     }
@@ -27,12 +33,14 @@ bool Scheduler::reorderModules(const std::vector<Module*>& newOrder) {
   modules_ = newOrder;
   cores_ = std::move(newCores);
   timings_ = std::move(newTimings);
+  winTimings_ = std::move(newWinTimings);
   return true;
 }
 
 void Scheduler::add(Module* module, uint8_t core) {
   modules_.push_back(module);
   timings_.emplace_back();
+  winTimings_.emplace_back();
   cores_.push_back(core);
 }
 
@@ -41,6 +49,7 @@ void Scheduler::remove(Module* module) {
     if (modules_[i] == module) {
       modules_.erase(modules_.begin() + i);
       timings_.erase(timings_.begin() + i);
+      winTimings_.erase(winTimings_.begin() + i);
       cores_.erase(cores_.begin() + i);
       return;
     }
@@ -64,12 +73,37 @@ void Scheduler::setup() {
 void Scheduler::loopCore(uint8_t core) {
   for (size_t i = 0; i < modules_.size(); ++i) {
     if (cores_[i] != core) continue;
+    lastModule_ = modules_[i]->name();
     int64_t t0 = timeMicros();
     modules_[i]->runLoop();  // recurses into children automatically
     int64_t elapsed = timeMicros() - t0;
 
+    // Detect timing spike before updating the running average so the comparison
+    // uses the pre-spike mean. Require at least 10 prior ticks for a stable average.
+    if (timings_[i].count >= 10) {
+      int64_t avg = timings_[i].totalUs / (int64_t)timings_[i].count;
+      if (avg > 0 && elapsed > 5 * avg) ++timingSpikes_;
+    }
     timings_[i].record(elapsed);
+    winTimings_[i].record(elapsed);
   }
+}
+
+// Append timing entry for one module and recurse into children.
+// Root modules: "name=wall(own=self)ms"; children: "name=selfms".
+static void appendTimingEntry(char* buf, size_t& pos, size_t cap,
+                               Module* m, bool isRoot) {
+  auto* sm = static_cast<StatefulModule*>(m);
+  float wall = sm->msPerTick();
+  float self = sm->selfMsPerTick();
+  int n;
+  if (isRoot && sm->childCount() > 0)
+    n = snprintf(buf + pos, cap - pos, " %s=%.2fms(own=%.2fms)", m->name(), wall, self);
+  else
+    n = snprintf(buf + pos, cap - pos, " %s=%.2fms", m->name(), wall);
+  if (n > 0) pos = std::min(pos + (size_t)n, cap - 1);
+  for (uint8_t i = 0; i < sm->childCount(); ++i)
+    appendTimingEntry(buf, pos, cap, sm->child(i), false);
 }
 
 void Scheduler::tickPeriodic() {
@@ -80,7 +114,53 @@ void Scheduler::tickPeriodic() {
   }
   if (nowUs - last1sUs_ >= 1000000LL) {
     last1sUs_ = nowUs;
+
+    // runLoop1s() computes selfMsPerTick_ and resets windowedSelf_ for every
+    // module (root and children). It also sets msPerTick_ = selfMsPerTick_
+    // as a default for children; the Scheduler then overwrites root modules below.
     for (size_t i = 0; i < modules_.size(); ++i) modules_[i]->runLoop1s();
+
+    // Windowed wall-clock: compute ms/tick per root module, push into the module,
+    // sum for total, then reset the window for the next second.
+    uint32_t tickCount = winTimings_.empty() ? 0 : winTimings_[0].count;
+    float totalMsPerTick = 0.0f;
+    for (size_t i = 0; i < modules_.size(); ++i) {
+      float ms = winTimings_[i].count > 0
+                   ? winTimings_[i].totalUs / (winTimings_[i].count * 1000.0f)
+                   : 0.0f;
+      static_cast<StatefulModule*>(modules_[i])->setMsPerTick(ms);
+      totalMsPerTick += ms;
+      winTimings_[i].reset();
+    }
+
+    // TIMING log line — only meaningful once at least one window has elapsed.
+    // _LOG_EMIT's internal 128-byte scratch buffer would truncate a long timing
+    // line, so we printf directly and push to WS separately.
+    if (tickCount > 0 && g_logLevel >= LogLevel::Health) {
+      float fps    = static_cast<float>(tickCount);
+      float idleMs = fps > 0.0f ? 1000.0f / fps - totalMsPerTick : 0.0f;
+      if (idleMs < 0.0f) idleMs = 0.0f;
+      char buf[512];
+      size_t pos = (size_t)snprintf(buf, sizeof(buf), "TIMING");
+      for (Module* m : modules_) appendTimingEntry(buf, pos, sizeof(buf), m, true);
+      int n = snprintf(buf + pos, sizeof(buf) - pos,
+                       " total=%.2fms [idle]=%.2fms fps=%.0f", totalMsPerTick, idleMs, fps);
+      if (n > 0 && pos + (size_t)n < sizeof(buf)) buf[pos + n] = '\0';
+      printf("%s\n", buf);
+      if (g_logWsPushFn) g_logWsPushFn(buf);
+    }
+
+    // Fragmentation warning.
+    {
+      uint32_t largestBlock = pal::max_alloc_bytes();
+      uint32_t totalFree    = pal::free_heap_bytes();
+      uint32_t fragPct      = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
+      if (fragPct > 50u) {
+        ++memWarnings_;
+        LOG_HEALTH("[MemLive] WARNING frag=%u%% largest=%uB free=%uB last_module=%s\n",
+                   fragPct, largestBlock, totalFree, lastModule_ ? lastModule_ : "none");
+      }
+    }
   }
   if (nowUs - last10sUs_ >= 10000000LL) {
     last10sUs_ = nowUs;
@@ -104,9 +184,11 @@ void Scheduler::loop() {
 }
 
 void Scheduler::teardown() {
+  printCounters();
   for (auto* m : modules_) m->runTeardown();  // children teardown before parent (deepest-first)
   modules_.clear();
   timings_.clear();
+  winTimings_.clear();
   cores_.clear();
 }
 
@@ -193,6 +275,10 @@ void Scheduler::printHealthReports() const {
     // Children's reports — StatefulModule::runHealthReport() recurses automatically.
     modules_[i]->runHealthReport(healthScratch_, sizeof(healthScratch_));
   }
+}
+
+void Scheduler::printCounters() const {
+  printf("[LiveTest] memory warnings: %u  timing spikes: %u\n", memWarnings_, timingSpikes_);
 }
 
 void Scheduler::printSizes() const {

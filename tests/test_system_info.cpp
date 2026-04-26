@@ -1,16 +1,21 @@
-// test_system_info.cpp — Release 2, Sprint 1: Runtime Observability
+// test_system_info.cpp — Release 2, Sprint 1 + Sprint 8: Runtime Observability
 //
 // Covers:
 //   - Logger log level enum and logLevelFromString()
 //   - heapSize() on EffectsLayer and DriverLayer
 //   - healthReport() writes into a caller-provided buffer (no per-module alloc)
 //   - SystemStatusModule lifecycle and health report
+//   - ModuleManager::fillMemoryJson() structure and tree correctness
 
 #include <doctest/doctest.h>
 
 #include <string>
 
+#include <ArduinoJson.h>
+
 #include "core/Logger.h"
+#include "core/ModuleManager.h"
+#include "core/Scheduler.h"
 #include "modules/layers/DriverLayer.h"
 #include "modules/layers/EffectsLayer.h"
 #include "modules/system/SystemStatus.h"
@@ -149,11 +154,83 @@ TEST_CASE("SystemStatusModule healthReport contains expected keys after loop1s s
   // Advance tick counter, then trigger the 1s sample directly via loop1s().
   for (int i = 0; i < 100; ++i) si.loop();
   si.loop1s();
-  char buf[64] = {};
+  char buf[128] = {};
   si.healthReport(buf, sizeof(buf));
   std::string report(buf);
   CHECK(report.find("fps=") != std::string::npos);
+  CHECK(report.find("heap_free_kb=") != std::string::npos);
+  CHECK(report.find("frag_pct=") != std::string::npos);
   CHECK(report.find("uptime_s=") != std::string::npos);
   CHECK(report.find("temp=") != std::string::npos);
   si.teardown();
+}
+
+// ---- fillMemoryJson (Sprint 8 Part C) -----------------------------------------
+
+TEST_CASE("fillMemoryJson returns all expected top-level keys") {
+  Scheduler sched;
+  ModuleManager mm(sched);
+  mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+  mm.disableStatePersistence();
+  mm.setup();
+
+  JsonDocument doc;
+  mm.fillMemoryJson(doc.to<JsonObject>());
+
+  CHECK(doc["total_kb"].is<float>());
+  CHECK(doc["free_at_start_kb"].is<float>());
+  CHECK(doc["free_now_kb"].is<float>());
+  CHECK(doc["largest_block_kb"].is<float>());
+  CHECK(doc["frag_pct"].is<int>());
+  CHECK(doc["system_overhead_kb"].is<float>());
+  CHECK(doc["modules"].is<JsonArray>());
+
+  mm.teardown();
+}
+
+TEST_CASE("fillMemoryJson modules array is non-empty and has id + setup_delta_kb fields") {
+  Scheduler sched;
+  ModuleManager mm(sched);
+  mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+  mm.disableStatePersistence();
+  mm.setup();
+
+  JsonDocument doc;
+  mm.fillMemoryJson(doc.to<JsonObject>());
+  JsonArray modules = doc["modules"].as<JsonArray>();
+
+  REQUIRE(modules.size() > 0);
+  for (JsonObject obj : modules) {
+    CHECK(obj["id"].is<const char*>());
+    CHECK(obj["setup_delta_kb"].is<float>());
+    // Child arrays, when present, must also have id + setup_delta_kb.
+    if (obj["children"].is<JsonArray>()) {
+      for (JsonObject child : obj["children"].as<JsonArray>()) {
+        CHECK(child["id"].is<const char*>());
+        CHECK(child["setup_delta_kb"].is<float>());
+      }
+    }
+  }
+
+  mm.teardown();
+}
+
+TEST_CASE("fillMemoryJson numeric values are non-negative on all platforms") {
+  Scheduler sched;
+  ModuleManager mm(sched);
+  mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+  mm.disableStatePersistence();
+  mm.setup();
+
+  JsonDocument doc;
+  mm.fillMemoryJson(doc.to<JsonObject>());
+  JsonObject root = doc.as<JsonObject>();
+
+  CHECK(root["total_kb"].as<float>() >= 0.0f);
+  CHECK(root["free_at_start_kb"].as<float>() >= 0.0f);
+  CHECK(root["free_now_kb"].as<float>() >= 0.0f);
+  CHECK(root["largest_block_kb"].as<float>() >= 0.0f);
+  CHECK(root["frag_pct"].as<int>() >= 0);
+
+  mm.teardown();
 }

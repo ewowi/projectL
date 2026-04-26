@@ -68,9 +68,23 @@ class Scheduler {
     return nullptr;
   }
 
+  // Name of the root module at index idx (for --count N spike reports).
+  const char* moduleNameAt(size_t idx) const {
+    return idx < modules_.size() ? modules_[idx]->name() : nullptr;
+  }
+
+  // Running violation counters (E3). Incremented in loopCore() and tickPeriodic().
+  uint32_t memWarnings()  const { return memWarnings_; }
+  uint32_t timingSpikes() const { return timingSpikes_; }
+
+  // Print "[LiveTest] memory warnings: N  timing spikes: N\n".
+  // Called from the --count N path in main.cpp and from teardown().
+  void printCounters() const;
+
  private:
   std::vector<Module*> modules_;
   std::vector<ModuleTiming> timings_;
+  std::vector<ModuleTiming> winTimings_;  // windowed accumulator, reset every second
   std::vector<uint8_t> cores_;  // per-module core affinity; parallel to modules_
   mutable MemoryStats memStats_;
 
@@ -85,9 +99,17 @@ class Scheduler {
   int64_t last1sUs_ = 0;
   int64_t last10sUs_ = 0;
 
+  // Last module name executed in loopCore(); included in heap warnings so crashes
+  // can be correlated with the responsible module without a full stack trace.
+  const char* lastModule_ = nullptr;
+
   // Per-module last-printed health strings — only print on change (Part H).
   mutable std::vector<std::string> lastHealthReport_;
 
   // Shared scratch buffer passed to healthReport() — one allocation, not one per module.
-  mutable char healthScratch_[64] = {};
+  mutable char healthScratch_[128] = {};
+
+  // E3 violation counters — incremented in loopCore() and tickPeriodic().
+  uint32_t memWarnings_  = 0;  // fragPct > 50% events
+  uint32_t timingSpikes_ = 0;  // per-module elapsed > 5x rolling average
 };

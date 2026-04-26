@@ -157,21 +157,25 @@ inline float total_heap_kb() {
 #endif
 }
 
-inline float free_heap_kb() {
+inline uint32_t free_heap_bytes() {
 #if defined(ARDUINO) || defined(IDF_VER)
-  return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+  return heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
 #else
-  return 0.0f;
+  return 0u;
 #endif
 }
 
-inline float max_alloc_kb() {
+inline uint32_t max_alloc_bytes() {
 #if defined(ARDUINO) || defined(IDF_VER)
-  return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) / 1024.0f;
+  return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
 #else
-  return 0.0f;
+  return 0u;
 #endif
 }
+
+inline float free_heap_kb() { return free_heap_bytes() / 1024.0f; }
+
+inline float max_alloc_kb() { return max_alloc_bytes() / 1024.0f; }
 
 inline float heap_min_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
@@ -208,6 +212,51 @@ inline float free_psram_kb() {
   return 0.0f;
 #endif
 }
+
+// ---- Boot memory balance sheet -----------------------------------------------
+// Call mem_boot_init() once at the very start of embedded setup to capture the
+// free-heap baseline and print the RAM header.  Call memEvent() around each
+// non-module allocation event (WiFi, WS, HTTP).  Call mem_boot_summary() at the
+// end of setup to print the final balance line.  All three are no-ops on PC
+// (free_heap_bytes() returns 0 there) so callers need no #ifdef guards.
+
+// Shared baseline accessed by both mem_boot_init() and mem_boot_summary().
+inline uint32_t& s_memBootBase_() { static uint32_t v = 0; return v; }
+
+// Capture free-heap baseline and print the RAM header.
+inline void mem_boot_init() {
+  uint32_t now = free_heap_bytes();
+  if (now == 0) return;
+  s_memBootBase_() = now;
+  printf("[MemBoot] RAM: %.0fKB total  %.0fKB free at start\n",
+         total_heap_kb(), now / 1024.0f);
+}
+
+// Log heap delta from the previous memEvent (or mem_boot_init) call.
+// No-op on PC (free_heap_bytes() == 0).
+inline void memEvent(const char* label) {
+  uint32_t now = free_heap_bytes();
+  if (now == 0) return;
+  static int32_t lastFree = -1;
+  if (lastFree < 0) lastFree = (int32_t)now;
+  printf("[MemBoot] %-32s  %+.1fKB  (free now %.1fKB)\n",
+         label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f);
+  lastFree = (int32_t)now;
+}
+
+// Print the final balance: total consumed since mem_boot_init and free heap now.
+inline void mem_boot_summary() {
+  uint32_t base = s_memBootBase_();
+  if (base == 0) return;
+  uint32_t now = free_heap_bytes();
+  int32_t consumed = (int32_t)base - (int32_t)now;
+  printf("[MemBoot] --------------------------------------------------\n");
+  printf("[MemBoot] consumed: %+.1fKB  free now: %.1fKB\n",
+         consumed / 1024.0f, now / 1024.0f);
+  float psramFree = free_psram_kb();
+  printf("[MemBoot] PSRAM: %s\n", psramFree > 0 ? "present" : "not present");
+}
+// ---- End boot memory balance sheet -------------------------------------------
 
 inline float flash_size_mb() {
 #if defined(ARDUINO)

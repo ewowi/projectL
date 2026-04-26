@@ -92,6 +92,12 @@ def main():
 
     step("flash all esp32", py + ["deploy/flash.py"])
 
+    # Capture post-flash boot serial immediately; flash reboots the device so no
+    # --reset needed.  Timing is best-effort: if flashing multiple devices takes
+    # longer than the boot window, later devices yield [MemLive] instead of
+    # [MemBoot] lines — still useful for fragmentation monitoring.
+    step("mem capture",   py + ["deploy/run.py", "-type", "esp32", "--monitor", "20"])
+
     wait_for_esp32s()
 
     step("run all",       py + ["deploy/run.py"])

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """deploy/run.py — verify devices are running via /api/system (HTTP) or serial.
 
-Usage: python3 deploy/run.py [-<field> <value> ...] [--lines <n>] [--help]
+Usage: python3 deploy/run.py [-<field> <value> ...] [--lines <n>] [--monitor <s>] [--reset] [--help]
 
 Device selection (any field from devicelist.json):
   -type pc                 PC only
@@ -13,7 +13,13 @@ Device selection (any field from devicelist.json):
   -device_name <name>      single device by name
   (no args)                all test:true devices (PC + ESP32)
 
-  --lines <n>    Serial lines to capture when no IP available (default: 50)
+  --lines <n>       Serial lines to capture when no IP available (default: 50)
+  --monitor <s>     Capture serial for N seconds instead of line-count mode.
+                    Each line is timestamped. [MemBoot] and [MemLive] lines are
+                    echoed to the console live.
+  --reset           Toggle DTR before capturing to reboot the device so
+                    [MemBoot] lines are captured from the start of boot.
+                    Only effective with --monitor.
 
 ESP32: prefers HTTP /api/system if ip present, else falls back to serial.
 PC:    starts build/pc/projectMM, hits /api/system, stops server.
@@ -26,6 +32,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import datetime
 import subprocess
 import time
 from pathlib import Path
@@ -39,6 +46,8 @@ def main():
     p = argparse.ArgumentParser(description="Verify devices are running", add_help=False)
     p.add_argument("--help", "-h", action="store_true")
     p.add_argument("--lines", type=int, default=50)
+    p.add_argument("--monitor", type=int, default=0, metavar="SECONDS")
+    p.add_argument("--reset", action="store_true")
     args, rest = p.parse_known_args()
     if args.help:
         print(__doc__)
@@ -118,7 +127,7 @@ def main():
             ip   = d.get("ip", "")
             log_path = Path(f"deploy/run/run-{env}-{mac_id}.log")
 
-            if ip:
+            if ip and not (args.monitor and port):
                 print(f"  ==> run [{name} / {ip}] -> {log_path}", flush=True)
                 try:
                     resp = urlopen(f"http://{ip}:80/api/system", timeout=5)
@@ -132,7 +141,11 @@ def main():
                     fail_count += 1
 
             elif port:
-                print(f"  ==> run [{name} / {port}] {args.lines} lines -> {log_path}", flush=True)
+                if args.monitor:
+                    print(f"  ==> monitor [{name} / {port}] {args.monitor}s -> {log_path}", flush=True)
+                else:
+                    print(f"  ==> run [{name} / {port}] {args.lines} lines -> {log_path}", flush=True)
+
                 try:
                     import serial
                 except ImportError:
@@ -141,21 +154,75 @@ def main():
                     continue
 
                 collected = []
+                mem_warn_count = 0
                 try:
-                    s = serial.Serial(port, 115200, timeout=2)
-                    deadline = time.time() + args.lines * 0.5
-                    while len(collected) < args.lines and time.time() < deadline:
-                        line = s.readline().decode("utf-8", errors="replace").rstrip()
-                        if line:
-                            collected.append(line)
+                    s = serial.Serial(port, 115200, timeout=1)
+
+                    if args.monitor and args.reset:
+                        # Toggle DTR low→high to trigger hardware reset so [MemBoot]
+                        # lines are captured from the very start of boot.
+                        s.setDTR(False)
+                        time.sleep(0.1)
+                        s.setDTR(True)
+                        time.sleep(0.5)  # allow bootloader to start
+
+                    if args.monitor:
+                        deadline = time.time() + args.monitor
+                        while time.time() < deadline:
+                            line = s.readline().decode("utf-8", errors="replace").rstrip()
+                            if not line:
+                                continue
+                            # USB CDC JTAG on ESP32-S3 can batch multiple printf
+                            # calls into one USB packet; pyserial then returns a
+                            # merged "line" hundreds of chars long.  Truncate so
+                            # the log stays readable.
+                            if len(line) > 250:
+                                line = line[:250] + " ...[truncated]"
+                            ts = datetime.datetime.now().strftime("%H:%M:%S.%f")[:-3]
+                            collected.append(f"[{ts}] {line}")
+                            if "[MemBoot]" in line or "[MemLive]" in line:
+                                print(f"    {line}", flush=True)
+                                if "[MemLive] WARNING" in line:
+                                    mem_warn_count += 1
+                    else:
+                        s.timeout = 2
+                        deadline = time.time() + args.lines * 0.5
+                        while len(collected) < args.lines and time.time() < deadline:
+                            line = s.readline().decode("utf-8", errors="replace").rstrip()
+                            if line:
+                                collected.append(line)
+
                     s.close()
                 except Exception as e:
                     print(f"  ERROR reading {port}: {e}", flush=True)
                     fail_count += 1
                     continue
 
+                # If the device has an IP, append /api/system so the log still
+                # contains the structured JSON response it had before --monitor.
+                if args.monitor and ip:
+                    try:
+                        resp = urlopen(f"http://{ip}:80/api/system", timeout=5)
+                        collected.append("\n--- /api/system ---")
+                        collected.append(resp.read().decode())
+                    except Exception:
+                        pass
+
                 log_path.write_text("\n".join(collected) + "\nPASS: run\n")
-                print(f"  PASS: run [{name}] ({len(collected)} lines)", flush=True)
+
+                if args.monitor:
+                    # Match only lines where the tag is the first token after the
+                    # timestamp ("] [MemBoot]"), not embedded mid-line from a long
+                    # printf that runs into the next serial output without a newline.
+                    mem_lines = [l for l in collected
+                                 if "] [MemBoot]" in l or "] [MemLive]" in l]
+                    if mem_lines:
+                        mem_path = log_path.with_name(log_path.stem + "-mem.log")
+                        mem_path.write_text("\n".join(mem_lines) + "\n")
+                        print(f"    mem log -> {mem_path} ({len(mem_lines)} lines)", flush=True)
+
+                warn_note = f", {mem_warn_count} [MemLive] warning(s)" if mem_warn_count else ""
+                print(f"  PASS: run [{name}] ({len(collected)} lines{warn_note})", flush=True)
                 pass_count += 1
             else:
                 print(f"  SKIP {name}: no ip or port in devicelist.json", flush=True)

@@ -194,6 +194,7 @@ class StatefulModule : public Module {
         return true;
       }
       writeThrough(controls_[i], value.as<float>());
+      LOG_SETUP("[%s] control %s=%.4g\n", name(), key, *reinterpret_cast<float*>(controls_[i].ptr));
       onUpdate(key);
       return true;
     }
@@ -210,6 +211,7 @@ class StatefulModule : public Module {
       if (controls_[i].type == CtrlType::FloatConst) return false;
       if (controls_[i].type == CtrlType::EditStr) return false;
       writeThrough(controls_[i], value);
+      LOG_SETUP("[%s] control %s=%.4g\n", name(), key, value);
       onUpdate(key);
       return true;
     }
@@ -426,9 +428,24 @@ class StatefulModule : public Module {
   // All concrete modules call their own setup/loop/teardown; child delegation
   // is handled here without any change to existing module implementations.
   void runSetup() override {
-    timing_.reset();  // clear self-timing on each setup so stale averages don't carry over
+    timing_.reset();
+    windowedSelf_.reset();
+    selfMsPerTick_ = 0.0f;
+    msPerTick_     = 0.0f;
     clearControls();  // clean slate — safe for hot-reload; modules no longer call this themselves
+
+    int myDepth = s_memBootDepth_;
+    uint32_t heapBefore = pal::free_heap_bytes();
     setup();
+    uint32_t heapAfter = pal::free_heap_bytes();
+    // heapBefore == 0 on PC — skip measurement and logging entirely there.
+    setupHeapDelta_ = heapBefore > 0 ? (int32_t)heapAfter - (int32_t)heapBefore : 0;
+    if (heapBefore > 0) {
+      printf("[MemBoot] %*s%-24s setup: %+.1fKB  (heap now %.1fKB)\n",
+             (myDepth + 1) * 2, "", name(),
+             setupHeapDelta_ / 1024.0f, heapAfter / 1024.0f);
+    }
+
     // Register enabled_ AFTER setup() so it picks up any pending "enabled" value.
     addControl(enabled_, "enabled", "toggle");
     // Move enabled_ to index 0 so it is always the first control in the UI card.
@@ -437,7 +454,9 @@ class StatefulModule : public Module {
       memmove(&controls_[1], &controls_[0], (controlCount_ - 1) * sizeof(ControlDescriptor));
       controls_[0] = enabledDesc;
     }
+    ++s_memBootDepth_;
     for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runSetup();
+    --s_memBootDepth_;
     onChildrenReady();
     pendingProps_.clear();  // release pending store memory; all values have been consumed
   }
@@ -445,7 +464,9 @@ class StatefulModule : public Module {
     if (enabled_) {
       int64_t t0 = pal::micros();
       loop();
-      timing_.record(pal::micros() - t0);
+      int64_t dt = pal::micros() - t0;
+      timing_.record(dt);
+      windowedSelf_.record(dt);
     }
     for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
   }
@@ -459,6 +480,13 @@ class StatefulModule : public Module {
     for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop20ms();
   }
   void runLoop1s() override {
+    // Compute windowed self ms/tick from the accumulated window, then reset.
+    // msPerTick_ defaults to selfMsPerTick_ (correct for children); Scheduler
+    // overwrites it for root modules with wall-clock after this call returns.
+    if (windowedSelf_.count > 0)
+      selfMsPerTick_ = windowedSelf_.totalUs / (windowedSelf_.count * 1000.0f);
+    windowedSelf_.reset();
+    msPerTick_ = selfMsPerTick_;
     loop1s();
     for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop1s();
   }
@@ -488,9 +516,29 @@ class StatefulModule : public Module {
   // Root modules: Scheduler also records wall-clock timing (self + children).
   const ModuleTiming& timing() const { return timing_; }
 
+  // Windowed per-second timing (reset every second by runLoop1s()).
+  // msPerTick_     = wall-clock ms per tick (set by Scheduler for root modules;
+  //                  equals selfMsPerTick_ for children).
+  // selfMsPerTick_ = self-only ms per tick (own loop(), children excluded).
+  float msPerTick()     const { return msPerTick_; }
+  float selfMsPerTick() const { return selfMsPerTick_; }
+  void  setMsPerTick(float ms) { msPerTick_ = ms; }
+
+  // Access a child by index (0-based). Returns nullptr if out of range.
+  Module* child(uint8_t i) const { return i < childCount_ ? children_[i] : nullptr; }
+
+ public:
+  // Heap consumed by own setup() call (negative = allocated). Set during runSetup();
+  // zero on PC. Exposed for GET /api/memory to build the boot balance-sheet JSON.
+  int32_t setupHeapDelta() const { return setupHeapDelta_; }
+
  protected:
   ModuleTiming timing_;
+  ModuleTiming windowedSelf_;   // self-timing accumulator for current 1s window
+  float selfMsPerTick_ = 0.0f;  // written at each 1s reset from windowedSelf_
+  float msPerTick_     = 0.0f;  // wall-clock ms/tick; set by Scheduler for roots
   bool enabled_ = true;
+  int32_t setupHeapDelta_ = 0;
 
   ControlDescriptor* controls_ = nullptr;
   uint8_t controlCount_ = 0;
@@ -523,6 +571,9 @@ class StatefulModule : public Module {
 
  private:
   JsonDocument* meta_ = nullptr;  // lazily allocated by meta() accessor
+
+  // Tracks runSetup() nesting depth so [MemBoot] lines are indented by hierarchy level.
+  inline static int s_memBootDepth_ = 0;
 
   // Apply the pending prop/state value for a just-registered control, if one exists.
   // Called immediately after each addControl() inserts the descriptor.

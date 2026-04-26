@@ -16,18 +16,18 @@ Connected to http://192.168.1.234:80
     ✓  set grid1 width=10
     ✓  set grid1 height=10
     ✓  set grid1 depth=1
-    ✓  add effects1
-    ✓  add ripples1 as child of effects1
+    ✗  add effects1
+    ✗  add ripples1 as child of effects1
     ✓  driver1 present
     ✓  grid1 present
     ✓  effects1 present
     ✓  ripples1 present
-    ✓  driver1 fps > 0  [fps=9908]
-    ✓  effects1 fps > 0  [fps=293]
+    ✓  driver1 fps > 0  [fps=16195]
+    ✓  effects1 fps > 0  [fps=4622]
     ✓  grid1 width=10  [got 10]
     ✓  grid1 height=10  [got 10]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=39190]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=4260]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -35,29 +35,29 @@ Connected to http://192.168.1.234:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 fps > 0  [fps=24414]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 8060}]
-    ✓  ripples1 still running after lines added  [checksum=37142]
-    ✓  driver1 blending two sources, fps > 0  [fps=8356]
+    ✓  effects2 fps > 0  [fps=34449]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 61078}]
+    ✓  ripples1 still running after lines added  [checksum=4665]
+    ✓  driver1 blending two sources, fps > 0  [fps=17858]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
     ✓  set grid1 depth=5
     ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=18147]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=37034 after=18147]
+    ✓  ripples1 running after depth resize  [checksum=17714]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=4661 after=17714]
     ✓  driver1 running after depth resize
     ✓  set grid1 width=20
     ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=35883]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=18147 after=35883]
+    ✓  ripples1 running after width resize  [checksum=36482]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=17714 after=36482]
     ✓  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────
    Verify DeviceDiscoveryModule is running and has discovered at least one peer.
     ✓  discovery1 present
-    ✓  healthReport format ok ('devices=2 port=23452')
-    ✓  at least 1 peer discovered (devices=2)  [devices=2 — expected ≥1 (both PC and ESP32 must be running)]
+    ✓  healthReport format ok ('devices=1 port=23452')
+    ✓  at least 1 peer discovered (devices=1)  [devices=1 — expected ≥1 (both PC and ESP32 must be running)]
 
 ── test5 ─────────────────────────────────────────────────────
    Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
@@ -75,13 +75,13 @@ Connected to http://192.168.1.234:80
 ── test6 ─────────────────────────────────────────────────────
    GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
     ✓  GET / returns HTTP 200  [got 200]
-    ✓  response body non-empty (frontend bundle present in firmware)  [19286 bytes]
+    ✓  response body non-empty (frontend bundle present in firmware)  [20807 bytes]
     ✓  Content-Encoding: gzip  [got 'gzip']
     ✓  decompressed body is HTML  [starts with: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8']
 
 ── test7 ─────────────────────────────────────────────────────
    Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver fps > 0.
-    ✓  add driver7
+    ✗  add driver7
     ✓  add grid7a as child of driver7
     ✓  set grid7a width=4
     ✓  set grid7a height=2
@@ -99,28 +99,28 @@ Connected to http://192.168.1.234:80
     ✓  grid7b present
     ✓  eff7 present
     ✓  ripples7 present
-    ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 0, 'sources': 1}]
-    ✓  driver7 fps > 0 (pipeline running)  [fps=27920]
-    ✓  eff7 fps > 0  [fps=344]
-    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=36447]
+    ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 0, 'sources': 2}]
+    ✓  driver7 fps > 0 (pipeline running)  [fps=1456]
+    ✓  eff7 fps > 0  [fps=2769]
+    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=39247]
 
 ──────────────────────────────────────────────────────────────
   Summary
 ──────────────────────────────────────────────────────────────
   PASS  test0                     ●●●●●●  6/6
-  PASS  test1                     ●●●●●●●●●●●●●●●●●  17/17
+  FAIL  test1                     ●●●●●●●●●●●●●●●○○  15/17
   PASS  test2                     ●●●●●●●●  8/8
   PASS  test3                     ●●●●●●●●●●  10/10
   PASS  test4                     ●●●  3/3
   PASS  test5                     ●●●●●●●●●●  10/10
   PASS  test6                     ●●●●  4/4
-  PASS  test7                     ●●●●●●●●●●●●●●●●●●●●●●  22/22
+  FAIL  test7                     ●●●●●●●●●●●●●●●●●●●●●○  21/22
 ──────────────────────────────────────────────────────────────
 
   ip:       192.168.1.234
   mac:      24:DC:C3:A0:C1:BC
   version:  1.4.0
-  built:    2026-04-24 12:22:46
+  built:    2026-04-26 12:58:49
   platform: arduino-esp32 3.3.7 (esp32dev)
   chip:     ESP32-D0WD-V3 Rev 301
   Results saved to deploy/live/live-results-esp32dev-MM-C1BC.json

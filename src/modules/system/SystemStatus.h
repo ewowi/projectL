@@ -42,6 +42,7 @@ class SystemStatusModule : public StatefulModule {
     addControl(heapFreeKb_, "heap_free_kb", "display", 0.0f, 524288.0f);
     addControl(heapMinKb_, "heap_min_kb", "display", 0.0f, 524288.0f);
     addControl(maxAllocKb_, "max_alloc_kb", "display", 0.0f, 524288.0f);
+    addControl(fragPct_, "heap_frag_pct", "display", 0.0f, 100.0f);
     addControl(coreTemp_, "core_temp", "display", -40.0f, 125.0f);
 
     float sketchKb = pal::sketch_kb();
@@ -104,6 +105,7 @@ class SystemStatusModule : public StatefulModule {
     heapFreeKb_ = pal::free_heap_kb();
     maxAllocKb_ = pal::max_alloc_kb();
     heapMinKb_ = pal::heap_min_kb();
+    fragPct_ = heapFreeKb_ > 0 ? 100.0f - maxAllocKb_ * 100.0f / heapFreeKb_ : 0.0f;
     coreTemp_ = pal::core_temp();
     heapUsedKb_ = totalHeapKb_ - heapFreeKb_;
     if (totalPsramKb_ > 0) {
@@ -122,7 +124,7 @@ class SystemStatusModule : public StatefulModule {
 
   void teardown() override { LOG_SETUP("[SystemStatus] teardown\n"); }
 
-  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "fps=%.1f heap_free_kb=%.1f uptime_s=%.0f temp=%.1f", fps_, heapFreeKb_, uptimeSec_, coreTemp_); }
+  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "fps=%.1f heap_free_kb=%.1f max_alloc_kb=%.1f frag_pct=%.0f uptime_s=%.0f temp=%.1f", fps_, heapFreeKb_, maxAllocKb_, fragPct_, uptimeSec_, coreTemp_); }
 
   void fillSystemJson(JsonObject out) const override {
     out["system_fps"] = fps_;
@@ -164,6 +166,7 @@ class SystemStatusModule : public StatefulModule {
   float heapFreeKb_ = 0.0f;
   float heapMinKb_ = 0.0f;
   float maxAllocKb_ = 0.0f;
+  float fragPct_ = 0.0f;
   float coreTemp_ = 0.0f;
   float heapUsedKb_ = 0.0f;
 

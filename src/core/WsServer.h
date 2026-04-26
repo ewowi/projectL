@@ -55,12 +55,13 @@ class WsServer {
   }
 
   void broadcastText(const char* data, size_t len) {
-    // AsyncWebSocket::text() calls makeSharedBuffer() which uses operator new.
-    // On ESP32 an uncaught bad_alloc hits std::terminate() → abort().
-    // Guard: skip the broadcast when free heap is too close to the frame size.
+    // AsyncWebSocket::text() calls makeSharedBuffer() which allocates a
+    // shared_ptr<vector<uint8_t>> for the frame. An uncaught bad_alloc hits
+    // std::terminate() → abort(). Guard against heap fragmentation by checking
+    // the largest contiguous free block, not just total free heap.
     uint32_t need = (uint32_t)len + 8192u;
-    if (ESP.getFreeHeap() < need) {
-      printf("[WsServer] skip broadcast: heap %u < need %u\n", ESP.getFreeHeap(), need);
+    if (heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) < need) {
+      printf("[WsServer] skip broadcast: largest_block < need %u\n", need);
       return;
     }
     // Send only to clients whose queue is not full.  textAll() skips the
@@ -73,6 +74,11 @@ class WsServer {
   void broadcastText(const std::string& msg) { broadcastText(msg.c_str(), msg.size()); }
 
   void broadcastBinary(const uint8_t* data, size_t len) {
+    uint32_t need = (uint32_t)len + 8192u;
+    if (heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) < need) {
+      printf("[WsServer] skip binary broadcast: largest_block < need %u\n", need);
+      return;
+    }
     for (auto& c : ws_.getClients())
       if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.binary(const_cast<uint8_t*>(data), len);
   }

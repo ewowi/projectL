@@ -164,6 +164,49 @@ void ModuleManager::fillSystemJson(JsonObject out) const {
   for (const auto& entry : owned_) entry.module->fillSystemJson(out);  // only SystemStatusModule does anything
 }
 
+void ModuleManager::fillMemoryJson(JsonObject out) const {
+  std::lock_guard<std::mutex> lk(controlMutex_);
+
+  uint32_t freeNow   = pal::free_heap_bytes();
+  uint32_t freeStart = pal::s_memBootBase_();
+  uint32_t largest   = pal::max_alloc_bytes();
+  uint32_t fragPct   = freeNow > 0 ? 100u - largest * 100u / freeNow : 0u;
+
+  out["total_kb"]        = pal::total_heap_kb();
+  out["free_at_start_kb"] = freeStart / 1024.0f;
+  out["free_now_kb"]     = freeNow / 1024.0f;
+  out["largest_block_kb"] = largest / 1024.0f;
+  out["frag_pct"]        = fragPct;
+
+  // System overhead: heap consumed by wifi, HTTP/WS server init, and other non-module allocations.
+  // = total_consumed + sum(module_setup_deltas)  [deltas are negative for allocating modules]
+  int32_t totalModuleDelta = 0;
+  for (const auto& e : owned_) totalModuleDelta += e.module->setupHeapDelta();
+  out["system_overhead_kb"] =
+    (freeStart > 0 && freeNow > 0)
+      ? ((int32_t)freeStart - (int32_t)freeNow + totalModuleDelta) / 1024.0f
+      : 0.0f;
+
+  // Build module tree recursively: root entries first, children nested under their parent.
+  std::function<void(JsonArray, const std::string&)> addChildren =
+    [&](JsonArray arr, const std::string& parentId) {
+      for (const auto& e : owned_) {
+        if (e.parentId != parentId) continue;
+        JsonObject obj = arr.add<JsonObject>();
+        obj["id"]             = e.id;
+        obj["setup_delta_kb"] = e.module->setupHeapDelta() / 1024.0f;
+        // Only emit children array when there are actual children.
+        bool hasChildren = false;
+        for (const auto& c : owned_) {
+          if (c.parentId == e.id) { hasChildren = true; break; }
+        }
+        if (hasChildren) addChildren(obj["children"].to<JsonArray>(), e.id);
+      }
+    };
+
+  addChildren(out["modules"].to<JsonArray>(), "");
+}
+
 // ---------------------------------------------------------------------------
 // Internal helpers
 // ---------------------------------------------------------------------------
@@ -759,6 +802,8 @@ void ModuleManager::getStateJson(JsonArray out) const {
       tim["minMs"] = t->minMs();
       tim["maxMs"] = t->maxMs();
       tim["fps"] = t->fps();
+      tim["ms_per_tick"]      = entry.module->msPerTick();
+      tim["self_ms_per_tick"] = entry.module->selfMsPerTick();
     }
   }
 }

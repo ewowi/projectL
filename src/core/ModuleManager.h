@@ -137,6 +137,12 @@ class ModuleManager : public StatefulModule {
   // top-level system fields (fps, heap, temp, chip info, firmware version, etc.).
   void fillSystemJson(JsonObject out) const override;
 
+  // Build boot memory balance sheet JSON for GET /api/memory.
+  // Fields: total_kb, free_at_start_kb, free_now_kb, largest_block_kb, frag_pct,
+  // system_overhead_kb, modules (tree with setup_delta_kb per module).
+  // Returns 0 values on PC (free_heap_bytes() == 0).
+  void fillMemoryJson(JsonObject out) const;
+
   // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
   bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
 

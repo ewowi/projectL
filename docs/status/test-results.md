@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**328 total | 328 passed | 0 failed** — *2026-04-25 18:26*
+**347 total | 347 passed | 0 failed** — *2026-04-26 14:58*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 251 | actual module behavior: output, state, counts |
+| `behavioral` | 270 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -310,6 +310,27 @@
 - ✅ `behavioral` DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip
 - ✅ `behavioral` DeviceDiscoveryModule - getControlValues includes status field
 
+## test_observability.cpp
+
+✅ **16/16 passed** — `test_observability.cpp`
+
+- ✅ `behavioral` ModuleTiming record accumulates min/max/total/count correctly
+- ✅ `behavioral` ModuleTiming avgMs divides totalUs by count * 1000
+- ✅ `behavioral` ModuleTiming minMs and maxMs convert microseconds to milliseconds
+- ✅ `behavioral` ModuleTiming fps = count * 1e6 / totalUs
+- ✅ `behavioral` ModuleTiming reset clears all fields
+- ✅ `behavioral` ModuleTiming avgMs and fps return 0 when count is 0
+- ✅ `behavioral` Scheduler timing accumulator tracks SpinModule within 5%
+- ✅ `behavioral` Timing balance: total module time + idle == tick budget within 2%
+- ✅ `behavioral` setupHeapDelta_ is 0 on PC because pal::free_heap_bytes() stubs to 0
+- ✅ `behavioral` Frag formula: largest == 50% of free gives frag == 50 (below threshold)
+- ✅ `behavioral` Frag formula: largest == 49% of free gives frag == 51 (above threshold)
+- ✅ `behavioral` Frag formula: zero totalFree returns 0 (guard against divide-by-zero)
+- ✅ `behavioral` Frag formula: zero largestBlock gives frag == 100
+- ✅ `behavioral` Frag formula: largest == totalFree gives frag == 0 (fully contiguous)
+- ✅ `behavioral` Scheduler memWarnings and timingSpikes start at 0
+- ✅ `behavioral` Scheduler timingSpikes increments when module exceeds 5x rolling average
+
 ## test_physmap.cpp
 
 ✅ **18/18 passed** — `test_physmap.cpp`
@@ -408,7 +429,7 @@
 
 ## System Status
 
-✅ **14/14 passed** — `test_system_info.cpp`
+✅ **17/17 passed** — `test_system_info.cpp`
 
 - ✅ `behavioral` LogLevel enum ordering is cumulative
 - ✅ `behavioral` logLevelFromString parses all valid names
@@ -424,6 +445,9 @@
 - ✅ `format` SystemStatusModule classSize is sizeof(SystemStatusModule)
 - ✅ `format` SystemStatusModule healthReport writes non-empty string
 - ✅ `format` SystemStatusModule healthReport contains expected keys after loop1s sampling
+- ✅ `behavioral` fillMemoryJson returns all expected top-level keys
+- ✅ `behavioral` fillMemoryJson modules array is non-empty and has id + setup_delta_kb fields
+- ✅ `behavioral` fillMemoryJson numeric values are non-negative on all platforms
 
 ## System Utility Modules
 

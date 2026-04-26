@@ -2,5 +2,185 @@ projectMM hello [PC]
 [HttpServer] listening on http://0.0.0.0:80
 [WsServer] listening on ws://0.0.0.0:81
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+HEALTH module=Network device=MM-PC mac=00:00:00:00:00:00
+HEALTH module=DeviceDiscovery devices=0 port=23452
+HEALTH module=SystemStatus fps=260859.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=11 temp=0.0
+HEALTH module=PreviewModule tick=0 0x0x0 valid=0 checksum=0
+HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 8x2x1
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=2880
+[WsServer] client connected fd=6
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=816289
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=774919
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=540852
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=208960
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.10ms(own=0.00ms) ArtNetOutModule=0.31ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=0.12ms [idle]=0.00ms fps=360294
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.82ms(own=0.01ms) ArtNetOutModule=0.82ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=0.85ms [idle]=0.00ms fps=1173
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.59ms(own=0.00ms) ArtNetOutModule=0.59ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=0.62ms [idle]=0.00ms fps=1619
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms total=0.00ms [idle]=0.00ms fps=188271
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=367195
+HEALTH module=DeviceDiscovery devices=3 port=23452
+HEALTH module=SystemStatus fps=367194.2 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=9 temp=0.0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=36464
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262855
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266847
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=259866
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265450
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261386
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=287166
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=295712
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269433
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=263207
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269017
+HEALTH module=DeviceDiscovery devices=3 port=23452
+HEALTH module=SystemStatus fps=269017.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=19 temp=0.0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=38890
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265137
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268436
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265012
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265173
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265370
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262694
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267473
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262026
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266377
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262827
+HEALTH module=DeviceDiscovery devices=3 port=23452
+HEALTH module=SystemStatus fps=262826.8 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=29 temp=0.0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=39302
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269408
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264965
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269292
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262672
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=270196
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265115
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268988
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264797
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=259449
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264101
+HEALTH module=DeviceDiscovery devices=3 port=23452
+HEALTH module=SystemStatus fps=264100.5 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=39 temp=0.0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=36960
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265376
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265614
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265653
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265792
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264490
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268874
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264374
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=270297
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261967
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268359
+HEALTH module=DeviceDiscovery devices=3 port=23452
+HEALTH module=SystemStatus fps=268358.5 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=49 temp=0.0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=GridLayout width=4 height=2 depth=1 serpentine=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=39131
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=263407
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265008
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264394
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265063
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262963
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265809
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=244831
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264129
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266140
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=263530
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267624
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264319
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269876
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261972
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267690
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=263796
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268567
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262006
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261848
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=259611
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266563
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266910
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267616
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266374
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264648
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268327
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=263862
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268865
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=260180
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268170
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262138
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268705
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264929
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268400
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264602
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268705
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266435
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266132
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265260
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264049
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267021
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261703
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267795
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261417
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269186
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265188
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=270702
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264739
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261899
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=263721
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=268536
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265210
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267395
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264081
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264742
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=266722
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265733
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267597
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262990
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269383
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264337
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=269301
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264254
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267729
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264141
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267192
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262463
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=263013
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=262806
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=265915
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=264498
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=267217
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=230663
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=0.00ms fps=190413
+[WsServer] client disconnected
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=0.00ms fps=164511
+[WsServer] client connected fd=6
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=224343
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=248449
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=261608
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.26ms(own=0.01ms) ArtNetOutModule=0.44ms total=0.27ms [idle]=0.00ms fps=78130
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=1.06ms(own=0.01ms) ArtNetOutModule=1.06ms total=1.08ms [idle]=0.00ms fps=921
+[NET] Network: device=MM-PC mac=00:00:00:00:00:00
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.51ms(own=0.01ms) ArtNetOutModule=0.51ms total=0.53ms [idle]=0.00ms fps=1882
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms DriverL
 PASS: live test [PC]

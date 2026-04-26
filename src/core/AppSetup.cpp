@@ -76,6 +76,8 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler, HttpServer& ser
   s_sched = &scheduler;
   s_ws = &ws;
 
+  pal::mem_boot_init();  // capture free-heap baseline before any module allocations
+
   {
     uint8_t mac[6] = {};
     esp_efuse_mac_get_default(mac);
@@ -97,11 +99,14 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler, HttpServer& ser
   mm.saveAllState();
 
   registerCoreRoutes(mm, server);
+  pal::memEvent("ws.begin");
   ws.begin();
   if (wsPushFn) g_logWsPushFn = wsPushFn;
+  pal::memEvent("server.begin");
   server.begin();
   printf("HTTP listening on :80\n");
   printf("WS listening on :81\n");
+  pal::mem_boot_summary();
 
   s_frameSem = pal::sem_binary_create();
   pal::task_create_pinned(effectsTask, "effects", 8192, nullptr, 1, 0);

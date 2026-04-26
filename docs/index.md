@@ -9,7 +9,7 @@ The entry domain is light control — LEDs and other light sources, driven direc
 **Full docs:** [projectMM](https://ewowi.github.io/projectMM)
 
 <figure style="margin:1rem 0; text-align:center">
-  <img src="docs/assets/screenshot-v1.4.0.gif" alt="projectMM v1.4.0" style="max-width:300px; width:50%">
+  <img src="assets/screenshot-v1.4.0.gif" alt="projectMM v1.4.0" style="max-width:300px; width:50%">
   <figcaption>MoonLight running on a browser</figcaption>
 </figure>
 

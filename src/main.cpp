@@ -38,6 +38,11 @@ extern "C" void app_main() {
 static WsServer* s_wsLog = nullptr;
 static void wsPushLog(const char* msg) { if (s_wsLog) s_wsLog->broadcastLog(msg); }
 
+// --count N live-test thresholds (E2)
+static constexpr float    kLiveBalanceTolerance   = 0.02f;   // 2% overrun allowed
+static constexpr uint32_t kLiveLeakToleranceBytes = 4096;    // 4 KB leak tolerance
+static constexpr float    kLiveSpikeMultiplier    = 5.0f;    // max/avg spike ratio
+
 int main(int argc, char* argv[]) {
   bool verbose = false;
   uint32_t count = 0;
@@ -72,6 +77,7 @@ int main(int argc, char* argv[]) {
 
   printf("projectMM hello [" BUILD_TARGET "]\n");
 
+  int exitCode = 0;
   Scheduler scheduler;
   ModuleManager mm(scheduler);
   HttpServer server(80);
@@ -94,6 +100,9 @@ int main(int argc, char* argv[]) {
   uint32_t tick = 0;
   uint32_t lastWsMs = 0;
   uint32_t lastPixMs = 0;
+
+  int64_t  loopStartUs = pal::micros();
+  uint32_t heapBefore  = pal::free_heap_bytes();
 
   while (count == 0 || tick < count) {
     {
@@ -123,12 +132,52 @@ int main(int argc, char* argv[]) {
   }
 
   if (count > 0) {
+    int64_t  elapsed  = pal::micros() - loopStartUs;
+    uint32_t heapAfter = pal::free_heap_bytes();
+
+    // E2a: timing balance — module total must not exceed tick budget by more than 2%.
+    float tick_budget_ms = elapsed / (count * 1000.0f);
+    float total_ms = 0.0f;
+    for (size_t i = 0; i < scheduler.moduleCount(); ++i)
+      total_ms += scheduler.timingFor(i).avgMs();
+    float idle_ms = tick_budget_ms - total_ms;
+    if (idle_ms < -tick_budget_ms * kLiveBalanceTolerance) {
+      printf("[LiveTest] FAIL timing balance: total=%.3fms idle=%.3fms budget=%.3fms\n",
+             total_ms, idle_ms, tick_budget_ms);
+      exitCode = 1;
+    } else {
+      printf("[LiveTest] OK timing balance: total=%.3fms idle=%.3fms budget=%.3fms fps=%.0f\n",
+             total_ms, idle_ms, tick_budget_ms, count * 1e6f / (float)elapsed);
+    }
+
+    // E2b: memory growth — skipped on PC where free_heap_bytes() returns 0.
+    if (heapBefore > 0) {
+      if (heapAfter + kLiveLeakToleranceBytes < heapBefore) {
+        printf("[LiveTest] FAIL memory leak: before=%uB after=%uB lost=%uB\n",
+               heapBefore, heapAfter, heapBefore - heapAfter);
+        exitCode = 1;
+      } else {
+        printf("[LiveTest] OK memory: before=%uB after=%uB\n", heapBefore, heapAfter);
+      }
+    }
+
+    // E2c: per-module spike check on lifetime stats.
+    for (size_t i = 0; i < scheduler.moduleCount(); ++i) {
+      const auto& t = scheduler.timingFor(i);
+      if (t.count >= 10 && t.avgMs() >= 0.01f &&
+          t.maxMs() > kLiveSpikeMultiplier * t.avgMs()) {
+        printf("[LiveTest] WARN timing spike module=%s max=%.3fms avg=%.3fms\n",
+               scheduler.moduleNameAt(i), t.maxMs(), t.avgMs());
+      }
+    }
+
+    scheduler.printCounters();
     scheduler.printTimings();
     scheduler.printSizes();
     scheduler.teardown();
     mm.teardown();
   }
-  return 0;
+  return exitCode;
 }
 
 #endif

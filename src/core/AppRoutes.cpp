@@ -101,6 +101,14 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     return HttpResponse{200, "application/json", body};
   });
 
+  server.onGet("/api/memory", [&mm](const std::string&) {
+    JsonDocument doc;
+    mm.fillMemoryJson(doc.to<JsonObject>());
+    std::string body;
+    serializeJson(doc, body);
+    return HttpResponse{200, "application/json", body};
+  });
+
   server.onGet("/api/log", [](const std::string&) {
     char body[32];
     snprintf(body, sizeof(body), "{\"level\":\"%s\"}", logLevelToString(g_logLevel));
