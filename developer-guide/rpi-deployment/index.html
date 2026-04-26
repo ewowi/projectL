@@ -2809,6 +2809,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#hub75-colorcard-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub75 / Colorcard interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hub75 / Colorcard interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-hub75-panels-are" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Hub75 panels are
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#colorlight-receiver-cards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colorlight receiver cards
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-ethernet-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Ethernet protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fpp-falcon-player-as-the-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FPP (Falcon Player) as the driver
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relevance-to-projectmm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relevance to projectMM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#usb-to-gigabit-adapter-on-100-mbps-boards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        USB-to-Gigabit adapter on 100 Mbps boards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sidenote-fastled-on-pi" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3756,6 +3839,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#hub75-colorcard-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hub75 / Colorcard interface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Hub75 / Colorcard interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-hub75-panels-are" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Hub75 panels are
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#colorlight-receiver-cards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colorlight receiver cards
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-ethernet-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Ethernet protocol
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fpp-falcon-player-as-the-driver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FPP (Falcon Player) as the driver
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#relevance-to-projectmm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Relevance to projectMM
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#usb-to-gigabit-adapter-on-100-mbps-boards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        USB-to-Gigabit adapter on 100 Mbps boards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sidenote-fastled-on-pi" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4118,6 +4284,50 @@ claude
 </tr>
 </tbody>
 </table>
+<hr />
+<h2 id="hub75-colorcard-interface">Hub75 / Colorcard interface<a class="headerlink" href="#hub75-colorcard-interface" title="Permanent link">&para;</a></h2>
+<h3 id="what-hub75-panels-are">What Hub75 panels are<a class="headerlink" href="#what-hub75-panels-are" title="Permanent link">&para;</a></h3>
+<p>Hub75 is the de-facto electrical standard for large LED matrix panels: the flat-ribbon connector found on P2.5 through P10 panels used in outdoor signage, scoreboards, and stage walls. Panels are available cheaply on AliExpress in common sizes (64x32, 64x64, 128x64 pixels) and can be tiled to build arbitrarily large displays. The Hub75 protocol is parallel and time-multiplexed; driving it directly from a general-purpose SBC is complex and CPU-intensive. Purpose-built "receiver cards" hide this complexity behind an Ethernet interface.</p>
+<h3 id="colorlight-receiver-cards">Colorlight receiver cards<a class="headerlink" href="#colorlight-receiver-cards" title="Permanent link">&para;</a></h3>
+<p>Colorlight is a Chinese manufacturer of commercial LED display control hardware. Two of their receiver cards have been reverse-engineered by the community and are widely used in DIY installations:</p>
+<ul>
+<li><strong><a href="https://www.colorlight-led.com/colorlight-5a-75b/">Colorlight 5A-75B</a></strong> — 8 Hub75 output ports, Lattice ECP5 FPGA (LFE5U25-F), dual Gigabit Ethernet (in + daisy-chain), ~$15-25.</li>
+<li><strong><a href="https://www.colorlight-led.com/colorlight-5a-75e/">Colorlight 5A-75E</a></strong> — 8 Hub75 output ports, similar architecture, slightly revised layout. Also ~$15-25.</li>
+</ul>
+<p>Both cards contain an ECP5 FPGA running proprietary firmware that accepts pixel data over a raw Layer 2 Ethernet protocol and drives the Hub75 panels with the required timing. Because the ECP5 is supported by open-source toolchains (Yosys, nextpnr, Project Trellis), custom FPGA firmware is also possible but out of scope here.</p>
+<h3 id="the-ethernet-protocol">The Ethernet protocol<a class="headerlink" href="#the-ethernet-protocol" title="Permanent link">&para;</a></h3>
+<p>The cards do not speak TCP/UDP. They receive <strong>raw Layer 2 Ethernet frames</strong> with custom EtherTypes (pixel data, sync, brightness, discovery). The protocol was reverse-engineered by the community and is well documented. Key constraints:</p>
+<ul>
+<li><strong>Gigabit link required.</strong> The card will only negotiate a link at 1000 Mbps. A 100 Mbps port (like the one on Raspberry Pi 3B+ or Orange Pi Zero/One) will not connect at all. Either a Gigabit-capable Ethernet port is needed, or a USB 3.0-to-Gigabit adapter.</li>
+<li><strong>Frames are broadcasts.</strong> Packets go to all ports on the connected switch segment. Keep the card on a dedicated or VLAN-isolated network.</li>
+<li><strong>No TCP overhead.</strong> Because it is raw Ethernet, latency is minimal and throughput is very high — a single Gigabit link can easily feed hundreds of Hub75 panels.</li>
+</ul>
+<h3 id="fpp-falcon-player-as-the-driver">FPP (Falcon Player) as the driver<a class="headerlink" href="#fpp-falcon-player-as-the-driver" title="Permanent link">&para;</a></h3>
+<p><a href="https://github.com/FalconChristmas/fpp">FPP (Falcon Player)</a> is an open-source sequence player and pixel controller that runs on Raspberry Pi and BeagleBone SBCs. It includes a production-quality Colorlight driver (<a href="https://github.com/FalconChristmas/fpp/blob/master/src/channeloutput/ColorLight-5a-75.cpp">ColorLight-5a-75.cpp</a>) that opens a raw socket, encodes pixel rows into the proprietary frame format, and calls <code>sendmmsg()</code> to blast frames to the card with minimal overhead.</p>
+<p>FPP is the most widely used and community-tested implementation for driving Colorlight cards from an SBC. The Christmas lighting community in particular has built extensive guides around it (FPP + xLights as the sequencer, with Colorlight cards for large matrix installations).</p>
+<p><strong>Is FPP the only software that can drive these cards?</strong></p>
+<p>No, FPP is not uniquely capable here. Because the protocol is fully reverse-engineered and documented, several independent implementations exist:</p>
+<ul>
+<li><a href="https://github.com/kostaman/LED_Matrix-1">kostaman/LED_Matrix-1</a> — a standalone Linux driver inspired by FPP that sends L2 Ethernet packets directly; targets Linux SBCs without needing the full FPP stack.</li>
+<li><a href="https://github.com/haraldkubota/colorlight">haraldkubota/colorlight</a> — protocol implementations in Dart and TypeScript/Deno with detailed protocol documentation.</li>
+</ul>
+<p>What makes FPP stand out is its maturity, active maintenance, wide hardware support, and integration with sequencing software (xLights). The protocol itself is not proprietary to FPP.</p>
+<h3 id="relevance-to-projectmm">Relevance to projectMM<a class="headerlink" href="#relevance-to-projectmm" title="Permanent link">&para;</a></h3>
+<p>The natural integration point for projectMM is to treat a Colorlight card as an output device: projectMM computes the pixel buffer on the Pi (or drives effects), then sends frames to the Colorlight card via the raw Ethernet protocol. The PAL (platform abstraction layer) in projectMM would need a <code>ColorlightOutput</code> driver that wraps the raw socket logic from FPP or LED_Matrix-1.</p>
+<p>This path is particularly interesting because:</p>
+<ul>
+<li>Hub75 panels are far cheaper per pixel than WS2812 strips at large scales.</li>
+<li>A Pi 4 or Pi 5 can compute and stream frames fast enough to fill multiple chained Colorlight cards.</li>
+<li>No GPIO wiring complexity: just an Ethernet cable from the Pi to the card (via a dedicated switch or a USB Gigabit adapter if the Pi's onboard port is 100 Mbps only).</li>
+<li>The 5A-75B's 8 Hub75 ports each support chains of panels; a single card can drive a display with hundreds of thousands of pixels.</li>
+</ul>
+<h3 id="usb-to-gigabit-adapter-on-100-mbps-boards">USB-to-Gigabit adapter on 100 Mbps boards<a class="headerlink" href="#usb-to-gigabit-adapter-on-100-mbps-boards" title="Permanent link">&para;</a></h3>
+<p>Raspberry Pi 3B+, Orange Pi Zero, and Orange Pi One all have 100 Mbps Ethernet, which will not link up with the Colorlight card. Options:</p>
+<ul>
+<li><strong>USB 3.0 Gigabit adapter</strong>: plugs into a USB 3.0 port, negotiates a 1000 Mbps link with the card. Actual throughput is limited by USB bandwidth (~300 Mbps usable), but the Colorlight protocol is compact enough that this is rarely the bottleneck. Confirmed to work in the FPP community.</li>
+<li><strong>Gigabit switch in the middle</strong>: connect the Pi's 100 Mbps port to a cheap Gigabit switch; connect the Colorlight card to the switch. The switch handles the speed mismatch. This adds latency but works with any Pi or SBC.</li>
+<li><strong>Upgrade to a Gigabit-capable board</strong>: Raspberry Pi 4 and 5 have native Gigabit Ethernet and connect directly to the Colorlight card without adapters.</li>
+</ul>
 <hr />
 <h2 id="sidenote-fastled-on-pi">Sidenote: FastLED on Pi<a class="headerlink" href="#sidenote-fastled-on-pi" title="Permanent link">&para;</a></h2>
 <p>FastLED has experimental Linux-native support that lets you compile and run sketches directly on a Pi without a microcontroller. The following instructions come from FastLED:</p>
