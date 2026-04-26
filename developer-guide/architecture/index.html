@@ -1536,6 +1536,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/tile-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TileModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -4219,6 +4247,7 @@
   platform/    # Platform abstraction layer (PAL)
 </code></pre></div>
 <p><strong>Why <code>src/core/</code> is domain-agnostic.</strong> In early development, lights types (<code>RGB</code>, <code>Channel</code>) lived in <code>src/core/</code> as the shortest path to a working double buffer. They were moved to <code>src/modules/layer/</code> once the rule was established. A future audio or sensor domain adds its own subdirectory under <code>src/modules/</code> (e.g. <code>src/modules/audio/</code>) — the runtime in <code>src/core/</code> does not change.</p>
+<p><strong>Sprint 9 audit (confirmed clean).</strong> A grep of all <code>src/core/*.h</code> files for <code>#include</code> lines containing <code>modules/</code> or domain types (<code>PhysMap</code>, <code>RGB</code>, <code>Channel</code>) returned zero results. <code>StatefulModule.h</code> carries <code>class PhysMap;</code> as a forward declaration only; the full type is defined in <code>src/modules/layers/</code>. No enforcement tooling was added (the rule is simple enough to audit visually on any PR touching <code>src/core/</code>).</p>
 <hr />
 <h2 id="module-runtime-core">Module Runtime (Core)<a class="headerlink" href="#module-runtime-core" title="Permanent link">&para;</a></h2>
 <p>The core is small, portable C/C++. It owns:</p>

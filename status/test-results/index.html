@@ -1536,6 +1536,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/tile-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TileModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3683,7 +3711,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>347 total | 347 passed | 0 failed</strong> — <em>2026-04-26 14:58</em></p>
+<p><strong>354 total | 354 passed | 0 failed</strong> — <em>2026-04-26 17:16</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3706,7 +3734,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>270</td>
+<td>277</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -3901,7 +3929,7 @@
 <li>✅ <code>behavioral</code> MemoryStats - multiple snapshots are consistent</li>
 </ul>
 <h2 id="test_modifierscpp">test_modifiers.cpp<a class="headerlink" href="#test_modifierscpp" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>29/29 passed</strong> — <code>test_modifiers.cpp</code></p>
+<p>✅ <strong>36/36 passed</strong> — <code>test_modifiers.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> Coord3D masked sentinel round-trips through isMasked</li>
 <li>✅ <code>behavioral</code> MirrorModifier modifyDims halves each active axis (rounding up)</li>
@@ -3932,6 +3960,13 @@
 <li>✅ <code>behavioral</code> RotateModifier modifyXYZ: 90 degrees maps corners correctly on 4x8</li>
 <li>✅ <code>behavioral</code> RotateModifier modifyXYZ: center pixel maps to center of bbox</li>
 <li>✅ <code>behavioral</code> RotateModifier dynamic: angle advances with tick</li>
+<li>✅ <code>behavioral</code> TileModifier is always static</li>
+<li>✅ <code>behavioral</code> TileModifier modifyDims: each axis divided by repeat count</li>
+<li>✅ <code>behavioral</code> TileModifier modifyDims: ceiling division on odd region size</li>
+<li>✅ <code>behavioral</code> TileModifier modifyDims: repeats=1 leaves all dims unchanged</li>
+<li>✅ <code>behavioral</code> TileModifier modifyXYZ: wraps XY coordinates via modulo</li>
+<li>✅ <code>behavioral</code> TileModifier modifyXYZ: Z axis tiling</li>
+<li>✅ <code>behavioral</code> TileModifier bakes into EffectsLayer as a static modifier chain</li>
 </ul>
 <h2 id="module-manager">Module Manager<a class="headerlink" href="#module-manager" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>30/30 passed</strong> — <code>test_module_manager.cpp</code></p>
