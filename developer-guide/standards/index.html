@@ -1024,6 +1024,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/ring-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RingLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/wheel-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WheelLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/xmas-tree-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XmasTreeLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1347,14 +1431,98 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/modifiers/brightness-mod-module/" class="md-nav__link">
+      <a href="../../modules/modifiers/mirror-modifier/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    BrightnessModifierModule
+    MirrorModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/checkerboard-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CheckerboardModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/scroll-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ScrollModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/rotate-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RotateModifier
   
 
     
@@ -2364,6 +2532,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#linting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Formatting and Linting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Code Formatting and Linting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#active-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Active tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-standard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C++ standard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#auto-generated-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auto-generated files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#human-and-ai-readability" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3173,6 +3391,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#linting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code Formatting and Linting
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Code Formatting and Linting">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#active-tools" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Active tools
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#c-standard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C++ standard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#auto-generated-files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Auto-generated files
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#human-and-ai-readability" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3370,6 +3638,67 @@
 <li><strong>Schema-first.</strong> Every Module's JSON UI description is part of its definition of done, not an afterthought.</li>
 <li><strong>Stable keys.</strong> Renaming a control is a breaking change and requires a migration note.</li>
 </ul>
+<hr />
+<h2 id="linting">Code Formatting and Linting<a class="headerlink" href="#linting" title="Permanent link">&para;</a></h2>
+<p>Automated style and quality checks run in CI on every push and PR. Two tools are active; several more are in the backlog.</p>
+<h3 id="active-tools">Active tools<a class="headerlink" href="#active-tools" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Scope</th>
+<th>Config</th>
+<th>CI behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>clang-format</strong></td>
+<td>All <code>*.h</code> and <code>*.cpp</code> in <code>src/</code> and <code>tests/</code> (except <code>frontend_bundle.h</code>)</td>
+<td><code>.clang-format</code> (Google base, 2-space indent, <code>ColumnLimit: 1000</code>)</td>
+<td>Blocks PR on any formatting violation</td>
+</tr>
+<tr>
+<td><strong>ruff</strong></td>
+<td>All <code>*.py</code> in <code>deploy/</code> and <code>scripts/</code></td>
+<td><code>pyproject.toml</code> (<code>[tool.ruff]</code> section, rules E/W/F/I)</td>
+<td>Blocks PR on any lint violation</td>
+</tr>
+<tr>
+<td><strong>cppcheck</strong></td>
+<td>All <code>*.h</code> and <code>*.cpp</code> in <code>src/</code> and <code>tests/</code></td>
+<td><code>.cppcheck-suppressions</code> (PAL cross-platform, POSIX casts, style noise excluded)</td>
+<td>Blocks PR on any warning, performance, or style finding</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Run locally before pushing:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Check C++ formatting (reports violations without modifying files):</span>
+find<span class="w"> </span>src<span class="w"> </span>tests<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.h&quot;</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.cpp&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">&quot;frontend_bundle.h&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>clang-format<span class="w"> </span>--dry-run<span class="w"> </span>--Werror
+
+<span class="c1"># Fix C++ formatting in place:</span>
+find<span class="w"> </span>src<span class="w"> </span>tests<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.h&quot;</span><span class="w"> </span>-o<span class="w"> </span>-name<span class="w"> </span><span class="s2">&quot;*.cpp&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">&quot;frontend_bundle.h&quot;</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="p">|</span><span class="w"> </span>xargs<span class="w"> </span>clang-format<span class="w"> </span>-i
+
+<span class="c1"># Check Python style:</span>
+ruff<span class="w"> </span>check
+
+<span class="c1"># Fix Python style (auto-fixable issues only):</span>
+ruff<span class="w"> </span>check<span class="w"> </span>--fix
+
+<span class="c1"># Run cppcheck static analysis:</span>
+cppcheck<span class="w"> </span>--std<span class="o">=</span>c++17<span class="w"> </span>--enable<span class="o">=</span>warning,performance,style<span class="w"> </span>--language<span class="o">=</span>c++<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--error-exitcode<span class="o">=</span><span class="m">1</span><span class="w"> </span>--inline-suppr<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--suppressions-list<span class="o">=</span>.cppcheck-suppressions<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--suppress<span class="o">=</span>missingInclude<span class="w"> </span>-I<span class="w"> </span>src<span class="w"> </span>-q<span class="w"> </span>src/<span class="w"> </span>tests/
+</code></pre></div>
+<h3 id="c-standard">C++ standard<a class="headerlink" href="#c-standard" title="Permanent link">&para;</a></h3>
+<p>The project targets <strong>C++17</strong> on all platforms. C++20 is technically reachable on recent ESP-IDF toolchains (GCC 13+), but the PlatformIO <code>espressif32</code> platform does not yet guarantee GCC 13 by default, making it a toolchain-regression risk for uncertain gain. The most useful C++20 additions for this codebase would be <code>std::span</code> (buffer views in the PAL layer) and concepts. See the backlog item in <a href="../../development/#deferred-linting">Development History</a> for the upgrade condition.</p>
+<h3 id="auto-generated-files">Auto-generated files<a class="headerlink" href="#auto-generated-files" title="Permanent link">&para;</a></h3>
+<p>Files generated by scripts carry a <code>// clang-format off</code> guard so that clang-format does not reformat byte arrays or other machine-generated content. The guard is injected by the generator script; do not remove it manually.</p>
 <hr />
 <h2 id="human-and-ai-readability">Human and AI Readability<a class="headerlink" href="#human-and-ai-readability" title="Permanent link">&para;</a></h2>
 <p><strong>Human readability comes first.</strong> Classes, variables, and functions are documented inline. A reader should be able to understand a file without jumping across the repository.</p>

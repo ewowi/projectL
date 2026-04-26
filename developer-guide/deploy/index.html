@@ -1024,6 +1024,90 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/ring-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RingLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/wheel-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WheelLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/layouts/xmas-tree-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XmasTreeLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1347,14 +1431,98 @@
   
   
     <li class="md-nav__item">
-      <a href="../../modules/modifiers/brightness-mod-module/" class="md-nav__link">
+      <a href="../../modules/modifiers/mirror-modifier/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-    BrightnessModifierModule
+    MirrorModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/checkerboard-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CheckerboardModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/scroll-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ScrollModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../modules/modifiers/rotate-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RotateModifier
   
 
     
@@ -3972,6 +4140,15 @@ python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<s
 python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-env<span class="w"> </span>esp32dev<span class="w">              </span><span class="c1"># single env</span>
 </code></pre></div>
 <p>Prefers HTTP <code>/api/system</code> if <code>ip</code> is set in devicelist; falls back to serial (pyserial). Log: <code>deploy/run/run-&lt;env&gt;-MM-&lt;last4&gt;.log</code>.</p>
+<p><strong>Serial memory monitoring</strong> (<code>--monitor</code>, <code>--reset</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># Capture boot balance sheet from first byte: reset device, record 30 s</span>
+python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w"> </span>--monitor<span class="w"> </span><span class="m">30</span><span class="w"> </span>--reset
+
+<span class="c1"># Watch for fragmentation warnings on a running device (no reset)</span>
+python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w"> </span>--monitor<span class="w"> </span><span class="m">60</span>
+</code></pre></div>
+<p><code>--monitor &lt;seconds&gt;</code> switches to time-based serial capture; each line is timestamped. <code>[MemBoot]</code> and <code>[MemLive]</code> lines are echoed live to the console and also written to a filtered <code>run-&lt;env&gt;-MM-&lt;last4&gt;-mem.log</code> alongside the full log.</p>
+<p><code>--reset</code> toggles DTR before capturing so <code>[MemBoot]</code> boot balance-sheet lines are recorded from the very start of boot. Omit <code>--reset</code> for routine monitoring of a running device — this captures <code>[MemLive]</code> fragmentation warnings without disturbing the device.</p>
 <h3 id="run-live-tests-against-esp32">Run live tests against ESP32<a class="headerlink" href="#run-live-tests-against-esp32" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-type<span class="w"> </span>esp32<span class="w">           </span><span class="c1"># all test:true ESP32 devices</span>
 python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.1.234<span class="w">     </span><span class="c1"># single device</span>
@@ -4000,8 +4177,9 @@ python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-ip<spa
 <li><code>unittest.py</code></li>
 <li><code>build.py -target &lt;env&gt;</code> (once per unique ESP32 env)</li>
 <li><code>flash.py</code> (all test:true ESP32 devices)</li>
-<li>(waits for ESP32 devices to boot)</li>
-<li><code>run.py</code></li>
+<li><code>run.py --monitor 20 -type esp32</code> — serial capture immediately after flash; records <code>[MemBoot]</code> boot balance sheet while devices are still coming up, and <code>[MemLive]</code> fragmentation warnings. No <code>--reset</code> needed: flash already reboots the device. Timing is best-effort — devices flashed last may have finished booting before capture starts.</li>
+<li>(waits for ESP32 devices to respond on HTTP)</li>
+<li><code>run.py</code> (HTTP <code>/api/system</code> confirmation)</li>
 <li><code>livetest.py</code></li>
 <li><code>summarise.py</code> → writes <code>docs/status/deploy-summary.md</code></li>
 </ol>
@@ -4148,6 +4326,10 @@ python3<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--out
 <tr>
 <td><code>deploy/run/run-&lt;env&gt;-MM-&lt;last4&gt;.log</code></td>
 <td>ESP32 <code>/api/system</code> response or serial snapshot</td>
+</tr>
+<tr>
+<td><code>deploy/run/run-&lt;env&gt;-MM-&lt;last4&gt;-mem.log</code></td>
+<td>Filtered <code>[MemBoot]</code>/<code>[MemLive]</code> lines only (created by <code>--monitor</code>)</td>
 </tr>
 <tr>
 <td><code>deploy/flash/flash-&lt;env&gt;-MM-&lt;last4&gt;.log</code></td>
