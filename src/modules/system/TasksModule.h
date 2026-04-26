@@ -10,7 +10,7 @@
 // core affinity, priority, and stack high-water mark (in words).
 // On PC the task_list display is empty because there are no FreeRTOS tasks.
 
-class TasksModule : public StatefulModule {
+class TasksModule : public StatefulModule<TasksModule> {
  public:
   const char* name() const override { return "Tasks"; }
 
@@ -35,7 +35,6 @@ class TasksModule : public StatefulModule {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "task_count=%.0f", taskCount_); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   char taskList_[1024] = {};

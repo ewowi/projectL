@@ -32,7 +32,7 @@ static constexpr uint16_t ARTNET_CHANNELS = 510;  // channels per universe
 static constexpr uint16_t ARTNET_HDR = 18;        // fixed header size in bytes
 static constexpr uint16_t ARTNET_MAX_PKT = ARTNET_HDR + 512;
 
-class ArtNetOutModule : public StatefulModule {
+class ArtNetOutModule : public StatefulModule<ArtNetOutModule> {
  public:
   ArtNetOutModule() : layer_(nullptr), universe_start_(0) {
     strncpy(ip_, "255.255.255.255", sizeof(ip_) - 1);
@@ -57,7 +57,7 @@ class ArtNetOutModule : public StatefulModule {
   }
 
   void loop() override {
-    if (!layer_ || !pkt_ || !enabled_) return;  // enabled_ from StatefulModule
+    if (!layer_ || !pkt_ || !enabled_) return;  // enabled_ from StatefulModuleBase
     Channel* ch = layer_->readyChannel();
     if (!ch) return;
 
@@ -96,7 +96,6 @@ class ArtNetOutModule : public StatefulModule {
     LOG_SETUP("[ArtNetOut] teardown packets_tx=%u\n", packets_tx_);
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   uint32_t packetsTx() const { return packets_tx_; }
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "universe_start=%u packets_tx=%u ip=%s", universe_start_, packets_tx_, ip_); }

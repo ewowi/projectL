@@ -1,4 +1,4 @@
-// test_stateful_module.cpp — StatefulModule contract tests (originally Release 2 Sprint 9)
+// test_stateful_module.cpp — StatefulModuleBase contract tests (originally Release 2 Sprint 9)
 //
 // Covers:
 //   Part B — SystemStatusModule exposes "progress" type controls for heap/flash
@@ -208,7 +208,7 @@ TEST_CASE("sprint9/G: SineEffectModule saveState/loadState round-trips integer f
 // ---- Sprint 7 Part D: meta() opt-in store ------------------------------------
 
 // Minimal module that uses meta() to store a non-control field.
-class MetaUserModule : public StatefulModule {
+class MetaUserModule : public StatefulModuleBase {
  public:
   const char* name() const override { return "MetaUser"; }
   const char* category() const override { return "effect"; }
@@ -225,7 +225,7 @@ class MetaUserModule : public StatefulModule {
 };
 
 // Module that never calls meta() — verifies no allocation without use.
-class NoMetaModule : public StatefulModule {
+class NoMetaModule : public StatefulModuleBase {
  public:
   const char* name() const override { return "NoMeta"; }
   const char* category() const override { return "effect"; }

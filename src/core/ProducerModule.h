@@ -14,7 +14,7 @@
 //
 // EffectsLayer does NOT extend this class (it uses a typed double-buffered Channel).
 // This base is intended for new domain-specific producers such as FastLED-MM effects.
-class ProducerModule : public StatefulModule {
+class ProducerModule : public StatefulModuleBase {
  public:
   // Register the pixel buffer. Call once in setup().
   void declareBuffer(void* buf, size_t len, size_t elemSize) {

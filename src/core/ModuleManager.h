@@ -14,7 +14,7 @@ class Scheduler;
 
 // ModuleManager — creates, wires, and owns all application modules.
 //
-// Inherits StatefulModule so it appears in the REST API schema and its module
+// Inherits StatefulModuleBase so it appears in the REST API schema and its module
 // list is persisted as state/modulemanager.json.  This embodies the
 // "everything is a module" principle: ModuleManager is itself queryable and
 // controllable through the same interface as any other module.
@@ -36,14 +36,14 @@ class Scheduler;
 // REST callers can return appropriate HTTP status codes.
 enum class RemoveResult { Ok, NotFound, Permanent, HasChildren };
 
-class ModuleManager : public StatefulModule {
+class ModuleManager : public StatefulModule<ModuleManager> {
  public:
   // Permanent module instance id (used in REST API and state file name).
   static constexpr const char* kId = "modulemanager";
 
   explicit ModuleManager(Scheduler& scheduler);
 
-  // --- StatefulModule / Module interface ------------------------------------
+  // --- StatefulModuleBase / Module interface ------------------------------------
 
   const char* name() const override { return "ModuleManager"; }
   bool isPermanent() const override { return true; }
@@ -52,7 +52,6 @@ class ModuleManager : public StatefulModule {
   bool isVisible() const override { return false; }
   // ModuleManager is not in the Scheduler hot path; loop() is a no-op.
   void loop() override {}
-  size_t classSize() const override { return sizeof(*this); }
 
   // setup(): register controls, then load and instantiate all child modules.
   // Prerequisite: scheduler.teardown() must have been called if this is a reload.
@@ -113,7 +112,7 @@ class ModuleManager : public StatefulModule {
   // --- REST API helpers -----------------------------------------------------
 
   // Look up a module by id. Returns nullptr if not found.
-  StatefulModule* findById(const std::string& id) const;
+  StatefulModuleBase* findById(const std::string& id) const;
 
   // Serialise all module schemas into a JSON array (each entry includes "id",
   // "type", "parent_id", "permanent"). Prepends ModuleManager's own schema.
@@ -149,7 +148,7 @@ class ModuleManager : public StatefulModule {
   // Returns 0 values on PC (free_heap_bytes() == 0).
   void fillMemoryJson(JsonObject out) const;
 
-  // Pack the pixel output of module `id` into buf via StatefulModule::snapshot().
+  // Pack the pixel output of module `id` into buf via StatefulModuleBase::snapshot().
   bool pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const;
 
   // Scan all owned modules and return the first non-empty pixel snapshot found.
@@ -197,7 +196,7 @@ class ModuleManager : public StatefulModule {
   struct Entry {
     std::string id;
     std::string type;
-    std::unique_ptr<StatefulModule> module;
+    std::unique_ptr<StatefulModuleBase> module;
     uint8_t core = 1;
     std::string propsJson;   // serialised "{...}" — original construction-time props
     std::string inputsJson;  // serialised "{...}" — original input wiring

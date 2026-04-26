@@ -19,7 +19,7 @@
 // Position is derived from a sawtooth beat (FastLED beat16 equivalent).
 //
 // bpm: uint8_t 1–240 — animation speed in beats per minute.
-class LinesEffectModule : public StatefulModule {
+class LinesEffectModule : public StatefulModule<LinesEffectModule> {
  public:
   LinesEffectModule() : layer_(nullptr), bpm_(30) {}
 
@@ -72,7 +72,6 @@ class LinesEffectModule : public StatefulModule {
 
   void teardown() override { LOG_SETUP("[LinesEffect] teardown\n"); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

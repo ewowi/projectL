@@ -17,7 +17,7 @@
 // seed: uint8_t 0-255 — PRNG seed for the initial state.
 // wraparound: toggle 0/1 — whether edges wrap.
 // hue: uint8_t 0-255 — base colour hue (spatial offset added per cell).
-class GameOfLifeEffect : public StatefulModule {
+class GameOfLifeEffect : public StatefulModule<GameOfLifeEffect> {
  public:
   GameOfLifeEffect() : layer_(nullptr), seed_(42), wraparound_(0), hue_(160), cur_(nullptr), nxt_(nullptr), w_(0), h_(0) {}
 
@@ -106,7 +106,6 @@ class GameOfLifeEffect : public StatefulModule {
     LOG_SETUP("[GameOfLifeEffect] teardown\n");
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "seed=%u alive=%u", seed_, liveCount()); }
 

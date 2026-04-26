@@ -32,7 +32,7 @@
 
 static constexpr uint8_t kMaxDriverSources = 8;
 
-class DriverLayer : public StatefulModule {
+class DriverLayer : public StatefulModule<DriverLayer> {
  public:
   DriverLayer() = default;
 
@@ -181,7 +181,6 @@ class DriverLayer : public StatefulModule {
     snprintf(buf, len, "phys_kb=%u psram=%d sources=%u %ux%ux%u", physKb, (int)(pal::total_psram_kb() > 0), sourceCount_, width_, height_, depth_);
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   size_t heapSize() const override {
     const uint32_t physN = physMap_.empty() ? (uint32_t)width_ * height_ * depth_ : physMap_.physCount();
     return physN * sizeof(RGB);

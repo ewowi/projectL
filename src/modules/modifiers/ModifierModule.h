@@ -19,7 +19,7 @@
 // so thresholds and wrap values are always in the reduced/expanded space.
 //
 // To black out a physical LED from modifyXYZ, set p = Coord3D::masked().
-class ModifierModule : public StatefulModule {
+class ModifierModule : public StatefulModuleBase {
  public:
   const char* category() const override { return "modifier"; }
 

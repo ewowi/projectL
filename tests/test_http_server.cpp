@@ -68,7 +68,7 @@ TEST_CASE("DriverLayer - getSchema includes category 'layer'") {
   consumer.teardown();
 }
 
-// ---- setControl through StatefulModule --------------------------------------
+// ---- setControl through StatefulModuleBase --------------------------------------
 
 TEST_CASE("SineEffectModule - setControl updates frequency live") {
   EffectsLayer layer(4, 4);

@@ -17,7 +17,7 @@
 // freq_x: uint8_t 1-8 — horizontal wave frequency.
 // freq_y: uint8_t 1-8 — vertical wave frequency.
 // speed:  uint8_t 0-100 — animation speed (0 = frozen).
-class DistortionWaves2DEffect : public StatefulModule {
+class DistortionWaves2DEffect : public StatefulModule<DistortionWaves2DEffect> {
  public:
   DistortionWaves2DEffect() : layer_(nullptr), freq_x_(3), freq_y_(3), speed_(50) {}
 
@@ -61,7 +61,6 @@ class DistortionWaves2DEffect : public StatefulModule {
 
   void teardown() override { LOG_SETUP("[DistortionWaves2D] teardown\n"); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

@@ -23,7 +23,7 @@
 #include "modules/system/Network.h"
 #include "pal/Pal.h"
 
-class WifiApModule : public StatefulModule {
+class WifiApModule : public StatefulModule<WifiApModule> {
  public:
   const char* name() const override { return "WifiAp"; }
   const char* category() const override { return "network"; }
@@ -58,7 +58,6 @@ class WifiApModule : public StatefulModule {
       snprintf(buf, len, "ap=%s pwr=%.1f", status_, pal::wifi_tx_power_dbm());
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   char status_[32] = "starting";

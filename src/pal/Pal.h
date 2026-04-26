@@ -19,7 +19,9 @@
   #include <LittleFS.h>
   #include <esp_chip_info.h>
   #include <esp_heap_caps.h>
+  #include <esp_image_format.h>
   #include <esp_mac.h>
+  #include <esp_ota_ops.h>
   #include <esp_system.h>
   #include <esp_timer.h>
   #include <freertos/FreeRTOS.h>
@@ -279,18 +281,29 @@ inline float flash_speed_mhz() {
 #endif
 }
 
-// sketch_kb / free_sketch_kb are Arduino OTA-partition concepts; no IDF equivalent.
+// Firmware binary size in KB (bytes actually written to the running OTA partition).
+// ESP.getSketchSize() returns 0 when OTA metadata is uninitialised on first flash;
+// falls back to reading the image header via the IDF partition API.
 inline float sketch_kb() {
 #if defined(ARDUINO)
-  return ESP.getSketchSize() / 1024.0f;
+  uint32_t sz = ESP.getSketchSize();
+  if (sz > 0) return sz / 1024.0f;
+  const esp_partition_t* p = esp_ota_get_running_partition();
+  if (!p) return 0.0f;
+  esp_image_metadata_t meta = {};
+  const esp_partition_pos_t pos = {p->address, p->size};
+  return (esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &pos, &meta) == ESP_OK)
+             ? meta.image_len / 1024.0f : 0.0f;
 #else
   return 0.0f;
 #endif
 }
 
-inline float free_sketch_kb() {
+// Total size of the running OTA partition (the firmware slot), in KB.
+inline float sketch_partition_kb() {
 #if defined(ARDUINO)
-  return ESP.getFreeSketchSpace() / 1024.0f;
+  const esp_partition_t* p = esp_ota_get_running_partition();
+  return p ? p->size / 1024.0f : 0.0f;
 #else
   return 0.0f;
 #endif

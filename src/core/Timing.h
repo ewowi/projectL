@@ -10,7 +10,7 @@
 inline int64_t timeMicros() { return pal::micros(); }
 
 // Per-module timing accumulator. Used by both Scheduler (wall-clock per root
-// module) and StatefulModule (self-only: own loop() excluding children).
+// module) and StatefulModuleBase (self-only: own loop() excluding children).
 struct ModuleTiming {
   int64_t minUs = INT64_MAX;
   int64_t maxUs = 0;

@@ -579,7 +579,7 @@ TEST_CASE("DriverLayer healthReport reports source count") {
 
 // --- Per-module self-timing tests -------------------------------------------
 
-TEST_CASE("StatefulModule timing_ accumulates self loop() time") {
+TEST_CASE("StatefulModuleBase timing_ accumulates self loop() time") {
   EffectsLayer effects(4, 4);
   SineEffectModule sine(&effects, 1, 255);
   effects.addChild(&sine);  // manual wiring (ModuleManager does this at runtime)
@@ -599,7 +599,7 @@ TEST_CASE("StatefulModule timing_ accumulates self loop() time") {
   effects.runTeardown();
 }
 
-TEST_CASE("StatefulModule parent self-timing excludes child time") {
+TEST_CASE("StatefulModuleBase parent self-timing excludes child time") {
   EffectsLayer effects(4, 4);
   SineEffectModule sine(&effects, 1, 255);
   effects.addChild(&sine);
@@ -618,7 +618,7 @@ TEST_CASE("StatefulModule parent self-timing excludes child time") {
   effects.runTeardown();
 }
 
-TEST_CASE("StatefulModule timing resets on runSetup") {
+TEST_CASE("StatefulModuleBase timing resets on runSetup") {
   EffectsLayer effects(4, 4);
   effects.runSetup();
   effects.runLoop();

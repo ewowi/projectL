@@ -22,7 +22,7 @@ class Module {
   virtual void loop() = 0;    // required: hot-path work each tick
   virtual void teardown() {}  // override to release resources acquired in setup()
 
-  // Called by StatefulModule::runSetup() after all children have finished their own setup().
+  // Called by StatefulModuleBase::runSetup() after all children have finished their own setup().
   // Override in parent modules that need to react to children's declared properties
   // (e.g. DriverLayer reads Layout extents to size its pixel buffer).
   // Default: no-op.
@@ -36,7 +36,7 @@ class Module {
   virtual void loop1s() {}
 
   // Dispatch wrappers — Scheduler calls these instead of the raw virtuals.
-  // StatefulModule overrides them to recurse into child modules automatically,
+  // StatefulModuleBase overrides them to recurse into child modules automatically,
   // so child delegation is transparent to all concrete module implementations.
   // Default: forward to own setup/loop/teardown (no children).
   // runSetup: own setup first, then children (parent resources ready before children need them).
@@ -46,7 +46,7 @@ class Module {
   virtual void runLoop() { loop(); }
   virtual void runTeardown() { teardown(); }
 
-  // Dispatch wrappers for timed methods — StatefulModule overrides to recurse into children.
+  // Dispatch wrappers for timed methods — StatefulModuleBase overrides to recurse into children.
   virtual void runLoop20ms() { loop20ms(); }
   virtual void runLoop1s() { loop1s(); }
 
@@ -63,7 +63,7 @@ class Module {
     if (len) buf[0] = '\0';
   }
 
-  // Dispatch wrapper for health reports — StatefulModule overrides to recurse into children.
+  // Dispatch wrapper for health reports — StatefulModuleBase overrides to recurse into children.
   // Default: forward to own healthReport only (no children).
   virtual void runHealthReport(char* buf, size_t len) const { healthReport(buf, len); }
 
@@ -88,8 +88,8 @@ class Module {
   virtual uint8_t preferredCore() const { return 1; }
 
   // Size introspection — static (stack/BSS) footprint of the concrete class.
-  // Each leaf class must override: size_t classSize() const override { return sizeof(*this); }
-  // Default returns 0 when a class omits the override.
+  // Concrete modules get this for free by inheriting StatefulModule<Derived> (see StatefulModuleBase.h).
+  // Default returns 0 only for abstract or intermediate base classes.
   virtual size_t classSize() const { return 0; }
 
   // Dynamic (heap) footprint allocated in setup() and freed in teardown().
@@ -103,10 +103,10 @@ class Module {
 
   // True only for ModifierModule subclasses (coordinate transforms).
   // Lets EffectsLayer safely cast modifier-category children without hitting
-  // unrelated modifier-category modules that extend StatefulModule directly.
+  // unrelated modifier-category modules that extend StatefulModuleBase directly.
   virtual bool isCoordinateModifier() const { return false; }
 
-  // Runtime enable state. StatefulModule overrides to return enabled_.
+  // Runtime enable state. StatefulModuleBase overrides to return enabled_.
   // Default true so plain Module subclasses are always considered active.
   virtual bool isEnabled() const { return true; }
 };

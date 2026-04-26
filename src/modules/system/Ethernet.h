@@ -9,7 +9,7 @@
 
 #include "core/StatefulModule.h"
 
-class EthernetModule : public StatefulModule {
+class EthernetModule : public StatefulModule<EthernetModule> {
  public:
   const char* name() const override { return "Ethernet"; }
   const char* category() const override { return "network"; }
@@ -25,7 +25,6 @@ class EthernetModule : public StatefulModule {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "eth=unsupported"); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   char status_[32] = "unsupported";

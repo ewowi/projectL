@@ -7,7 +7,7 @@
 //   - Child modules (WifiSta, WifiAp) read deviceName() for their SSID.
 //
 // Parent-child lifecycle: Network is the parent; its children are set up
-// after this module's own setup() via the StatefulModule::runSetup() dispatch.
+// after this module's own setup() via the StatefulModuleBase::runSetup() dispatch.
 
 #pragma once
 #include <cstdio>
@@ -20,7 +20,7 @@
   #include <esp_mac.h>
 #endif
 
-class NetworkModule : public StatefulModule {
+class NetworkModule : public StatefulModule<NetworkModule> {
  public:
   const char* name() const override { return "Network"; }
   const char* category() const override { return "network"; }
@@ -56,7 +56,6 @@ class NetworkModule : public StatefulModule {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "device=%s mac=%s", device_name_, mac_address_); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   char device_name_[32] = {};

@@ -70,9 +70,9 @@ TEST_CASE("ModuleTiming avgMs and fps return 0 when count is 0") {
 // ---- Shared spin module for E1b/E1c/E1d/E1g --------------------------------
 
 // SpinModule: busy-waits for spinUs microseconds per loop() call.
-// Extends StatefulModule so it is valid for all Scheduler code paths
-// (including appendTimingEntry's static_cast<StatefulModule*>).
-struct SpinModule : StatefulModule {
+// Extends StatefulModuleBase so it is valid for all Scheduler code paths
+// (including appendTimingEntry's static_cast<StatefulModuleBase*>).
+struct SpinModule : StatefulModuleBase {
   int64_t spinUs = 500;
   const char* name() const override { return "Spin"; }
   void loop() override {
@@ -187,7 +187,7 @@ TEST_CASE("Scheduler timingSpikes increments when module exceeds 5x rolling aver
   constexpr int64_t  kSpikeUs  = 30000;
   constexpr uint32_t kWarmup   = 20;
 
-  struct VarSpinModule : StatefulModule {
+  struct VarSpinModule : StatefulModuleBase {
     int64_t spinUs = kNormalUs;
     const char* name() const override { return "VarSpin"; }
     void loop() override {

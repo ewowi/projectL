@@ -81,6 +81,10 @@ class Scheduler {
   // Called from the --count N path in main.cpp and from teardown().
   void printCounters() const;
 
+  // Force the 1-second periodic window to expire on the next loop() call.
+  // Only for use in unit tests — makes ms_per_tick available without waiting 1 s.
+  void triggerLoop1s() { last1sUs_ -= 1000000LL; }
+
  private:
   std::vector<Module*> modules_;
   std::vector<ModuleTiming> timings_;

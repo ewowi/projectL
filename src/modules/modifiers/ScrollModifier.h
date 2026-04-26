@@ -7,7 +7,7 @@
 // rate per axis. The offset wraps at the layer edge so the pattern tiles seamlessly.
 // isStatic() returns true when all speeds are 0 (DriverLayer bakes the identity map);
 // any non-zero speed makes the chain dynamic (modifyXYZ runs per pixel per frame).
-class ScrollModifier : public ModifierModule {
+class ScrollModifier : public StatefulModule<ScrollModifier, ModifierModule> {
  public:
   const char* name() const override { return "ScrollModifier"; }
 
@@ -40,7 +40,6 @@ class ScrollModifier : public ModifierModule {
     }
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "tick=%u sx=%.1f sy=%.1f sz=%.1f", tick_, speedX_, speedY_, speedZ_); }
 
  private:

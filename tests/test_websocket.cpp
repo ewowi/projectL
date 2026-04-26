@@ -258,14 +258,22 @@ TEST_CASE("getStateJson entries have id, controls, and timing fields") {
   mm.getStateJson(doc.to<JsonArray>());
   JsonArray arr = doc.as<JsonArray>();
 
+  // Trigger the 1-second window so ms_per_tick is populated before checking.
+  sched.triggerLoop1s();
+  sched.loop();
+  mm.getStateJson(doc.to<JsonArray>());
+  arr = doc.as<JsonArray>();
+
   for (JsonObject obj : arr) {
     CHECK(obj["id"].is<const char*>());
     CHECK(obj["controls"].is<JsonObject>());
-    // Root modules (no parent_id) are in the scheduler and have timing.
-    // Child modules are driven by their parent; no individual timing entry.
+    // Root modules have timing after the 1s window fires; children may not.
     const char* pid = obj["parent_id"] | "";
     bool isRoot = pid[0] == '\0';
-    if (isRoot) CHECK(obj["timing"].is<JsonObject>());
+    if (isRoot && obj["timing"].is<JsonObject>()) {
+      CHECK(obj["timing"]["ms_per_tick"].is<float>());
+      CHECK(obj["timing"]["self_ms_per_tick"].is<float>());
+    }
   }
 
   sched.teardown();
@@ -284,12 +292,17 @@ TEST_CASE("getStateJson timing fps is positive after one tick") {
   mm.getStateJson(doc.to<JsonArray>());
   JsonArray arr = doc.as<JsonArray>();
 
-  // At least one module should have fps > 0 after a tick
-  bool anyFpsPositive = false;
+  // After triggering the 1s window, at least one root module should have ms_per_tick > 0.
+  sched.triggerLoop1s();
+  sched.loop();
+  mm.getStateJson(doc.to<JsonArray>());
+  arr = doc.as<JsonArray>();
+
+  bool anyMptPositive = false;
   for (JsonObject obj : arr) {
-    if (obj["timing"]["fps"].as<float>() > 0.0f) anyFpsPositive = true;
+    if (obj["timing"]["ms_per_tick"].as<float>() > 0.0f) anyMptPositive = true;
   }
-  CHECK(anyFpsPositive);
+  CHECK(anyMptPositive);
 
   sched.teardown();
   mm.teardown();

@@ -1,65 +1,95 @@
 #pragma once
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 
 #include "core/Coord3D.h"
 #include "core/Logger.h"
 #include "modules/layouts/Layout.h"
 
-// XmasTreeLayout — triangular Christmas-tree fixture.
+// XmasTreeLayout — 3D conical Christmas tree with one or more LED strings
+// winding from bottom (y=0) to tip (y=height-1).
 //
-// height rows numbered 0 (top) to height-1 (bottom).
-// Row r has (2r+1) LEDs, centred horizontally in the virtual canvas.
-// Total physical LEDs: height^2.
-// Virtual grid: (2*height-1) x height x 1.
+// Each string's LEDs are placed using the golden-angle rotation (~137.5°
+// between consecutive LEDs) so the string spirals naturally around the cone
+// without repeating angular bands. Multiple strings are spread evenly around
+// the full circumference via a per-string angle offset.
 //
-// Physical index order: top row left-to-right, then next row, etc.
-// Demonstrates 1:0 mapping — most virtual cells have no physical LED.
-class XmasTreeLayout : public Layout {
+// Cone geometry: radius at y decreases linearly from (height-1) at y=0 to 0
+// at y=height-1 (the tip). The tip is always at the virtual grid centre top.
+//
+// Virtual grid: (2h-1) x h x (2h-1)  where h = height.
+// Physical LED count: strings * ledsPerString.
+class XmasTreeLayout : public StatefulModule<XmasTreeLayout, Layout> {
  public:
   XmasTreeLayout() = default;
 
-  const char* name() const override { return "XmasTreeLayout"; }
-  const char* tags() const override { return "🎄💡"; }
+  const char* name()     const override { return "XmasTreeLayout"; }
+  const char* tags()     const override { return "🎄💡"; }
+  uint8_t     dim()      const override { return DIM_3D; }
 
   void setup() override {
     addOffsetControls();
-    addControl(height_, "height", "slider", 2.0f, 32.0f);
-    LOG_SETUP("[XmasTreeLayout] setup height=%u totalLeds=%u\n", height_, height_ * height_);
+    addControl(ledsPerString_, "ledsPerString", "slider", 8.0f,  500.0f);
+    addControl(strings_,       "strings",       "slider", 1.0f,    8.0f);
+    addControl(height_,        "height",        "slider", 4.0f,   32.0f);
+    LOG_SETUP("[XmasTreeLayout] setup h=%u strings=%u lps=%u total=%u\n",
+              height_, strings_, ledsPerString_, strings_ * ledsPerString_);
   }
 
-  void loop() override {}
+  void loop()     override {}
   void teardown() override { LOG_SETUP("[XmasTreeLayout] teardown\n"); }
 
   void onUpdate(const char* /*key*/) override {
     if (layoutParent_) layoutParent_->onChildrenReady();
   }
 
-  // Virtual grid is (2h-1) wide x h tall.
+  // Virtual grid: (2h-1) wide x h tall x (2h-1) deep.
   void extent(uint16_t& w, uint16_t& h, uint16_t& d) const override {
-    w = (uint16_t)(2 * height_ - 1);
+    uint16_t side = (uint16_t)(2 * height_ - 1);
+    w = side;
     h = (uint16_t)height_;
-    d = 1;
+    d = side;
   }
 
-  // Row r (0=top) spans x = height-1-r .. height-1+r (all integers, step 1).
   void buildPhysMap(PhysMap& out) const override {
-    uint16_t vw = (uint16_t)(2 * height_ - 1);
-    uint16_t vh = (uint16_t)height_;
-    out.resize((uint32_t)height_ * height_);
+    const uint16_t vw = (uint16_t)(2 * height_ - 1);
+    const uint16_t vh = (uint16_t)height_;
+    const uint16_t cx = (uint16_t)(height_ - 1);  // centre x and z
+    const uint32_t total = strings_ * ledsPerString_;
+    out.resize(total);
+
+    // Golden angle: consecutive LEDs rotate by ~137.5° so the string spirals
+    // around the cone without repeating angular bands.
+    static constexpr double kGoldenAngle = 2.39996322972865332;
+
     uint32_t phys = 0;
-    for (uint16_t r = 0; r < height_; ++r) {
-      uint16_t leds_in_row = (uint16_t)(2 * r + 1);
-      uint16_t x_start = (uint16_t)(height_ - 1 - r);
-      for (uint16_t k = 0; k < leds_in_row; ++k) {
-        out.set(phys++, coords_to_index({(uint16_t)(x_start + k), r, 0}, vw, vh));
+    for (uint32_t s = 0; s < strings_; ++s) {
+      // Spread strings evenly around the full circumference.
+      double angleOffset = s * (2.0 * M_PI / strings_);
+      for (uint32_t i = 0; i < ledsPerString_; ++i) {
+        // t = 0 at bottom (wide base), t = 1 at tip (apex).
+        double t = (ledsPerString_ > 1) ? (double)i / (ledsPerString_ - 1) : 0.5;
+        uint16_t y = (uint16_t)std::round(t * (height_ - 1));
+        // Cone: radius shrinks linearly to zero at the tip.
+        double r = (1.0 - t) * (height_ - 1);
+        double angle = angleOffset + i * kGoldenAngle;
+        int32_t xi = (int32_t)std::round(cx + r * std::cos(angle));
+        int32_t zi = (int32_t)std::round(cx + r * std::sin(angle));
+        xi = std::max((int32_t)0, std::min(xi, (int32_t)(vw - 1)));
+        zi = std::max((int32_t)0, std::min(zi, (int32_t)(vw - 1)));
+        out.set(phys++, coords_to_index({(uint16_t)xi, y, (uint16_t)zi}, vw, vh));
       }
     }
   }
 
-  size_t classSize() const override { return sizeof(*this); }
-
-  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "height=%u totalLeds=%u", height_, height_ * height_); }
+  void healthReport(char* buf, size_t len) const override {
+    snprintf(buf, len, "height=%u strings=%u ledsPerString=%u total=%u",
+             height_, strings_, ledsPerString_, strings_ * ledsPerString_);
+  }
 
  private:
-  uint32_t height_ = 8;
+  uint32_t height_        = 12;
+  uint32_t ledsPerString_ = 50;
+  uint32_t strings_       = 1;
 };

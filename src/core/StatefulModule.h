@@ -55,9 +55,9 @@ struct ControlDescriptor {
 // runs. Each addControl() call drains the matching pending value into the backing
 // field. pendingProps_ is cleared at the end of runSetup() to release memory.
 // Modules that need special handling (e.g. array-valued props, side-effect logic)
-// may override setProps/loadState and call StatefulModule::loadState() for the
+// may override setProps/loadState and call StatefulModuleBase::loadState() for the
 // generic path, or write directly to pendingProps_ for custom key mapping.
-class StatefulModule : public Module {
+class StatefulModuleBase : public Module {
  public:
   // --- Lifecycle hooks --------------------------------------------------------
 
@@ -501,16 +501,16 @@ class StatefulModule : public Module {
     }
   }
 
-  StatefulModule() = default;
-  ~StatefulModule() override {
+  StatefulModuleBase() = default;
+  ~StatefulModuleBase() override {
     delete[] controls_;
     delete[] children_;  // array only — modules are owned by ModuleManager
     delete meta_;
   }
 
   // Modules are owned by unique_ptr and never copied or moved.
-  StatefulModule(const StatefulModule&) = delete;
-  StatefulModule& operator=(const StatefulModule&) = delete;
+  StatefulModuleBase(const StatefulModuleBase&) = delete;
+  StatefulModuleBase& operator=(const StatefulModuleBase&) = delete;
 
  public:
   // Self-only timing: measures own loop() call, excludes children.
@@ -648,4 +648,19 @@ class StatefulModule : public Module {
       break;  // display-only or string — not writable via writeThrough
     }
   }
+};
+
+// CRTP base for concrete modules: inherit StatefulModule<YourClass> to get
+// classSize() automatically. sizeof(Derived) is resolved at instantiation
+// time when Derived is a complete type, so no manual override is needed.
+//
+// Usage (direct subclass):
+//   class MyModule : public StatefulModule<MyModule> { ... };
+//
+// Usage with an intermediate base (ModifierModule, Layout, etc.):
+//   class MyModifier : public StatefulModule<MyModifier, ModifierModule> { ... };
+template<typename Derived, typename Base = StatefulModuleBase>
+class StatefulModule : public Base {
+ public:
+  size_t classSize() const final { return sizeof(Derived); }
 };

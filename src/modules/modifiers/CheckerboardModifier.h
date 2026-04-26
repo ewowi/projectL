@@ -6,7 +6,7 @@
 // For every pixel where (x + y + z) is odd, sets the coordinate to Coord3D::masked()
 // so the DriverLayer outputs black for that physical LED. Does not change buffer dims.
 // The effect halves the visible pixel count without changing the layer buffer size.
-class CheckerboardModifier : public ModifierModule {
+class CheckerboardModifier : public StatefulModule<CheckerboardModifier, ModifierModule> {
  public:
   const char* name() const override { return "CheckerboardModifier"; }
 
@@ -18,5 +18,4 @@ class CheckerboardModifier : public ModifierModule {
     if ((p.x + p.y + p.z) % 2 == 1) p = Coord3D::masked();
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 };

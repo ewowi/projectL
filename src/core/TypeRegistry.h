@@ -8,7 +8,7 @@
 
 #include "StatefulModule.h"
 
-using ModuleFactory = std::function<StatefulModule*()>;
+using ModuleFactory = std::function<StatefulModuleBase*()>;
 
 // TypeRegistry — maps type-name strings to zero-argument factory functions.
 // Modules self-register via the REGISTER_MODULE macro (see below).
@@ -21,7 +21,7 @@ class TypeRegistry {
   static TypeRegistry& instance();
 
   void registerType(const char* typeName, ModuleFactory factory);
-  StatefulModule* create(const char* typeName) const;
+  StatefulModuleBase* create(const char* typeName) const;
   bool hasType(const char* typeName) const;
 
   // Fill `out` with all registered type names (alphabetical order).
@@ -45,7 +45,7 @@ class TypeRegistry {
 #define REGISTER_MODULE(TypeName)                                                                         \
   namespace {                                                                                             \
   static const bool _reg_##TypeName = [] {                                                                \
-    TypeRegistry::instance().registerType(#TypeName, []() -> StatefulModule* { return new TypeName(); }); \
+    TypeRegistry::instance().registerType(#TypeName, []() -> StatefulModuleBase* { return new TypeName(); }); \
     return true;                                                                                          \
   }();                                                                                                    \
   }

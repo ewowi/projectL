@@ -12,7 +12,7 @@
 // Spoke s has ledsPerSpoke LEDs at distances 1..ledsPerSpoke from the centre,
 // along angle s * 2pi / spokes. The virtual grid is (2*ledsPerSpoke+1) squared.
 // Physical index order: spoke 0 innermost-to-outermost, then spoke 1, etc.
-class WheelLayout : public Layout {
+class WheelLayout : public StatefulModule<WheelLayout, Layout> {
  public:
   WheelLayout() = default;
 
@@ -58,7 +58,6 @@ class WheelLayout : public Layout {
     }
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "spokes=%u ledsPerSpoke=%u total=%u", spokes_, ledsPerSpoke_, spokes_ * ledsPerSpoke_); }
 

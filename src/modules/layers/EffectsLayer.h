@@ -38,7 +38,7 @@
 // PSRAM: on devices with PSRAM (ESP32-S3-N16R8) pixel buffers are allocated in
 // PSRAM via ps_malloc(), freeing internal RAM for WiFi / JSON / WS infrastructure.
 // On devices without PSRAM (esp32dev, PC) standard heap allocation is used.
-class EffectsLayer : public StatefulModule {
+class EffectsLayer : public StatefulModule<EffectsLayer> {
  public:
   EffectsLayer() = default;
 
@@ -80,7 +80,7 @@ class EffectsLayer : public StatefulModule {
   uint8_t preferredCore() const override { return 0; }
 
   void loadState(JsonObjectConst state) override {
-    StatefulModule::loadState(state);
+    StatefulModuleBase::loadState(state);
     bool any = !state["startX"].isNull() || !state["startY"].isNull() || !state["startZ"].isNull() || !state["endX"].isNull() || !state["endY"].isNull() || !state["endZ"].isNull();
     if (any) useDriverSize_ = true;
   }
@@ -223,7 +223,6 @@ class EffectsLayer : public StatefulModule {
     return true;
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   size_t heapSize() const override { return 2u * width_ * height_ * depth_ * sizeof(RGB); }
   size_t psramSize() const override { return pal::total_psram_kb() > 0 ? heapSize() : 0; }
 

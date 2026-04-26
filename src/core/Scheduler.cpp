@@ -93,7 +93,7 @@ void Scheduler::loopCore(uint8_t core) {
 // Root modules: "name=wall(own=self)ms"; children: "name=selfms".
 static void appendTimingEntry(char* buf, size_t& pos, size_t cap,
                                Module* m, bool isRoot) {
-  auto* sm = static_cast<StatefulModule*>(m);
+  auto* sm = static_cast<StatefulModuleBase*>(m);
   float wall = sm->msPerTick();
   float self = sm->selfMsPerTick();
   int n;
@@ -128,7 +128,7 @@ void Scheduler::tickPeriodic() {
       float ms = winTimings_[i].count > 0
                    ? winTimings_[i].totalUs / (winTimings_[i].count * 1000.0f)
                    : 0.0f;
-      static_cast<StatefulModule*>(modules_[i])->setMsPerTick(ms);
+      static_cast<StatefulModuleBase*>(modules_[i])->setMsPerTick(ms);
       totalMsPerTick += ms;
       winTimings_[i].reset();
     }
@@ -272,7 +272,7 @@ void Scheduler::printHealthReports() const {
         lastHealthReport_[i] = healthScratch_;
       }
     }
-    // Children's reports — StatefulModule::runHealthReport() recurses automatically.
+    // Children's reports — StatefulModuleBase::runHealthReport() recurses automatically.
     modules_[i]->runHealthReport(healthScratch_, sizeof(healthScratch_));
   }
 }

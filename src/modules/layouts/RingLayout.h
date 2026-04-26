@@ -13,7 +13,7 @@
 //   (cx + radius * cos(i * 2pi / ledCount), cy + radius * sin(i * 2pi / ledCount))
 // Multiple LEDs may land on the same virtual cell when ledCount/radius ratio is high;
 // each drives the same virtual pixel independently.
-class RingLayout : public Layout {
+class RingLayout : public StatefulModule<RingLayout, Layout> {
  public:
   RingLayout() = default;
 
@@ -56,7 +56,6 @@ class RingLayout : public Layout {
     }
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "ledCount=%u radius=%u", ledCount_, radius_); }
 

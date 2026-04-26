@@ -24,8 +24,8 @@
 
 // ---- Helpers -----------------------------------------------------------------
 
-// Minimal StatefulModule for testing addControl / setControl / onUpdate.
-class CtrlTestModule : public StatefulModule {
+// Minimal StatefulModuleBase for testing addControl / setControl / onUpdate.
+class CtrlTestModule : public StatefulModuleBase {
  public:
   float speed_ = 1.0f;
   uint8_t level_ = 128;
@@ -56,14 +56,14 @@ class CtrlTestModule : public StatefulModule {
 
 // ---- addControl / controlCount -----------------------------------------------
 
-TEST_CASE("StatefulModule - addControl registers controls correctly") {
+TEST_CASE("StatefulModuleBase - addControl registers controls correctly") {
   CtrlTestModule m;
   m.setup();
 
   CHECK(m.controlCount() == 4);
 }
 
-TEST_CASE("StatefulModule - clearControls resets count") {
+TEST_CASE("StatefulModuleBase - clearControls resets count") {
   CtrlTestModule m;
   m.setup();
   REQUIRE(m.controlCount() == 4);
@@ -73,7 +73,7 @@ TEST_CASE("StatefulModule - clearControls resets count") {
 
 // ---- setControl (float overload) --------------------------------------------
 
-TEST_CASE("StatefulModule - setControl float writes through to field") {
+TEST_CASE("StatefulModuleBase - setControl float writes through to field") {
   CtrlTestModule m;
   m.setup();
 
@@ -81,7 +81,7 @@ TEST_CASE("StatefulModule - setControl float writes through to field") {
   CHECK(m.speed_ == doctest::Approx(7.5f));
 }
 
-TEST_CASE("StatefulModule - setControl uint8 writes through to field") {
+TEST_CASE("StatefulModuleBase - setControl uint8 writes through to field") {
   CtrlTestModule m;
   m.setup();
 
@@ -89,7 +89,7 @@ TEST_CASE("StatefulModule - setControl uint8 writes through to field") {
   CHECK(m.level_ == 200);
 }
 
-TEST_CASE("StatefulModule - setControl uint32 writes through to field") {
+TEST_CASE("StatefulModuleBase - setControl uint32 writes through to field") {
   CtrlTestModule m;
   m.setup();
 
@@ -97,7 +97,7 @@ TEST_CASE("StatefulModule - setControl uint32 writes through to field") {
   CHECK(m.interval_ == 1234u);
 }
 
-TEST_CASE("StatefulModule - setControl bool writes through to field") {
+TEST_CASE("StatefulModuleBase - setControl bool writes through to field") {
   CtrlTestModule m;
   m.setup();
 
@@ -108,7 +108,7 @@ TEST_CASE("StatefulModule - setControl bool writes through to field") {
   CHECK(m.active_ == false);
 }
 
-TEST_CASE("StatefulModule - setControl unknown key is a no-op") {
+TEST_CASE("StatefulModuleBase - setControl unknown key is a no-op") {
   CtrlTestModule m;
   m.setup();
   float before = m.speed_;
@@ -118,7 +118,7 @@ TEST_CASE("StatefulModule - setControl unknown key is a no-op") {
 
 // ---- setControl (JsonVariantConst overload) ----------------------------------
 
-TEST_CASE("StatefulModule - setControl JsonVariant writes through to field") {
+TEST_CASE("StatefulModuleBase - setControl JsonVariant writes through to field") {
   CtrlTestModule m;
   m.setup();
 
@@ -130,7 +130,7 @@ TEST_CASE("StatefulModule - setControl JsonVariant writes through to field") {
 
 // ---- onUpdate ---------------------------------------------------------------
 
-TEST_CASE("StatefulModule - onUpdate is called after setControl") {
+TEST_CASE("StatefulModuleBase - onUpdate is called after setControl") {
   CtrlTestModule m;
   m.setup();
 
@@ -144,7 +144,7 @@ TEST_CASE("StatefulModule - onUpdate is called after setControl") {
   CHECK(strcmp(m.lastUpdatedKey_, "level") == 0);
 }
 
-TEST_CASE("StatefulModule - onUpdate is NOT called for unknown key") {
+TEST_CASE("StatefulModuleBase - onUpdate is NOT called for unknown key") {
   CtrlTestModule m;
   m.setup();
 
@@ -154,7 +154,7 @@ TEST_CASE("StatefulModule - onUpdate is NOT called for unknown key") {
 
 // ---- getSchema ---------------------------------------------------------------
 
-TEST_CASE("StatefulModule - getSchema produces correct JSON structure") {
+TEST_CASE("StatefulModuleBase - getSchema produces correct JSON structure") {
   CtrlTestModule m;
   m.setup();
 
@@ -175,7 +175,7 @@ TEST_CASE("StatefulModule - getSchema produces correct JSON structure") {
   CHECK(controls[0]["value"].as<float>() == doctest::Approx(1.0f));  // default speed_
 }
 
-TEST_CASE("StatefulModule - getSchema reflects current field value after setControl") {
+TEST_CASE("StatefulModuleBase - getSchema reflects current field value after setControl") {
   CtrlTestModule m;
   m.setup();
 

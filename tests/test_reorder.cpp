@@ -263,7 +263,7 @@ TEST_CASE("ModuleManager::reorderChildren - child: parent childCount unchanged")
   mm.setup();
   sched.setup();
 
-  StatefulModule* parent = mm.findById("parent");
+  StatefulModuleBase* parent = mm.findById("parent");
   REQUIRE(parent != nullptr);
   CHECK(parent->childCount() == 3);
 

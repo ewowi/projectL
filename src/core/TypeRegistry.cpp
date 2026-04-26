@@ -9,7 +9,7 @@ TypeRegistry& TypeRegistry::instance() {
 
 void TypeRegistry::registerType(const char* typeName, ModuleFactory factory) { factories_[typeName] = std::move(factory); }
 
-StatefulModule* TypeRegistry::create(const char* typeName) const {
+StatefulModuleBase* TypeRegistry::create(const char* typeName) const {
   auto it = factories_.find(typeName);
   if (it == factories_.end()) {
     printf("[TypeRegistry] unknown type: %s\n", typeName);
@@ -27,7 +27,7 @@ void TypeRegistry::getTypes(std::vector<std::string>& out) const {
 
 void TypeRegistry::getTypesDetailed(JsonArray out) const {
   for (const auto& kv : factories_) {
-    StatefulModule* m = kv.second();
+    StatefulModuleBase* m = kv.second();
     JsonObject obj = out.add<JsonObject>();
     obj["name"] = kv.first.c_str();
     obj["category"] = m->category();

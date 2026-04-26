@@ -12,7 +12,7 @@
 // so effects only need to write the unique half (or quarter / eighth).
 //
 // Matches MoonLight M_MoonLight.h mirror modifier design.
-class MirrorModifier : public ModifierModule {
+class MirrorModifier : public StatefulModule<MirrorModifier, ModifierModule> {
  public:
   const char* name() const override { return "MirrorModifier"; }
 
@@ -38,7 +38,6 @@ class MirrorModifier : public ModifierModule {
     if (mirrorZ_ && p.z >= dims.z) p.z = (uint16_t)(dims.z * 2 - 1 - p.z);
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "mirrorX=%d mirrorY=%d mirrorZ=%d", mirrorX_, mirrorY_, mirrorZ_); }
 
  private:

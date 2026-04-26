@@ -444,11 +444,11 @@ def test1_ripples_pipeline(client: Client, r: R, settle_s: float):
     for id_ in ("driver1", "grid1", "effects1", "ripples1"):
         r.check(id_ in mods, f"{id_} present")
 
-    driver_fps = mods.get("driver1", {}).get("fps", 0)
-    r.check(driver_fps > 0, "driver1 fps > 0", f"fps={driver_fps:.0f}")
+    driver_mpt = mods.get("driver1", {}).get("ms_per_tick", 0)
+    r.check(driver_mpt > 0, "driver1 ms_per_tick > 0", f"ms_per_tick={driver_mpt:.3f}")
 
-    effects_fps = mods.get("effects1", {}).get("fps", 0)
-    r.check(effects_fps > 0, "effects1 fps > 0", f"fps={effects_fps:.0f}")
+    effects_mpt = mods.get("effects1", {}).get("ms_per_tick", 0)
+    r.check(effects_mpt > 0, "effects1 ms_per_tick > 0", f"ms_per_tick={effects_mpt:.3f}")
 
     grid_h = parse_health(mods.get("grid1", {}).get("health", ""))
     r.check(grid_h.get("width")  == 10, "grid1 width=10",  f"got {grid_h.get('width')}")
@@ -477,8 +477,8 @@ def test2_lines_added(client: Client, r: R, settle_s: float):
     r.check("effects2" in mods, "effects2 present")
     r.check("lines1"   in mods, "lines1 present")
 
-    eff2_fps = mods.get("effects2", {}).get("fps", 0)
-    r.check(eff2_fps > 0, "effects2 fps > 0", f"fps={eff2_fps:.0f}")
+    eff2_mpt = mods.get("effects2", {}).get("ms_per_tick", 0)
+    r.check(eff2_mpt > 0, "effects2 ms_per_tick > 0", f"ms_per_tick={eff2_mpt:.3f}")
 
     lines_h = parse_health(mods.get("lines1", {}).get("health", ""))
     r.check("beat" in lines_h, "lines1 running — 'beat' present in health", str(lines_h))
@@ -489,8 +489,8 @@ def test2_lines_added(client: Client, r: R, settle_s: float):
             "ripples1 still running after lines added",
             f"checksum={rip_h.get('checksum', 0)}")
 
-    driver_fps = mods.get("driver1", {}).get("fps", 0)
-    r.check(driver_fps > 0, "driver1 blending two sources, fps > 0", f"fps={driver_fps:.0f}")
+    driver_mpt = mods.get("driver1", {}).get("ms_per_tick", 0)
+    r.check(driver_mpt > 0, "driver1 blending two sources, ms_per_tick > 0", f"ms_per_tick={driver_mpt:.3f}")
 
 
 def test3_resize_grid(client: Client, r: R, settle_s: float):
@@ -518,7 +518,7 @@ def test3_resize_grid(client: Client, r: R, settle_s: float):
             "ripples1 checksum changed (pixel space grew 5×)",
             f"before={cs_before} after={cs_depth}")
 
-    r.check(mods.get("driver1", {}).get("fps", 0) > 0,
+    r.check(mods.get("driver1", {}).get("ms_per_tick", 0) > 0,
             "driver1 running after depth resize")
 
     # ── 2. width 10 → 20 ──────────────────────────────────────────────────────
@@ -538,7 +538,7 @@ def test3_resize_grid(client: Client, r: R, settle_s: float):
             "ripples1 checksum changed (pixel space grew 2×)",
             f"before={cs_depth} after={cs_wide}")
 
-    r.check(mods.get("driver1", {}).get("fps", 0) > 0,
+    r.check(mods.get("driver1", {}).get("ms_per_tick", 0) > 0,
             "driver1 running after width resize")
 
 
@@ -627,7 +627,7 @@ def test4_device_discovery(client: Client, r: R, settle_s: float):
 
 
 def test7_multi_layout(client: Client, r: R, settle_s: float):
-    """Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver fps > 0."""
+    """Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0."""
 
     client.delete_all_modules()
 
@@ -670,11 +670,11 @@ def test7_multi_layout(client: Client, r: R, settle_s: float):
     r.check(drv_h.get("sources") == 0 or drv_h.get("sources", -1) >= 0,
             "driver7 health parseable", str(drv_h))
 
-    driver_fps = mods.get("driver7", {}).get("fps", 0)
-    r.check(driver_fps > 0, "driver7 fps > 0 (pipeline running)", f"fps={driver_fps:.0f}")
+    driver_mpt = mods.get("driver7", {}).get("ms_per_tick", 0)
+    r.check(driver_mpt > 0, "driver7 ms_per_tick > 0 (pipeline running)", f"ms_per_tick={driver_mpt:.3f}")
 
-    eff_fps = mods.get("eff7", {}).get("fps", 0)
-    r.check(eff_fps > 0, "eff7 fps > 0", f"fps={eff_fps:.0f}")
+    eff_mpt = mods.get("eff7", {}).get("ms_per_tick", 0)
+    r.check(eff_mpt > 0, "eff7 ms_per_tick > 0", f"ms_per_tick={eff_mpt:.3f}")
 
     rip_h = parse_health(mods.get("ripples7", {}).get("health", ""))
     r.check(rip_h.get("checksum", 0) != 0,

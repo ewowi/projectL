@@ -24,18 +24,18 @@ TEST_CASE("TypeRegistry - registered types are findable") {
 }
 
 TEST_CASE("TypeRegistry - create returns correct type") {
-  StatefulModule* m = TypeRegistry::instance().create("EffectsLayer");
+  StatefulModuleBase* m = TypeRegistry::instance().create("EffectsLayer");
   REQUIRE(m != nullptr);
   CHECK(strcmp(m->name(), "EffectsLayer") == 0);
   delete m;
 }
 
 TEST_CASE("TypeRegistry - create returns nullptr for unknown type") {
-  StatefulModule* m = TypeRegistry::instance().create("BogusModule");
+  StatefulModuleBase* m = TypeRegistry::instance().create("BogusModule");
   CHECK(m == nullptr);
 }
 
-// ---- StatefulModule setProps ------------------------------------------------
+// ---- StatefulModuleBase setProps ------------------------------------------------
 
 TEST_CASE("EffectsLayer - setProps sets width and height") {
   EffectsLayer layer;
@@ -138,8 +138,8 @@ TEST_CASE("ModuleManager - wires modules correctly (pipeline runs without crash)
 TEST_CASE("ModuleManager - isPermanent returns true") {
   Scheduler sched;
   ModuleManager mm(sched);
-  // ModuleManager is a StatefulModule — cast it and verify permanence.
-  CHECK(static_cast<StatefulModule&>(mm).isPermanent());
+  // ModuleManager is a StatefulModuleBase — cast it and verify permanence.
+  CHECK(static_cast<StatefulModuleBase&>(mm).isPermanent());
 }
 
 TEST_CASE("ModuleManager - addModule happy path") {
@@ -410,10 +410,10 @@ TEST_CASE("ModuleManager - child wired into parent's children_ list") {
   mm.setup();
   sched.setup();
 
-  // root1 is a EffectsLayer (which is a StatefulModule); child1 should
+  // root1 is a EffectsLayer (which is a StatefulModuleBase); child1 should
   // appear in root1's children_ list so runLoop() reaches it.
-  StatefulModule* root = mm.findById("root1");
-  StatefulModule* child = mm.findById("child1");
+  StatefulModuleBase* root = mm.findById("root1");
+  StatefulModuleBase* child = mm.findById("child1");
   REQUIRE(root != nullptr);
   REQUIRE(child != nullptr);
   CHECK(root->childCount() == 1);
@@ -446,7 +446,7 @@ TEST_CASE("ModuleManager - addModule child: added to parent, not Scheduler") {
   CHECK(sched.moduleCount() == schedBefore);  // Scheduler unchanged
   CHECK(mm.ownedCount() == ownedBefore + 1);  // owned_ grew by 1
 
-  StatefulModule* root = mm.findById("root1");
+  StatefulModuleBase* root = mm.findById("root1");
   REQUIRE(root != nullptr);
   CHECK(root->childCount() == 2);  // child1 (from fixture) + child2 (just added)
 
@@ -471,7 +471,7 @@ TEST_CASE("ModuleManager - removeModule child: detached from parent, not Schedul
   CHECK(sched.moduleCount() == schedBefore);  // Scheduler unchanged
   CHECK(mm.ownedCount() == 1);                // only root1 remains
 
-  StatefulModule* root = mm.findById("root1");
+  StatefulModuleBase* root = mm.findById("root1");
   REQUIRE(root != nullptr);
   CHECK(root->childCount() == 0);  // child detached from parent
 
@@ -582,7 +582,7 @@ TEST_CASE("replaceModule - layout child triggers DriverLayer remap") {
   mm.setup();
   sched.setup();
 
-  StatefulModule* driver = mm.findById("c1");
+  StatefulModuleBase* driver = mm.findById("c1");
   REQUIRE(driver != nullptr);
   size_t heapBefore = driver->heapSize();  // GridLayout 4x4 -> physCount=16 -> 48 bytes
   CHECK(heapBefore == 16 * 3);
@@ -622,13 +622,13 @@ TEST_CASE("replaceModule - parent with children re-wires children to new instanc
   mm.setup();
   sched.setup();
 
-  StatefulModule* oldParent = mm.findById("p1");
+  StatefulModuleBase* oldParent = mm.findById("p1");
   REQUIRE(oldParent != nullptr);
 
   bool ok = mm.replaceModule("p1", "EffectsLayer");
   CHECK(ok);
 
-  StatefulModule* newParent = mm.findById("p1");
+  StatefulModuleBase* newParent = mm.findById("p1");
   REQUIRE(newParent != nullptr);
   CHECK(newParent != oldParent);  // new instance
 
@@ -665,14 +665,14 @@ TEST_CASE("replaceModule - unknown type returns false and leaves original intact
   mm.setup();
   sched.setup();
 
-  StatefulModule* before = mm.findById("s1");
+  StatefulModuleBase* before = mm.findById("s1");
   REQUIRE(before != nullptr);
   const char* nameBefore = before->name();
 
   CHECK_FALSE(mm.replaceModule("s1", "NoSuchType"));
 
   // Original module must still be alive and unchanged.
-  StatefulModule* after = mm.findById("s1");
+  StatefulModuleBase* after = mm.findById("s1");
   REQUIRE(after != nullptr);
   CHECK(strcmp(after->name(), nameBefore) == 0);
 

@@ -46,6 +46,7 @@
 | [Sprint 7](#sprint-7) | UI/UX polish, platform hardening, module reorder persistence, frontend split; PSRAM crash hardening (5 production crashes fixed); PreviewModule cleanup; heap+PSRAM display |
 | [Sprint 8](#sprint-8) | Memory and time observability: boot balance sheet, live fragmentation monitoring, per-second CPU accounting with hierarchy, REST/WS exposure |
 | [Sprint 9](#sprint-9) | Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, `TileModifier`, PreviewModule wiring API |
+| [Sprint 10](#sprint-10) | Scenario benchmarking: declarative pipeline scenarios shared by unit tests and live tests; memory and timing measured after each step; stress variants stress-test scalability |
 
 ---
 
@@ -1721,7 +1722,160 @@ All 80 checks green on MM-ESP32 (esp32dev) and MM-70BC (ESP32-S3). PC: 77/77.
 
 ---
 
-## Deferred to Release 6
+## Sprint 10 — Scenario Benchmarking {#sprint-10}
+
+### Scope
+
+**Goal:** define a reusable, declarative scenario format that drives both unit tests (in-process C++ via `ModuleManager`) and live tests (REST calls against a running ESP32 or PC server). After each designated step, memory and timing metrics are captured and stored in a structured log so regressions can be detected by diffing runs.
+
+The sprint delivers: a scenario file schema, a base scenario matching the default pipeline, a set of stress variants (larger grids, more layers, alternate layouts), a Python live runner, a C++ unit test that replays the same scenario files, and a baseline comparison mechanism.
+
+---
+
+**Part A: Scenario file schema.**
+
+Each scenario is a JSON file in `deploy/test/scenarios/`. A scenario is a named, ordered list of steps. Each step is one of three operations:
+
+```json
+{
+  "name": "base-pipeline-16x16",
+  "description": "Default pipeline: AP+STA, SystemStatus, DriverLayer with 16x16 GridLayout, PreviewModule, EffectsLayer with RipplesEffect.",
+  "steps": [
+    { "name": "add-ap",      "op": "add_module",  "id": "ap1",      "type": "WifiAp",              "parent_id": null },
+    { "name": "add-sta",     "op": "add_module",  "id": "sta1",     "type": "WifiSta",             "parent_id": null },
+    { "name": "add-status",  "op": "add_module",  "id": "system1",  "type": "SystemStatusModule",  "parent_id": null },
+    { "name": "add-driver",  "op": "add_module",  "id": "driver1",  "type": "DriverLayer",         "parent_id": null,
+      "measure": true },
+    { "name": "add-grid",    "op": "add_module",  "id": "layout1",  "type": "GridLayout",          "parent_id": "driver1",
+      "props": { "width": 16, "height": 16 } },
+    { "name": "add-preview", "op": "add_module",  "id": "preview1", "type": "PreviewModule",       "parent_id": "driver1" },
+    { "name": "add-effects", "op": "add_module",  "id": "effects1", "type": "EffectsLayer",        "parent_id": null,
+      "inputs": { "driver": "driver1" } },
+    { "name": "add-ripples", "op": "add_module",  "id": "ripples1", "type": "RipplesEffect",       "parent_id": "effects1",
+      "measure": true },
+    { "name": "set-speed",   "op": "set_control", "id": "ripples1", "key": "speed", "value": 2.5,
+      "measure": true }
+  ]
+}
+```
+
+Operations:
+- `add_module`: create a module; fields: `id`, `type`, `parent_id` (null for root), optional `props` (object), optional `inputs` (object).
+- `set_control`: set one control value on an existing module; fields: `id`, `key`, `value`.
+- `set_input`: rewire an input; fields: `id`, `input_key`, `target_id`.
+
+`"measure": true` marks steps where metrics are recorded. Every other step is executed silently (no measurement overhead).
+
+---
+
+**Part B: Base scenario and stress variants.**
+
+`deploy/test/scenarios/base-pipeline.json`: the base scenario above; matches the default pipeline created by `AppSetup`. Provides the reference baseline.
+
+Stress variants (separate files, each starting from a known-good prior state via an `"extends"` key):
+
+| File | Variation | Purpose |
+|------|-----------|---------|
+| `base-pipeline-speed.json` | Set ripples speed to 0.1, 1.0, 5.0, 10.0 | Verify control changes do not affect memory |
+| `base-pipeline-32x32.json` | Grid 16x16 then resize to 32x32 | Pixel buffer reallocation cost |
+| `base-pipeline-64x64.json` | Grid 64x64 from the start | Peak heap pressure on esp32dev |
+| `two-layers.json` | Add a second EffectsLayer with LinesEffect | Per-layer memory cost |
+| `four-layers.json` | Four effect layers, each with a different effect | Scaling: fps vs. layer count |
+| `xmas-tree-3d.json` | Replace GridLayout with XmasTreeLayout | 3D layout memory and projection cost |
+| `multi-modifier.json` | Add MirrorModifier + TileModifier to driver1 | Modifier chain overhead |
+
+The `"extends"` field names a parent scenario whose steps are prepended before this scenario's own steps. This keeps variants small and avoids copy-paste.
+
+---
+
+**Part C: Live scenario runner (`deploy/scenario.py`).**
+
+A new Python script that:
+1. Accepts `--host`, `--port`, `--scenario` (path or name), `--output` (defaults to `deploy/test/scenario-results.json`), and `--compare-baseline` / `--update-baseline` flags.
+2. Reads the scenario JSON (resolving `"extends"` recursively).
+3. For each step: executes the operation via REST (`POST /api/modules`, `POST /api/modules/<id>/controls`, `PATCH /api/modules/<id>`).
+4. After each `"measure": true` step: waits 1.5 seconds for the scheduler to complete at least one 1 s window, then calls `GET /api/system` to collect:
+   - `heap_free_kb`, `heap_used_kb`, `max_alloc_kb`, `heap_frag_pct`
+   - `fps`, per-module `ms_per_tick` from the `modules` array
+   - `psram_free_kb` (if present)
+5. Appends one result entry per measured step to the output file:
+
+```json
+{
+  "run_id": "2026-04-26T14:23:11",
+  "scenario": "base-pipeline-16x16",
+  "device": "MM-ESP32 esp32dev",
+  "firmware": "0.5.9",
+  "steps": [
+    {
+      "step": "add-driver",
+      "heap_free_kb": 172.4,
+      "heap_used_kb": 51.2,
+      "max_alloc_kb": 84.0,
+      "frag_pct": 38,
+      "fps": 720,
+      "modules": { "driver1": 0.12, "effects1": 0.24, "ripples1": 0.18 }
+    }
+  ]
+}
+```
+
+Each run appends to the file (not overwrites), so the file is a cumulative log. All runs for the same scenario are grouped by `run_id`.
+
+`--compare-baseline`: after the run, diff each measured metric against the most recent baseline entry for the same scenario/step/device. Print a table of deltas; exit non-zero if any metric regresses beyond the configured threshold (default: fps down >10%, heap_free_kb down >10 KB, frag_pct up >10 pp).
+
+`--update-baseline`: mark the current run as the new baseline for this scenario/device.
+
+---
+
+**Part D: Unit test scenario integration (`tests/test_scenarios.cpp`).**
+
+A new doctest file that replays scenario files in-process on PC, with no HTTP server involved. The test:
+
+1. Parses each `deploy/test/scenarios/*.json` file using nlohmann/json (already available on PC via CMake).
+2. For `add_module` steps: calls `ModuleManager::addModule(type, id, props, inputs, parent_id)` directly.
+3. For `set_control` steps: calls `ModuleManager::setModuleControl(id, key, value)`.
+4. Runs `scheduler.loop()` for 200 ticks to warm up timing.
+5. After each `"measure": true` step: records `scheduler.timingFor(module)->msPerTick()` for each root module and `StatefulModuleBase::selfMsPerTick()` for each child.
+6. Asserts that the pipeline built without error (all modules exist, `healthReport()` returns non-empty for each) and that timing stays within optional `"bounds"` defined per step in the scenario file.
+
+PC heap stats (`pal::free_heap_kb()`) return 0, so memory assertions are skipped. Timing bounds can be defined per-step:
+
+```json
+{ "name": "add-ripples", "op": "add_module", ..., "measure": true,
+  "bounds": { "fps": { "min": 1000 } } }
+```
+
+If `"bounds"` is absent the step is recorded without assertion. This keeps the unit test focused on structural correctness (pipeline builds, modules run without crash) rather than absolute performance figures that differ by platform.
+
+The test reports a timing table for each scenario to stdout so CI logs show the measured values even when all assertions pass.
+
+---
+
+**Part E: Scenario output in CI and the live suite.**
+
+- `deploy/unittest.py` already runs the doctest binary; `test_scenarios.cpp` is compiled in automatically.
+- `deploy/live_suite.py` is extended with a `run_scenario(name, host)` helper that delegates to `scenario.py`. The full scenario suite is run as an optional step after the existing live tests; it is non-blocking in CI (no CI hardware), but flagged as a manual step in `deploy/all.py`.
+- The cumulative `deploy/test/scenario-results.json` is gitignored (device-specific measurements); the baseline file `deploy/test/scenario-baseline.json` is committed.
+
+---
+
+### Definition of Done
+
+- `deploy/test/scenarios/base-pipeline.json` and all stress variant files exist and parse without error.
+- `deploy/scenario.py --scenario base-pipeline --host <device>` runs end-to-end against a live ESP32 and PC, producing a result entry in `scenario-results.json`.
+- `deploy/scenario.py --compare-baseline` exits 0 on a re-run of the same scenario with the same firmware (no phantom regressions).
+- `tests/test_scenarios.cpp` replays all scenario files in-process; all pipelines build without crash or assertion failure.
+- At least one `"bounds"` check is exercised in the unit tests for the base pipeline (fps > 1000 on PC at 16x16).
+- Stress scenario `base-pipeline-32x32.json` runs live on esp32dev; heap delta vs. 16x16 baseline is documented in the sprint Result.
+- `base-pipeline-xmas-tree-3d.json` runs live; 3D layout memory footprint measured.
+- All Sprint 1-9 unit tests still green (354+ passing).
+
+**Complexity estimate: Medium (3-5 days).** The scenario runner and unit test integration are the main work; the schema and file authoring are mechanical once the runner is working.
+
+---
+
+
 
 These sprints were originally scoped for Release 5 but deferred so Release 5 can focus on the virtual/physical pipeline. Full scope text is preserved in git history of this file (see commit moving them out) and summarised here:
 

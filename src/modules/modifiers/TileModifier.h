@@ -11,7 +11,7 @@
 // (many physical pixels, fewer effect pixels via reflection); Tile also produces
 // fewer effect pixels but fills the region by simple repetition rather than fold.
 // Always static — bakes into PhysMap at setup; no per-frame cost.
-class TileModifier : public ModifierModule {
+class TileModifier : public StatefulModule<TileModifier, ModifierModule> {
  public:
   const char* name() const override { return "TileModifier"; }
 
@@ -38,7 +38,6 @@ class TileModifier : public ModifierModule {
     if (repeatsZ_ > 1) p.z = p.z % dims.z;
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   void healthReport(char* buf, size_t len) const override {
     snprintf(buf, len, "repeatsX=%u repeatsY=%u repeatsZ=%u", repeatsX_, repeatsY_, repeatsZ_);
   }

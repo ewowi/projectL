@@ -21,17 +21,17 @@
 // pixelSnapshot() in ModuleManager scans for PreviewModule by name, so this is the
 // sole pixel snapshot source — no other module needs to implement snapshot().
 // See docs/modules/preview-module.md.
-class PreviewModule : public StatefulModule {
+class PreviewModule : public StatefulModule<PreviewModule> {
  public:
   PreviewModule() = default;
 
   // Direct constructor for tests.
-  explicit PreviewModule(StatefulModule* source) : source_(source) {}
+  explicit PreviewModule(StatefulModuleBase* source) : source_(source) {}
 
   ~PreviewModule() override { _freeSnap(); }
 
   void setInput(const char* key, Module* m) override {
-    if (strcmp(key, "source") == 0) source_ = static_cast<StatefulModule*>(m);
+    if (strcmp(key, "source") == 0) source_ = static_cast<StatefulModuleBase*>(m);
   }
 
   const char* name() const override { return "PreviewModule"; }
@@ -134,7 +134,6 @@ class PreviewModule : public StatefulModule {
   uint32_t lastChecksum() const { return lastChecksum_; }
   uint32_t counter() const { return counter_; }
 
-  size_t classSize() const override { return sizeof(*this); }
   size_t heapSize() const override { return snapBufLen_; }
   size_t psramSize() const override { return pal::total_psram_kb() > 0 ? snapBufLen_ : 0; }
 
@@ -152,7 +151,7 @@ class PreviewModule : public StatefulModule {
     snapBufLen_ = 0;
   }
 
-  StatefulModule* source_ = nullptr;
+  StatefulModuleBase* source_ = nullptr;
   uint32_t counter_ = 0;
   uint32_t lastChecksum_ = 0;
   uint16_t lastSW_ = 0;

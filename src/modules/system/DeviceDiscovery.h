@@ -25,7 +25,7 @@
 #include "modules/system/Network.h"
 #include "pal/Pal.h"
 
-class DeviceDiscoveryModule : public StatefulModule {
+class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
   static constexpr uint16_t DISCOVERY_PORT = 23452;
   static constexpr int MAX_DEVICES = 8;
 
@@ -87,7 +87,6 @@ class DeviceDiscoveryModule : public StatefulModule {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "devices=%d port=%d", countActive_(), DISCOVERY_PORT); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   NetworkModule* network_ = nullptr;

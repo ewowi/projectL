@@ -18,7 +18,7 @@
 //
 // speed:    uint8_t 0–99  — animation speed (0 = stopped, 99 = fast).
 // interval: uint8_t 1–254 — wavefront spacing (low = tight, high = wide).
-class RipplesEffectModule : public StatefulModule {
+class RipplesEffectModule : public StatefulModule<RipplesEffectModule> {
  public:
   RipplesEffectModule() : layer_(nullptr), speed_(50), interval_(128) {}
 
@@ -74,7 +74,6 @@ class RipplesEffectModule : public StatefulModule {
 
   void teardown() override { LOG_SETUP("[RipplesEffect] teardown\n"); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

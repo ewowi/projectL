@@ -14,7 +14,7 @@
 //
 // The mapping table is rebuilt in setup() and whenever a control changes.
 // Callers (Art-NET drivers, LED drivers) read it via requestMappings() / mappingCount().
-class GridLayout : public Layout {
+class GridLayout : public StatefulModule<GridLayout, Layout> {
  public:
   GridLayout() = default;
 
@@ -80,7 +80,6 @@ class GridLayout : public Layout {
   const uint32_t* requestMappings() const { return mappings_; }
   uint32_t mappingCount() const { return mappingCount_; }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "width=%u height=%u depth=%u serpentine=%d", width_, height_, depth_, (int)serpentine_); }
 

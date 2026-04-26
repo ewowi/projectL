@@ -16,7 +16,7 @@
 //
 // scale: uint8_t 1-32 — spatial frequency (higher = finer detail).
 // speed: uint8_t 0-255 — animation speed (0 = frozen).
-class NoiseEffect2D : public StatefulModule {
+class NoiseEffect2D : public StatefulModule<NoiseEffect2D> {
  public:
   NoiseEffect2D() : layer_(nullptr), scale_(4), speed_(50) {}
 
@@ -56,7 +56,6 @@ class NoiseEffect2D : public StatefulModule {
 
   void teardown() override { LOG_SETUP("[NoiseEffect2D] teardown\n"); }
 
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

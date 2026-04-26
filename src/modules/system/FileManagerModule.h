@@ -14,7 +14,7 @@
 //
 // A "delete_result" display shows the outcome of the last delete attempt.
 
-class FileManagerModule : public StatefulModule {
+class FileManagerModule : public StatefulModule<FileManagerModule> {
  public:
   const char* name() const override { return "FileManager"; }
 
@@ -68,7 +68,6 @@ class FileManagerModule : public StatefulModule {
     snprintf(buf, len, "state_dir=%s file_count=%d", pal::state_dir(), count);
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   char fileList_[2048] = {};

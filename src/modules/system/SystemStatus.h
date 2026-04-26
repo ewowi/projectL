@@ -20,7 +20,7 @@
 //
 // See docs/modules/system-info-module.md and docs/development/release-02.md.
 
-class SystemStatusModule : public StatefulModule {
+class SystemStatusModule : public StatefulModule<SystemStatusModule> {
  public:
   const char* name() const override { return "SystemStatus"; }
 
@@ -37,37 +37,31 @@ class SystemStatusModule : public StatefulModule {
     pal::chip_model(chipModel_, sizeof(chipModel_));
     pal::mac_address(macAddress_, sizeof(macAddress_));
 
-    addControl(fps_, "fps", "display", 0.0f, 2000000.0f);
-    addControl(uptimeSec_, "uptime_s", "display", 0.0f, 2000000.0f);
-    addControl(heapFreeKb_, "heap_free_kb", "display", 0.0f, 524288.0f);
-    addControl(heapMinKb_, "heap_min_kb", "display", 0.0f, 524288.0f);
-    addControl(maxAllocKb_, "max_alloc_kb", "display", 0.0f, 524288.0f);
-    addControl(fragPct_, "heap_frag_pct", "display", 0.0f, 100.0f);
-    addControl(coreTemp_, "core_temp", "display", -40.0f, 125.0f);
+    float heapMax  = totalHeapKb_;
+    float fsMax    = totalFsKb_;
 
-    float sketchKb = pal::sketch_kb();
-    float freeSketchKb = pal::free_sketch_kb();
-    float heapMax = totalHeapKb_ > 0 ? totalHeapKb_ : 520.0f;
-    float flashMax = (sketchKb + freeSketchKb) > 0 ? (sketchKb + freeSketchKb) : 1024.0f;
-    float psramMax = totalPsramKb_ > 0 ? totalPsramKb_ : 8192.0f;
-    float fsMax = totalFsKb_ > 0 ? totalFsKb_ : 8192.0f;
+    addControl(uptimeSec_, "uptime_s", "display", 0.0f, 2000000.0f);
+    addControl(fps_, "fps", "display", 0.0f, 2000000.0f);
+    
     addControl(heapUsedKb_, "heap_used_kb", "progress", 0.0f, heapMax);
-    addControl(sketchKb, "sketch_used_kb", "progress", 0.0f, flashMax);
-    addControl(psramUsedKb_, "psram_used_kb", "progress", 0.0f, psramMax);
-    addControl(totalPsramKb_, "total_psram_kb", "display", 0.0f, psramMax);
-    addControl(psramFreeKb_, "psram_free_kb", "display", 0.0f, psramMax);
+    addControl(heapFreeKb_, "heap_free_kb", "display", 0.0f, 524288.0f);
+    addControl(maxAllocUsedKb_, "max_alloc_used_kb", "progress", 0.0f, heapMax);
+    addControl(heapMinKb_, "heap_min_kb", "display", 0.0f, 524288.0f);
+    addControl(maxAllocKb_, "max_alloc_kb", "display", 0.0f, heapMax);
+    addControl(fragPct_, "heap_frag_pct", "display", 0.0f, 100.0f);
+    if (totalPsramKb_ > 0) {
+      addControl(psramUsedKb_, "psram_used_kb", "progress", 0.0f, totalPsramKb_);
+      addControl(totalPsramKb_, "total_psram_kb", "display", 0.0f, totalPsramKb_);
+      addControl(psramFreeKb_, "psram_free_kb", "display", 0.0f, totalPsramKb_);
+    }
+
     addControl(fsUsedKb_, "fs_used_kb", "progress", 0.0f, fsMax);
-    addControl(totalFsKb_, "total_fs_kb", "display", 0.0f, fsMax);
     addControl(fsFreeKb_, "fs_free_kb", "display", 0.0f, fsMax);
 
-    addControl(pal::cpu_freq_mhz(), "cpu_freq_mhz", "display", 0.0f, 1000.0f);
-    addControl(pal::cpu_cores(), "cpu_cores", "display", 0.0f, 8.0f);
-    addControl(totalHeapKb_, "total_heap_kb", "display", 0.0f, 524288.0f);
-    addControl(pal::flash_size_mb(), "flash_size_mb", "display", 0.0f, 256.0f);
-    addControl(pal::flash_speed_mhz(), "flash_speed_mhz", "display", 0.0f, 160.0f);
-    addControl(sketchKb, "sketch_kb", "display", 0.0f, 65536.0f);
-    addControl(freeSketchKb, "free_sketch_kb", "display", 0.0f, 65536.0f);
+    addControl(coreTemp_, "core_temp", "display", -40.0f, 125.0f);
     addControl(pal::reset_reason_str(), "reset_reason", "display");
+
+    addControl(pal::sketch_kb(), "firmware_kb", "progress", 0.0f, pal::sketch_partition_kb());
 
     addControl(APP_VERSION, "firmware_version", "display");
 #ifdef BUILD_DATE
@@ -80,10 +74,17 @@ class SystemStatusModule : public StatefulModule {
 #else
     addControl(__TIME__, "build_time", "display");
 #endif
+    addControl(pal::platform_version(), "platform_version", "display");
     addControl(pal::sdk_version(), "sdk_version", "display");
+
+    addControl(pal::cpu_freq_mhz(), "cpu_freq_mhz", "display", 0.0f, 1000.0f);
+    addControl(pal::cpu_cores(), "cpu_cores", "display", 0.0f, 8.0f);
+
     addControl(chipModel_, "chip_model", "display");
     addControl(macAddress_, "mac_address", "display");
-    addControl(pal::platform_version(), "platform_version", "display");
+
+    addControl(pal::flash_size_mb(), "flash_size_mb", "display", 0.0f, 256.0f);
+    addControl(pal::flash_speed_mhz(), "flash_speed_mhz", "display", 0.0f, 160.0f);
 
     LOG_SETUP("[SystemStatus] setup\n");
   }
@@ -104,6 +105,7 @@ class SystemStatusModule : public StatefulModule {
 
     heapFreeKb_ = pal::free_heap_kb();
     maxAllocKb_ = pal::max_alloc_kb();
+    maxAllocUsedKb_ = (totalHeapKb_ > 0.0f ? totalHeapKb_ : heapFreeKb_) - maxAllocKb_;
     heapMinKb_ = pal::heap_min_kb();
     fragPct_ = heapFreeKb_ > 0 ? 100.0f - maxAllocKb_ * 100.0f / heapFreeKb_ : 0.0f;
     coreTemp_ = pal::core_temp();
@@ -158,7 +160,6 @@ class SystemStatusModule : public StatefulModule {
     out["is_crash"] = pal::is_crash_reset();
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   float fps_ = 0.0f;
@@ -166,6 +167,7 @@ class SystemStatusModule : public StatefulModule {
   float heapFreeKb_ = 0.0f;
   float heapMinKb_ = 0.0f;
   float maxAllocKb_ = 0.0f;
+  float maxAllocUsedKb_ = 0.0f;
   float fragPct_ = 0.0f;
   float coreTemp_ = 0.0f;
   float heapUsedKb_ = 0.0f;

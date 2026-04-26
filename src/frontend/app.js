@@ -295,7 +295,7 @@ function handleStateUpdate(state) {
 
         if (entry.timing) {
             timingCache[entry.id] = entry.timing;
-            displayTiming(entry.id, entry.timing);
+            displayTiming(entry.id, timingCache[entry.id]);
         }
         if (entry.controls) {
             for (const [key, value] of Object.entries(entry.controls)) {
@@ -349,7 +349,7 @@ const dragTs = {};
 const TIMING_MODE_KEY = 'pmm_timing_mode';
 let timingMode = localStorage.getItem(TIMING_MODE_KEY) || 'fps';
 const TIMING_MODES = ['fps', 'ms'];
-const timingCache = {};  // id → {fps, avgMs}
+const timingCache = {};  // id → {ms_per_tick, self_ms_per_tick}
 
 function fmtMs(ms) {
     return ms < 1 ? (ms * 1000).toFixed(1) + 'µs' : ms.toFixed(2) + 'ms';
@@ -358,13 +358,14 @@ function fmtMs(ms) {
 function displayTiming(id, t) {
     const el = document.getElementById('fps-' + id);
     if (!el) return;
-    if (t.fps > 10000) { el.textContent = '—'; return; }
+    const ms = t.ms_per_tick;
+    if (!ms) { el.textContent = '—'; return; }
     if (timingMode === 'fps') {
-        const fps = t.fps;
+        const fps = 1000 / ms;
         el.textContent = fps >= 1e3 ? (fps / 1e3).toFixed(1) + 'K fps'
                        : fps.toFixed(0) + ' fps';
     } else {
-        el.textContent = fmtMs(t.avgMs);
+        el.textContent = fmtMs(ms);
     }
 }
 

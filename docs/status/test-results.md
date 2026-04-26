@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**354 total | 354 passed | 0 failed** — *2026-04-26 17:16*
+**355 total | 355 passed | 0 failed** — *2026-04-26 20:51*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 277 | actual module behavior: output, state, counts |
+| `behavioral` | 278 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -29,18 +29,18 @@
 
 ✅ **26/26 passed** — `test_controls_and_kv.cpp`
 
-- ✅ `behavioral` StatefulModule - addControl registers controls correctly
-- ✅ `behavioral` StatefulModule - clearControls resets count
-- ✅ `behavioral` StatefulModule - setControl float writes through to field
-- ✅ `behavioral` StatefulModule - setControl uint8 writes through to field
-- ✅ `behavioral` StatefulModule - setControl uint32 writes through to field
-- ✅ `behavioral` StatefulModule - setControl bool writes through to field
-- ✅ `behavioral` StatefulModule - setControl unknown key is a no-op
-- ✅ `behavioral` StatefulModule - setControl JsonVariant writes through to field
-- ✅ `behavioral` StatefulModule - onUpdate is called after setControl
-- ✅ `behavioral` StatefulModule - onUpdate is NOT called for unknown key
-- ✅ `format` StatefulModule - getSchema produces correct JSON structure
-- ✅ `format` StatefulModule - getSchema reflects current field value after setControl
+- ✅ `behavioral` StatefulModuleBase - addControl registers controls correctly
+- ✅ `behavioral` StatefulModuleBase - clearControls resets count
+- ✅ `behavioral` StatefulModuleBase - setControl float writes through to field
+- ✅ `behavioral` StatefulModuleBase - setControl uint8 writes through to field
+- ✅ `behavioral` StatefulModuleBase - setControl uint32 writes through to field
+- ✅ `behavioral` StatefulModuleBase - setControl bool writes through to field
+- ✅ `behavioral` StatefulModuleBase - setControl unknown key is a no-op
+- ✅ `behavioral` StatefulModuleBase - setControl JsonVariant writes through to field
+- ✅ `behavioral` StatefulModuleBase - onUpdate is called after setControl
+- ✅ `behavioral` StatefulModuleBase - onUpdate is NOT called for unknown key
+- ✅ `format` StatefulModuleBase - getSchema produces correct JSON structure
+- ✅ `format` StatefulModuleBase - getSchema reflects current field value after setControl
 - ✅ `format` SineEffectModule - getSchema exposes frequency and amplitude
 - ✅ `behavioral` SineEffectModule - setControl updates live frequency
 - ✅ `format` PreviewModule - getSchema has only enabled control
@@ -160,13 +160,13 @@
 - ✅ `behavioral` DriverLayer preferredCore returns 1
 - ✅ `format` DriverLayer healthReport contains expected fields
 - ✅ `format` DriverLayer healthReport reports source count
-- ✅ `behavioral` StatefulModule timing_ accumulates self loop() time
-- ✅ `behavioral` StatefulModule parent self-timing excludes child time
-- ✅ `behavioral` StatefulModule timing resets on runSetup
+- ✅ `behavioral` StatefulModuleBase timing_ accumulates self loop() time
+- ✅ `behavioral` StatefulModuleBase parent self-timing excludes child time
+- ✅ `behavioral` StatefulModuleBase timing resets on runSetup
 
 ## test_layouts.cpp
 
-✅ **17/17 passed** — `test_layouts.cpp`
+✅ **18/18 passed** — `test_layouts.cpp`
 
 - ✅ `behavioral` RingLayout - extent is (2*radius+1) squared by 1
 - ✅ `behavioral` RingLayout - physCount matches ledCount
@@ -176,12 +176,13 @@
 - ✅ `behavioral` WheelLayout - physCount equals spokes x ledsPerSpoke
 - ✅ `behavioral` WheelLayout - spoke 0 innermost LED is one step right of centre
 - ✅ `behavioral` WheelLayout - spoke 0 outermost LED is 15 steps right of centre
-- ✅ `behavioral` XmasTreeLayout - extent is (2h-1) x h x 1
-- ✅ `behavioral` XmasTreeLayout - physCount equals height squared
-- ✅ `behavioral` XmasTreeLayout - apex LED (row 0) maps to top-centre of virtual grid
-- ✅ `behavioral` XmasTreeLayout - row 1 maps to three consecutive cells centred in row
-- ✅ `behavioral` XmasTreeLayout - bottom row spans full virtual width
-- ✅ `behavioral` XmasTreeLayout - all virtual indices within grid bounds
+- ✅ `behavioral` XmasTreeLayout - extent is (2h-1) x h x (2h-1)
+- ✅ `behavioral` XmasTreeLayout - depth equals width (square footprint)
+- ✅ `behavioral` XmasTreeLayout - physCount equals strings * ledsPerString
+- ✅ `behavioral` XmasTreeLayout - first LED maps to bottom layer (y=0)
+- ✅ `behavioral` XmasTreeLayout - last LED maps to tip at centre top (y=height-1, x=cx, z=cz)
+- ✅ `behavioral` XmasTreeLayout - all virtual indices within 3D grid bounds
+- ✅ `behavioral` XmasTreeLayout - two strings produce double the LED count
 - ✅ `behavioral` Multi-layout: two offset GridLayouts produce union bounding box
 - ✅ `behavioral` Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region
 - ✅ `behavioral` Multi-layout: physMap covers entire union canvas without gaps

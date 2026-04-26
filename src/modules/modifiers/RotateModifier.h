@@ -20,7 +20,7 @@
 //
 // Trig is computed once per (dims, effective-angle) combination and cached in
 // mutable members, so modifyXYZ never recomputes cosf/sinf per pixel.
-class RotateModifier : public ModifierModule {
+class RotateModifier : public StatefulModule<RotateModifier, ModifierModule> {
  public:
   const char* name() const override { return "RotateModifier"; }
 
@@ -76,7 +76,6 @@ class RotateModifier : public ModifierModule {
     p.y = (uint16_t)ny;
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "angle=%.1f speed=%.1f tick=%u", angle_, speed_, tick_); }
 
  private:

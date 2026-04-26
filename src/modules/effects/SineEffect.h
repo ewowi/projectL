@@ -19,7 +19,7 @@
 // frequency: uint8_t 1–20 (integer slider).
 // amplitude: uint8_t 0–255 (DMX-aligned; 255 = full, 0 = black).
 // See docs/modules/sine-effect-module.md.
-class SineEffectModule : public StatefulModule {
+class SineEffectModule : public StatefulModule<SineEffectModule> {
  public:
   SineEffectModule() : layer_(nullptr), frequency_(1), amplitude_(255) {}
 
@@ -67,7 +67,6 @@ class SineEffectModule : public StatefulModule {
 
   uint8_t frequency() const { return frequency_; }
   uint8_t amplitude() const { return amplitude_; }
-  size_t classSize() const override { return sizeof(*this); }
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

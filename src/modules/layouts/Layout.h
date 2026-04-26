@@ -9,7 +9,7 @@
 // DriverLayer's shared virtual canvas. DriverLayer calls extent() and
 // buildPhysMap() in onChildrenReady() to compose the union bounding box and
 // concatenated PhysMap from all Layout children. Neither is on the hot path.
-class Layout : public StatefulModule {
+class Layout : public StatefulModuleBase {
  public:
   const char* category() const override { return "layout"; }
 

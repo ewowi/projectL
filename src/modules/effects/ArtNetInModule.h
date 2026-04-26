@@ -18,7 +18,7 @@
 //
 // Wiring: setInput("layer", effectsLayer)
 // Category: "effect" — child of EffectsLayer in the module hierarchy.
-class ArtNetInModule : public StatefulModule {
+class ArtNetInModule : public StatefulModule<ArtNetInModule> {
  public:
   ArtNetInModule() : layer_(nullptr), universe_start_(0), handle_(-1) {}
 
@@ -38,7 +38,7 @@ class ArtNetInModule : public StatefulModule {
   }
 
   void loop() override {
-    if (!layer_ || !enabled_ || handle_ < 0) return;  // enabled_ from StatefulModule
+    if (!layer_ || !enabled_ || handle_ < 0) return;  // enabled_ from StatefulModuleBase
 
     const uint16_t w = layer_->width();
     const uint16_t h = layer_->height();
@@ -95,7 +95,6 @@ class ArtNetInModule : public StatefulModule {
     LOG_SETUP("[ArtNetIn] teardown packets_rx=%u\n", packets_rx_);
   }
 
-  size_t classSize() const override { return sizeof(*this); }
   uint32_t packetsRx() const { return packets_rx_; }
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "universe_start=%u packets_rx=%u handle=%d", universe_start_, packets_rx_, handle_); }

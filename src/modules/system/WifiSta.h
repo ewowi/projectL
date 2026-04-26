@@ -18,7 +18,7 @@
 #include "core/StatefulModule.h"
 #include "pal/Pal.h"
 
-class WifiStaModule : public StatefulModule {
+class WifiStaModule : public StatefulModule<WifiStaModule> {
  public:
   const char* name() const override { return "WifiSta"; }
   const char* category() const override { return "network"; }
@@ -67,7 +67,6 @@ class WifiStaModule : public StatefulModule {
       snprintf(buf, len, "sta=%s ssid=%s pwr=%.1f", status_, ssid_, pal::wifi_tx_power_dbm());
   }
 
-  size_t classSize() const override { return sizeof(*this); }
 
  private:
   char ssid_[32] = {};

@@ -14,7 +14,7 @@
 #include "pal/Pal.h"
 
 // ---------------------------------------------------------------------------
-// Constructor / StatefulModule setup
+// Constructor / StatefulModuleBase setup
 // ---------------------------------------------------------------------------
 
 ModuleManager::ModuleManager(Scheduler& scheduler) : scheduler_(scheduler) {}
@@ -90,7 +90,7 @@ void ModuleManager::teardown() {
 }
 
 // ---------------------------------------------------------------------------
-// StatefulModule: save / load module list
+// StatefulModuleBase: save / load module list
 // ---------------------------------------------------------------------------
 
 void ModuleManager::saveState(JsonObject state) const {
@@ -117,7 +117,7 @@ void ModuleManager::saveState(JsonObject state) const {
 void ModuleManager::loadState(JsonObjectConst /*state*/) {
   // Module list loading is handled in setup() to ensure the scheduler and
   // filesystem are fully initialised before modules are instantiated.
-  // This override exists to satisfy the StatefulModule interface.
+  // This override exists to satisfy the StatefulModuleBase interface.
 }
 
 void ModuleManager::healthReport(char* buf, size_t len) const { snprintf(buf, len, "modules=%u", (unsigned)owned_.size()); }
@@ -145,15 +145,8 @@ void ModuleManager::getSystemModulesJson(JsonArray out) const {
     JsonObject obj = out.add<JsonObject>();
     obj["id"] = entry.id;
     obj["type"] = entry.type;
-    const ModuleTiming* schT = scheduler_.timingFor(entry.module.get());
-    const ModuleTiming& selfT = entry.module->timing();
-    const ModuleTiming* t = schT ? schT : (selfT.count > 0 ? &selfT : nullptr);
-    if (t) {
-      obj["fps"] = t->fps();
-      obj["avg_ms"] = t->avgMs();
-      obj["min_ms"] = t->minMs();
-      obj["max_ms"] = t->maxMs();
-    }
+    obj["ms_per_tick"]      = entry.module->msPerTick();
+    obj["self_ms_per_tick"] = entry.module->selfMsPerTick();
     entry.module->healthReport(buf, sizeof(buf));
     obj["health"] = buf;
   }
@@ -235,7 +228,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
       continue;
     }
 
-    StatefulModule* m = TypeRegistry::instance().create(type);
+    StatefulModuleBase* m = TypeRegistry::instance().create(type);
     if (!m) continue;
 
     if (obj["props"].is<JsonObjectConst>()) m->setProps(obj["props"].as<JsonObjectConst>());
@@ -247,7 +240,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
     serializeJson(obj["props"], propsJson);
     serializeJson(obj["inputs"], inputsJson);
 
-    owned_.push_back({std::string(id), std::string(type), std::unique_ptr<StatefulModule>(m), core, propsJson, inputsJson, parentId});
+    owned_.push_back({std::string(id), std::string(type), std::unique_ptr<StatefulModuleBase>(m), core, propsJson, inputsJson, parentId});
   }
 
   // Pass 2: resolve input wiring.
@@ -259,7 +252,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
       for (JsonPairConst kv : obj["inputs"].as<JsonObjectConst>()) {
         const char* key = kv.key().c_str();
         const char* sourceId = kv.value() | "";
-        StatefulModule* src = findById(sourceId);
+        StatefulModuleBase* src = findById(sourceId);
         if (src)
           entry.module->setInput(key, src);
         else
@@ -277,7 +270,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
     if (hasInputs) continue;
 
     if (!entry.parentId.empty()) {
-      StatefulModule* parent = findById(entry.parentId);
+      StatefulModuleBase* parent = findById(entry.parentId);
       if (parent) {
         entry.module->setInput("layer", parent);
         entry.module->setInput("source", parent);
@@ -323,7 +316,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
   for (size_t i = prevSize; i < owned_.size(); ++i) {
     auto& entry = owned_[i];
     if (entry.parentId.empty()) continue;
-    StatefulModule* parent = findById(entry.parentId);
+    StatefulModuleBase* parent = findById(entry.parentId);
     if (parent)
       parent->addChild(entry.module.get());
     else
@@ -432,7 +425,7 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
     }
   }
 
-  StatefulModule* m = TypeRegistry::instance().create(type);
+  StatefulModuleBase* m = TypeRegistry::instance().create(type);
   if (!m) return false;  // TypeRegistry already logged the error
 
   if (props) m->setProps(props);
@@ -443,7 +436,7 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
     for (JsonPairConst kv : inputs) {
       const char* key = kv.key().c_str();
       const char* sourceId = kv.value() | "";
-      StatefulModule* src = findById(sourceId);
+      StatefulModuleBase* src = findById(sourceId);
       if (src)
         m->setInput(key, src);
       else
@@ -455,7 +448,7 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
     // Each module ignores keys it doesn't handle, so calling both is safe.
     if (parentId && parentId[0]) {
       std::lock_guard<std::mutex> lk(controlMutex_);
-      StatefulModule* parent = findById(parentId);
+      StatefulModuleBase* parent = findById(parentId);
       if (parent) {
         m->setInput("layer", parent);
         m->setInput("source", parent);
@@ -502,7 +495,7 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
     // Child module: attach to parent; parent's runLoop() drives it each tick.
     // Do NOT add to the Scheduler — that would double-execute it.
     std::lock_guard<std::mutex> lk(controlMutex_);
-    StatefulModule* parent = findById(parentId);
+    StatefulModuleBase* parent = findById(parentId);
     if (parent) {
       parent->addChild(m);
       parent->onChildrenReady();  // let parent react to new child (e.g. DriverLayer resizes from Layout)
@@ -517,7 +510,7 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
 
   {
     std::lock_guard<std::mutex> lk(controlMutex_);
-    owned_.push_back({std::string(id), std::string(type), std::unique_ptr<StatefulModule>(m), core, propsJson, inputsJson, std::string(parentId ? parentId : "")});
+    owned_.push_back({std::string(id), std::string(type), std::unique_ptr<StatefulModuleBase>(m), core, propsJson, inputsJson, std::string(parentId ? parentId : "")});
     moduleCount_ = (uint32_t)owned_.size();
   }
 
@@ -550,7 +543,7 @@ RemoveResult ModuleManager::removeModule(const char* id) {
       }
     }
 
-    StatefulModule* m = owned_[i].module.get();
+    StatefulModuleBase* m = owned_[i].module.get();
     const std::string pid = owned_[i].parentId;
 
     // runTeardown() instead of teardown(): recursively tears down children
@@ -559,7 +552,7 @@ RemoveResult ModuleManager::removeModule(const char* id) {
 
     if (!pid.empty()) {
       // Child module: detach from parent's children_ list.
-      StatefulModule* parent = findById(pid);
+      StatefulModuleBase* parent = findById(pid);
       if (parent) parent->removeChild(m);
     } else {
       scheduler_.remove(m);  // safe: schedulerMutex_ held, loop() is blocked
@@ -594,12 +587,12 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
   auto& entry = owned_[idx];
   if (entry.module->isPermanent()) return false;
 
-  StatefulModule* oldModule = entry.module.get();
+  StatefulModuleBase* oldModule = entry.module.get();
   const std::string parentId = entry.parentId;
   const uint8_t core = entry.core;
 
   // Create new module first — bail before any teardown if type is unknown.
-  StatefulModule* newModule = TypeRegistry::instance().create(newType);
+  StatefulModuleBase* newModule = TypeRegistry::instance().create(newType);
   if (!newModule) return false;
 
   // Tear down old module's own resources only (not children — they stay alive).
@@ -607,7 +600,7 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
 
   // Detach old module from its parent or the scheduler.
   if (!parentId.empty()) {
-    StatefulModule* parent = findById(parentId);
+    StatefulModuleBase* parent = findById(parentId);
     if (parent) parent->removeChild(oldModule);
   } else {
     scheduler_.remove(oldModule);
@@ -615,7 +608,7 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
 
   // Wire new module's inputs using the same conventions as addModule().
   if (!parentId.empty()) {
-    StatefulModule* parent = findById(parentId);
+    StatefulModuleBase* parent = findById(parentId);
     if (parent) {
       newModule->setInput("layer", parent);
       newModule->setInput("source", parent);
@@ -638,7 +631,7 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
   // Re-wire and re-attach children to the new module, then run the full subtree setup.
   for (const auto& e : owned_) {
     if (e.parentId != std::string(id)) continue;
-    StatefulModule* child = e.module.get();
+    StatefulModuleBase* child = e.module.get();
     child->setInput("layer", newModule);
     child->setInput("source", newModule);
     newModule->addChild(child);
@@ -648,7 +641,7 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
 
   // Attach new module to its parent or the scheduler.
   if (!parentId.empty()) {
-    StatefulModule* parent = findById(parentId);
+    StatefulModuleBase* parent = findById(parentId);
     if (parent) {
       parent->addChild(newModule);
       parent->onChildrenReady();  // e.g. DriverLayer rebuilds PhysMap for new Layout
@@ -678,7 +671,7 @@ bool ModuleManager::rewireModule(const char* id, JsonObjectConst inputs) {
   for (JsonPairConst kv : inputs) {
     const char* key = kv.key().c_str();
     const char* sourceId = kv.value() | "";
-    StatefulModule* src = findById(sourceId);
+    StatefulModuleBase* src = findById(sourceId);
     if (src)
       entry->module->setInput(key, src);
     else
@@ -724,7 +717,7 @@ bool ModuleManager::reorderChildren(const char* parentId, const std::vector<std:
   if (isRoot) {
     if (!scheduler_.reorderModules(newModulePtrs)) return false;
   } else {
-    StatefulModule* parent = nullptr;
+    StatefulModuleBase* parent = nullptr;
     for (const auto& e : owned_)
       if (e.id == parentId) {
         parent = e.module.get();
@@ -767,7 +760,7 @@ bool ModuleManager::reorderChildren(const char* parentId, const std::vector<std:
 // REST API
 // ---------------------------------------------------------------------------
 
-StatefulModule* ModuleManager::findById(const std::string& id) const {
+StatefulModuleBase* ModuleManager::findById(const std::string& id) const {
   for (const auto& entry : owned_)
     if (entry.id == id) return entry.module.get();
   return nullptr;
@@ -812,26 +805,21 @@ void ModuleManager::getStateJson(JsonArray out) const {
     obj["id"] = entry.id;
     if (!entry.parentId.empty()) obj["parent_id"] = entry.parentId;
     entry.module->getControlValues(obj["controls"].to<JsonObject>());
-    // Root modules: Scheduler wall-clock timing = self + children (total cost).
-    // Children: StatefulModule self-timing = own loop() only.
-    // Both are exposed so the UI can show each module's individual contribution.
-    const ModuleTiming* schT = scheduler_.timingFor(entry.module.get());
-    const ModuleTiming& selfT = entry.module->timing();
-    const ModuleTiming* t = schT ? schT : (selfT.count > 0 ? &selfT : nullptr);
-    if (t) {
+    // ms_per_tick: windowed wall-clock per tick (root) or self cost (child).
+    // self_ms_per_tick: windowed self-only cost (own loop(), no children).
+    // Both reset every second so they reflect recent activity, not lifetime avg.
+    const float mpt  = entry.module->msPerTick();
+    const float smpt = entry.module->selfMsPerTick();
+    if (mpt > 0.0f || smpt > 0.0f) {
       JsonObject tim = obj["timing"].to<JsonObject>();
-      tim["avgMs"] = t->avgMs();
-      tim["minMs"] = t->minMs();
-      tim["maxMs"] = t->maxMs();
-      tim["fps"] = t->fps();
-      tim["ms_per_tick"]      = entry.module->msPerTick();
-      tim["self_ms_per_tick"] = entry.module->selfMsPerTick();
+      tim["ms_per_tick"]      = mpt;
+      tim["self_ms_per_tick"] = smpt;
     }
   }
 }
 
 bool ModuleManager::pixelSnapshot(const std::string& id, std::vector<uint8_t>& buf) const {
-  StatefulModule* m = findById(id);
+  StatefulModuleBase* m = findById(id);
   return m && m->snapshot(buf);
 }
 
@@ -855,7 +843,7 @@ bool ModuleManager::setModuleControl(const char* id, const char* key, JsonVarian
   std::lock_guard<std::mutex> lk(controlMutex_);
 
   // Allow targeting ModuleManager itself via its kId.
-  StatefulModule* m = (strcmp(id, kId) == 0) ? static_cast<StatefulModule*>(this) : findById(id);
+  StatefulModuleBase* m = (strcmp(id, kId) == 0) ? static_cast<StatefulModuleBase*>(this) : findById(id);
   if (!m) return false;
   if (!m->setControl(key, value)) return false;
   dirty_.store(true, std::memory_order_relaxed);
