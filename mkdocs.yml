@@ -93,6 +93,7 @@ nav:
     - Use as a Library: developer-guide/library.md
     - API Reference: developer-guide/api.md
     - Deploy: developer-guide/deploy.md
+    - Raspberry Pi / SBC Deployment: developer-guide/rpi-deployment.md
     - Standards and Guidelines: developer-guide/standards.md
     - FAQ: developer-guide/faq.md
   - Development:
