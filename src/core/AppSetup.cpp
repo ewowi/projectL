@@ -48,7 +48,7 @@ static void driverTask(void*) {
 
     uint32_t now = pal::millis();
     if (s_ws->hasClients()) {
-      if (now - lastWsMs >= 20) {
+      if (now - lastWsMs >= 200) {
         lastWsMs = now;
         // Serialize into a static buffer so the output never touches the heap.
         // JsonDocument still allocates its pool once; guard ensures that fits.
@@ -60,7 +60,7 @@ static void driverTask(void*) {
           s_ws->broadcastText(stateBuf, n);
         }
       }
-      if (now - lastPixMs >= 20) {
+      if (now - lastPixMs >= 100) {
         lastPixMs = now;
         const uint8_t* pixData = nullptr;
         size_t pixLen = 0;

@@ -108,6 +108,16 @@ class Client:
             body["inputs"] = inputs
         return self.post("/api/modules", body)
 
+    def add_or_exists(self, type_: str, id_: str, **kwargs) -> dict:
+        """Add a module; treat 409 as success if the module already exists with the right type."""
+        result = self.add_module(type_, id_, **kwargs)
+        if result.get("ok"):
+            return result
+        existing = self.modules().get(id_, {})
+        if existing.get("type") == type_:
+            return {"ok": True, "existed": True}
+        return result
+
     def set_control(self, id_: str, key: str, value) -> dict:
         return self.post("/api/control", {"id": id_, "key": key, "value": value})
 
@@ -409,17 +419,21 @@ def test1_ripples_pipeline(client: Client, r: R, settle_s: float):
 
     # ── 2. Setup ───────────────────────────────────────────────────────────────
     # Add DriverLayer first so EffectsLayer auto-wires to it as pixel source.
-    r.check(client.add_module("DriverLayer",         "driver1").get("ok"),
+    # add_or_exists: treats 409 as success when the module already exists with
+    # the right type. Needed because AppSetup pre-creates driver1/grid1/effects1/
+    # ripples1 as the default pipeline, and preview1 (infra) is always a child of
+    # driver1, so driver1 cannot be fully deleted by delete_all_modules().
+    r.check(client.add_or_exists("DriverLayer",         "driver1").get("ok"),
             "add driver1")
-    r.check(client.add_module("GridLayout",          "grid1",   parent_id="driver1").get("ok"),
+    r.check(client.add_or_exists("GridLayout",          "grid1",   parent_id="driver1").get("ok"),
             "add grid1 as child of driver1")
     # Set dimensions explicitly — device may restore saved state on re-add.
     r.check(client.set_control("grid1", "width",  10).get("ok"), "set grid1 width=10")
     r.check(client.set_control("grid1", "height", 10).get("ok"), "set grid1 height=10")
     r.check(client.set_control("grid1", "depth",  1).get("ok"),  "set grid1 depth=1")
-    r.check(client.add_module("EffectsLayer",        "effects1").get("ok"),
+    r.check(client.add_or_exists("EffectsLayer",        "effects1").get("ok"),
             "add effects1")
-    r.check(client.add_module("RipplesEffectModule", "ripples1", parent_id="effects1").get("ok"),
+    r.check(client.add_or_exists("RipplesEffectModule", "ripples1", parent_id="effects1").get("ok"),
             "add ripples1 as child of effects1")
 
     time.sleep(settle_s)
@@ -618,10 +632,12 @@ def test7_multi_layout(client: Client, r: R, settle_s: float):
     client.delete_all_modules()
 
     # ── 1. Setup ───────────────────────────────────────────────────────────────
-    r.check(client.add_module("DriverLayer", "driver7").get("ok"), "add driver7")
+    # add_or_exists: treat 409 as success when module already exists with right type
+    # (device may retain driver7/grid7a/grid7b from a previous test run that wasn't cleaned up).
+    r.check(client.add_or_exists("DriverLayer", "driver7").get("ok"), "add driver7")
 
     # grid7a: 4x2 at offset (0,0)
-    r.check(client.add_module("GridLayout", "grid7a", parent_id="driver7").get("ok"),
+    r.check(client.add_or_exists("GridLayout", "grid7a", parent_id="driver7").get("ok"),
             "add grid7a as child of driver7")
     r.check(client.set_control("grid7a", "width",   4).get("ok"), "set grid7a width=4")
     r.check(client.set_control("grid7a", "height",  2).get("ok"), "set grid7a height=2")
@@ -629,7 +645,7 @@ def test7_multi_layout(client: Client, r: R, settle_s: float):
     r.check(client.set_control("grid7a", "offsetX", 0).get("ok"), "set grid7a offsetX=0")
 
     # grid7b: 4x2 at offset (4,0) — placed beside grid7a
-    r.check(client.add_module("GridLayout", "grid7b", parent_id="driver7").get("ok"),
+    r.check(client.add_or_exists("GridLayout", "grid7b", parent_id="driver7").get("ok"),
             "add grid7b as child of driver7")
     r.check(client.set_control("grid7b", "width",   4).get("ok"), "set grid7b width=4")
     r.check(client.set_control("grid7b", "height",  2).get("ok"), "set grid7b height=2")

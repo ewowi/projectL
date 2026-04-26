@@ -50,7 +50,7 @@
 [DriverLayer] teardown
 [SineEffect] teardown
 [EffectsLayer] teardown
-[ArtNetIn] teardown packets_rx=4
+[ArtNetIn] teardown packets_rx=5
 [EffectsLayer] teardown
 [CtrlTestModule] control speed=7.5
 [CtrlTestModule] control level=200
@@ -202,7 +202,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [DriverLayer] setup 10x10x10 with 2 source(s)
 [PreviewModule] setup
 [SystemStatus] setup
-[SineEffect] control frequency=9.148e-41
+[SineEffect] control frequency=1.23
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -278,7 +278,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [DriverLayer] setup 10x10x10 with 2 source(s)
 [PreviewModule] setup
 [SystemStatus] setup
-[SineEffect] control frequency=9.148e-41
+[SineEffect] control frequency=0.5
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -304,7 +304,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [DriverLayer] setup 10x10x10 with 2 source(s)
 [PreviewModule] setup
 [SystemStatus] setup
-[SineEffect] control frequency=9.148e-41
+[SineEffect] control frequency=5
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -328,7 +328,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [RipplesEffect] setup speed=50 interval=128
 [EffectsLayer] setup 1013x1018x32 (region 1013x1018x32)
 [PreviewModule] setup
-[SineEffect] control frequency=3.685e-43
+[SineEffect] control frequency=7
 [ModuleManager] state state/dbt1.json <- {"frequency":7,"amplitude":1}
 [ModuleManager] state state/grid1.json <- {"offsetX":0,"offsetY":0,"offsetZ":0,"width":1013,"height":1018,"depth":32,"serpentin[ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json <- {"speed":50,"interval":128,"enabled":false}
@@ -516,7 +516,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [SystemStatus] setup
 [HttpServer] listening on http://0.0.0.0:18080
 [WsServer] listening on ws://0.0.0.0:18081
-[SineEffect] control frequency=9.148e-41
+[SineEffect] control frequency=2.5
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -694,7 +694,7 @@ HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381000
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
-[SineEffect] control frequency=9.149e-41
+[SineEffect] control frequency=8
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -850,8 +850,8 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [EffectsLayer] teardown
 [DriverLayer] teardown
 [GridLayout] setup 10x10x1 serpentine=0
-[GridLayout] control width=2.803e-44
-[GridLayout] control height=4.204e-44
+[GridLayout] control width=20
+[GridLayout] control height=30
 [GridLayout] setup 20x30x1 serpentine=0
 [GridLayout] teardown
 [GridLayout] teardown
@@ -940,13 +940,13 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 should appear
 hello world
 null push fn test
-[MirrorModifier] control mirrorX=1.401e-45
-[MirrorModifier] control mirrorX=1.401e-45
-[MirrorModifier] control mirrorY=1.401e-45
-[MirrorModifier] control mirrorX=1.401e-45
-[MirrorModifier] control mirrorX=1.401e-45
-[MirrorModifier] control mirrorY=1.401e-45
-[MirrorModifier] control mirrorZ=-2.524e-29
+[MirrorModifier] control mirrorX=1
+[MirrorModifier] control mirrorX=1
+[MirrorModifier] control mirrorY=1
+[MirrorModifier] control mirrorX=1
+[MirrorModifier] control mirrorX=1
+[MirrorModifier] control mirrorY=1
+[MirrorModifier] control mirrorZ=1
 [ScrollModifier] control speedY=1
 [ScrollModifier] control speedY=0
 [ScrollModifier] control speedX=0
@@ -956,7 +956,7 @@ null push fn test
 [EffectsLayer] teardown
 [EffectsLayer] setup 8x8x1 (region 8x8x1)
 [EffectsLayer] teardown
-[MirrorModifier] control mirrorX=1.401e-45
+[MirrorModifier] control mirrorX=1
 [EffectsLayer] setup 8x1x1 (region 8x1x1)
 [EffectsLayer] setup 4x1x1 (region 8x1x1)
 [DriverLayer] setup 8x1x1 with 1 source(s)
@@ -978,11 +978,11 @@ null push fn test
 [EffectsLayer] setup 8x1x1 (region 8x1x1)
 [EffectsLayer] setup 8x1x1 (region 8x1x1)
 [DriverLayer] setup 8x1x1 with 1 source(s)
-[MirrorModifier] control mirrorX=1.401e-45
+[MirrorModifier] control mirrorX=1
 [EffectsLayer] setup 4x1x1 (region 8x1x1)
 [EffectsLayer] teardown
 [DriverLayer] teardown
-[MirrorModifier] control mirrorX=-1.701e+38
+[MirrorModifier] control mirrorX=1
 [EffectsLayer] setup 8x1x1 (region 8x1x1)
 [EffectsLayer] setup 4x1x1 (region 8x1x1)
 [DriverLayer] setup 8x1x1 with 1 source(s)
@@ -1004,6 +1004,9 @@ null push fn test
 [RotateModifier] control angle=90
 [RotateModifier] control angle=45
 [RotateModifier] control speed=90
+[EffectsLayer] setup 10x8x1 (region 10x8x1)
+[EffectsLayer] setup 5x4x1 (region 10x8x1)
+[EffectsLayer] teardown
 [TypeRegistry] unknown type: BogusModule
 [SineEffect] setup freq=3 amp=200
 [SineEffect] teardown
@@ -1335,7 +1338,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [RipplesEffect] setup speed=50 interval=128
 [EffectsLayer] setup 4x4x10 (region 4x4x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":0,"props":{"width":4,"height":4},"inputs[ModuleManager] replaced id='s1' with type='RipplesEffectModule'
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=14604
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=15527
 [LiveTest] memory warnings: 0  timing spikes: 0
 [RipplesEffect] teardown
 [EffectsLayer] teardown
@@ -1490,14 +1493,14 @@ HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381000
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
-[LiveTest] memory warnings: 0  timing spikes: 5
+[LiveTest] memory warnings: 0  timing spikes: 49
 [SineEffect] teardown
 [EffectsLayer] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
 [PreviewModule] teardown
 [SystemStatus] teardown
-[LiveTest] memory warnings: 0  timing spikes: 5
+[LiveTest] memory warnings: 0  timing spikes: 49
 [LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
@@ -1650,7 +1653,7 @@ HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381000
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
-[SineEffect] control frequency=9.148e-41
+[SineEffect] control frequency=0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -1854,7 +1857,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [DriverLayer] setup 10x10x10 with 2 source(s)
 [PreviewModule] setup
 [SystemStatus] setup
-[SineEffect] control frequency=9.148e-41
+[SineEffect] control frequency=3
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
@@ -1989,10 +1992,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sysinfo1.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"heap_frag[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
-[doctest] test cases:  347 |  347 passed | 0 failed | 0 skipped
-[doctest] assertions: 1686 | 1686 passed | 0 failed |
+[doctest] test cases:  354 |  354 passed | 0 failed | 0 skipped
+[doctest] assertions: 1712 | 1712 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote deploy/test/test-results.json (347 total, 347 passed, 0 failed)
-[doctest] test cases:  347 | 347 passed | 0 failed | 0 skipped
-[doctest] assertions: 1686 | 1686 passed | 0 failed |
+[JsonReporter] wrote deploy/test/test-results.json (354 total, 354 passed, 0 failed)
+[doctest] test cases:  354 | 354 passed | 0 failed | 0 skipped
+[doctest] assertions: 1712 | 1712 passed | 0 failed |
 [doctest] Status: SUCCESS!

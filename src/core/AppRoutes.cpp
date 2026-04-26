@@ -139,6 +139,20 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     return HttpResponse{ok ? 200 : 400, "application/json", ok ? R"({"ok":true})" : R"({"ok":false,"error":"invalid reorder"})"};
   });
 
+  // PATCH /api/modules/<id> — update an existing module's input wiring at runtime.
+  // Body: {"inputs": {"source": "driver1"}}. Does not re-run setup().
+  server.onPatch("/api/modules/.+", [&mm](const std::string& path, const std::string& body) {
+    static const char* prefix = "/api/modules/";
+    std::string id = path.size() > strlen(prefix) ? path.substr(strlen(prefix)) : "";
+    if (id.empty()) return HttpResponse{400, "application/json", R"({"ok":false,"error":"id required"})"};
+    JsonDocument doc;
+    if (deserializeJson(doc, body)) return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+    JsonObjectConst inputs = doc["inputs"].as<JsonObjectConst>();
+    if (!inputs) return HttpResponse{400, "application/json", R"({"ok":false,"error":"inputs object required"})"};
+    bool ok = mm.rewireModule(id.c_str(), inputs);
+    return HttpResponse{ok ? 200 : 404, "application/json", ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found"})"};
+  });
+
   server.onPost("/api/reboot", [](const std::string&) {
     pal::reboot();
     return HttpResponse{200, "application/json", R"({"ok":true})"};

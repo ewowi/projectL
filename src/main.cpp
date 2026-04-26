@@ -113,7 +113,7 @@ int main(int argc, char* argv[]) {
 
     uint32_t now = pal::millis();
     if (ws.hasClients()) {
-      if (now - lastWsMs >= 20) {
+      if (now - lastWsMs >= 200) {
         lastWsMs = now;
         JsonDocument doc;
         mm.getStateJson(doc.to<JsonArray>());
@@ -121,7 +121,7 @@ int main(int argc, char* argv[]) {
         serializeJson(doc, stateMsg);
         ws.broadcastText(stateMsg);
       }
-      if (now - lastPixMs >= 20) {
+      if (now - lastPixMs >= 100) {
         lastPixMs = now;
         static std::vector<uint8_t> pixBuf;
         if (mm.pixelSnapshot(pixBuf)) ws.broadcastBinary(pixBuf.data(), pixBuf.size());

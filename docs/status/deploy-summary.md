@@ -1,4 +1,4 @@
-# Deploy Summary — 2026-04-26 15:03
+# Deploy Summary — 2026-04-26 17:08
 
 | Device | Type | Build | Flash | Run | Live |
 |---|---|---|---|---|---|
@@ -8,13 +8,13 @@
 
 ## Unit Tests
 
-✅ **347/347 passed** — see [full test-results](test-results.md)
+✅ **354/354 passed** — see [full test-results](test-results.md)
 
 | Level | Count |
 |-------|-------|
 | `smoke` | 13 |
 | `format` | 36 |
-| `behavioral` | 269 |
+| `behavioral` | 276 |
 | `integration` | 29 |
 
 ## Live System Tests
@@ -29,64 +29,64 @@
 
 ### test0 — `format` — Verify infrastructure modules (network, system status) are present; add any that are missing.
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32
 
 ### test1 — `integration` — Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32
 
 ### test2 — `integration` — Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32
 
 ### test3 — `behavioral` — Change GridLayout depth then width and verify the pipeline resizes without crashing.
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32
 
 ### test4 — `integration` — Verify DeviceDiscoveryModule is running and has discovered at least one peer.
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32
 
 ### test5 — `integration` — Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32
 
 ### test6 — `smoke` — GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32
 
 ### test7 — `behavioral` — Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver fps > 0.
 
-❌ **1/3 devices passed**
+✅ **3/3 devices passed**
 
 - ✅ PC
-- ❌ MM-70BC (last ✅ 2026-04-24T17:11:08)
-- ❌ MM-ESP32 (last ✅ 2026-04-24T17:11:16)
+- ✅ MM-70BC
+- ✅ MM-ESP32

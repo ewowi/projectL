@@ -53,6 +53,8 @@ src/
 
 **Why `src/core/` is domain-agnostic.** In early development, lights types (`RGB`, `Channel`) lived in `src/core/` as the shortest path to a working double buffer. They were moved to `src/modules/layer/` once the rule was established. A future audio or sensor domain adds its own subdirectory under `src/modules/` (e.g. `src/modules/audio/`) — the runtime in `src/core/` does not change.
 
+**Sprint 9 audit (confirmed clean).** A grep of all `src/core/*.h` files for `#include` lines containing `modules/` or domain types (`PhysMap`, `RGB`, `Channel`) returned zero results. `StatefulModule.h` carries `class PhysMap;` as a forward declaration only; the full type is defined in `src/modules/layers/`. No enforcement tooling was added (the rule is simple enough to audit visually on any PR touching `src/core/`).
+
 ---
 
 ## Module Runtime (Core) {#module-runtime-core}

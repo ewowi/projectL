@@ -36,6 +36,10 @@ using HttpHandler = std::function<HttpResponse(const std::string& body)>;
 // extract path parameters (e.g. "/api/modules/sine1" → id = "sine1").
 using HttpDeleteHandler = std::function<HttpResponse(const std::string& path)>;
 
+// Handler for PATCH requests: receives both the full path (for id extraction)
+// and the request body.
+using HttpPatchHandler = std::function<HttpResponse(const std::string& path, const std::string& body)>;
+
 // ---- Platform implementations ------------------------------------------------
 
 #ifdef ARDUINO
@@ -109,6 +113,36 @@ class HttpServer {
     });
   }
 
+  // PATCH with body: same body-collection mechanism as POST, handler receives
+  // both the full request path (for id extraction) and the body.
+  void onPatch(const char* pathPattern, HttpPatchHandler handler) {
+    std::string prefix(pathPattern);
+    // Strip trailing "/.+" to get the base prefix for matching.
+    if (prefix.size() >= 3 && prefix.substr(prefix.size() - 3) == "/.+")
+      prefix.resize(prefix.size() - 3);
+    patchHandlers_.push_back({prefix, handler});
+    std::string espPattern(pathPattern);
+    if (espPattern.size() >= 3 && espPattern.substr(espPattern.size() - 3) == "/.+")
+      espPattern.replace(espPattern.size() - 3, 3, "/*");
+    server_.on(
+        espPattern.c_str(), HTTP_PATCH,
+        [this](AsyncWebServerRequest* req) {
+          const std::string p = req->url().c_str();
+          std::string body;
+          if (bodyBuf_.count(req)) { body = bodyBuf_[req]; bodyBuf_.erase(req); }
+          for (auto& ph : patchHandlers_) {
+            if (p.rfind(ph.prefix, 0) == 0) {
+              auto resp = ph.handler(p, body);
+              req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              return;
+            }
+          }
+          req->send(404);
+        },
+        nullptr,
+        [this](AsyncWebServerRequest* req, uint8_t* data, size_t len, size_t, size_t) { bodyBuf_[req] += std::string((char*)data, len); });
+  }
+
   void begin() { server_.begin(); }
 
  private:
@@ -117,7 +151,12 @@ class HttpServer {
     std::string path;
     HttpHandler handler;
   };
+  struct PatchEntry {
+    std::string prefix;
+    HttpPatchHandler handler;
+  };
   std::vector<PostEntry> postHandlers_;
+  std::vector<PatchEntry> patchHandlers_;
   std::map<AsyncWebServerRequest*, std::string> bodyBuf_;
 };
 
@@ -164,6 +203,15 @@ class HttpServer {
   void onDelete(const char* pathPattern, HttpDeleteHandler handler) {
     server_.Delete(pathPattern, [handler](const httplib::Request& req, httplib::Response& res) {
       auto resp = handler(req.path);
+      res.status = resp.status;
+      res.set_content(resp.body, resp.contentType.c_str());
+    });
+  }
+
+  // Register a PATCH handler. Receives both path (for id extraction) and body.
+  void onPatch(const char* pathPattern, HttpPatchHandler handler) {
+    server_.Patch(pathPattern, [handler](const httplib::Request& req, httplib::Response& res) {
+      auto resp = handler(req.path, req.body);
       res.status = resp.status;
       res.set_content(resp.body, resp.contentType.c_str());
     });

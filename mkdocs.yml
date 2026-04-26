@@ -67,6 +67,7 @@ nav:
         - CheckerboardModifier: modules/modifiers/checkerboard-modifier.md
         - ScrollModifier: modules/modifiers/scroll-modifier.md
         - RotateModifier: modules/modifiers/rotate-modifier.md
+        - TileModifier: modules/modifiers/tile-modifier.md
       - Drivers:
         - PreviewModule: modules/drivers/preview-module.md
         - ArtNetOutModule: modules/drivers/artnet-out-module.md

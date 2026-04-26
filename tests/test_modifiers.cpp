@@ -1,4 +1,4 @@
-// test_modifiers.cpp — Sprint 3 + Sprint 6: Modifier pipeline
+// test_modifiers.cpp — Sprint 3, Sprint 6, Sprint 9: Modifier pipeline
 //
 // Covers:
 //   - ModifierModule interface (modifyDims, modifyXYZ, isStatic)
@@ -6,6 +6,7 @@
 //   - CheckerboardModifier: NO_VIRT masking (odd-sum pixels)
 //   - ScrollModifier: isStatic() by speed, wrapping offset
 //   - RotateModifier: bbox expansion, identity/180/90 correctness, dynamic path
+//   - TileModifier: dim ceiling-division, modulo coordinate wrapping, always static
 //   - EffectsLayer: applyModifiers, hasStaticModifierChain, regionWidth/Height/Depth
 //   - DriverLayer: static baked path (MirrorModifier), dynamic path (ScrollModifier)
 
@@ -21,6 +22,7 @@
 #include "modules/modifiers/MirrorModifier.h"
 #include "modules/modifiers/RotateModifier.h"
 #include "modules/modifiers/ScrollModifier.h"
+#include "modules/modifiers/TileModifier.h"
 
 // ---- Coord3D::masked() sentinel -----------------------------------------------
 
@@ -699,4 +701,136 @@ TEST_CASE("RotateModifier dynamic: angle advances with tick") {
   CHECK(h1 == 4);
 
   m.teardown();
+}
+
+// ---- TileModifier ---------------------------------------------------------------
+
+TEST_CASE("TileModifier is always static") {
+  TileModifier m;
+  m.setup();
+  CHECK(m.isStatic());
+  m.teardown();
+}
+
+TEST_CASE("TileModifier modifyDims: each axis divided by repeat count") {
+  TileModifier m;
+  JsonDocument doc;
+  doc["repeatsX"] = 2;
+  doc["repeatsY"] = 4;
+  doc["repeatsZ"] = 3;
+  m.setProps(doc.as<JsonObjectConst>());
+  m.setup();
+
+  uint16_t w = 10, h = 8, d = 6;
+  m.modifyDims(w, h, d);
+  CHECK(w == 5);   // 10/2
+  CHECK(h == 2);   // 8/4
+  CHECK(d == 2);   // 6/3
+
+  m.teardown();
+}
+
+TEST_CASE("TileModifier modifyDims: ceiling division on odd region size") {
+  TileModifier m;
+  JsonDocument doc;
+  doc["repeatsX"] = 3;
+  doc["repeatsY"] = 1;
+  doc["repeatsZ"] = 1;
+  m.setProps(doc.as<JsonObjectConst>());
+  m.setup();
+
+  uint16_t w = 7, h = 4, d = 1;
+  m.modifyDims(w, h, d);
+  CHECK(w == 3);   // ceil(7/3) = 3
+  CHECK(h == 4);   // repeatsY=1, unchanged
+  CHECK(d == 1);
+
+  m.teardown();
+}
+
+TEST_CASE("TileModifier modifyDims: repeats=1 leaves all dims unchanged") {
+  TileModifier m;
+  m.setup();
+
+  uint16_t w = 16, h = 16, d = 4;
+  m.modifyDims(w, h, d);
+  CHECK(w == 16);
+  CHECK(h == 16);
+  CHECK(d == 4);
+
+  m.teardown();
+}
+
+TEST_CASE("TileModifier modifyXYZ: wraps XY coordinates via modulo") {
+  TileModifier m;
+  JsonDocument doc;
+  doc["repeatsX"] = 2;
+  doc["repeatsY"] = 2;
+  doc["repeatsZ"] = 1;
+  m.setProps(doc.as<JsonObjectConst>());
+  m.setup();
+
+  uint16_t w = 10, h = 8, d = 1;
+  m.modifyDims(w, h, d);
+  Coord3D dims = {w, h, d};  // tile dims: 5x4
+
+  Coord3D p0 = {2, 3, 0};   // inside first tile — unchanged
+  m.modifyXYZ(p0, dims);
+  CHECK(p0.x == 2);
+  CHECK(p0.y == 3);
+
+  Coord3D p1 = {7, 5, 0};   // inside second tile — wraps to first
+  m.modifyXYZ(p1, dims);
+  CHECK(p1.x == 2);          // 7 % 5
+  CHECK(p1.y == 1);          // 5 % 4
+
+  Coord3D p2 = {5, 4, 0};   // exactly at tile boundary
+  m.modifyXYZ(p2, dims);
+  CHECK(p2.x == 0);          // 5 % 5
+  CHECK(p2.y == 0);          // 4 % 4
+
+  m.teardown();
+}
+
+TEST_CASE("TileModifier modifyXYZ: Z axis tiling") {
+  TileModifier m;
+  JsonDocument doc;
+  doc["repeatsX"] = 1;
+  doc["repeatsY"] = 1;
+  doc["repeatsZ"] = 2;
+  m.setProps(doc.as<JsonObjectConst>());
+  m.setup();
+
+  uint16_t w = 4, h = 4, d = 6;
+  m.modifyDims(w, h, d);
+  CHECK(d == 3);
+  Coord3D dims = {w, h, d};
+
+  Coord3D p = {0, 0, 4};
+  m.modifyXYZ(p, dims);
+  CHECK(p.z == 1);   // 4 % 3
+
+  m.teardown();
+}
+
+TEST_CASE("TileModifier bakes into EffectsLayer as a static modifier chain") {
+  EffectsLayer el(10, 8);
+  TileModifier tm;
+  JsonDocument doc;
+  doc["repeatsX"] = 2;
+  doc["repeatsY"] = 2;
+  doc["repeatsZ"] = 1;
+  tm.setProps(doc.as<JsonObjectConst>());
+  el.addChild(&tm);
+
+  tm.setup();           // drain pendingProps into repeatsX_/Y_ before EffectsLayer applies modifyDims
+  el.setup();
+  el.onChildrenReady(); // triggers applyModifierDims_() — required after static modifier setup
+  CHECK(tm.isStatic());
+  CHECK(el.hasStaticModifierChain());
+  CHECK(el.width() == 5);   // 10/2
+  CHECK(el.height() == 4);  // 8/2
+
+  el.teardown();
+  tm.teardown();
 }

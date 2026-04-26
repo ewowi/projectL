@@ -51,6 +51,10 @@ class WsServer {
     });
     wsServer_.addHandler(&ws_);
     wsServer_.begin();
+    // Pre-allocate the pixel frame buffer before the heap fragments.
+    // Held as a shared_ptr member so refcount never drops to zero between
+    // frames — no per-broadcast heap allocation.
+    pixBuf_ = std::make_shared<std::vector<uint8_t>>(kMaxPixFrame, 0u);
     printf("[WsServer] listening on ws://0.0.0.0:%u\n", (unsigned)kWsPort);
   }
 
@@ -74,13 +78,24 @@ class WsServer {
   void broadcastText(const std::string& msg) { broadcastText(msg.c_str(), msg.size()); }
 
   void broadcastBinary(const uint8_t* data, size_t len) {
+    if (pixBuf_ && len <= kMaxPixFrame) {
+      // Re-use the pre-allocated shared buffer: memcpy then share the same
+      // vector across all clients. The shared_ptr member keeps refcount >= 1
+      // so the vector is never freed between frames.
+      pixBuf_->resize(len);
+      memcpy(pixBuf_->data(), data, len);
+      for (auto& c : ws_.getClients())
+        if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.binary(pixBuf_);
+      return;
+    }
+    // Fallback for oversized frames: guard before dynamic allocation.
     uint32_t need = (uint32_t)len + 8192u;
     if (heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL) < need) {
       printf("[WsServer] skip binary broadcast: largest_block < need %u\n", need);
       return;
     }
     for (auto& c : ws_.getClients())
-      if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.binary(const_cast<uint8_t*>(data), len);
+      if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.binary(data, len);
   }
 
   bool hasClients() const { return ws_.count() > 0; }
@@ -106,6 +121,11 @@ class WsServer {
   void tick() { ws_.cleanupClients(); }
 
  private:
+  // Pixel frame buffer pre-allocated at begin() before the heap fragments.
+  // 4096 LEDs * 3 bytes + framing overhead; covers all expected pipeline sizes.
+  static constexpr size_t kMaxPixFrame = 12320u;
+  AsyncWebSocketSharedBuffer pixBuf_;
+
   AsyncWebServer wsServer_;
   AsyncWebSocket ws_;
 };

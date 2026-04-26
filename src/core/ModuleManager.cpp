@@ -668,6 +668,28 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
   return true;
 }
 
+bool ModuleManager::rewireModule(const char* id, JsonObjectConst inputs) {
+  std::lock_guard<std::mutex> lk(controlMutex_);
+  Entry* entry = nullptr;
+  for (auto& e : owned_) {
+    if (e.id == id) { entry = &e; break; }
+  }
+  if (!entry) return false;
+  for (JsonPairConst kv : inputs) {
+    const char* key = kv.key().c_str();
+    const char* sourceId = kv.value() | "";
+    StatefulModule* src = findById(sourceId);
+    if (src)
+      entry->module->setInput(key, src);
+    else
+      LOG_SETUP("[ModuleManager] rewireModule: input '%s' unknown id '%s'\n", key, sourceId);
+  }
+  serializeJson(inputs, entry->inputsJson);
+  dirty_.store(true, std::memory_order_relaxed);
+  LOG_SETUP("[ModuleManager] rewired id='%s'\n", id);
+  return true;
+}
+
 bool ModuleManager::reorderChildren(const char* parentId, const std::vector<std::string>& orderedIds) {
   std::lock_guard<std::mutex> sk(schedulerMutex_);
   std::lock_guard<std::mutex> lk(controlMutex_);

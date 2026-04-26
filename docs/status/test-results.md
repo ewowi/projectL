@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**347 total | 347 passed | 0 failed** — *2026-04-26 14:58*
+**354 total | 354 passed | 0 failed** — *2026-04-26 17:16*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 270 | actual module behavior: output, state, counts |
+| `behavioral` | 277 | actual module behavior: output, state, counts |
 | `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -207,7 +207,7 @@
 
 ## test_modifiers.cpp
 
-✅ **29/29 passed** — `test_modifiers.cpp`
+✅ **36/36 passed** — `test_modifiers.cpp`
 
 - ✅ `behavioral` Coord3D masked sentinel round-trips through isMasked
 - ✅ `behavioral` MirrorModifier modifyDims halves each active axis (rounding up)
@@ -238,6 +238,13 @@
 - ✅ `behavioral` RotateModifier modifyXYZ: 90 degrees maps corners correctly on 4x8
 - ✅ `behavioral` RotateModifier modifyXYZ: center pixel maps to center of bbox
 - ✅ `behavioral` RotateModifier dynamic: angle advances with tick
+- ✅ `behavioral` TileModifier is always static
+- ✅ `behavioral` TileModifier modifyDims: each axis divided by repeat count
+- ✅ `behavioral` TileModifier modifyDims: ceiling division on odd region size
+- ✅ `behavioral` TileModifier modifyDims: repeats=1 leaves all dims unchanged
+- ✅ `behavioral` TileModifier modifyXYZ: wraps XY coordinates via modulo
+- ✅ `behavioral` TileModifier modifyXYZ: Z axis tiling
+- ✅ `behavioral` TileModifier bakes into EffectsLayer as a static modifier chain
 
 ## Module Manager
 

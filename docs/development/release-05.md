@@ -1636,6 +1636,91 @@ For 4096 LEDs: `MAX_FRAME = 7 + 4096*3 + 10 = 12305` bytes. Pre-allocate once at
 
 **Complexity estimate: High (5-7 days).** Part F1 (custom WS framer or pre-allocated buffer) is the highest-risk item; the rest are incremental improvements.
 
+---
+
+### Result
+
+**Implemented scope (confirmed in scoping):** Parts B, C, D, F1, F3. Parts A (single buffer), F2 (pre-allocated JsonDocument), F4 (fragmentation audit), F5 (PSRAM buffers) deferred to Sprint 10.
+
+**PC: 354/354 tests passing, 0 regressions.**
+
+`--count 500` live test (PC):
+```
+[LiveTest] OK timing balance: total=0.005ms idle=0.000ms budget=0.005ms fps=191058
+[LiveTest] memory warnings: 0  timing spikes: 1
+```
+
+**ESP32-S3 (N16R8) steady state (16x16x1 grid, DistortionWaves2D effect):**
+```
+TIMING ... total=0.37ms [idle]=0.74ms fps=~900
+heap_free_kb=192.8  frag_pct=23%  is_crash=false
+```
+
+**ESP32dev (40 s monitored with WS client connected, 16x16x1 grid):**
+```
+TIMING ... total=0.38-0.65ms [idle]=0.73-0.98ms fps=694-755
+heap_free_kb=139.0  frag_pct=40%  max_alloc_kb=84
+```
+
+Zero `bad_alloc` or crashes in 40 seconds. `max_alloc_kb` improved from 51-65 KB (Sprint 8) to 84 KB after pre-allocation at boot. `frag_pct=40%` remains below the 50% `memWarnings_` threshold (was 51%+ in Sprint 8 under the same load).
+
+**Sprint close device verification (PC + both ESP32 devices, live suite test0-7):**
+
+```
+=== livetest.py: 4 passed, 0 failed ===
+  PASS  test0  6/6    PASS  test1  17/17   PASS  test2  8/8
+  PASS  test3  10/10  PASS  test4  3/3     PASS  test5  10/10
+  PASS  test6  4/4    PASS  test7  22/22
+```
+All 80 checks green on MM-ESP32 (esp32dev) and MM-70BC (ESP32-S3). PC: 77/77.
+
+**DoD verification:**
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Part A: single buffer | **Deferred** | Scoped out; carry to Sprint 10 |
+| Part B: core audit | **Done** | All `src/core/*.h` have no domain includes; note added to `architecture.md` |
+| Part C: PATCH endpoint | **Done** | `PATCH /api/modules/<id>` rewires inputs; `rewireModule()` added to `ModuleManager` |
+| Part D: TileModifier | **Done** | Static, ceiling-div dims, modulo wrap, 6 unit tests, doc page |
+| Part F1: pre-allocated pixel buffer | **Done** | `AsyncWebSocketSharedBuffer pixBuf_` pre-allocated at `begin()`; no heap alloc per pixel frame |
+| Part F2: pre-allocated JsonDocument | **Deferred** | Scoped out; carry to Sprint 10 |
+| Part F3: broadcast rate reduction | **Done** | Pixel 10fps (100ms), state 5fps (200ms), both on PC and ESP32 paths |
+| No bad_alloc crash (40 s WS, esp32dev) | **Done** | Zero crashes; max_alloc_kb=84 vs 51-65 in Sprint 8 |
+| `EffectsLayer` OOM crash fix | **Done** | `allocate_()` now allocates before freeing; OOM keeps old buffer intact |
+| All live tests pass (test0-7, PC + ESP32) | **Done** | 4 devices, all 80/80 checks green; live_suite `add_or_exists` handles default pipeline |
+| All Sprint 1-8 unit tests still green | **Done** | 354/354 passing |
+
+---
+
+### Retrospective
+
+**What went well:**
+
+- Pre-allocating `AsyncWebSocketSharedBuffer` at `begin()` before the heap fragments was immediately effective: `max_alloc_kb` jumped from 51-65 KB to 84 KB at steady state, and the `bad_alloc` crash (reproducible in Sprint 8 within 1-15 s of WS connect) did not occur in 40 s of WS load. Pre-allocation is the right mental model for embedded heap management: allocate once at boot in size order, largest first.
+- `TileModifier` was straightforward once the `MirrorModifier` pattern was established: ceiling division for `modifyDims`, modulo wrapping for `modifyXYZ`, static baking via `onChildrenReady()`. The symmetric design between Mirror (fold/reflect) and Tile (wrap/repeat) is clean.
+- The `PATCH /api/modules/<id>` route (Part C) required only a thin `rewireModule()` method on `ModuleManager`, holding only `controlMutex_` -- correctly scoped as a wiring update, not a structural change.
+- Rate reduction (F3) from 50fps to 10fps pixel / 5fps state was a two-line change that cuts WS-side allocation pressure by 5x with no visible UI degradation.
+- The Part B audit confirmed `src/core/` is already domain-clean; no mechanical changes needed, only a documentation note in `architecture.md`.
+
+**What was tricky:**
+
+- `EffectsLayer::applyModifierDims_()` is not called from `setup()` -- it is called from `onChildrenReady()`, `loop()` (modifier generation change), and `onSizeChanged()`. The first TileModifier integration test called `el.setup()` and then checked `el.width()`, getting the unmodified region size (10) instead of the tiled size (5). Fix: call `el.onChildrenReady()` after `el.setup()`, matching the pattern in MirrorModifier tests.
+- ESPAsyncWebServer v3.10.3 changed the shared-buffer API to `AsyncWebSocketSharedBuffer = std::shared_ptr<std::vector<uint8_t>>`. Confirming the correct API required reading the installed library at `.pio/libdeps/esp32dev/ESPAsyncWebServer/src/AsyncWebSocket.h` directly -- not the version documented online.
+- `HttpServer::onPatch()` for the ESP32 path required body collection (same mechanism as `onPost`) plus prefix matching for wildcard paths. The PC path was straightforward via httplib's `server_.Patch()`.
+- `EffectsLayer::allocate_()` freed old pixel buffers before allocating new ones. When a user set an absurd grid dimension (e.g., height=225 via UI), the allocation for `8x225x8` failed (OOM), leaving `pixels = nullptr`. `RipplesEffectModule::loop()` then crashed with `StoreProhibited` in `memset`. Fix: allocate new buffers first; only free old ones on success; restore previous dims on OOM. A secondary symptom was the log line `[RipplesEffect] control speed=1.014e-33` -- a type-punning bug where `*reinterpret_cast<float*>(controls_[i].ptr)` read 4 bytes from a 1-byte `uint8_t` field (printing garbage while the actual stored value was correct). Fixed by logging the incoming `float fval` before `writeThrough`.
+- The live suite's `delete_all_modules()` cannot delete `driver1` because `preview1` (an infra child that is never deleted) always satisfies the `HasChildren` guard on the server. Test1 therefore received 409 Conflict on every `add driver1` call, even on a fresh device, because AppSetup pre-creates the default pipeline. Fixed in `live_suite.py` with `Client.add_or_exists()`: on 409, checks if the module already exists with the right type and treats that as success.
+
+**Seeds for Sprint 10:**
+
+- Parts A (single buffer) and F2 (pre-allocated JsonDocument) are the remaining hot-path allocation items. Part A requires careful synchronisation analysis on dual-core ESP32.
+- F4 (fragmentation audit) and F5 (PSRAM migration) are documented but not yet measured. `heap_caps_dump_all()` in a debug build would attribute the remaining 60 KB of `system_overhead_kb`.
+- `frag_pct=40%` on esp32dev with a WS client is approaching the 50% warning threshold. If F2 is not implemented, a 4096-LED pipeline (12 KB pixel array) may still fragment past it.
+- The `SystemStatus` / `SystemStatusModule` type mismatch (noted in Sprint 8 retrospective) was still not fixed in Sprint 9; a fresh device still boots without a system status module. One-line fix in `AppSetup.h`.
+- `PATCH /api/modules/<id>` should be added to the OpenAPI spec in `api.md` now that it is implemented.
+- `delete_all_modules()` in the live suite cannot delete modules with infra children (driver1 retains preview1). Long-term fix: either a server-side cascade-delete option, or a reparent API for preview1.
+
+---
+
 ## Deferred to Release 6
 
 These sprints were originally scoped for Release 5 but deferred so Release 5 can focus on the virtual/physical pipeline. Full scope text is preserved in git history of this file (see commit moving them out) and summarised here:

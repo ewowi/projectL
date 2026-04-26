@@ -16,18 +16,18 @@ Connected to http://192.168.1.156:80
     ✓  set grid1 width=10
     ✓  set grid1 height=10
     ✓  set grid1 depth=1
-    ✗  add effects1
-    ✗  add ripples1 as child of effects1
+    ✓  add effects1
+    ✓  add ripples1 as child of effects1
     ✓  driver1 present
     ✓  grid1 present
     ✓  effects1 present
     ✓  ripples1 present
-    ✓  driver1 fps > 0  [fps=16767]
-    ✓  effects1 fps > 0  [fps=3063]
+    ✓  driver1 fps > 0  [fps=17604]
+    ✓  effects1 fps > 0  [fps=3106]
     ✓  grid1 width=10  [got 10]
     ✓  grid1 height=10  [got 10]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=4170]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=4547]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -35,22 +35,22 @@ Connected to http://192.168.1.156:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 fps > 0  [fps=34005]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 46267}]
-    ✓  ripples1 still running after lines added  [checksum=3192]
-    ✓  driver1 blending two sources, fps > 0  [fps=19341]
+    ✓  effects2 fps > 0  [fps=29678]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 32603}]
+    ✓  ripples1 still running after lines added  [checksum=3690]
+    ✓  driver1 blending two sources, fps > 0  [fps=19817]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
     ✓  set grid1 depth=5
     ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=17822]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=3192 after=17822]
+    ✓  ripples1 running after depth resize  [checksum=16410]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=3630 after=16410]
     ✓  driver1 running after depth resize
     ✓  set grid1 width=20
     ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=41179]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=17822 after=41179]
+    ✓  ripples1 running after width resize  [checksum=40675]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=16410 after=40675]
     ✓  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────
@@ -81,7 +81,7 @@ Connected to http://192.168.1.156:80
 
 ── test7 ─────────────────────────────────────────────────────
    Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver fps > 0.
-    ✗  add driver7
+    ✓  add driver7
     ✓  add grid7a as child of driver7
     ✓  set grid7a width=4
     ✓  set grid7a height=2
@@ -100,27 +100,27 @@ Connected to http://192.168.1.156:80
     ✓  eff7 present
     ✓  ripples7 present
     ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 1, 'sources': 2}]
-    ✓  driver7 fps > 0 (pipeline running)  [fps=2487]
-    ✓  eff7 fps > 0  [fps=2701]
-    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=37196]
+    ✓  driver7 fps > 0 (pipeline running)  [fps=2303]
+    ✓  eff7 fps > 0  [fps=2754]
+    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=37805]
 
 ──────────────────────────────────────────────────────────────
   Summary
 ──────────────────────────────────────────────────────────────
   PASS  test0                     ●●●●●●  6/6
-  FAIL  test1                     ●●●●●●●●●●●●●●●○○  15/17
+  PASS  test1                     ●●●●●●●●●●●●●●●●●  17/17
   PASS  test2                     ●●●●●●●●  8/8
   PASS  test3                     ●●●●●●●●●●  10/10
   PASS  test4                     ●●●  3/3
   PASS  test5                     ●●●●●●●●●●  10/10
   PASS  test6                     ●●●●  4/4
-  FAIL  test7                     ●●●●●●●●●●●●●●●●●●●●●○  21/22
+  PASS  test7                     ●●●●●●●●●●●●●●●●●●●●●●  22/22
 ──────────────────────────────────────────────────────────────
 
   ip:       192.168.1.156
   mac:      24:58:7C:DE:70:BC
   version:  1.4.0
-  built:    2026-04-26 12:59:10
+  built:    2026-04-26 15:04:18
   platform: arduino-esp32 3.3.7 (esp32s3_n16r8)
   chip:     ESP32-S3 Rev 2
   Results saved to deploy/live/live-results-esp32s3_n16r8-MM-70BC.json

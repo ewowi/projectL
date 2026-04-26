@@ -1,6 +1,6 @@
 {
-  "total": 347,
-  "passed": 347,
+  "total": 354,
+  "passed": 354,
   "failed": 0,
   "cases": [
     {"name": "ArtNetOutModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
@@ -169,6 +169,13 @@
     {"name": "RotateModifier modifyXYZ: 90 degrees maps corners correctly on 4x8", "suite": "", "status": "passed"},
     {"name": "RotateModifier modifyXYZ: center pixel maps to center of bbox", "suite": "", "status": "passed"},
     {"name": "RotateModifier dynamic: angle advances with tick", "suite": "", "status": "passed"},
+    {"name": "TileModifier is always static", "suite": "", "status": "passed"},
+    {"name": "TileModifier modifyDims: each axis divided by repeat count", "suite": "", "status": "passed"},
+    {"name": "TileModifier modifyDims: ceiling division on odd region size", "suite": "", "status": "passed"},
+    {"name": "TileModifier modifyDims: repeats=1 leaves all dims unchanged", "suite": "", "status": "passed"},
+    {"name": "TileModifier modifyXYZ: wraps XY coordinates via modulo", "suite": "", "status": "passed"},
+    {"name": "TileModifier modifyXYZ: Z axis tiling", "suite": "", "status": "passed"},
+    {"name": "TileModifier bakes into EffectsLayer as a static modifier chain", "suite": "", "status": "passed"},
     {"name": "TypeRegistry - registered types are findable", "suite": "", "status": "passed"},
     {"name": "TypeRegistry - create returns correct type", "suite": "", "status": "passed"},
     {"name": "TypeRegistry - create returns nullptr for unknown type", "suite": "", "status": "passed"},

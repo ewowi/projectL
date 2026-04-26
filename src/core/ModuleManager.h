@@ -104,6 +104,12 @@ class ModuleManager : public StatefulModule {
   // module is permanent.
   bool replaceModule(const char* id, const char* newType);
 
+  // Update an existing module's input wiring at runtime. Calls setInput() for
+  // each key-value pair in inputs, updates the persisted inputsJson, and marks
+  // dirty so the next flushIfDirty() saves the new wiring. Does not re-run
+  // setup(). Returns false if id is not found.
+  bool rewireModule(const char* id, JsonObjectConst inputs);
+
   // --- REST API helpers -----------------------------------------------------
 
   // Look up a module by id. Returns nullptr if not found.

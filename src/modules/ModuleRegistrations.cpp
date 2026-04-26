@@ -29,6 +29,7 @@
 #include "modules/modifiers/MirrorModifier.h"
 #include "modules/modifiers/RotateModifier.h"
 #include "modules/modifiers/ScrollModifier.h"
+#include "modules/modifiers/TileModifier.h"
 
 REGISTER_MODULE(EffectsLayer)
 REGISTER_MODULE(DriverLayer)
@@ -46,6 +47,7 @@ REGISTER_MODULE(MirrorModifier)
 REGISTER_MODULE(CheckerboardModifier)
 REGISTER_MODULE(ScrollModifier)
 REGISTER_MODULE(RotateModifier)
+REGISTER_MODULE(TileModifier)
 REGISTER_MODULE(ArtNetInModule)
 REGISTER_MODULE(ArtNetOutModule)
 REGISTER_MODULE(PreviewModule)

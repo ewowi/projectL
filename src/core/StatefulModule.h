@@ -193,8 +193,9 @@ class StatefulModule : public Module {
         onUpdate(key);
         return true;
       }
-      writeThrough(controls_[i], value.as<float>());
-      LOG_SETUP("[%s] control %s=%.4g\n", name(), key, *reinterpret_cast<float*>(controls_[i].ptr));
+      float fval = value.as<float>();
+      writeThrough(controls_[i], fval);
+      LOG_SETUP("[%s] control %s=%.4g\n", name(), key, fval);
       onUpdate(key);
       return true;
     }

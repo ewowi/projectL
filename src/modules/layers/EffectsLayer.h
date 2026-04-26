@@ -288,18 +288,26 @@ class EffectsLayer : public StatefulModule {
   }
 
   void allocate_() {
-    ready_.store(nullptr);
-    for (int i = 0; i < 2; ++i) {
-      pal::psram_free(buffers_[i].pixels);
-      buffers_[i].pixels = nullptr;
-    }
     const uint32_t npix = (uint32_t)width_ * height_ * depth_;
-    for (int i = 0; i < 2; ++i) {
-      buffers_[i].width = width_;
-      buffers_[i].height = height_;
-      buffers_[i].depth = depth_;
-      buffers_[i].pixels = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
+    // Allocate before freeing: on OOM the existing buffer stays valid.
+    RGB* n0 = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
+    RGB* n1 = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
+    if (!n0 || !n1) {
+      pal::psram_free(n0);
+      pal::psram_free(n1);
+      if (buffers_[0].pixels) {
+        width_  = buffers_[0].width;
+        height_ = buffers_[0].height;
+        depth_  = buffers_[0].depth;
+      }
+      LOG_SETUP("[EffectsLayer] OOM: alloc %u pixels failed, keeping previous\n", npix);
+      return;
     }
+    ready_.store(nullptr);
+    pal::psram_free(buffers_[0].pixels);
+    pal::psram_free(buffers_[1].pixels);
+    buffers_[0] = {width_, height_, depth_, n0};
+    buffers_[1] = {width_, height_, depth_, n1};
     writeIdx_ = 0;
     LOG_SETUP("[%s] setup %ux%ux%u (region %ux%ux%u)\n", name(), width_, height_, depth_, regionW_, regionH_, regionD_);
   }
