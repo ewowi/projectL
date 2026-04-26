@@ -292,6 +292,65 @@ The Claude Code VS Code extension works on ARM64 VS Code and is the easiest path
 
 ---
 
+## Hub75 / Colorcard interface
+
+### What Hub75 panels are
+
+Hub75 is the de-facto electrical standard for large LED matrix panels: the flat-ribbon connector found on P2.5 through P10 panels used in outdoor signage, scoreboards, and stage walls. Panels are available cheaply on AliExpress in common sizes (64x32, 64x64, 128x64 pixels) and can be tiled to build arbitrarily large displays. The Hub75 protocol is parallel and time-multiplexed; driving it directly from a general-purpose SBC is complex and CPU-intensive. Purpose-built "receiver cards" hide this complexity behind an Ethernet interface.
+
+### Colorlight receiver cards
+
+Colorlight is a Chinese manufacturer of commercial LED display control hardware. Two of their receiver cards have been reverse-engineered by the community and are widely used in DIY installations:
+
+- **[Colorlight 5A-75B](https://www.colorlight-led.com/colorlight-5a-75b/)** — 8 Hub75 output ports, Lattice ECP5 FPGA (LFE5U25-F), dual Gigabit Ethernet (in + daisy-chain), ~$15-25.
+- **[Colorlight 5A-75E](https://www.colorlight-led.com/colorlight-5a-75e/)** — 8 Hub75 output ports, similar architecture, slightly revised layout. Also ~$15-25.
+
+Both cards contain an ECP5 FPGA running proprietary firmware that accepts pixel data over a raw Layer 2 Ethernet protocol and drives the Hub75 panels with the required timing. Because the ECP5 is supported by open-source toolchains (Yosys, nextpnr, Project Trellis), custom FPGA firmware is also possible but out of scope here.
+
+### The Ethernet protocol
+
+The cards do not speak TCP/UDP. They receive **raw Layer 2 Ethernet frames** with custom EtherTypes (pixel data, sync, brightness, discovery). The protocol was reverse-engineered by the community and is well documented. Key constraints:
+
+- **Gigabit link required.** The card will only negotiate a link at 1000 Mbps. A 100 Mbps port (like the one on Raspberry Pi 3B+ or Orange Pi Zero/One) will not connect at all. Either a Gigabit-capable Ethernet port is needed, or a USB 3.0-to-Gigabit adapter.
+- **Frames are broadcasts.** Packets go to all ports on the connected switch segment. Keep the card on a dedicated or VLAN-isolated network.
+- **No TCP overhead.** Because it is raw Ethernet, latency is minimal and throughput is very high — a single Gigabit link can easily feed hundreds of Hub75 panels.
+
+### FPP (Falcon Player) as the driver
+
+[FPP (Falcon Player)](https://github.com/FalconChristmas/fpp) is an open-source sequence player and pixel controller that runs on Raspberry Pi and BeagleBone SBCs. It includes a production-quality Colorlight driver ([ColorLight-5a-75.cpp](https://github.com/FalconChristmas/fpp/blob/master/src/channeloutput/ColorLight-5a-75.cpp)) that opens a raw socket, encodes pixel rows into the proprietary frame format, and calls `sendmmsg()` to blast frames to the card with minimal overhead.
+
+FPP is the most widely used and community-tested implementation for driving Colorlight cards from an SBC. The Christmas lighting community in particular has built extensive guides around it (FPP + xLights as the sequencer, with Colorlight cards for large matrix installations).
+
+**Is FPP the only software that can drive these cards?**
+
+No, FPP is not uniquely capable here. Because the protocol is fully reverse-engineered and documented, several independent implementations exist:
+
+- [kostaman/LED_Matrix-1](https://github.com/kostaman/LED_Matrix-1) — a standalone Linux driver inspired by FPP that sends L2 Ethernet packets directly; targets Linux SBCs without needing the full FPP stack.
+- [haraldkubota/colorlight](https://github.com/haraldkubota/colorlight) — protocol implementations in Dart and TypeScript/Deno with detailed protocol documentation.
+
+What makes FPP stand out is its maturity, active maintenance, wide hardware support, and integration with sequencing software (xLights). The protocol itself is not proprietary to FPP.
+
+### Relevance to projectMM
+
+The natural integration point for projectMM is to treat a Colorlight card as an output device: projectMM computes the pixel buffer on the Pi (or drives effects), then sends frames to the Colorlight card via the raw Ethernet protocol. The PAL (platform abstraction layer) in projectMM would need a `ColorlightOutput` driver that wraps the raw socket logic from FPP or LED_Matrix-1.
+
+This path is particularly interesting because:
+
+- Hub75 panels are far cheaper per pixel than WS2812 strips at large scales.
+- A Pi 4 or Pi 5 can compute and stream frames fast enough to fill multiple chained Colorlight cards.
+- No GPIO wiring complexity: just an Ethernet cable from the Pi to the card (via a dedicated switch or a USB Gigabit adapter if the Pi's onboard port is 100 Mbps only).
+- The 5A-75B's 8 Hub75 ports each support chains of panels; a single card can drive a display with hundreds of thousands of pixels.
+
+### USB-to-Gigabit adapter on 100 Mbps boards
+
+Raspberry Pi 3B+, Orange Pi Zero, and Orange Pi One all have 100 Mbps Ethernet, which will not link up with the Colorlight card. Options:
+
+- **USB 3.0 Gigabit adapter**: plugs into a USB 3.0 port, negotiates a 1000 Mbps link with the card. Actual throughput is limited by USB bandwidth (~300 Mbps usable), but the Colorlight protocol is compact enough that this is rarely the bottleneck. Confirmed to work in the FPP community.
+- **Gigabit switch in the middle**: connect the Pi's 100 Mbps port to a cheap Gigabit switch; connect the Colorlight card to the switch. The switch handles the speed mismatch. This adds latency but works with any Pi or SBC.
+- **Upgrade to a Gigabit-capable board**: Raspberry Pi 4 and 5 have native Gigabit Ethernet and connect directly to the Colorlight card without adapters.
+
+---
+
 ## Sidenote: FastLED on Pi
 
 FastLED has experimental Linux-native support that lets you compile and run sketches directly on a Pi without a microcontroller. The following instructions come from FastLED:
