@@ -430,6 +430,7 @@ class StatefulModuleBase : public Module {
   // All concrete modules call their own setup/loop/teardown; child delegation
   // is handled here without any change to existing module implementations.
   void runSetup() override {
+    setupOk_ = true;  // reset for hot-reload; setup() or allocate_() may set it false via disableSelf()
     timing_.reset();
     windowedSelf_.reset();
     selfMsPerTick_ = 0.0f;
@@ -438,12 +439,24 @@ class StatefulModuleBase : public Module {
 
     int myDepth = s_memBootDepth_;
     uint32_t heapBefore = pal::free_heap_bytes();
+    uint32_t psramBefore = pal::free_psram_bytes();
     setup();
     uint32_t heapAfter = pal::free_heap_bytes();
+    uint32_t psramAfter = pal::free_psram_bytes();
     // heapBefore == 0 on PC — skip measurement and logging entirely there.
     setupHeapDelta_ = heapBefore > 0 ? (int32_t)heapAfter - (int32_t)heapBefore : 0;
     if (heapBefore > 0) {
-      printf("[MemBoot] %*s%-24s setup: %+.1fKB  (heap now %.1fKB)\n", (myDepth + 1) * 2, "", name(), setupHeapDelta_ / 1024.0f, heapAfter / 1024.0f);
+      uint32_t largNow = pal::max_alloc_bytes();
+      uint32_t fragNow = heapAfter > 0 ? 100u - largNow * 100u / heapAfter : 0u;
+      printf("[MemBoot] %*s%-24s setup %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
+             (myDepth + 1) * 2, "", name(),
+             setupHeapDelta_ / 1024.0f, heapAfter / 1024.0f,
+             fragNow, largNow / 1024.0f);
+      if (psramBefore > 0) {
+        int32_t psramDelta = (int32_t)psramAfter - (int32_t)psramBefore;
+        printf(" PR: %+.1fKB = %.1fKB", psramDelta / 1024.0f, psramAfter / 1024.0f);
+      }
+      printf("\n");
     }
 
     // Register enabled_ AFTER setup() so it picks up any pending "enabled" value.
@@ -459,9 +472,33 @@ class StatefulModuleBase : public Module {
     --s_memBootDepth_;
     onChildrenReady();
     pendingProps_.clear();  // release pending store memory; all values have been consumed
+
+    // At root level (depth 0), emit a MemLive snapshot via printf so it appears
+    // in serial output for --monitor capture.  LOG_HEALTH is not used here because
+    // the ring (64 entries) fills during boot and overwrites early entries before
+    // /api/log can be fetched.  printf mirrors the MemBoot approach and is captured
+    // by run.py --monitor regardless of USB CDC JTAG batching.
+    if (myDepth == 0) {
+      uint32_t freeNow = pal::free_heap_bytes();
+      if (freeNow > 0) {
+        uint32_t largest = pal::max_alloc_bytes();
+        uint32_t frag = 100u - largest * 100u / freeNow;
+        int32_t totalDelta = (int32_t)freeNow - (int32_t)heapBefore;
+        printf("[MemLive] %*s%-24s setup %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
+               (myDepth + 1) * 2, "", name(),
+               totalDelta / 1024.0f, freeNow / 1024.0f,
+               frag, largest / 1024.0f);
+        if (psramBefore > 0) {
+          uint32_t psramFreeNow = pal::free_psram_bytes();
+          int32_t psramTotalDelta = (int32_t)psramFreeNow - (int32_t)psramBefore;
+          printf(" PR: %+.1fKB = %.1fKB", psramTotalDelta / 1024.0f, psramFreeNow / 1024.0f);
+        }
+        printf("\n");
+      }
+    }
   }
   void runLoop() override {
-    if (enabled_) {
+    if (enabled_ && setupOk_) {
       int64_t t0 = pal::micros();
       loop();
       int64_t dt = pal::micros() - t0;
@@ -526,6 +563,14 @@ class StatefulModuleBase : public Module {
   // Access a child by index (0-based). Returns nullptr if out of range.
   Module* child(uint8_t i) const { return i < childCount_ ? children_[i] : nullptr; }
 
+  // True if setup() completed with all allocations satisfied.
+  bool setupOk() const { return setupOk_; }
+
+  // Called by a module (typically inside setup() or allocate_()) when a required
+  // allocation fails or is refused by pal::check_alloc(). Sets setupOk_ = false,
+  // which skips loop() and surfaces as a red dot in the UI.
+  void disableSelf() { setupOk_ = false; }
+
  public:
   // Heap consumed by own setup() call (negative = allocated). Set during runSetup();
   // zero on PC. Exposed for GET /api/memory to build the boot balance-sheet JSON.
@@ -537,6 +582,7 @@ class StatefulModuleBase : public Module {
   float selfMsPerTick_ = 0.0f;  // written at each 1s reset from windowedSelf_
   float msPerTick_ = 0.0f;      // wall-clock ms/tick; set by Scheduler for roots
   bool enabled_ = true;
+  bool setupOk_ = true;         // false after disableSelf(); skips loop() and surfaces as red dot in UI
   int32_t setupHeapDelta_ = 0;
 
   ControlDescriptor* controls_ = nullptr;

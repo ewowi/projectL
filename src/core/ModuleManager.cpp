@@ -792,6 +792,10 @@ void ModuleManager::getModulesJson(JsonArray out) const {
       obj["min_ms"] = t->minMs();
       obj["max_ms"] = t->maxMs();
     }
+    char healthBuf[256];
+    entry.module->healthReport(healthBuf, sizeof(healthBuf));
+    obj["health"]   = healthBuf;
+    obj["setup_ok"] = entry.module->setupOk();
     entry.module->getSchema(obj);
   }
 }

@@ -152,6 +152,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **KvStore hash table.** Linear scan is fine for ≤16 entries.
   *When:* entry count exceeds 16 and profiling shows KvStore in the hot path.
 
+- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** The 8 KB `LOG_RING_SIZE` ring (Sprint 2, R6) and ~104 B of new `Scheduler` fields live in `.bss` on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. The ring cannot be moved to PSRAM without a PAL extension. Options: make ring size a per-device-class compile constant, move to a PSRAM-backed allocation in `setup()`, or reduce the default on classic ESP32.
+  *When:* R7/R8 device-class memory budget review, or if esp32dev free heap becomes a reliability concern.
+
 - ~~**Minimize floats in the hot path.**~~ *Picked up in [Release 2 Sprint 9](release-02.md#sprint-9) Part G.* Integer `ControlDescriptor` variant with `min`/`max`/`step`; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.
 
 - **Consolidating ModuleManager and Scheduler** — or letting one implement the other.

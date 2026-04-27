@@ -121,6 +121,11 @@ class Scheduler {
   int64_t lastTimingLogUs_ = 0;
   // MemLive gate: only log on rising/falling edge of the frag>50% threshold.
   bool memWarnActive_ = false;
+  // MemLive delta gate: last free-heap value when MemLive was logged; fire
+  // immediately when free heap changes by more than MEMLIVE_DELTA_BYTES.
+  uint32_t lastLiveFreeBytes_ = 0;
+  uint32_t lastLivePsramBytes_ = 0;
+  static constexpr uint32_t MEMLIVE_DELTA_BYTES = 4096;
   // printNetworkInfo() gate: only print when the health string changes.
   mutable std::vector<std::string> lastNetReport_;
 };

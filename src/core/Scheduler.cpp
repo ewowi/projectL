@@ -152,23 +152,98 @@ void Scheduler::tickPeriodic() {
         logPush(buf);
         lastTimingTotalMs_ = totalMsPerTick;
         lastTimingLogUs_ = nowUs;
+
+        // Emit a MemLive snapshot on the same cadence as TIMING.
+        uint32_t mlLargest = pal::max_alloc_bytes();
+        uint32_t mlFree    = pal::free_heap_bytes();
+        uint32_t mlFrag    = mlFree > 0 ? 100u - mlLargest * 100u / mlFree : 0u;
+        if (g_logLevel >= LogLevel::Health) {
+          char _lb[160];
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] periodic = %.1fKB (frag=%u%%, largest=%.1fKB)",
+                            mlFree / 1024.0f, mlFrag, mlLargest / 1024.0f);
+          uint32_t _psram = pal::free_psram_bytes();
+          if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+            int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+            snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+            lastLivePsramBytes_ = _psram;
+          }
+          printf("%s\n", _lb);
+          logPush(_lb);
+        }
+        lastLiveFreeBytes_ = mlFree;
       }
     }
 
-    // Fragmentation warning — log only on rising/falling edge of frag>50%.
+    // MemLive: fragmentation edge warning + delta-triggered immediate log.
     {
       uint32_t largestBlock = pal::max_alloc_bytes();
       uint32_t totalFree = pal::free_heap_bytes();
       uint32_t fragPct = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
+
+      // Rising/falling edge of frag > 50%.
       // cppcheck-suppress unsignedLessThanZero -- fragPct>50 is a valid threshold, not a zero-check
       bool nowFragmented = fragPct > 50u;
       if (nowFragmented && !memWarnActive_) {
         ++memWarnings_;
-        LOG_HEALTH("[MemLive] WARNING frag=%u%% largest=%uB free=%uB last_module=%s\n", fragPct, largestBlock, totalFree, lastModule_ ? lastModule_ : "none");
+        if (g_logLevel >= LogLevel::Health) {
+          char _lb[160];
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] WARNING = %.1fKB (frag=%u%%, largest=%.1fKB) last=%s",
+                            totalFree / 1024.0f, fragPct, largestBlock / 1024.0f,
+                            lastModule_ ? lastModule_ : "none");
+          uint32_t _psram = pal::free_psram_bytes();
+          if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+            int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+            snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+            lastLivePsramBytes_ = _psram;
+          }
+          printf("%s\n", _lb);
+          logPush(_lb);
+        }
+        lastLiveFreeBytes_ = totalFree;
       } else if (!nowFragmented && memWarnActive_) {
-        LOG_HEALTH("[MemLive] OK frag=%u%% largest=%uB free=%uB\n", fragPct, largestBlock, totalFree);
+        if (g_logLevel >= LogLevel::Health) {
+          char _lb[160];
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] OK = %.1fKB (frag=%u%%, largest=%.1fKB)",
+                            totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
+          uint32_t _psram = pal::free_psram_bytes();
+          if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+            int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+            snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+            lastLivePsramBytes_ = _psram;
+          }
+          printf("%s\n", _lb);
+          logPush(_lb);
+        }
+        lastLiveFreeBytes_ = totalFree;
       }
       memWarnActive_ = nowFragmented;
+
+      // Delta gate: fire immediately when free heap changes by > MEMLIVE_DELTA_BYTES
+      // since the last logged value. Catches live module allocations (EffectsLayer
+      // resize, module add/remove) within one scheduler tick.
+      if (totalFree > 0) {
+        if (lastLiveFreeBytes_ == 0) {
+          lastLiveFreeBytes_ = totalFree;
+        } else {
+          int32_t delta = (int32_t)totalFree - (int32_t)lastLiveFreeBytes_;
+          if (delta > (int32_t)MEMLIVE_DELTA_BYTES || delta < -(int32_t)MEMLIVE_DELTA_BYTES) {
+            if (g_logLevel >= LogLevel::Health) {
+              char _lb[160];
+              int _n = snprintf(_lb, sizeof(_lb), "[MemLive] delta %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
+                                delta / 1024.0f, totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
+              uint32_t _psram = pal::free_psram_bytes();
+              if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+                int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+                snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+                lastLivePsramBytes_ = _psram;
+              }
+              printf("%s\n", _lb);
+              logPush(_lb);
+            }
+            lastLiveFreeBytes_ = totalFree;
+          }
+        }
+      }
     }
   }
   if (nowUs - last10sUs_ >= 10000000LL) {

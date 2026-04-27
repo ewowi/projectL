@@ -166,3 +166,46 @@ TEST_CASE("Scheduler - printHealthReports fires for participating modules") {
 
   scheduler.teardown();
 }
+
+// ---- Memory guard: disableSelf() / setupOk() ---------------------------------
+
+TEST_CASE("EffectsLayer - disableSelf marks setup failed and skips loop") {
+  EffectsLayer layer(4, 4);
+  layer.setup();
+  CHECK(layer.setupOk());
+
+  // Simulate a refused allocation: module calls disableSelf() during setup.
+  layer.disableSelf();
+  CHECK_FALSE(layer.setupOk());
+
+  // runLoop() must not call loop() when setupOk_ is false.
+  // timing().count stays 0 if loop() was never invoked.
+  layer.runLoop();
+  CHECK(layer.timing().count == 0);
+
+  layer.teardown();
+}
+
+TEST_CASE("EffectsLayer - setupOk resets to true on re-setup after disableSelf") {
+  EffectsLayer layer(4, 4);
+  layer.setup();
+  layer.disableSelf();
+  CHECK_FALSE(layer.setupOk());
+
+  // runSetup() must reset setupOk_ so a successful hot-reload clears the red dot.
+  layer.runSetup();
+  CHECK(layer.setupOk());
+
+  layer.teardown();
+}
+
+TEST_CASE("DriverLayer - disableSelf marks setup failed") {
+  DriverLayer driver(4, 4);
+  driver.setup();
+  CHECK(driver.setupOk());
+
+  driver.disableSelf();
+  CHECK_FALSE(driver.setupOk());
+
+  driver.teardown();
+}

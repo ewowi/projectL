@@ -33,6 +33,7 @@ sys.dont_write_bytecode = True
 
 import argparse
 import datetime
+import json
 import subprocess
 import time
 from pathlib import Path
@@ -101,12 +102,37 @@ def main():
                                        stdout=logf, stderr=logf, cwd=str(cwd_pc))
             time.sleep(2)
 
+            mem_path = log_path.with_name(log_path.stem + "-mem.log")
             try:
                 resp = urlopen("http://localhost:80/api/system", timeout=5)
                 body = resp.read().decode()
                 with open(log_path, "a") as logf:
                     logf.write("\n--- /api/system ---\n")
                     logf.write(body + "\nPASS: run\n")
+
+                # Build mem log: [MemBoot] from the flushed stdout file +
+                # [MemLive] from the ring buffer (/api/log).
+                # MemBoot uses plain printf (flushed at server.begin); MemLive
+                # uses logPush so it only appears reliably via /api/log.
+                mem_lines = []
+                try:
+                    pc_text = log_path.read_text(errors="replace")
+                    mem_lines += [l for l in pc_text.splitlines() if "[MemBoot]" in l]
+                except Exception:
+                    pass
+                try:
+                    log_resp = urlopen("http://localhost:80/api/log", timeout=5)
+                    log_data = json.loads(log_resp.read().decode())
+                    entries = log_data.get("entries", [])
+                    mem_lines += [e for e in entries if "[MemLive]" in e]
+                except Exception:
+                    pass
+                if mem_lines:
+                    mem_path.write_text("\n".join(mem_lines) + "\n")
+                    print(f"    mem log -> {mem_path} ({len(mem_lines)} lines)", flush=True)
+                else:
+                    mem_path.write_text("# no [MemBoot] or [MemLive] lines captured\n")
+
                 print("  PASS: run [PC]", flush=True)
                 pass_count += 1
             except Exception as e:
@@ -216,8 +242,25 @@ def main():
                     # printf that runs into the next serial output without a newline.
                     mem_lines = [line for line in collected
                                  if "] [MemBoot]" in line or "] [MemLive]" in line]
+
+                    # USB CDC JTAG (ESP32-S3) batches rapid printf calls into one
+                    # USB packet; pyserial sees it as one long line and truncates at
+                    # 250 chars.  LOG_HEALTH lines emitted during runSetup() are lost
+                    # this way.  Supplement from the ring buffer via /api/log.
+                    if ip:
+                        try:
+                            log_resp = urlopen(f"http://{ip}:80/api/log", timeout=5)
+                            ring = json.loads(log_resp.read().decode()).get("entries", [])
+                            seen = set(l.split("] ", 1)[-1] for l in mem_lines)
+                            for entry in ring:
+                                if "[MemLive]" in entry and entry not in seen:
+                                    mem_lines.append(entry)
+                                    seen.add(entry)
+                        except Exception:
+                            pass
+
+                    mem_path = log_path.with_name(log_path.stem + "-mem.log")
                     if mem_lines:
-                        mem_path = log_path.with_name(log_path.stem + "-mem.log")
                         mem_path.write_text("\n".join(mem_lines) + "\n")
                         print(f"    mem log -> {mem_path} ({len(mem_lines)} lines)", flush=True)
 

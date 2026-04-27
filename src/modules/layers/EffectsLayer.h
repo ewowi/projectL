@@ -127,13 +127,13 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
   }
 
   void runLoop() override {
-    if (enabled_) {
+    if (enabled_ && setupOk_) {
       int64_t t0 = pal::micros();
       loop();
       timing_.record(pal::micros() - t0);
     }
     for (uint8_t i = 0; i < childCount_; ++i) children_[i]->runLoop();
-    if (childCount_ > 0) publish();
+    if (childCount_ > 0 && setupOk_) publish();
   }
 
   void onUpdate(const char* /*key*/) override {
@@ -288,6 +288,18 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
 
   void allocate_() {
     const uint32_t npix = (uint32_t)width_ * height_ * depth_;
+    // Guard: refuse if allocating both double-buffers would exhaust the internal heap.
+    if (!pal::check_alloc(npix * sizeof(RGB) * 2)) {
+      if (buffers_[0].pixels) {
+        // Still functional at the old size — DriverLayer marks the offending layout.
+        width_ = buffers_[0].width; height_ = buffers_[0].height; depth_ = buffers_[0].depth;
+        LOG_SETUP("[EffectsLayer] refused: %u pixels would exhaust heap, keeping previous\n", npix);
+      } else {
+        LOG_SETUP("[EffectsLayer] refused: %u pixels would exhaust heap, no buffer\n", npix);
+        disableSelf();
+      }
+      return;
+    }
     // Allocate before freeing: on OOM the existing buffer stays valid.
     RGB* n0 = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
     RGB* n1 = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
@@ -295,13 +307,15 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
       pal::psram_free(n0);
       pal::psram_free(n1);
       if (buffers_[0].pixels) {
-        width_ = buffers_[0].width;
-        height_ = buffers_[0].height;
-        depth_ = buffers_[0].depth;
+        width_ = buffers_[0].width; height_ = buffers_[0].height; depth_ = buffers_[0].depth;
+        LOG_SETUP("[EffectsLayer] OOM: alloc %u pixels failed, keeping previous\n", npix);
+      } else {
+        LOG_SETUP("[EffectsLayer] OOM: alloc %u pixels failed, no buffer\n", npix);
+        disableSelf();
       }
-      LOG_SETUP("[EffectsLayer] OOM: alloc %u pixels failed, keeping previous\n", npix);
       return;
     }
+    setupOk_ = true;  // re-enable if a previous resize was refused but this one succeeds
     ready_.store(nullptr);
     pal::psram_free(buffers_[0].pixels);
     pal::psram_free(buffers_[1].pixels);

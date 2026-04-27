@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**361 total | 361 passed | 0 failed** — *2026-04-27 17:47*
+**364 total | 364 passed | 0 failed** — *2026-04-28 00:00*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 283 | actual module behavior: output, state, counts |
+| `behavioral` | 286 | actual module behavior: output, state, counts |
 | `integration` | 30 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -82,13 +82,16 @@
 
 ## Health Checks
 
-✅ **5/5 passed** — `test_health_checks.cpp`
+✅ **8/8 passed** — `test_health_checks.cpp`
 
 - ✅ `format` SineEffectModule - healthReport format after one tick
 - ✅ `format` PreviewModule - healthReport format after one tick
 - ✅ `behavioral` Health check - SineEffectModule and Preview checksums match
 - ✅ `behavioral` Health check - zero-residue: PreviewModule state reset after teardown
 - ✅ `format` Scheduler - printHealthReports fires for participating modules
+- ✅ `behavioral` EffectsLayer - disableSelf marks setup failed and skips loop
+- ✅ `behavioral` EffectsLayer - setupOk resets to true on re-setup after disableSelf
+- ✅ `behavioral` DriverLayer - disableSelf marks setup failed
 
 ## HTTP Server
 
@@ -513,16 +516,16 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 245,122 |
-| base-pipeline-32x32 | resize-32h | 198,421 |
-| base-pipeline-speed | add-ripples | 235,639 |
-| base-pipeline-speed | speed-slow | 197,835 |
-| base-pipeline-speed | speed-default | 243,932 |
-| base-pipeline-speed | speed-fast | 238,152 |
-| base-pipeline | add-status | 5,289,474 |
-| base-pipeline | add-driver | 957,143 |
-| base-pipeline | add-ripples | 249,071 |
-| base-pipeline | set-speed | 247,537 |
-| two-layers | add-ripples | 243,932 |
-| two-layers | add-lines | 211,356 |
-| xmas-tree-3d | add-ripples | 147,361 |
+| base-pipeline-32x32 | add-ripples | 227,376 |
+| base-pipeline-32x32 | resize-32h | 184,573 |
+| base-pipeline-speed | add-ripples | 235,363 |
+| base-pipeline-speed | speed-slow | 234,539 |
+| base-pipeline-speed | speed-default | 226,607 |
+| base-pipeline-speed | speed-fast | 225,843 |
+| base-pipeline | add-status | 5,025,000 |
+| base-pipeline | add-driver | 770,115 |
+| base-pipeline | add-ripples | 194,203 |
+| base-pipeline | set-speed | 209,812 |
+| two-layers | add-ripples | 181,244 |
+| two-layers | add-lines | 194,015 |
+| xmas-tree-3d | add-ripples | 162,490 |

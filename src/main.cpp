@@ -88,14 +88,18 @@ int main(int argc, char* argv[]) {
 
   if (!verbose && count == 0) scheduler.setHealthInterval(10000000LL, 0);
 
+  pal::mem_boot_init();
   mm.setup();
   scheduler.setup();
 
   s_wsLog = &ws;
   g_logWsPushFn = wsPushLog;
   registerCoreRoutes(mm, server);
-  server.begin();
+  pal::memEvent("ws.begin");
   ws.begin();
+  pal::memEvent("server.begin");
+  server.begin();
+  pal::mem_boot_summary();
 
   printf("[main] HTTP on http://localhost:80  WS on ws://localhost:81\n");
   fflush(stdout);

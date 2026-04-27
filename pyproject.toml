@@ -3,6 +3,9 @@ name = "projectmm-tools"
 version = "0.1.0"
 description = "Deploy, test, and CI scripts for projectMM"
 requires-python = ">=3.10"
+dependencies = [
+    "pyserial>=3.5",
+]
 
 [project.optional-dependencies]
 # Install with: uv sync --extra dev

@@ -54,6 +54,12 @@
 
   #include <chrono>
   #include <filesystem>
+
+  #if defined(__APPLE__)
+    #include <malloc/malloc.h>
+  #elif defined(__linux__)
+    #include <malloc.h>
+  #endif
 #endif
 
 #define PAL_XSTR(x) PAL_STR(x)
@@ -154,6 +160,13 @@ inline float cpu_cores() {
 inline float total_heap_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
   return heap_caps_get_total_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+#elif defined(__APPLE__)
+  malloc_statistics_t s{};
+  malloc_zone_statistics(nullptr, &s);
+  return s.size_allocated / 1024.0f;
+#elif defined(__linux__)
+  struct mallinfo2 mi = mallinfo2();
+  return mi.arena / 1024.0f;
 #else
   return 0.0f;
 #endif
@@ -162,6 +175,13 @@ inline float total_heap_kb() {
 inline uint32_t free_heap_bytes() {
 #if defined(ARDUINO) || defined(IDF_VER)
   return heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+#elif defined(__APPLE__)
+  malloc_statistics_t s{};
+  malloc_zone_statistics(nullptr, &s);
+  return s.size_allocated > s.size_in_use ? (uint32_t)(s.size_allocated - s.size_in_use) : 0u;
+#elif defined(__linux__)
+  struct mallinfo2 mi = mallinfo2();
+  return (uint32_t)mi.fordblks;
 #else
   return 0u;
 #endif
@@ -170,6 +190,9 @@ inline uint32_t free_heap_bytes() {
 inline uint32_t max_alloc_bytes() {
 #if defined(ARDUINO) || defined(IDF_VER)
   return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+#elif defined(__APPLE__) || defined(__linux__)
+  // No direct equivalent on PC; return free bytes as an approximation.
+  return free_heap_bytes();
 #else
   return 0u;
 #endif
@@ -178,6 +201,25 @@ inline uint32_t max_alloc_bytes() {
 inline float free_heap_kb() { return free_heap_bytes() / 1024.0f; }
 
 inline float max_alloc_kb() { return max_alloc_bytes() / 1024.0f; }
+
+// Minimum internal heap to keep free after any module allocation.
+// Breakdown: server.begin (~28 KB) + WiFi buffers (~24 KB) + HTTP/WS headroom (~10 KB)
+// + fragmentation margin (~28 KB) = ~90 KB.  At this reserve, a 92 KB EffectsLayer
+// buffer (15376-pixel XmasTree) is refused when heap is ~177 KB, preventing the
+// device from being left with too little heap for WiFi to connect after server.begin.
+// On PC the malloc arena free space is typically hundreds of MB so check_alloc
+// always returns true in practice, but MemBoot/MemLive still log real deltas.
+constexpr size_t PAL_HEAP_RESERVE_BYTES = 90 * 1024;
+
+// Returns false if allocating `bytes` from internal heap would leave less than
+// `reserve_bytes` free. Callers should refuse the allocation and call disableSelf().
+// On PC the free arena is large enough that this always returns true.
+inline bool check_alloc(size_t bytes, size_t reserve_bytes = PAL_HEAP_RESERVE_BYTES) {
+  const uint32_t free = free_heap_bytes();
+  if (free == 0) return true;
+  if (bytes + reserve_bytes < bytes) return false;  // overflow guard
+  return free >= bytes + reserve_bytes;
+}
 
 inline float heap_min_kb() {
 #if defined(ARDUINO) || defined(IDF_VER)
@@ -215,6 +257,14 @@ inline float free_psram_kb() {
 #endif
 }
 
+inline uint32_t free_psram_bytes() {
+#if defined(ARDUINO) || defined(IDF_VER)
+  return heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+#else
+  return 0u;
+#endif
+}
+
 // ---- Boot memory balance sheet -----------------------------------------------
 // Call mem_boot_init() once at the very start of embedded setup to capture the
 // free-heap baseline and print the RAM header.  Call memEvent() around each
@@ -234,6 +284,9 @@ inline void mem_boot_init() {
   if (now == 0) return;
   s_memBootBase_() = now;
   printf("[MemBoot] RAM: %.0fKB total  %.0fKB free at start\n", total_heap_kb(), now / 1024.0f);
+  float psramTotal = total_psram_kb();
+  if (psramTotal > 0)
+    printf("[MemBoot] PSRAM: %.0fKB total  %.0fKB free at start\n", psramTotal, free_psram_kb());
 }
 
 // Log heap delta from the previous memEvent (or mem_boot_init) call.
@@ -242,9 +295,21 @@ inline void memEvent(const char* label) {
   uint32_t now = free_heap_bytes();
   if (now == 0) return;
   static int32_t lastFree = -1;
+  static int32_t lastPsramFree = -1;
   if (lastFree < 0) lastFree = (int32_t)now;
-  printf("[MemBoot] %-32s  %+.1fKB  (free now %.1fKB)\n", label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f);
+  uint32_t largNow = max_alloc_bytes();
+  uint32_t fragNow = now > 0 ? 100u - largNow * 100u / now : 0u;
+  printf("[MemBoot] %-32s %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
+         label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f,
+         fragNow, largNow / 1024.0f);
   lastFree = (int32_t)now;
+  uint32_t psramNow = free_psram_bytes();
+  if (psramNow > 0) {
+    if (lastPsramFree < 0) lastPsramFree = (int32_t)psramNow;
+    printf(" PR: %+.1fKB = %.1fKB", ((int32_t)psramNow - lastPsramFree) / 1024.0f, psramNow / 1024.0f);
+    lastPsramFree = (int32_t)psramNow;
+  }
+  printf("\n");
 }
 
 // Print the final balance: total consumed since mem_boot_init and free heap now.
@@ -256,7 +321,10 @@ inline void mem_boot_summary() {
   printf("[MemBoot] --------------------------------------------------\n");
   printf("[MemBoot] consumed: %+.1fKB  free now: %.1fKB\n", consumed / 1024.0f, now / 1024.0f);
   float psramFree = free_psram_kb();
-  printf("[MemBoot] PSRAM: %s\n", psramFree > 0 ? "present" : "not present");
+  if (psramFree > 0)
+    printf("[MemBoot] PSRAM: present  free: %.0fKB\n", psramFree);
+  else
+    printf("[MemBoot] PSRAM: not present\n");
 }
 // ---- End boot memory balance sheet -------------------------------------------
 

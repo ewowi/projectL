@@ -912,13 +912,13 @@ def generate_status_md(results: list, device_info: dict, path: str) -> None:
         "",
         "## Summary",
         "",
-        "| Test | Level | Result | Checks |",
-        "|------|-------|--------|--------|",
+        "| Test | Description | Level | Result | Checks |",
+        "|------|-------------|-------|--------|--------|",
     ]
     for r in results:
         icon   = "✅ PASS" if r.ok() else "❌ FAIL"
         checks = f"{r.passed}/{r.passed + r.failed}"
-        lines.append(f"| {r.name} | `{r.level}` | {icon} | {checks} |")
+        lines.append(f"| {r.name} | {r.description} | `{r.level}` | {icon} | {checks} |")
 
     # Scenarios section — built from r.meta["scenario_steps"] on scenario tests.
     scenario_results = [r for r in results if "scenario_steps" in r.meta]

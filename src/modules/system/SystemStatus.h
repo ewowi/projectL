@@ -40,7 +40,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     float heapMax = totalHeapKb_;
     float fsMax = totalFsKb_;
 
-    addControl(uptimeSec_, "uptime_s", "display", 0.0f, 2000000.0f);
+    addControl(uptimeSec_, "uptime_s", "time", 0.0f, 2000000.0f);
     addControl(fps_, "fps", "display", 0.0f, 2000000.0f);
 
     addControl(heapUsedKb_, "heap_used_kb", "progress", 0.0f, heapMax);

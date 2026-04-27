@@ -1,6 +1,6 @@
 {
-  "total": 361,
-  "passed": 361,
+  "total": 364,
+  "passed": 364,
   "failed": 0,
   "cases": [
     {"name": "ArtNetOutModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
@@ -55,6 +55,9 @@
     {"name": "Health check - SineEffectModule and Preview checksums match", "suite": "", "status": "passed"},
     {"name": "Health check - zero-residue: PreviewModule state reset after teardown", "suite": "", "status": "passed"},
     {"name": "Scheduler - printHealthReports fires for participating modules", "suite": "", "status": "passed"},
+    {"name": "EffectsLayer - disableSelf marks setup failed and skips loop", "suite": "", "status": "passed"},
+    {"name": "EffectsLayer - setupOk resets to true on re-setup after disableSelf", "suite": "", "status": "passed"},
+    {"name": "DriverLayer - disableSelf marks setup failed", "suite": "", "status": "passed"},
     {"name": "SineEffectModule - getSchema includes category 'effect'", "suite": "", "status": "passed"},
     {"name": "EffectsLayer - getSchema includes category 'layer'", "suite": "", "status": "passed"},
     {"name": "DriverLayer - getSchema includes category 'layer'", "suite": "", "status": "passed"},

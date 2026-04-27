@@ -1,2 +1,274 @@
-
+[23:26:26.262] ESP-ROM:esp32s3-20210327
+[23:26:26.262] Build:Mar 27 2021
+[23:26:26.263] rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+[23:26:26.263] Saved PC:0x40376088
+[23:26:26.263] SPIWP:0xee
+[23:26:26.263] mode:DIO, clock div:1
+[23:26:26.263] load:0x3fce2820,len:0x10cc
+[23:26:26.264] load:0x403c8700,len:0xc2c
+[23:26:26.264] load:0x403cb700,len:0x30c0
+[23:26:26.264] entry 0x403c88b8
+[23:26:26.266] [0;36m[     2][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.268] [0;36m[    10][D][Module.cpp:22] ModuleState(): [🌙] ipc0 (508) Creating doc[0m
+[23:26:26.268] [0;36m[    18][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.269] [0;36m[    26][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.269] [0;36m[    35][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.270] [0;36m[    43][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.270] [0;36m[    52][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.270] [0;36m[    60][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.271] [0;36m[    68][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.271] [0;36m[    77][D][Module.cpp:19] ModuleState(): [🌙] ipc0 (508) ModuleState constructor[0m
+[23:26:26.272] [0;36m[    85][D][PhysicalLayer.cpp:27] PhysicalLayer(): [💫] ipc0 (508) constructor[0m
+[23:26:26.276] =========== Before Setup Start ===========
+[23:26:26.280] Chip Info:
+[23:26:26.281] ------------------------------------------
+[23:26:26.286]   Model             : ESP32-S3
+[23:26:26.289]   Package           : 0
+[23:26:26.290]   Revision          : 0.02
+[23:26:26.292]   Cores             : 2
+[23:26:26.294]   CPU Frequency     : 240 MHz
+[23:26:26.297]   XTAL Frequency    : 40 MHz
+[23:26:26.300]   Features Bitfield : 0x00000012
+[23:26:26.303]   Embedded Flash    : No
+[23:26:26.305]   Embedded PSRAM    : No
+[23:26:26.307]   2.4GHz WiFi       : Yes
+[23:26:26.310]   Classic BT        : No
+[23:26:26.312]   BT Low Energy     : Yes
+[23:26:26.314]   IEEE 802.15.4     : No
+[23:26:26.317] ------------------------------------------
+[23:26:26.320] INTERNAL Memory Info:
+[23:26:26.322] ------------------------------------------
+[23:26:26.327]   Total Size        :   317936 B ( 310.5 KB)
+[23:26:26.331]   Free Bytes        :   277544 B ( 271.0 KB)
+[23:26:26.335]   Allocated Bytes   :    35312 B (  34.5 KB)
+[23:26:26.339]   Minimum Free Bytes:   272148 B ( 265.8 KB)
+[23:26:26.343]   Largest Free Block:   212980 B ( 208.0 KB)
+[23:26:26.347] ------------------------------------------
+[23:26:26.350] SPIRAM Memory Info:
+[23:26:26.353] ------------------------------------------
+[23:26:26.356]   Total Size        :  8388608 B (8192.0 KB)
+[23:26:26.361]   Free Bytes        :  8379940 B (8183.5 KB)
+[23:26:26.364]   Allocated Bytes   :     5588 B (   5.5 KB)
+[23:26:26.369]   Minimum Free Bytes:  8379408 B (8183.0 KB)
+[23:26:26.372]   Largest Free Block:  8257524 B (8064.0 KB)
+[23:26:26.378]   Bus Mode          : OPI
+[23:26:26.379] ------------------------------------------
+[23:26:26.383] Flash Info:
+[23:26:26.384] ------------------------------------------
+[23:26:26.388]   Chip Size         : 16777216 B (16 MB)
+[23:26:26.391]   Block Size        :    65536 B (  64.0 KB)
+[23:26:26.396]   Sector Size       :     4096 B (   4.0 KB)
+[23:26:26.400]   Page Size         :      256 B (   0.2 KB)
+[23:26:26.404]   Bus Speed         : 80 MHz
+[23:26:26.406]   Flash Frequency   : 80 MHz (source: 160 MHz, divider: 2)
+[23:26:26.413]   Bus Mode          : QIO
+[23:26:26.414] ------------------------------------------
+[23:26:26.417] Partitions Info:
+[23:26:26.419] ------------------------------------------
+[23:26:26.430]                 nvs : addr: 0x00009000, size:    20.0 KB, type: DATA, subtype: NVS
+[23:26:26.438]             otadata : addr: 0x0000E000, size:     8.0 KB, type: DATA, subtype: OTA
+[23:26:26.445]                app0 : addr: 0x00010000, size:  3072.0 KB, type:  APP, subtype: OTA_0
+[23:26:26.453]                app1 : addr: 0x00310000, size:  3072.0 KB, type:  APP, subtype: OTA_1
+[23:26:26.461]              spiffs : addr: 0x00610000, size: 10112.0 KB, type: DATA, subtype: SPIFFS
+[23:26:26.468]            coredump : addr: 0x00FF0000, size:    64.0 KB, type: DATA, subtype: COREDUMP
+[23:26:26.469] ------------------------------------------
+[23:26:26.472] Software Info:
+[23:26:26.474] ------------------------------------------
+[23:26:26.478]   Compile Date/Time : Apr 11 2026 13:04:35
+[23:26:26.482]   ESP-IDF Version   : v5.5.2-729-g87912cd291
+[23:26:26.485]   Arduino Version   : 3.3.7
+[23:26:26.488] ------------------------------------------
+[23:26:26.492] Board Info:
+[23:26:26.493] ------------------------------------------
+[23:26:26.497]   Arduino Board     : Espressif ESP32-S3-DevKitC-1-N8 (8 MB QD, No PSRAM)
+[23:26:26.503]   Arduino Variant   : esp32s3
+[23:26:26.506]   Core Debug Level  : 4
+[23:26:26.508]   Arduino Runs Core : 1
+[23:26:26.510]   Arduino Events on : 1
+[23:26:26.512]   CDC On Boot       : 0
+[23:26:26.515] ============ Before Setup End ============
+[23:26:26.747] [0;32m[   612][I][WiFiSettingsService.cpp:120] reconfigureWiFiConnection(): [🐼] Reconfiguring WiFi connection to: STRENGTH[0m
+[23:26:26.759] [0;32m[   624][I][WiFiSettingsService.cpp:122] reconfigureWiFiConnection(): [🐼] Reconfiguring WiFi TxPower to: 34[0m
+[23:26:26.770] [0;32m[   634][I][WiFiSettingsService.cpp:124] reconfigureWiFiConnection(): [🐼] Hostname: S3n16r8-2[0m
+[23:26:26.788] [0;36m[   653][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: client_info[0m
+[23:26:26.797] [0;36m[   661][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: notification[0m
+[23:26:26.805] [0;36m[   670][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: features[0m
+[23:26:26.814] [0;32m[   679][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: features[0m
+[23:26:26.837] [0;36m[   702][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: rssi[0m
+[23:26:26.845] [0;36m[   710][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: reconnect[0m
+[23:26:26.855] [0;36m[   719][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: status[0m
+[23:26:26.863] [0;36m[   727][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: ethernet[0m
+[23:26:26.872] [0;36m[   737][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: otastatus[0m
+[23:26:26.881] [0;32m[   745][I][UploadFirmwareService.cpp:125] getMaxFirmwareSize(): [🐼] Max firmware size: 3145728 bytes (from OTA partition)[0m
+[23:26:26.938] [0;36m[   802][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: battery[0m
+[23:26:26.946] [0;36m[   811][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: analytics[0m
+[23:26:26.956] [0;36m[   821][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) tasks[0m
+[23:26:26.965] [0;36m[   830][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: tasks[0m
+[23:26:26.974] [0;32m[   838][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: tasks[0m
+[23:26:26.984] [0;36m[   848][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) inputoutput[0m
+[23:26:26.993] [0;36m[   857][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: inputoutput[0m
+[23:26:27.001] [0;32m[   866][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: inputoutput[0m
+[23:26:27.011] [0;36m[   875][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) effects[0m
+[23:26:27.020] [0;36m[   885][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: effects[0m
+[23:26:27.029] [0;32m[   893][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: effects[0m
+[23:26:27.038] [0;36m[   902][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) devices[0m
+[23:26:27.047] [0;36m[   911][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: devices[0m
+[23:26:27.055] [0;32m[   920][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: devices[0m
+[23:26:27.064] [0;36m[   929][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) drivers[0m
+[23:26:27.073] [0;36m[   938][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: drivers[0m
+[23:26:27.082] [0;32m[   946][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: drivers[0m
+[23:26:27.091] [0;36m[   956][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) lightscontrol[0m
+[23:26:27.102] [0;36m[   965][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: lightscontrol[0m
+[23:26:27.110] [0;32m[   974][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: lightscontrol[0m
+[23:26:27.119] [0;36m[   984][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) channels[0m
+[23:26:27.129] [0;36m[   993][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: channels[0m
+[23:26:27.137] [0;32m[  1002][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: channels[0m
+[23:26:27.147] [0;36m[  1011][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) moonlightinfo[0m
+[23:26:27.156] [0;36m[  1021][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: moonlightinfo[0m
+[23:26:27.166] [0;32m[  1030][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: moonlightinfo[0m
+[23:26:27.176] [0;36m[  1039][D][SharedWebSocketServer.h:34] registerModule(): [🌙] loopTask (5328) livescripts[0m
+[23:26:27.184] [0;36m[  1049][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: livescripts[0m
+[23:26:27.195] [0;32m[  1058][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: livescripts[0m
+[23:26:27.203] [0;36m[  1067][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: FileManager[0m
+[23:26:27.212] [0;32m[  1076][I][EventSocket.cpp:272] onSubscribe(): [🐼] onSubscribe for event: FileManager[0m
+[23:26:27.967] [0;36m[  1830][D][LayerManager.h:247] handleUpdate(): [💫] loopTask (3908) Old preset: ignoring bare 'start' pixel coords, using default {0,0,0}[0m
+[23:26:27.980] [0;36m[  1843][D][LayerManager.h:260] handleUpdate(): [💫] loopTask (3908) Old preset: ignoring bare 'end' pixel coords, using default {100,100,100}[0m
+[23:26:27.995] [0;36m[  1857][D][LayerManager.h:235] handleUpdate(): [💫] loopTask (3908) Old preset: ignoring bare 'brightness' (was global, not layer), using default 255[0m
+[23:26:28.009] [0;36m[  1873][D][EventSocket.cpp:35] registerEvent(): [🐼] Registering event: monitor[0m
+[23:26:29.504] [0;36m[  3367][D][ModuleLightsControl.h:84] begin(): [💫] loopTask (3908) Lights:52(Header:48) L-H:4 Node:36 PL:244(PL-L:192) VL:176 PM:4 C3D:12[0m
+[23:26:29.517] [0;36m[  3381][D][ModuleLightsControl.h:86] begin(): [💫] loopTask (3908) isInPSRAM: mt:0 mti:0 ch:0[0m
+[23:26:29.778] [0;32m[  3643][I][WiFiSettingsService.cpp:380] connectToWiFi(): [🐼] 21 networks found.[0m
+[23:26:29.788] [0;32m[  3652][I][WiFiSettingsService.cpp:439] connectToWiFi(): [🐼] Connecting to strongest network: MoonModules, BSSID: c2:f5:7d:35:6b:48 [0m
+[23:26:29.803] [0;36m[  3665][D][WiFiSettingsService.cpp:476] configureNetwork(): [🐼] Connecting to SSID: MoonModules, Channel: 12, BSSID: c2:f5:7d:35:6b:48, Hostname: S3n16r8-2[0m
+[23:26:29.819] [0;32m[  3683][I][WiFiSettingsService.cpp:508] configureNetwork(): [🐼] WiFi setTxPower to: 34[0m
+[23:26:30.397] [0;36m[  4261][D][ModuleDevices.h:179] updateDevices(): [🌙] loopTask (3908) added ...0 S3n16r8-2[0m
+[23:26:30.411] [0;36m[  4276][D][ModuleChannels.h:65] onUpdate(): [💫] loopTask (3908) set count 512[0m
+[23:26:30.421] [0;36m[  4286][D][ModuleChannels.h:65] onUpdate(): [💫] loopTask (3908) set count 256[0m
+[23:26:30.529] [0;32m[  4393][I][ModuleDrivers.h:221] addNode(): [💫] loopTask (3908) Add Panel ⏹️ 🚥 (p:0x3c29ef6c pr:1)[0m
+[23:26:30.539] [0;36m[  4404][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3908) XY, 1[0m
+[23:26:30.547] [0;36m[  4412][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3828) YX, 2[0m
+[23:26:30.556] [0;36m[  4420][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3828) Panel ⏹️ 🚥 on: true (#1)[0m
+[23:26:30.569] [0;32m[  4433][I][ModuleDrivers.h:221] addNode(): [💫] loopTask (3828) Add Parallel LED Driver ☸️ (p:0x3c29f4fc pr:1)[0m
+[23:26:30.581] [0;36m[  4444][D][DriverNode.cpp:248] onUpdate(): [💫] loopTask (3828) setLightPreset 2 (cPL:3, o:1,0,2,255)[0m
+[23:26:30.590] [0;36m[  4455][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) RGB, 1[0m
+[23:26:30.598] [0;36m[  4463][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) RBG, 2[0m
+[23:26:30.606] [0;36m[  4471][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) GRB, 3[0m
+[23:26:30.614] [0;36m[  4478][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) GBR, 4[0m
+[23:26:30.621] [0;36m[  4486][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) BRG, 5[0m
+[23:26:30.629] [0;36m[  4494][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) BGR, 6[0m
+[23:26:30.637] [0;36m[  4502][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) RGBW, 7[0m
+[23:26:30.645] [0;36m[  4510][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) GRBW, 8[0m
+[23:26:30.653] [0;36m[  4518][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) WRGB, 9[0m
+[23:26:30.662] [0;36m[  4526][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Curtain GRB6, 10[0m
+[23:26:30.670] [0;36m[  4535][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Curtain RGB2040, 11[0m
+[23:26:30.679] [0;36m[  4544][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Lightbar RGBWYP, 12[0m
+[23:26:30.688] [0;36m[  4553][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) RGBCCT, 13[0m
+[23:26:30.697] [0;36m[  4561][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) MH BeeEyes 150W-15, 14[0m
+[23:26:30.706] [0;36m[  4570][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) MH BeTopper 19x15W-32, 15[0m
+[23:26:30.715] [0;36m[  4580][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) MH 19x15W-24, 16[0m
+[23:26:30.724] [0;36m[  4589][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) IRGB, 17[0m
+[23:26:30.733] [0;36m[  4597][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3444) Parallel LED Driver ☸️ on: true (#2)[0m
+[23:26:30.746] [0;32m[  4611][I][ModuleDrivers.h:221] addNode(): [💫] loopTask (3444) Add FastLED Audio ☸️ (p:0x3c29fc8c pr:1)[0m
+[23:26:30.758] [0;36m[  4622][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Left, 1[0m
+[23:26:30.766] [0;36m[  4630][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Right, 2[0m
+[23:26:30.774] [0;36m[  4638][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Both, 3[0m
+[23:26:30.783] [0;36m[  4647][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3444) FastLED Audio ☸️ on: true (#3)[0m
+[23:26:30.796] [0;32m[  4660][I][ModuleDrivers.h:221] addNode(): [💫] loopTask (3444) Add WLED Audio ☸️♫ (p:0x3c2a0100 pr:1)[0m
+[23:26:30.807] [0;36m[  4672][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Audio Sync, 1[0m
+[23:26:30.816] [0;36m[  4680][D][Nodes.cpp:77] addControlValue(): [🌙] loopTask (3444) Audio Driver, 2[0m
+[23:26:30.825] [0;36m[  4689][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3444) WLED Audio ☸️♫ on: false (#4)[0m
+[23:26:30.869] [0;36m[  4732][D][LayerManager.h:260] handleUpdate(): [💫] loopTask (3444) Old preset: ignoring bare 'end' pixel coords, using default {100,100,100}[0m
+[23:26:30.882] [0;32m[  4747][I][ModuleEffects.h:320] addNode(): [💫] loopTask (3444) Add FLAudio ⏹️ ⚡️♫ (p:0x3c2a0764 pr:1)[0m
+[23:26:30.895] [0;36m[  4759][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3444) FLAudio ⏹️ ⚡️♫ on: true (#1)[0m
+[23:26:30.907] [0;32m[  4771][I][ModuleEffects.h:320] addNode(): [💫] loopTask (3444) Add Circle ⏹️ 💎 (p:0x3c2a07e4 pr:1)[0m
+[23:26:30.918] [0;36m[  4783][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3444) Circle ⏹️ 💎 on: false (#2)[0m
+[23:26:30.931] [0;32m[  4794][I][ModuleEffects.h:320] addNode(): [💫] loopTask (3444) Add Transpose 🧊 💎 (p:0x3c2a0850 pr:1)[0m
+[23:26:30.943] [0;36m[  4807][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3444) Transpose 🧊 💎 on: false (#3)[0m
+[23:26:30.956] [0;32m[  4819][I][ModuleEffects.h:320] addNode(): [💫] loopTask (3444) Add RippleXZ 🧊 💎 (p:0x3c2a0db4 pr:1)[0m
+[23:26:30.968] [0;36m[  4832][D][NodeManager.cpp:231] handleNodeOnChange(): [🌙] loopTask (3444) RippleXZ 🧊 💎 on: false (#4)[0m
+[23:26:31.141] [0;36m[  5005][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for channels after file read[0m
+[23:26:31.153] [0;36m[  5017][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for devices after file read[0m
+[23:26:31.164] [0;36m[  5029][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for drivers after file read[0m
+[23:26:31.176] [0;36m[  5041][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for effects after file read[0m
+[23:26:31.188] [0;36m[  5053][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for inputoutput after file read[0m
+[23:26:31.200] [0;36m[  5065][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for lightscontrol after file read[0m
+[23:26:31.213] [0;36m[  5077][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for livescripts after file read[0m
+[23:26:31.225] [0;36m[  5089][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for moonlightinfo after file read[0m
+[23:26:31.237] [0;36m[  5102][D][SharedFSPersistence.h:65] begin(): [🌙] loopTask (3444) Enabled update handler for tasks after file read[0m
+[23:26:31.249] [0;32m[  5113][I][SharedFSPersistence.h:69] begin(): [🌙] loopTask (3444) SharedFSPersistence initialization complete[0m
+[23:26:31.261] [0;36m[  5125][D][PhysicalLayer.cpp:119] loopDrivers(): [💫] AppDrivers (5072) mapLayout physical requested[0m
+[23:26:31.270] [0;36m[  5135][D][PhysicalLayer.cpp:194] onLayoutPre(): [💫] AppDrivers (4388) positions in progress (0 -> 1)[0m
+[23:26:31.281] =========== After Setup Start ============
+[23:26:31.284] INTERNAL Memory Info:
+[23:26:31.286] ------------------------------------------
+[23:26:31.291]   Total Size        :   317936 B ( 310.5 KB)
+[23:26:31.297] [0;36m[  5160][D][ModuleIO.h:814] loop20ms(): [🌙] ESP32 SvelteKit (3188) Skipping board preset defaults - using custom pins from file (modded=true)[0m
+[23:26:31.309] [0;36m[  5174][D][ModuleIO.h:1012] readPins(): [🌙] ESP32 SvelteKit (3188) I2CSDA changed 8[0m
+[23:26:31.318] [0;36m[  5183][D][ModuleIO.h:1019] readPins(): [🌙] ESP32 SvelteKit (3188) I2CSCL changed 9[0m
+[23:26:31.327] [0;32m[  5192][I][esp32-hal-i2c-ng.c:112] i2cInit(): Initializing I2C Master: num=0 sda=8 scl=9 freq=100000[0m
+[23:26:31.338] [0;32m[  5203][I][ModuleIO.h:1028] readPins(): [🌙] ESP32 SvelteKit (3188) initI2C Wire sda:8 scl:9 freq:100 kHz (100000)[0m
+[23:26:31.350] [0;36m[  5215][D][ModuleDrivers.h:45] operator()(): [💫] ESP32 SvelteKit (3188) maxPower 10[0m
+[23:26:31.369] [0;32m[  5234][I][D_FastLEDAudio.h:177] readPins(): [💫] ESP32 SvelteKit (3188) (re)creating audioInput WS:4 SD:5 SCK:6 (I2S)[0m
+[23:26:31.389] [0;36m[  5247][D][PhysicalLayer.cpp:251] addLight(): [💫] AppDrivers (4292) channelsD grown from 0 to 768 bytes in PSRAM[0m
+[23:26:31.402] [0;36m[  5265][D][PhysicalLayer.cpp:294] nextPin(): [💫] AppDrivers (4180) nextPin #0 ledsPerPin:256 of 20 assigned:0[0m
+[23:26:31.412] [0;36m[  5277][D][D_ParallelLEDDriver.h:90] onLayout(): [💫] AppDrivers (4180) nrOfLedPins 1 1 1[0m
+[23:26:31.422] [0;36m[  5286][D][D_ParallelLEDDriver.h:101] onLayout(): [💫] AppDrivers (4180) onLayout pin#0 of 1: assigned:0 16->16 #256[0m
+[23:26:31.434] [0;36m[  5298][D][D_ParallelLEDDriver.h:107] onLayout(): [💫] AppDrivers (4052) status: #1:  16#256[0m
+[23:26:31.444] [0;36m[  5308][D][D_ParallelLEDDriver.h:123] onLayout(): [💫] AppDrivers (4052) init Parallel LED Driver 3 1 0 2 255[0m
+[23:26:31.455] [0;36m[  5319][D][I2SClocklessLedDriver.h:1158] initled(): [🐸] maximum leds 256[0m
+[23:26:31.466] [0;36m[  5331][D][PhysicalLayer.cpp:303] onLayoutPost(): [💫] AppDrivers (4052) pass 1 mp:0 #:256 / 768 s:16,16,1[0m
+[23:26:31.478] [0;36m[  5342][D][PhysicalLayer.cpp:306] onLayoutPost(): [💫] AppDrivers (4052) positions stored (1 -> 2)[0m
+[23:26:31.488] [0;36m[  5353][D][SharedFSPersistence.h:121] writeToFS(): [🐼] delayedWrites: Add /.config/inputoutput.json[0m
+[23:26:31.498] [0;32m[  5363][I][ModuleIO.h:1146] _updateI2CDevices(): [🌙] ESP32 SvelteKit (3188) Scanning I2C bus...[0m
+[23:26:31.509]   Free Bytes        :   174308 B ( 170.2 KB)
+[23:26:31.512]   Allocated Bytes   :   129420 B ( 126.4 KB)
+[23:26:31.519]   Minimum Free Bytes:   171960 B ( 167.9 KB)
+[23:26:31.521]   Largest Free Block:   131060 B ( 128.0 KB)
+[23:26:31.525] ------------------------------------------
+[23:26:31.527] [0;32m[  5392][I][ModuleIO.h:1160] _updateI2CDevices(): [🌙] ESP32 SvelteKit (3188) Found 0 device(s)[0m
+[23:26:31.540] [0;36m[  5404][D][Module.cpp:316] loop20ms(): [🌙] ESP32 SvelteKit (3188) requestUIUpdate effects[0m
+[23:26:31.555] [0;36m[  5420][D][SharedFSPersistence.h:121] writeToFS(): [🐼] delayedWrites: Add /.config/effects.json[0m
+[23:26:31.565] [0;36m[  5430][D][Module.cpp:316] loop20ms(): [🌙] ESP32 SvelteKit (2992) requestUIUpdate drivers[0m
+[23:26:31.581] [0;36m[  5446][D][SharedFSPersistence.h:121] writeToFS(): [🐼] delayedWrites: Add /.config/drivers.json[0m
+[23:26:31.592] [0;36m[  5456][D][ModuleLightsControl.h:665] loop20ms(): [💫] ESP32 SvelteKit (2992) positions sent to monitor (2 -> 3)[0m
+[23:26:31.603] [0;36m[  5468][D][main.cpp:207] driverTask(): [💫] AppDrivers (4052) positions done (3 -> 0)[0m
+[23:26:31.612] [0;36m[  5477][D][VirtualLayer.cpp:84] loop(): [💫] AppEffects (2260) onSizeChanged V 0,0,0 -> 16,16,1[0m
+[23:26:31.622] SPIRAM Memory Info:
+[23:26:31.623] [0;36m[  5488][D][PhysicalLayer.cpp:133] loopDrivers(): [💫] AppDrivers (4052) mapLayout virtual requested[0m
+[23:26:31.639] [0;36m[  5499][D][VirtualLayer.cpp:168] createMappingTableAndAddOneToOne(): [💫] AppDrivers (4052) Allocating mappingTable: nrOfLights=256, sizeof(PhysMap)=4, total bytes=1024[0m
+[23:26:31.652] [0;36m[  5516][D][PhysicalLayer.cpp:330] onLayoutPost(): [💫] AppDrivers (4052) pass 2 indexP: 256[0m
+[23:26:31.662] [0;32m[  5526][I][VirtualLayer.cpp:291] onLayoutPost(): [💫] AppDrivers (4052) !oneToOne mapping ![0m
+[23:26:31.672] [0;32m[  5535][I][VirtualLayer.cpp:316] onLayoutPost(): [💫] AppDrivers (4052) V:16 x 16 x 1 = v:256 = 1:0:0 + 1:1:256 + mti:0 (1:m:0)[0m
+[23:26:31.684] [0;33m[  5548][W][MemAlloc.h:79] freeMB(): [🌙] AppDrivers (4052) Nothing to free for x: pointer is null[0m
+[23:26:31.694] [0;36m[  5558][D][VirtualLayer.cpp:325] onLayoutPost(): [💫] AppDrivers (4052) virtualChannels: 768 bytes in PSRAM[0m
+[23:26:31.707] [0;36m[  5569][D][PhysicalLayer.cpp:142] loopDrivers(): [💫] AppDrivers (4052) onSizeChanged P 0,0,0 -> 16,16,1[0m
+[23:26:31.717] ------------------------------------------
+[23:26:31.721]   Total Size        :  8388608 B (8192.0 KB)
+[23:26:31.728]   Free Bytes        :  8302736 B (8108.1 KB)
+[23:26:31.733]   Allocated Bytes   :    71080 B (  69.4 KB)
+[23:26:31.737]   Minimum Free Bytes:  8302688 B (8108.1 KB)
+[23:26:32.657] [0;33m[  6521][W][STA.cpp:137] _onStaArduinoEvent(): Reason: 201 - NO_AP_FOUND[0m
+[23:26:32.664] [0;36m[  6529][D][STA.cpp:155] _onStaArduinoEvent(): WiFi Reconnect Running[0m
+[23:26:32.673] [0;32m[  6538][I][WiFiStatus.cpp:48] onStationModeDisconnected(): [🐼] WiFi Disconnected. Reason code=201 (NO_AP_FOUND)[0m
+[23:26:32.684] [0;33m[  6549][W][STA.cpp:137] _onStaArduinoEvent(): Reason: 36 - STA_LEAVING[0m
+[23:26:32.692] [0;32m[  6557][I][WiFiStatus.cpp:48] onStationModeDisconnected(): [🐼] WiFi Disconnected. Reason code=36[0m
+[23:26:34.705]   Largest Free Block:  8257524 B (8064.0 KB)
+[23:26:34.713] ------------------------------------------
+[23:26:34.717] GPIO Info:
+[23:26:34.718] ------------------------------------------
+[23:26:34.722]   GPIO : BUS_TYPE[bus/unit][chan]
+[23:26:34.735]   --------------------------------------
+[23:26:34.741]      8 : I2C_MASTER_SDA[0]
+[23:26:34.743]      9 : I2C_MASTER_SCL[0]
+[23:26:34.756]     43 : UART_TX[0]
+[23:26:34.758]     44 : UART_RX[0]
+[23:26:34.758] ============ After Setup End =============
+[23:26:35.735] [0;32m[  9599][I][WiFiStatus.cpp:39] onStationModeConnected(): [🐼] WiFi Connected.[0m
+[23:26:37.246] [0;32m[ 11109][I][WiFiStatus.cpp:58] onStationModeGotIP(): [🐼] WiFi Got IP. localIP=http://192.168.1.128, hostName=http://S3n16r8-2.local[0m
+[23:26:38.933] [0;36m[ 12798][D][PsychicHttpServer.cpp:226] openCallback(): [🔮] New client connected 52[0m
+[23:26:38.948] [0;32m[ 12809][I][EventSocket.cpp:46] onWSOpen(): [🐼] ws[192.168.1.153][52] connect[0m
+[23:26:38.961] [0;36m[ 12826][D][EventSocket.cpp:295] handleClientInfo(): [🐼] Client 52 visible: No[0m
+[23:26:39.806] [0;36m[ 13670][D][SharedFSPersistence.h:121] writeToFS(): [🐼] delayedWrites: Add /.config/tasks.json[0m
+[23:26:46.947] [0;36m[ 20810][D][ModuleDevices.h:137] loop10s(): [🌙] ESP32 SvelteKit (1536) deviceUDPConnected 1 i:255 p:65506, control on p:65507 (1)[0m
+[23:26:47.018] [0;36m[ 20870][D][SharedFSPersistence.h:121] writeToFS(): [🐼] delayedWrites: Add /.config/devices.json[0m
 PASS: run

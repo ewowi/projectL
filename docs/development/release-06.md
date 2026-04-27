@@ -1,6 +1,6 @@
-# Release 6 — Deploy Pipeline Hardening and Agentic Harness
+# Release 6 — Agentic Deploy Pipeline and Module Health Guard
 
-> **Theme:** Release 6 tightens the inner development loop by laying the foundation first (uv, pre-commit, PAL boundary), then disciplining serial output at the source, then splitting `all.py` into a fast PC path and a hardware path, compacting the log and JSON artifact set so it scales to 16 devices, and finally scaling to a USB hub with parallel flash/test plus an MCP server for the deploy pipeline.
+> **Theme:** Release 6 builds the development infrastructure that makes AI-collaborative development practical at scale: a reproducible `uv`-based toolchain, a fast PC inner loop, compact artifacts, USB-hub parallel flash, and an MCP server so Claude can drive the full build/flash/test cycle from within a conversation. The second half adds runtime safety and observability: a proactive heap guard, graceful allocation refusal, and per-module health dots in the UI.
 
 ---
 
@@ -32,6 +32,13 @@
 | Log and JSON artifact set grows unbounded and duplicates data | Sprint 4 (Compact log files) |
 | Status docs do not scale past 2 devices | Sprint 5 (Consolidated status docs) |
 | Deploy pipeline assumes 1-2 USB devices; USB hub targets up to 16; no MCP access | Sprint 6 (USB hub scaling) + Sprint 7 (MCP server) |
+| Large module allocation silently exhausts heap, leaving HTTP unreachable | Sprint 8 (Memory guard) |
+
+### What this release enables in practice
+
+**`uv run` instead of `python3`:** Before Release 6, running any deploy script required the right Python version, an activated virtual environment, and manually installed packages — "works on my machine" failures were common. After Sprint 1, `uv run deploy/all.py` works on a fresh clone with no setup: `uv` resolves and installs the pinned dependency set from `uv.lock` automatically. CI and a local developer run byte-for-byte identical commands. Adding a new Python dependency is one line in `pyproject.toml` and `uv lock`; it is available everywhere instantly.
+
+**MCP server:** Before Sprint 7, every build/flash/test cycle required the developer (or AI assistant) to switch to a terminal, type commands, wait, then paste results back into the conversation. After Sprint 7, Claude can call `run_build`, `run_flash`, `run_livetest`, and `read_status` directly from within the conversation. The full development loop — propose a change, implement it, build, flash two devices in parallel, run the live test suite, read the results, diagnose failures, and iterate — runs without leaving the chat window. The MCP server calls `uv run deploy/<script>.py` under the hood, so it inherits the same pinned environment and produces reproducible results.
 
 ---
 
@@ -46,6 +53,7 @@
 | [Sprint 5](#sprint-5) | Consolidated status docs: single cross-device test matrix; `test-results.md` shows only failures + summary |
 | [Sprint 6](#sprint-6) | USB hub scaling: `group` field; parallel flash + test (`--workers N`); `live-results.md` split by device type; MCP deferred to Sprint 7 |
 | [Sprint 7](#sprint-7) | MCP server: `deploy/mcp_server.py` + `.mcp.json`; 8 tools (all_pc, all_devices, build, flash, livetest, summarise, read_status, list_devices); `mcp` optional dep |
+| [Sprint 8](#sprint-8) | Memory guard: proactive heap budget check before large allocations; fix DriverLayer allocate-before-free; disable module gracefully on refusal |
 
 ---
 
@@ -464,6 +472,132 @@ The device-type split in `live-results.md` required only an additional grouping 
 
 ---
 
+## Sprint 8 — Memory Guard {#sprint-8}
+
+> **Scope:** Prevent a large module allocation from silently exhausting the heap and leaving the HTTP server unable to serve requests. Add a proactive budget check to the PAL layer; fix `DriverLayer::allocate_()` to use the allocate-before-free pattern already in `EffectsLayer`; wire the guard into both layers so a refused allocation leaves the module disabled and logged rather than broken. Surface the setup result in the UI as a per-module status dot.
+
+**Identified in:** observed on esp32dev (MM-C1BC): `XmasTreeLayout` resolved to a 31x16x31 bounding box (15376 voxels), the `EffectsLayer` OOM left it half-initialised, and the remaining 64KB heap was too small for stable HTTP operation. Root issue is general: any module can request more memory than the device can safely spare.
+
+### Planned scope
+
+- `pal/Pal.h`: add `pal::check_alloc(size_t bytes, size_t reserve_bytes) -> bool`. Returns `false` if `free_heap_bytes() - bytes < reserve_bytes`. Reserve default: 60 KB on ESP32 (covers WiFi buffers + WebServer connection allocation); 0 on PC (no constraint). No allocation is performed.
+- `EffectsLayer::allocate_()`: call `pal::check_alloc(npix * sizeof(RGB) * 2, ...)` before `psram_malloc`. On refusal, log a warning and keep the previous buffer (same path as the existing OOM handler).
+- `DriverLayer::allocate_()`: fix to allocate-before-free (currently frees first, then allocates, no null check — a refused or failed alloc leaves `physical_.pixels` null). Refactor to match `EffectsLayer` pattern: allocate new, check null, free old only on success.
+- `ArtNetOutModule::setup()`: add null check after `malloc(ARTNET_MAX_PKT)`; log and return on failure.
+- `StatefulModule`: add `bool setupOk_` flag (default `true`); set to `false` by `runSetup()` if the module's `setup()` call results in a guard refusal or OOM (modules signal this by calling a new `disableSelf()` helper rather than returning void). Expose as `"setup_ok": bool` in `GET /api/modules`.
+- Frontend (`app.js`): render a small green or red dot next to each module name in the module list. Reads `setup_ok` from the module JSON returned by `GET /api/modules`. The dot has a tooltip showing the `health` string (already in the module JSON from `healthReport()`) so operators can see live runtime state (fps, heap, etc.) on hover without opening a separate panel. This is the first place `healthReport()` output is visible in the UI.
+- Unit test: verify that `EffectsLayer` keeps its previous buffer when `check_alloc` returns false (inject a low-heap PAL stub); verify `setup_ok` is false after a refused alloc.
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 364/364 passing (361 prior + 3 new) |
+| New tests | `EffectsLayer - disableSelf marks setup failed and skips loop`, `EffectsLayer - setupOk resets to true on re-setup after disableSelf`, `DriverLayer - disableSelf marks setup failed` |
+| `pal::check_alloc()` | Added to `pal/Pal.h`; `PAL_HEAP_RESERVE_BYTES = 90 KB` (calibrated from live device failure; see below); always returns `true` on PC |
+| `StatefulModule` | `setupOk_` field + `disableSelf()` + `setupOk()` accessor; `runSetup()` resets to `true`; `runLoop()` skips `loop()` when `!setupOk_` |
+| `EffectsLayer` | Guard + allocate-before-free; `disableSelf()` only when no fallback buffer exists; with a fallback, keeps previous size silently; `runLoop()` guards `loop()` and `publish()` on `setupOk_` |
+| `DriverLayer` | Refactored to allocate-before-free; guard + null check; `disableSelf()` on failure; `setupOk_ = true` on success; `onChildrenReady()` runs a proactive `check_alloc` on the new geometry before notifying sources |
+| `DriverLayer::onChildrenReady()` | If new geometry would exhaust heap: marks the most recently added layout child `disableSelf()`, returns without resizing — the layout that caused the problem shows red, not EffectsLayer |
+| `ArtNetOutModule` | `disableSelf()` + early return on null `pkt_` |
+| `GET /api/modules` | `"health"` and `"setup_ok"` fields added to every module entry |
+| Frontend | Green/red dot (`&#9679;`) next to each module name; tooltip shows `healthReport()` string; first place live runtime health is visible in the UI |
+| Unified MemBoot/MemLive format | `[MemBoot]`/`[MemLive]` lines use `DeltaKB = FreeKB (frag=X%, largest=YKB)[ PR: DeltaKB = FreeKB]` across `Pal.h`, `StatefulModule.h`, and all 4 `Scheduler.cpp` emit sites |
+| Uptime display | `SystemStatus` `uptime_s` uiType changed `"display"` to `"time"`; `fmtTime()` helper added to `app.js`; module card and status bar both show `Nd Nh Nm Ns` format |
+
+**Reserve calibration:** initial reserve of 60 KB proved insufficient on MM-C1BC (non-PSRAM esp32dev). Serial log showed `EffectsLayer` allocated 92.2 KB for 31x16x31, leaving only 53.7 KB after `server.begin` (which costs ~28 KB). WiFi could not connect. Raising to 90 KB means `EffectsLayer` refuses the 92.2 KB allocation at setup time (92.2 + 90 = 182 KB > ~177 KB available) and the device retains ~145 KB free after `server.begin` — enough for stable WiFi and HTTP.
+
+### DoD
+
+- [x] `pal::check_alloc(bytes, reserve_bytes)` added to `pal/Pal.h`; `PAL_HEAP_RESERVE_BYTES = 90 KB` (covers server.begin ~28 KB + WiFi buffers ~24 KB + headroom)
+- [x] `EffectsLayer::allocate_()`: guard before `psram_malloc`; refused/OOM with fallback buffer keeps previous size without `disableSelf()`; `disableSelf()` only when no fallback exists
+- [x] `DriverLayer::allocate_()`: allocate-before-free; null check; refused/failed alloc keeps previous buffer
+- [x] `DriverLayer::onChildrenReady()`: proactive `check_alloc(W*H*D * sizeof(RGB) * 2)` before resize; on failure, marks last layout child `disableSelf()` and returns — correct module shows red
+- [x] `ArtNetOutModule::setup()`: null check after `malloc`; calls `disableSelf()` on failure
+- [x] `StatefulModule::setupOk_` + `disableSelf()` added; `"setup_ok"` and `"health"` fields present in `GET /api/modules` response
+- [x] Frontend: green/red dot per module card driven by `setup_ok`; tooltip shows `health` string from `healthReport()`
+- [x] 3 unit tests cover `disableSelf()`, `setupOk()`, `runLoop()` skip, and hot-reload reset
+- [x] 364/364 unit tests pass
+- [x] PC build clean; esp32dev and esp32s3 builds clean (incl. NetworkInterface linker fix via `BuildSources`)
+- [x] Unified MemBoot/MemLive log format: `DeltaKB = FreeKB (frag=X%, largest=YKB)` with optional PSRAM suffix across all emit sites
+- [x] `uptime_s` control uses `"time"` uiType; `app.js` `fmtTime()` formats as `Nd Nh Nm Ns` in module card and status bar
+
+### Retrospective
+
+**What went well:** The `disableSelf()` + `setupOk_` pattern is clean and minimal: one bool, one method, two touch points in `runSetup()` and `runLoop()`. Every allocating module (`EffectsLayer`, `DriverLayer`, `ArtNetOutModule`) needed only a small, localised change. The `EffectsLayer` already had the allocate-before-free pattern and OOM keep-previous logic; adding the guard was two lines.
+
+`check_alloc` using `free_heap_bytes() == 0` as the PC sentinel is self-documenting and avoids a platform ifdef. On PSRAM devices the internal heap stays large, so the guard passes without special-casing PSRAM.
+
+The frontend dot + tooltip is the first place `healthReport()` output is visible in the UI, which gives it real value beyond automated tests.
+
+Unifying the MemBoot/MemLive log format (`DeltaKB = FreeKB (frag=X%, largest=YKB)`) across all four emit sites in `Scheduler.cpp`, `StatefulModule.h`, and `Pal.h` made the serial capture easy to read in one pass. Adding a dedicated `"time"` uiType for `uptime_s` cleaned up both the module card (was showing raw `98`) and the status bar in a single `fmtTime()` helper.
+
+**What was tricky:** Three non-obvious issues emerged only from live device testing.
+
+First, the 60 KB reserve was too low. `server.begin` costs ~28 KB — a cost that is invisible at the time `EffectsLayer` runs its guard during setup, but materialises later. The MM-C1BC serial log made this clear: 53.7 KB free after boot, WiFi unable to connect. The reserve needs to budget for everything that happens after the last module setup, not just WiFi steady-state. 90 KB covers this.
+
+Second, red dot attribution was wrong. Initially `EffectsLayer` called `disableSelf()` on itself when a resize was refused but it still had a working buffer. From the user's perspective, EffectsLayer was still running fine at the old size — the module that caused the problem was the layout that forced the geometry increase. Fixing this required a two-part change: `EffectsLayer` stays green when it has a fallback; `DriverLayer::onChildrenReady()` runs the same proactive check and marks the most recently added layout child red before the resize is even attempted. The result matches operator intuition: add an oversized XmasTreeLayout, it turns red; the pipeline keeps running at the previous geometry.
+
+Third, `EffectsLayer` overrides `runLoop()` (to add `publish()`), so the base class `runLoop()` guard alone was not sufficient — the override also needed `setupOk_` guards on both `loop()` and `publish()`.
+
+**Seeds for next sprint:** The `disableSelf()` mechanism is available to any module. The `setup_ok` field in the API is a foundation for a future aggregate health view across devices. The 8 KB log ring buffer (Sprint 2) is a meaningful static cost on non-PSRAM esp32dev devices — see Release Backlog.
+
+**Complexity estimate:** Low-medium (2/5). Small targeted changes across 6 files; reserve calibration and red dot attribution required live device debugging that was not anticipated at scope time.
+
+**Live device memory analysis (post-sprint, from MemBoot/MemLive data):**
+
+After adding unified MemBoot/MemLive logging (format: `DeltaKB = FreeKB (frag=X%, largest=YKB)`), the esp32dev (MM-C1BC, no PSRAM) baseline is:
+
+| Stage | Free | Largest | Frag |
+|-------|------|---------|------|
+| RAM at start | 256 KB | - | - |
+| After DriverLayer+EffectsLayer setup | ~235 KB | 108 KB | 55% |
+| After Network setup | ~183 KB | 108 KB | 41% |
+| After server.begin | ~149 KB | 80 KB | 47% |
+| Live steady-state (WiFi churn) | 109-126 KB | 60-72 KB | 41-48% |
+
+The device is operational at the current configuration, but margin is thin: the live free-heap floor of ~109 KB sits only ~19 KB above the 90 KB reserve. This is enough to run but no room for additional module allocations.
+
+**Is 90 KB too high for the reserve?**
+
+No — the 90 KB is not idle free space, it is forward-budgeted for costs that materialise after module setup runs its guard:
+
+| Cost | Observed |
+|------|----------|
+| `server.begin` | 28-30 KB (both devices) |
+| WiFi packet buffers (steady state) | 23-40 KB churn per second |
+| HTTP/WS connection headroom | ~10 KB per concurrent request |
+| Fragmentation dead space (40-50% frag) | ~20-30 KB unusable for contiguous alloc |
+
+Lowering to 50 KB would be unsafe: with 177 KB free at `EffectsLayer` guard time, a 127 KB allocation would pass (177-127 = 50 KB), but `server.begin` alone costs 28 KB, leaving only ~22 KB — not enough for WiFi.
+
+**Total free vs largest block: which is the better guard?**
+
+The current guard uses `free_heap_bytes() >= bytes + reserve`, i.e., total free. A stronger alternative is a dual guard:
+
+1. `free_heap_bytes() >= bytes + PAL_HEAP_RESERVE_BYTES` — ensures global headroom for WiFi + server
+2. `max_alloc_bytes() >= bytes` — ensures the allocation is physically possible given current fragmentation
+
+The second check is currently implicit (a fragmented heap would return null from malloc), but making it explicit would surface the problem earlier with a clearer error message. On esp32dev the frag is already 55% after DriverLayer setup, so largest block (108 KB) is already a binding constraint for large allocations — not just total free.
+
+**Options to reduce memory pressure on classic ESP32 (pick up in R7/R8):**
+
+1. **Reduce log ring buffer size** (currently 8 KB .bss; `LOG_RING_SIZE` is a compile-time constant). Halving to 4 KB on non-PSRAM devices saves 4 KB of static RAM. Reducing to 2 KB saves 6 KB. The ring holds 64 x 128-byte entries; 32 x 128 B = 4 KB holds the most recent 32 log lines, sufficient for `GET /api/log` and crash context.
+
+2. **Tune WiFi driver buffer counts** via `build_flags` in `platformio.ini`. Arduino esp32 exposes some lwIP/WiFi `sdkconfig` options at compile time. Reducing `CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM` from 32 to 8-16 can reclaim 8-12 KB of heap at the cost of increased packet-drop risk under heavy UDP load (ArtNet/DDP). This is the single largest tunable lever.
+
+3. **Dual `check_alloc` guard** (total free + largest block): change `pal::check_alloc` to also check `max_alloc_bytes() >= bytes`. This avoids allocations that would succeed in bytes-available terms but leave the heap too fragmented for `server.begin`.
+
+4. **Lower `PAL_HEAP_RESERVE_BYTES`** conditionally: if WiFi buffer tuning reduces steady-state churn from ~40 KB to ~20 KB, the reserve could be reduced from 90 KB to 70 KB, freeing 20 KB of guard budget for module allocations.
+
+5. **PSRAM-backed log ring on S3** (`#ifdef ARDUINO && heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0`): move the 8 KB ring to PSRAM at setup, freeing 8 KB of internal RAM. No impact on esp32dev.
+
+**ESP-IDF WiFi vs Arduino WiFi:**
+
+The Arduino WiFi stack is a thin wrapper over the same ESP-IDF lwIP + WiFi driver. The underlying memory footprint is identical — the difference is tuning access. With bare ESP-IDF (no Arduino), `menuconfig` exposes all buffer counts and stack sizes directly. With Arduino, only a subset are reachable via `build_flags` / `board_build.cmake_extra_args`. Migrating from Arduino to bare ESP-IDF (deferred to R7/R8 if needed) would give full control but requires porting away from `LittleFS.h`, `WiFi.h`, `Serial`, and the Arduino main task. The WiFi fragmentation pattern seen on esp32dev (±5-15 KB per second) is normal lwIP buffer cycling and is not reduced by switching frameworks — only by reducing buffer counts or switching from dynamic to static buffers (`CONFIG_ESP32_WIFI_STATIC_RX_BUFFER_NUM`).
+
+---
+
 ## Release 6 Backlog
 
 Items identified in this release theme that do not fit the sprints above:
@@ -473,3 +607,4 @@ Items identified in this release theme that do not fit the sprints above:
 - **Architecture Decision Records.** A `docs/adr/` directory with numbered ADRs (ADR-0001, ...) makes individual design decisions easier to cite and search. Deferred: rationale currently lives in `architecture.md` and sprint retrospectives.
 - **`GET /api/log` streaming.** Sprint 2 adds a ring buffer; a follow-on could stream it over WebSocket to the frontend log pane.
 - **`HEALTH module=` serial suppression.** Sprint 2 change-gates and time-limits health serial output (60 s window). Moving `LOG_HEALTH` in `printHealthReports()` to `LOG_DEBUG` would further suppress it in normal runs while keeping it available via `--log-level debug`. Deferred: `GET /api/system` and `GET /api/log` already expose the same data.
+- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** Sprint 2's 8 KB log ring buffer (`LOG_RING_SIZE = 8192`) and the ~104 B added to `Scheduler` (4 new fields for TIMING gate logic) are permanent static RAM costs. On esp32dev (no PSRAM, ~320 KB total RAM), every KB of `.bss`/`.data` competes directly with heap. The ring is the larger concern: it cannot be moved to PSRAM without a PAL extension. Pick up in R7/R8 when device-class memory budgets are reviewed: options include making the ring size a compile-time constant per device class, moving to PSRAM-backed allocation in `setup()`, or reducing the default ring size on classic ESP32.
