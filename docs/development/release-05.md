@@ -1,6 +1,6 @@
-# Release 5 — Virtual/Physical Layer Architecture
+# Release 5 — Virtual/Physical Pipeline, Observability, and Agentic Testing
 
-> **Theme:** Release 5 rebuilds the pixel pipeline around a clean Virtual/Physical layer split inspired by MoonLight. Effects render into a virtual coordinate space; layouts own the mapping to arbitrary physical arrangements (rings, wheels, multi-strip installations). This enables non-rectangular fixtures to preview correctly, supports 1:0 / 1:1 / 1:N pixel mappings, and lays the foundation for virtual-space modifiers (mirror, rotate, …).
+> **Theme:** Release 5 rebuilds the pixel pipeline around a clean Virtual/Physical layer split, adds a full observability stack (memory, timing, crash indicators), and closes the agentic feedback loop with a live test suite and scenario benchmarking system. It grew significantly beyond the original six-sprint plan as the observability and testing work proved foundational.
 
 ---
 
@@ -22,12 +22,16 @@
 
 | Problem | Sprint |
 |---------|--------|
-| Preview system is fragile; snapshot() scan order determines output | Sprint 1 (PreviewModule stopgap — rectangular only) |
-| Effects and drivers share one rectangular buffer; no way to express non-rectangular fixtures | Sprint 2 (Virtual/Physical split + PhysMap) |
-| PhysMap is owned by `DriverLayer`; modifiers, multi-layout, and per-layer blending have no clean home | Sprint 3 (Layers + modifiers + mapping pipeline) |
+| Preview system is fragile; snapshot() scan order determines output | Sprint 1 (PreviewModule) |
+| Effects and drivers share one rectangular buffer; non-rectangular fixtures impossible | Sprint 2 (Virtual/Physical split + PhysMap) |
+| No clean home for modifiers, multi-layout, and per-layer blending | Sprint 3 (Layers + modifiers + mapping pipeline) |
 | Rings, wheels, and 3D fixtures cannot be previewed as their actual shape | Sprint 4 (Non-rectangular layouts + 3D preview) |
-| Cannot compose an installation from multiple independent strips under one driver | Sprint 5 (Multi-layout installation demo — largely absorbed by Sprint 3; remaining scope is end-to-end validation) |
-| Need a library of concrete modifiers beyond the reference ones in Sprint 3 | Sprint 6 (Modifier library: rotate/angle, checkerboard, scroll, tile) |
+| Multi-strip installation has no validated end-to-end path | Sprint 5 (Multi-layout demo) |
+| Only a reference modifier; production library needed | Sprint 6 (Modifier library: Rotate, Scroll, Tile) |
+| UI friction and 5 PSRAM crashes in production | Sprint 7 (UI/UX polish + PSRAM hardening) |
+| No visibility into memory or timing until a crash | Sprint 8 (Observability: MemBoot, MemLive, CPU accounting) |
+| EffectsLayer allocates one buffer per source; hotpath not profiled | Sprint 9 (Hotpath + memory optimisations) |
+| No automated regression signal for pipeline performance | Sprint 10 (Scenario benchmarking + live test suite) |
 
 > OTA, PPA blending, Windows build, ESP32-P4, and table controls — originally planned for Release 5 — are deferred to Release 6. See the "Deferred to Release 6" section below.
 
@@ -37,16 +41,16 @@
 
 | Sprint | Goal |
 |--------|------|
-| [Sprint 1](#sprint-1) | PreviewModule stopgap: dedicated module owns WebSocket pixel preview (rectangular layouts only) |
+| [Sprint 1](#sprint-1) | PreviewModule: dedicated module owns WebSocket pixel preview (rectangular layouts only) |
 | [Sprint 2](#sprint-2) | Virtual/Physical layer split + PhysMap (1:0, 1:1, 1:N mappings) |
-| [Sprint 3](#sprint-3) | Layers + modifiers + mapping pipeline: per-layer buffers, `ModifierModule` (shrink/expand/mask), `MappingModule` (per-layer tables + blend), multi-layout bounding area |
+| [Sprint 3](#sprint-3) | Layers + modifiers + mapping pipeline: per-layer buffers, ModifierModule, multi-layout bounding area |
 | [Sprint 4](#sprint-4) | Non-rectangular layouts (RingLayout, WheelLayout) + 3D point-cloud preview |
-| [Sprint 5](#sprint-5) | Multi-layout installation demo — end-to-end validation of a ring + grid fixture |
-| [Sprint 6](#sprint-6) | Modifier library: `RotateModifier` (2D, static/dynamic), `ScrollModifier` `isStatic()` fix; `TileModifier` deferred |
-| [Sprint 7](#sprint-7) | UI/UX polish, platform hardening, module reorder persistence, frontend split; PSRAM crash hardening (5 production crashes fixed); PreviewModule cleanup; heap+PSRAM display |
-| [Sprint 8](#sprint-8) | Memory and time observability: boot balance sheet, live fragmentation monitoring, per-second CPU accounting with hierarchy, REST/WS exposure |
-| [Sprint 9](#sprint-9) | Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, `TileModifier`, PreviewModule wiring API |
-| [Sprint 10](#sprint-10) | Scenario benchmarking: declarative pipeline scenarios shared by unit tests and live tests; memory and timing measured after each step; stress variants stress-test scalability |
+| [Sprint 5](#sprint-5) | Multi-layout installation demo: end-to-end validation |
+| [Sprint 6](#sprint-6) | Modifier library: RotateModifier, ScrollModifier fix, TileModifier deferred |
+| [Sprint 7](#sprint-7) | UI/UX polish, platform hardening, module reorder, PSRAM crash hardening (5 crashes fixed) |
+| [Sprint 8](#sprint-8) | Memory and time observability: MemBoot balance sheet, MemLive fragmentation, CPU accounting |
+| [Sprint 9](#sprint-9) | Hotpath and memory optimisations: single virtual buffer, TileModifier, PreviewModule wiring API |
+| [Sprint 10](#sprint-10) | Scenario benchmarking: declarative JSON pipelines shared by unit tests and live suite; fps + heap per step |
 
 ---
 
@@ -1962,16 +1966,18 @@ These sprints were originally scoped for Release 5 but deferred so Release 5 can
 
 ## Release 5 Backlog
 
-- **3D previewer camera presets.** Sprint 3 delivers orbit + zoom; presets per fixture type (top-down for rings, side-on for matrix walls) would be a nice-to-have. Pick up after Sprint 3 if user feedback demands it.
-- **Per-module WebGL preview pane.** Miniature canvas per module card. Deferred from old Sprint 3; revisit alongside the frontend work in Sprint 3 of this plan.
-- **Modifier: palette remapping.** Map virtual RGB through a palette LUT before driving physical pixels. Natural companion to Sprint 5 modifiers; backlogged to keep Sprint 5 small.
-- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT — pick up once the modifier library is mature. (`TileModifier` is in Sprint 9 scope.)
-- **Performance telemetry for PhysMap projection.** Once PPA enters the picture (Release 6), measure the projection loop's share of frame time and decide whether to accelerate it too.
-- **FastLED-MM worked example.** Full step-by-step walkthrough in `library.md` showing how to build a FastLED consumer from scratch. Pick up when a second library consumer exists to generalise from.
-- **Timing baseline regression file.** `tests/timing_baseline.json` stores expected ms-per-tick per module; `--count N` fails if any module deviates > 20%. Useful once timing is stable post-Sprint 9. (Deferred from Sprint 8 Part E.)
+> All items below have been promoted to the [cross-release backlog](index.md#backlog) as part of the Release 6 preparation. They are preserved here for historical reference.
 
-- **ESP32 hardware-in-the-loop live test.** Flash device, monitor serial for N seconds, assert no `[LiveTest] FAIL` lines appear. Requires device management in CI. (Deferred from Sprint 8 Part E.)
-
-- **Persistent crash log in RTC RAM.** Store the last 16 log events (ring buffer, fixed-size entries) in `RTC_NOINIT_ATTR` memory. On boot, check a magic byte and dump the ring to serial before clearing it. Survives soft reset (WDT, `esp_restart()`), giving visibility into the final log lines before a crash without requiring a serial monitor to be open at that moment. Pair with a `GET /api/crashlog` endpoint to read it remotely if the device recovers. (Deferred from Sprint 8 — the leading-indicator logging in Part A fills the gap for monitored sessions.)
-
-- **ESP32 panic handler hook.** Register `esp_register_shutdown_handler()` to write the last known module name (`Scheduler::lastModule_`), heap state, and fragmentation percentage into the RTC ring buffer immediately before the reset. Requires the RTC ring buffer above. (Deferred from Sprint 8.)
+- **3D previewer camera presets.** Presets per fixture type (top-down for rings, side-on for matrix walls).
+- **Per-module WebGL preview pane.** Miniature canvas per module card.
+- **Modifier: palette remapping.** Map virtual RGB through a palette LUT before driving physical pixels.
+- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT.
+- **Performance telemetry for PhysMap projection.** Measure the projection loop's share of frame time before PPA acceleration.
+- **FastLED-MM worked example.** Full step-by-step walkthrough in `library.md`.
+- **Timing baseline regression file.** `tests/timing_baseline.json` with `--count N` deviation check. (Deferred from Sprint 8 Part E.)
+- **ESP32 hardware-in-the-loop live test in CI.** (Deferred from Sprint 8 Part E.)
+- **Persistent crash log in RTC RAM.** `RTC_NOINIT_ATTR` ring buffer + `GET /api/crashlog`. (Deferred from Sprint 8.)
+- **ESP32 panic handler hook.** Write last module name, heap state, fragmentation to RTC buffer before reset. (Deferred from Sprint 8.)
+- **Scenario `"extends"` inheritance.** Eliminate copy-paste of base pipeline steps across scenario files. (Deferred from Sprint 10.)
+- **Scenario baseline from ESP32.** First hardware run of `deploy/scenario.py --update-baseline`. (Deferred from Sprint 10.)
+- **Table control type.** `"table"` control in frontend + `StatefulModule`. (Deferred from original Release 5 scope.)

@@ -97,7 +97,9 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 2](release-02.md) | Observable, Hierarchical, and Network-Ready | Complete | [v1.1.0](https://github.com/ewowi/projectMM/releases/tag/v1.1.0) |
 | [Release 3](release-03.md) | Pixel Pipeline, MoonLight Effects, and Continuous Integration | In progress | — |
 | [Release 4](release-04.md) | Platform Reach | In progress | — |
-| [Release 5](release-05.md) | OTA, Platform Reach, and Library Packaging | Planned | — |
+| [Release 5](release-05.md) | Virtual/Physical Layer Architecture | Complete | [v1.5.0](https://github.com/ewowi/projectMM/releases/tag/v1.5.0) |
+| [Release 6](release-06.md) | Deploy Pipeline Hardening and Agentic Harness | Planned | — |
+| [Release 7](release-07.md) | Firmware Delivery, New Platforms, and Developer Tooling | Planned | — |
 
 The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 
@@ -192,6 +194,12 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **FastLED integration** — required by WS2812Driver (see above). ESP-IDF vs Arduino framework question affects this.
   *When:* WS2812Driver is picked up.
 
+- **ESP32 hardware-in-the-loop live test in CI.** Flash device, monitor serial for N seconds, assert no `[LiveTest] FAIL` lines appear. Requires device management in CI. (Deferred from Sprint 8 Part E.)
+  *When:* a self-hosted CI runner with a USB-connected board is available.
+
+- **Persistent crash log in RTC RAM.** Store the last 16 log events in `RTC_NOINIT_ATTR` memory; on boot, dump to serial and expose via `GET /api/crashlog`. Pair with an ESP32 panic handler hook that writes the last known module name, heap state, and fragmentation before reset. (Deferred from Sprint 8.)
+  *When:* a production device crashes without a serial monitor attached.
+
 - **ESP32 CI build: WiFiUDP.h not found.** The ESP32 CI job fails with `WiFiUDP.h: No such file or directory` on core files (ModuleManager.cpp etc.). Multiple fixes attempted: `lib_deps = WiFi` in platformio.ini, moving `#include <WiFiUDP.h>` from the global ARDUINO block to the UDP implementation section in Pal.h. Neither resolved it. Root cause likely involves how PlatformIO's library scanner resolves transitive includes from project headers vs. library headers.
   *When:* someone can reproduce the failure locally with PlatformIO and trace the exact scanner path.
 
@@ -203,15 +211,18 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `deploy/all.py` already supports multi-device runs; CI hardware rig requires a self-hosted runner. See [deploy.md](../developer-guide/deploy.md#ci).
   *When:* USB hub assembled and at least two board variants available.
+  *Scheduled (software side):* [Release 6 Sprint 6](release-06.md#sprint-6) covers parallel flash + test and `devicelist.json` group/pool fields. Self-hosted CI runner remains deferred.
 
 - **ESP32-S3 N16R8 board support.** New `[env:esp32s3_n16r8]` PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
   *When:* physical N16R8 board available.
 
 - **Board farm port management.** `deploy/devicelist.py` enumerates boards by USB serial port → `deploy/devicelist.json`; all deploy scripts select by any field (`-env`, `-ip`, `-device_name`, etc.).
   *When:* second board added to the farm.
+  *Scheduled:* [Release 6 Sprint 6](release-06.md#sprint-6) extends `devicelist.json` with `group` and `pool` fields.
 
 - **`devicelist.py` port-change merging.** When a known device (identified by `device_name` from the hello line) reappears on a different USB port, the script currently creates a duplicate bare entry instead of updating the port on the existing rich entry. Should merge by `device_name` and update `port` and `last_seen` in place.
   *When:* devices are regularly moved between USB ports or machines.
+  *Scheduled:* [Release 6 Sprint 6](release-06.md#sprint-6) (`devicelist.py --merge-ports` command).
 
 - **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../developer-guide/architecture.md#esp-idf-vs-arduino-framework).
   *When:* first ESP32 LED driver Module is needed.
@@ -237,11 +248,42 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Slider hang browser automation test.** Sprint 3 `dragTs` suppression prevents mid-drag WS state overwriting the slider, but no automated test covers it. Needs Playwright/Puppeteer drag-while-broadcasting test.
   *When:* browser automation harness is in place.
 
+- **3D previewer camera presets.** Presets per fixture type (top-down for rings, side-on for matrix walls). Pick up after the 3D preview is proven with real users.
+  *When:* user feedback identifies preset positions as a usability gap.
+
+- **Per-module WebGL preview pane.** Miniature canvas per module card showing that module's pixel output.
+  *When:* frontend is refactored or split into components.
+
+- **Modifier: palette remapping.** Map virtual RGB through a palette LUT before driving physical pixels.
+  *When:* modifier library is mature and an artist use case drives the requirement.
+
+- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT.
+  *When:* the modifier library has at least 6 shipping modifiers and a concrete use case exists.
+
+- **Table control type.** `"table"` control in frontend + `addControl(char*, size_t, …, "table")` in `StatefulModule`; migrate `TasksModule`, `FileManagerModule`, `DeviceDiscoveryModule` to use it.
+  *When:* a sprint is dedicated to frontend / control type work.
+
 - **CMake auto-rebuild of frontend bundle** — `frontend_bundle.h` as a proper CMake `DEPENDS` target.
   *When:* frontend edits become frequent enough that manual rebuilds are friction.
 
 - **Frontend source maps** — `DEBUG_FRONTEND` CMake option embeds original JS for readable DevTools traces.
   *When:* debugging the frontend is recurring friction.
+
+---
+
+### Scenarios and benchmarking
+
+- **Scenario `"extends"` inheritance.** Resolve `"extends"` recursively before executing steps to eliminate copy-paste of base pipeline steps in every variant. Straightforward to implement.
+  *When:* scenario file count grows or copy-paste becomes maintenance friction.
+
+- **Scenario baseline populated from ESP32.** Run `deploy/scenario.py --update-baseline` against a real device to populate `deploy/test/scenario-baseline.json` with heap and timing numbers. Wire `--compare-baseline` check into `deploy/all.py` afterward.
+  *When:* MM-C1BC or MM-70BC can run all scenarios end-to-end without crashing.
+
+- **Timing baseline regression file.** `tests/timing_baseline.json` stores expected ms-per-tick per module; `--count N` fails if any module deviates more than 20%. Useful once timing is stable post-Sprint 9.
+  *When:* timing is stable and a sprint is dedicated to regression hardening. (Deferred from Sprint 8 Part E.)
+
+- **Live scenario fps metric from Scheduler window.** The `_collect_scenario_metrics()` PC fps is always `n/a` (sub-µs pipeline, below float precision). Replace per-module `ms_per_tick` sum with the `system_fps` field from `/api/system` for a meaningful PC number.
+  *When:* scenario reporting quality matters to end users.
 
 ---
 
@@ -254,9 +296,11 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Remove periodic serial logging; verify REST captures everything.** Serial logs currently contain periodic background writes (module state, health snapshots). Now that `deploy/run.py` captures device state via `GET /api/system` and live tests assert on REST responses, the periodic serial writes are redundant and add noise. Audit what is still only visible via serial and migrate it to REST-accessible state before removing the periodic writes.
   *When:* a sprint adds REST endpoints or logging improvements.
+  *Scheduled:* [Release 6 Sprint 2](release-06.md#sprint-2) (TIMING gating, MemLive once-on-crossing, `[INFO]` heartbeat removal).
 
 - **Revisit the runtime logging system.** The current approach writes info-level entries periodically in the hot path, which inflates `loop()` timing measurements. Design a log system that: (a) writes nothing in `loop()` by default, (b) buffers log entries in a ring buffer drained by a background task or on REST request, (c) exposes entries via `GET /api/log`. Structured entries (timestamp, module id, level, message) enable dashboard display and post-run analysis.
   *When:* serial logging is no longer the primary observability path (see item above).
+  *Scheduled:* [Release 6 Sprint 2](release-06.md#sprint-2) (256-entry ring buffer + `GET /api/log`).
 
 ---
 

@@ -184,7 +184,7 @@ Both could benefit from the other's approach: projectMM would benefit from a GPI
 
 **MCP server for the deploy pipeline.** An MCP server wrapping `deploy/build.py`, `deploy/flash.py`, and `deploy/livetest.py` would let an AI agent trigger builds, flash firmware, and read test results without leaving the conversation. This is the direct equivalent of esp32-hex-starter's `serial-mcp-server`.
 
-**HIL instrument integration.** The live suite asserts on REST responses. Adding a `pytest -m hil` tier that reads from a logic analyzer or power profiler would close the electrical validation gap. Useful for verifying Art-Net signal quality, LED driver timing, and power budgets under load.
+**HIL instrument integration.** The live suite asserts on REST responses. Adding a `pytest -m hil` tier that reads from a logic analyzer or power profiler would close the electrical validation gap. Useful for verifying Art-Net signal quality, LED driver timing, and power budgets under load. The manual capture workflow using a DLA Mini (24 MHz, `fx2lafw` driver) is documented in [testing.md — Electrical validation with a logic analyzer](../testing.md#electrical-validation-with-a-logic-analyzer).
 
 **Architecture Decision Records.** Rationale in projectMM lives inline in `architecture.md` and sprint retrospectives. A dedicated `docs/adr/` directory with numbered records (ADR-0001, ADR-0002) makes individual decisions easier to cite, search, and link.
 
@@ -198,4 +198,4 @@ Both projects independently arrived at the same insight: separate core logic fro
 
 projectMM diverged where its domain demanded it: a runtime that lets the user reconfigure the pixel pipeline without reflashing, a generic UI, and a multi-target build (PC, Raspberry Pi, ESP32) as a first-class concern.
 
-The sharpest gaps on projectMM's side are tooling-level: no uv lockfile, no pre-commit hooks, no MCP server, and no compiler-enforced PAL boundary. All of these are tractable additions that do not require architectural changes.
+The sharpest gaps on projectMM's side are tooling-level: no uv lockfile, no pre-commit hooks, no MCP server, and no compiler-enforced PAL boundary. All four are addressed in Release 6: uv, pre-commit hooks, and a compile-time PAL boundary check land in [Sprint 1](../../development/release-06.md#sprint-1); the MCP server wrapping the deploy pipeline lands in [Sprint 6](../../development/release-06.md#sprint-6).

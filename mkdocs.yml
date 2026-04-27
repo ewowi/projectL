@@ -104,7 +104,9 @@ nav:
     - Release 2 — Observable, Hierarchical, and Network-Ready: development/release-02.md
     - Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration: development/release-03.md
     - Release 4 — Platform Reach: development/release-04.md
-    - Release 5 — OTA, Platform Reach, Library: development/release-05.md
+    - Release 5 — Virtual/Physical Layer Architecture: development/release-05.md
+    - Release 6 — Deploy Pipeline Hardening and Agentic Harness: development/release-06.md
+    - Release 7 — Firmware Delivery, New Platforms, and Developer Tooling: development/release-07.md
     - MoonLight Scope (original R3–R10):
       - Overview: development/moonlight-scope/index.md
       - Release 3 (original) — Pixel Pipeline Foundations: development/moonlight-scope/release-03.md
