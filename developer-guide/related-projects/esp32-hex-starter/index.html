@@ -1,0 +1,3913 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Cross-platform, open-source runtime for modular, loop-driven processes">
+      
+      
+        <meta name="author" content="MoonModules">
+      
+      
+        <link rel="canonical" href="https://ewowi.github.io/projectMM/developer-guide/related-projects/esp32-hex-starter/">
+      
+      
+        <link rel="prev" href="../../faq/">
+      
+      
+        <link rel="next" href="../../../development/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>esp32-hex-starter - projectMM</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#related-project-esp32-hex-starter" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="projectMM" class="md-header__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            projectMM
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              esp32-hex-starter
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/ewowi/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ewowi/projectMM
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../../why-project-mm/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Why projectMM?
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../user-guide/getting-started/" class="md-tabs__link">
+          
+  
+  
+  User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../status/deploy-summary/" class="md-tabs__link">
+          
+  
+  
+  Status
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../architecture/" class="md-tabs__link">
+          
+  
+  
+  Developer Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../development/" class="md-tabs__link">
+          
+  
+  
+  Development
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="projectMM" class="md-nav__button md-logo" aria-label="projectMM" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    projectMM
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/ewowi/projectMM" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    ewowi/projectMM
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../why-project-mm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Why projectMM?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user-guide/getting-started/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user-guide/ui/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user-guide/testing-and-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing and Issues
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user-guide/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../user-guide/modules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_2" id="__nav_3_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Core
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/core/stateful-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    StatefulModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/core/module-manager/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ModuleManager
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/core/key-value/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Key-Value Store
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_3" id="__nav_3_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Layers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/layers/effects-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EffectsLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/layers/driver-layer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DriverLayer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_4" id="__nav_3_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layouts
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Layouts
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/layouts/grid-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GridLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/layouts/ring-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RingLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/layouts/wheel-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WheelLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/layouts/xmas-tree-layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    XmasTreeLayout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_5" id="__nav_3_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Effects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Effects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/effects/sine-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SineEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/effects/ripples-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RipplesEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/effects/lines-effect-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LinesEffectModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/effects/game-of-life-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    GameOfLifeEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/effects/noise-effect-2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NoiseEffect2D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/effects/distortion-waves-2d-effect/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DistortionWaves2DEffect
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/effects/artnet-in-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetInModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_6" id="__nav_3_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modifiers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modifiers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/modifiers/mirror-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MirrorModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/modifiers/checkerboard-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CheckerboardModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/modifiers/scroll-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ScrollModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/modifiers/rotate-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RotateModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/modifiers/tile-modifier/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TileModifier
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_7" id="__nav_3_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Drivers
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Drivers
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/drivers/preview-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PreviewModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/drivers/artnet-out-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ArtNetOutModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_8" id="__nav_3_5_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    System
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    System
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/system/system-info-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SystemInfoModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/system/tasks-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TasksModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/system/file-manager-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FileManagerModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5_9" id="__nav_3_5_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_3_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Network
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/network/network-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NetworkModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/network/wifi-sta-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WifiStaModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/network/wifi-ap-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WifiApModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/network/ethernet-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EthernetModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../modules/network/device-discovery-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    DeviceDiscoveryModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Status
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../status/deploy-summary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy Summary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../status/test-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unit Test Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer Guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform Abstraction Layer
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../add-a-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a Module
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../workflow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Branch, PR, and Merge
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../library/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Use as a Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../deploy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deploy
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../rpi-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Raspberry Pi / SBC Deployment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Standards and Guidelines
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related Projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Related Projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    esp32-hex-starter
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    esp32-hex-starter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#side-by-side-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Side-by-Side Comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concept-glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concept Glossary
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Concept Glossary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#copier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hexagonal-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hexagonal Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hal-vs-pal-the-naming-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HAL vs PAL: the naming question
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        uv
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hil-bench-hardware-in-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HIL Bench (Hardware-in-Loop)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inner-loop-iteration-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inner-loop iteration time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#yaml-vs-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        YAML vs JSON
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mcp-model-context-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCP (Model Context Protocol)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scaffold-copier-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scaffold / Copier template
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed-board-definition-yaml-vs-ui-defined-boards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed board definition (YAML) vs UI-defined boards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-esp32-hex-starter-can-learn-from-projectmm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What esp32-hex-starter Can Learn from projectMM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-projectmm-can-learn-from-esp32-hex-starter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What projectMM Can Learn from esp32-hex-starter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/release-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 1 — Proof of Concept
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/release-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 2 — Observable, Hierarchical, and Network-Ready
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 — Platform Reach
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/release-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 — OTA, Platform Reach, Library
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MoonLight Scope (original R3–R10)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    MoonLight Scope (original R3–R10)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 3 (original) — Pixel Pipeline Foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 4 (original) — 2D Effects and Layered Composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 5 (original) — Modifiers and 3D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 (original) — Parallel Drivers and Scale
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 7 (original) — Network Protocols and Multi-Device
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 8 (original) — Audio-Reactive and Live Scripts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 9 (original) — DMX and Professional Lighting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/moonlight-scope/release-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 10 (original) — Operator UX and System Quality
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#side-by-side-comparison" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Side-by-Side Comparison
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#concept-glossary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Concept Glossary
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Concept Glossary">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#copier" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copier
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hexagonal-architecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hexagonal Architecture
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hal-vs-pal-the-naming-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HAL vs PAL: the naming question
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#uv" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        uv
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#hil-bench-hardware-in-loop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HIL Bench (Hardware-in-Loop)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#inner-loop-iteration-time" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Inner-loop iteration time
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#yaml-vs-json" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        YAML vs JSON
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mcp-model-context-protocol" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCP (Model Context Protocol)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scaffold-copier-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scaffold / Copier template
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed-board-definition-yaml-vs-ui-defined-boards" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed board definition (YAML) vs UI-defined boards
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-esp32-hex-starter-can-learn-from-projectmm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What esp32-hex-starter Can Learn from projectMM
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-projectmm-can-learn-from-esp32-hex-starter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What projectMM Can Learn from esp32-hex-starter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="related-project-esp32-hex-starter">Related Project: esp32-hex-starter<a class="headerlink" href="#related-project-esp32-hex-starter" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Source: <a href="https://github.com/theelims/esp32-hex-starter">github.com/theelims/esp32-hex-starter</a></p>
+</blockquote>
+<p>esp32-hex-starter is a Copier template for ESP32-S3 firmware projects optimized for AI-assisted (agentic) development. Its author describes it as an <strong>agentic harness</strong>: a set of tools, patterns, and hard validators that allow an AI agent (or a reviewer agent) to see what the code does and improve on it, while giving the agent clear guardrails it cannot circumvent.</p>
+<p>From the author directly:</p>
+<blockquote>
+<p>"It is a firmware architecture pattern. Basically the same you came up with. Separate core logic from the chip with a HAL. Then the core logic becomes testable. It's almost at a level I can give it a test fly. Agentic blinky. Toggle an IO pin and read it with an oscilloscope or logic analyzer while inspecting with JTAG/GDB and fully unit tested. The whole thing is what is called an agentic harness: it enables the agent, or a validator/reviewer agent to see what the code does, so it can improve on it. It gives clear and enforceable guardrails the agent cannot circumvent."</p>
+</blockquote>
+<p>This is a genuine peer project: independently arrived at the same core insight, then pushed further into tooling, scaffolding, and agentic workflow automation.</p>
+<hr />
+<h2 id="side-by-side-comparison">Side-by-Side Comparison<a class="headerlink" href="#side-by-side-comparison" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>esp32-hex-starter</th>
+<th>projectMM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Core architecture</strong></td>
+<td>Hexagonal-lite (ports + adapters)</td>
+<td>Module runtime (StatefulModule + PAL)</td>
+</tr>
+<tr>
+<td><strong>Hardware abstraction</strong></td>
+<td>HAL: <code>adapters_esp32/</code> (real) vs <code>adapters_fake/</code> (test doubles)</td>
+<td>PAL: compile-time <code>#ifdef</code> switch (<code>pal::millis()</code>, <code>pal::udp_bind()</code>, etc.)</td>
+</tr>
+<tr>
+<td><strong>Platform targets</strong></td>
+<td>ESP32-S3 + ESP32-C6 (hardware), host PC (GoogleTest)</td>
+<td>ESP32, Raspberry Pi, PC (peer builds from sprint 1)</td>
+</tr>
+<tr>
+<td><strong>Build framework</strong></td>
+<td>PlatformIO + ESP-IDF (rejected Arduino for weaker abstractions)</td>
+<td>PlatformIO (Arduino framework) + CMake (PC/Linux)</td>
+</tr>
+<tr>
+<td><strong>Python tooling</strong></td>
+<td>uv workspace, <code>uv.lock</code>, <code>mypy --strict</code></td>
+<td>pip / plain scripts; no workspace manager</td>
+</tr>
+<tr>
+<td><strong>Project scaffolding</strong></td>
+<td>Copier template: interactive prompts generate a new project</td>
+<td>No scaffolding; clone the repo and start adding modules</td>
+</tr>
+<tr>
+<td><strong>Board / pin definition</strong></td>
+<td><code>hardware/board.yaml</code> auto-generates <code>Pins.hpp</code>; raw GPIO literals banned</td>
+<td>No formal pin map; pins live inside module headers; board presets planned (backlog)</td>
+</tr>
+<tr>
+<td><strong>Config format</strong></td>
+<td>YAML for board facts; no YAML elsewhere</td>
+<td>JSON throughout (REST API, state files, UI schema, scenario files)</td>
+</tr>
+<tr>
+<td><strong>Testing framework</strong></td>
+<td>GoogleTest (native) + Unity (on-target)</td>
+<td>doctest (single-header, same binary compiles natively and on-target)</td>
+</tr>
+<tr>
+<td><strong>Testing tiers</strong></td>
+<td>4-tier pyramid (native GoogleTest, Python simulation, on-target Unity, HIL)</td>
+<td>4-level classification (smoke, format, behavioral, integration) + live suite on real hardware</td>
+</tr>
+<tr>
+<td><strong>HIL (Hardware-in-Loop)</strong></td>
+<td>Optional <code>tools/hil/</code> bench with oscilloscope, power profiler, logic analyzer</td>
+<td>Live suite via REST/WebSocket against live device; no bench instruments yet</td>
+</tr>
+<tr>
+<td><strong>Simulation tier</strong></td>
+<td><code>tools/sim/</code>: Python device simulation with recorded sensor traces</td>
+<td>In-process scenario replay (JSON scenario files driven via REST)</td>
+</tr>
+<tr>
+<td><strong>MCP integration</strong></td>
+<td><code>esp-idf-mcp</code> (Kconfig/build) + <code>serial-mcp-server</code> (serial I/O to board)</td>
+<td>No MCP integration</td>
+</tr>
+<tr>
+<td><strong>Agentic guardrails</strong></td>
+<td>Pre-commit hooks enforce pin constants, ISR attributes, no runtime allocation, <code>mypy --strict</code></td>
+<td>CI enforces clang-format, cppcheck, ruff; no pre-commit hooks yet</td>
+</tr>
+<tr>
+<td><strong>Dynamic allocation</strong></td>
+<td>Banned after <code>app_main()</code> returns (hook-enforced)</td>
+<td>Banned inside <code>loop()</code> (convention, not enforced)</td>
+</tr>
+<tr>
+<td><strong>Module lifecycle</strong></td>
+<td>Constructor injection; adapters injected at composition root (<code>main.cpp</code>)</td>
+<td><code>setup()</code> / <code>loop()</code> / <code>teardown()</code>; config injected via <code>setProps()</code> / <code>setInput()</code></td>
+</tr>
+<tr>
+<td><strong>Hot-reload</strong></td>
+<td>Not addressed (board-definition is static)</td>
+<td>First-class: modules added, removed, rewired at runtime via REST</td>
+</tr>
+<tr>
+<td><strong>UI / frontend</strong></td>
+<td>No frontend; firmware only</td>
+<td>Generic JSON schema interpreter (no framework, no per-module HTML)</td>
+</tr>
+<tr>
+<td><strong>State persistence</strong></td>
+<td>NVS / flash (ESP-IDF native)</td>
+<td>LittleFS JSON files (<code>state/&lt;id&gt;.json</code>); gitignored</td>
+</tr>
+<tr>
+<td><strong>ADRs</strong></td>
+<td>Explicit Architecture Decision Records in <code>docs/adr/</code></td>
+<td>Rationale inline in <code>architecture.md</code> and sprint retrospectives</td>
+</tr>
+<tr>
+<td><strong>Documentation style</strong></td>
+<td><code>embedded-coding-rules.md</code> + ADRs; machine-readable rules with <code>(H)</code> markers for hooks</td>
+<td><code>standards.md</code> + <code>CLAUDE.md</code> guidance for AI agents</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="concept-glossary">Concept Glossary<a class="headerlink" href="#concept-glossary" title="Permanent link">&para;</a></h2>
+<p>The following concepts appear in esp32-hex-starter and are worth understanding before drawing lessons.</p>
+<h3 id="copier">Copier<a class="headerlink" href="#copier" title="Permanent link">&para;</a></h3>
+<p>Copier is a Python project-scaffolding tool. You run <code>uvx copier copy gh:theelims/esp32-hex-starter my-project</code> and it asks a series of questions (board variant, partition scheme, which HIL instruments you have) and generates a complete project directory from a Jinja template. Answers are stored in <code>.copier-answers.yml</code> so that later <code>copier update</code> can replay a rebase-style merge when the template evolves.</p>
+<p><strong>projectMM equivalent:</strong> None. You clone the repo and start adding modules. Copier would be useful if projectMM became a library that multiple device projects derive from.</p>
+<h3 id="hexagonal-architecture">Hexagonal Architecture<a class="headerlink" href="#hexagonal-architecture" title="Permanent link">&para;</a></h3>
+<p>Hexagonal architecture (also called ports-and-adapters) organizes code into three layers:</p>
+<ul>
+<li><strong>Core</strong> (<code>components/core/</code>): pure business logic, no hardware includes. Defines port interfaces (e.g. <code>IClock</code>, <code>ISensor</code>).</li>
+<li><strong>Real adapters</strong> (<code>components/adapters_esp32/</code>): implement those interfaces using the actual ESP-IDF SDK.</li>
+<li><strong>Fake adapters</strong> (<code>components/adapters_fake/</code>): implement the same interfaces in memory for use in GoogleTest.</li>
+</ul>
+<p>The composition root (<code>main.cpp</code>) is the only place that decides which adapter to inject. Core logic never sees an ESP-IDF symbol. This makes ~80% of the firmware testable on a development machine with sub-second compile/run cycles.</p>
+<p><strong>projectMM equivalent:</strong> PAL. The same idea executed differently (see next section).</p>
+<h3 id="hal-vs-pal-the-naming-question">HAL vs PAL: the naming question<a class="headerlink" href="#hal-vs-pal-the-naming-question" title="Permanent link">&para;</a></h3>
+<p>Both projects separate hardware-specific code from portable logic. The naming differs:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>esp32-hex-starter</th>
+<th>projectMM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>HAL (Hardware Abstraction Layer)</td>
+<td>PAL (Platform Abstraction Layer)</td>
+</tr>
+<tr>
+<td>Mechanism</td>
+<td>Separate source directories; adapter chosen at link time via DI</td>
+<td>Single header (<code>Pal.h</code>) with <code>#ifdef ARDUINO / IDF_VER / else</code> branches</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>Full interface segregation; core never sees a hardware symbol</td>
+<td>Thin wrapper functions; module code calls <code>pal::millis()</code> etc.</td>
+</tr>
+</tbody>
+</table>
+<p>The word "Platform" was chosen in projectMM because the targets are whole platforms (Arduino framework, ESP-IDF, POSIX), not just hardware chips. "HAL" implies chip-level registers; "PAL" implies operating environment. Either name is defensible. The structural approach in esp32-hex-starter (separate directories, interface injection) is stronger for large projects because the compiler enforces the boundary; PAL's <code>#ifdef</code> approach relies on discipline.</p>
+<p><strong>Recommendation:</strong> Keep calling it PAL, but consider adding a compile-time guard: a CI step that compiles <code>src/core/</code> in isolation (without any PAL symbols available) would catch modules that accidentally call platform code directly.</p>
+<h3 id="uv">uv<a class="headerlink" href="#uv" title="Permanent link">&para;</a></h3>
+<p><code>uv</code> is a modern Python package and project manager (written in Rust, by Astral, the makers of <code>ruff</code>). It replaces <code>pip</code> + <code>venv</code> + <code>pip-tools</code> in a single fast binary. It supports workspaces (one <code>pyproject.toml</code> per tool, one shared <code>.venv/</code>, one committed <code>uv.lock</code>).</p>
+<p>esp32-hex-starter uses a uv workspace for all Python tools: simulation, HIL benchmarking, code generation, and pre-commit hooks. <code>pip</code> is explicitly banned in <code>.claude/settings.json</code> to prevent agent drift.</p>
+<p><strong>projectMM equivalent:</strong> Plain Python 3 scripts in <code>deploy/</code> with no virtualenv or lockfile. <code>pip install</code> is manual. This is fine for the current scale but will cause reproducibility issues if dependencies accumulate. <code>uv</code> with a <code>pyproject.toml</code> + <code>uv.lock</code> would fix this with one <code>uv sync</code> command.</p>
+<h3 id="hil-bench-hardware-in-loop">HIL Bench (Hardware-in-Loop)<a class="headerlink" href="#hil-bench-hardware-in-loop" title="Permanent link">&para;</a></h3>
+<p>HIL testing connects real instruments to a real device under test and runs automated assertions against electrical behavior, not just software behavior. In esp32-hex-starter, HIL is an optional tier (<code>tools/hil/</code>) that can include:</p>
+<ul>
+<li>An oscilloscope measuring pulse width or waveform shape</li>
+<li>A power profiler measuring current draw</li>
+<li>A logic analyzer capturing protocol traffic</li>
+</ul>
+<p>The template generates the <code>tools/hil/</code> directory and <code>pytest -m hil</code> configuration if you select instruments during scaffolding. Tests are written in Python using the instrument's API.</p>
+<p><strong>projectMM equivalent:</strong> The live suite (<code>deploy/livetest.py</code>) is behavioral HIL: it drives a real ESP32 via REST and asserts on JSON responses, fps, heap free, and pixel checksums. It does not yet attach to bench instruments. The scenario replay (<code>deploy/scenario.py</code>) goes one step further by recording and replaying structured workflows. Adding oscilloscope assertions (e.g. verify a PWM pin toggles at the expected frequency) would close the remaining gap.</p>
+<h3 id="inner-loop-iteration-time">Inner-loop iteration time<a class="headerlink" href="#inner-loop-iteration-time" title="Permanent link">&para;</a></h3>
+<p>A recurring theme in both projects: <strong>if the inner loop takes minutes, context windows burn and quality collapses.</strong></p>
+<p>On a typical embedded project, the feedback cycle for a code change is: edit → cross-compile (30-90 s) → flash (15-45 s) → observe behavior (manual or serial). That is 1-3 minutes per iteration. An AI agent running hundreds of iterations will exhaust its context window (and the developer's patience) before converging on a correct solution.</p>
+<p>esp32-hex-starter solves this by making ~80% of logic testable natively on the host PC (millisecond compile, millisecond run) and reserving on-target cycles for the hardware-specific 20%. The hexagonal architecture enforces which tier each test belongs to.</p>
+<p>projectMM solves it from the runtime direction: the module lifecycle (<code>setup/loop/teardown</code>) and the scenario system run on PC natively via CMake, so most behavior can be tested without hardware. The compile step is ~10 s on PC; the test binary runs 357 tests in under 1 s.</p>
+<p>Both are correct approaches. The critical insight is the same: give the agent a path to correctness that does not require hardware.</p>
+<h3 id="yaml-vs-json">YAML vs JSON<a class="headerlink" href="#yaml-vs-json" title="Permanent link">&para;</a></h3>
+<p>esp32-hex-starter uses YAML for <code>hardware/board.yaml</code> (pin maps) and <code>copier-answers.yaml</code> (scaffold configuration). The rest of the project uses standard source files.</p>
+<p>projectMM uses JSON throughout: REST API responses, state files (<code>state/&lt;id&gt;.json</code>), UI schema, scenario files, and test fixtures. The reasoning:</p>
+<ul>
+<li>JSON is natively parsed on ESP32 (ArduinoJson is the dominant library).</li>
+<li>REST APIs return JSON; the frontend speaks JSON.</li>
+<li>JSON has no ambiguous indentation or multi-line string syntax.</li>
+<li>Scenario files are valid REST payloads; they can be sent directly to the live device.</li>
+</ul>
+<p>YAML is more human-readable for configuration files that are edited by hand (board pin maps, copier answers). JSON is more consistent for data that flows through APIs. Both projects made reasonable choices for their respective contexts.</p>
+<h3 id="mcp-model-context-protocol">MCP (Model Context Protocol)<a class="headerlink" href="#mcp-model-context-protocol" title="Permanent link">&para;</a></h3>
+<p>MCP is an open protocol (from Anthropic) that lets AI assistants connect to external tools via a standard JSON-RPC interface. An MCP server exposes "tools" that the agent can call without copying documentation into the prompt.</p>
+<p>esp32-hex-starter configures two MCP servers (stored in committed <code>.mcp.json</code>):</p>
+<ul>
+<li><strong>esp-idf-mcp</strong>: lets the agent set Kconfig options and trigger builds ("tweak <code>CONFIG_SPIRAM_MODE_OCT</code> and rebuild") without reading the full Kconfig documentation tree.</li>
+<li><strong>serial-mcp-server</strong>: enumerates serial ports, connects to the dev board, sends commands, and captures responses. This closes the hardware feedback loop entirely inside the agent session.</li>
+</ul>
+<p><strong>projectMM equivalent:</strong> None currently. The closest analogue would be an MCP server wrapping <code>deploy/livetest.py</code> so an agent could trigger builds, flash, and read live test results without leaving the conversation. This would be a meaningful addition.</p>
+<h3 id="scaffold-copier-template">Scaffold / Copier template<a class="headerlink" href="#scaffold-copier-template" title="Permanent link">&para;</a></h3>
+<p>A scaffold is a project template that generates a working skeleton from a set of answered questions. Copier is the scaffolding tool; the template is the repository itself.</p>
+<p>esp32-hex-starter generates:
+- Directory structure (core, adapters_esp32, adapters_fake, board, tests, tools/sim, tools/hil)
+- PlatformIO environments for native, target, and debug
+- GitHub Actions CI with a 12-combination matrix (2 HIL configs, 2 MCP settings, 3 board variants)
+- Pre-commit hooks, embedded coding rules, ADRs, <code>uv.lock</code>, <code>.mcp.json</code></p>
+<p><strong>projectMM equivalent:</strong> None. projectMM is a self-contained product, not a template. If projectMM's module runtime were factored into a library, a Copier template could scaffold new device projects that import it.</p>
+<h3 id="fixed-board-definition-yaml-vs-ui-defined-boards">Fixed board definition (YAML) vs UI-defined boards<a class="headerlink" href="#fixed-board-definition-yaml-vs-ui-defined-boards" title="Permanent link">&para;</a></h3>
+<p>esp32-hex-starter defines the board in <code>hardware/board.yaml</code> at project creation time. All GPIO pin numbers flow from there into generated <code>Pins.hpp</code>. Raw pin literals in C++ source are banned by pre-commit hooks. The board is static: it reflects the physical hardware.</p>
+<p>projectMM takes the opposite approach: there is no board YAML. Layouts (GridLayout, XmasTreeLayout, RingLayout) are defined at runtime through the UI and stored in <code>state/modulemanager.json</code>. The physical pixel topology is part of the running state, not the compiled firmware. Board presets (e.g. a named 16x16 matrix, a specific xmas tree) are on the backlog as a convenience feature.</p>
+<p>These are genuinely different use cases:
+- esp32-hex-starter: one board, fixed hardware, multiple firmware builds against it.
+- projectMM: one firmware, reconfigurable pixel topology at runtime for any physical arrangement.</p>
+<p>Both could benefit from the other's approach: projectMM would benefit from a GPIO/hardware pin YAML that prevents hallucinated pin references; esp32-hex-starter would benefit from runtime-reconfigurable layouts for products with user-selectable configurations.</p>
+<hr />
+<h2 id="what-esp32-hex-starter-can-learn-from-projectmm">What esp32-hex-starter Can Learn from projectMM<a class="headerlink" href="#what-esp32-hex-starter-can-learn-from-projectmm" title="Permanent link">&para;</a></h2>
+<p><strong>Runtime module system.</strong> The <code>setup()</code> / <code>loop()</code> / <code>teardown()</code> lifecycle, hot-reload, and runtime wiring via REST are unique to projectMM. Hexagonal-lite has no equivalent: adapters are injected at compile time and cannot be swapped without a rebuild. For products where the user can reconfigure the pipeline (add/remove effects, change layout) without reflashing, projectMM's model is significantly more capable.</p>
+<p><strong>Scenario-based integration testing.</strong> projectMM's JSON scenario files (recorded once, replayed against any device via REST) are a practical alternative to HIL instrument automation. They capture real user workflows and assert on observable outputs (pixel checksums, fps, heap) without requiring physical lab equipment.</p>
+<p><strong>Multi-target peer builds.</strong> projectMM targets ESP32, Raspberry Pi, and PC from the same source tree from day one. esp32-hex-starter targets ESP32-S3 and ESP32-C6 but does not address Linux SBCs. The PAL approach scales across a wider hardware range.</p>
+<p><strong>Live metrics in status pages.</strong> The deploy pipeline generates <code>docs/status/live-results.md</code> and <code>docs/status/deploy-summary.md</code> automatically after each run. This gives a persistent, human-readable record of what passed on which device without opening CI logs.</p>
+<p><strong>Generic frontend.</strong> The JSON schema interpreter in the frontend renders any module's controls without per-module HTML. New modules get a UI for free. This is hard to replicate without a runtime, but the idea of schema-driven UI generation is applicable to any project that exposes configuration.</p>
+<hr />
+<h2 id="what-projectmm-can-learn-from-esp32-hex-starter">What projectMM Can Learn from esp32-hex-starter<a class="headerlink" href="#what-projectmm-can-learn-from-esp32-hex-starter" title="Permanent link">&para;</a></h2>
+<p><strong>Pre-commit hooks with hard enforcement.</strong> esp32-hex-starter bans raw GPIO literals, enforces ISR attributes, rejects dynamic allocation, and checks Python with <code>mypy --strict</code> — all before a commit lands. projectMM relies on CI (clang-format, cppcheck, ruff) but lets bad patterns reach CI rather than catching them locally. Pre-commit hooks with <code>pre-commit install</code> would tighten the loop.</p>
+<p><strong>uv workspace for Python tooling.</strong> <code>deploy/</code> has grown to 10+ Python scripts with no dependency lockfile. Adding a <code>pyproject.toml</code> and <code>uv.lock</code> would make <code>uv sync</code> the single setup command for new contributors, and prevent silent breakage when dependencies drift.</p>
+<p><strong>HAL interface segregation (compile-time enforcement).</strong> PAL's <code>#ifdef</code> approach works and is simple, but it relies on discipline. A stricter model (compile <code>src/core/</code> as a separate target with no platform headers on the include path) would make violations a compile error rather than a code review finding. This is exactly what <code>adapters_esp32/</code> vs <code>adapters_fake/</code> gives you in hexagonal-lite.</p>
+<p><strong>Copier template for multi-device projects.</strong> If projectMM's module runtime is used as a base for multiple independent device products, a Copier template would let each product project be scaffolded and kept in sync without forking. The <code>copier update</code> workflow (diff3 rebase) handles upstream changes cleanly.</p>
+<p><strong>MCP server for the deploy pipeline.</strong> An MCP server wrapping <code>deploy/build.py</code>, <code>deploy/flash.py</code>, and <code>deploy/livetest.py</code> would let an AI agent trigger builds, flash firmware, and read test results without leaving the conversation. This is the direct equivalent of esp32-hex-starter's <code>serial-mcp-server</code>.</p>
+<p><strong>HIL instrument integration.</strong> The live suite asserts on REST responses. Adding a <code>pytest -m hil</code> tier that reads from a logic analyzer or power profiler would close the electrical validation gap. Useful for verifying Art-Net signal quality, LED driver timing, and power budgets under load.</p>
+<p><strong>Architecture Decision Records.</strong> Rationale in projectMM lives inline in <code>architecture.md</code> and sprint retrospectives. A dedicated <code>docs/adr/</code> directory with numbered records (ADR-0001, ADR-0002) makes individual decisions easier to cite, search, and link.</p>
+<p><strong>Explicit "agentic harness" framing.</strong> esp32-hex-starter names the pattern: every tool, hook, and convention exists to give the agent a verifiable feedback loop. Framing projectMM's deploy pipeline, scenario system, and live suite explicitly as an agentic harness in <code>CLAUDE.md</code> or <code>architecture.md</code> would communicate the intent to future contributors.</p>
+<hr />
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<p>Both projects independently arrived at the same insight: separate core logic from hardware so that ~80% of the firmware can be tested on a development machine with sub-second feedback. The author of esp32-hex-starter calls this an "agentic harness" — guardrails the AI cannot circumvent (generated pin constants, pre-commit hooks, typing discipline) combined with fast feedback loops (native tests, MCP tool access, HIL bench).</p>
+<p>projectMM diverged where its domain demanded it: a runtime that lets the user reconfigure the pixel pipeline without reflashing, a generic UI, and a multi-target build (PC, Raspberry Pi, ESP32) as a first-class concern.</p>
+<p>The sharpest gaps on projectMM's side are tooling-level: no uv lockfile, no pre-commit hooks, no MCP server, and no compiler-enforced PAL boundary. All of these are tractable additions that do not require architectural changes.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.top", "search.suggest", "search.highlight", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

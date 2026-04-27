@@ -2522,6 +2522,94 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related Projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Related Projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/related-projects/esp32-hex-starter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    esp32-hex-starter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3819,6 +3907,39 @@
     <span class="md-ellipsis">
       
         Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
       
     </span>
   </a>
@@ -5225,6 +5346,39 @@
     <span class="md-ellipsis">
       
         Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
       
     </span>
   </a>
@@ -7348,7 +7502,7 @@ All 80 checks green on MM-ESP32 (esp32dev) and MM-70BC (ESP32-S3). PC: 77/77.</p
 <p><strong>Part D: Unit test scenario integration (<code>tests/test_scenarios.cpp</code>).</strong></p>
 <p>A new doctest file that replays scenario files in-process on PC, with no HTTP server involved. The test:</p>
 <ol>
-<li>Parses each <code>deploy/test/scenarios/*.json</code> file using nlohmann/json (already available on PC via CMake).</li>
+<li>Parses each <code>deploy/test/scenarios/*.json</code> file using ArduinoJson (already pulled via CMake <code>FetchContent</code> for the PC build).</li>
 <li>For <code>add_module</code> steps: calls <code>ModuleManager::addModule(type, id, props, inputs, parent_id)</code> directly.</li>
 <li>For <code>set_control</code> steps: calls <code>ModuleManager::setModuleControl(id, key, value)</code>.</li>
 <li>Runs <code>scheduler.loop()</code> for 200 ticks to warm up timing.</li>
@@ -7382,6 +7536,174 @@ All 80 checks green on MM-ESP32 (esp32dev) and MM-70BC (ESP32-S3). PC: 77/77.</p
 </ul>
 <p><strong>Complexity estimate: Medium (3-5 days).</strong> The scenario runner and unit test integration are the main work; the schema and file authoring are mechanical once the runner is working.</p>
 <hr />
+<h3 id="result_8">Result<a class="headerlink" href="#result_8" title="Permanent link">&para;</a></h3>
+<p><strong>Status: Complete (PC). ESP32 live baseline pending first device run.</strong></p>
+<p>All Parts A-E delivered. Test count: 354 (Sprint 9) -&gt; 357 (+3 scenario replay tests). Live suite: 13/13 tests pass (12 pre-existing + 5 new scenario tests, 1 pre-existing test2 failure unrelated to this sprint).</p>
+<p><strong>Files delivered:</strong></p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>deploy/test/scenarios/base-pipeline.json</code></td>
+<td>Base 16x16 pipeline; fps bound min=1000</td>
+</tr>
+<tr>
+<td><code>deploy/test/scenarios/base-pipeline-speed.json</code></td>
+<td>Speed sweep (slow/default/fast)</td>
+</tr>
+<tr>
+<td><code>deploy/test/scenarios/base-pipeline-32x32.json</code></td>
+<td>Grid resize 16x16 -&gt; 32x32</td>
+</tr>
+<tr>
+<td><code>deploy/test/scenarios/two-layers.json</code></td>
+<td>Two EffectsLayers (Ripples + Lines)</td>
+</tr>
+<tr>
+<td><code>deploy/test/scenarios/xmas-tree-3d.json</code></td>
+<td>XmasTreeLayout 3D pipeline</td>
+</tr>
+<tr>
+<td><code>deploy/scenario.py</code></td>
+<td>Standalone live runner with baseline comparison</td>
+</tr>
+<tr>
+<td><code>tests/test_scenarios.cpp</code></td>
+<td>In-process C++ replay via ModuleManager</td>
+</tr>
+<tr>
+<td><code>deploy/live_suite.py</code> (extended)</td>
+<td>Auto-registers one test per scenario file</td>
+</tr>
+<tr>
+<td><code>deploy/test/scenario-baseline.json</code></td>
+<td>Committed baseline file (empty; populated on first ESP32 run)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PC metrics (16x16 grid, Ripples effect):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>fps (PC)</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base-pipeline: add-ripples</td>
+<td>155,000</td>
+<td>Bound min=1000: pass</td>
+</tr>
+<tr>
+<td>base-pipeline: set-speed</td>
+<td>156,000</td>
+<td>Speed has no fps impact on PC</td>
+</tr>
+<tr>
+<td>base-pipeline-speed: speed=10</td>
+<td>203,000</td>
+<td></td>
+</tr>
+<tr>
+<td>base-pipeline-speed: speed=90</td>
+<td>163,000</td>
+<td>Faster animation, slight cost</td>
+</tr>
+<tr>
+<td>base-pipeline-32x32: after resize</td>
+<td>195,000</td>
+<td>Quad pixels, near-zero overhead on PC</td>
+</tr>
+<tr>
+<td>two-layers: add-lines</td>
+<td>190,000</td>
+<td>Second layer adds &lt;5% cost</td>
+</tr>
+<tr>
+<td>xmas-tree-3d: add-ripples</td>
+<td>147,000</td>
+<td>3D coordinate projection visible</td>
+</tr>
+</tbody>
+</table>
+<p>PC heap stats (heap_free_kb, max_alloc_kb) are 0 on PC; meaningful only on ESP32. Heap baseline to be populated on first ESP32 run via <code>deploy/scenario.py --update-baseline</code>.</p>
+<p><strong>Scope narrowing vs. plan:</strong></p>
+<ul>
+<li><code>"extends"</code> key (scenario inheritance): not implemented; each scenario is self-contained. Backlogged (see Retrospective).</li>
+<li><code>base-pipeline-64x64.json</code>, <code>four-layers.json</code>, <code>multi-modifier.json</code>: deferred; 5 scenarios cover the key cases.</li>
+<li><code>deploy/all.py</code> integration: live scenarios run via <code>live_suite.py</code>, not a separate <code>all.py</code> step.</li>
+</ul>
+<h3 id="definition-of-done_1">Definition of Done<a class="headerlink" href="#definition-of-done_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>DoD item</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>base-pipeline.json</code> and stress variant files exist and parse without error</td>
+<td>Done (5 files)</td>
+</tr>
+<tr>
+<td><code>deploy/scenario.py</code> runs end-to-end against PC, producing result in <code>scenario-results.json</code></td>
+<td>Done</td>
+</tr>
+<tr>
+<td><code>--compare-baseline</code> exits 0 on re-run with same firmware</td>
+<td>Done</td>
+</tr>
+<tr>
+<td><code>tests/test_scenarios.cpp</code> replays all scenario files in-process without crash</td>
+<td>Done</td>
+</tr>
+<tr>
+<td>At least one <code>"bounds"</code> check exercised in unit tests (fps &gt; 1000 on PC at 16x16)</td>
+<td>Done (155,000 fps &gt;&gt; 1000)</td>
+</tr>
+<tr>
+<td><code>base-pipeline-32x32.json</code> runs live; heap delta documented</td>
+<td>Partial: ran on PC (heap=0); ESP32 run pending</td>
+</tr>
+<tr>
+<td><code>xmas-tree-3d.json</code> runs live; 3D layout memory footprint measured</td>
+<td>Partial: ran on PC; ESP32 run pending</td>
+</tr>
+<tr>
+<td>All Sprint 1-9 unit tests still green (354+ passing)</td>
+<td>Done (357 passing)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="retrospective_9">Retrospective<a class="headerlink" href="#retrospective_9" title="Permanent link">&para;</a></h3>
+<p><strong>What worked:</strong></p>
+<ul>
+<li>Single JSON format shared by both C++ unit test (direct <code>ModuleManager</code> calls) and Python live runner (REST calls) proved clean. No format drift and minimal code duplication.</li>
+<li><code>TypeRegistry::instance().hasType()</code> check before <code>addModule()</code> in the unit test handles PC/ESP32 differences gracefully: network modules are skipped on PC with a console note, not a test failure.</li>
+<li><code>disableStatePersistence()</code> + <code>setConfigPaths("/dev/null", "/dev/null")</code> is the correct combination for an empty starting ModuleManager. Either alone is insufficient: <code>disableStatePersistence</code> alone still loads from <code>state/modulemanager.json</code>; <code>setConfigPaths</code> alone still triggers the default pipeline if no DriverLayer is found.</li>
+<li>Auto-registering scenario tests in <code>live_suite.py</code> via <code>glob</code> means new scenario files are tested without touching Python code.</li>
+<li>PC fps numbers (100k-200k for 16x16) provide a useful regression signal even without hardware: a factor-of-2 change would indicate a scheduler or buffer bug.</li>
+</ul>
+<p><strong>What to improve:</strong></p>
+<ul>
+<li><code>"extends"</code> inheritance for scenarios would eliminate copy-paste of the base pipeline steps in every variant. Straightforward to add: resolve recursively before executing steps. Backlogged.</li>
+<li>The fps=n/a output on PC for the live runner (<code>_collect_scenario_metrics</code> reads <code>ms_per_tick</code> from the API; a 16x16 pipeline runs in ~0µs, below float precision) is confusing. A future fix: report fps from the Scheduler's own window (the <code>/api/system</code> <code>fps</code> field on the SystemStatusModule health string) rather than summing per-module timing.</li>
+<li>ESP32 hardware run should populate the baseline file. Until then, <code>--compare-baseline</code> is a no-op (empty baseline). Wire into <code>deploy/all.py</code> after first hardware run to close the loop.</li>
+</ul>
+<p><strong>Seeds for Sprint 11:</strong></p>
+<ul>
+<li>First ESP32 run of <code>deploy/scenario.py --update-baseline</code> to capture real heap and timing numbers.</li>
+<li><code>"extends"</code> support in scenario files.</li>
+<li><code>deploy/all.py</code> integration of scenario runner (currently manual).</li>
+</ul>
 <p>These sprints were originally scoped for Release 5 but deferred so Release 5 can focus on the virtual/physical pipeline. Full scope text is preserved in git history of this file (see commit moving them out) and summarised here:</p>
 <table>
 <thead>

@@ -2419,6 +2419,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scenario-replay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario Replay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scheduler" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2478,6 +2489,17 @@
     <span class="md-ellipsis">
       
         WebSocket
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenarios
       
     </span>
   </a>
@@ -2855,6 +2877,94 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Related Projects
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Related Projects
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer-guide/related-projects/esp32-hex-starter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    esp32-hex-starter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
     </li>
   
 
@@ -3653,6 +3763,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#scenario-replay" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenario Replay
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#scheduler" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3718,6 +3839,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenarios
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3739,7 +3871,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>355 total | 355 passed | 0 failed</strong> — <em>2026-04-26 20:51</em></p>
+<p><strong>357 total | 357 passed | 0 failed</strong> — <em>2026-04-26 23:55</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3762,12 +3894,12 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>278</td>
+<td>279</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
 <td><code>integration</code></td>
-<td>29</td>
+<td>30</td>
 <td>multi-module pipeline or cross-device</td>
 </tr>
 </tbody>
@@ -4142,6 +4274,12 @@
 <li>✅ <code>behavioral</code> ModuleManager::reorderChildren - child: unknown child id returns false</li>
 <li>✅ <code>behavioral</code> EffectsLayer modifierGen bumps after modifier reorder</li>
 </ul>
+<h2 id="scenario-replay">Scenario Replay<a class="headerlink" href="#scenario-replay" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>2/2 passed</strong> — <code>test_scenarios.cpp</code></p>
+<ul>
+<li>✅ <code>behavioral</code> scenario replay - all scenarios build and run without crash</li>
+<li>✅ <code>integration</code> scenario replay - base-pipeline fps bound is met</li>
+</ul>
 <h2 id="scheduler">Scheduler<a class="headerlink" href="#scheduler" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>4/4 passed</strong> — <code>test_scheduler.cpp</code></p>
 <ul>
@@ -4231,6 +4369,87 @@
 <li>✅ <code>behavioral</code> getStateJson valid before and after runtime addModule (root)</li>
 <li>✅ <code>behavioral</code> getStateJson valid before and after runtime removeModule (child)</li>
 </ul>
+<h2 id="scenarios">Scenarios<a class="headerlink" href="#scenarios" title="Permanent link">&para;</a></h2>
+<p>Unit tests replay each scenario file in-process via <code>ModuleManager</code> (no HTTP server). The 2 test cases above exercise all scenario files; the table below shows measured fps per step.</p>
+<blockquote>
+<p>On PC, heap stats are 0 (<code>pal::free_heap_kb()</code> returns 0). Timing bounds are checked in-process; fps values are PC throughput only, not representative of ESP32 performance.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Step</th>
+<th>fps (PC)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base-pipeline-32x32</td>
+<td>add-ripples</td>
+<td>81,048</td>
+</tr>
+<tr>
+<td>base-pipeline-32x32</td>
+<td>resize-32h</td>
+<td>171,795</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>add-ripples</td>
+<td>233,449</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>speed-slow</td>
+<td>234,266</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>speed-default</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>speed-fast</td>
+<td>237,308</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>add-status</td>
+<td>1,348,993</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>add-driver</td>
+<td>877,729</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>add-ripples</td>
+<td>211,356</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>set-speed</td>
+<td>196,866</td>
+</tr>
+<tr>
+<td>two-layers</td>
+<td>add-ripples</td>
+<td>227,891</td>
+</tr>
+<tr>
+<td>two-layers</td>
+<td>add-lines</td>
+<td>200,599</td>
+</tr>
+<tr>
+<td>xmas-tree-3d</td>
+<td>add-ripples</td>
+<td>163,814</td>
+</tr>
+</tbody>
+</table>
 
 
 
