@@ -88,9 +88,9 @@ Unit tests live in `tests/test_network.cpp` (DeviceDiscovery section).
 
 → [Network and WiFi](../../status/test-results.md#network-and-wifi) — lifecycle, category, control registration, healthReport format, setInput wiring, broadcast_interval state round-trip, getControlValues.
 
-Live: [test0 — Infrastructure Modules](../../status/deploy-summary.md#live-system-tests) — `DeviceDiscoveryModule` present (or created) as a child of `NetworkModule` on every device before each live test run.
+Live: [test0 — Infrastructure Modules](../../status/live-results.md) — `DeviceDiscoveryModule` present (or created) as a child of `NetworkModule` on every device before each live test run.
 
-Live: [test4 — Device Discovery](../../status/deploy-summary.md#live-system-tests) — waits up to 10 s for `devices >= 1` in `healthReport`, confirming real UDP packets are exchanged between peers.
+Live: [test4 — Device Discovery](../../status/live-results.md) — waits up to 10 s for `devices >= 1` in `healthReport`, confirming real UDP packets are exchanged between peers.
 
 ---
 

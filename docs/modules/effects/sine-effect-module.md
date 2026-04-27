@@ -45,7 +45,7 @@ Uses `sinf()`. The module owns no pixel memory — allocation is in `EffectsLaye
 
 Also covered in [Health Checks](../../status/test-results.md#health-checks) (healthReport format, checksum consistency).
 
-Live pipeline test: [test1 — Ripples pipeline](../../status/deploy-summary.md#live-system-tests) verifies the full EffectsLayer → DriverLayer chain on real hardware.
+Live pipeline test: [test1 — Ripples pipeline](../../status/live-results.md) verifies the full EffectsLayer → DriverLayer chain on real hardware.
 
 ## Source
 

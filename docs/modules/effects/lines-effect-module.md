@@ -42,7 +42,7 @@ Uses only integer arithmetic inside `beat16()`. The module owns no pixel memory.
 
 ## Test coverage
 
-Live pipeline: [test2 — Lines added](../../status/deploy-summary.md#live-system-tests) — LinesEffectModule added alongside Ripples; both EffectsLayers blended simultaneously by DriverLayer on PC and ESP32.
+Live pipeline: [test2 — Lines added](../../status/live-results.md) — LinesEffectModule added alongside Ripples; both EffectsLayers blended simultaneously by DriverLayer on PC and ESP32.
 
 ## Source
 
