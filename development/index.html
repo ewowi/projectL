@@ -4056,6 +4056,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> entry count exceeds 16 and profiling shows KvStore in the hot path.</p>
 </li>
 <li>
+<p><strong>Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.</strong> The 8 KB <code>LOG_RING_SIZE</code> ring (Sprint 2, R6) and ~104 B of new <code>Scheduler</code> fields live in <code>.bss</code> on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. The ring cannot be moved to PSRAM without a PAL extension. Options: make ring size a per-device-class compile constant, move to a PSRAM-backed allocation in <code>setup()</code>, or reduce the default on classic ESP32.
+  <em>When:</em> R7/R8 device-class memory budget review, or if esp32dev free heap becomes a reliability concern.</p>
+</li>
+<li>
 <p><del><strong>Minimize floats in the hot path.</strong></del> <em>Picked up in <a href="release-02/#sprint-9">Release 2 Sprint 9</a> Part G.</em> Integer <code>ControlDescriptor</code> variant with <code>min</code>/<code>max</code>/<code>step</code>; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.</p>
 </li>
 <li>

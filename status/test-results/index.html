@@ -3983,7 +3983,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>361 total | 361 passed | 0 failed</strong> — <em>2026-04-27 17:47</em></p>
+<p><strong>364 total | 364 passed | 0 failed</strong> — <em>2026-04-28 00:00</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4006,7 +4006,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>283</td>
+<td>286</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -4083,13 +4083,16 @@
 <li>✅ <code>behavioral</code> DistortionWaves2DEffect - spatial variation across pixels</li>
 </ul>
 <h2 id="health-checks">Health Checks<a class="headerlink" href="#health-checks" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>5/5 passed</strong> — <code>test_health_checks.cpp</code></p>
+<p>✅ <strong>8/8 passed</strong> — <code>test_health_checks.cpp</code></p>
 <ul>
 <li>✅ <code>format</code> SineEffectModule - healthReport format after one tick</li>
 <li>✅ <code>format</code> PreviewModule - healthReport format after one tick</li>
 <li>✅ <code>behavioral</code> Health check - SineEffectModule and Preview checksums match</li>
 <li>✅ <code>behavioral</code> Health check - zero-residue: PreviewModule state reset after teardown</li>
 <li>✅ <code>format</code> Scheduler - printHealthReports fires for participating modules</li>
+<li>✅ <code>behavioral</code> EffectsLayer - disableSelf marks setup failed and skips loop</li>
+<li>✅ <code>behavioral</code> EffectsLayer - setupOk resets to true on re-setup after disableSelf</li>
+<li>✅ <code>behavioral</code> DriverLayer - disableSelf marks setup failed</li>
 </ul>
 <h2 id="http-server">HTTP Server<a class="headerlink" href="#http-server" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>17/17 passed</strong> — <code>test_http_server.cpp</code></p>
@@ -4502,67 +4505,67 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>245,122</td>
+<td>227,376</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>198,421</td>
+<td>184,573</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>235,639</td>
+<td>235,363</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>197,835</td>
+<td>234,539</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>243,932</td>
+<td>226,607</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>238,152</td>
+<td>225,843</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>5,289,474</td>
+<td>5,025,000</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>957,143</td>
+<td>770,115</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>249,071</td>
+<td>194,203</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>247,537</td>
+<td>209,812</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>243,932</td>
+<td>181,244</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>211,356</td>
+<td>194,015</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>147,361</td>
+<td>162,490</td>
 </tr>
 </tbody>
 </table>
