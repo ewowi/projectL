@@ -3,7 +3,7 @@ import subprocess
 import tempfile
 import shutil
 
-def png_to_gif(input_folder, output_gif, fps=10, width=900, height=700):
+def png_to_gif(input_folder, output_gif, fps=3, width=900, height=700):
     """
     Convert a sequence of PNG files in a folder to a GIF.
 
@@ -58,4 +58,4 @@ if __name__ == "__main__":
     script_dir = os.path.dirname(os.path.abspath(__file__))
     input_folder = os.path.join(script_dir, 'src')
     output_gif = os.path.join(script_dir, 'output.gif')
-    png_to_gif(input_folder, output_gif, fps=10)
+    png_to_gif(input_folder, output_gif, fps=3)

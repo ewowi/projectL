@@ -1,0 +1,174 @@
+# Release 6 — Deploy Pipeline Hardening and Agentic Harness
+
+> **Theme:** Release 6 tightens the inner development loop by laying the foundation first (uv, pre-commit, PAL boundary), then disciplining serial output at the source, then splitting `all.py` into a fast PC path and a hardware path, compacting the log and JSON artifact set so it scales to 16 devices, and finally scaling to a USB hub with parallel flash/test plus an MCP server for the deploy pipeline.
+
+---
+
+## Release Overview
+
+### What was delivered in Release 5 — build on this
+
+| Strength | Notes |
+|----------|-------|
+| Virtual/Physical layer split | Effects render in virtual space; layouts own the physical mapping |
+| PhysMap | 1:0, 1:1, 1:N pixel mappings; PSRAM-backed on S3 |
+| Modifier library | Mirror, Checkerboard, Scroll, Rotate, Tile |
+| Non-rectangular layouts | RingLayout, WheelLayout, XmasTreeLayout |
+| Memory observability | MemBoot balance sheet per module; MemLive fragmentation warnings at runtime |
+| Time observability | Per-second CPU accounting with module hierarchy; REST + WS exposure |
+| Scenario benchmarking | Declarative JSON pipelines shared by unit tests and live tests; fps + heap per step |
+| Live test suite | 13 tests (smoke / format / behavioral / integration) on PC + ESP32 via REST |
+| Deploy pipeline | `all.py` with post-flash mem capture (`--reset`), live tests, and deploy-summary.md |
+| 357 unit tests | All passing; smoke / format / behavioral / integration classification |
+| Related projects | esp32-hex-starter comparison and concept glossary in developer guide |
+
+### What Release 6 addresses
+
+| Problem | Sprint |
+|---------|--------|
+| No Python lockfile, no local pre-commit, no compile-time PAL boundary | Sprint 1 (Foundation tooling) |
+| Serial output is too verbose: periodic TIMING lines clutter logs | Sprint 2 (Serial output discipline) |
+| `all.py` is too slow for PC iteration (unit tests blocked on hardware steps) | Sprint 3 (Fast inner loop) |
+| Log and JSON artifact set grows unbounded and duplicates data | Sprint 4 (Compact log files) |
+| Status docs do not scale past 2 devices | Sprint 5 (Consolidated status docs) |
+| Deploy pipeline assumes 1-2 USB devices; USB hub targets up to 16; no MCP access | Sprint 6 (USB hub scaling + MCP) |
+
+---
+
+## Sprints
+
+| Sprint | Goal |
+|--------|------|
+| [Sprint 1](#sprint-1) | Foundation tooling: uv workspace + `uv.lock`; pre-commit hooks; PAL compile-time boundary enforcement |
+| [Sprint 2](#sprint-2) | Serial output discipline: TIMING logged only on significant change or every 60s; MemLive logged once on threshold crossing; `GET /api/log` ring buffer |
+| [Sprint 3](#sprint-3) | Fast inner loop: `all_pc.py` (build + unittest + PC livetest, under 60s) and `all_devices.py` (flash + ESP32 livetest) |
+| [Sprint 4](#sprint-4) | Compact log files: strip per-assertion rows from `live-results-*.json`; merge per-device JSON files; compact `run-*.log` |
+| [Sprint 5](#sprint-5) | Consolidated status docs: single cross-device test matrix; `test-results.md` shows only failures + summary |
+| [Sprint 6](#sprint-6) | USB hub scaling + MCP: `devicelist.json` group/pool support; parallel flash + test; MCP server wrapping the now-stable script set |
+
+---
+
+## Sprint 1 — Foundation Tooling {#sprint-1}
+
+> **Scope:** Lock down Python dependencies, install local pre-commit hooks, and make PAL boundary violations a compile error. Then prove each piece works by running it across the existing tree and wiring it into CI before the sprint closes. Every sprint after this inherits a reproducible environment, tighter feedback than CI alone provides, and a compile-enforced PAL boundary.
+
+**Identified in:** `docs/developer-guide/related-projects/esp32-hex-starter.md`, "What projectMM Can Learn" section.
+
+### Planned scope — install
+
+- `pyproject.toml` + `uv.lock` for `deploy/`: pins all transitive dependencies. Works in CI and on new contributor machines.
+- `pre-commit` config (`.pre-commit-config.yaml`): clang-format (C++), cppcheck (static analysis), ruff (Python linting). `pre-commit install` wires them into the local git hook.
+- `core_only` CMake target: compiles `src/core/` with no platform headers on the include path. PAL violations become compile errors rather than review findings.
+
+### Planned scope — use in this sprint (eat the dog food)
+
+- Replace `pip install` invocations in CI and `CLAUDE.md` setup with `uv sync` + `uv run`. Confirm the existing `all.py`, `unittest.py`, and `livetest.py` execute under `uv run`.
+- Run `pre-commit run --all-files` once across the tree. Commit any auto-fixes as part of this sprint. This flushes latent style and lint violations so subsequent sprints start from a clean baseline.
+- Build the `core_only` target. Fix any PAL leakage that surfaces (`src/core/` is expected to be clean today, but this proves it).
+- Add CI steps: `uv sync`, `pre-commit run --all-files`, and `cmake --build core_only`. From this sprint onward CI fails if any of the three breaks.
+- Update `CLAUDE.md`: document the agentic harness framing, `uv sync`, and `pre-commit install` as the canonical setup steps.
+
+### How later sprints use this
+
+| Sprint | Tools exercised |
+|--------|-----------------|
+| Sprint 2 (Serial output discipline, C++) | clang-format + cppcheck via pre-commit on every commit; `core_only` build catches any accidental PAL include in `Scheduler.cpp` changes. |
+| Sprint 3 (Fast inner loop, Python) | uv lockfile pins script deps; ruff runs via pre-commit on the new `all_pc.py` / `all_devices.py`. |
+| Sprint 4 (Compact log files, Python) | Same as Sprint 3 (ruff + uv on log-handling scripts). |
+| Sprint 5 (Status docs, Python) | Same as Sprint 3 (ruff + uv on `summarize.py`). |
+| Sprint 6 (USB hub + MCP, Python) | Same as Sprint 3 (ruff + uv on `mcp_server.py` and `devicelist.py` changes). |
+
+**Definition of done:** `uv sync` + `pre-commit install` is the complete setup for a new contributor; `pre-commit run --all-files` exits clean on a fresh clone; `cmake --build core_only` passes in CI; pre-commit blocks a deliberately malformed commit.
+
+---
+
+## Sprint 2 — Serial Output Discipline {#sprint-2}
+
+> **Scope:** Remove periodic serial noise that inflates log files and obscures meaningful events. Log state changes, not heartbeats. Done before log compaction so the downstream sprints operate on the final output shape.
+
+**Identified in:** Release 5 retrospective; serial logs fill with repeated `[TIMING]` lines at every scheduler tick. Backlog items: "Remove periodic serial logging; verify REST captures everything" and "Revisit the runtime logging system."
+
+### Planned scope
+
+- `Scheduler.cpp`: suppress `[TIMING]` serial output during steady-state. Log only when `ms_per_tick` changes by more than 20% from the last logged value, or after 60s of silence.
+- `MemLive` warnings (`Scheduler.cpp:158`): log once on threshold crossing (frag crosses 50%); suppress subsequent identical warnings until frag drops and re-crosses.
+- `GET /api/log` ring buffer (256 entries): captures the last N log lines in memory. Exposed via REST. Enables `run.py --monitor` to read log history without serial.
+- Remove `[INFO]` heartbeat lines from `Network.cpp`, `DeviceDiscovery.h`, `Ethernet.h`. Info-level runtime lines are a `loop()` constraint violation; move to `healthReport()`.
+- Definition of done: a 60s `run.py --monitor` session on a steady-state device produces under 10 serial lines (MemBoot at boot + any threshold crossings).
+
+---
+
+## Sprint 3 — Fast Inner Loop {#sprint-3}
+
+> **Scope:** Split `all.py` so the PC development loop (build, unit tests, PC live tests) completes in under 60 seconds without touching hardware. A separate `all_devices.py` handles flash and ESP32 live tests. `all.py` remains as the full-pipeline alias.
+
+**Identified in:** Release 5 retrospective; inner loop latency causes AI context windows to burn during hardware wait.
+
+### Planned scope
+
+- `deploy/all_pc.py`: `build.py -target pc` + `unittest.py` + `livetest.py -target pc`. Must complete under 60s on a development machine.
+- `deploy/all_devices.py`: `flash.py` + optional `flashfs.py` + `run.py` mem capture + `livetest.py -target esp32`. Invoked separately when hardware is connected.
+- `deploy/all.py`: updated to call `all_pc.py` then `all_devices.py` in sequence (no behavioral change from outside).
+- CI: `all_pc.py` runs in the GitHub Actions job (no hardware); `all_devices.py` is HIL-only.
+- Definition of done: `all_pc.py` completes in under 60s on a clean clone on macOS and Linux.
+
+---
+
+## Sprint 4 — Compact Log Files {#sprint-4}
+
+> **Scope:** Reduce the artifact footprint so that the `deploy/test/` directory stays readable and diffable as device count grows. Sprint 2 already tightened the serial source; this sprint compacts the on-disk representation.
+
+**Identified in:** Release 5 / Release 6 preparation: `live-results-*.json` at 810 lines per device, 6 devices = 4800 lines of per-assertion rows that are never read by humans.
+
+### Planned scope
+
+- `live-results-*.json`: strip individual assertion rows; keep only counts (pass, fail, skip, total) and failed assertion details. Target: under 50 lines per device.
+- Merge per-device JSON into a single `live-results-all.json` keyed by device ID. Retain per-device files only if they contain failures.
+- Remove `-last-good.json` files; the `live-results-all.json` snapshot serves the same purpose.
+- `run-*.log`: strip the raw `/api/system` JSON block (already captured in `live-results-*.json`). Keep serial header, MemBoot lines, and summary.
+- Target: `deploy/test/` stays under 200 lines total per run for a 2-device setup, under 20 lines per additional device.
+
+---
+
+## Sprint 5 — Consolidated Status Docs {#sprint-5}
+
+> **Scope:** Replace the current per-file status docs with a single cross-device test matrix that stays readable at 16 devices. Consumes the compacted JSON from Sprint 4.
+
+**Identified in:** Release 5 retrospective: `test-results.md` at 524 lines; `deploy-summary.md` does not scale.
+
+### Planned scope
+
+- `docs/status/index.md`: single table with one row per device, columns for unit tests, live tests, mem free, fps. Generated by `all.py` post-run.
+- `docs/status/test-results.md`: show only failing tests + summary line. Passing tests are collapsed to a count.
+- `deploy-summary.md`: compress to a header block (date, commit, target count) plus the per-device table already in `docs/status/index.md`. Remove duplicated test lists.
+- Generation: `deploy/summarize.py` (new script) reads `live-results-all.json` and writes both status docs in one pass.
+- Definition of done: a 16-device run produces a `docs/status/index.md` under 80 lines.
+
+---
+
+## Sprint 6 — USB Hub Scaling + MCP Server {#sprint-6}
+
+> **Scope:** Parallel flash and test across N devices, status docs that scale to 16 rows, and an MCP server wrapping the now-stable `all_pc.py` / `all_devices.py` / `livetest.py` script set. MCP comes last in the release because the scripts it wraps are reshaped in Sprints 1-5.
+
+**Identified in:** Backlog items "Multi-board CI test rig" and "Board farm port management"; `docs/developer-guide/related-projects/esp32-hex-starter.md` "MCP server for the deploy pipeline."
+
+### Planned scope
+
+- `devicelist.json`: add `"group"` field (string) and `"pool"` field (list of device IDs). `flash.py --group prod` flashes only devices in that group.
+- `deploy/devicelist.py`: `--merge-ports` command re-matches device records to current serial ports after a USB hub reconnect (MAC address to port mapping).
+- Parallel flash: `all_devices.py` flashes all test-enabled devices in parallel using `concurrent.futures.ThreadPoolExecutor`. Wait for all before starting live tests.
+- Parallel live tests: `livetest.py` already iterates devices; run per-device live test suites concurrently with a configurable `--workers` count.
+- MCP server (`deploy/mcp_server.py`): wraps `all_pc.py`, `all_devices.py`, and `livetest.py` as MCP tools. Lets an AI agent trigger builds, flash firmware, and read test results without leaving the conversation. Equivalent to esp32-hex-starter's `serial-mcp-server`.
+- Status docs: `docs/status/index.md` generation handles N rows without truncation or wrapping.
+- Definition of done: 4 devices flash and test in parallel in a single `all_devices.py` run; MCP server responds to `all_pc` and `livetest` tool calls; `docs/status/index.md` renders correctly.
+
+---
+
+## Release 6 Backlog
+
+Items identified in this release theme that do not fit the sprints above:
+
+- **Copier template for multi-device products.** If projectMM is used as a base for multiple independent device products, Copier enables scaffolding and upstream-sync. Deferred: no multi-product use case yet.
+- **HIL instrument integration.** A `pytest -m hil` tier reading from a logic analyzer or power profiler closes the electrical validation gap. Hardware (DLA Mini, 24 MHz logic analyzer) and the manual capture workflow are documented in [testing.md, "Electrical validation with a logic analyzer"](../developer-guide/testing.md#electrical-validation-with-a-logic-analyzer). Deferred: needs scripted capture + decode + assertion harness.
+- **Architecture Decision Records.** A `docs/adr/` directory with numbered ADRs (ADR-0001, ...) makes individual design decisions easier to cite and search. Deferred: rationale currently lives in `architecture.md` and sprint retrospectives.
+- **`GET /api/log` streaming.** Sprint 2 adds a ring buffer; a follow-on could stream it over WebSocket to the frontend log pane.

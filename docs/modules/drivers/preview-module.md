@@ -1,49 +1,59 @@
 # PreviewModule
 
-> A consumer Module that reads the blended output from a DriverLayer each loop() and logs a checksum of the frame. Refactored in [Release 1, Sprint 5](../../development/release-01.md#sprint-5-layer-refactor) — now reads from a DriverLayer instead of a specific SineEffectModule. [Release 1, Sprint 7](../../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring and state persistence.
+> Owns the WebSocket pixel preview for any `DriverLayer` or `ProducerModule` source. Introduced in [Release 5, Sprint 1](../../development/release-05.md#sprint-1) as the sole `snapshot()` owner in the pipeline — replacing the old fragile scan over all modules.
 
 ---
 
 ## What it does
 
-On each `loop()` call, `PreviewModule` reads the latest blended `Channel*` from a `DriverLayer` (via the atomic `readyChannel()` pointer), computes a byte-sum checksum over all pixels, and logs it every N ticks. The varying checksum confirms that the producer pipeline is writing new frames and the blend is reaching the preview. The module knows nothing about specific effects — the DriverLayer is its only dependency.
+On each `loop()` call, `PreviewModule` calls `source->pixelBuf()` to obtain a raw RGB pointer and source dimensions, then packs the data into a `0x02` wire frame cached in an internal `vector<uint8_t>`. `snapshot()` returns that cache. `ModuleManager::pixelSnapshot()` locates it by name ("PreviewModule") and forwards the frame to WebSocket clients for the WebGL preview.
+
+Wire frame format:
+
+```
+[0x02] [w_lo][w_hi] [h_lo][h_hi] [d_lo][d_hi] [R G B …]
+ 1 B       2 B          2 B          2 B        w×h×d×3 B
+```
+
+Source geometry (`w`, `h`, `d`) is always taken from `pixelBuf()`, not from the controls. Controls are virtual-grid hints for the frontend renderer; they do not gate the preview.
 
 ---
 
 ## Controls
 
-| Parameter | Source | Default | Description |
-|---|---|---|---|
-| `source` | `setInput("source", ...)` | — | `DriverLayer*` to read from |
-| `logEveryN` | `setProps` / `loadState` | 100 | Log a checksum line every this many ticks |
+| Key | Type | Range | Default | Description |
+|-----|------|-------|---------|-------------|
+| `width` | `slider` | 1–512 | 0 (auto) | Virtual grid width hint for frontend |
+| `height` | `slider` | 1–512 | 0 (auto) | Virtual grid height hint for frontend |
+| `depth` | `slider` | 1–64 | 1 | Virtual grid depth hint for frontend |
+| `logEveryN` | `slider` | 1–1000 | 0 (off) | Log checksum every N ticks (0 = silent) |
 
-`source` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` field in `state/modulemanager.json`. `logEveryN` is a persisted control: set by `setProps()` and/or `loadState()`, saved by `saveState()` to `state/<id>.json`.
-
----
-
-## Platform notes
-
-Runs on PC and ESP32 without modification. The checksum loop over 16×16 pixels takes ~0.02 ms on ESP32 (~48 K fps) and is sub-microsecond on PC.
+`source` is a data-flow input wired via `setInput("source", m)` — typically a `DriverLayer`.
 
 ---
 
-## Build and run results
+## Wiring example
 
-See [Release 1 — Proof of Concept](../../development/release-01.md) for consolidated timings across all sprints.
+```json
+{ "id": "preview1", "type": "PreviewModule",
+  "inputs": { "source": "driver1" },
+  "props": { "width": 16, "height": 16, "logEveryN": 100 } }
+```
 
-**Sprint 4 summary — PC:** ~6.5 M fps own (sub-microsecond). **ESP32:** ~48.5 K fps own (0.021 ms avg). The checksum oscillates as the sine wave animates — confirming blended frames are reaching the preview. **Sprint 5 summary — ESP32:** ~47.7 K fps (unchanged; DriverLayer, not PreviewModule, owns the blend cost).
+---
+
+## Footprint
+
+`classSize()` returns `sizeof(PreviewModule)` (~72 B on ESP32). `heapSize()` returns the capacity of `snapBuf_` — for a 16×16×1 grid: `7 + 768 = 775 B`.
 
 ---
 
 ## Source
 
-- [src/modules/PreviewModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/PreviewModule.h)
 - [src/modules/drivers/PreviewModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/drivers/PreviewModule.h)
-- [tests/test_preview_e2e.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_preview_e2e.cpp)
-- [tests/test_layers.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_layers.cpp)
+- [tests/test_websocket.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_websocket.cpp) — 8 snapshot/header/payload tests
+- [tests/test_health_checks.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_health_checks.cpp) — checksum and zero-residue tests
 
 ## Test coverage
 
-→ [Preview Pipeline](../../status/test-results.md#preview-pipeline) — non-zero output after 50 ticks, checksum variation across ticks, fps > 0 via HTTP.
-
-→ [Health Checks](../../status/test-results.md#health-checks) — healthReport format, checksum consistency with SineEffectModule, zero-residue after teardown.
+Wire frame header (type byte, little-endian dimensions, payload size), non-zero pixel values after `SineEffectModule` runs, `snapshot()` returns `false` before first `loop()`, `ModuleManager::pixelSnapshot()` routing, checksum consistency with `DriverLayer::readyChannel()`.

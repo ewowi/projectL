@@ -1,0 +1,17 @@
+{
+  "name": "xmas-tree-3d",
+  "description": "Replace the GridLayout with XmasTreeLayout (3D conical placement). Measures 3D PhysMap projection cost and heap delta vs. flat grid.",
+  "steps": [
+    { "name": "add-network",  "op": "add_module", "id": "network1",  "type": "NetworkModule" },
+    { "name": "add-sta",      "op": "add_module", "id": "sta1",      "type": "WifiStaModule",       "parent_id": "network1" },
+    { "name": "add-ap",       "op": "add_module", "id": "ap1",       "type": "WifiApModule",        "parent_id": "network1" },
+    { "name": "add-status",   "op": "add_module", "id": "sysinfo1",  "type": "SystemStatusModule" },
+    { "name": "add-driver",   "op": "add_module", "id": "driver1",   "type": "DriverLayer" },
+    { "name": "add-tree",     "op": "add_module", "id": "tree1",     "type": "XmasTreeLayout",      "parent_id": "driver1",
+      "props": { "height": 16, "strings": 4, "ledsPerString": 50 } },
+    { "name": "add-preview",  "op": "add_module", "id": "preview1",  "type": "PreviewModule",       "parent_id": "driver1" },
+    { "name": "add-effects",  "op": "add_module", "id": "effects1",  "type": "EffectsLayer" },
+    { "name": "add-ripples",  "op": "add_module", "id": "ripples1",  "type": "RipplesEffectModule", "parent_id": "effects1",
+      "measure": true }
+  ]
+}

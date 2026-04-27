@@ -43,7 +43,7 @@ Uses `sinf()`. The module owns no pixel memory — allocation is in `EffectsLaye
 
 → [Sine Effect](../../status/test-results.md#sine-effect) — deterministic output, zero residue after teardown, checksum propagation through layers
 
-Also covered in [Brightness Modifier](../../status/test-results.md#brightness-modifier) (KvStore integration) and [Health Checks](../../status/test-results.md#health-checks) (healthReport format, checksum consistency).
+Also covered in [Health Checks](../../status/test-results.md#health-checks) (healthReport format, checksum consistency).
 
 Live pipeline test: [test1 — Ripples pipeline](../../status/deploy-summary.md#live-system-tests) verifies the full EffectsLayer → DriverLayer chain on real hardware.
 

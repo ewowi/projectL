@@ -2,6 +2,7 @@
 # Mirrors what CMakeLists.txt does on configure, so the hook is set up
 # regardless of which build path a contributor uses.
 import subprocess
+
 Import("env")
 
 try:

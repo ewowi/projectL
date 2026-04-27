@@ -1,0 +1,16 @@
+[tool.ruff]
+include = ["deploy/**/*.py", "scripts/**/*.py"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I"]
+
+# E402: module-level import not at top — all scripts do sys.path.insert() before
+#       importing deploy._lib, which is intentional.
+# E501: line-too-long — tooling scripts often have long shell commands / paths.
+ignore = ["E402", "E501"]
+
+# SCons scripts receive 'env' and 'Import' via PlatformIO's build environment;
+# suppress F821 (undefined name) for those files.
+[tool.ruff.lint.per-file-ignores]
+"scripts/inject_build_info.py" = ["F821"]
+"scripts/install_hooks.py" = ["F821"]

@@ -9,14 +9,14 @@
 // library.json srcFilter.
 
 #include "core/TypeRegistry.h"
-#include "modules/system/SystemStatus.h"
-#include "modules/system/Network.h"
-#include "modules/system/WifiSta.h"
-#include "modules/system/WifiAp.h"
-#include "modules/system/Ethernet.h"
 #include "modules/system/DeviceDiscovery.h"
-#include "modules/system/TasksModule.h"
+#include "modules/system/Ethernet.h"
 #include "modules/system/FileManagerModule.h"
+#include "modules/system/Network.h"
+#include "modules/system/SystemStatus.h"
+#include "modules/system/TasksModule.h"
+#include "modules/system/WifiAp.h"
+#include "modules/system/WifiSta.h"
 
 REGISTER_MODULE(SystemStatusModule)
 REGISTER_MODULE(NetworkModule)

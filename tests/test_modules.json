@@ -17,13 +17,6 @@
     "props": { "width": 16, "height": 16 }
   },
   {
-    "id": "brightness1",
-    "type": "BrightnessModifierModule",
-    "props": { "frequency": 2 },
-    "inputs": { "layer": "producer2" },
-    "parent_id": "producer2"
-  },
-  {
     "id": "consumer1",
     "type": "DriverLayer",
     "props": { "width": 16, "height": 16 },
@@ -32,7 +25,6 @@
   {
     "id": "preview1",
     "type": "PreviewModule",
-    "props": { "logEveryN": 100 },
     "inputs": { "source": "consumer1" }
   },
   {

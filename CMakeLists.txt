@@ -39,7 +39,7 @@ FetchContent_Declare(
 set(HTTPLIB_COMPILE OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(httplib)
 
-# Frontend bundle — regenerate frontend_bundle.h when index.html changes.
+# Frontend bundle — regenerate frontend_bundle.h when any frontend source changes.
 # Requires Python3; if not found, the committed header is used as-is.
 find_package(Python3 QUIET)
 if(Python3_FOUND)
@@ -48,6 +48,8 @@ if(Python3_FOUND)
         COMMAND ${Python3_EXECUTABLE}
                 ${CMAKE_SOURCE_DIR}/scripts/gen_frontend_bundle.py
         DEPENDS ${CMAKE_SOURCE_DIR}/src/frontend/index.html
+                ${CMAKE_SOURCE_DIR}/src/frontend/style.css
+                ${CMAKE_SOURCE_DIR}/src/frontend/app.js
         WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
         COMMENT "Regenerating frontend_bundle.h"
     )
@@ -69,7 +71,11 @@ add_library(core STATIC
 )
 target_include_directories(core PUBLIC src)
 target_link_libraries(core PUBLIC ArduinoJson)
-target_compile_definitions(core PUBLIC BUILD_TARGET="PC")
+# Read version from library.json — single source of truth shared with PlatformIO.
+file(READ "${CMAKE_SOURCE_DIR}/library.json" _lib_json)
+string(REGEX MATCH "\"version\"[ \t]*:[ \t]*\"([^\"]+)\"" _ "${_lib_json}")
+set(_app_version "${CMAKE_MATCH_1}")
+target_compile_definitions(core PUBLIC BUILD_TARGET="PC" APP_VERSION="${_app_version}")
 
 # Main binary — ModuleRegistrations.cpp is in the executable (not the lib)
 # to avoid the static-library dead-stripping problem with REGISTER_MODULE statics.

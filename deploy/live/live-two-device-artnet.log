@@ -1,5 +1,5 @@
     ✓  PC: add ArtNetOutModule
     ✓  ESP32: add ArtNetInModule
-    ✓  PC ArtNetOut sent packets  [packets_tx=51138]
-    ✓  ESP32 ArtNetIn received packets  [packets_rx=2060]
+    ✓  PC ArtNetOut sent packets  [packets_tx=57929]
+    ✓  ESP32 ArtNetIn received packets  [packets_rx=430]
 PASS: two-device Art-Net

@@ -7,63 +7,57 @@
 //   - Child modules (WifiSta, WifiAp) read deviceName() for their SSID.
 //
 // Parent-child lifecycle: Network is the parent; its children are set up
-// after this module's own setup() via the StatefulModule::runSetup() dispatch.
+// after this module's own setup() via the StatefulModuleBase::runSetup() dispatch.
 
 #pragma once
-#include "core/StatefulModule.h"
-#include <cstring>
 #include <cstdio>
+#include <cstring>
+
+#include "core/StatefulModule.h"
 
 #ifdef ARDUINO
-#include <WiFi.h>
-#include <esp_mac.h>
+  #include <WiFi.h>
+  #include <esp_mac.h>
 #endif
 
-class NetworkModule : public StatefulModule {
-public:
-    const char* name()     const override { return "Network"; }
-    const char* category() const override { return "network"; }
+class NetworkModule : public StatefulModule<NetworkModule> {
+ public:
+  const char* name() const override { return "Network"; }
+  const char* category() const override { return "network"; }
 
-    void setup() override {
+  void setup() override {
 #ifdef ARDUINO
-        WiFi.mode(WIFI_AP_STA);
+    WiFi.mode(WIFI_AP_STA);
 
-        uint8_t mac[6] = {};
-        esp_efuse_mac_get_default(mac);
+    uint8_t mac[6] = {};
+    esp_efuse_mac_get_default(mac);
 
-        snprintf(mac_address_, sizeof(mac_address_),
-                 "%02X:%02X:%02X:%02X:%02X:%02X",
-                 mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    snprintf(mac_address_, sizeof(mac_address_), "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
 
-        char autoName[9];
-        snprintf(autoName, sizeof(autoName), "MM-%02X%02X", mac[4], mac[5]);
+    char autoName[9];
+    snprintf(autoName, sizeof(autoName), "MM-%02X%02X", mac[4], mac[5]);
 
-        if (device_name_[0] == '\0' || strcmp(device_name_, "MM0000") == 0 ||
-            strcmp(device_name_, "MM-0000") == 0) {
-            strncpy(device_name_, autoName, sizeof(device_name_) - 1);
-        }
+    if (device_name_[0] == '\0' || strcmp(device_name_, "MM0000") == 0 || strcmp(device_name_, "MM-0000") == 0) {
+      strncpy(device_name_, autoName, sizeof(device_name_) - 1);
+    }
 #else
-        if (device_name_[0] == '\0')
-            strncpy(device_name_, "MM-0000", sizeof(device_name_) - 1);
-        strncpy(mac_address_, "00:00:00:00:00:00", sizeof(mac_address_) - 1);
+    if (device_name_[0] == '\0') strncpy(device_name_, "MM-0000", sizeof(device_name_) - 1);
+    strncpy(mac_address_, "00:00:00:00:00:00", sizeof(mac_address_) - 1);
 #endif
 
-        addControl(device_name_, sizeof(device_name_), "device_name", "text");
-        addControl(mac_address_, "mac_address", "display");
-    }
+    addControl(device_name_, sizeof(device_name_), "device_name", "text");
+    addControl(mac_address_, "mac_address", "display");
+  }
 
-    void loop()     override {}
-    void teardown() override {}
+  void loop() override {}
+  void teardown() override {}
 
-    const char* deviceName() const { return device_name_; }
+  const char* deviceName() const { return device_name_; }
 
-    void healthReport(char* buf, size_t len) const override {
-        snprintf(buf, len, "device=%s mac=%s", device_name_, mac_address_);
-    }
+  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "device=%s mac=%s", device_name_, mac_address_); }
 
-    size_t classSize() const override { return sizeof(*this); }
 
-private:
-    char device_name_[32] = {};
-    char mac_address_[18] = {};
+ private:
+  char device_name_[32] = {};
+  char mac_address_[18] = {};
 };

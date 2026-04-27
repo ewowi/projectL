@@ -1,0 +1,23 @@
+{
+  "name": "base-pipeline-speed",
+  "description": "Base pipeline then sweep the ripples speed control through slow, default, and fast values. Verifies control changes do not affect memory footprint.",
+  "steps": [
+    { "name": "add-network",  "op": "add_module", "id": "network1",  "type": "NetworkModule" },
+    { "name": "add-sta",      "op": "add_module", "id": "sta1",      "type": "WifiStaModule",       "parent_id": "network1" },
+    { "name": "add-ap",       "op": "add_module", "id": "ap1",       "type": "WifiApModule",        "parent_id": "network1" },
+    { "name": "add-status",   "op": "add_module", "id": "sysinfo1",  "type": "SystemStatusModule" },
+    { "name": "add-driver",   "op": "add_module", "id": "driver1",   "type": "DriverLayer" },
+    { "name": "add-grid",     "op": "add_module", "id": "grid1",     "type": "GridLayout",          "parent_id": "driver1",
+      "props": { "width": 16, "height": 16 } },
+    { "name": "add-preview",  "op": "add_module", "id": "preview1",  "type": "PreviewModule",       "parent_id": "driver1" },
+    { "name": "add-effects",  "op": "add_module", "id": "effects1",  "type": "EffectsLayer" },
+    { "name": "add-ripples",  "op": "add_module", "id": "ripples1",  "type": "RipplesEffectModule", "parent_id": "effects1",
+      "measure": true },
+    { "name": "speed-slow",   "op": "set_control", "id": "ripples1", "key": "speed", "value": 10,
+      "measure": true },
+    { "name": "speed-default","op": "set_control", "id": "ripples1", "key": "speed", "value": 50,
+      "measure": true },
+    { "name": "speed-fast",   "op": "set_control", "id": "ripples1", "key": "speed", "value": 90,
+      "measure": true }
+  ]
+}

@@ -233,6 +233,20 @@ python3 deploy/run.py -env esp32dev              # single env
 
 Prefers HTTP `/api/system` if `ip` is set in devicelist; falls back to serial (pyserial). Log: `deploy/run/run-<env>-MM-<last4>.log`.
 
+**Serial memory monitoring** (`--monitor`, `--reset`):
+
+```sh
+# Capture boot balance sheet from first byte: reset device, record 30 s
+python3 deploy/run.py -device_name MM-70BC --monitor 30 --reset
+
+# Watch for fragmentation warnings on a running device (no reset)
+python3 deploy/run.py -device_name MM-70BC --monitor 60
+```
+
+`--monitor <seconds>` switches to time-based serial capture; each line is timestamped. `[MemBoot]` and `[MemLive]` lines are echoed live to the console and also written to a filtered `run-<env>-MM-<last4>-mem.log` alongside the full log.
+
+`--reset` toggles DTR before capturing so `[MemBoot]` boot balance-sheet lines are recorded from the very start of boot. Omit `--reset` for routine monitoring of a running device — this captures `[MemLive]` fragmentation warnings without disturbing the device.
+
 ### Run live tests against ESP32
 
 ```sh
@@ -278,10 +292,11 @@ Runs every step against all `test:true` devices in `devicelist.json`:
 2. `unittest.py`
 3. `build.py -target <env>` (once per unique ESP32 env)
 4. `flash.py` (all test:true ESP32 devices)
-5. (waits for ESP32 devices to boot)
-6. `run.py`
-7. `livetest.py`
-8. `summarise.py` → writes `docs/status/deploy-summary.md`
+5. `run.py --monitor 20 -type esp32` — serial capture immediately after flash; records `[MemBoot]` boot balance sheet while devices are still coming up, and `[MemLive]` fragmentation warnings. No `--reset` needed: flash already reboots the device. Timing is best-effort — devices flashed last may have finished booting before capture starts.
+6. (waits for ESP32 devices to respond on HTTP)
+7. `run.py` (HTTP `/api/system` confirmation)
+8. `livetest.py`
+9. `summarise.py` → writes `docs/status/deploy-summary.md`
 
 Each step runs regardless of prior failures so the full summary is always produced.
 
@@ -377,6 +392,7 @@ All logs live under `deploy/` (gitignored by default, staged by pre-commit hook 
 | `deploy/test/test-results.json` | Machine-readable doctest results (CI) |
 | `deploy/run/run-pc.log` | PC `/api/system` response |
 | `deploy/run/run-<env>-MM-<last4>.log` | ESP32 `/api/system` response or serial snapshot |
+| `deploy/run/run-<env>-MM-<last4>-mem.log` | Filtered `[MemBoot]`/`[MemLive]` lines only (created by `--monitor`) |
 | `deploy/flash/flash-<env>-MM-<last4>.log` | esptool flash output per device |
 | `deploy/flash/flashfs-<env>-MM-<last4>.log` | esptool LittleFS flash output per device |
 | `deploy/live/live-pc.log` | PC server output + live test log |

@@ -51,6 +51,9 @@ nav:
         - DriverLayer: modules/layers/driver-layer.md
       - Layouts:
         - GridLayout: modules/layouts/grid-layout.md
+        - RingLayout: modules/layouts/ring-layout.md
+        - WheelLayout: modules/layouts/wheel-layout.md
+        - XmasTreeLayout: modules/layouts/xmas-tree-layout.md
       - Effects:
         - SineEffectModule: modules/effects/sine-effect-module.md
         - RipplesEffectModule: modules/effects/ripples-effect-module.md
@@ -60,7 +63,11 @@ nav:
         - DistortionWaves2DEffect: modules/effects/distortion-waves-2d-effect.md
         - ArtNetInModule: modules/effects/artnet-in-module.md
       - Modifiers:
-        - BrightnessModifierModule: modules/modifiers/brightness-mod-module.md
+        - MirrorModifier: modules/modifiers/mirror-modifier.md
+        - CheckerboardModifier: modules/modifiers/checkerboard-modifier.md
+        - ScrollModifier: modules/modifiers/scroll-modifier.md
+        - RotateModifier: modules/modifiers/rotate-modifier.md
+        - TileModifier: modules/modifiers/tile-modifier.md
       - Drivers:
         - PreviewModule: modules/drivers/preview-module.md
         - ArtNetOutModule: modules/drivers/artnet-out-module.md
@@ -86,15 +93,20 @@ nav:
     - Use as a Library: developer-guide/library.md
     - API Reference: developer-guide/api.md
     - Deploy: developer-guide/deploy.md
+    - Raspberry Pi / SBC Deployment: developer-guide/rpi-deployment.md
     - Standards and Guidelines: developer-guide/standards.md
     - FAQ: developer-guide/faq.md
+    - Related Projects:
+      - esp32-hex-starter: developer-guide/related-projects/esp32-hex-starter.md
   - Development:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md
     - Release 2 — Observable, Hierarchical, and Network-Ready: development/release-02.md
     - Release 3 — Pixel Pipeline, MoonLight Effects, and Continuous Integration: development/release-03.md
     - Release 4 — Platform Reach: development/release-04.md
-    - Release 5 — OTA, Platform Reach, Library: development/release-05.md
+    - Release 5 — Virtual/Physical Layer Architecture: development/release-05.md
+    - Release 6 — Deploy Pipeline Hardening and Agentic Harness: development/release-06.md
+    - Release 7 — Firmware Delivery, New Platforms, and Developer Tooling: development/release-07.md
     - MoonLight Scope (original R3–R10):
       - Overview: development/moonlight-scope/index.md
       - Release 3 (original) — Pixel Pipeline Foundations: development/moonlight-scope/release-03.md

@@ -1,3 +1,116 @@
---- /api/system [MM-70BC] ---
-{"system_fps":243.5228,"uptime_s":18,"heap_free_kb":106.5742,"heap_used_kb":239.9961,"core_temp":60.5,"psram_free_kb":8143.078,"psram_total_kb":8192,"fs_used_kb":28,"fs_total_kb":8128,"chip_model":"ESP32-S3 Rev 2","mac_address":"24:58:7C:DE:70:BC","firmware_version":"1.3.0","build_date":"2026-04-22","build_time":"08:22:08","platform_version":"arduino-esp32 3.3.7 (esp32s3_n16r8)","modules":[{"id":"network1","type":"NetworkModule","fps":14844.02,"avg_ms":0.067367,"min_ms":0.037,"max_ms":2.861,"health":"device=MM-esp32S3 mac=24:58:7C:DE:70:BC"},{"id":"sta1","type":"WifiStaModule","fps":193954,"avg_ms":0.005156,"min_ms":0.001,"max_ms":0.43,"health":"sta=connected ssid=27W5921 ip=192.168.8.156"},{"id":"ap1","type":"WifiApModule","fps":1081443,"avg_ms":0.000925,"min_ms":0,"max_ms":0.007,"health":"ap=active ssid=MM-esp32S3"},{"id":"systemstatus1","type":"SystemStatusModule","fps":336974,"avg_ms":0.002968,"min_ms":0.002,"max_ms":0.009,"health":"fps=243.5 heap_free_kb=106.6 uptime_s=18 temp=60.5"},{"id":"discovery1","type":"DeviceDiscoveryModule","fps":18356.65,"avg_ms":0.054476,"min_ms":0.028,"max_ms":2.837,"health":"devices=1 port=23452"},{"id":"driver1","type":"DriverLayer","fps":1311.726,"avg_ms":0.762354,"min_ms":0.728,"max_ms":2.353,"health":"buffer_kb=2 psram=1 sources=2 20x10x5"},{"id":"grid1","type":"GridLayout","fps":692146.9,"avg_ms":0.001445,"min_ms":0,"max_ms":0.953,"health":"width=20 height=10 depth=5 serpentine=0"},{"id":"effects1","type":"EffectsLayer","fps":1841.418,"avg_ms":0.54306,"min_ms":0.354,"max_ms":115.034,"health":""},{"id":"ripples1","type":"RipplesEffectModule","fps":1879.433,"avg_ms":0.532075,"min_ms":0.35,"max_ms":115.017,"health":"speed=50 interval=128 checksum=41146"},{"id":"effects2","type":"EffectsLayer","fps":24317.28,"avg_ms":0.041123,"min_ms":0.027,"max_ms":6.67,"health":""},{"id":"lines1","type":"LinesEffectModule","fps":28052.19,"avg_ms":0.035648,"min_ms":0.023,"max_ms":6.652,"health":"bpm=30 beat=43482"}]}
+[09:30:17.066] ESP-ROM:esp32s3-20210327
+[09:30:17.066] Build:Mar 27 2021
+[09:30:17.067] rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+[09:30:17.067] Saved PC:0x420ab8d0
+[09:30:17.067] SPIWP:0xee
+[09:30:17.067] mode:DIO, clock div:1
+[09:30:17.068] load:0x3fce2820,len:0x10cc
+[09:30:17.068] load:0x403c8700,len:0xc2c
+[09:30:17.068] load:0x403cb700,len:0x30c0
+[09:30:17.068] entry 0x403c88b8
+[09:30:17.068] E (240) esp_core_dump_flash: No core dump partition found!
+[09:30:17.069] E (240) esp_core_dump_flash: No core dump partition found!
+[09:30:18.216] [MemBoot] RAM: 332KB total  292KB free at start
+[09:30:18.217] projectMM hello [esp32s3_n16r8] device=MM-70BC version=1.4.0
+[09:30:18.221] LittleFS: mounted
+[09:30:18.261] [ModuleManager] loading from state/modulemanager.json
+[09:30:18.290] [ModuleManager] state state/network1.json -> {"device_name":"MM-ESP32S3"}
+[09:30:18.319] [ModuleManager] state state/sta1.json -> {"ssid":"MoonModules","password":"zonledmod"}
+[09:30:18.379] [ModuleManager] state state/sysinfo1.json -> {"uptime_s":31532,"fps":69.77283,"heap_used_kb":147.8398,"heap_free_kb":184.1211,"[ModuleManager] state state/discovery1.json -> {"broadcast_interval":5000}
+[09:30:18.399] [ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[09:30:18.426] [ModuleManager] state state/ripples1.json -> {"freq_x":3,"freq_y":3,"speed":50}
+[09:30:18.505] [ModuleManager] state state/gridlayout_17257.json -> {"offsetX":0,"offsetY":0,"offsetZ":0,"width":42,"height":10,"depth":1,"ser[MemBoot]   Network                  setup: -43.1KB  (heap now 230.7KB)
+[09:30:18.508] [WifiSta] starting connect ssid=MoonModules
+[09:30:18.515] [MemBoot]     WifiSta                  setup: -0.2KB  (heap now 230.4KB)
+[09:30:18.521] [MemBoot]     WifiAp                   setup: -1.3KB  (heap now 230.2KB)
+[09:30:18.526] [DeviceDiscovery] setup port=23452 interval=5000ms
+[09:30:18.532] [MemBoot]     DeviceDiscovery          setup: -2.3KB  (heap now 227.9KB)
+[09:30:18.707] [SystemStatus] setup
+[09:30:18.708] [MemBoot]   SystemStatus             setup: -0.8KB  (heap now 229.4KB)
+[09:30:18.709] [EffectsLayer] setup 10x10x10 (region 10x10x10)
+[09:30:18.714] [MemBoot]   EffectsLayer             setup: -0.2KB  (heap now 230.7KB)
+[09:30:18.717] [DistortionWaves2D] setup fx=3 fy=3 spd=50
+[09:30:18.724] [MemBoot]     DistortionWaves2DEffect  setup: -0.1KB  (heap now 230.5KB)
+[09:30:18.728] [EffectsLayer] setup 10x10x10 (region 10x10x10)
+[09:30:18.733] [EffectsLayer] setup 10x10x10 (region 10x10x10)
+[09:30:18.737] [DriverLayer] setup 10x10x10 with 1 source(s) (PSRAM)
+[09:30:18.743] [MemBoot]   DriverLayer              setup: +0.0KB  (heap now 232.9KB)
+[09:30:18.745] [PreviewModule] setup
+[09:30:18.752] [MemBoot]     PreviewModule            setup: +0.0KB  (heap now 232.8KB)
+[09:30:18.755] [GridLayout] setup 42x10x1 serpentine=0
+[09:30:18.762] [MemBoot]     GridLayout               setup: -1.9KB  (heap now 230.8KB)
+[09:30:18.766] [EffectsLayer] setup 42x10x1 (region 42x10x1)
+[09:30:18.770] [DriverLayer] onChildrenReady: 42x10x1 totalPhys=420
+[09:30:18.772] Scheduler setup complete
+[09:30:18.808] [AppSetup] no SystemStatus found — adding sysinfo1
+[09:30:18.808] [ModuleManager] addModule: id 'sysinfo1' already exists
+[09:30:18.829] [ModuleManager] state state/network1.json <- {"device_name":"MM-ESP32S3"}
+[09:30:18.847] [ModuleManager] state state/sta1.json <- {"ssid":"MoonModules","password":"zonledmod"}
+[09:30:18.888] [ModuleManager] state state/sysinfo1.json <- {"uptime_s":31532,"fps":69.77283,"heap_used_kb":147.8398,"heap_free_kb":184.1211,"[ModuleManager] state state/discovery1.json <- {"broadcast_interval":5000}
+[09:30:18.903] [ModuleManager] state state/effects1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
+[09:30:19.053] [ModuleManager] state state/ripples1.json <- {"freq_x":3,"freq_y":3,"speed":50}
+[09:30:19.151] [ModuleManager] state state/gridlayout_17257.json <- {"offsetX":0,"offsetY":0,"offsetZ":0,"width":42,"height":10,"depth":1,"ser[ModuleManager] state state/modulemanager.json <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null ...[truncated]
+[09:30:19.154] [WsServer] listening on ws://0.0.0.0:81
+[09:30:19.162] [MemBoot] server.begin                      -17.1KB  (free now 211.4KB)
+[09:30:19.162] HTTP listening on :80
+[09:30:19.164] WS listening on :81
+[09:30:19.170] [MemBoot] --------------------------------------------------
+[09:30:19.174] [MemBoot] consumed: +80.2KB  free now: 211.4KB
+[09:30:19.176] [MemBoot] PSRAM: present
+[09:30:19.182] HEALTH module=Network device=MM-ESP32S3 mac=24:58:7C:DE:70:BC
+[09:30:19.188] HEALTH module=WifiSta sta=connecting... ssid=MoonModules pwr=8.5
+[09:30:19.193] HEALTH module=WifiAp ap=active ssid=MM-ESP32S3 pwr=8.5
+[09:30:19.197] HEALTH module=DeviceDiscovery devices=0 port=23452
+[09:30:19.208] HEALTH module=SystemStatus fps=69.8 heap_free_kb=184.1 max_alloc_kb=132.0 frag_pct=28 uptime_s=31532 temp=56.5
+[09:30:19.214] HEALTH module=DistortionWaves2DEffect freq_x=3 freq_y=3 speed=50 checksum=173313
+[09:30:19.219] HEALTH module=DriverLayer phys_kb=1 psram=1 sources=1 42x10x1
+[09:30:19.225] HEALTH module=PreviewModule tick=1 42x10x1 valid=1 checksum=173313
+[09:30:19.231] HEALTH module=GridLayout width=42 height=10 depth=1 serpentine=0
+[09:30:19.501] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.01ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.03ms(own=0.00ms) DistortionWaves2DEffect=1.02ms DriverLayer=0.33ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.42m ...[truncated]
+[09:30:20.252] [DeviceDiscovery] found MM-0000 @ 192.168.1.135 v0.0.0
+[09:30:20.295] [WifiSta] connected ssid=MoonModules ip=192.168.1.156
+[09:30:20.497] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.01ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.01ms(own=0.00ms) DistortionWaves2DEffect=1.00ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.39m ...[truncated]
+[09:30:21.498] TIMING Network=0.05ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.02ms(own=0.00ms) DistortionWaves2DEffect=1.01ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.39m ...[truncated]
+[09:30:22.498] TIMING Network=0.05ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.02ms(own=0.00ms) DistortionWaves2DEffect=1.01ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.39m ...[truncated]
+[09:30:22.524] [DeviceDiscovery] found MM-C1BC @ 192.168.1.234 v1.4.0
+[09:30:22.815] [WsServer] client #1 connected
+[09:30:23.504] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.06ms(own=0.00ms) DistortionWaves2DEffect=1.05ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.44m ...[truncated]
+[09:30:24.501] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.05ms(own=0.00ms) DistortionWaves2DEffect=1.04ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.44m ...[truncated]
+[09:30:25.502] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.07ms(own=0.00ms) DistortionWaves2DEffect=1.06ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.45m ...[truncated]
+[09:30:26.500] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.07ms(own=0.00ms) DistortionWaves2DEffect=1.06ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.45m ...[truncated]
+[09:30:26.696] [NET] Network: device=MM-ESP32S3 mac=24:58:7C:DE:70:BC
+[09:30:27.503] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.07ms(own=0.00ms) DistortionWaves2DEffect=1.06ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.45m ...[truncated]
+[09:30:28.447] HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156 pwr=8.5
+[09:30:28.450] HEALTH module=WifiAp ap=active ssid=MM-ESP32S3 pwr=8.5
+[09:30:28.453] HEALTH module=DeviceDiscovery devices=2 port=23452
+[09:30:28.462] HEALTH module=SystemStatus fps=541.2 heap_free_kb=191.7 max_alloc_kb=148.0 frag_pct=23 uptime_s=8 temp=56.5
+[09:30:28.469] HEALTH module=DistortionWaves2DEffect freq_x=3 freq_y=3 speed=50 checksum=172776
+[09:30:28.475] HEALTH module=PreviewModule tick=5105 42x10x1 valid=1 checksum=172776
+[09:30:28.481] HEALTH module=GridLayout width=42 height=10 depth=1 serpentine=0
+[09:30:28.535] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.06ms(own=0.00ms) DistortionWaves2DEffect=1.05ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.45m ...[truncated]
+[09:30:29.534] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.05ms(own=0.00ms) DistortionWaves2DEffect=1.04ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.44m ...[truncated]
+[09:30:30.535] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.08ms(own=0.00ms) DistortionWaves2DEffect=1.07ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.46m ...[truncated]
+[09:30:31.536] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.08ms(own=0.00ms) DistortionWaves2DEffect=1.07ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.46m ...[truncated]
+[09:30:32.537] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.08ms(own=0.00ms) DistortionWaves2DEffect=1.07ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.47m ...[truncated]
+[09:30:33.537] TIMING Network=0.07ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.09ms(own=0.00ms) DistortionWaves2DEffect=1.08ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.48m ...[truncated]
+[09:30:34.538] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.09ms(own=0.00ms) DistortionWaves2DEffect=1.08ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.48m ...[truncated]
+[09:30:35.539] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.10ms(own=0.00ms) DistortionWaves2DEffect=1.09ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.49m ...[truncated]
+[09:30:36.539] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.11ms(own=0.00ms) DistortionWaves2DEffect=1.10ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.50m ...[truncated]
+[09:30:36.696] [NET] Network: device=MM-ESP32S3 mac=24:58:7C:DE:70:BC
+[09:30:37.540] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.12ms(own=0.00ms) DistortionWaves2DEffect=1.11ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.50m ...[truncated]
+[09:30:38.453] HEALTH module=WifiSta sta=connected ssid=MoonModules ip=192.168.1.156 pwr=8.5
+[09:30:38.455] HEALTH module=WifiAp ap=active ssid=MM-ESP32S3 pwr=8.5
+[09:30:38.457] HEALTH module=DeviceDiscovery devices=2 port=23452
+[09:30:38.467] HEALTH module=SystemStatus fps=532.7 heap_free_kb=191.7 max_alloc_kb=140.0 frag_pct=27 uptime_s=18 temp=56.5
+[09:30:38.474] HEALTH module=DistortionWaves2DEffect freq_x=3 freq_y=3 speed=50 checksum=172860
+[09:30:38.480] HEALTH module=PreviewModule tick=10468 42x10x1 valid=1 checksum=172860
+[09:30:38.486] HEALTH module=GridLayout width=42 height=10 depth=1 serpentine=0
+[09:30:38.540] TIMING Network=0.07ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.12ms(own=0.00ms) DistortionWaves2DEffect=1.11ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.51m ...[truncated]
+[09:30:39.541] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.11ms(own=0.00ms) DistortionWaves2DEffect=1.10ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.49m ...[truncated]
+[09:30:40.542] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.05ms SystemStatus=0.00ms EffectsLayer=1.11ms(own=0.00ms) DistortionWaves2DEffect=1.10ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.50m ...[truncated]
+[09:30:41.542] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.11ms(own=0.00ms) DistortionWaves2DEffect=1.10ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.49m ...[truncated]
+[09:30:42.544] TIMING Network=0.06ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DeviceDiscovery=0.04ms SystemStatus=0.00ms EffectsLayer=1.10ms(own=0.00ms) DistortionWaves2DEffect=1.09ms DriverLayer=0.32ms(own=0.16ms) PreviewModule=0.16ms GridLayout=0.00ms total=1.48m ...[truncated]
+
+--- /api/system ---
+{"system_fps":533.1646,"uptime_s":23,"heap_free_kb":189.2539,"heap_used_kb":142.707,"core_temp":56.5,"psram_free_kb":8150.789,"psram_total_kb":8192,"fs_used_kb":28,"fs_total_kb":8128,"chip_model":"ESP32-S3 Rev 2","mac_address":"24:58:7C:DE:70:BC","firmware_version":"1.4.0","build_date":"2026-04-26","build_time":"21:56:02","platform_version":"arduino-esp32 3.3.7 (esp32s3_n16r8)","reset_reason":"usb","is_crash":false,"modules":[{"id":"network1","type":"NetworkModule","ms_per_tick":0.058322,"self_ms_per_tick":0.002826,"health":"device=MM-ESP32S3 mac=24:58:7C:DE:70:BC"},{"id":"sta1","type":"WifiStaModule","ms_per_tick":0.003998,"self_ms_per_tick":0.003998,"health":"sta=connected ssid=MoonModules ip=192.168.1.156 pwr=8.5"},{"id":"ap1","type":"WifiApModule","ms_per_tick":0.001189,"self_ms_per_tick":0.001189,"health":"ap=active ssid=MM-ESP32S3 pwr=8.5"},{"id":"sysinfo1","type":"SystemStatusModule","ms_per_tick":0.003191,"self_ms_per_tick":0.001225,"health":"fps=533.2 heap_free_kb=189.3 max_alloc_kb=140.0 frag_pct=26 uptime_s=23 temp=56.5"},{"id":"discovery1","type":"DeviceDiscoveryModule","ms_per_tick":0.043934,"self_ms_per_tick":0.043934,"health":"devices=2 port=23452"},{"id":"effects1","type":"EffectsLayer","ms_per_tick":1.101451,"self_ms_per_tick":0,"health":""},{"id":"driver1","type":"DriverLayer","ms_per_tick":0.319669,"self_ms_per_tick":0.156674,"health":"phys_kb=1 psram=1 sources=1 42x10x1"},{"id":"ripples1","type":"DistortionWaves2DEffect","ms_per_tick":1.091059,"self_ms_per_tick":1.091059,"health":"freq_x=3 freq_y=3 speed=50 checksum=173001"},{"id":"previewmodule_53790","type":"PreviewModule","ms_per_tick":0.157213,"self_ms_per_tick":0.157213,"health":"tick=12675 42x10x1 valid=1 checksum=172770"},{"id":"gridlayout_17257","type":"GridLayout","ms_per_tick":0.001081,"self_ms_per_tick":0.001081,"health":"width=42 height=10 depth=1 serpentine=0"}]}
 PASS: run

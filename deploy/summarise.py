@@ -9,9 +9,14 @@ pass/fail table: rows = devices, columns = build / flash / run / live.
 Output: docs/status/deploy-summary.md
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, datetime, json, os, re
+import argparse
+import datetime
+import json
+import os
+import re
 from pathlib import Path
 
 sys.path.insert(0, ".")
@@ -36,8 +41,10 @@ def log_status(path):
 
 
 def icon(status):
-    if status is True:  return "✅"
-    if status is False: return "❌"
+    if status is True:
+        return "✅"
+    if status is False:
+        return "❌"
     return "—"
 
 
@@ -81,7 +88,9 @@ def main():
     # ── Unit test detail ───────────────────────────────────────────────────────
     if os.path.exists(test_json):
         d = json.load(open(test_json))
-        total = d.get("total", 0); passed = d.get("passed", 0); failed = d.get("failed", 0)
+        total = d.get("total", 0)
+        passed = d.get("passed", 0)
+        failed = d.get("failed", 0)
         ut_icon = "✅" if failed == 0 else "❌"
 
         cases = d.get("cases", [])

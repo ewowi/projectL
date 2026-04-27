@@ -1,113 +1,93 @@
-// WifiAp.h — Sprint 8: WiFi AP (access point) mode.
+// WifiAp.h — WiFi AP (access point) mode.
 //
 // Responsibilities:
 //   - Always starts an open WiFi AP in setup() — no enable toggle.
 //     The AP is the unconditional recovery path.
 //   - SSID is taken from the parent Network module's deviceName() via setInput("network").
-//   - AP IP is fixed at 4.3.2.1 via softAPConfig().
+//   - AP IP is fixed at 4.3.2.1 (configured in pal::wifi_ap_start).
 //   - teardown() cleanly disconnects the AP.
 //
-// AP password support: define WIFIAP_PASSWORD to enable the ap_password control
-//   and the apPassword_ field (64 bytes). Off by default — the AP is open.
+// AP password support: define WIFIAP_PASSWORD to enable the ap_password control.
+// Off by default — the AP is open.
 //
 // Parent: Network (provides deviceName() for the AP SSID).
-// PC build: no-op start, status_ = "PC (no WiFi)".
+// PC build: no-op start, status_ = "no WiFi".
 //
 // #define WIFIAP_PASSWORD
 
 #pragma once
+#include <cstdio>
+#include <cstring>
+
 #include "core/StatefulModule.h"
 #include "modules/system/Network.h"
-#include <cstring>
-#include <cstdio>
+#include "pal/Pal.h"
 
-#ifdef ARDUINO
-#include <WiFi.h>
-#include <esp_mac.h>
-#endif
+class WifiApModule : public StatefulModule<WifiApModule> {
+ public:
+  const char* name() const override { return "WifiAp"; }
+  const char* category() const override { return "network"; }
 
-class WifiApModule : public StatefulModule {
-public:
-    const char* name()     const override { return "WifiAp"; }
-    const char* category() const override { return "network"; }
+  void setInput(const char* key, Module* source) override {
+    if (strcmp(key, "network") == 0) network_ = static_cast<NetworkModule*>(source);
+  }
 
-    void setInput(const char* key, Module* source) override {
-        if (strcmp(key, "network") == 0)
-            network_ = static_cast<NetworkModule*>(source);
-    }
-
-    void setup() override {
-        addControl(status_, "status", "display");
+  void setup() override {
+    addControl(status_, "status", "display");
 #ifdef WIFIAP_PASSWORD
-        addControl(apPassword_, sizeof(apPassword_), "ap_password", "password", /*sensitive=*/true);
+    addControl(apPassword_, sizeof(apPassword_), "ap_password", "password");
 #endif
-        startAp();
-    }
+    startAp();
+  }
 
-    void loop()     override {}
+  void loop() override {}
 
-    void teardown() override {
-#ifdef ARDUINO
-        WiFi.softAPdisconnect(/*wifioff=*/false);
-#endif
-    }
+  void teardown() override { pal::wifi_ap_stop(); }
 
 #ifdef WIFIAP_PASSWORD
-    void onUpdate(const char* key) override {
-        if (strcmp(key, "ap_password") == 0)
-            startAp();
-    }
+  void onUpdate(const char* key) override {
+    if (strcmp(key, "ap_password") == 0) startAp();
+  }
 #endif
 
-    void healthReport(char* buf, size_t len) const override {
-        const char* ssid = meta()["ssid"] | "";
-        if (ssid[0])
-            snprintf(buf, len, "ap=%s ssid=%s", status_, ssid);
-        else
-            snprintf(buf, len, "ap=%s", status_);
-    }
+  void healthReport(char* buf, size_t len) const override {
+    const char* ssid = meta()["ssid"] | "";
+    if (ssid[0])
+      snprintf(buf, len, "ap=%s ssid=%s pwr=%.1f", status_, ssid, pal::wifi_tx_power_dbm());
+    else
+      snprintf(buf, len, "ap=%s pwr=%.1f", status_, pal::wifi_tx_power_dbm());
+  }
 
-    size_t classSize() const override { return sizeof(*this); }
 
-private:
-    char     status_[32]     = "starting";
+ private:
+  char status_[32] = "starting";
 #ifdef WIFIAP_PASSWORD
-    char     apPassword_[16] = {};
+  char apPassword_[16] = {};
 #endif
-    NetworkModule* network_  = nullptr;
+  NetworkModule* network_ = nullptr;
 
-    void startAp() {
-#ifdef ARDUINO
-        const char* ssid;
-        char autoSsid[9];
-        if (network_) {
-            ssid = network_->deviceName();
-        } else {
-            uint8_t mac[6] = {};
-            esp_efuse_mac_get_default(mac);
-            snprintf(autoSsid, sizeof(autoSsid), "MM-%02X%02X", mac[4], mac[5]);
-            ssid = autoSsid;
-        }
-#ifdef WIFI_LOLIN_FIX
-        // Lolin S3: explicit mode + reduced TX power are required for the AP
-        // to broadcast and appear in scan results on nearby devices.
-        WiFi.mode(WIFI_AP_STA);
-        WiFi.setTxPower(WIFI_POWER_8_5dBm);
-#endif
-        WiFi.softAPConfig(IPAddress(4, 3, 2, 1),
-                          IPAddress(4, 3, 2, 1),
-                          IPAddress(255, 255, 255, 0));
-        bool ok = WiFi.softAP(ssid,
+  void startAp() {
+    if (!pal::has_wifi()) {
+      strncpy(status_, "no WiFi", sizeof(status_) - 1);
+      return;
+    }
+    char ssidBuf[32];
+    const char* ssid;
+    if (network_) {
+      ssid = network_->deviceName();
+    } else {
+      pal::wifi_ap_default_ssid(ssidBuf, sizeof(ssidBuf));
+      ssid = ssidBuf;
+    }
+    bool ok = pal::wifi_ap_start(ssid,
 #ifdef WIFIAP_PASSWORD
-                              apPassword_[0] ? apPassword_ : nullptr
+                                 apPassword_
 #else
-                              nullptr
+                                 nullptr
 #endif
-                              );
-        strncpy(status_, ok ? "active" : "failed", sizeof(status_) - 1);
-        meta()["ssid"] = ssid;
-#else
-        strncpy(status_, "PC (no WiFi)", sizeof(status_) - 1);
-#endif
-    }
+    );
+    pal::wifi_set_tx_power();
+    strncpy(status_, ok ? "active" : "failed", sizeof(status_) - 1);
+    meta()["ssid"] = ssid;
+  }
 };

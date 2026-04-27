@@ -2,9 +2,10 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include "core/StatefulModule.h"
-#include "core/Logger.h"
+
 #include "core/KvStore.h"
+#include "core/Logger.h"
+#include "core/StatefulModule.h"
 #include "modules/layers/EffectsLayer.h"
 
 // SineEffect — writes a 3D sine pattern into a EffectsLayer each loop().
@@ -18,72 +19,67 @@
 // frequency: uint8_t 1–20 (integer slider).
 // amplitude: uint8_t 0–255 (DMX-aligned; 255 = full, 0 = black).
 // See docs/modules/sine-effect-module.md.
-class SineEffectModule : public StatefulModule {
-public:
-    SineEffectModule() : layer_(nullptr), frequency_(1), amplitude_(255) {}
+class SineEffectModule : public StatefulModule<SineEffectModule> {
+ public:
+  SineEffectModule() : layer_(nullptr), frequency_(1), amplitude_(255) {}
 
-    SineEffectModule(EffectsLayer* layer,
-               uint8_t frequency = 1, uint8_t amplitude = 255)
-        : layer_(layer), frequency_(frequency), amplitude_(amplitude) {}
+  SineEffectModule(EffectsLayer* layer, uint8_t frequency = 1, uint8_t amplitude = 255) : layer_(layer), frequency_(frequency), amplitude_(amplitude) {}
 
-    void setInput(const char* key, Module* source) override {
-        if (strcmp(key, "layer") == 0)
-            layer_ = static_cast<EffectsLayer*>(source);
-    }
+  void setInput(const char* key, Module* source) override {
+    if (strcmp(key, "layer") == 0) layer_ = static_cast<EffectsLayer*>(source);
+  }
 
-    const char* name()     const override { return "SineEffect"; }
-    const char* category() const override { return "effect"; }
-    const char* tags()     const override { return "🔥🧊💫"; }
+  const char* name() const override { return "SineEffect"; }
+  const char* category() const override { return "effect"; }
+  const char* tags() const override { return "🔥🧊💫"; }
 
-    void setup() override {
-        addControl(frequency_, "frequency", "slider", 1, 20);
-        addControl(amplitude_, "amplitude", "slider", 0, 255);
-        tick_ = 0;
-        LOG_SETUP("[SineEffect] setup freq=%u amp=%u\n", frequency_, amplitude_);
-    }
+  void setup() override {
+    addControl(frequency_, "frequency", "slider", 1, 20);
+    addControl(amplitude_, "amplitude", "slider", 0, 255);
+    tick_ = 0;
+    LOG_SETUP("[SineEffect] setup freq=%u amp=%u\n", frequency_, amplitude_);
+  }
 
-    void loop() override {
-        if (!layer_) return;
-        Channel* buf = layer_->acquireWriteBuffer();
-        const uint16_t w = layer_->width();
-        const uint16_t h = layer_->height();
-        const uint16_t d = layer_->depth();
-        const float ampF = (float)amplitude_ / 255.0f;
-        const float fx = (float)frequency_;
-        for (uint16_t z = 0; z < d; ++z) {
-            for (uint16_t y = 0; y < h; ++y) {
-                for (uint16_t x = 0; x < w; ++x) {
-                    buf->pixels[(uint32_t)z * w * h + y * w + x] = RGB{
-                        (uint8_t)(ampF * (sinf(fx * (x + tick_))             + 1.0f) * 127.5f),
-                        (uint8_t)(ampF * (sinf(fx * (y + tick_) + 2.094f)   + 1.0f) * 127.5f),
-                        (uint8_t)(ampF * (sinf(fx * (z + tick_) + 4.189f)   + 1.0f) * 127.5f)
-                    };
-                }
-            }
+  void loop() override {
+    if (!layer_) return;
+    Channel* buf = layer_->acquireWriteBuffer();
+    const uint16_t w = layer_->width();
+    const uint16_t h = layer_->height();
+    const uint16_t d = layer_->depth();
+    const float ampF = (float)amplitude_ / 255.0f;
+    const float fx = (float)frequency_;
+    for (uint16_t z = 0; z < d; ++z) {
+      for (uint16_t y = 0; y < h; ++y) {
+        for (uint16_t x = 0; x < w; ++x) {
+          buf->pixels[(uint32_t)z * w * h + y * w + x] = RGB{(uint8_t)(ampF * (sinf(fx * (x + tick_)) + 1.0f) * 127.5f), (uint8_t)(ampF * (sinf(fx * (y + tick_) + 2.094f) + 1.0f) * 127.5f), (uint8_t)(ampF * (sinf(fx * (z + tick_) + 4.189f) + 1.0f) * 127.5f)};
         }
-        // Publish amplitude as a normalised brightness scalar (0–1) for downstream modules.
-        KvStore::instance().setFloat("brightness", ampF);
-        ++tick_;
+      }
     }
+    // Publish amplitude as a normalised brightness scalar (0–1) for downstream modules.
+    KvStore::instance().setFloat("brightness", ampF);
+    ++tick_;
+  }
 
-    void teardown() override {
-        tick_ = 0;
-        LOG_SETUP("[SineEffect] teardown\n");
+  void teardown() override {
+    tick_ = 0;
+    LOG_SETUP("[SineEffect] teardown\n");
+  }
+
+  uint8_t frequency() const { return frequency_; }
+  uint8_t amplitude() const { return amplitude_; }
+
+  void healthReport(char* buf, size_t len) const override {
+    if (!layer_) {
+      if (len) buf[0] = '\0';
+      return;
     }
+    Channel* ch = layer_->readyChannel();
+    snprintf(buf, len, "tick=%u checksum=%u", tick_, ch ? ch->checksum() : 0u);
+  }
 
-    uint8_t frequency()   const { return frequency_; }
-    uint8_t amplitude()   const { return amplitude_; }
-    size_t  classSize()   const override { return sizeof(*this); }
-
-    void healthReport(char* buf, size_t len) const override {
-        if (!layer_) { if (len) buf[0] = '\0'; return; }
-        Channel* ch = layer_->readyChannel();
-        snprintf(buf, len, "tick=%u checksum=%u", tick_, ch ? ch->checksum() : 0u);
-    }
-
-private:
-    EffectsLayer* layer_;
-    uint8_t        frequency_;
-    uint8_t        amplitude_;
-    uint32_t       tick_ = 0;
+ private:
+  EffectsLayer* layer_;
+  uint8_t frequency_;
+  uint8_t amplitude_;
+  uint32_t tick_ = 0;
 };

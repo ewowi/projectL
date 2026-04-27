@@ -19,13 +19,19 @@ Log: deploy/live/live-<env>-MM-<last4>.log  (ESP32)
      deploy/live/live-pc.log                (PC)
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, json, subprocess, time, urllib.request, urllib.error
+import argparse
+import json
+import subprocess
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from deploy._lib import select, parse_filters
+from deploy._lib import parse_filters, select
 
 
 def _rest(base: str, method: str, path: str, body: dict = None) -> dict:
@@ -74,7 +80,7 @@ def run_two_device_artnet_test(devices: list, log_path: Path) -> bool:
     pc_base  = "http://localhost:80"
     esp_base = f"http://{esp_ip}:80"
 
-    print(f"\n── test_artnet_two_device ──────────────────────────────────────", flush=True)
+    print("\n── test_artnet_two_device ──────────────────────────────────────", flush=True)
     print(f"   PC ({pc_base}) → ArtNetOut broadcast → ESP32 ({esp_base}) ArtNetIn", flush=True)
 
     lines = []
@@ -244,7 +250,7 @@ def main():
 
             last_good = out_path.with_name(out_path.stem + "-last-good.json")
             if ret.returncode == 0:
-                print(f"  PASS: live test [PC]", flush=True)
+                print("  PASS: live test [PC]", flush=True)
                 with open(log_path, "a") as f:
                     f.write("\nPASS: live test [PC]\n")
                 shutil.copy2(out_path, last_good)

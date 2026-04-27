@@ -297,6 +297,71 @@ Live tests run on every push as part of `deploy/all.py` if hardware is reachable
 
 ---
 
+## Electrical validation with a logic analyzer
+
+Live tests assert on REST responses, which proves the application logic is correct but does not verify that the GPIO output actually carries the expected bits. A USB logic analyzer closes that gap by capturing the signal at the pin.
+
+This is currently a **manual / exploratory tier**. Automating it is tracked in the [Release 6 backlog](../development/release-06.md#release-6-backlog) ("HIL instrument integration").
+
+### Reference device: DLA Mini (24 MHz, 8 channels)
+
+A cheap Saleae Logic 8 clone using the Cypress FX2LP chip. Driver: `fx2lafw` (open source, ships with sigrok). Voltage: 5V tolerant, reads 3.3V ESP32 GPIO as logic high without a level shifter.
+
+### What it can capture
+
+| Protocol | Bit rate / clock | Verdict at 24 MHz sample rate |
+|----------|------------------|-------------------------------|
+| WS2812 / WS2811 / NeoPixel | 800 kHz (T0H 0.4 µs, T1H 0.8 µs) | **Comfortable.** ~10 samples per T0H, ~20 per T1H. |
+| APA102 / SK9822 | 1-30 MHz SPI clock | **Borderline above ~5 MHz.** Want 4-10x oversampling. |
+| Art-Net / DDP / E1.31 | Network protocols | **Not applicable.** Capture with Wireshark. |
+| Hub75 panel data | 5-20 MHz pixel clock, multiple data lines | **Too slow.** Need a faster analyzer. |
+
+The 24 MHz figure is shared bandwidth across active channels. Sustained captures across all 8 channels can overrun the USB 2.0 stream buffer, but 1-2 channels at full rate are fine.
+
+### Wiring
+
+1. Power the ESP32 from USB or its own supply. Do **not** power LEDs from the analyzer.
+2. Connect the analyzer **GND** to the ESP32 **GND** (required: shared ground).
+3. Connect one analyzer channel (e.g. `CH0`) to the GPIO data pin you want to inspect (the pin you configured the driver module to use).
+4. For APA102: also connect `CH1` to the clock pin.
+
+### Software (sigrok / PulseView)
+
+Free, open-source, has a built-in WS2812 protocol decoder.
+
+```sh
+# macOS
+brew install sigrok-cli pulseview
+# Linux
+sudo apt install sigrok-cli pulseview
+```
+
+**Interactive (PulseView):** open PulseView, select the `fx2lafw` device, set sample rate to 24 MHz, set a rising-edge trigger on `CH0`, capture for 10 ms, then add the WS2812 protocol decoder on `CH0`. The decoder shows the per-pixel R/G/B byte stream.
+
+**Headless (sigrok-cli):** capture and decode in one command, useful for scripted assertions.
+
+```sh
+sigrok-cli --driver fx2lafw --channels D0 \
+  --config samplerate=24m --samples 240000 \
+  --output-format binary --output-file capture.bin
+sigrok-cli --input-file capture.bin \
+  --protocol-decoders ws2811 \
+  --protocol-decoder-annotations ws2811=rgb
+```
+
+### Future automation path
+
+The intended `pytest -m hil` tier (see backlog) will:
+
+1. Set a known pixel pattern via REST (`POST /api/control` with a fixed RGB value).
+2. Trigger a `sigrok-cli` capture for ~50 ms.
+3. Decode the WS2812 stream.
+4. Assert that the decoded byte sequence matches the expected pattern.
+
+This validates that the rendering pipeline, the driver module, and the physical GPIO output are all correct end-to-end.
+
+---
+
 ## Quick reference
 
 | Task | Command |

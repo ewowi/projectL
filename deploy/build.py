@@ -14,9 +14,16 @@ Outputs:
 ESP32: uses PlatformIO's bundled Python — no system Python / fatfs conflicts.
 """
 import sys
+
 sys.dont_write_bytecode = True
 
-import argparse, configparser, glob, json, os, shutil, subprocess
+import argparse
+import configparser
+import glob
+import json
+import os
+import shutil
+import subprocess
 from pathlib import Path
 
 sys.path.insert(0, ".")

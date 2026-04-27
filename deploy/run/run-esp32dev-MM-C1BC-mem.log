@@ -1,0 +1,32 @@
+[09:34:25.174] [MemBoot] RAM: 310KB total  264KB free at start
+[09:34:25.427] [MemBoot]   PreviewModule            setup: +0.0KB  (heap now 242.5KB)
+[09:34:25.551] [MemBoot]   Network                  setup: -52.7KB  (heap now 190.7KB)
+[09:34:25.559] [MemBoot]     WifiSta                  setup: -0.5KB  (heap now 190.1KB)
+[09:34:25.567] [MemBoot]     WifiAp                   setup: -1.3KB  (heap now 189.9KB)
+[09:34:25.578] [MemBoot]     DeviceDiscovery          setup: -2.5KB  (heap now 187.4KB)
+[09:34:25.962] [MemBoot]   SystemStatus             setup: -6.9KB  (heap now 182.9KB)
+[09:34:26.338] [MemBoot]   SystemStatus             setup: +4.1KB  (heap now 188.3KB)
+[09:34:26.350] [MemBoot]   DriverLayer              setup: -5.4KB  (heap now 184.3KB)
+[09:34:26.362] [MemBoot]     XmasTreeLayout           setup: -0.2KB  (heap now 186.3KB)
+[09:34:26.379] [MemBoot]   EffectsLayer             setup: -92.2KB  (heap now 96.0KB)
+[09:34:26.387] [MemBoot]     RipplesEffect            setup: -0.1KB  (heap now 95.9KB)
+[09:34:26.824] [MemBoot] server.begin                      -28.2KB  (free now 64.3KB)
+[09:34:26.835] [MemBoot] --------------------------------------------------
+[09:34:26.838] [MemBoot] consumed: +199.6KB  free now: 64.3KB
+[09:34:26.841] [MemBoot] PSRAM: not present
+[09:34:29.877] [MemBoot] RAM: 310KB total  264KB free at start
+[09:34:30.165] [MemBoot]   PreviewModule            setup: +0.0KB  (heap now 242.4KB)
+[09:34:30.266] [MemBoot]   Network                  setup: -52.7KB  (heap now 190.6KB)
+[09:34:30.275] [MemBoot]     WifiSta                  setup: -0.5KB  (heap now 190.0KB)
+[09:34:30.283] [MemBoot]     WifiAp                   setup: -1.3KB  (heap now 189.8KB)
+[09:34:30.294] [MemBoot]     DeviceDiscovery          setup: -2.5KB  (heap now 187.3KB)
+[09:34:30.682] [MemBoot]   SystemStatus             setup: -1.6KB  (heap now 188.0KB)
+[09:34:31.060] [MemBoot]   SystemStatus             setup: -0.9KB  (heap now 188.5KB)
+[09:34:31.071] [MemBoot]   DriverLayer              setup: -3.0KB  (heap now 186.9KB)
+[09:34:31.084] [MemBoot]     XmasTreeLayout           setup: -0.2KB  (heap now 186.5KB)
+[09:34:31.100] [MemBoot]   EffectsLayer             setup: -92.2KB  (heap now 96.3KB)
+[09:34:31.109] [MemBoot]     RipplesEffect            setup: -0.1KB  (heap now 96.1KB)
+[09:34:31.560] [MemBoot] server.begin                      -30.2KB  (free now 64.5KB)
+[09:34:31.571] [MemBoot] --------------------------------------------------
+[09:34:31.574] [MemBoot] consumed: +199.5KB  free now: 64.4KB
+[09:34:31.577] [MemBoot] PSRAM: not present
