@@ -4131,7 +4131,7 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>Multi-board CI test rig.</strong> USB hub (16 ports) with classic, S3, P4 boards. <code>deploy/all.py</code> already supports multi-device runs; CI hardware rig requires a self-hosted runner. See <a href="../developer-guide/deploy/#ci">deploy.md</a>.
   <em>When:</em> USB hub assembled and at least two board variants available.
-  <em>Scheduled (software side):</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> covers parallel flash + test and <code>devicelist.json</code> group/pool fields. Self-hosted CI runner remains deferred.</p>
+  <em>Done (software side):</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> delivers parallel flash + test (<code>--workers N</code>) and <code>devicelist.json</code> <code>group</code> field. Self-hosted CI runner remains deferred.</p>
 </li>
 <li>
 <p><strong>ESP32-S3 N16R8 board support.</strong> New <code>[env:esp32s3_n16r8]</code> PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
@@ -4140,12 +4140,12 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>Board farm port management.</strong> <code>deploy/devicelist.py</code> enumerates boards by USB serial port → <code>deploy/devicelist.json</code>; all deploy scripts select by any field (<code>-env</code>, <code>-ip</code>, <code>-device_name</code>, etc.).
   <em>When:</em> second board added to the farm.
-  <em>Scheduled:</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> extends <code>devicelist.json</code> with <code>group</code> and <code>pool</code> fields.</p>
+  <em>Done:</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> added <code>"group"</code> field to <code>devicelist.json</code>; all scripts support <code>-group &lt;name&gt;</code> filter.</p>
 </li>
 <li>
 <p><strong><code>devicelist.py</code> port-change merging.</strong> When a known device (identified by <code>device_name</code> from the hello line) reappears on a different USB port, the script currently creates a duplicate bare entry instead of updating the port on the existing rich entry. Should merge by <code>device_name</code> and update <code>port</code> and <code>last_seen</code> in place.
   <em>When:</em> devices are regularly moved between USB ports or machines.
-  <em>Scheduled:</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> (<code>devicelist.py --merge-ports</code> command).</p>
+  <em>Scheduled:</em> <a href="release-06/#sprint-7">Release 6 Sprint 7</a> (<code>devicelist.py --merge-ports</code> command).</p>
 </li>
 <li>
 <p><strong>ESP-IDF vs Arduino framework.</strong> Affects FastLED compatibility. See <a href="../developer-guide/architecture/#esp-idf-vs-arduino-framework">implementation.md</a>.
