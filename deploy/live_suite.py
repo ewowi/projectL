@@ -220,18 +220,22 @@ class R:
         return self.failed == 0
 
     def to_dict(self) -> dict:
-        return {
+        d = {
             "name": self.name,
             "description": self.description,
             "level": self.level,
             "passed": self.passed,
             "failed": self.failed,
             "ok": self.ok(),
-            "assertions": [
-                {"status": s, "description": d, "detail": x}
-                for s, d, x in self._items
-            ],
         }
+        failures = [
+            {"status": s, "description": desc, "detail": x}
+            for s, desc, x in self._items
+            if s != "PASS"
+        ]
+        if failures:
+            d["assertions"] = failures
+        return d
 
 
 # ── Test runner ───────────────────────────────────────────────────────────────

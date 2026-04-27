@@ -46,6 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: astral-sh/setup-uv@v5
+
       - name: Run PC pipeline (build + unit tests + live tests)
         run: uv run deploy/all_pc.py
 
@@ -54,15 +56,15 @@ jobs:
         run: |
           echo "## PC Build" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/build/pc/build.log >> $GITHUB_STEP_SUMMARY
+          { cat deploy/build/pc/build.log 2>/dev/null || echo "(build log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "## PC Live Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/live/live-pc.log >> $GITHUB_STEP_SUMMARY
+          { cat deploy/live/live-pc.log 2>/dev/null || echo "(live test log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "## Unit Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/test/run-tests.log >> $GITHUB_STEP_SUMMARY
+          { cat deploy/test/run-tests.log 2>/dev/null || echo "(unit test log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload logs

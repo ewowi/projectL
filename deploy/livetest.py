@@ -172,6 +172,42 @@ def _run_esp32_test(d: dict, pass_count: int, fail_count: int):
         return pass_count, fail_count + 1
 
 
+def _merge_results(all_passed: bool) -> None:
+    """Merge per-device result files into deploy/live/live-results-all.json."""
+    import shutil
+    import time as _time
+    live_dir = Path("deploy/live")
+    entries = []
+    for d in select({}, default_test_true=True):
+        dtype   = d.get("type", "esp32")
+        env     = d.get("env", "pc")
+        mac_raw = d.get("mac", "").replace(":", "")
+        mac_id  = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
+        label   = d.get("device_name", env)
+        if dtype == "pc":
+            cur  = live_dir / "live-results-pc.json"
+            last = live_dir / "live-results-pc-last-good.json"
+        else:
+            cur  = live_dir / f"live-results-{env}-{mac_id}.json"
+            last = live_dir / f"live-results-{env}-{mac_id}-last-good.json"
+        for path, current in [(cur, True), (last, False)]:
+            if path.exists():
+                try:
+                    r = json.load(open(path))
+                    entries.append({"label": label, "current": current, **r})
+                    break
+                except Exception:
+                    pass
+    all_path = live_dir / "live-results-all.json"
+    all_last = live_dir / "live-results-all-last-good.json"
+    merged = {"timestamp": _time.strftime("%Y-%m-%dT%H:%M:%S"), "devices": entries}
+    with open(all_path, "w") as f:
+        json.dump(merged, f, indent=2)
+    print(f"  wrote {all_path}", flush=True)
+    if all_passed:
+        shutil.copy2(all_path, all_last)
+
+
 def main():
     p = argparse.ArgumentParser(description="Run live REST tests", add_help=False)
     p.add_argument("--help", "-h", action="store_true")
@@ -267,6 +303,7 @@ def main():
         for d in esp_devices:
             pass_count, fail_count = _run_esp32_test(d, pass_count, fail_count)
 
+    _merge_results(all_passed=(fail_count == 0))
     print(f"\n=== livetest.py: {pass_count} passed, {fail_count} failed ===", flush=True)
     return 1 if fail_count > 0 else 0
 

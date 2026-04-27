@@ -1,6 +1,6 @@
 # Live Test Results
 
-**13 tests | 13 passed | 0 failed** — *2026-04-27 12:35*
+**13 tests | 13 passed | 0 failed** — *2026-04-27 12:49*
 
 Platform: PC (PC) (http://localhost:80) — version 1.5.0
 
@@ -30,16 +30,16 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 133654 | n/a |
-| base-pipeline-32x32 | resize-32h | 175994 | n/a |
-| base-pipeline-speed | add-ripples | 137306 | n/a |
-| base-pipeline-speed | speed-slow | 138293 | n/a |
-| base-pipeline-speed | speed-default | 141163 | n/a |
-| base-pipeline-speed | speed-fast | 141363 | n/a |
-| base-pipeline | add-status | 908265 | n/a |
-| base-pipeline | add-driver | 516796 | n/a |
-| base-pipeline | add-ripples | 127747 | n/a |
-| base-pipeline | set-speed | 137061 | n/a |
-| two-layers | add-ripples | 195465 | n/a |
-| two-layers | add-lines | 128634 | n/a |
-| xmas-tree-3d | add-ripples | 136968 | n/a |
+| base-pipeline-32x32 | add-ripples | 128717 | n/a |
+| base-pipeline-32x32 | resize-32h | 177999 | n/a |
+| base-pipeline-speed | add-ripples | 140233 | n/a |
+| base-pipeline-speed | speed-slow | 140252 | n/a |
+| base-pipeline-speed | speed-default | 139782 | n/a |
+| base-pipeline-speed | speed-fast | 141303 | n/a |
+| base-pipeline | add-status | 897666 | n/a |
+| base-pipeline | add-driver | 517598 | n/a |
+| base-pipeline | add-ripples | 136705 | n/a |
+| base-pipeline | set-speed | 139043 | n/a |
+| two-layers | add-ripples | 178190 | n/a |
+| two-layers | add-lines | 132013 | n/a |
+| xmas-tree-3d | add-ripples | 174611 | n/a |

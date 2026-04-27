@@ -114,74 +114,70 @@ def main():
             lines.append("")
 
     # ── Live test detail ───────────────────────────────────────────────────────
-    # Build a lookup: device_label → (current_json_path, last_good_json_path)
+    # Read from the merged live-results-all.json (written by livetest.py).
+    # Fall back to per-device files if the merged file is absent.
     live_dir = Path("deploy/live")
-    all_test_devices = [d for d in devices if d.get("test")]
-    device_labels = []
-    device_result_paths = {}  # label → (current_path, last_good_path)
-    for d in all_test_devices:
-        dtype   = d.get("type", "esp32")
-        env     = d.get("env", "pc")
-        mac_raw = d.get("mac", "").replace(":", "")
-        mac_id  = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
-        label   = d.get("device_name", env)
-        if dtype == "pc":
-            cur  = live_dir / "live-results-pc.json"
-            last = live_dir / "live-results-pc-last-good.json"
-        else:
-            cur  = live_dir / f"live-results-{env}-{mac_id}.json"
-            last = live_dir / f"live-results-{env}-{mac_id}-last-good.json"
-        device_labels.append(label)
-        device_result_paths[label] = (cur, last)
+    all_path = live_dir / "live-results-all.json"
+    all_last = live_dir / "live-results-all-last-good.json"
 
-    # Collect test names/descriptions from any available JSON (current or last-good).
-    test_order = []
-    test_descs = {}
-    for label in device_labels:
-        cur, last = device_result_paths[label]
-        for p in [cur, last]:
-            if not p.exists():
-                continue
+    device_entries = []
+    for p in [all_path, all_last]:
+        if p.exists():
             try:
-                r = json.load(open(p))
-                for t in r.get("results", []):
-                    name = t.get("name", "?")
-                    if name not in test_descs:
-                        test_order.append(name)
-                        test_descs[name] = t.get("description", "")
+                device_entries = json.load(open(p)).get("devices", [])
+                break
             except Exception:
                 pass
-            break  # only need one source per device for discovery
+
+    if not device_entries:
+        # Fallback: reconstruct from per-device files (pre-Sprint-4 layout).
+        all_test_devices = [d for d in devices if d.get("test")]
+        for d in all_test_devices:
+            dtype   = d.get("type", "esp32")
+            env     = d.get("env", "pc")
+            mac_raw = d.get("mac", "").replace(":", "")
+            mac_id  = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
+            label   = d.get("device_name", env)
+            if dtype == "pc":
+                cur  = live_dir / "live-results-pc.json"
+                last = live_dir / "live-results-pc-last-good.json"
+            else:
+                cur  = live_dir / f"live-results-{env}-{mac_id}.json"
+                last = live_dir / f"live-results-{env}-{mac_id}-last-good.json"
+            for path, current in [(cur, True), (last, False)]:
+                if path.exists():
+                    try:
+                        r = json.load(open(path))
+                        device_entries.append({"label": label, "current": current, **r})
+                        break
+                    except Exception:
+                        pass
+
+    device_labels = [e["label"] for e in device_entries]
+
+    # Collect test names/descriptions from all device entries.
+    test_order = []
+    test_descs = {}
+    for entry in device_entries:
+        for t in entry.get("results", []):
+            name = t.get("name", "?")
+            if name not in test_descs:
+                test_order.append(name)
+                test_descs[name] = t.get("description", "")
 
     if test_order and device_labels:
-        # Per-test, per-device results and level lookup.
         test_device_results = {name: {} for name in test_order}
         test_levels = {}
-        for label in device_labels:
-            cur, last = device_result_paths[label]
-            if cur.exists():
-                try:
-                    r = json.load(open(cur))
-                    for t in r.get("results", []):
-                        n = t.get("name", "?")
-                        if n in test_device_results:
-                            test_device_results[n][label] = (True, bool(t.get("ok")), None)
-                        if n not in test_levels and t.get("level"):
-                            test_levels[n] = t["level"]
-                except Exception:
-                    pass
-            elif last.exists():
-                try:
-                    r = json.load(open(last))
-                    ts = r.get("timestamp", "")
-                    for t in r.get("results", []):
-                        n = t.get("name", "?")
-                        if n in test_device_results:
-                            test_device_results[n][label] = (False, bool(t.get("ok")), ts)
-                        if n not in test_levels and t.get("level"):
-                            test_levels[n] = t["level"]
-                except Exception:
-                    pass
+        for entry in device_entries:
+            label   = entry["label"]
+            current = entry.get("current", True)
+            ts      = entry.get("timestamp", "")
+            for t in entry.get("results", []):
+                n = t.get("name", "?")
+                if n in test_device_results:
+                    test_device_results[n][label] = (current, bool(t.get("ok")), None if current else ts)
+                if n not in test_levels and t.get("level"):
+                    test_levels[n] = t["level"]
 
         # Per-level summary for live tests
         live_levels = ["format", "behavioral", "integration"]

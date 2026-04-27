@@ -245,11 +245,49 @@ Switching to `py = ["uv", "run"]` was a one-line change per script but has compo
 
 ### Planned scope
 
-- `live-results-*.json`: strip individual assertion rows; keep only counts (pass, fail, skip, total) and failed assertion details. Target: under 50 lines per device.
-- Merge per-device JSON into a single `live-results-all.json` keyed by device ID. Retain per-device files only if they contain failures.
-- Remove `-last-good.json` files; the `live-results-all.json` snapshot serves the same purpose.
-- `run-*.log`: strip the raw `/api/system` JSON block (already captured in `live-results-*.json`). Keep serial header, MemBoot lines, and summary.
-- Target: `deploy/test/` stays under 200 lines total per run for a 2-device setup, under 20 lines per additional device.
+- **`deploy/live_suite.py` `R.to_dict()`:** omit the `assertions` key entirely when all assertions in a test pass; include only failed assertions when a test fails. `summarise.py` and `generate_status_md` read only `name`, `level`, `ok`, `passed`, `failed` — no downstream impact. Target: 810 lines per device → under 60 lines.
+- **`deploy/livetest.py` merge step:** after all per-device live tests complete, merge all per-device result files into `deploy/live/live-results-all.json` (array of device entries, each with a `"label"` and `"current": true/false` flag). Write `live-results-all-last-good.json` when all devices pass. Per-device files and per-device last-good files are kept as intermediate artifacts.
+- **`deploy/summarise.py`:** read from `live-results-all.json` (fall back to per-device files if the merged file is absent). Removes the manual per-device path construction loop.
+- **`run-*.log` and `run-tests.log`:** left as-is (full logs are useful for debugging failures and CI artifacts). (Q2:A)
+- **Per-device `-last-good.json` files:** kept (used as fallback when a device did not run in the current session). (Q4:A)
+- Target: per-device JSON drops from 810 lines to under 60; `live-results-all.json` consolidates all device results in one diffable file.
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 361/361 passing (unchanged) |
+| `live-results-pc.json` before | 810 lines / 21 KB |
+| `live-results-pc.json` after | 119 lines / 3 KB (85% reduction) |
+| `live-results-all.json` | New merged file: 1 entry per test device; `"current": true/false` flag; no `assertions` key for passing tests |
+| `live-results-all-last-good.json` | Written on all-pass runs; same structure as `live-results-all.json` |
+| `summarise.py` | Reads `live-results-all.json`; per-device path loop replaced by single file read; backward-compatible fallback retained |
+| `run-*.log` / `run-tests.log` | Unchanged (Q2:A) |
+| Per-device `-last-good.json` | Kept (Q4:A); shrink automatically after next hardware run |
+
+**Note on ESP32 entries in `live-results-all.json`:** on a PC-only run the ESP32 entries come from existing per-device current files (written during the last hardware run). They still carry the old verbose assertions until the next hardware run regenerates them with the new `R.to_dict()`. This is expected — the merged file always reflects the latest known state of each device.
+
+### DoD
+
+- [x] `R.to_dict()` in `deploy/live_suite.py`: `assertions` key omitted for all-pass tests; included (failures only) when a test fails
+- [x] `deploy/livetest.py`: `_merge_results()` called at end of every run; writes `deploy/live/live-results-all.json`; copies to `live-results-all-last-good.json` on all-pass
+- [x] `deploy/summarise.py`: reads from `live-results-all.json`; backward-compatible fallback to per-device files
+- [x] PC per-device file reduced from 810 lines to 119 lines (85%)
+- [x] `live-results-all.json` created with correct `label` and `current` fields per device
+- [x] All 361 unit tests pass (unchanged)
+- [x] `pre-commit run --all-files` clean (ruff + clang-format)
+- [x] `mkdocs build --strict` clean
+- [x] `all_pc.py`: 3/3 steps passed
+
+### Retrospective
+
+**What went well:** The core change (`R.to_dict()` stripping passing assertions) was a one-method edit that reduced the PC result file by 85% with no downstream impact — `summarise.py` and `generate_status_md` never read the `assertions` field. The merge step in `livetest.py` followed naturally: one `_merge_results()` function using the already-imported `select()` helper, tagged with `current: true/false` so stale device rows remain usable in the status table.
+
+**What was tricky:** The `live-results-all.json` is larger than expected on a PC-only run because the ESP32 last-good files are pre-compaction (old format with full assertion arrays). This resolves automatically after the next hardware run — no code change needed. The backward-compatible fallback in `summarise.py` (per-device file loop) adds a few lines but means the status summary never silently breaks if the merged file is absent.
+
+**Seeds for Sprint 5:** Sprint 5 (consolidated status docs) can now read a single `live-results-all.json` instead of a directory of per-device files. The `current` flag and `timestamp` fields are already in the merged file, making it straightforward to mark stale device rows in the status table without per-device file lookups.
+
+**Complexity estimate:** Low (1/5). Three small, independent edits; no new test cases needed; no C++ changes.
 
 ---
 
@@ -264,7 +302,7 @@ Switching to `py = ["uv", "run"]` was a one-line change per script but has compo
 - `docs/status/index.md`: single table with one row per device, columns for unit tests, live tests, mem free, fps. Generated by `all.py` post-run.
 - `docs/status/test-results.md`: show only failing tests + summary line. Passing tests are collapsed to a count.
 - `deploy-summary.md`: compress to a header block (date, commit, target count) plus the per-device table already in `docs/status/index.md`. Remove duplicated test lists.
-- Generation: `deploy/summarize.py` (new script) reads `live-results-all.json` and writes both status docs in one pass.
+- Generation: `deploy/summarise.py` (already reads `live-results-all.json` after Sprint 4) writes both status docs in one pass; no new script needed.
 - Definition of done: a 16-device run produces a `docs/status/index.md` under 80 lines.
 
 ---
