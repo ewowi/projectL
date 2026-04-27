@@ -114,4 +114,13 @@ class Scheduler {
   // E3 violation counters — incremented in loopCore() and tickPeriodic().
   uint32_t memWarnings_ = 0;   // fragPct > 50% events
   uint32_t timingSpikes_ = 0;  // per-module elapsed > 5x rolling average
+
+  // Sprint 2: Serial output discipline.
+  // TIMING gate: suppress if total changed < 20% AND < 60 s since last log.
+  float lastTimingTotalMs_ = -1.0f;  // negative = force first log
+  int64_t lastTimingLogUs_ = 0;
+  // MemLive gate: only log on rising/falling edge of the frag>50% threshold.
+  bool memWarnActive_ = false;
+  // printNetworkInfo() gate: only print when the health string changes.
+  mutable std::vector<std::string> lastNetReport_;
 };

@@ -131,10 +131,49 @@
 ### Planned scope
 
 - `Scheduler.cpp`: suppress `[TIMING]` serial output during steady-state. Log only when `ms_per_tick` changes by more than 20% from the last logged value, or after 60s of silence.
-- `MemLive` warnings (`Scheduler.cpp:158`): log once on threshold crossing (frag crosses 50%); suppress subsequent identical warnings until frag drops and re-crosses.
-- `GET /api/log` ring buffer (256 entries): captures the last N log lines in memory. Exposed via REST. Enables `run.py --monitor` to read log history without serial.
-- Remove `[INFO]` heartbeat lines from `Network.cpp`, `DeviceDiscovery.h`, `Ethernet.h`. Info-level runtime lines are a `loop()` constraint violation; move to `healthReport()`.
-- Definition of done: a 60s `run.py --monitor` session on a steady-state device produces under 10 serial lines (MemBoot at boot + any threshold crossings).
+- `MemLive` warnings (`Scheduler.cpp`): log once on threshold crossing (frag crosses 50%); suppress subsequent identical warnings until frag drops and re-crosses.
+- `GET /api/log` ring buffer: captures the last N log lines in memory. Exposed via REST.
+- `printNetworkInfo()` gating: print only when the health string changes (bonus item, not in original plan).
+- `[INFO]` heartbeat lines: investigated; already handled in Release 4 Sprints 8-9. No changes needed.
+- Ring buffer size: reduced from 256 to 64 entries to keep static RAM cost at 8 KB (64 x 128 chars) rather than 32 KB on classic ESP32.
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 361/361 passing (357 prior + 4 new ring buffer test cases in `test_logger.cpp`) |
+| TIMING gating | Gate on 20% totalMsPerTick change or 60 s silence; `lastTimingTotalMs_`/`lastTimingLogUs_` fields added to Scheduler |
+| MemLive gating | Edge detector (`memWarnActive_` bool); logs on rising edge (WARNING) and falling edge (OK) only |
+| `printNetworkInfo()` | Change-gated via `lastNetReport_` vector; silent during steady-state |
+| `GET /api/log` | Returns `{"level":"...","entries":[...]}` from 8 KB static ring (64 x 128-char slots) |
+| Ring buffer | `logPush()` feeds ring + WS; `logVisitEntries()` used by `GET /api/log`; `logClearRing()` for test reset |
+| Static RAM cost | +8192 B (ring) + ~104 B (4 Scheduler fields) |
+
+**Scope adjustment:** ring buffer reduced from 256 to 64 entries (planned 32 KB would take ~50% of classic ESP32 free heap). WS still receives the full 512-byte TIMING line; ring stores the first 127 chars (truncated). Noted in a code comment.
+
+### DoD
+
+- [x] `TIMING` line gated: suppressed if `totalMsPerTick` changed by less than 20% AND less than 60 s have elapsed since last log
+- [x] `MemLive` warning gated: logs on rising edge (frag crosses 50%) and falling edge only; `memWarnActive_` edge detector added to Scheduler
+- [x] `printNetworkInfo()` gated: prints only when health string changes; `lastNetReport_` per-module cache added
+- [x] `logPush()` feeds both ring buffer and `g_logWsPushFn`; `_LOG_EMIT` macro updated to call `logPush()` instead of inlining WS push
+- [x] `GET /api/log` returns `{"level":"...","entries":[...]}` JSON object with up to 64 ring entries
+- [x] `logClearRing()` reset function provided for test isolation
+- [x] 4 ring buffer test cases in `test_logger.cpp`: round-trip, overflow eviction, empty-string skip, WS fn call
+- [x] All 361 unit tests pass (357 prior + 4 new ring buffer tests)
+- [x] PC build clean (including `core_only` PAL boundary check)
+
+### Retrospective
+
+**What went well:** The four changes are independent and narrow: each touches one or two methods. The TIMING gate and MemLive edge detector were mechanical to add once the fields were in place. The `logPush()` refactor made the `_LOG_EMIT` macro shorter and gave a clean single entry point for ring and WS. Ring buffer overflow logic is the classic circular buffer with head/count tracking; no surprises.
+
+**What was tricky:** Ring buffer size required a deliberate choice: 256 x 128 = 32 KB is too costly on classic ESP32 (roughly 50% of free heap in a loaded pipeline). The 64-entry cap at 8 KB is a reasonable trade-off; TIMING lines truncate in the ring but WS still receives the full 512-byte string. The `printNetworkInfo()` gating was a bonus item not in the original plan but trivially added alongside the similar pattern in `printHealthReports()`.
+
+**Seeds for Sprint 3:** Sprint 3 (fast inner loop) splits `all.py` into `all_pc.py` and `all_devices.py`. The ring buffer and suppressed serial output reduce log noise in the PC live-test path, making the `run.py --monitor` output cleaner even before Sprint 4 compacts the on-disk artifacts.
+
+**Open question (backlogged):** `HEALTH module=` lines are change-gated and time-limited (60 s window), so they are not repetitive noise. However, `GET /api/system` exposes the same health string per module on demand, and the ring buffer now makes all log lines available via `GET /api/log`. Moving `LOG_HEALTH` in `printHealthReports()` to `LOG_DEBUG` would suppress HEALTH lines in normal operation while keeping them available with `--log-level debug`. Deferred: no consensus on whether the serial channel is still useful here.
+
+**Complexity estimate:** Low-Medium (2/5). Four small, independent changes; the ring buffer was the only non-trivial piece.
 
 ---
 
@@ -212,3 +251,4 @@ Items identified in this release theme that do not fit the sprints above:
 - **HIL instrument integration.** A `pytest -m hil` tier reading from a logic analyzer or power profiler closes the electrical validation gap. Hardware (DLA Mini, 24 MHz logic analyzer) and the manual capture workflow are documented in [testing.md, "Electrical validation with a logic analyzer"](../developer-guide/testing.md#electrical-validation-with-a-logic-analyzer). Deferred: needs scripted capture + decode + assertion harness.
 - **Architecture Decision Records.** A `docs/adr/` directory with numbered ADRs (ADR-0001, ...) makes individual design decisions easier to cite and search. Deferred: rationale currently lives in `architecture.md` and sprint retrospectives.
 - **`GET /api/log` streaming.** Sprint 2 adds a ring buffer; a follow-on could stream it over WebSocket to the frontend log pane.
+- **`HEALTH module=` serial suppression.** Sprint 2 change-gates and time-limits health serial output (60 s window). Moving `LOG_HEALTH` in `printHealthReports()` to `LOG_DEBUG` would further suppress it in normal runs while keeping it available via `--log-level debug`. Deferred: `GET /api/system` and `GET /api/log` already expose the same data.

@@ -84,6 +84,7 @@ nav:
   - Status:
     - Deploy Summary: status/deploy-summary.md
     - Unit Test Results: status/test-results.md
+    - Live Test Results: status/live-results.md
   - Developer Guide:
     - Architecture: developer-guide/architecture.md
     - Platform Abstraction Layer: developer-guide/pal.md

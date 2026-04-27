@@ -1,6 +1,6 @@
 {
-  "total": 357,
-  "passed": 357,
+  "total": 361,
+  "passed": 361,
   "failed": 0,
   "cases": [
     {"name": "ArtNetOutModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
@@ -138,6 +138,10 @@
     {"name": "Logger - g_logLevel gate: LOG_SETUP suppressed below Setup level", "suite": "", "status": "passed"},
     {"name": "Logger - WS push function receives stripped message", "suite": "", "status": "passed"},
     {"name": "Logger - WS push not called when fn is null", "suite": "", "status": "passed"},
+    {"name": "Logger ring - logPush stores entries in order", "suite": "", "status": "passed"},
+    {"name": "Logger ring - overflow evicts oldest entries", "suite": "", "status": "passed"},
+    {"name": "Logger ring - empty string is not stored", "suite": "", "status": "passed"},
+    {"name": "Logger ring - logPush calls WS push fn", "suite": "", "status": "passed"},
     {"name": "MemoryStats - filesystem stats are available", "suite": "", "status": "passed"},
     {"name": "MemoryStats - memory sanity checks", "suite": "", "status": "passed"},
     {"name": "MemoryStats - multiple snapshots are consistent", "suite": "", "status": "passed"},

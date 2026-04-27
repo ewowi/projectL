@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**357 total | 357 passed | 0 failed** — *2026-04-27 11:11*
+**361 total | 361 passed | 0 failed** — *2026-04-27 11:58*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 279 | actual module behavior: output, state, counts |
+| `behavioral` | 283 | actual module behavior: output, state, counts |
 | `integration` | 30 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -189,7 +189,7 @@
 
 ## Logger
 
-✅ **6/6 passed** — `test_logger.cpp`
+✅ **10/10 passed** — `test_logger.cpp`
 
 - ✅ `behavioral` Logger - logLevelFromString parses all levels
 - ✅ `behavioral` Logger - logLevelFromString rejects unknown string
@@ -197,6 +197,10 @@
 - ✅ `behavioral` Logger - g_logLevel gate: LOG_SETUP suppressed below Setup level
 - ✅ `behavioral` Logger - WS push function receives stripped message
 - ✅ `behavioral` Logger - WS push not called when fn is null
+- ✅ `behavioral` Logger ring - logPush stores entries in order
+- ✅ `behavioral` Logger ring - overflow evicts oldest entries
+- ✅ `behavioral` Logger ring - empty string is not stored
+- ✅ `behavioral` Logger ring - logPush calls WS push fn
 
 ## Memory and Filesystem
 
@@ -509,16 +513,16 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 230,505 |
-| base-pipeline-32x32 | resize-32h | 187,151 |
-| base-pipeline-speed | add-ripples | 218,004 |
-| base-pipeline-speed | speed-slow | 60,872 |
-| base-pipeline-speed | speed-default | 87,013 |
-| base-pipeline-speed | speed-fast | 170,195 |
-| base-pipeline | add-status | 2,010,000 |
-| base-pipeline | add-driver | 470,726 |
-| base-pipeline | add-ripples | 176,626 |
-| base-pipeline | set-speed | 219,193 |
-| two-layers | add-ripples | 58,498 |
-| two-layers | add-lines | 37,312 |
-| xmas-tree-3d | add-ripples | 31,019 |
+| base-pipeline-32x32 | add-ripples | 231,567 |
+| base-pipeline-32x32 | resize-32h | 189,266 |
+| base-pipeline-speed | add-ripples | 235,916 |
+| base-pipeline-speed | speed-slow | 242,169 |
+| base-pipeline-speed | speed-default | 242,461 |
+| base-pipeline-speed | speed-fast | 241,297 |
+| base-pipeline | add-status | 5,153,846 |
+| base-pipeline | add-driver | 917,808 |
+| base-pipeline | add-ripples | 241,297 |
+| base-pipeline | set-speed | 235,363 |
+| two-layers | add-ripples | 234,266 |
+| two-layers | add-lines | 208,723 |
+| xmas-tree-3d | add-ripples | 163,017 |

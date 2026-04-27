@@ -1,6 +1,7 @@
 #include "Scheduler.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -130,30 +131,43 @@ void Scheduler::tickPeriodic() {
     }
 
     // TIMING log line — only meaningful once at least one window has elapsed.
-    // _LOG_EMIT's internal 128-byte scratch buffer would truncate a long timing
-    // line, so we printf directly and push to WS separately.
+    // Gate: suppress if totalMsPerTick changed by < 20% AND < 60 s since last.
+    // _LOG_EMIT's 128-byte buffer would truncate; printf directly and logPush
+    // for ring+WS (ring truncates at 127 chars, WS gets the full line).
     if (tickCount > 0 && g_logLevel >= LogLevel::Health) {
-      float fps = static_cast<float>(tickCount);
-      float idleMs = fps > 0.0f ? 1000.0f / fps - totalMsPerTick : 0.0f;
-      if (idleMs < 0.0f) idleMs = 0.0f;
-      char buf[512];
-      size_t pos = (size_t)snprintf(buf, sizeof(buf), "TIMING");
-      for (Module* m : modules_) appendTimingEntry(buf, pos, sizeof(buf), m, true);
-      int n = snprintf(buf + pos, sizeof(buf) - pos, " total=%.2fms [idle]=%.2fms fps=%.0f", totalMsPerTick, idleMs, fps);
-      if (n > 0 && pos + (size_t)n < sizeof(buf)) buf[pos + n] = '\0';
-      printf("%s\n", buf);
-      if (g_logWsPushFn) g_logWsPushFn(buf);
+      float lastMs = lastTimingTotalMs_;
+      float change = (lastMs > 0.0f) ? fabsf(totalMsPerTick - lastMs) / lastMs : 1.0f;
+      bool timingChanged = (lastMs < 0.0f) || (change >= 0.20f);
+      bool timingSilent = (nowUs - lastTimingLogUs_ >= 60000000LL);
+      if (timingChanged || timingSilent) {
+        float fps = static_cast<float>(tickCount);
+        float idleMs = fps > 0.0f ? 1000.0f / fps - totalMsPerTick : 0.0f;
+        if (idleMs < 0.0f) idleMs = 0.0f;
+        char buf[512];
+        size_t pos = (size_t)snprintf(buf, sizeof(buf), "TIMING");
+        for (Module* m : modules_) appendTimingEntry(buf, pos, sizeof(buf), m, true);
+        int n = snprintf(buf + pos, sizeof(buf) - pos, " total=%.2fms [idle]=%.2fms fps=%.0f", totalMsPerTick, idleMs, fps);
+        if (n > 0 && pos + (size_t)n < sizeof(buf)) buf[pos + n] = '\0';
+        printf("%s\n", buf);
+        logPush(buf);
+        lastTimingTotalMs_ = totalMsPerTick;
+        lastTimingLogUs_ = nowUs;
+      }
     }
 
-    // Fragmentation warning.
+    // Fragmentation warning — log only on rising/falling edge of frag>50%.
     {
       uint32_t largestBlock = pal::max_alloc_bytes();
       uint32_t totalFree = pal::free_heap_bytes();
       uint32_t fragPct = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
-      if (fragPct > 50u) {
+      bool nowFragmented = fragPct > 50u;
+      if (nowFragmented && !memWarnActive_) {
         ++memWarnings_;
         LOG_HEALTH("[MemLive] WARNING frag=%u%% largest=%uB free=%uB last_module=%s\n", fragPct, largestBlock, totalFree, lastModule_ ? lastModule_ : "none");
+      } else if (!nowFragmented && memWarnActive_) {
+        LOG_HEALTH("[MemLive] OK frag=%u%% largest=%uB free=%uB\n", fragPct, largestBlock, totalFree);
       }
+      memWarnActive_ = nowFragmented;
     }
   }
   if (nowUs - last10sUs_ >= 10000000LL) {
@@ -245,11 +259,15 @@ void Scheduler::printTimings() const {
 }
 
 void Scheduler::printNetworkInfo() const {
+  if (lastNetReport_.size() != modules_.size()) lastNetReport_.assign(modules_.size(), "");
   for (size_t i = 0; i < modules_.size(); ++i) {
     Module* m = modules_[i];
     if (strcmp(m->category(), "network") != 0) continue;
     m->healthReport(healthScratch_, sizeof(healthScratch_));
-    if (healthScratch_[0] != '\0') printf("[NET] %s: %s\n", m->name(), healthScratch_);
+    if (healthScratch_[0] != '\0' && lastNetReport_[i] != healthScratch_) {
+      printf("[NET] %s: %s\n", m->name(), healthScratch_);
+      lastNetReport_[i] = healthScratch_;
+    }
   }
 }
 
