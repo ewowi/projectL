@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#live-test-results" class="md-skip">
+        <a href="#live-test-results-2026-04-27-1751" class="md-skip">
           Skip to content
         </a>
       
@@ -289,7 +289,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../deploy-summary/" class="md-tabs__link">
+        <a href="../" class="md-tabs__link">
           
   
   
@@ -2111,6 +2111,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../deploy-summary/" class="md-nav__link">
         
   
@@ -2176,24 +2204,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Live Test Results
-  
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="./" class="md-nav__link md-nav__link--active">
         
   
@@ -2210,47 +2220,6 @@
   
 
       </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Summary
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scenarios
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -3334,36 +3303,6 @@
     
   
   
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#summary" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Summary
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#scenarios" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Scenarios
-      
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
 </nav>
                   </div>
                 </div>
@@ -3382,192 +3321,123 @@
   
 
 
-<h1 id="live-test-results">Live Test Results<a class="headerlink" href="#live-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>13 tests | 13 passed | 0 failed</strong> — <em>2026-04-27 12:49</em></p>
-<p>Platform: PC (PC) (http://localhost:80) — version 1.5.0</p>
-<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
+<h1 id="live-test-results-2026-04-27-1751">Live Test Results — 2026-04-27 17:51<a class="headerlink" href="#live-test-results-2026-04-27-1751" title="Permanent link">&para;</a></h1>
+<p>✅ <strong>13/13 tests pass on all devices</strong></p>
 <table>
 <thead>
 <tr>
 <th>Test</th>
+<th>Description</th>
 <th>Level</th>
-<th>Result</th>
-<th>Checks</th>
+<th>PC</th>
+<th>MM-70BC</th>
+<th>MM-ESP32</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>test0</td>
+<td>Verify infrastructure modules (network, system status) are present; add any that are missing.</td>
 <td><code>format</code></td>
-<td>✅ PASS</td>
-<td>5/5</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>test1</td>
+<td>Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.</td>
 <td><code>integration</code></td>
-<td>✅ PASS</td>
-<td>17/17</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>test2</td>
+<td>Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.</td>
 <td><code>integration</code></td>
-<td>✅ PASS</td>
-<td>8/8</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>test3</td>
+<td>Change GridLayout depth then width and verify the pipeline resizes without crashing.</td>
 <td><code>behavioral</code></td>
-<td>✅ PASS</td>
-<td>10/10</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>test4</td>
+<td>Verify DeviceDiscoveryModule is running and has discovered at least one peer.</td>
 <td><code>integration</code></td>
-<td>✅ PASS</td>
-<td>3/3</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>test5</td>
+<td>Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx &gt; 0.</td>
 <td><code>integration</code></td>
-<td>✅ PASS</td>
-<td>10/10</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>test6</td>
+<td>GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).</td>
 <td><code>smoke</code></td>
-<td>✅ PASS</td>
-<td>4/4</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>test7</td>
+<td>Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick &gt; 0.</td>
 <td><code>behavioral</code></td>
-<td>✅ PASS</td>
-<td>22/22</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>scenario_base_pipeline_32x32</td>
+<td>Scenario replay: base-pipeline-32x32</td>
 <td><code>behavioral</code></td>
-<td>✅ PASS</td>
-<td>11/11</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>scenario_base_pipeline_speed</td>
+<td>Scenario replay: base-pipeline-speed</td>
 <td><code>behavioral</code></td>
-<td>✅ PASS</td>
-<td>12/12</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>scenario_base_pipeline</td>
+<td>Scenario replay: base-pipeline</td>
 <td><code>behavioral</code></td>
-<td>✅ PASS</td>
-<td>11/11</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>scenario_two_layers</td>
+<td>Scenario replay: two-layers</td>
 <td><code>behavioral</code></td>
-<td>✅ PASS</td>
-<td>11/11</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 <tr>
 <td>scenario_xmas_tree_3d</td>
+<td>Scenario replay: xmas-tree-3d</td>
 <td><code>behavioral</code></td>
-<td>✅ PASS</td>
-<td>9/9</td>
-</tr>
-</tbody>
-</table>
-<h2 id="scenarios">Scenarios<a class="headerlink" href="#scenarios" title="Permanent link">&para;</a></h2>
-<p>Scenarios are replayed via REST against a live server. Steps marked <code>measure</code> wait 1+ s for the scheduler window and collect fps and heap from the API.</p>
-<blockquote>
-<p>On PC, fps and heap show as <code>n/a</code> (sub-µs per tick, below float precision; <code>pal::free_heap_kb()</code> returns 0). Meaningful numbers come from ESP32 runs.</p>
-</blockquote>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Step</th>
-<th>fps</th>
-<th>heap free (KB)</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>base-pipeline-32x32</td>
-<td>add-ripples</td>
-<td>128717</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline-32x32</td>
-<td>resize-32h</td>
-<td>177999</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline-speed</td>
-<td>add-ripples</td>
-<td>140233</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline-speed</td>
-<td>speed-slow</td>
-<td>140252</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline-speed</td>
-<td>speed-default</td>
-<td>139782</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline-speed</td>
-<td>speed-fast</td>
-<td>141303</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline</td>
-<td>add-status</td>
-<td>897666</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline</td>
-<td>add-driver</td>
-<td>517598</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline</td>
-<td>add-ripples</td>
-<td>136705</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>base-pipeline</td>
-<td>set-speed</td>
-<td>139043</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>two-layers</td>
-<td>add-ripples</td>
-<td>178190</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>two-layers</td>
-<td>add-lines</td>
-<td>132013</td>
-<td>n/a</td>
-</tr>
-<tr>
-<td>xmas-tree-3d</td>
-<td>add-ripples</td>
-<td>174611</td>
-<td>n/a</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
 </tr>
 </tbody>
 </table>
