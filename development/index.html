@@ -4192,6 +4192,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> serial logging is no longer the primary observability path (see item above).
   <em>Scheduled:</em> <a href="release-06/#sprint-2">Release 6 Sprint 2</a> (256-entry ring buffer + <code>GET /api/log</code>).</p>
 </li>
+<li>
+<p><strong>Extract <code>StatefulModule</code> inline PAL calls to a <code>.cpp</code> file.</strong> <code>runSetup()</code> and <code>runLoop()</code> are defined inline in <code>StatefulModule.h</code> and call <code>pal::micros()</code> and <code>pal::free_heap_bytes()</code>. Moving them to <code>StatefulModule.cpp</code> would remove the direct <code>pal/Pal.h</code> include from the header, making <code>StatefulModule.h</code>, <code>TypeRegistry.h</code>, <code>ProducerModule.h</code>, <code>ConsumerModule.h</code>, and <code>ModuleManager.h</code> all PAL-free. The <code>core_only</code> boundary check target would then verify all five. Identified and documented in <a href="release-06/#sprint-1">Release 6 Sprint 1</a>.
+  <em>When:</em> a sprint focuses on PAL boundary hardening or module system refactoring.</p>
+</li>
 </ul>
 <hr />
 <h3 id="project-identity">Project identity<a class="headerlink" href="#project-identity" title="Permanent link">&para;</a></h3>

@@ -3003,6 +3003,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DoD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3639,6 +3672,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DoD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3999,6 +4065,60 @@
 </tbody>
 </table>
 <p><strong>Definition of done:</strong> <code>uv sync</code> + <code>pre-commit install</code> is the complete setup for a new contributor; <code>pre-commit run --all-files</code> exits clean on a fresh clone; <code>cmake --build core_only</code> passes in CI; pre-commit blocks a deliberately malformed commit.</p>
+<h3 id="result">Result<a class="headerlink" href="#result" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>357/357 passing (unchanged)</td>
+</tr>
+<tr>
+<td><code>pre-commit run --all-files</code></td>
+<td>Passed (2 ruff auto-fixes applied; 1 ambiguous variable name fixed manually)</td>
+</tr>
+<tr>
+<td><code>core_only</code> PAL boundary check</td>
+<td>Passes: Module.h, Timing.h, Logger.h, KvStore.h, Coord3D.h, BuildInfo.h verified PAL-free</td>
+</tr>
+<tr>
+<td>uv.lock</td>
+<td>Generated; pins 11 packages (ruff, pre-commit, and transitive deps)</td>
+</tr>
+<tr>
+<td>CI lint job</td>
+<td>Replaced two <code>pip install</code> calls with <code>uv sync --extra dev</code> + <code>uv run pre-commit run --all-files</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>PAL violation discovered and fixed:</strong> <code>Timing.h</code> included <code>pal/Pal.h</code> solely to provide the now-removed <code>timeMicros()</code> wrapper. Removing it propagated cleanliness to <code>StatefulModule.h</code>, which was then found to have its own direct <code>pal::</code> calls (<code>runSetup</code>/<code>runLoop</code> inline bodies). An explicit <code>#include "pal/Pal.h"</code> was added to <code>StatefulModule.h</code> to make the dependency visible; extraction to a <code>.cpp</code> file is backlogged.</p>
+<p><strong>Documented violations (backlogged):</strong>
+- <code>StatefulModule.h</code> and its dependents (TypeRegistry.h, ProducerModule.h, ConsumerModule.h, ModuleManager.h): <code>pal::micros()</code> / <code>pal::free_heap_bytes()</code> called inline in <code>runSetup()</code>/<code>runLoop()</code>.
+- <code>Scheduler.h/cpp</code>: <code>pal/MemoryStats.h</code> for the <code>MemoryStats</code> member field; <code>pal/Pal.h</code> for timing and semaphore calls.
+- <code>PhysMap.h</code>: <code>pal/Pal.h</code> for <code>pal::psram_malloc()</code>/<code>pal::psram_free()</code>.
+- <code>ModuleManager.cpp</code>: <code>pal/Pal.h</code> and <code>pal/FileSystem.h</code> for state persistence.</p>
+<h3 id="dod">DoD<a class="headerlink" href="#dod" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] <code>uv sync --extra dev</code> installs ruff, pre-commit, and all transitive dependencies from <code>uv.lock</code></li>
+<li>[x] <code>uv run pre-commit install</code> wires clang-format + ruff into the local git hook</li>
+<li>[x] <code>uv run pre-commit run --all-files</code> exits clean</li>
+<li>[x] <code>core_only</code> CMake OBJECT target compiles 6 PAL-free core headers with error-triggering stubs in place of real PAL headers</li>
+<li>[x] <code>cmake --build deploy/build/pc</code> includes <code>core_only</code> and passes</li>
+<li>[x] CI lint job uses <code>uv sync</code> + <code>uv run pre-commit run --all-files</code> (no bare <code>pip install ruff</code>)</li>
+<li>[x] CI docs job uses <code>uv sync --extra docs</code> + <code>uv run mkdocs build</code></li>
+<li>[x] CLAUDE.md documents <code>uv sync --extra dev</code> + <code>uv run pre-commit install</code> as canonical setup</li>
+<li>[x] <code>timeMicros()</code> removed from <code>Timing.h</code>; all 9 callers migrated to <code>pal::micros()</code> directly</li>
+</ul>
+<h3 id="retrospective">Retrospective<a class="headerlink" href="#retrospective" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong> The uv and pre-commit plumbing was straightforward — <code>pyproject.toml</code> extension, lockfile generation, and CI wiring all landed without surprises. Running <code>pre-commit run --all-files</code> across the tree in one shot flushed all latent clang-format and ruff violations cleanly; subsequent commits will stay clean automatically. The stub-based <code>core_only</code> approach (error-triggering headers in <code>tests/pal_stubs/</code>) is simple and self-documenting.</p>
+<p><strong>What was tricky:</strong> The <code>src/core/</code> PAL boundary was less clean than expected. <code>Timing.h</code> was the root cause — removing <code>timeMicros()</code> immediately exposed that <code>StatefulModule.h</code> had its own hidden <code>pal::</code> calls reachable only via the transitive include chain. Making the dependency explicit in <code>StatefulModule.h</code> is the right intermediate step: the violation is now visible rather than hidden. The genuinely clean set ended up smaller than planned (6 headers, not the hoped-for 10+).</p>
+<p><strong>Seeds for Sprint 2:</strong> Sprint 2 (serial output discipline) can now rely on clang-format and ruff running on every C++ commit via pre-commit. The <code>core_only</code> build will catch any accidental PAL include introduced into <code>Scheduler.cpp</code> during the TIMING gating work. The backlogged <code>StatefulModule.h</code> extraction (moving <code>runSetup</code>/<code>runLoop</code> to a <code>.cpp</code>) would expand the boundary-checked set significantly when a later sprint picks it up.</p>
+<p><strong>Complexity estimate:</strong> Medium (3/5). Tooling plumbing was easy; the PAL violation trace required careful dependency graph analysis before writing a line of code.</p>
 <hr />
 <h2 id="sprint-2">Sprint 2 — Serial Output Discipline<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
 <blockquote>
