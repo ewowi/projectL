@@ -18,7 +18,7 @@
         <link rel="prev" href="../release-04/">
       
       
-        <link rel="next" href="../moonlight-scope/">
+        <link rel="next" href="../release-06/">
       
       
         
@@ -29,7 +29,7 @@
     
     
       
-        <title>Release 5 — OTA, Platform Reach, Library - projectMM</title>
+        <title>Release 5 — Virtual/Physical Layer Architecture - projectMM</title>
       
     
     
@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#release-5-virtualphysical-layer-architecture" class="md-skip">
+        <a href="#release-5-virtualphysical-pipeline-observability-and-agentic-testing" class="md-skip">
           Skip to content
         </a>
       
@@ -114,7 +114,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Release 5 — OTA, Platform Reach, Library
+              Release 5 — Virtual/Physical Layer Architecture
             
           </span>
         </div>
@@ -2837,7 +2837,7 @@
   <span class="md-ellipsis">
     
   
-    Release 5 — OTA, Platform Reach, Library
+    Release 5 — Virtual/Physical Layer Architecture
   
 
     
@@ -2855,7 +2855,7 @@
   <span class="md-ellipsis">
     
   
-    Release 5 — OTA, Platform Reach, Library
+    Release 5 — Virtual/Physical Layer Architecture
   
 
     
@@ -3977,6 +3977,62 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../release-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 — Deploy Pipeline Hardening and Agentic Harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 7 — Firmware Delivery, New Platforms, and Developer Tooling
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -3994,10 +4050,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
         
           
-          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
             
   
   
@@ -4015,8 +4071,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5421,9 +5477,9 @@
   
 
 
-<h1 id="release-5-virtualphysical-layer-architecture">Release 5 — Virtual/Physical Layer Architecture<a class="headerlink" href="#release-5-virtualphysical-layer-architecture" title="Permanent link">&para;</a></h1>
+<h1 id="release-5-virtualphysical-pipeline-observability-and-agentic-testing">Release 5 — Virtual/Physical Pipeline, Observability, and Agentic Testing<a class="headerlink" href="#release-5-virtualphysical-pipeline-observability-and-agentic-testing" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Theme:</strong> Release 5 rebuilds the pixel pipeline around a clean Virtual/Physical layer split inspired by MoonLight. Effects render into a virtual coordinate space; layouts own the mapping to arbitrary physical arrangements (rings, wheels, multi-strip installations). This enables non-rectangular fixtures to preview correctly, supports 1:0 / 1:1 / 1:N pixel mappings, and lays the foundation for virtual-space modifiers (mirror, rotate, …).</p>
+<p><strong>Theme:</strong> Release 5 rebuilds the pixel pipeline around a clean Virtual/Physical layer split, adds a full observability stack (memory, timing, crash indicators), and closes the agentic feedback loop with a live test suite and scenario benchmarking system. It grew significantly beyond the original six-sprint plan as the observability and testing work proved foundational.</p>
 </blockquote>
 <hr />
 <h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
@@ -5477,14 +5533,14 @@
 <tbody>
 <tr>
 <td>Preview system is fragile; snapshot() scan order determines output</td>
-<td>Sprint 1 (PreviewModule stopgap — rectangular only)</td>
+<td>Sprint 1 (PreviewModule)</td>
 </tr>
 <tr>
-<td>Effects and drivers share one rectangular buffer; no way to express non-rectangular fixtures</td>
+<td>Effects and drivers share one rectangular buffer; non-rectangular fixtures impossible</td>
 <td>Sprint 2 (Virtual/Physical split + PhysMap)</td>
 </tr>
 <tr>
-<td>PhysMap is owned by <code>DriverLayer</code>; modifiers, multi-layout, and per-layer blending have no clean home</td>
+<td>No clean home for modifiers, multi-layout, and per-layer blending</td>
 <td>Sprint 3 (Layers + modifiers + mapping pipeline)</td>
 </tr>
 <tr>
@@ -5492,12 +5548,28 @@
 <td>Sprint 4 (Non-rectangular layouts + 3D preview)</td>
 </tr>
 <tr>
-<td>Cannot compose an installation from multiple independent strips under one driver</td>
-<td>Sprint 5 (Multi-layout installation demo — largely absorbed by Sprint 3; remaining scope is end-to-end validation)</td>
+<td>Multi-strip installation has no validated end-to-end path</td>
+<td>Sprint 5 (Multi-layout demo)</td>
 </tr>
 <tr>
-<td>Need a library of concrete modifiers beyond the reference ones in Sprint 3</td>
-<td>Sprint 6 (Modifier library: rotate/angle, checkerboard, scroll, tile)</td>
+<td>Only a reference modifier; production library needed</td>
+<td>Sprint 6 (Modifier library: Rotate, Scroll, Tile)</td>
+</tr>
+<tr>
+<td>UI friction and 5 PSRAM crashes in production</td>
+<td>Sprint 7 (UI/UX polish + PSRAM hardening)</td>
+</tr>
+<tr>
+<td>No visibility into memory or timing until a crash</td>
+<td>Sprint 8 (Observability: MemBoot, MemLive, CPU accounting)</td>
+</tr>
+<tr>
+<td>EffectsLayer allocates one buffer per source; hotpath not profiled</td>
+<td>Sprint 9 (Hotpath + memory optimisations)</td>
+</tr>
+<tr>
+<td>No automated regression signal for pipeline performance</td>
+<td>Sprint 10 (Scenario benchmarking + live test suite)</td>
 </tr>
 </tbody>
 </table>
@@ -5516,7 +5588,7 @@
 <tbody>
 <tr>
 <td><a href="#sprint-1">Sprint 1</a></td>
-<td>PreviewModule stopgap: dedicated module owns WebSocket pixel preview (rectangular layouts only)</td>
+<td>PreviewModule: dedicated module owns WebSocket pixel preview (rectangular layouts only)</td>
 </tr>
 <tr>
 <td><a href="#sprint-2">Sprint 2</a></td>
@@ -5524,7 +5596,7 @@
 </tr>
 <tr>
 <td><a href="#sprint-3">Sprint 3</a></td>
-<td>Layers + modifiers + mapping pipeline: per-layer buffers, <code>ModifierModule</code> (shrink/expand/mask), <code>MappingModule</code> (per-layer tables + blend), multi-layout bounding area</td>
+<td>Layers + modifiers + mapping pipeline: per-layer buffers, ModifierModule, multi-layout bounding area</td>
 </tr>
 <tr>
 <td><a href="#sprint-4">Sprint 4</a></td>
@@ -5532,27 +5604,27 @@
 </tr>
 <tr>
 <td><a href="#sprint-5">Sprint 5</a></td>
-<td>Multi-layout installation demo — end-to-end validation of a ring + grid fixture</td>
+<td>Multi-layout installation demo: end-to-end validation</td>
 </tr>
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
-<td>Modifier library: <code>RotateModifier</code> (2D, static/dynamic), <code>ScrollModifier</code> <code>isStatic()</code> fix; <code>TileModifier</code> deferred</td>
+<td>Modifier library: RotateModifier, ScrollModifier fix, TileModifier deferred</td>
 </tr>
 <tr>
 <td><a href="#sprint-7">Sprint 7</a></td>
-<td>UI/UX polish, platform hardening, module reorder persistence, frontend split; PSRAM crash hardening (5 production crashes fixed); PreviewModule cleanup; heap+PSRAM display</td>
+<td>UI/UX polish, platform hardening, module reorder, PSRAM crash hardening (5 crashes fixed)</td>
 </tr>
 <tr>
 <td><a href="#sprint-8">Sprint 8</a></td>
-<td>Memory and time observability: boot balance sheet, live fragmentation monitoring, per-second CPU accounting with hierarchy, REST/WS exposure</td>
+<td>Memory and time observability: MemBoot balance sheet, MemLive fragmentation, CPU accounting</td>
 </tr>
 <tr>
 <td><a href="#sprint-9">Sprint 9</a></td>
-<td>Hotpath and memory optimisations: single virtual buffer per EffectsLayer, core library domain audit, <code>TileModifier</code>, PreviewModule wiring API</td>
+<td>Hotpath and memory optimisations: single virtual buffer, TileModifier, PreviewModule wiring API</td>
 </tr>
 <tr>
 <td><a href="#sprint-10">Sprint 10</a></td>
-<td>Scenario benchmarking: declarative pipeline scenarios shared by unit tests and live tests; memory and timing measured after each step; stress variants stress-test scalability</td>
+<td>Scenario benchmarking: declarative JSON pipelines shared by unit tests and live suite; fps + heap per step</td>
 </tr>
 </tbody>
 </table>
@@ -7742,25 +7814,23 @@ All 80 checks green on MM-ESP32 (esp32dev) and MM-70BC (ESP32-S3). PC: 77/77.</p
 </tbody>
 </table>
 <h2 id="release-5-backlog">Release 5 Backlog<a class="headerlink" href="#release-5-backlog" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>All items below have been promoted to the <a href="../#backlog">cross-release backlog</a> as part of the Release 6 preparation. They are preserved here for historical reference.</p>
+</blockquote>
 <ul>
-<li><strong>3D previewer camera presets.</strong> Sprint 3 delivers orbit + zoom; presets per fixture type (top-down for rings, side-on for matrix walls) would be a nice-to-have. Pick up after Sprint 3 if user feedback demands it.</li>
-<li><strong>Per-module WebGL preview pane.</strong> Miniature canvas per module card. Deferred from old Sprint 3; revisit alongside the frontend work in Sprint 3 of this plan.</li>
-<li><strong>Modifier: palette remapping.</strong> Map virtual RGB through a palette LUT before driving physical pixels. Natural companion to Sprint 5 modifiers; backlogged to keep Sprint 5 small.</li>
-<li><strong>Non-rectangular modifiers.</strong> <code>FoldModifier</code>, arbitrary permutation via LUT — pick up once the modifier library is mature. (<code>TileModifier</code> is in Sprint 9 scope.)</li>
-<li><strong>Performance telemetry for PhysMap projection.</strong> Once PPA enters the picture (Release 6), measure the projection loop's share of frame time and decide whether to accelerate it too.</li>
-<li><strong>FastLED-MM worked example.</strong> Full step-by-step walkthrough in <code>library.md</code> showing how to build a FastLED consumer from scratch. Pick up when a second library consumer exists to generalise from.</li>
-<li>
-<p><strong>Timing baseline regression file.</strong> <code>tests/timing_baseline.json</code> stores expected ms-per-tick per module; <code>--count N</code> fails if any module deviates &gt; 20%. Useful once timing is stable post-Sprint 9. (Deferred from Sprint 8 Part E.)</p>
-</li>
-<li>
-<p><strong>ESP32 hardware-in-the-loop live test.</strong> Flash device, monitor serial for N seconds, assert no <code>[LiveTest] FAIL</code> lines appear. Requires device management in CI. (Deferred from Sprint 8 Part E.)</p>
-</li>
-<li>
-<p><strong>Persistent crash log in RTC RAM.</strong> Store the last 16 log events (ring buffer, fixed-size entries) in <code>RTC_NOINIT_ATTR</code> memory. On boot, check a magic byte and dump the ring to serial before clearing it. Survives soft reset (WDT, <code>esp_restart()</code>), giving visibility into the final log lines before a crash without requiring a serial monitor to be open at that moment. Pair with a <code>GET /api/crashlog</code> endpoint to read it remotely if the device recovers. (Deferred from Sprint 8 — the leading-indicator logging in Part A fills the gap for monitored sessions.)</p>
-</li>
-<li>
-<p><strong>ESP32 panic handler hook.</strong> Register <code>esp_register_shutdown_handler()</code> to write the last known module name (<code>Scheduler::lastModule_</code>), heap state, and fragmentation percentage into the RTC ring buffer immediately before the reset. Requires the RTC ring buffer above. (Deferred from Sprint 8.)</p>
-</li>
+<li><strong>3D previewer camera presets.</strong> Presets per fixture type (top-down for rings, side-on for matrix walls).</li>
+<li><strong>Per-module WebGL preview pane.</strong> Miniature canvas per module card.</li>
+<li><strong>Modifier: palette remapping.</strong> Map virtual RGB through a palette LUT before driving physical pixels.</li>
+<li><strong>Non-rectangular modifiers.</strong> <code>FoldModifier</code>, arbitrary permutation via LUT.</li>
+<li><strong>Performance telemetry for PhysMap projection.</strong> Measure the projection loop's share of frame time before PPA acceleration.</li>
+<li><strong>FastLED-MM worked example.</strong> Full step-by-step walkthrough in <code>library.md</code>.</li>
+<li><strong>Timing baseline regression file.</strong> <code>tests/timing_baseline.json</code> with <code>--count N</code> deviation check. (Deferred from Sprint 8 Part E.)</li>
+<li><strong>ESP32 hardware-in-the-loop live test in CI.</strong> (Deferred from Sprint 8 Part E.)</li>
+<li><strong>Persistent crash log in RTC RAM.</strong> <code>RTC_NOINIT_ATTR</code> ring buffer + <code>GET /api/crashlog</code>. (Deferred from Sprint 8.)</li>
+<li><strong>ESP32 panic handler hook.</strong> Write last module name, heap state, fragmentation to RTC buffer before reset. (Deferred from Sprint 8.)</li>
+<li><strong>Scenario <code>"extends"</code> inheritance.</strong> Eliminate copy-paste of base pipeline steps across scenario files. (Deferred from Sprint 10.)</li>
+<li><strong>Scenario baseline from ESP32.</strong> First hardware run of <code>deploy/scenario.py --update-baseline</code>. (Deferred from Sprint 10.)</li>
+<li><strong>Table control type.</strong> <code>"table"</code> control in frontend + <code>StatefulModule</code>. (Deferred from original Release 5 scope.)</li>
 </ul>
 
 

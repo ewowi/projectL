@@ -2935,6 +2935,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#scenarios-and-benchmarking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenarios and benchmarking
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#observability" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3107,7 +3118,63 @@
   <span class="md-ellipsis">
     
   
-    Release 5 — OTA, Platform Reach, Library
+    Release 5 — Virtual/Physical Layer Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 6 — Deploy Pipeline Hardening and Agentic Harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="release-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 7 — Firmware Delivery, New Platforms, and Developer Tooling
   
 
     
@@ -3144,10 +3211,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
         
           
-          <label class="md-nav__link" for="__nav_6_7" id="__nav_6_7_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
             
   
   
@@ -3165,8 +3232,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3664,6 +3731,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#scenarios-and-benchmarking" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenarios and benchmarking
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#observability" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3844,7 +3922,19 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 </tr>
 <tr>
 <td><a href="release-05/">Release 5</a></td>
-<td>OTA, Platform Reach, and Library Packaging</td>
+<td>Virtual/Physical Layer Architecture</td>
+<td>Complete</td>
+<td><a href="https://github.com/ewowi/projectMM/releases/tag/v1.5.0">v1.5.0</a></td>
+</tr>
+<tr>
+<td><a href="release-06/">Release 6</a></td>
+<td>Deploy Pipeline Hardening and Agentic Harness</td>
+<td>Planned</td>
+<td>—</td>
+</tr>
+<tr>
+<td><a href="release-07/">Release 7</a></td>
+<td>Firmware Delivery, New Platforms, and Developer Tooling</td>
 <td>Planned</td>
 <td>—</td>
 </tr>
@@ -3964,6 +4054,14 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> WS2812Driver is picked up.</p>
 </li>
 <li>
+<p><strong>ESP32 hardware-in-the-loop live test in CI.</strong> Flash device, monitor serial for N seconds, assert no <code>[LiveTest] FAIL</code> lines appear. Requires device management in CI. (Deferred from Sprint 8 Part E.)
+  <em>When:</em> a self-hosted CI runner with a USB-connected board is available.</p>
+</li>
+<li>
+<p><strong>Persistent crash log in RTC RAM.</strong> Store the last 16 log events in <code>RTC_NOINIT_ATTR</code> memory; on boot, dump to serial and expose via <code>GET /api/crashlog</code>. Pair with an ESP32 panic handler hook that writes the last known module name, heap state, and fragmentation before reset. (Deferred from Sprint 8.)
+  <em>When:</em> a production device crashes without a serial monitor attached.</p>
+</li>
+<li>
 <p><strong>ESP32 CI build: WiFiUDP.h not found.</strong> The ESP32 CI job fails with <code>WiFiUDP.h: No such file or directory</code> on core files (ModuleManager.cpp etc.). Multiple fixes attempted: <code>lib_deps = WiFi</code> in platformio.ini, moving <code>#include &lt;WiFiUDP.h&gt;</code> from the global ARDUINO block to the UDP implementation section in Pal.h. Neither resolved it. Root cause likely involves how PlatformIO's library scanner resolves transitive includes from project headers vs. library headers.
   <em>When:</em> someone can reproduce the failure locally with PlatformIO and trace the exact scanner path.</p>
 </li>
@@ -3977,7 +4075,8 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 </li>
 <li>
 <p><strong>Multi-board CI test rig.</strong> USB hub (16 ports) with classic, S3, P4 boards. <code>deploy/all.py</code> already supports multi-device runs; CI hardware rig requires a self-hosted runner. See <a href="../developer-guide/deploy/#ci">deploy.md</a>.
-  <em>When:</em> USB hub assembled and at least two board variants available.</p>
+  <em>When:</em> USB hub assembled and at least two board variants available.
+  <em>Scheduled (software side):</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> covers parallel flash + test and <code>devicelist.json</code> group/pool fields. Self-hosted CI runner remains deferred.</p>
 </li>
 <li>
 <p><strong>ESP32-S3 N16R8 board support.</strong> New <code>[env:esp32s3_n16r8]</code> PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
@@ -3985,11 +4084,13 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 </li>
 <li>
 <p><strong>Board farm port management.</strong> <code>deploy/devicelist.py</code> enumerates boards by USB serial port → <code>deploy/devicelist.json</code>; all deploy scripts select by any field (<code>-env</code>, <code>-ip</code>, <code>-device_name</code>, etc.).
-  <em>When:</em> second board added to the farm.</p>
+  <em>When:</em> second board added to the farm.
+  <em>Scheduled:</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> extends <code>devicelist.json</code> with <code>group</code> and <code>pool</code> fields.</p>
 </li>
 <li>
 <p><strong><code>devicelist.py</code> port-change merging.</strong> When a known device (identified by <code>device_name</code> from the hello line) reappears on a different USB port, the script currently creates a duplicate bare entry instead of updating the port on the existing rich entry. Should merge by <code>device_name</code> and update <code>port</code> and <code>last_seen</code> in place.
-  <em>When:</em> devices are regularly moved between USB ports or machines.</p>
+  <em>When:</em> devices are regularly moved between USB ports or machines.
+  <em>Scheduled:</em> <a href="release-06/#sprint-6">Release 6 Sprint 6</a> (<code>devicelist.py --merge-ports</code> command).</p>
 </li>
 <li>
 <p><strong>ESP-IDF vs Arduino framework.</strong> Affects FastLED compatibility. See <a href="../developer-guide/architecture/#esp-idf-vs-arduino-framework">implementation.md</a>.
@@ -4023,12 +4124,52 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> browser automation harness is in place.</p>
 </li>
 <li>
+<p><strong>3D previewer camera presets.</strong> Presets per fixture type (top-down for rings, side-on for matrix walls). Pick up after the 3D preview is proven with real users.
+  <em>When:</em> user feedback identifies preset positions as a usability gap.</p>
+</li>
+<li>
+<p><strong>Per-module WebGL preview pane.</strong> Miniature canvas per module card showing that module's pixel output.
+  <em>When:</em> frontend is refactored or split into components.</p>
+</li>
+<li>
+<p><strong>Modifier: palette remapping.</strong> Map virtual RGB through a palette LUT before driving physical pixels.
+  <em>When:</em> modifier library is mature and an artist use case drives the requirement.</p>
+</li>
+<li>
+<p><strong>Non-rectangular modifiers.</strong> <code>FoldModifier</code>, arbitrary permutation via LUT.
+  <em>When:</em> the modifier library has at least 6 shipping modifiers and a concrete use case exists.</p>
+</li>
+<li>
+<p><strong>Table control type.</strong> <code>"table"</code> control in frontend + <code>addControl(char*, size_t, …, "table")</code> in <code>StatefulModule</code>; migrate <code>TasksModule</code>, <code>FileManagerModule</code>, <code>DeviceDiscoveryModule</code> to use it.
+  <em>When:</em> a sprint is dedicated to frontend / control type work.</p>
+</li>
+<li>
 <p><strong>CMake auto-rebuild of frontend bundle</strong> — <code>frontend_bundle.h</code> as a proper CMake <code>DEPENDS</code> target.
   <em>When:</em> frontend edits become frequent enough that manual rebuilds are friction.</p>
 </li>
 <li>
 <p><strong>Frontend source maps</strong> — <code>DEBUG_FRONTEND</code> CMake option embeds original JS for readable DevTools traces.
   <em>When:</em> debugging the frontend is recurring friction.</p>
+</li>
+</ul>
+<hr />
+<h3 id="scenarios-and-benchmarking">Scenarios and benchmarking<a class="headerlink" href="#scenarios-and-benchmarking" title="Permanent link">&para;</a></h3>
+<ul>
+<li>
+<p><strong>Scenario <code>"extends"</code> inheritance.</strong> Resolve <code>"extends"</code> recursively before executing steps to eliminate copy-paste of base pipeline steps in every variant. Straightforward to implement.
+  <em>When:</em> scenario file count grows or copy-paste becomes maintenance friction.</p>
+</li>
+<li>
+<p><strong>Scenario baseline populated from ESP32.</strong> Run <code>deploy/scenario.py --update-baseline</code> against a real device to populate <code>deploy/test/scenario-baseline.json</code> with heap and timing numbers. Wire <code>--compare-baseline</code> check into <code>deploy/all.py</code> afterward.
+  <em>When:</em> MM-C1BC or MM-70BC can run all scenarios end-to-end without crashing.</p>
+</li>
+<li>
+<p><strong>Timing baseline regression file.</strong> <code>tests/timing_baseline.json</code> stores expected ms-per-tick per module; <code>--count N</code> fails if any module deviates more than 20%. Useful once timing is stable post-Sprint 9.
+  <em>When:</em> timing is stable and a sprint is dedicated to regression hardening. (Deferred from Sprint 8 Part E.)</p>
+</li>
+<li>
+<p><strong>Live scenario fps metric from Scheduler window.</strong> The <code>_collect_scenario_metrics()</code> PC fps is always <code>n/a</code> (sub-µs pipeline, below float precision). Replace per-module <code>ms_per_tick</code> sum with the <code>system_fps</code> field from <code>/api/system</code> for a meaningful PC number.
+  <em>When:</em> scenario reporting quality matters to end users.</p>
 </li>
 </ul>
 <hr />
@@ -4043,11 +4184,13 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 </li>
 <li>
 <p><strong>Remove periodic serial logging; verify REST captures everything.</strong> Serial logs currently contain periodic background writes (module state, health snapshots). Now that <code>deploy/run.py</code> captures device state via <code>GET /api/system</code> and live tests assert on REST responses, the periodic serial writes are redundant and add noise. Audit what is still only visible via serial and migrate it to REST-accessible state before removing the periodic writes.
-  <em>When:</em> a sprint adds REST endpoints or logging improvements.</p>
+  <em>When:</em> a sprint adds REST endpoints or logging improvements.
+  <em>Scheduled:</em> <a href="release-06/#sprint-2">Release 6 Sprint 2</a> (TIMING gating, MemLive once-on-crossing, <code>[INFO]</code> heartbeat removal).</p>
 </li>
 <li>
 <p><strong>Revisit the runtime logging system.</strong> The current approach writes info-level entries periodically in the hot path, which inflates <code>loop()</code> timing measurements. Design a log system that: (a) writes nothing in <code>loop()</code> by default, (b) buffers log entries in a ring buffer drained by a background task or on REST request, (c) exposes entries via <code>GET /api/log</code>. Structured entries (timestamp, module id, level, message) enable dashboard display and post-run analysis.
-  <em>When:</em> serial logging is no longer the primary observability path (see item above).</p>
+  <em>When:</em> serial logging is no longer the primary observability path (see item above).
+  <em>Scheduled:</em> <a href="release-06/#sprint-2">Release 6 Sprint 2</a> (256-entry ring buffer + <code>GET /api/log</code>).</p>
 </li>
 </ul>
 <hr />
