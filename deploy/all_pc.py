@@ -7,6 +7,7 @@ Runs the PC pipeline without touching hardware:
   1. deploy/build.py -target pc
   2. deploy/unittest.py
   3. deploy/livetest.py -type pc
+  4. deploy/summarise.py
 
 Completes in under 60 s on a warm build. Used in CI and for local
 development iteration without hardware attached.
@@ -44,6 +45,7 @@ def main():
     step("build pc", py + ["deploy/build.py", "-target", "pc"])
     step("unittest", py + ["deploy/unittest.py"])
     step("livetest pc", py + ["deploy/livetest.py", "-type", "pc"])
+    step("summarise", py + ["deploy/summarise.py"])
 
     print(file=sys.stderr)
     print("══════════════════════════════════════════════", file=sys.stderr)

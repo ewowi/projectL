@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "projectmm-deploy": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--extra", "mcp", "deploy/mcp_server.py"]
+    }
+  }
+}

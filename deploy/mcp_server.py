@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""deploy/mcp_server.py — MCP server for the projectMM deploy pipeline.
+
+Exposes build, flash, test, and status tools so an AI agent (e.g. Claude
+Code) can trigger firmware operations and read results without leaving the
+conversation.
+
+Usage:
+  uv run --extra mcp deploy/mcp_server.py   # start the server (stdio transport)
+
+See .mcp.json at the project root for the Claude Code configuration.
+Requires: uv sync --extra mcp  (or uv run --extra mcp handles it automatically)
+
+Tools exposed:
+  run_all_pc       PC pipeline: build + unit tests + live tests + status docs
+  run_all_devices  Full hardware pipeline: build + flash + live tests + status docs
+  run_build        Build firmware for a single PlatformIO env or the PC target
+  run_flash        Flash pre-built firmware to matching ESP32 devices
+  run_livetest     Run live REST tests against devices
+  run_summarise    Regenerate docs/status/*.md; return index.md
+  read_status      Read current docs/status/index.md without running anything
+  list_devices     List devices from deploy/devicelist.json
+"""
+import sys
+
+sys.dont_write_bytecode = True
+
+import json
+import subprocess
+from pathlib import Path
+
+from mcp.server.fastmcp import FastMCP
+
+PROJECT_ROOT = Path(__file__).parent.parent
+
+mcp = FastMCP("projectMM Deploy")
+
+
+def _run(cmd: list[str]) -> str:
+    """Run a command from the project root; return combined stdout+stderr."""
+    result = subprocess.run(
+        cmd,
+        capture_output=True,
+        text=True,
+        cwd=str(PROJECT_ROOT),
+    )
+    output = (result.stdout + result.stderr).strip()
+    if result.returncode != 0:
+        output += f"\n\n[exit {result.returncode}]"
+    return output
+
+
+@mcp.tool()
+def run_all_pc() -> str:
+    """Run the full PC pipeline: CMake build + unit tests + PC live tests + status docs.
+
+    No hardware required. Completes in under 90 s on a warm build.
+    Returns the combined stdout/stderr of the pipeline run.
+    """
+    return _run(["uv", "run", "deploy/all_pc.py"])
+
+
+@mcp.tool()
+def run_build(target: str) -> str:
+    """Build firmware for a single PlatformIO environment or the PC target.
+
+    Args:
+        target: PlatformIO env name (e.g. 'esp32dev', 'esp32s3_n16r8') or 'pc'.
+    """
+    return _run(["uv", "run", "deploy/build.py", "-target", target])
+
+
+@mcp.tool()
+def run_all_devices(flashfs: bool = False, group: str = "", workers: int = 4) -> str:
+    """Run the full hardware pipeline: build + flash + live tests + status docs.
+
+    Requires ESP32 devices connected via USB. Equivalent to running all_devices.py.
+
+    Args:
+        flashfs: Also flash the LittleFS filesystem image after firmware (default False).
+        group: Limit to devices in this group (e.g. 'default'). Empty = all test:true.
+        workers: Parallel flash/test workers (default 4).
+    """
+    cmd = ["uv", "run", "deploy/all_devices.py", "--workers", str(workers)]
+    if flashfs:
+        cmd += ["--flashfs"]
+    if group:
+        cmd += ["--group", group]
+    return _run(cmd)
+
+
+@mcp.tool()
+def run_flash(group: str = "", env: str = "", workers: int = 4) -> str:
+    """Flash pre-built firmware to matching ESP32 devices.
+
+    Devices must be connected via USB. Run run_build first if firmware is stale.
+
+    Args:
+        group: Flash only devices in this group (e.g. 'default'). Empty = all test:true.
+        env: Flash only devices with this PlatformIO env (e.g. 'esp32dev'). Empty = all.
+        workers: Parallel flash workers (default 4).
+    """
+    cmd = ["uv", "run", "deploy/flash.py", "--workers", str(workers)]
+    if group:
+        cmd += ["-group", group]
+    if env:
+        cmd += ["-env", env]
+    return _run(cmd)
+
+
+@mcp.tool()
+def run_livetest(device_type: str = "", group: str = "", workers: int = 4) -> str:
+    """Run live REST tests against devices.
+
+    PC: starts the server automatically, runs tests, then stops the server.
+    ESP32: devices must already be running (flash first with run_flash).
+
+    Args:
+        device_type: 'pc', 'esp32', or empty string for all test:true devices.
+        group: Limit to devices in this group (e.g. 'default'). Empty = all test:true.
+        workers: Parallel ESP32 test workers (default 4).
+    """
+    cmd = ["uv", "run", "deploy/livetest.py", "--workers", str(workers)]
+    if device_type:
+        cmd += ["-type", device_type]
+    if group:
+        cmd += ["-group", group]
+    return _run(cmd)
+
+
+@mcp.tool()
+def run_summarise() -> str:
+    """Regenerate docs/status/*.md from the latest log and result files.
+
+    Reads deploy/live/live-results-all.json and deploy/test/test-results.json.
+    Returns the contents of docs/status/index.md after generation.
+    """
+    _run(["uv", "run", "deploy/summarise.py"])
+    index = PROJECT_ROOT / "docs/status/index.md"
+    return index.read_text() if index.exists() else "(docs/status/index.md not found)"
+
+
+@mcp.tool()
+def read_status() -> str:
+    """Read the current cross-device status table without running anything.
+
+    Returns the last-generated docs/status/index.md (unit tests, live tests,
+    mem free, FPS per device). Call run_summarise to refresh from the latest data.
+    """
+    index = PROJECT_ROOT / "docs/status/index.md"
+    if not index.exists():
+        return "docs/status/index.md not found — run run_summarise first."
+    return index.read_text()
+
+
+@mcp.tool()
+def list_devices() -> str:
+    """List all devices from deploy/devicelist.json.
+
+    Returns the full device list including type, env, ip, mac, group, and test flag.
+    """
+    dl = PROJECT_ROOT / "deploy/devicelist.json"
+    if not dl.exists():
+        return "deploy/devicelist.json not found."
+    return json.dumps(json.loads(dl.read_text()), indent=2)
+
+
+if __name__ == "__main__":
+    mcp.run()

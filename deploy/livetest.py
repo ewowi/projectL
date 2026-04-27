@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """deploy/livetest.py — run live REST tests against matching devices.
 
-Usage: python3 deploy/livetest.py [-<field> <value> ...] [--help]
+Usage: python3 deploy/livetest.py [-<field> <value> ...] [--workers N] [--help]
 
 Device selection (any field from devicelist.json):
   -type pc                 PC only
@@ -9,8 +9,12 @@ Device selection (any field from devicelist.json):
   -mac <mac>               single ESP32 by MAC
   -ip  <ip>                single device by IP
   -env <env>               all test:true devices with this env
+  -group <name>            all test:true devices in this group
   -device_name <name>      single device by name
   (no args)                all test:true devices (PC + ESP32)
+
+Options:
+  --workers N              parallel ESP32 test workers (default: 4)
 
 PC: starts the server, waits for it to be ready, runs live tests, stops server.
 ESP32: requires device to be running (no flash step).
@@ -28,6 +32,7 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, ".")
@@ -137,8 +142,8 @@ def run_two_device_artnet_test(devices: list, log_path: Path) -> bool:
     return passed
 
 
-def _run_esp32_test(d: dict, pass_count: int, fail_count: int):
-    """Run live_suite.py on a single ESP32 device. Returns (pass_count, fail_count)."""
+def _run_esp32_test(d: dict) -> bool:
+    """Run live_suite.py on a single ESP32 device. Returns True on success."""
     import shutil
     ip          = d.get("ip", "")
     env         = d.get("env", "pc")
@@ -148,7 +153,7 @@ def _run_esp32_test(d: dict, pass_count: int, fail_count: int):
 
     if not ip:
         print(f"  SKIP {device_name}: no ip in devicelist.json", flush=True)
-        return pass_count, fail_count
+        return True  # skip is not a failure
 
     log_path = Path(f"deploy/live/live-{env}-{mac_id}.log")
     out_path = Path(f"deploy/live/live-results-{env}-{mac_id}.json")
@@ -164,12 +169,12 @@ def _run_esp32_test(d: dict, pass_count: int, fail_count: int):
     if ret.returncode == 0:
         shutil.copy2(out_path, last_good)
         print(f"  PASS: live test [{device_name}]", flush=True)
-        return pass_count + 1, fail_count
+        return True
     else:
         if out_path.exists():
             out_path.unlink()
         print(f"  FAIL: live test [{device_name}] (see {log_path})", flush=True)
-        return pass_count, fail_count + 1
+        return False
 
 
 def _merge_results(all_passed: bool) -> None:
@@ -194,7 +199,8 @@ def _merge_results(all_passed: bool) -> None:
             if path.exists():
                 try:
                     r = json.load(open(path))
-                    entries.append({"label": label, "current": current, **r})
+                    entries.append({"label": label, "current": current,
+                                    "type": dtype, "env": env, **r})
                     break
                 except Exception:
                     pass
@@ -211,19 +217,21 @@ def _merge_results(all_passed: bool) -> None:
 def main():
     p = argparse.ArgumentParser(description="Run live REST tests", add_help=False)
     p.add_argument("--help", "-h", action="store_true")
+    p.add_argument("--workers", "-w", type=int, default=4,
+                   help="Parallel ESP32 test workers (default: 4)")
     args, rest = p.parse_known_args()
     if args.help:
         print(__doc__)
         return 0
 
     filters = parse_filters(rest)
-    devices = select(filters, default_test_true=not filters)
+    devices = select(filters, default_test_true=not (set(filters) - {"type", "group"}))
 
     if not devices:
         print("==> no matching devices in devicelist.json", file=sys.stderr)
         return 0
 
-    print(f"==> livetest: {len(devices)} device(s) matched", file=sys.stderr)
+    print(f"==> livetest: {len(devices)} device(s) matched (workers={args.workers})", file=sys.stderr)
     Path("deploy/live").mkdir(parents=True, exist_ok=True)
 
     pass_count = fail_count = 0
@@ -267,8 +275,13 @@ def main():
             del _pc
 
             # ESP32 tests run while PC is up so device discovery can find a peer
-            for d in esp_devices:
-                pass_count, fail_count = _run_esp32_test(d, pass_count, fail_count)
+            with ThreadPoolExecutor(max_workers=args.workers) as pool:
+                futures = [pool.submit(_run_esp32_test, d) for d in esp_devices]
+                for future in as_completed(futures):
+                    if future.result():
+                        pass_count += 1
+                    else:
+                        fail_count += 1
 
             # Two-device cross-test while PC server is still up
             two_dev_log = Path("deploy/live/live-two-device-artnet.log")
@@ -300,8 +313,13 @@ def main():
                 fail_count += 1
     else:
         # No PC in device list — run ESP32 tests directly (no peer discovery expected)
-        for d in esp_devices:
-            pass_count, fail_count = _run_esp32_test(d, pass_count, fail_count)
+        with ThreadPoolExecutor(max_workers=args.workers) as pool:
+            futures = [pool.submit(_run_esp32_test, d) for d in esp_devices]
+            for future in as_completed(futures):
+                if future.result():
+                    pass_count += 1
+                else:
+                    fail_count += 1
 
     _merge_results(all_passed=(fail_count == 0))
     print(f"\n=== livetest.py: {pass_count} passed, {fail_count} failed ===", flush=True)

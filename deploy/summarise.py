@@ -23,7 +23,6 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 from deploy._lib import load_devices
-from deploy.unittest import classify_test
 
 
 def log_status(path):
@@ -170,14 +169,24 @@ def _write_deploy_summary_md(out: Path, now: str, devices: list) -> None:
     print(f"    wrote {out}")
 
 
+def _short_chip(model: str) -> str:
+    """Shorten chip model string: 'ESP32-S3 Rev 2' -> 'ESP32-S3'."""
+    return re.split(r'\s+[Rr]ev', model.strip())[0].strip()
+
+
 def _write_live_results_md(out: Path, now: str, device_entries: list) -> None:
-    """Write docs/status/live-results.md — multi-device test matrix."""
+    """Write docs/status/live-results.md — multi-device test matrix by device type."""
     if not device_entries:
         return
 
-    device_labels = [e["label"] for e in device_entries]
+    # Group by type; PC first, then ESP32
+    groups: dict = {}
+    for entry in device_entries:
+        t = entry.get("type", "esp32")
+        groups.setdefault(t, []).append(entry)
+    type_order = ["pc"] + [t for t in groups if t != "pc"]
 
-    # Collect ordered test names
+    # Collect ordered test names (global across all devices)
     test_order: list = []
     test_descs: dict = {}
     test_levels: dict = {}
@@ -190,7 +199,7 @@ def _write_live_results_md(out: Path, now: str, device_entries: list) -> None:
             if name not in test_levels and t.get("level"):
                 test_levels[name] = t["level"]
 
-    # Build result lookup: test_name -> {label -> (current, ok, ts)}
+    # Build result lookup: test_name -> {label -> (current, ok)}
     results_map: dict = {name: {} for name in test_order}
     stale_labels: set = set()
     stale_ts: dict = {}
@@ -206,45 +215,58 @@ def _write_live_results_md(out: Path, now: str, device_entries: list) -> None:
             if name in results_map:
                 results_map[name][label] = (current, bool(t.get("ok")))
 
-    n_devices = len(device_labels)
+    all_labels  = [e["label"] for e in device_entries]
     total_tests = len(test_order)
-    n_all_pass = sum(
+    n_all_pass  = sum(
         1 for name in test_order
-        if all(results_map[name].get(lbl, (False, False))[1] for lbl in device_labels)
+        if all(results_map[name].get(lbl, (False, False))[1] for lbl in all_labels)
     )
     overall_icon = "✅" if n_all_pass == total_tests else "❌"
 
     lines = [f"# Live Test Results — {now}", "",
              f"{overall_icon} **{n_all_pass}/{total_tests} tests pass on all devices**", ""]
 
-    # Stale notice
     for label in sorted(stale_labels):
         lines.append(f"> \\* {label} — result from last-good run ({stale_ts.get(label, '')})")
     if stale_labels:
         lines.append("")
 
-    # Matrix table header
-    header_cols = " | ".join(
-        (lbl + " \\*" if lbl in stale_labels else lbl) for lbl in device_labels
-    )
-    sep_cols = " | ".join("---" for _ in device_labels)
-    lines += [f"| Test | Description | Level | {header_cols} |",
-              f"|------|-------------|-------|{sep_cols}|"]
+    # One section per device type
+    for dtype in type_order:
+        if dtype not in groups:
+            continue
+        group_entries = groups[dtype]
+        group_labels  = [e["label"] for e in group_entries]
+        section_title = "PC" if dtype == "pc" else "ESP32"
+        lines += [f"## {section_title}", ""]
 
-    for name in test_order:
-        level = test_levels.get(name, "integration")
-        desc  = test_descs.get(name, "")
-        cells = []
-        for lbl in device_labels:
-            current, ok = results_map[name].get(lbl, (False, False))
-            cells.append("✅" if ok else "❌")
-        lines.append(f"| {name} | {desc} | `{level}` | {' | '.join(cells)} |")
+        col_headers = []
+        for e in group_entries:
+            lbl  = e["label"]
+            chip = _short_chip(e.get("device", {}).get("chip_model", "")) if dtype != "pc" else ""
+            col  = f"{lbl} ({chip})" if chip else lbl
+            if lbl in stale_labels:
+                col += " \\*"
+            col_headers.append(col)
 
-    lines.append("")
+        header_cols = " | ".join(col_headers)
+        sep_cols    = " | ".join("---" for _ in group_labels)
+        lines += [f"| Test | Description | Level | {header_cols} |",
+                  f"|------|-------------|-------|{sep_cols}|"]
+
+        for name in test_order:
+            level = test_levels.get(name, "integration")
+            desc  = test_descs.get(name, "")
+            cells = []
+            for lbl in group_labels:
+                _, ok = results_map[name].get(lbl, (False, False))
+                cells.append("✅" if ok else "❌")
+            lines.append(f"| {name} | {desc} | `{level}` | {' | '.join(cells)} |")
+        lines.append("")
 
     # Failures detail
     failures_found = False
-    for label in device_labels:
+    for label in all_labels:
         for entry in device_entries:
             if entry["label"] != label:
                 continue
@@ -300,7 +322,8 @@ def main():
                 if path.exists():
                     try:
                         r = json.load(open(path))
-                        device_entries.append({"label": label, "current": current, **r})
+                        device_entries.append({"label": label, "current": current,
+                                               "type": dtype, "env": env, **r})
                         break
                     except Exception:
                         pass

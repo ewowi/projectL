@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """deploy/all_devices.py — hardware pipeline: build + flash + run + live test.
 
-Usage: uv run deploy/all_devices.py [--flashfs] [--help]
+Usage: uv run deploy/all_devices.py [--flashfs] [--group <name>] [--workers N] [--help]
 
 Runs the hardware pipeline against all test:true ESP32 devices:
   1. deploy/build.py -target <env>    (once per unique ESP32 env)
@@ -17,7 +17,9 @@ Runs the hardware pipeline against all test:true ESP32 devices:
 Requires hardware to be attached. Not suitable for CI without a HIL rig.
 
 Options:
-  --flashfs   Also flash the LittleFS filesystem image after firmware.
+  --flashfs        Also flash the LittleFS filesystem image after firmware.
+  --group <name>   Limit to devices in this group (default: all test:true).
+  --workers N      Parallel flash/test workers (default: 4).
 """
 import sys
 
@@ -35,18 +37,22 @@ def main():
     parser = argparse.ArgumentParser(
         description="Hardware pipeline: build + flash + run + live test"
     )
-    parser.add_argument(
-        "--flashfs",
-        action="store_true",
-        help="Also flash the LittleFS filesystem image after firmware.",
-    )
+    parser.add_argument("--flashfs", action="store_true",
+                        help="Also flash the LittleFS filesystem image after firmware.")
+    parser.add_argument("--group", default=None,
+                        help="Limit to devices in this group (default: all test:true).")
+    parser.add_argument("--workers", "-w", type=int, default=4,
+                        help="Parallel flash/test workers (default: 4).")
     args = parser.parse_args()
 
     py = ["uv", "run"]
+    group_filter = {"group": args.group} if args.group else {}
+    workers_args = ["--workers", str(args.workers)]
 
+    esp32_candidates = select(group_filter, default_test_true=True)
     esp32_envs = sorted({
         d["env"]
-        for d in select({}, default_test_true=True)
+        for d in esp32_candidates
         if d.get("type") == "esp32" and d.get("env")
     })
     print(f"==> all_devices.py: ESP32 envs: {' '.join(esp32_envs) or '(none)'}", file=sys.stderr)
@@ -63,7 +69,10 @@ def main():
     for env in esp32_envs:
         step(f"build {env}", py + ["deploy/build.py", "-target", env])
 
-    step("flash all esp32", py + ["deploy/flash.py"])
+    flash_cmd = py + ["deploy/flash.py"] + workers_args
+    if args.group:
+        flash_cmd += ["-group", args.group]
+    step("flash all esp32", flash_cmd)
 
     if args.flashfs:
         step("flashfs", py + ["deploy/flashfs.py"])
@@ -79,7 +88,10 @@ def main():
     wait_for_esp32s()
 
     step("run all", py + ["deploy/run.py"])
-    step("livetest esp32", py + ["deploy/livetest.py", "-type", "esp32"])
+    livetest_cmd = py + ["deploy/livetest.py", "-type", "esp32"] + workers_args
+    if args.group:
+        livetest_cmd += ["-group", args.group]
+    step("livetest esp32", livetest_cmd)
 
     print(file=sys.stderr)
     subprocess.run(py + ["deploy/summarise.py"])

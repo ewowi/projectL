@@ -9,6 +9,8 @@ requires-python = ">=3.10"
 dev = ["ruff>=0.4", "pre-commit>=3.7"]
 # Install with: uv sync --extra docs
 docs = ["mkdocs-material>=9"]
+# Install with: uv sync --extra mcp  (required to run deploy/mcp_server.py)
+mcp = ["mcp>=1.0"]
 
 [tool.ruff]
 include = ["deploy/**/*.py", "scripts/**/*.py"]

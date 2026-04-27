@@ -31,7 +31,7 @@
 | `all.py` is too slow for PC iteration (unit tests blocked on hardware steps) | Sprint 3 (Fast inner loop) |
 | Log and JSON artifact set grows unbounded and duplicates data | Sprint 4 (Compact log files) |
 | Status docs do not scale past 2 devices | Sprint 5 (Consolidated status docs) |
-| Deploy pipeline assumes 1-2 USB devices; USB hub targets up to 16; no MCP access | Sprint 6 (USB hub scaling + MCP) |
+| Deploy pipeline assumes 1-2 USB devices; USB hub targets up to 16; no MCP access | Sprint 6 (USB hub scaling) + Sprint 7 (MCP server) |
 
 ---
 
@@ -44,7 +44,8 @@
 | [Sprint 3](#sprint-3) | Fast inner loop: `all_pc.py` (build + unittest + PC livetest, under 60s) and `all_devices.py` (flash + ESP32 livetest) |
 | [Sprint 4](#sprint-4) | Compact log files: strip per-assertion rows from `live-results-*.json`; merge per-device JSON files; compact `run-*.log` |
 | [Sprint 5](#sprint-5) | Consolidated status docs: single cross-device test matrix; `test-results.md` shows only failures + summary |
-| [Sprint 6](#sprint-6) | USB hub scaling + MCP: `devicelist.json` group/pool support; parallel flash + test; MCP server wrapping the now-stable script set |
+| [Sprint 6](#sprint-6) | USB hub scaling: `group` field; parallel flash + test (`--workers N`); `live-results.md` split by device type; MCP deferred to Sprint 7 |
+| [Sprint 7](#sprint-7) | MCP server: `deploy/mcp_server.py` + `.mcp.json`; 8 tools (all_pc, all_devices, build, flash, livetest, summarise, read_status, list_devices); `mcp` optional dep |
 
 ---
 
@@ -345,21 +346,121 @@ The heap/fps columns in `index.md` require one full live test run to populate. U
 
 ---
 
-## Sprint 6 — USB Hub Scaling + MCP Server {#sprint-6}
+## Sprint 6 — USB Hub Scaling {#sprint-6}
 
-> **Scope:** Parallel flash and test across N devices, status docs that scale to 16 rows, and an MCP server wrapping the now-stable `all_pc.py` / `all_devices.py` / `livetest.py` script set. MCP comes last in the release because the scripts it wraps are reshaped in Sprints 1-5.
+> **Scope:** Parallel flash and test across N devices, `group` filter for targeting a subset of the farm, and status docs that split by device type. MCP server deferred to Sprint 7 (not a blocker; the scripts it wraps are now stable).
 
-**Identified in:** Backlog items "Multi-board CI test rig" and "Board farm port management"; `docs/developer-guide/related-projects/esp32-hex-starter.md` "MCP server for the deploy pipeline."
+**Identified in:** Backlog items "Multi-board CI test rig" and "Board farm port management."
 
 ### Planned scope
 
-- `devicelist.json`: add `"group"` field (string) and `"pool"` field (list of device IDs). `flash.py --group prod` flashes only devices in that group.
-- `deploy/devicelist.py`: `--merge-ports` command re-matches device records to current serial ports after a USB hub reconnect (MAC address to port mapping).
-- Parallel flash: `all_devices.py` flashes all test-enabled devices in parallel using `concurrent.futures.ThreadPoolExecutor`. Wait for all before starting live tests.
-- Parallel live tests: `livetest.py` already iterates devices; run per-device live test suites concurrently with a configurable `--workers` count.
-- MCP server (`deploy/mcp_server.py`): wraps `all_pc.py`, `all_devices.py`, and `livetest.py` as MCP tools. Lets an AI agent trigger builds, flash firmware, and read test results without leaving the conversation. Equivalent to esp32-hex-starter's `serial-mcp-server`.
-- Status docs: `docs/status/index.md` generation handles N rows without truncation or wrapping.
-- Definition of done: 4 devices flash and test in parallel in a single `all_devices.py` run; MCP server responds to `all_pc` and `livetest` tool calls; `docs/status/index.md` renders correctly.
+- `devicelist.json`: add `"group"` field (string). `flash.py -group prod` flashes only devices in that group.
+- Fix `select()` in `_lib.py`: `default_test_true` and `filters` must be ANDed independently. The previous implementation applied only one condition when filters were present.
+- Parallel flash: `flash.py` gets `--workers N` (default 4); `_flash_one(d, esptool) -> bool` extracted; `ThreadPoolExecutor` replaces the sequential loop.
+- Parallel live tests: `livetest.py` gets `--workers N` (default 4); `_run_esp32_test(d) -> bool` refactored; `ThreadPoolExecutor` for both ESP32 code paths (with-PC and without-PC).
+- `all_devices.py`: `--group <name>` and `--workers N` args; both passed through to `flash.py` and `livetest.py`.
+- `all_pc.py`: add `summarise.py` as step 4 (was missing; devices-only pipeline already had it).
+- `summarise.py`: `_write_live_results_md()` groups by device type — PC section first, then ESP32 section with chip_model sub-labels (`_short_chip()` strips revision suffix). `_merge_results()` now stores `"type"` and `"env"` in each entry so `summarise.py` can group without re-reading `devicelist.json`.
+- `--merge-ports` command and MCP server deferred to Sprint 7.
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 361/361 passing (unchanged) |
+| `flash.py` | `--workers N` (default 4); `_flash_one() -> bool`; `ThreadPoolExecutor` |
+| `livetest.py` | `--workers N` (default 4); `_run_esp32_test() -> bool`; `ThreadPoolExecutor` (both paths) |
+| `all_devices.py` | `--group <name>` + `--workers N`; both forwarded to flash.py and livetest.py |
+| `all_pc.py` | Step 4 (summarise.py) added |
+| `summarise.py` | `live-results.md` split by device type; `_short_chip()` strips Rev suffix |
+| `_merge_results()` | `"type"` and `"env"` fields added to each entry |
+| `select()` fix | `default_test_true` and `filters` now independently ANDed |
+| `devicelist.json` | `"group": "default"` added to 3 test:true devices |
+
+### DoD
+
+- [x] `"group"` field added to all test:true device entries in `devicelist.json`
+- [x] `select()` fixed: `default_test_true` and `filters` both applied independently
+- [x] `flash.py`: `--workers N`; `_flash_one(d, esptool) -> bool`; sequential loop replaced by `ThreadPoolExecutor`
+- [x] `flash.py`: `-group <name>` filter supported; `default_test_true` logic ignores `type`/`group` keys
+- [x] `livetest.py`: `--workers N`; `_run_esp32_test(d) -> bool`; `ThreadPoolExecutor` for both ESP32 code paths
+- [x] `livetest.py` docstring updated with `--workers` and `-group` options
+- [x] `_merge_results()`: `"type"` and `"env"` stored in each device entry
+- [x] `all_devices.py`: `--group` + `--workers` args; forwarded to flash.py and livetest.py; `esp32_envs` derived from filtered device set
+- [x] `all_pc.py`: `summarise.py` wired as step 4; docstring updated
+- [x] `summarise.py`: `_short_chip()` helper; `_write_live_results_md()` renders PC and ESP32 sections separately; fallback path also sets `type`/`env`
+- [x] All 361 unit tests pass
+- [x] `pre-commit run --all-files` clean
+- [x] `mkdocs build --strict` clean
+
+### Retrospective
+
+**What went well:** The `ThreadPoolExecutor` pattern is identical in `flash.py` and `livetest.py` — extract a `_foo_one(d) -> bool` function, submit all devices to the pool, collect results with `as_completed`. Per-device log files eliminate I/O contention without any locking. The `--workers` default of 4 covers the current 2-device farm and leaves headroom for growth.
+
+The `select()` bug (OR instead of AND) was latent since Sprint 3. The fix is a two-condition loop with independent guards; adding a dedicated test would have caught it earlier.
+
+The device-type split in `live-results.md` required only an additional grouping pass over the entries — the table-rendering loop already existed. `_short_chip()` (strip ` Rev N` suffix) keeps chip labels readable without hard-coding model names.
+
+**What was tricky:** `all_devices.py --group` must filter both `esp32_envs` (build targets) and the arguments to `flash.py` and `livetest.py`. Forgetting either half would silently build the wrong envs or flash the wrong devices. Deriving `esp32_envs` from `select(group_filter, default_test_true=True)` keeps the two lists in sync automatically.
+
+`livetest.py`'s `default_test_true` logic was updated to mirror `flash.py`'s: ignore `type` and `group` keys when deciding whether to apply the test:true filter. This avoids the footgun of `-type esp32 -group prod` silently selecting all test:true devices rather than the group subset.
+
+**What was deferred:** `--merge-ports` (re-match MAC to port after USB hub reconnect) and the MCP server move to Sprint 7. Neither blocked the parallelism work — the scripts they wrap are now stable.
+
+**Seeds for Sprint 7:** The MCP server can now call `all_pc.py`, `flash.py --group`, and `livetest.py --workers` as stable tool calls. `--merge-ports` closes the USB reconnect gap that would otherwise require manual `devicelist.json` edits after a hub power cycle.
+
+**Complexity estimate:** Low-medium (2/5). The ThreadPoolExecutor pattern is mechanical; the `select()` fix and `--group` propagation required careful review of the call chain.
+
+---
+
+## Sprint 7 — MCP Server {#sprint-7}
+
+> **Scope:** Wrap the now-stable script set as MCP tools so an AI agent can trigger builds, flash firmware, and read test results without leaving the conversation. `--merge-ports` deferred (independent utility, not a pipeline tool).
+
+**Identified in:** Sprint 6 retrospective; backlog item "MCP server for the deploy pipeline."
+
+### Planned scope
+
+- `pyproject.toml`: add `mcp = ["mcp>=1.0"]` as optional dependency group. Install with `uv sync --extra mcp`; activated automatically by `uv run --extra mcp`.
+- `deploy/mcp_server.py`: FastMCP server exposing 7 tools: `run_all_pc`, `run_build`, `run_flash`, `run_livetest`, `run_summarise`, `read_status`, `list_devices`. Each tool spawns `uv run deploy/<script>.py` from the project root and returns combined stdout+stderr. Non-zero exit appends `[exit N]`.
+- `.mcp.json`: project-level Claude Code configuration. Starts the server with `uv run --extra mcp deploy/mcp_server.py` (no manual `uv sync` step required).
+- `--merge-ports` deferred: independent admin utility, not a pipeline tool for an AI agent.
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tools | 8: `run_all_pc`, `run_all_devices`, `run_build`, `run_flash`, `run_livetest`, `run_summarise`, `read_status`, `list_devices` |
+| `mcp` dependency | Optional group; `uv run --extra mcp` handles install automatically |
+| `.mcp.json` | Project-level config; Claude Code picks it up without manual setup |
+| `list_devices` smoke test | Returns correct device list from `deploy/devicelist.json` |
+| `pre-commit run --all-files` | Passed (clang-format + ruff) |
+
+### DoD
+
+- [x] `mcp = ["mcp>=1.0"]` added as optional dependency in `pyproject.toml`; `uv.lock` updated
+- [x] `deploy/mcp_server.py` created with 8 tools; all registered correctly (`FastMCP` tool listing verified)
+- [x] Each tool spawns `uv run deploy/<script>.py` from `PROJECT_ROOT`; non-zero exit surfaces in output
+- [x] `run_all_devices(flashfs, group, workers)` wraps `all_devices.py` — full hardware pipeline in one call
+- [x] `run_build(target)` included so an agent can build one env before flashing
+- [x] `.mcp.json` at project root; `uv run --extra mcp deploy/mcp_server.py` as the stdio command
+- [x] `list_devices` returns correct JSON from `deploy/devicelist.json`
+- [x] `pre-commit run --all-files` clean (ruff passes on `mcp_server.py`)
+- [x] `--merge-ports` explicitly deferred
+
+### Retrospective
+
+**What went well:** FastMCP reduces an MCP server to decorated Python functions with docstrings — the tool schema is derived automatically from type hints and the docstring. All 7 tools followed the same pattern: build an argument list, call `_run()`, return the string. The `_run()` helper is 8 lines and handles CWD, capture, and exit-code annotation uniformly.
+
+`uv run --extra mcp` in `.mcp.json` is a clean activation mechanism: it installs the `mcp` extra on first launch and is idempotent thereafter. No manual `uv sync` step required for the user.
+
+**What was tricky:** `mcp._tool_manager.list_tools()` is a private API used only for the smoke test. If the FastMCP internal API changes, the test breaks — but the server itself would still work. The public API (starting the server and calling tools via stdio) is what matters for production use.
+
+**What was deferred:** `--merge-ports` remains a backlog item. It is a device-management utility (run once after a USB hub reconnect), not a pipeline step an AI agent would call as part of build/flash/test. Keeping it out of the MCP server keeps the tool list focused on pipeline actions.
+
+**Seeds for Release 7:** The MCP server now gives Claude Code direct access to the deploy pipeline. The next value-add is streaming output (currently each tool collects and returns at the end — a long flash might block for 2 min with no progress). The MCP SDK supports `ctx.report_progress()` for incremental updates.
+
+**Complexity estimate:** Low (1/5). FastMCP makes the implementation trivial; the work was entirely in deciding scope.
 
 ---
 

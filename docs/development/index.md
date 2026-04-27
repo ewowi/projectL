@@ -210,18 +210,18 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `deploy/all.py` already supports multi-device runs; CI hardware rig requires a self-hosted runner. See [deploy.md](../developer-guide/deploy.md#ci).
   *When:* USB hub assembled and at least two board variants available.
-  *Scheduled (software side):* [Release 6 Sprint 6](release-06.md#sprint-6) covers parallel flash + test and `devicelist.json` group/pool fields. Self-hosted CI runner remains deferred.
+  *Done (software side):* [Release 6 Sprint 6](release-06.md#sprint-6) delivers parallel flash + test (`--workers N`) and `devicelist.json` `group` field. Self-hosted CI runner remains deferred.
 
 - **ESP32-S3 N16R8 board support.** New `[env:esp32s3_n16r8]` PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
   *When:* physical N16R8 board available.
 
 - **Board farm port management.** `deploy/devicelist.py` enumerates boards by USB serial port → `deploy/devicelist.json`; all deploy scripts select by any field (`-env`, `-ip`, `-device_name`, etc.).
   *When:* second board added to the farm.
-  *Scheduled:* [Release 6 Sprint 6](release-06.md#sprint-6) extends `devicelist.json` with `group` and `pool` fields.
+  *Done:* [Release 6 Sprint 6](release-06.md#sprint-6) added `"group"` field to `devicelist.json`; all scripts support `-group <name>` filter.
 
 - **`devicelist.py` port-change merging.** When a known device (identified by `device_name` from the hello line) reappears on a different USB port, the script currently creates a duplicate bare entry instead of updating the port on the existing rich entry. Should merge by `device_name` and update `port` and `last_seen` in place.
   *When:* devices are regularly moved between USB ports or machines.
-  *Scheduled:* [Release 6 Sprint 6](release-06.md#sprint-6) (`devicelist.py --merge-ports` command).
+  *Scheduled:* [Release 6 Sprint 7](release-06.md#sprint-7) (`devicelist.py --merge-ports` command).
 
 - **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../developer-guide/architecture.md#esp-idf-vs-arduino-framework).
   *When:* first ESP32 LED driver Module is needed.
