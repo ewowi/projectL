@@ -4090,8 +4090,8 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> a production device crashes without a serial monitor attached.</p>
 </li>
 <li>
-<p><strong>ESP32 CI build: WiFiUDP.h not found.</strong> The ESP32 CI job fails with <code>WiFiUDP.h: No such file or directory</code> on core files (ModuleManager.cpp etc.). Multiple fixes attempted: <code>lib_deps = WiFi</code> in platformio.ini, moving <code>#include &lt;WiFiUDP.h&gt;</code> from the global ARDUINO block to the UDP implementation section in Pal.h. Neither resolved it. Root cause likely involves how PlatformIO's library scanner resolves transitive includes from project headers vs. library headers.
-  <em>When:</em> someone can reproduce the failure locally with PlatformIO and trace the exact scanner path.</p>
+<p><strong>ESP32 CI build: WiFiUDP.h not found.</strong> The ESP32 CI job fails with <code>WiFiUDP.h: No such file or directory</code> on core files (ModuleManager.cpp etc.). Fixes attempted: <code>lib_deps = WiFi</code> (rejected by <code>lib_compat_mode = strict</code> as an AVR library), moving the include, and <code>lib_ldf_mode = chain+</code> (current attempt — enables transitive header scanning so the scanner follows <code>Pal.h</code> to <code>WiFiUDP.h</code> and activates the framework's built-in WiFi library). Root cause: PlatformIO's default <code>chain</code> LDF mode does not follow <code>&lt;&gt;</code> includes inside project headers.
+  <em>When:</em> <code>lib_ldf_mode = chain+</code> is verified to work in CI; if not, next step is adding <code>#include &lt;WiFiUDP.h&gt;</code> in an Arduino-guarded <code>.cpp</code> file as a scanner trigger.</p>
 </li>
 <li>
 <p><strong>rPi and Linux/Windows builds in CI.</strong>

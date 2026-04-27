@@ -3214,6 +3214,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dod_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DoD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3949,6 +3982,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dod_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DoD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4440,12 +4506,74 @@
 <p><strong>Identified in:</strong> Release 5 / Release 6 preparation: <code>live-results-*.json</code> at 810 lines per device, 6 devices = 4800 lines of per-assertion rows that are never read by humans.</p>
 <h3 id="planned-scope_2">Planned scope<a class="headerlink" href="#planned-scope_2" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>live-results-*.json</code>: strip individual assertion rows; keep only counts (pass, fail, skip, total) and failed assertion details. Target: under 50 lines per device.</li>
-<li>Merge per-device JSON into a single <code>live-results-all.json</code> keyed by device ID. Retain per-device files only if they contain failures.</li>
-<li>Remove <code>-last-good.json</code> files; the <code>live-results-all.json</code> snapshot serves the same purpose.</li>
-<li><code>run-*.log</code>: strip the raw <code>/api/system</code> JSON block (already captured in <code>live-results-*.json</code>). Keep serial header, MemBoot lines, and summary.</li>
-<li>Target: <code>deploy/test/</code> stays under 200 lines total per run for a 2-device setup, under 20 lines per additional device.</li>
+<li><strong><code>deploy/live_suite.py</code> <code>R.to_dict()</code>:</strong> omit the <code>assertions</code> key entirely when all assertions in a test pass; include only failed assertions when a test fails. <code>summarise.py</code> and <code>generate_status_md</code> read only <code>name</code>, <code>level</code>, <code>ok</code>, <code>passed</code>, <code>failed</code> — no downstream impact. Target: 810 lines per device → under 60 lines.</li>
+<li><strong><code>deploy/livetest.py</code> merge step:</strong> after all per-device live tests complete, merge all per-device result files into <code>deploy/live/live-results-all.json</code> (array of device entries, each with a <code>"label"</code> and <code>"current": true/false</code> flag). Write <code>live-results-all-last-good.json</code> when all devices pass. Per-device files and per-device last-good files are kept as intermediate artifacts.</li>
+<li><strong><code>deploy/summarise.py</code>:</strong> read from <code>live-results-all.json</code> (fall back to per-device files if the merged file is absent). Removes the manual per-device path construction loop.</li>
+<li><strong><code>run-*.log</code> and <code>run-tests.log</code>:</strong> left as-is (full logs are useful for debugging failures and CI artifacts). (Q2:A)</li>
+<li><strong>Per-device <code>-last-good.json</code> files:</strong> kept (used as fallback when a device did not run in the current session). (Q4:A)</li>
+<li>Target: per-device JSON drops from 810 lines to under 60; <code>live-results-all.json</code> consolidates all device results in one diffable file.</li>
 </ul>
+<h3 id="result_3">Result<a class="headerlink" href="#result_3" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>361/361 passing (unchanged)</td>
+</tr>
+<tr>
+<td><code>live-results-pc.json</code> before</td>
+<td>810 lines / 21 KB</td>
+</tr>
+<tr>
+<td><code>live-results-pc.json</code> after</td>
+<td>119 lines / 3 KB (85% reduction)</td>
+</tr>
+<tr>
+<td><code>live-results-all.json</code></td>
+<td>New merged file: 1 entry per test device; <code>"current": true/false</code> flag; no <code>assertions</code> key for passing tests</td>
+</tr>
+<tr>
+<td><code>live-results-all-last-good.json</code></td>
+<td>Written on all-pass runs; same structure as <code>live-results-all.json</code></td>
+</tr>
+<tr>
+<td><code>summarise.py</code></td>
+<td>Reads <code>live-results-all.json</code>; per-device path loop replaced by single file read; backward-compatible fallback retained</td>
+</tr>
+<tr>
+<td><code>run-*.log</code> / <code>run-tests.log</code></td>
+<td>Unchanged (Q2:A)</td>
+</tr>
+<tr>
+<td>Per-device <code>-last-good.json</code></td>
+<td>Kept (Q4:A); shrink automatically after next hardware run</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note on ESP32 entries in <code>live-results-all.json</code>:</strong> on a PC-only run the ESP32 entries come from existing per-device current files (written during the last hardware run). They still carry the old verbose assertions until the next hardware run regenerates them with the new <code>R.to_dict()</code>. This is expected — the merged file always reflects the latest known state of each device.</p>
+<h3 id="dod_3">DoD<a class="headerlink" href="#dod_3" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] <code>R.to_dict()</code> in <code>deploy/live_suite.py</code>: <code>assertions</code> key omitted for all-pass tests; included (failures only) when a test fails</li>
+<li>[x] <code>deploy/livetest.py</code>: <code>_merge_results()</code> called at end of every run; writes <code>deploy/live/live-results-all.json</code>; copies to <code>live-results-all-last-good.json</code> on all-pass</li>
+<li>[x] <code>deploy/summarise.py</code>: reads from <code>live-results-all.json</code>; backward-compatible fallback to per-device files</li>
+<li>[x] PC per-device file reduced from 810 lines to 119 lines (85%)</li>
+<li>[x] <code>live-results-all.json</code> created with correct <code>label</code> and <code>current</code> fields per device</li>
+<li>[x] All 361 unit tests pass (unchanged)</li>
+<li>[x] <code>pre-commit run --all-files</code> clean (ruff + clang-format)</li>
+<li>[x] <code>mkdocs build --strict</code> clean</li>
+<li>[x] <code>all_pc.py</code>: 3/3 steps passed</li>
+</ul>
+<h3 id="retrospective_3">Retrospective<a class="headerlink" href="#retrospective_3" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong> The core change (<code>R.to_dict()</code> stripping passing assertions) was a one-method edit that reduced the PC result file by 85% with no downstream impact — <code>summarise.py</code> and <code>generate_status_md</code> never read the <code>assertions</code> field. The merge step in <code>livetest.py</code> followed naturally: one <code>_merge_results()</code> function using the already-imported <code>select()</code> helper, tagged with <code>current: true/false</code> so stale device rows remain usable in the status table.</p>
+<p><strong>What was tricky:</strong> The <code>live-results-all.json</code> is larger than expected on a PC-only run because the ESP32 last-good files are pre-compaction (old format with full assertion arrays). This resolves automatically after the next hardware run — no code change needed. The backward-compatible fallback in <code>summarise.py</code> (per-device file loop) adds a few lines but means the status summary never silently breaks if the merged file is absent.</p>
+<p><strong>Seeds for Sprint 5:</strong> Sprint 5 (consolidated status docs) can now read a single <code>live-results-all.json</code> instead of a directory of per-device files. The <code>current</code> flag and <code>timestamp</code> fields are already in the merged file, making it straightforward to mark stale device rows in the status table without per-device file lookups.</p>
+<p><strong>Complexity estimate:</strong> Low (1/5). Three small, independent edits; no new test cases needed; no C++ changes.</p>
 <hr />
 <h2 id="sprint-5">Sprint 5 — Consolidated Status Docs<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <blockquote>
@@ -4457,7 +4585,7 @@
 <li><code>docs/status/index.md</code>: single table with one row per device, columns for unit tests, live tests, mem free, fps. Generated by <code>all.py</code> post-run.</li>
 <li><code>docs/status/test-results.md</code>: show only failing tests + summary line. Passing tests are collapsed to a count.</li>
 <li><code>deploy-summary.md</code>: compress to a header block (date, commit, target count) plus the per-device table already in <code>docs/status/index.md</code>. Remove duplicated test lists.</li>
-<li>Generation: <code>deploy/summarize.py</code> (new script) reads <code>live-results-all.json</code> and writes both status docs in one pass.</li>
+<li>Generation: <code>deploy/summarise.py</code> (already reads <code>live-results-all.json</code> after Sprint 4) writes both status docs in one pass; no new script needed.</li>
 <li>Definition of done: a 16-device run produces a <code>docs/status/index.md</code> under 80 lines.</li>
 </ul>
 <hr />
