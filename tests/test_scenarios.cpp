@@ -170,6 +170,7 @@ static void run_scenario_file(const std::string& path) {
   for (JsonObject step : doc["steps"].as<JsonArray>()) {
     std::string step_name = step["name"] | "?";
     bool executed = execute_step(mm, step);
+    // cppcheck-suppress badBitmaskCheck -- ArduinoJson operator| is a default-value operator, not bitwise OR
     bool do_measure = step["measure"] | false;
 
     if (do_measure && executed) {

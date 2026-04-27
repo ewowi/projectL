@@ -254,15 +254,13 @@ TEST_CASE("getStateJson entries have id, controls, and timing fields") {
   sched.setup();
   sched.loop();
 
-  JsonDocument doc;
-  mm.getStateJson(doc.to<JsonArray>());
-  JsonArray arr = doc.as<JsonArray>();
-
   // Trigger the 1-second window so ms_per_tick is populated before checking.
   sched.triggerLoop1s();
   sched.loop();
+
+  JsonDocument doc;
   mm.getStateJson(doc.to<JsonArray>());
-  arr = doc.as<JsonArray>();
+  JsonArray arr = doc.as<JsonArray>();
 
   for (JsonObject obj : arr) {
     CHECK(obj["id"].is<const char*>());
@@ -288,15 +286,13 @@ TEST_CASE("getStateJson timing fps is positive after one tick") {
   sched.setup();
   sched.loop();
 
-  JsonDocument doc;
-  mm.getStateJson(doc.to<JsonArray>());
-  JsonArray arr = doc.as<JsonArray>();
-
   // After triggering the 1s window, at least one root module should have ms_per_tick > 0.
   sched.triggerLoop1s();
   sched.loop();
+
+  JsonDocument doc;
   mm.getStateJson(doc.to<JsonArray>());
-  arr = doc.as<JsonArray>();
+  JsonArray arr = doc.as<JsonArray>();
 
   bool anyMptPositive = false;
   for (JsonObject obj : arr) {

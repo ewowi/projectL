@@ -60,3 +60,11 @@ variableScope
 # Shadow variable/argument: common in nested lambdas and test helpers.
 shadowVariable
 shadowArgument
+
+# ── Intentional platform-conditional duplicate class definitions ─────────────────
+# HttpServer and WsServer each have two class bodies in their headers: one for
+# PC (cpp-httplib / custom WS) and one for ESP32 (ESPAsyncWebServer). Both are
+# guarded by #ifdef ARDUINO so only one definition is compiled per target.
+# cppcheck --ctu parses both branches and flags them as ODR violations.
+ctuOneDefinitionRuleViolation:src/core/HttpServer.h
+ctuOneDefinitionRuleViolation:src/core/WsServer.h

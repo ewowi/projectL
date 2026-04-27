@@ -42,21 +42,21 @@ All build, flash, test, and summary steps use the cross-platform Python scripts 
 
 **PC:**
 ```sh
-python3 deploy/build.py -target pc     # CMake configure + build → deploy/build/pc/
-python3 deploy/unittest.py             # run doctest suite → deploy/test/
+uv run deploy/build.py -target pc     # CMake configure + build → deploy/build/pc/
+uv run deploy/unittest.py             # run doctest suite → deploy/test/
 cd deploy/build/pc && ./projectMM     # run server (state/ is relative to binary cwd)
 ```
 
 **ESP32:**
 ```sh
-python3 deploy/build.py -target esp32dev       # PlatformIO build
-python3 deploy/flash.py                         # flash all test:true devices
-python3 deploy/flashfs.py --wifi                # flash LittleFS + WiFi credentials
+uv run deploy/build.py -target esp32dev       # PlatformIO build
+uv run deploy/flash.py                         # flash all test:true devices
+uv run deploy/flashfs.py --wifi                # flash LittleFS + WiFi credentials
 ```
 
 **Full pipeline (PC + all ESP32 devices):**
 ```sh
-python3 deploy/all.py
+uv run deploy/all.py
 ```
 
 CI runs on every push/PR (`.github/workflows/ci.yml`): PC CMake build + tests, ESP32 PlatformIO compile (no hardware flash in CI).
@@ -131,7 +131,7 @@ curl -X POST http://localhost:80/api/modules \
 
 Framework: doctest (single-header, C++17). Tests live in `tests/test_*.cpp`.
 
-Run all tests: `python3 deploy/unittest.py` (or directly: `deploy/build/pc/tests/tests`)
+Run all tests: `uv run deploy/unittest.py` (or directly: `deploy/build/pc/tests/tests`)
 
 Test rules from `standards-and-guidelines.md`:
 - Non-trivial tests only — not compile-only; cover actual behavior (state transitions, output correctness, boundary conditions)

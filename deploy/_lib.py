@@ -124,6 +124,45 @@ def upsert_device(new_entry, key_fields=("port", "mac")):
     save_devices(devices)
 
 
+def run_step(desc, cmd):
+    """Run a subprocess step with a banner; return True on success."""
+    import subprocess
+    print(file=sys.stderr)
+    print("══════════════════════════════════════════════", file=sys.stderr)
+    print(f"  {desc}", file=sys.stderr)
+    print("══════════════════════════════════════════════", file=sys.stderr)
+    result = subprocess.run(cmd)
+    if result.returncode == 0:
+        print(f"  => PASS: {desc}", file=sys.stderr)
+        return True
+    print(f"  => FAIL: {desc} (exit {result.returncode})", file=sys.stderr)
+    return False
+
+
+def wait_for_esp32s(timeout=60, interval=3):
+    """Poll /api/system on all test:true ESP32 devices until they respond."""
+    import time
+    from urllib.request import urlopen
+
+    devs = [d for d in select({}, default_test_true=True) if d.get("type") == "esp32" and d.get("ip")]
+    if not devs:
+        return
+    print("==> waiting for ESP32 devices to boot...", file=sys.stderr)
+    deadline = time.time() + timeout
+    pending = {d["ip"]: d.get("device_name", d["ip"]) for d in devs}
+    while pending and time.time() < deadline:
+        for ip in list(pending):
+            try:
+                urlopen(f"http://{ip}:80/api/system", timeout=2)
+                print(f"  online: {pending.pop(ip)} ({ip})", flush=True)
+            except Exception:
+                pass
+        if pending:
+            time.sleep(interval)
+    for ip, name in pending.items():
+        print(f"  TIMEOUT: {name} ({ip}) did not respond within {timeout}s", flush=True)
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "select"
     filters = parse_filters(sys.argv[2:])

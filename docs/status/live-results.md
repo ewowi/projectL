@@ -1,14 +1,14 @@
 # Live Test Results
 
-**13 tests | 13 passed | 0 failed** — *2026-04-27 09:30*
+**13 tests | 13 passed | 0 failed** — *2026-04-27 12:35*
 
-Platform: arduino-esp32 3.3.7 (esp32dev) (http://192.168.1.234:80) — version 1.4.0
+Platform: PC (PC) (http://localhost:80) — version 1.5.0
 
 ## Summary
 
 | Test | Level | Result | Checks |
 |------|-------|--------|--------|
-| test0 | `format` | ✅ PASS | 6/6 |
+| test0 | `format` | ✅ PASS | 5/5 |
 | test1 | `integration` | ✅ PASS | 17/17 |
 | test2 | `integration` | ✅ PASS | 8/8 |
 | test3 | `behavioral` | ✅ PASS | 10/10 |
@@ -30,16 +30,16 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 819 | 117 |
-| base-pipeline-32x32 | resize-32h | 899 | 105 |
-| base-pipeline-speed | add-ripples | 2225 | 133 |
-| base-pipeline-speed | speed-slow | 2282 | 128 |
-| base-pipeline-speed | speed-default | 2258 | 132 |
-| base-pipeline-speed | speed-fast | 1104 | 132 |
-| base-pipeline | add-status | 814 | 132 |
-| base-pipeline | add-driver | 817 | 132 |
-| base-pipeline | add-ripples | 1650 | 135 |
-| base-pipeline | set-speed | 1761 | 135 |
-| two-layers | add-ripples | 2213 | 130 |
-| two-layers | add-lines | 1622 | 119 |
-| xmas-tree-3d | add-ripples | 832 | 128 |
+| base-pipeline-32x32 | add-ripples | 133654 | n/a |
+| base-pipeline-32x32 | resize-32h | 175994 | n/a |
+| base-pipeline-speed | add-ripples | 137306 | n/a |
+| base-pipeline-speed | speed-slow | 138293 | n/a |
+| base-pipeline-speed | speed-default | 141163 | n/a |
+| base-pipeline-speed | speed-fast | 141363 | n/a |
+| base-pipeline | add-status | 908265 | n/a |
+| base-pipeline | add-driver | 516796 | n/a |
+| base-pipeline | add-ripples | 127747 | n/a |
+| base-pipeline | set-speed | 137061 | n/a |
+| two-layers | add-ripples | 195465 | n/a |
+| two-layers | add-lines | 128634 | n/a |
+| xmas-tree-3d | add-ripples | 136968 | n/a |

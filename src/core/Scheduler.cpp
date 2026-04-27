@@ -160,6 +160,7 @@ void Scheduler::tickPeriodic() {
       uint32_t largestBlock = pal::max_alloc_bytes();
       uint32_t totalFree = pal::free_heap_bytes();
       uint32_t fragPct = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
+      // cppcheck-suppress unsignedLessThanZero -- fragPct>50 is a valid threshold, not a zero-check
       bool nowFragmented = fragPct > 50u;
       if (nowFragmented && !memWarnActive_) {
         ++memWarnings_;

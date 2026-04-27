@@ -46,23 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure CMake
-        run: cmake -B deploy/build/pc -DCMAKE_BUILD_TYPE=Release
-
-      - name: Build (includes core_only PAL boundary check)
-        run: cmake --build deploy/build/pc 2>&1 | tee deploy/build/pc/build.log
-
-      - name: Run
-        run: |
-          mkdir -p deploy/run
-          deploy/build/pc/projectMM --verbose --count 1000 2>&1 | tee deploy/run/run-pc.log
-
-      - name: Test
-        shell: bash
-        run: |
-          mkdir -p deploy/test
-          set -o pipefail
-          deploy/build/pc/tests/tests --no-header -m fail 2>&1 | tee deploy/test/run-tests.log
+      - name: Run PC pipeline (build + unit tests + live tests)
+        run: uv run deploy/all_pc.py
 
       - name: Log summary
         if: always()
@@ -71,11 +56,11 @@ jobs:
           echo '```' >> $GITHUB_STEP_SUMMARY
           cat deploy/build/pc/build.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          echo "## PC Run" >> $GITHUB_STEP_SUMMARY
+          echo "## PC Live Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/run/run-pc.log >> $GITHUB_STEP_SUMMARY
+          cat deploy/live/live-pc.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          echo "## Tests" >> $GITHUB_STEP_SUMMARY
+          echo "## Unit Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           cat deploy/test/run-tests.log >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY

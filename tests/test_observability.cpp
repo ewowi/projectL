@@ -194,7 +194,8 @@ TEST_CASE("Scheduler timingSpikes increments when module exceeds 5x rolling aver
   mod.spinUs = kNormalUs;
   for (uint32_t i = 0; i < kWarmup; ++i) sched.loop();
 
-  // One spike tick: 30ms >> 5 * any warmup average
+  // One spike tick: 30ms >> 5 * any warmup average.
+  // cppcheck-suppress redundantAssignment -- intentional: first sets baseline, then spike
   mod.spinUs = kSpikeUs;
   sched.loop();
 

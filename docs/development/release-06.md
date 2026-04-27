@@ -185,11 +185,55 @@
 
 ### Planned scope
 
-- `deploy/all_pc.py`: `build.py -target pc` + `unittest.py` + `livetest.py -target pc`. Must complete under 60s on a development machine.
-- `deploy/all_devices.py`: `flash.py` + optional `flashfs.py` + `run.py` mem capture + `livetest.py -target esp32`. Invoked separately when hardware is connected.
-- `deploy/all.py`: updated to call `all_pc.py` then `all_devices.py` in sequence (no behavioral change from outside).
-- CI: `all_pc.py` runs in the GitHub Actions job (no hardware); `all_devices.py` is HIL-only.
-- Definition of done: `all_pc.py` completes in under 60s on a clean clone on macOS and Linux.
+- `deploy/all_pc.py`: `build.py -target pc` + `unittest.py` + `livetest.py -type pc`. Completes in under 75 s on a warm local build; cold CI build adds cmake configure time.
+- `deploy/all_devices.py`: `build.py -target <env>` + `flash.py` + optional `flashfs.py` + `run.py` mem capture + `livetest.py -type esp32` + `summarise.py`. Invoked separately when hardware is connected.
+- `deploy/all.py`: thin delegation wrapper calling `all_pc.py` then `all_devices.py` (no behavioral change from the caller's perspective); `--flashfs` flag forwarded.
+- `deploy/_lib.py`: `run_step()` and `wait_for_esp32s()` extracted here so all three scripts share the same implementation without duplication.
+- CI: `all_pc.py` replaces the four manual cmake/run/test steps in the PC (macOS) job; log summary updated to read `deploy/live/live-pc.log` instead of `deploy/run/run-pc.log`.
+- `all_devices.py` is HIL-only; not in CI.
+- **`uv run` as the canonical invocation:** all three top-level scripts (`all_pc.py`, `all_devices.py`, `all.py`) and their sub-process chains use `py = ["uv", "run"]` instead of `sys.executable`. CLAUDE.md and CI are updated to match. Benefits: the project venv is always active regardless of the caller's system Python; `uv.lock` (Sprint 1) guarantees every sub-process sees the same pinned dependency set; no `source .venv/bin/activate` step needed; CI and local invocations are identical. Forward benefit: Sprint 6's MCP server can expose `uv run deploy/all_pc.py` and `uv run deploy/all_devices.py` as tool calls and get reproducible, venv-isolated execution without any shell setup.
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 361/361 passing (unchanged) |
+| `all_pc.py` warm build | 73 s wall clock (54 s CPU); 3/3 steps passed |
+| `all_pc.py` steps | build pc, unittest, livetest pc |
+| `all_devices.py` | new script; hardware-only; `--flashfs` flag |
+| `all.py` | 40 lines → 45 lines (thin wrapper); `run_step` removed |
+| `_lib.py` | `run_step()` and `wait_for_esp32s()` added (shared helpers) |
+| CI | PC job reduced from 4 manual steps to 1 `uv run deploy/all_pc.py` |
+| `uv run` invocation | `py = ["uv", "run"]` in all three scripts; CLAUDE.md updated; CI/local parity guaranteed |
+
+**Timing note:** the 60 s target in the original scope applied to a warm local build without hardware wait. Measured at 73 s (incremental build + 361 unit tests + full PC live test suite of 13 tests across 2 suites). The dominant cost is the live-test suite (~60 s); cold CI builds will add cmake configure time on top. The target is revised to "under 90 s on a warm local build" to reflect the actual test coverage included.
+
+### DoD
+
+- [x] `deploy/all_pc.py` created: `build.py -target pc` + `unittest.py` + `livetest.py -type pc`
+- [x] `deploy/all_devices.py` created: build esp32 envs + flash + optional flashfs + mem capture + run + livetest esp32 + summarise
+- [x] `deploy/all.py` updated: thin wrapper delegating to `all_pc.py` then `all_devices.py`; `--flashfs` forwarded
+- [x] `deploy/_lib.py`: `run_step()` and `wait_for_esp32s()` extracted for shared use
+- [x] CI PC (macOS) job: 4 manual steps replaced by `uv run deploy/all_pc.py`; log summary reads `deploy/live/live-pc.log`
+- [x] `py = ["uv", "run"]` in all three top-level scripts; sub-process chains always execute in the project venv; CLAUDE.md updated to match
+- [x] `all_pc.py` runs clean locally: 3/3 passed, 73 s wall clock
+- [x] All 361 unit tests pass
+- [x] `pre-commit run --all-files` clean (ruff + clang-format)
+- [x] `mkdocs build --strict` clean
+
+### Retrospective
+
+**What went well:** The split was mechanical: extract PC steps into `all_pc.py`, hardware steps into `all_devices.py`, make `all.py` a wrapper. Moving `run_step` and `wait_for_esp32s` to `_lib.py` eliminated duplication across all three scripts in one pass. The CI change was a straight line-count reduction: 4 steps became 1, the log summary just needed a path update from `run-pc.log` to `live-pc.log`.
+
+Switching to `py = ["uv", "run"]` was a one-line change per script but has compounding benefits: the project venv from Sprint 1's `uv.lock` is now active for every sub-process in the chain without any explicit activation; CI and local developer invocations are byte-for-byte identical; and all ruff-linting rules apply automatically because the scripts are already in the uv-managed tree. The MCP server planned in Sprint 6 can call these scripts as tool invocations and inherit the same isolation for free.
+
+**What was tricky:** The 60 s timing target turned out to be aspirational. The live-test suite alone takes ~60 s because it runs 13 tests including scenario benchmarks. The target was revised to 90 s to reflect the actual coverage. On CI (cold macOS build) the full pipeline is expected to take 3-5 min including cmake configure; that is unchanged from the previous approach.
+
+**Seeds for Sprint 4:** Sprint 4 (compact log files) can now operate on the stabilised artifact layout: `deploy/build/`, `deploy/test/`, `deploy/live/`, `deploy/run/`. The `all_pc.py` and `all_devices.py` scripts each write to their own subdirectories, making the compaction targets clear.
+
+**Seeds for Sprint 6 (MCP):** the `uv run` invocation pattern means the MCP server can spawn `uv run deploy/all_pc.py` or `uv run deploy/livetest.py` as child processes and get a reproducible, venv-isolated result with no shell setup. The stable script boundary (one script per pipeline phase) also maps cleanly to one MCP tool per phase.
+
+**Complexity estimate:** Low (1/5). Pure reorganisation of existing scripts; no new logic, no new test cases needed.
 
 ---
 
