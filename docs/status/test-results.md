@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**355 total | 355 passed | 0 failed** — *2026-04-26 20:51*
+**357 total | 357 passed | 0 failed** — *2026-04-26 23:55*
 
 ## By complexity
 
@@ -8,8 +8,8 @@
 |-------|-------|-------------|
 | `smoke` | 13 | no-crash / lifecycle only |
 | `format` | 36 | string or schema format checks |
-| `behavioral` | 278 | actual module behavior: output, state, counts |
-| `integration` | 29 | multi-module pipeline or cross-device |
+| `behavioral` | 279 | actual module behavior: output, state, counts |
+| `integration` | 30 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -399,6 +399,13 @@
 - ✅ `behavioral` ModuleManager::reorderChildren - child: unknown child id returns false
 - ✅ `behavioral` EffectsLayer modifierGen bumps after modifier reorder
 
+## Scenario Replay
+
+✅ **2/2 passed** — `test_scenarios.cpp`
+
+- ✅ `behavioral` scenario replay - all scenarios build and run without crash
+- ✅ `integration` scenario replay - base-pipeline fps bound is met
+
 ## Scheduler
 
 ✅ **4/4 passed** — `test_scheduler.cpp`
@@ -493,3 +500,25 @@
 - ✅ `behavioral` pixelSnapshot returns false for unknown module id
 - ✅ `behavioral` getStateJson valid before and after runtime addModule (root)
 - ✅ `behavioral` getStateJson valid before and after runtime removeModule (child)
+
+## Scenarios
+
+Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP server). The 2 test cases above exercise all scenario files; the table below shows measured fps per step.
+
+> On PC, heap stats are 0 (`pal::free_heap_kb()` returns 0). Timing bounds are checked in-process; fps values are PC throughput only, not representative of ESP32 performance.
+
+| Scenario | Step | fps (PC) |
+|----------|------|----------|
+| base-pipeline-32x32 | add-ripples | 81,048 |
+| base-pipeline-32x32 | resize-32h | 171,795 |
+| base-pipeline-speed | add-ripples | 233,449 |
+| base-pipeline-speed | speed-slow | 234,266 |
+| base-pipeline-speed | speed-default | 200,000 |
+| base-pipeline-speed | speed-fast | 237,308 |
+| base-pipeline | add-status | 1,348,993 |
+| base-pipeline | add-driver | 877,729 |
+| base-pipeline | add-ripples | 211,356 |
+| base-pipeline | set-speed | 196,866 |
+| two-layers | add-ripples | 227,891 |
+| two-layers | add-lines | 200,599 |
+| xmas-tree-3d | add-ripples | 163,814 |

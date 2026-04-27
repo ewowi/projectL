@@ -92,11 +92,20 @@ def main():
 
     step("flash all esp32", py + ["deploy/flash.py"])
 
-    # Capture post-flash boot serial immediately; flash reboots the device so no
-    # --reset needed.  Timing is best-effort: if flashing multiple devices takes
-    # longer than the boot window, later devices yield [MemLive] instead of
-    # [MemBoot] lines — still useful for fragmentation monitoring.
-    step("mem capture",   py + ["deploy/run.py", "-type", "esp32", "--monitor", "20"])
+    # Flash reboots the device; USB CDC/JTAG ports briefly disconnect and
+    # re-enumerate.  A short wait lets the OS see the port again before serial
+    # opens, which prevents serial.Serial() from throwing and leaving the mem
+    # log stale.
+    print("==> waiting 5s for USB ports to re-enumerate after flash...", file=sys.stderr)
+    time.sleep(5)
+
+    # Capture post-flash boot serial; -test true keeps unknown-firmware devices
+    # out of the loop so we don't waste 20s on ports we don't own.
+    # --reset reboots each device via DTR so MemBoot lines are always captured
+    # (without it, healthy devices with frag<50% emit no MemLive warnings and
+    # the mem log would not be written).
+    step("mem capture",   py + ["deploy/run.py", "-type", "esp32", "-test", "true",
+                                "--monitor", "25", "--reset"])
 
     wait_for_esp32s()
 

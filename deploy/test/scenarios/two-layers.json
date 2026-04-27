@@ -1,0 +1,20 @@
+{
+  "name": "two-layers",
+  "description": "Base 16x16 pipeline then add a second EffectsLayer with LinesEffect. Measures per-layer memory and timing cost.",
+  "steps": [
+    { "name": "add-network",  "op": "add_module", "id": "network1",  "type": "NetworkModule" },
+    { "name": "add-sta",      "op": "add_module", "id": "sta1",      "type": "WifiStaModule",       "parent_id": "network1" },
+    { "name": "add-ap",       "op": "add_module", "id": "ap1",       "type": "WifiApModule",        "parent_id": "network1" },
+    { "name": "add-status",   "op": "add_module", "id": "sysinfo1",  "type": "SystemStatusModule" },
+    { "name": "add-driver",   "op": "add_module", "id": "driver1",   "type": "DriverLayer" },
+    { "name": "add-grid",     "op": "add_module", "id": "grid1",     "type": "GridLayout",          "parent_id": "driver1",
+      "props": { "width": 16, "height": 16 } },
+    { "name": "add-preview",  "op": "add_module", "id": "preview1",  "type": "PreviewModule",       "parent_id": "driver1" },
+    { "name": "add-effects1", "op": "add_module", "id": "effects1",  "type": "EffectsLayer" },
+    { "name": "add-ripples",  "op": "add_module", "id": "ripples1",  "type": "RipplesEffectModule", "parent_id": "effects1",
+      "measure": true },
+    { "name": "add-effects2", "op": "add_module", "id": "effects2",  "type": "EffectsLayer" },
+    { "name": "add-lines",    "op": "add_module", "id": "lines1",    "type": "LinesEffectModule",   "parent_id": "effects2",
+      "measure": true }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "total": 355,
-  "passed": 355,
+  "total": 357,
+  "passed": 357,
   "failed": 0,
   "cases": [
     {"name": "ArtNetOutModule - lifecycle without layer (should not crash)", "suite": "", "status": "passed"},
@@ -294,6 +294,8 @@
     {"name": "ModuleManager::reorderChildren - child: unknown parent returns false", "suite": "", "status": "passed"},
     {"name": "ModuleManager::reorderChildren - child: unknown child id returns false", "suite": "", "status": "passed"},
     {"name": "EffectsLayer modifierGen bumps after modifier reorder", "suite": "", "status": "passed"},
+    {"name": "scenario replay - all scenarios build and run without crash", "suite": "", "status": "passed"},
+    {"name": "scenario replay - base-pipeline fps bound is met", "suite": "", "status": "passed"},
     {"name": "phase 1 sanity", "suite": "", "status": "passed"},
     {"name": "Scheduler loopCore runs only matching-core modules", "suite": "", "status": "passed"},
     {"name": "Scheduler loop() runs all modules via loopCore(0) then loopCore(1)", "suite": "", "status": "passed"},

@@ -24,12 +24,19 @@ Usage:
 """
 
 import argparse
+import glob
 import gzip
 import json
+import os
 import sys
 import time
 import urllib.error
 import urllib.request
+
+# Path to the scenario files shared with tests/test_scenarios.cpp and scenario.py.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.dirname(_HERE)
+SCENARIOS_DIR = os.path.join(_HERE, "test", "scenarios")
 
 # ── Infrastructure types ──────────────────────────────────────────────────────
 #
@@ -196,6 +203,7 @@ class R:
         self.passed = 0
         self.failed = 0
         self._items: list = []
+        self.meta: dict = {}  # optional structured data attached by test functions
 
     def check(self, condition: bool, description: str, detail: str = ""):
         """Assert condition; print and record the result."""
@@ -436,7 +444,9 @@ def test1_ripples_pipeline(client: Client, r: R, settle_s: float):
     r.check(client.add_or_exists("RipplesEffectModule", "ripples1", parent_id="effects1").get("ok"),
             "add ripples1 as child of effects1")
 
-    time.sleep(settle_s)
+    # Wait for the Scheduler's 1-second timing window to complete so ms_per_tick
+    # is non-zero. settle_s (0.5 s default) is not enough on a fresh pipeline.
+    time.sleep(max(settle_s, 1.2))
 
     # ── 3. Verify ──────────────────────────────────────────────────────────────
     mods = client.modules()
@@ -469,7 +479,10 @@ def test2_lines_added(client: Client, r: R, settle_s: float):
     r.check(client.add_module("LinesEffectModule", "lines1",   parent_id="effects2").get("ok"),
             "add lines1 as child of effects2")
 
-    time.sleep(settle_s)
+    # Wait for the Scheduler's 1-second timing window to elapse for effects2.
+    # settle_s alone (0.5 s default) is not enough; a new module returns ms_per_tick=0
+    # until its first 1-second window closes.
+    time.sleep(max(settle_s, 1.2))
 
     # ── 2. Verify ──────────────────────────────────────────────────────────────
     mods = client.modules()
@@ -657,7 +670,8 @@ def test7_multi_layout(client: Client, r: R, settle_s: float):
     r.check(client.add_module("RipplesEffectModule", "ripples7",
                                parent_id="eff7").get("ok"),                "add ripples7")
 
-    time.sleep(settle_s * 2)
+    # Wait for the Scheduler's 1-second timing window to complete for driver7 and eff7.
+    time.sleep(max(settle_s * 2, 1.2))
 
     # ── 2. Verify ──────────────────────────────────────────────────────────────
     mods = client.modules()
@@ -703,6 +717,236 @@ def test6_ui_accessible(client: Client, r: R, settle_s: float):
             r.check(False, "gzip decompression succeeded", str(exc))
 
 
+# ── Scenario runner ───────────────────────────────────────────────────────────
+
+def _scenario_step(client: Client, r: R, step: dict, settle_s: float) -> bool:
+    """
+    Execute one scenario step via the REST API.
+
+    Returns True if the step was executed, False if it was skipped (type not
+    available on this device, e.g. WifiApModule on a bare PC server).
+    """
+    op      = step.get("op", "")
+    id_     = step.get("id", "")
+    type_   = step.get("type", "")
+    name    = step.get("name", "?")
+
+    if op == "add_module":
+        props    = step.get("props")
+        inputs   = step.get("inputs")
+        parent   = step.get("parent_id")
+        # add_or_exists treats 409 as success when the module ID already exists
+        # with the correct type. This avoids false skips caused by AppRoutes
+        # returning "id exists, unknown type, or invalid parent" (which contains
+        # "unknown type") when the real reason is just "id already exists".
+        result   = client.add_or_exists(type_, id_, parent_id=parent, props=props, inputs=inputs)
+        ok       = result.get("ok") or result.get("existed")
+        if not ok:
+            # Some types are only present on ESP32 (network modules); treat a
+            # "type not registered" error as a skip rather than a hard failure.
+            err = result.get("error", "")
+            if "not registered" in err or "unknown type" in err.lower():
+                print(f"    skip  {name} ({type_} not on this device)")
+                return False
+        r.check(ok, f"{name}: addModule {type_}/{id_}", result.get("error", ""))
+        time.sleep(settle_s)
+
+    elif op == "set_control":
+        key   = step.get("key", "")
+        value = step.get("value")
+        result = client.set_control(id_, key, value)
+        r.check(result.get("ok", False),
+                f"{name}: setControl {id_}.{key}={value}",
+                result.get("error", ""))
+        time.sleep(settle_s)
+
+    elif op == "set_input":
+        # Not yet exercised by current scenarios; silently accepted.
+        pass
+
+    return True
+
+
+def _collect_scenario_metrics(client: Client) -> dict:
+    """
+    Collect timing and heap metrics from a running device after a measured step.
+
+    Returns a dict with: heap_free_kb, fps (1000/sum(root ms_per_tick)).
+    fps may be None if timing is not available (e.g. no root modules).
+    """
+    sys_data = client.system()
+
+    # Heap is a top-level field in /api/system.
+    heap_free_kb = None
+    raw_heap = sys_data.get("heap_free_kb")
+    if raw_heap is not None:
+        try:
+            v = float(raw_heap)
+            if v > 0:
+                heap_free_kb = v
+        except (TypeError, ValueError):
+            pass
+
+    # FPS: sum ms_per_tick of root DriverLayer modules (ms_per_tick is a top-level
+    # field on each module entry, not nested under "timing").
+    modules  = sys_data.get("modules", [])
+    total_ms = 0.0
+    count    = 0
+    for mod in modules:
+        if mod.get("parent_id"):
+            continue
+        mpt = mod.get("ms_per_tick", 0.0) or 0.0
+        if mpt > 0:
+            total_ms += mpt
+            count    += 1
+
+    fps = (1000.0 / total_ms) if total_ms > 0 else None
+    return {"heap_free_kb": heap_free_kb, "fps": fps, "root_count": count}
+
+
+def run_scenario(scenario_path: str, client: Client, r: R, settle_s: float) -> None:
+    """
+    Execute one scenario file against a live device.
+
+    Cleans up non-infra modules before running. Each step is dispatched via the
+    REST API. Steps with "measure": true trigger a metrics snapshot printed to
+    stdout and checked against optional "bounds".
+    """
+    with open(scenario_path) as f:
+        scenario = json.load(f)
+
+    name = scenario.get("name", os.path.basename(scenario_path))
+    print(f"  [scenario] {name}")
+
+    client.delete_all_modules()
+
+    scenario_steps: list = []  # collected for r.meta["scenario_steps"]
+
+    for step in scenario.get("steps", []):
+        step_name  = step.get("name", "?")
+        executed   = _scenario_step(client, r, step, settle_s)
+        do_measure = step.get("measure", False)
+
+        if do_measure and executed:
+            # Give the scheduler's 1-second window time to elapse.
+            time.sleep(max(settle_s, 1.1))
+            metrics = _collect_scenario_metrics(client)
+
+            fps_str  = f"{metrics['fps']:.0f}" if metrics["fps"] is not None else "n/a"
+            heap_str = (f"{metrics['heap_free_kb']:.0f}"
+                        if metrics["heap_free_kb"] is not None else "n/a")
+            print(f"    measure {step_name}  fps={fps_str}  heap={heap_str} KB free")
+
+            # Check optional fps bounds.
+            bounds  = step.get("bounds", {})
+            fps_b   = bounds.get("fps", {})
+            min_fps = fps_b.get("min")
+            if min_fps is not None and metrics["fps"] is not None:
+                r.check(
+                    metrics["fps"] >= min_fps,
+                    f"{step_name}: fps {metrics['fps']:.0f} >= min {min_fps}",
+                    f"fps={metrics['fps']:.0f} below threshold {min_fps}",
+                )
+
+            scenario_steps.append({
+                "step": step_name, "measured": True,
+                "fps": fps_str, "heap_free_kb": heap_str,
+            })
+        elif not executed:
+            scenario_steps.append({"step": step_name, "measured": False, "skipped": True})
+
+    r.meta["scenario_name"]  = name
+    r.meta["scenario_steps"] = scenario_steps
+
+
+def _make_scenario_test(path: str):
+    """Return a live-test function that replays one scenario file."""
+    scenario_name = os.path.splitext(os.path.basename(path))[0]
+
+    def _test(client: Client, r: R, settle_s: float) -> None:
+        run_scenario(path, client, r, settle_s)
+
+    _test.__doc__ = f"Scenario replay: {scenario_name}"
+    _test.__name__ = f"scenario_{scenario_name.replace('-', '_')}"
+    return _test
+
+
+# ── Status markdown generator ─────────────────────────────────────────────────
+
+def generate_status_md(results: list, device_info: dict, path: str) -> None:
+    """Write docs/status/live-results.md from live test results."""
+    import datetime
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    total  = len(results)
+    passed = sum(1 for r in results if r.ok())
+    failed = total - passed
+
+    host    = device_info.get("host", "?")
+    version = device_info.get("firmware_version", "?")
+    platform = device_info.get("platform_version") or device_info.get("platform", "?")
+
+    lines = [
+        "# Live Test Results",
+        "",
+        f"**{total} tests | {passed} passed | {failed} failed** — *{now}*",
+        "",
+        f"Platform: {platform} ({host}) — version {version}",
+        "",
+        "## Summary",
+        "",
+        "| Test | Level | Result | Checks |",
+        "|------|-------|--------|--------|",
+    ]
+    for r in results:
+        icon   = "✅ PASS" if r.ok() else "❌ FAIL"
+        checks = f"{r.passed}/{r.passed + r.failed}"
+        lines.append(f"| {r.name} | `{r.level}` | {icon} | {checks} |")
+
+    # Scenarios section — built from r.meta["scenario_steps"] on scenario tests.
+    scenario_results = [r for r in results if "scenario_steps" in r.meta]
+    if scenario_results:
+        lines += [
+            "",
+            "## Scenarios",
+            "",
+            ("Scenarios are replayed via REST against a live server. "
+             "Steps marked `measure` wait 1+ s for the scheduler window "
+             "and collect fps and heap from the API."),
+            "",
+            ("> On PC, fps and heap show as `n/a` (sub-µs per tick, below float precision; "
+             "`pal::free_heap_kb()` returns 0). Meaningful numbers come from ESP32 runs."),
+            "",
+            "| Scenario | Step | fps | heap free (KB) |",
+            "|----------|------|-----|----------------|",
+        ]
+        for r in scenario_results:
+            sname = r.meta.get("scenario_name", r.name)
+            for step in r.meta.get("scenario_steps", []):
+                if not step.get("measured"):
+                    continue
+                fps  = step.get("fps", "n/a")
+                heap = step.get("heap_free_kb", "n/a")
+                lines.append(f"| {sname} | {step['step']} | {fps} | {heap} |")
+
+    # Failures section.
+    failed_results = [r for r in results if not r.ok()]
+    if failed_results:
+        lines += ["", "## Failures", ""]
+        for r in failed_results:
+            lines += [f"### {r.name}", ""]
+            for status, desc, detail in r._items:
+                if status == "FAIL":
+                    suffix = f" — {detail}" if detail else ""
+                    lines.append(f"- ❌ {desc}{suffix}")
+            lines.append("")
+
+    import os
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"  wrote {path}")
+
+
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main():
@@ -739,7 +983,11 @@ def main():
     runner.register("test5", test5_artnet_loopback,   level="integration")
     runner.register("test6", test6_ui_accessible,     level="smoke")
     runner.register("test7", test7_multi_layout,      level="behavioral")
-    # Add new tests here
+
+    # Auto-register one test per scenario file (sorted for deterministic order).
+    for spath in sorted(glob.glob(os.path.join(SCENARIOS_DIR, "*.json"))):
+        sname = "scenario_" + os.path.splitext(os.path.basename(spath))[0].replace("-", "_")
+        runner.register(sname, _make_scenario_test(spath), level="behavioral")
 
     names   = [n.strip() for n in args.tests.split(",") if n.strip()] or None
     results = runner.run(names=names, settle_s=args.settle)
@@ -752,6 +1000,9 @@ def main():
 
     if args.out:
         runner.save_results(results, args.out, device_info)
+
+    generate_status_md(results, device_info,
+                       os.path.join(_REPO, "docs", "status", "live-results.md"))
 
     sys.exit(0 if all_ok else 1)
 

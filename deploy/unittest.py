@@ -59,6 +59,43 @@ def run_tee(cmd, log_path, append=False):
     return proc.returncode
 
 
+def _parse_scenario_log(log_path) -> list:
+    """Parse [scenario]/measure/skip lines from run-tests.log.
+
+    Returns a list of dicts: {name, steps: [{step, fps, skipped}]}.
+    Only lines that start with '[scenario] ' or '  measure ' or '  skip    '
+    are meaningful; all other log noise is ignored.
+    """
+    scenarios = []
+    current = None
+    for line in Path(log_path).read_text(errors="replace").splitlines():
+        if line.startswith("[scenario] "):
+            name = line[len("[scenario] "):].strip()
+            current = {"name": name, "steps": []}
+            scenarios.append(current)
+        elif current and "  measure " in line:
+            # "  measure STEP_NAME  fps=N (roots=N)"
+            rest = line.split("measure ", 1)[-1].strip()
+            parts = rest.split()
+            step = parts[0] if parts else "?"
+            fps = None
+            for p in parts:
+                if p.startswith("fps="):
+                    v = p[4:]
+                    if v not in ("n/a",):
+                        try:
+                            fps = int(float(v))
+                        except ValueError:
+                            pass
+            current["steps"].append({"step": step, "fps": fps, "skipped": False})
+        elif current and "  skip    " in line:
+            # "  skip    STEP_NAME (reason)"
+            rest = line.split("skip    ", 1)[-1].strip()
+            step = rest.split("(")[0].strip()
+            current["steps"].append({"step": step, "fps": None, "skipped": True})
+    return scenarios
+
+
 def main():
     argparse.ArgumentParser(description="Run unit tests").parse_args()
 
@@ -107,6 +144,7 @@ def main():
         "test_system_info.cpp":       "System Status",
         "test_system_utils.cpp":      "System Utility Modules",
         "test_logger.cpp":            "Logger",
+        "test_scenarios.cpp":         "Scenario Replay",
         "test_websocket.cpp":         "WebSocket",
     }
 
@@ -162,6 +200,33 @@ def main():
             ci = "✅" if s == "passed" else ("❌" if s == "failed" else "❓")
             badge = LEVEL_BADGE[classify_test(name)]
             lines.append(f"- {ci} {badge} {name}")
+        lines.append("")
+
+    # Scenarios section — parsed from stdout in run-tests.log.
+    scenario_data = _parse_scenario_log(log)
+    if scenario_data:
+        lines += ["## Scenarios", "",
+                  ("Unit tests replay each scenario file in-process via `ModuleManager` "
+                   "(no HTTP server). The 2 test cases above exercise all scenario files; "
+                   "the table below shows measured fps per step."),
+                  "",
+                  ("> On PC, heap stats are 0 (`pal::free_heap_kb()` returns 0). "
+                   "Timing bounds are checked in-process; fps values are PC throughput "
+                   "only, not representative of ESP32 performance."),
+                  "",
+                  "| Scenario | Step | fps (PC) |",
+                  "|----------|------|----------|"]
+        seen = set()
+        for s in scenario_data:
+            key = s["name"]
+            if key in seen:
+                continue  # deduplicate: base-pipeline runs twice (two TEST_CASEs)
+            seen.add(key)
+            for step in s["steps"]:
+                if step.get("skipped"):
+                    continue
+                fps = f"{step['fps']:,}" if step.get("fps") is not None else "n/a"
+                lines.append(f"| {s['name']} | {step['step']} | {fps} |")
         lines.append("")
 
     Path("docs/status").mkdir(parents=True, exist_ok=True)

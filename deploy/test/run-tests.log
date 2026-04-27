@@ -167,7 +167,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -187,12 +187,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -213,12 +213,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=1 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -238,12 +238,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=1 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -263,12 +263,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=1 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -289,12 +289,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":0,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":0,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=0 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -315,7 +315,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from test_debounce_tmp.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from test_debounce_tmp.json
 [ModuleManager] no pipeline found — creating default
 [ModuleManager] state state/grid1.json -> {"offsetX":0,"offsetY":0,"offsetZ":0,"width":1013,"height":1018,"depth":32,"serpentin[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128,"enabled":false}
@@ -347,7 +347,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -372,12 +372,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -402,12 +402,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -428,12 +428,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -454,12 +454,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -479,7 +479,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=1 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -770,7 +770,7 @@ HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381000
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [WsServer] client connected fd=6
-[LiveTest] memory warnings: 0  timing spikes: 0
+[LiveTest] memory warnings: 0  timing spikes: 2
 [SineEffect] teardown
 [EffectsLayer] teardown
 [EffectsLayer] teardown
@@ -1341,7 +1341,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [RipplesEffect] setup speed=50 interval=128
 [EffectsLayer] setup 4x4x10 (region 4x4x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":0,"props":{"width":4,"height":4},"inputs[ModuleManager] replaced id='s1' with type='RipplesEffectModule'
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=15014
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=15494
 [LiveTest] memory warnings: 0  timing spikes: 0
 [RipplesEffect] teardown
 [EffectsLayer] teardown
@@ -1406,6 +1406,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [DriverLayer] teardown
 [PreviewModule] teardown
 [DeviceDiscovery] setup port=23452 interval=5000ms
+[DeviceDiscovery] found MM-0000 @ 192.168.1.153 v1.4.0
 [DeviceDiscovery] teardown
 [DeviceDiscovery] setup port=23452 interval=5000ms
 [DeviceDiscovery] teardown
@@ -1496,14 +1497,14 @@ HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381000
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
-[LiveTest] memory warnings: 0  timing spikes: 55
+[LiveTest] memory warnings: 0  timing spikes: 445
 [SineEffect] teardown
 [EffectsLayer] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
 [PreviewModule] teardown
 [SystemStatus] teardown
-[LiveTest] memory warnings: 0  timing spikes: 55
+[LiveTest] memory warnings: 0  timing spikes: 445
 [LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
@@ -1612,7 +1613,280 @@ HEALTH module=SineEffect tick=1 checksum=381000
 [EffectsLayer] teardown
 [ModuleManager] state state/m2.json <- {"speedX":0,"speedY":0,"speedZ":0}
 [ModuleManager] state state/m1.json <- {"speedX":0,"speedY":0,"speedZ":0}
-[ModuleManager] state /dev/null <- {"modules":[{"id":"effects","type":"EffectsLayer","core":0,"props":null,"inputs":null},{"id"[LiveTest] memory warnings: 0  timing spikes: 0
+[ModuleManager] state /dev/null <- {"modules":[{"id":"effects","type":"EffectsLayer","core":0,"props":null,"inputs":null},{"id"
+[scenario] base-pipeline-32x32
+[ModuleManager] neither /dev/null nor /dev/null found
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='network1' type='NetworkModule' parent=''
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
+[SystemStatus] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
+[DriverLayer] setup 10x10x10 with 0 source(s)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
+[GridLayout] setup 16x16x1 serpentine=0
+[DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
+[PreviewModule] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
+[RipplesEffect] setup speed=50 interval=128
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 16x16x1
+HEALTH module=GridLayout width=16 height=16 depth=1 serpentine=0
+HEALTH module=PreviewModule tick=1 16x16x1 valid=1 checksum=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37047
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.01ms [idle]=4.96ms fps=201
+  measure add-ripples  fps=81048 (roots=4)
+[GridLayout] control width=32
+[EffectsLayer] setup 32x16x1 (region 32x16x1)
+[DriverLayer] onChildrenReady: 32x16x1 totalPhys=512
+[GridLayout] control height=32
+[EffectsLayer] setup 32x32x1 (region 32x32x1)
+[DriverLayer] onChildrenReady: 32x32x1 totalPhys=1024
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=4.97ms fps=201
+  measure resize-32h  fps=171795 (roots=4)
+[LiveTest] memory warnings: 0  timing spikes: 6
+[SystemStatus] teardown
+[GridLayout] teardown
+[PreviewModule] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+
+[scenario] base-pipeline-speed
+[ModuleManager] neither /dev/null nor /dev/null found
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='network1' type='NetworkModule' parent=''
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
+[SystemStatus] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
+[DriverLayer] setup 10x10x10 with 0 source(s)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
+[GridLayout] setup 16x16x1 serpentine=0
+[DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
+[PreviewModule] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
+[RipplesEffect] setup speed=50 interval=128
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 16x16x1
+HEALTH module=GridLayout width=16 height=16 depth=1 serpentine=0
+HEALTH module=PreviewModule tick=1 16x16x1 valid=1 checksum=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37047
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-ripples  fps=233449 (roots=4)
+[RipplesEffect] control speed=10
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure speed-slow  fps=234266 (roots=4)
+[RipplesEffect] control speed=50
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure speed-default  fps=200000 (roots=4)
+[RipplesEffect] control speed=90
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure speed-fast  fps=237308 (roots=4)
+[LiveTest] memory warnings: 0  timing spikes: 5
+[SystemStatus] teardown
+[GridLayout] teardown
+[PreviewModule] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+
+[scenario] base-pipeline
+[ModuleManager] neither /dev/null nor /dev/null found
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='network1' type='NetworkModule' parent=''
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
+[SystemStatus] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-status  fps=1348993 (roots=2)
+[DriverLayer] setup 10x10x10 with 0 source(s)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-driver  fps=877729 (roots=3)
+[GridLayout] setup 16x16x1 serpentine=0
+[DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
+[PreviewModule] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
+[RipplesEffect] setup speed=50 interval=128
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-ripples  fps=211356 (roots=4)
+[RipplesEffect] control speed=75
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=4.97ms fps=201
+  measure set-speed  fps=196866 (roots=4)
+[LiveTest] memory warnings: 0  timing spikes: 7
+[SystemStatus] teardown
+[GridLayout] teardown
+[PreviewModule] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+
+[scenario] two-layers
+[ModuleManager] neither /dev/null nor /dev/null found
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='network1' type='NetworkModule' parent=''
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
+[SystemStatus] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
+[DriverLayer] setup 10x10x10 with 0 source(s)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
+[GridLayout] setup 16x16x1 serpentine=0
+[DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
+[PreviewModule] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
+[RipplesEffect] setup speed=50 interval=128
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 16x16x1
+HEALTH module=GridLayout width=16 height=16 depth=1 serpentine=0
+HEALTH module=PreviewModule tick=1 16x16x1 valid=1 checksum=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37013
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-ripples  fps=227891 (roots=4)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects2' type='EffectsLayer' parent=''
+[LinesEffect] setup bpm=30
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='lines1' type='LinesEffectModule' parent='effects2'
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-lines  fps=200599 (roots=5)
+[LiveTest] memory warnings: 0  timing spikes: 1
+[SystemStatus] teardown
+[GridLayout] teardown
+[PreviewModule] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+[LinesEffect] teardown
+[EffectsLayer] teardown
+
+[scenario] xmas-tree-3d
+[ModuleManager] neither /dev/null nor /dev/null found
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='network1' type='NetworkModule' parent=''
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
+[SystemStatus] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
+[DriverLayer] setup 10x10x10 with 0 source(s)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
+[XmasTreeLayout] setup h=16 strings=4 lps=50 total=200
+[DriverLayer] onChildrenReady: 31x16x31 totalPhys=200
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='tree1' type='XmasTreeLayout' parent='driver1'
+[PreviewModule] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
+[RipplesEffect] setup speed=50 interval=128
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 31x16x31
+HEALTH module=XmasTreeLayout height=16 strings=4 ledsPerString=50 total=200
+HEALTH module=PreviewModule tick=1 31x16x31 valid=1 checksum=0
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37013
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=4.97ms fps=201
+  measure add-ripples  fps=163814 (roots=4)
+[LiveTest] memory warnings: 0  timing spikes: 0
+[SystemStatus] teardown
+[XmasTreeLayout] teardown
+[PreviewModule] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+
+[scenario] base-pipeline
+[ModuleManager] neither /dev/null nor /dev/null found
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
+[ModuleManager] added module id='network1' type='NetworkModule' parent=''
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
+[SystemStatus] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-status  fps=3865385 (roots=2)
+[DriverLayer] setup 10x10x10 with 0 source(s)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-driver  fps=939252 (roots=3)
+[GridLayout] setup 16x16x1 serpentine=0
+[DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
+[PreviewModule] setup
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
+[RipplesEffect] setup speed=50 interval=128
+[EffectsLayer] setup 10x10x10 (region 10x10x10)
+[ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure add-ripples  fps=238434 (roots=4)
+[RipplesEffect] control speed=75
+TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
+  measure set-speed  fps=227376 (roots=4)
+[LiveTest] memory warnings: 0  timing spikes: 0
+[SystemStatus] teardown
+[GridLayout] teardown
+[PreviewModule] teardown
+[DriverLayer] teardown
+[RipplesEffect] teardown
+[EffectsLayer] teardown
+[LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [EffectsLayer] setup 4x4x1 (region 4x4x1)
@@ -1763,7 +2037,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1776,7 +2050,7 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=380900
-HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=25974.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -1787,12 +2061,12 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":25974.03,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1805,7 +2079,7 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=380900
-HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=25974.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms DriverLayer=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=499.98ms fps=2
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
@@ -1817,12 +2091,12 @@ TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms Dri
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":47619.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":42553.19,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":47619.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":42553.19,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb"[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1835,7 +2109,7 @@ TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms Dri
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=380900
-HEALTH module=SystemStatus fps=47619.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=42553.2 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms DriverLayer=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=499.98ms fps=2
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
@@ -1847,12 +2121,12 @@ TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms Dri
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=5 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1866,7 +2140,7 @@ TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms Dri
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=50000.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -1877,12 +2151,12 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1895,7 +2169,7 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=50000.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -1906,12 +2180,12 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1924,7 +2198,7 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=50000.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -1935,12 +2209,12 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1953,7 +2227,7 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=50000.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [SystemStatus] setup
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] added module id='sysinfo_extra' type='SystemStatusModule' parent=''
 [LiveTest] memory warnings: 0  timing spikes: 0
@@ -1967,12 +2241,12 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state state/sysinfo_extra.json <- {"fps":0,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"heap[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[ModuleManager] state state/sysinfo_extra.json <- {"uptime_s":0,"fps":0,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [SineEffect] setup freq=3 amp=255
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
@@ -1985,7 +2259,7 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=50000.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 [SineEffect] teardown
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] removed module id='sine1'
 [LiveTest] memory warnings: 0  timing spikes: 0
@@ -1996,11 +2270,11 @@ HEALTH module=SystemStatus fps=51282.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pc
 [SystemStatus] teardown
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"fps":51282.05,"uptime_s":0,"heap_free_kb":0,"heap_min_kb":0,"max_alloc_kb":0,"he[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
-[doctest] test cases:  355 |  355 passed | 0 failed | 0 skipped
-[doctest] assertions: 1696 | 1696 passed | 0 failed |
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":50000,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0,[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
+[doctest] test cases:  357 |  357 passed | 0 failed | 0 skipped
+[doctest] assertions: 1766 | 1766 passed | 0 failed |
 [doctest] Status: SUCCESS!
-[JsonReporter] wrote deploy/test/test-results.json (355 total, 355 passed, 0 failed)
-[doctest] test cases:  355 | 355 passed | 0 failed | 0 skipped
-[doctest] assertions: 1696 | 1696 passed | 0 failed |
+[JsonReporter] wrote deploy/test/test-results.json (357 total, 357 passed, 0 failed)
+[doctest] test cases:  357 | 357 passed | 0 failed | 0 skipped
+[doctest] assertions: 1766 | 1766 passed | 0 failed |
 [doctest] Status: SUCCESS!

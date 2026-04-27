@@ -1,15 +1,14 @@
-[12:22:34.490] [MemBoot] RAM: 332KB total  292KB free at start
-[12:22:34.786] [MemBoot]   Network                  setup: -43.1KB  (heap now 231.2KB)
-[12:22:34.791] [MemBoot]     WifiSta                  setup: -0.2KB  (heap now 230.9KB)
-[12:22:34.798] [MemBoot]     WifiAp                   setup: -1.3KB  (heap now 230.6KB)
-[12:22:34.952] [MemBoot]   SystemStatus             setup: -1.1KB  (heap now 230.7KB)
-[12:22:34.959] [MemBoot]   DriverLayer              setup: +0.0KB  (heap now 232.4KB)
-[12:22:34.969] [MemBoot]     GridLayout               setup: -0.2KB  (heap now 232.0KB)
-[12:22:34.978] [MemBoot]     PreviewModule            setup: +0.0KB  (heap now 233.3KB)
-[12:22:34.993] [MemBoot]   EffectsLayer             setup: -0.2KB  (heap now 234.1KB)
-[12:22:35.003] [MemBoot]     DistortionWaves2DEffect  setup: -0.1KB  (heap now 233.9KB)
-[12:22:35.010] [MemBoot]     MirrorModifier           setup: -0.1KB  (heap now 235.0KB)
-[12:22:35.405] [MemBoot] server.begin                      -17.0KB  (free now 217.2KB)
-[12:22:35.414] [MemBoot] --------------------------------------------------
-[12:22:35.418] [MemBoot] consumed: +74.6KB  free now: 217.2KB
-[12:22:35.420] [MemBoot] PSRAM: present
+[09:30:18.216] [MemBoot] RAM: 332KB total  292KB free at start
+[09:30:18.515] [MemBoot]     WifiSta                  setup: -0.2KB  (heap now 230.4KB)
+[09:30:18.521] [MemBoot]     WifiAp                   setup: -1.3KB  (heap now 230.2KB)
+[09:30:18.532] [MemBoot]     DeviceDiscovery          setup: -2.3KB  (heap now 227.9KB)
+[09:30:18.708] [MemBoot]   SystemStatus             setup: -0.8KB  (heap now 229.4KB)
+[09:30:18.714] [MemBoot]   EffectsLayer             setup: -0.2KB  (heap now 230.7KB)
+[09:30:18.724] [MemBoot]     DistortionWaves2DEffect  setup: -0.1KB  (heap now 230.5KB)
+[09:30:18.743] [MemBoot]   DriverLayer              setup: +0.0KB  (heap now 232.9KB)
+[09:30:18.752] [MemBoot]     PreviewModule            setup: +0.0KB  (heap now 232.8KB)
+[09:30:18.762] [MemBoot]     GridLayout               setup: -1.9KB  (heap now 230.8KB)
+[09:30:19.162] [MemBoot] server.begin                      -17.1KB  (free now 211.4KB)
+[09:30:19.170] [MemBoot] --------------------------------------------------
+[09:30:19.174] [MemBoot] consumed: +80.2KB  free now: 211.4KB
+[09:30:19.176] [MemBoot] PSRAM: present

@@ -13,5 +13,8 @@ deploy/__pycache__/
 # LittleFS state files (gitignored; data/state/sta1.json holds WiFi credentials).
 data/state/
 
+# Scenario run results (volatile; baseline is committed, raw results are not).
+deploy/test/scenario-results.json
+
 misc/src
 misc/gifs

@@ -96,6 +96,8 @@ nav:
     - Raspberry Pi / SBC Deployment: developer-guide/rpi-deployment.md
     - Standards and Guidelines: developer-guide/standards.md
     - FAQ: developer-guide/faq.md
+    - Related Projects:
+      - esp32-hex-starter: developer-guide/related-projects/esp32-hex-starter.md
   - Development:
     - Overview: development/index.md
     - Release 1 — Proof of Concept: development/release-01.md

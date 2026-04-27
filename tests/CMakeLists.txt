@@ -40,6 +40,7 @@ add_executable(tests
     test_layouts.cpp
     test_reorder.cpp
     test_observability.cpp
+    test_scenarios.cpp
     # Registration files compiled into the test binary (not into core)
     # to prevent the linker from dead-stripping the REGISTER_MODULE statics.
     ../src/core/CoreRegistrations.cpp
