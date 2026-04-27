@@ -118,18 +118,19 @@ class HttpServer {
   void onPatch(const char* pathPattern, HttpPatchHandler handler) {
     std::string prefix(pathPattern);
     // Strip trailing "/.+" to get the base prefix for matching.
-    if (prefix.size() >= 3 && prefix.substr(prefix.size() - 3) == "/.+")
-      prefix.resize(prefix.size() - 3);
+    if (prefix.size() >= 3 && prefix.substr(prefix.size() - 3) == "/.+") prefix.resize(prefix.size() - 3);
     patchHandlers_.push_back({prefix, handler});
     std::string espPattern(pathPattern);
-    if (espPattern.size() >= 3 && espPattern.substr(espPattern.size() - 3) == "/.+")
-      espPattern.replace(espPattern.size() - 3, 3, "/*");
+    if (espPattern.size() >= 3 && espPattern.substr(espPattern.size() - 3) == "/.+") espPattern.replace(espPattern.size() - 3, 3, "/*");
     server_.on(
         espPattern.c_str(), HTTP_PATCH,
         [this](AsyncWebServerRequest* req) {
           const std::string p = req->url().c_str();
           std::string body;
-          if (bodyBuf_.count(req)) { body = bodyBuf_[req]; bodyBuf_.erase(req); }
+          if (bodyBuf_.count(req)) {
+            body = bodyBuf_[req];
+            bodyBuf_.erase(req);
+          }
           for (auto& ph : patchHandlers_) {
             if (p.rfind(ph.prefix, 0) == 0) {
               auto resp = ph.handler(p, body);
@@ -139,8 +140,7 @@ class HttpServer {
           }
           req->send(404);
         },
-        nullptr,
-        [this](AsyncWebServerRequest* req, uint8_t* data, size_t len, size_t, size_t) { bodyBuf_[req] += std::string((char*)data, len); });
+        nullptr, [this](AsyncWebServerRequest* req, uint8_t* data, size_t len, size_t, size_t) { bodyBuf_[req] += std::string((char*)data, len); });
   }
 
   void begin() { server_.begin(); }

@@ -1,3 +1,15 @@
+[project]
+name = "projectmm-tools"
+version = "0.1.0"
+description = "Deploy, test, and CI scripts for projectMM"
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+# Install with: uv sync --extra dev
+dev = ["ruff>=0.4", "pre-commit>=3.7"]
+# Install with: uv sync --extra docs
+docs = ["mkdocs-material>=9"]
+
 [tool.ruff]
 include = ["deploy/**/*.py", "scripts/**/*.py"]
 

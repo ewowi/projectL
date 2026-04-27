@@ -67,7 +67,6 @@ class WifiStaModule : public StatefulModule<WifiStaModule> {
       snprintf(buf, len, "sta=%s ssid=%s pwr=%.1f", status_, ssid_, pal::wifi_tx_power_dbm());
   }
 
-
  private:
   char ssid_[32] = {};
   char password_[64] = {};

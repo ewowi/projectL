@@ -3,12 +3,6 @@
 #include <climits>
 #include <cstdint>
 
-#include "pal/Pal.h"
-
-// timeMicros() — thin wrapper over pal::micros() for backwards compatibility.
-// New code should include pal/Pal.h and call pal::micros() directly.
-inline int64_t timeMicros() { return pal::micros(); }
-
 // Per-module timing accumulator. Used by both Scheduler (wall-clock per root
 // module) and StatefulModuleBase (self-only: own loop() excluding children).
 struct ModuleTiming {

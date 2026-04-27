@@ -35,7 +35,6 @@ class TasksModule : public StatefulModule<TasksModule> {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "task_count=%.0f", taskCount_); }
 
-
  private:
   char taskList_[1024] = {};
   float taskCount_ = 0.0f;

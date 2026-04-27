@@ -21,6 +21,21 @@ Read the latest release's final retrospective and the Backlog before starting an
 
 A cross-platform module runtime for loop-driven processes (targeting ~20ms frame time). Modules run through a `setup()` / `loop()` / `teardown()` lifecycle. The primary domain is light control (LEDs via GPIO, Art-NET, DDP, E1.31), but the runtime is domain-agnostic. Targets: ESP32 (classic), Raspberry Pi, and PC (macOS/Linux/Windows) as peer builds from day one.
 
+## First-time Setup (agentic harness)
+
+This project uses uv for Python dependency management and pre-commit for local hooks. Run these once after cloning:
+
+```sh
+# Install uv (skip if already installed)
+brew install uv        # macOS
+# or: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+uv sync --extra dev    # installs ruff, pre-commit into the project venv
+uv run pre-commit install  # wires clang-format + ruff into .git/hooks/pre-commit
+```
+
+After this, every `git commit` automatically checks C++ formatting (clang-format) and Python style (ruff). CI runs the same checks via `uv run pre-commit run --all-files`.
+
 ## Build Commands
 
 All build, flash, test, and summary steps use the cross-platform Python scripts in `deploy/`.

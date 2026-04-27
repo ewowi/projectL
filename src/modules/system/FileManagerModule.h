@@ -68,7 +68,6 @@ class FileManagerModule : public StatefulModule<FileManagerModule> {
     snprintf(buf, len, "state_dir=%s file_count=%d", pal::state_dir(), count);
   }
 
-
  private:
   char fileList_[2048] = {};
   char filename_[128] = {};

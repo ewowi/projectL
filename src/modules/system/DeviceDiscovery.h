@@ -87,7 +87,6 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "devices=%d port=%d", countActive_(), DISCOVERY_PORT); }
 
-
  private:
   NetworkModule* network_ = nullptr;
   int sock_ = -1;

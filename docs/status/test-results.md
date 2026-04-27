@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**357 total | 357 passed | 0 failed** — *2026-04-26 23:55*
+**357 total | 357 passed | 0 failed** — *2026-04-27 11:11*
 
 ## By complexity
 
@@ -509,16 +509,16 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 81,048 |
-| base-pipeline-32x32 | resize-32h | 171,795 |
-| base-pipeline-speed | add-ripples | 233,449 |
-| base-pipeline-speed | speed-slow | 234,266 |
-| base-pipeline-speed | speed-default | 200,000 |
-| base-pipeline-speed | speed-fast | 237,308 |
-| base-pipeline | add-status | 1,348,993 |
-| base-pipeline | add-driver | 877,729 |
-| base-pipeline | add-ripples | 211,356 |
-| base-pipeline | set-speed | 196,866 |
-| two-layers | add-ripples | 227,891 |
-| two-layers | add-lines | 200,599 |
-| xmas-tree-3d | add-ripples | 163,814 |
+| base-pipeline-32x32 | add-ripples | 230,505 |
+| base-pipeline-32x32 | resize-32h | 187,151 |
+| base-pipeline-speed | add-ripples | 218,004 |
+| base-pipeline-speed | speed-slow | 60,872 |
+| base-pipeline-speed | speed-default | 87,013 |
+| base-pipeline-speed | speed-fast | 170,195 |
+| base-pipeline | add-status | 2,010,000 |
+| base-pipeline | add-driver | 470,726 |
+| base-pipeline | add-ripples | 176,626 |
+| base-pipeline | set-speed | 219,193 |
+| two-layers | add-ripples | 58,498 |
+| two-layers | add-lines | 37,312 |
+| xmas-tree-3d | add-ripples | 31,019 |

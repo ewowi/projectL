@@ -1,7 +1,8 @@
 #pragma once
 #include "Module.h"
 #include "Timing.h"
-class PhysMap;  // forward-declared; only pointer used here (full def in PhysMap.h)
+#include "pal/Pal.h"  // runSetup/runLoop inline bodies call pal::micros(), pal::free_heap_bytes()
+class PhysMap;        // forward-declared; only pointer used here (full def in PhysMap.h)
 #include <ArduinoJson.h>
 
 #include <cstring>
@@ -432,7 +433,7 @@ class StatefulModuleBase : public Module {
     timing_.reset();
     windowedSelf_.reset();
     selfMsPerTick_ = 0.0f;
-    msPerTick_     = 0.0f;
+    msPerTick_ = 0.0f;
     clearControls();  // clean slate — safe for hot-reload; modules no longer call this themselves
 
     int myDepth = s_memBootDepth_;
@@ -442,9 +443,7 @@ class StatefulModuleBase : public Module {
     // heapBefore == 0 on PC — skip measurement and logging entirely there.
     setupHeapDelta_ = heapBefore > 0 ? (int32_t)heapAfter - (int32_t)heapBefore : 0;
     if (heapBefore > 0) {
-      printf("[MemBoot] %*s%-24s setup: %+.1fKB  (heap now %.1fKB)\n",
-             (myDepth + 1) * 2, "", name(),
-             setupHeapDelta_ / 1024.0f, heapAfter / 1024.0f);
+      printf("[MemBoot] %*s%-24s setup: %+.1fKB  (heap now %.1fKB)\n", (myDepth + 1) * 2, "", name(), setupHeapDelta_ / 1024.0f, heapAfter / 1024.0f);
     }
 
     // Register enabled_ AFTER setup() so it picks up any pending "enabled" value.
@@ -484,8 +483,7 @@ class StatefulModuleBase : public Module {
     // Compute windowed self ms/tick from the accumulated window, then reset.
     // msPerTick_ defaults to selfMsPerTick_ (correct for children); Scheduler
     // overwrites it for root modules with wall-clock after this call returns.
-    if (windowedSelf_.count > 0)
-      selfMsPerTick_ = windowedSelf_.totalUs / (windowedSelf_.count * 1000.0f);
+    if (windowedSelf_.count > 0) selfMsPerTick_ = windowedSelf_.totalUs / (windowedSelf_.count * 1000.0f);
     windowedSelf_.reset();
     msPerTick_ = selfMsPerTick_;
     loop1s();
@@ -521,9 +519,9 @@ class StatefulModuleBase : public Module {
   // msPerTick_     = wall-clock ms per tick (set by Scheduler for root modules;
   //                  equals selfMsPerTick_ for children).
   // selfMsPerTick_ = self-only ms per tick (own loop(), children excluded).
-  float msPerTick()     const { return msPerTick_; }
+  float msPerTick() const { return msPerTick_; }
   float selfMsPerTick() const { return selfMsPerTick_; }
-  void  setMsPerTick(float ms) { msPerTick_ = ms; }
+  void setMsPerTick(float ms) { msPerTick_ = ms; }
 
   // Access a child by index (0-based). Returns nullptr if out of range.
   Module* child(uint8_t i) const { return i < childCount_ ? children_[i] : nullptr; }
@@ -537,7 +535,7 @@ class StatefulModuleBase : public Module {
   ModuleTiming timing_;
   ModuleTiming windowedSelf_;   // self-timing accumulator for current 1s window
   float selfMsPerTick_ = 0.0f;  // written at each 1s reset from windowedSelf_
-  float msPerTick_     = 0.0f;  // wall-clock ms/tick; set by Scheduler for roots
+  float msPerTick_ = 0.0f;      // wall-clock ms/tick; set by Scheduler for roots
   bool enabled_ = true;
   int32_t setupHeapDelta_ = 0;
 
@@ -659,7 +657,7 @@ class StatefulModuleBase : public Module {
 //
 // Usage with an intermediate base (ModifierModule, Layout, etc.):
 //   class MyModifier : public StatefulModule<MyModifier, ModifierModule> { ... };
-template<typename Derived, typename Base = StatefulModuleBase>
+template <typename Derived, typename Base = StatefulModuleBase>
 class StatefulModule : public Base {
  public:
   size_t classSize() const final { return sizeof(Derived); }

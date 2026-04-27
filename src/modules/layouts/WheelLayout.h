@@ -58,7 +58,6 @@ class WheelLayout : public StatefulModule<WheelLayout, Layout> {
     }
   }
 
-
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "spokes=%u ledsPerSpoke=%u total=%u", spokes_, ledsPerSpoke_, spokes_ * ledsPerSpoke_); }
 
  private:

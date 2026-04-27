@@ -25,7 +25,6 @@ class EthernetModule : public StatefulModule<EthernetModule> {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "eth=unsupported"); }
 
-
  private:
   char status_[32] = "unsupported";
 };

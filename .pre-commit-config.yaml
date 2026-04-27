@@ -1,0 +1,16 @@
+repos:
+  # C++ formatting — must match the version used by the CI lint job.
+  # Pinned to v18 to match ubuntu-latest apt clang-format.
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v18.1.8
+    hooks:
+      - id: clang-format
+        files: \.(h|cpp)$
+        exclude: frontend_bundle\.h
+
+  # Python linting (ruff) — matches the CI ruff check step.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.7
+    hooks:
+      - id: ruff
+        args: [--fix]

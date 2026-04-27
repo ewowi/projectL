@@ -214,8 +214,8 @@ def main():
                     # Match only lines where the tag is the first token after the
                     # timestamp ("] [MemBoot]"), not embedded mid-line from a long
                     # printf that runs into the next serial output without a newline.
-                    mem_lines = [l for l in collected
-                                 if "] [MemBoot]" in l or "] [MemLive]" in l]
+                    mem_lines = [line for line in collected
+                                 if "] [MemBoot]" in line or "] [MemLive]" in line]
                     if mem_lines:
                         mem_path = log_path.with_name(log_path.stem + "-mem.log")
                         mem_path.write_text("\n".join(mem_lines) + "\n")

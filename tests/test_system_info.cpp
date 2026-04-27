@@ -7,11 +7,10 @@
 //   - SystemStatusModule lifecycle and health report
 //   - ModuleManager::fillMemoryJson() structure and tree correctness
 
+#include <ArduinoJson.h>
 #include <doctest/doctest.h>
 
 #include <string>
-
-#include <ArduinoJson.h>
 
 #include "core/Logger.h"
 #include "core/ModuleManager.h"

@@ -223,15 +223,17 @@ inline float free_psram_kb() {
 // (free_heap_bytes() returns 0 there) so callers need no #ifdef guards.
 
 // Shared baseline accessed by both mem_boot_init() and mem_boot_summary().
-inline uint32_t& s_memBootBase_() { static uint32_t v = 0; return v; }
+inline uint32_t& s_memBootBase_() {
+  static uint32_t v = 0;
+  return v;
+}
 
 // Capture free-heap baseline and print the RAM header.
 inline void mem_boot_init() {
   uint32_t now = free_heap_bytes();
   if (now == 0) return;
   s_memBootBase_() = now;
-  printf("[MemBoot] RAM: %.0fKB total  %.0fKB free at start\n",
-         total_heap_kb(), now / 1024.0f);
+  printf("[MemBoot] RAM: %.0fKB total  %.0fKB free at start\n", total_heap_kb(), now / 1024.0f);
 }
 
 // Log heap delta from the previous memEvent (or mem_boot_init) call.
@@ -241,8 +243,7 @@ inline void memEvent(const char* label) {
   if (now == 0) return;
   static int32_t lastFree = -1;
   if (lastFree < 0) lastFree = (int32_t)now;
-  printf("[MemBoot] %-32s  %+.1fKB  (free now %.1fKB)\n",
-         label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f);
+  printf("[MemBoot] %-32s  %+.1fKB  (free now %.1fKB)\n", label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f);
   lastFree = (int32_t)now;
 }
 
@@ -253,8 +254,7 @@ inline void mem_boot_summary() {
   uint32_t now = free_heap_bytes();
   int32_t consumed = (int32_t)base - (int32_t)now;
   printf("[MemBoot] --------------------------------------------------\n");
-  printf("[MemBoot] consumed: %+.1fKB  free now: %.1fKB\n",
-         consumed / 1024.0f, now / 1024.0f);
+  printf("[MemBoot] consumed: %+.1fKB  free now: %.1fKB\n", consumed / 1024.0f, now / 1024.0f);
   float psramFree = free_psram_kb();
   printf("[MemBoot] PSRAM: %s\n", psramFree > 0 ? "present" : "not present");
 }
@@ -292,8 +292,7 @@ inline float sketch_kb() {
   if (!p) return 0.0f;
   esp_image_metadata_t meta = {};
   const esp_partition_pos_t pos = {p->address, p->size};
-  return (esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &pos, &meta) == ESP_OK)
-             ? meta.image_len / 1024.0f : 0.0f;
+  return (esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &pos, &meta) == ESP_OK) ? meta.image_len / 1024.0f : 0.0f;
 #else
   return 0.0f;
 #endif

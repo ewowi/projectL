@@ -62,7 +62,7 @@ void Scheduler::setHealthInterval(int64_t intervalUs, int64_t durationUs) {
 }
 
 void Scheduler::setup() {
-  setupUs_ = timeMicros();
+  setupUs_ = pal::micros();
   last20msUs_ = setupUs_;
   last1sUs_ = setupUs_;
   healthChecksDone_ = 0;
@@ -74,9 +74,9 @@ void Scheduler::loopCore(uint8_t core) {
   for (size_t i = 0; i < modules_.size(); ++i) {
     if (cores_[i] != core) continue;
     lastModule_ = modules_[i]->name();
-    int64_t t0 = timeMicros();
+    int64_t t0 = pal::micros();
     modules_[i]->runLoop();  // recurses into children automatically
-    int64_t elapsed = timeMicros() - t0;
+    int64_t elapsed = pal::micros() - t0;
 
     // Detect timing spike before updating the running average so the comparison
     // uses the pre-spike mean. Require at least 10 prior ticks for a stable average.
@@ -91,8 +91,7 @@ void Scheduler::loopCore(uint8_t core) {
 
 // Append timing entry for one module and recurse into children.
 // Root modules: "name=wall(own=self)ms"; children: "name=selfms".
-static void appendTimingEntry(char* buf, size_t& pos, size_t cap,
-                               Module* m, bool isRoot) {
+static void appendTimingEntry(char* buf, size_t& pos, size_t cap, Module* m, bool isRoot) {
   auto* sm = static_cast<StatefulModuleBase*>(m);
   float wall = sm->msPerTick();
   float self = sm->selfMsPerTick();
@@ -102,12 +101,11 @@ static void appendTimingEntry(char* buf, size_t& pos, size_t cap,
   else
     n = snprintf(buf + pos, cap - pos, " %s=%.2fms", m->name(), wall);
   if (n > 0) pos = std::min(pos + (size_t)n, cap - 1);
-  for (uint8_t i = 0; i < sm->childCount(); ++i)
-    appendTimingEntry(buf, pos, cap, sm->child(i), false);
+  for (uint8_t i = 0; i < sm->childCount(); ++i) appendTimingEntry(buf, pos, cap, sm->child(i), false);
 }
 
 void Scheduler::tickPeriodic() {
-  int64_t nowUs = timeMicros();
+  int64_t nowUs = pal::micros();
   if (nowUs - last20msUs_ >= 20000LL) {
     last20msUs_ = nowUs;
     for (size_t i = 0; i < modules_.size(); ++i) modules_[i]->runLoop20ms();
@@ -125,9 +123,7 @@ void Scheduler::tickPeriodic() {
     uint32_t tickCount = winTimings_.empty() ? 0 : winTimings_[0].count;
     float totalMsPerTick = 0.0f;
     for (size_t i = 0; i < modules_.size(); ++i) {
-      float ms = winTimings_[i].count > 0
-                   ? winTimings_[i].totalUs / (winTimings_[i].count * 1000.0f)
-                   : 0.0f;
+      float ms = winTimings_[i].count > 0 ? winTimings_[i].totalUs / (winTimings_[i].count * 1000.0f) : 0.0f;
       static_cast<StatefulModuleBase*>(modules_[i])->setMsPerTick(ms);
       totalMsPerTick += ms;
       winTimings_[i].reset();
@@ -137,14 +133,13 @@ void Scheduler::tickPeriodic() {
     // _LOG_EMIT's internal 128-byte scratch buffer would truncate a long timing
     // line, so we printf directly and push to WS separately.
     if (tickCount > 0 && g_logLevel >= LogLevel::Health) {
-      float fps    = static_cast<float>(tickCount);
+      float fps = static_cast<float>(tickCount);
       float idleMs = fps > 0.0f ? 1000.0f / fps - totalMsPerTick : 0.0f;
       if (idleMs < 0.0f) idleMs = 0.0f;
       char buf[512];
       size_t pos = (size_t)snprintf(buf, sizeof(buf), "TIMING");
       for (Module* m : modules_) appendTimingEntry(buf, pos, sizeof(buf), m, true);
-      int n = snprintf(buf + pos, sizeof(buf) - pos,
-                       " total=%.2fms [idle]=%.2fms fps=%.0f", totalMsPerTick, idleMs, fps);
+      int n = snprintf(buf + pos, sizeof(buf) - pos, " total=%.2fms [idle]=%.2fms fps=%.0f", totalMsPerTick, idleMs, fps);
       if (n > 0 && pos + (size_t)n < sizeof(buf)) buf[pos + n] = '\0';
       printf("%s\n", buf);
       if (g_logWsPushFn) g_logWsPushFn(buf);
@@ -153,12 +148,11 @@ void Scheduler::tickPeriodic() {
     // Fragmentation warning.
     {
       uint32_t largestBlock = pal::max_alloc_bytes();
-      uint32_t totalFree    = pal::free_heap_bytes();
-      uint32_t fragPct      = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
+      uint32_t totalFree = pal::free_heap_bytes();
+      uint32_t fragPct = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
       if (fragPct > 50u) {
         ++memWarnings_;
-        LOG_HEALTH("[MemLive] WARNING frag=%u%% largest=%uB free=%uB last_module=%s\n",
-                   fragPct, largestBlock, totalFree, lastModule_ ? lastModule_ : "none");
+        LOG_HEALTH("[MemLive] WARNING frag=%u%% largest=%uB free=%uB last_module=%s\n", fragPct, largestBlock, totalFree, lastModule_ ? lastModule_ : "none");
       }
     }
   }
@@ -167,7 +161,7 @@ void Scheduler::tickPeriodic() {
     printNetworkInfo();
   }
   // Periodic health checks: every healthIntervalUs_ for the first healthDurationUs_.
-  int64_t elapsed = timeMicros() - setupUs_;
+  int64_t elapsed = pal::micros() - setupUs_;
   if (elapsed < healthDurationUs_) {
     int64_t dueChecks = elapsed / healthIntervalUs_ + 1;
     if ((int64_t)healthChecksDone_ < dueChecks) {
@@ -277,9 +271,7 @@ void Scheduler::printHealthReports() const {
   }
 }
 
-void Scheduler::printCounters() const {
-  printf("[LiveTest] memory warnings: %u  timing spikes: %u\n", memWarnings_, timingSpikes_);
-}
+void Scheduler::printCounters() const { printf("[LiveTest] memory warnings: %u  timing spikes: %u\n", memWarnings_, timingSpikes_); }
 
 void Scheduler::printSizes() const {
   LOG_TIMING("\nModule Sizes (static + dynamic footprint):\n");

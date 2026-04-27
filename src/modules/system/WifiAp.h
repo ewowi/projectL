@@ -58,7 +58,6 @@ class WifiApModule : public StatefulModule<WifiApModule> {
       snprintf(buf, len, "ap=%s pwr=%.1f", status_, pal::wifi_tx_power_dbm());
   }
 
-
  private:
   char status_[32] = "starting";
 #ifdef WIFIAP_PASSWORD

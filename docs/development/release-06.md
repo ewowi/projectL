@@ -80,6 +80,46 @@
 
 **Definition of done:** `uv sync` + `pre-commit install` is the complete setup for a new contributor; `pre-commit run --all-files` exits clean on a fresh clone; `cmake --build core_only` passes in CI; pre-commit blocks a deliberately malformed commit.
 
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Tests | 357/357 passing (unchanged) |
+| `pre-commit run --all-files` | Passed (2 ruff auto-fixes applied; 1 ambiguous variable name fixed manually) |
+| `core_only` PAL boundary check | Passes: Module.h, Timing.h, Logger.h, KvStore.h, Coord3D.h, BuildInfo.h verified PAL-free |
+| uv.lock | Generated; pins 11 packages (ruff, pre-commit, and transitive deps) |
+| CI lint job | Replaced two `pip install` calls with `uv sync --extra dev` + `uv run pre-commit run --all-files` |
+
+**PAL violation discovered and fixed:** `Timing.h` included `pal/Pal.h` solely to provide the now-removed `timeMicros()` wrapper. Removing it propagated cleanliness to `StatefulModule.h`, which was then found to have its own direct `pal::` calls (`runSetup`/`runLoop` inline bodies). An explicit `#include "pal/Pal.h"` was added to `StatefulModule.h` to make the dependency visible; extraction to a `.cpp` file is backlogged.
+
+**Documented violations (backlogged):**
+- `StatefulModule.h` and its dependents (TypeRegistry.h, ProducerModule.h, ConsumerModule.h, ModuleManager.h): `pal::micros()` / `pal::free_heap_bytes()` called inline in `runSetup()`/`runLoop()`.
+- `Scheduler.h/cpp`: `pal/MemoryStats.h` for the `MemoryStats` member field; `pal/Pal.h` for timing and semaphore calls.
+- `PhysMap.h`: `pal/Pal.h` for `pal::psram_malloc()`/`pal::psram_free()`.
+- `ModuleManager.cpp`: `pal/Pal.h` and `pal/FileSystem.h` for state persistence.
+
+### DoD
+
+- [x] `uv sync --extra dev` installs ruff, pre-commit, and all transitive dependencies from `uv.lock`
+- [x] `uv run pre-commit install` wires clang-format + ruff into the local git hook
+- [x] `uv run pre-commit run --all-files` exits clean
+- [x] `core_only` CMake OBJECT target compiles 6 PAL-free core headers with error-triggering stubs in place of real PAL headers
+- [x] `cmake --build deploy/build/pc` includes `core_only` and passes
+- [x] CI lint job uses `uv sync` + `uv run pre-commit run --all-files` (no bare `pip install ruff`)
+- [x] CI docs job uses `uv sync --extra docs` + `uv run mkdocs build`
+- [x] CLAUDE.md documents `uv sync --extra dev` + `uv run pre-commit install` as canonical setup
+- [x] `timeMicros()` removed from `Timing.h`; all 9 callers migrated to `pal::micros()` directly
+
+### Retrospective
+
+**What went well:** The uv and pre-commit plumbing was straightforward — `pyproject.toml` extension, lockfile generation, and CI wiring all landed without surprises. Running `pre-commit run --all-files` across the tree in one shot flushed all latent clang-format and ruff violations cleanly; subsequent commits will stay clean automatically. The stub-based `core_only` approach (error-triggering headers in `tests/pal_stubs/`) is simple and self-documenting.
+
+**What was tricky:** The `src/core/` PAL boundary was less clean than expected. `Timing.h` was the root cause — removing `timeMicros()` immediately exposed that `StatefulModule.h` had its own hidden `pal::` calls reachable only via the transitive include chain. Making the dependency explicit in `StatefulModule.h` is the right intermediate step: the violation is now visible rather than hidden. The genuinely clean set ended up smaller than planned (6 headers, not the hoped-for 10+).
+
+**Seeds for Sprint 2:** Sprint 2 (serial output discipline) can now rely on clang-format and ruff running on every C++ commit via pre-commit. The `core_only` build will catch any accidental PAL include introduced into `Scheduler.cpp` during the TIMING gating work. The backlogged `StatefulModule.h` extraction (moving `runSetup`/`runLoop` to a `.cpp`) would expand the boundary-checked set significantly when a later sprint picks it up.
+
+**Complexity estimate:** Medium (3/5). Tooling plumbing was easy; the PAL violation trace required careful dependency graph analysis before writing a line of code.
+
 ---
 
 ## Sprint 2 — Serial Output Discipline {#sprint-2}

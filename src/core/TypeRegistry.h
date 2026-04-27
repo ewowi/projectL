@@ -42,10 +42,10 @@ class TypeRegistry {
 // ModuleRegistrations.cpp must be compiled directly into each executable target
 // (not into a static library) to prevent the linker from dead-stripping the
 // static initializers that register the factories.
-#define REGISTER_MODULE(TypeName)                                                                         \
-  namespace {                                                                                             \
-  static const bool _reg_##TypeName = [] {                                                                \
+#define REGISTER_MODULE(TypeName)                                                                             \
+  namespace {                                                                                                 \
+  static const bool _reg_##TypeName = [] {                                                                    \
     TypeRegistry::instance().registerType(#TypeName, []() -> StatefulModuleBase* { return new TypeName(); }); \
-    return true;                                                                                          \
-  }();                                                                                                    \
+    return true;                                                                                              \
+  }();                                                                                                        \
   }

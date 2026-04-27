@@ -302,6 +302,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
   *When:* serial logging is no longer the primary observability path (see item above).
   *Scheduled:* [Release 6 Sprint 2](release-06.md#sprint-2) (256-entry ring buffer + `GET /api/log`).
 
+- **Extract `StatefulModule` inline PAL calls to a `.cpp` file.** `runSetup()` and `runLoop()` are defined inline in `StatefulModule.h` and call `pal::micros()` and `pal::free_heap_bytes()`. Moving them to `StatefulModule.cpp` would remove the direct `pal/Pal.h` include from the header, making `StatefulModule.h`, `TypeRegistry.h`, `ProducerModule.h`, `ConsumerModule.h`, and `ModuleManager.h` all PAL-free. The `core_only` boundary check target would then verify all five. Identified and documented in [Release 6 Sprint 1](release-06.md#sprint-1).
+  *When:* a sprint focuses on PAL boundary hardening or module system refactoring.
+
 ---
 
 ### Project identity

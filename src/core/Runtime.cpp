@@ -21,9 +21,7 @@ static void wsPushLog(const char* msg) { s_ws.broadcastLog(msg); }
 
 ModuleManager& mm() { return s_mm; }
 
-void setup(void (*firstBootFn)(ModuleManager&)) {
-  pal::embeddedSetup(s_mm, s_scheduler, s_server, s_ws, wsPushLog, firstBootFn);
-}
+void setup(void (*firstBootFn)(ModuleManager&)) { pal::embeddedSetup(s_mm, s_scheduler, s_server, s_ws, wsPushLog, firstBootFn); }
 
 void loop() { pal::suspend_forever(); }
 

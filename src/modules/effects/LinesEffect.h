@@ -4,8 +4,8 @@
 
 #include "core/Logger.h"
 #include "core/StatefulModule.h"
-#include "core/Timing.h"
 #include "modules/layers/EffectsLayer.h"
+#include "pal/Pal.h"
 
 // LinesEffectModule — 3D animated crossing planes, direct port of MoonLight's Lines effect.
 //
@@ -72,7 +72,6 @@ class LinesEffectModule : public StatefulModule<LinesEffectModule> {
 
   void teardown() override { LOG_SETUP("[LinesEffect] teardown\n"); }
 
-
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {
       if (len) buf[0] = '\0';
@@ -87,7 +86,7 @@ class LinesEffectModule : public StatefulModule<LinesEffectModule> {
 
   // FastLED-compatible beat16: sawtooth 0→65535 at the given BPM.
   uint16_t beat16(uint8_t bpm) const {
-    const uint32_t ms = (uint32_t)(timeMicros() / 1000u);
+    const uint32_t ms = (uint32_t)(pal::micros() / 1000u);
     const uint32_t period = 60000u / (uint32_t)bpm;
     return (uint16_t)((ms % period) * 65535u / period);
   }

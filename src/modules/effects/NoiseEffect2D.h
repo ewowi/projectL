@@ -6,8 +6,8 @@
 
 #include "core/Logger.h"
 #include "core/StatefulModule.h"
-#include "core/Timing.h"
 #include "modules/layers/EffectsLayer.h"
+#include "pal/Pal.h"
 
 // NoiseEffect2D — smooth animated noise on the XY plane.
 //
@@ -43,7 +43,7 @@ class NoiseEffect2D : public StatefulModule<NoiseEffect2D> {
 
     memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
 
-    const float t = (float)timeMicros() / 1e6f * ((float)speed_ / 50.0f);
+    const float t = (float)pal::micros() / 1e6f * ((float)speed_ / 50.0f);
     const float scaleF = (float)scale_ * 0.1f;
 
     for (uint16_t y = 0; y < h; ++y) {
@@ -55,7 +55,6 @@ class NoiseEffect2D : public StatefulModule<NoiseEffect2D> {
   }
 
   void teardown() override { LOG_SETUP("[NoiseEffect2D] teardown\n"); }
-
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

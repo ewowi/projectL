@@ -37,12 +37,12 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     pal::chip_model(chipModel_, sizeof(chipModel_));
     pal::mac_address(macAddress_, sizeof(macAddress_));
 
-    float heapMax  = totalHeapKb_;
-    float fsMax    = totalFsKb_;
+    float heapMax = totalHeapKb_;
+    float fsMax = totalFsKb_;
 
     addControl(uptimeSec_, "uptime_s", "display", 0.0f, 2000000.0f);
     addControl(fps_, "fps", "display", 0.0f, 2000000.0f);
-    
+
     addControl(heapUsedKb_, "heap_used_kb", "progress", 0.0f, heapMax);
     addControl(heapFreeKb_, "heap_free_kb", "display", 0.0f, 524288.0f);
     addControl(maxAllocUsedKb_, "max_alloc_used_kb", "progress", 0.0f, heapMax);
@@ -159,7 +159,6 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     out["reset_reason"] = pal::reset_reason_str();
     out["is_crash"] = pal::is_crash_reset();
   }
-
 
  private:
   float fps_ = 0.0f;
