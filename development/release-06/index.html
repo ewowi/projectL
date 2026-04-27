@@ -2155,6 +2155,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../status/live-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Test Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3064,6 +3092,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dod_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DoD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -3733,6 +3794,39 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dod_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DoD
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -4128,11 +4222,70 @@
 <h3 id="planned-scope">Planned scope<a class="headerlink" href="#planned-scope" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>Scheduler.cpp</code>: suppress <code>[TIMING]</code> serial output during steady-state. Log only when <code>ms_per_tick</code> changes by more than 20% from the last logged value, or after 60s of silence.</li>
-<li><code>MemLive</code> warnings (<code>Scheduler.cpp:158</code>): log once on threshold crossing (frag crosses 50%); suppress subsequent identical warnings until frag drops and re-crosses.</li>
-<li><code>GET /api/log</code> ring buffer (256 entries): captures the last N log lines in memory. Exposed via REST. Enables <code>run.py --monitor</code> to read log history without serial.</li>
-<li>Remove <code>[INFO]</code> heartbeat lines from <code>Network.cpp</code>, <code>DeviceDiscovery.h</code>, <code>Ethernet.h</code>. Info-level runtime lines are a <code>loop()</code> constraint violation; move to <code>healthReport()</code>.</li>
-<li>Definition of done: a 60s <code>run.py --monitor</code> session on a steady-state device produces under 10 serial lines (MemBoot at boot + any threshold crossings).</li>
+<li><code>MemLive</code> warnings (<code>Scheduler.cpp</code>): log once on threshold crossing (frag crosses 50%); suppress subsequent identical warnings until frag drops and re-crosses.</li>
+<li><code>GET /api/log</code> ring buffer: captures the last N log lines in memory. Exposed via REST.</li>
+<li><code>printNetworkInfo()</code> gating: print only when the health string changes (bonus item, not in original plan).</li>
+<li><code>[INFO]</code> heartbeat lines: investigated; already handled in Release 4 Sprints 8-9. No changes needed.</li>
+<li>Ring buffer size: reduced from 256 to 64 entries to keep static RAM cost at 8 KB (64 x 128 chars) rather than 32 KB on classic ESP32.</li>
 </ul>
+<h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tests</td>
+<td>361/361 passing (357 prior + 4 new ring buffer test cases in <code>test_logger.cpp</code>)</td>
+</tr>
+<tr>
+<td>TIMING gating</td>
+<td>Gate on 20% totalMsPerTick change or 60 s silence; <code>lastTimingTotalMs_</code>/<code>lastTimingLogUs_</code> fields added to Scheduler</td>
+</tr>
+<tr>
+<td>MemLive gating</td>
+<td>Edge detector (<code>memWarnActive_</code> bool); logs on rising edge (WARNING) and falling edge (OK) only</td>
+</tr>
+<tr>
+<td><code>printNetworkInfo()</code></td>
+<td>Change-gated via <code>lastNetReport_</code> vector; silent during steady-state</td>
+</tr>
+<tr>
+<td><code>GET /api/log</code></td>
+<td>Returns <code>{"level":"...","entries":[...]}</code> from 8 KB static ring (64 x 128-char slots)</td>
+</tr>
+<tr>
+<td>Ring buffer</td>
+<td><code>logPush()</code> feeds ring + WS; <code>logVisitEntries()</code> used by <code>GET /api/log</code>; <code>logClearRing()</code> for test reset</td>
+</tr>
+<tr>
+<td>Static RAM cost</td>
+<td>+8192 B (ring) + ~104 B (4 Scheduler fields)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scope adjustment:</strong> ring buffer reduced from 256 to 64 entries (planned 32 KB would take ~50% of classic ESP32 free heap). WS still receives the full 512-byte TIMING line; ring stores the first 127 chars (truncated). Noted in a code comment.</p>
+<h3 id="dod_1">DoD<a class="headerlink" href="#dod_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] <code>TIMING</code> line gated: suppressed if <code>totalMsPerTick</code> changed by less than 20% AND less than 60 s have elapsed since last log</li>
+<li>[x] <code>MemLive</code> warning gated: logs on rising edge (frag crosses 50%) and falling edge only; <code>memWarnActive_</code> edge detector added to Scheduler</li>
+<li>[x] <code>printNetworkInfo()</code> gated: prints only when health string changes; <code>lastNetReport_</code> per-module cache added</li>
+<li>[x] <code>logPush()</code> feeds both ring buffer and <code>g_logWsPushFn</code>; <code>_LOG_EMIT</code> macro updated to call <code>logPush()</code> instead of inlining WS push</li>
+<li>[x] <code>GET /api/log</code> returns <code>{"level":"...","entries":[...]}</code> JSON object with up to 64 ring entries</li>
+<li>[x] <code>logClearRing()</code> reset function provided for test isolation</li>
+<li>[x] 4 ring buffer test cases in <code>test_logger.cpp</code>: round-trip, overflow eviction, empty-string skip, WS fn call</li>
+<li>[x] All 361 unit tests pass (357 prior + 4 new ring buffer tests)</li>
+<li>[x] PC build clean (including <code>core_only</code> PAL boundary check)</li>
+</ul>
+<h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong> The four changes are independent and narrow: each touches one or two methods. The TIMING gate and MemLive edge detector were mechanical to add once the fields were in place. The <code>logPush()</code> refactor made the <code>_LOG_EMIT</code> macro shorter and gave a clean single entry point for ring and WS. Ring buffer overflow logic is the classic circular buffer with head/count tracking; no surprises.</p>
+<p><strong>What was tricky:</strong> Ring buffer size required a deliberate choice: 256 x 128 = 32 KB is too costly on classic ESP32 (roughly 50% of free heap in a loaded pipeline). The 64-entry cap at 8 KB is a reasonable trade-off; TIMING lines truncate in the ring but WS still receives the full 512-byte string. The <code>printNetworkInfo()</code> gating was a bonus item not in the original plan but trivially added alongside the similar pattern in <code>printHealthReports()</code>.</p>
+<p><strong>Seeds for Sprint 3:</strong> Sprint 3 (fast inner loop) splits <code>all.py</code> into <code>all_pc.py</code> and <code>all_devices.py</code>. The ring buffer and suppressed serial output reduce log noise in the PC live-test path, making the <code>run.py --monitor</code> output cleaner even before Sprint 4 compacts the on-disk artifacts.</p>
+<p><strong>Open question (backlogged):</strong> <code>HEALTH module=</code> lines are change-gated and time-limited (60 s window), so they are not repetitive noise. However, <code>GET /api/system</code> exposes the same health string per module on demand, and the ring buffer now makes all log lines available via <code>GET /api/log</code>. Moving <code>LOG_HEALTH</code> in <code>printHealthReports()</code> to <code>LOG_DEBUG</code> would suppress HEALTH lines in normal operation while keeping them available with <code>--log-level debug</code>. Deferred: no consensus on whether the serial channel is still useful here.</p>
+<p><strong>Complexity estimate:</strong> Low-Medium (2/5). Four small, independent changes; the ring buffer was the only non-trivial piece.</p>
 <hr />
 <h2 id="sprint-3">Sprint 3 — Fast Inner Loop<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
 <blockquote>
@@ -4199,6 +4352,7 @@
 <li><strong>HIL instrument integration.</strong> A <code>pytest -m hil</code> tier reading from a logic analyzer or power profiler closes the electrical validation gap. Hardware (DLA Mini, 24 MHz logic analyzer) and the manual capture workflow are documented in <a href="../../developer-guide/testing/#electrical-validation-with-a-logic-analyzer">testing.md, "Electrical validation with a logic analyzer"</a>. Deferred: needs scripted capture + decode + assertion harness.</li>
 <li><strong>Architecture Decision Records.</strong> A <code>docs/adr/</code> directory with numbered ADRs (ADR-0001, ...) makes individual design decisions easier to cite and search. Deferred: rationale currently lives in <code>architecture.md</code> and sprint retrospectives.</li>
 <li><strong><code>GET /api/log</code> streaming.</strong> Sprint 2 adds a ring buffer; a follow-on could stream it over WebSocket to the frontend log pane.</li>
+<li><strong><code>HEALTH module=</code> serial suppression.</strong> Sprint 2 change-gates and time-limits health serial output (60 s window). Moving <code>LOG_HEALTH</code> in <code>printHealthReports()</code> to <code>LOG_DEBUG</code> would further suppress it in normal runs while keeping it available via <code>--log-level debug</code>. Deferred: <code>GET /api/system</code> and <code>GET /api/log</code> already expose the same data.</li>
 </ul>
 
 

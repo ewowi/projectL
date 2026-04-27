@@ -18,7 +18,7 @@
         <link rel="prev" href="../deploy-summary/">
       
       
-        <link rel="next" href="../../developer-guide/architecture/">
+        <link rel="next" href="../live-results/">
       
       
         
@@ -2515,6 +2515,34 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../live-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Test Results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3927,7 +3955,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>357 total | 357 passed | 0 failed</strong> — <em>2026-04-27 11:11</em></p>
+<p><strong>361 total | 361 passed | 0 failed</strong> — <em>2026-04-27 11:58</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3950,7 +3978,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>279</td>
+<td>283</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -4129,7 +4157,7 @@
 <li>✅ <code>behavioral</code> Multi-layout: physMap covers entire union canvas without gaps</li>
 </ul>
 <h2 id="logger">Logger<a class="headerlink" href="#logger" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>6/6 passed</strong> — <code>test_logger.cpp</code></p>
+<p>✅ <strong>10/10 passed</strong> — <code>test_logger.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> Logger - logLevelFromString parses all levels</li>
 <li>✅ <code>behavioral</code> Logger - logLevelFromString rejects unknown string</li>
@@ -4137,6 +4165,10 @@
 <li>✅ <code>behavioral</code> Logger - g_logLevel gate: LOG_SETUP suppressed below Setup level</li>
 <li>✅ <code>behavioral</code> Logger - WS push function receives stripped message</li>
 <li>✅ <code>behavioral</code> Logger - WS push not called when fn is null</li>
+<li>✅ <code>behavioral</code> Logger ring - logPush stores entries in order</li>
+<li>✅ <code>behavioral</code> Logger ring - overflow evicts oldest entries</li>
+<li>✅ <code>behavioral</code> Logger ring - empty string is not stored</li>
+<li>✅ <code>behavioral</code> Logger ring - logPush calls WS push fn</li>
 </ul>
 <h2 id="memory-and-filesystem">Memory and Filesystem<a class="headerlink" href="#memory-and-filesystem" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>3/3 passed</strong> — <code>test_memory_stats.cpp</code></p>
@@ -4442,67 +4474,67 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>230,505</td>
+<td>231,567</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>187,151</td>
+<td>189,266</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>218,004</td>
+<td>235,916</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>60,872</td>
+<td>242,169</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>87,013</td>
+<td>242,461</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>170,195</td>
+<td>241,297</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>2,010,000</td>
+<td>5,153,846</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>470,726</td>
+<td>917,808</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>176,626</td>
+<td>241,297</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>219,193</td>
+<td>235,363</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>58,498</td>
+<td>234,266</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>37,312</td>
+<td>208,723</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>31,019</td>
+<td>163,017</td>
 </tr>
 </tbody>
 </table>
