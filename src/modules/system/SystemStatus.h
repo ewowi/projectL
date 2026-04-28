@@ -53,6 +53,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
       addControl(psramUsedKb_, "psram_used_kb", "progress", 0.0f, totalPsramKb_);
       addControl(totalPsramKb_, "total_psram_kb", "display", 0.0f, totalPsramKb_);
       addControl(psramFreeKb_, "psram_free_kb", "display", 0.0f, totalPsramKb_);
+      addControl(pal::psram_mode(), "psram_mode", "display");
     }
 
     addControl(fsUsedKb_, "fs_used_kb", "progress", 0.0f, fsMax);
@@ -64,6 +65,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     addControl(pal::sketch_kb(), "firmware_kb", "progress", 0.0f, pal::sketch_partition_kb());
 
     addControl(APP_VERSION, "firmware_version", "display");
+    addControl(BUILD_TARGET, "env", "display");
 #ifdef BUILD_DATE
     addControl(BUILD_DATE, "build_date", "display");
 #else
@@ -85,6 +87,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
 
     addControl(pal::flash_size_mb(), "flash_size_mb", "display", 0.0f, 256.0f);
     addControl(pal::flash_speed_mhz(), "flash_speed_mhz", "display", 0.0f, 160.0f);
+    addControl(pal::flash_chip_mode(), "flash_chip_mode", "display");
 
     LOG_SETUP("[SystemStatus] setup\n");
   }
@@ -137,6 +140,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     if (totalPsramKb_ > 0) {
       out["psram_free_kb"] = psramFreeKb_;
       out["psram_total_kb"] = totalPsramKb_;
+      out["psram_mode"] = pal::psram_mode();
     }
     if (totalFsKb_ > 0) {
       out["fs_used_kb"] = fsUsedKb_;
@@ -144,7 +148,9 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     }
     if (chipModel_[0]) out["chip_model"] = chipModel_;
     if (macAddress_[0]) out["mac_address"] = macAddress_;
+    if (pal::flash_chip_mode()[0]) out["flash_chip_mode"] = pal::flash_chip_mode();
     out["firmware_version"] = APP_VERSION;
+    out["env"] = BUILD_TARGET;
 #ifdef BUILD_DATE
     out["build_date"] = BUILD_DATE;
 #else

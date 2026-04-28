@@ -1,14 +1,14 @@
 # Live Test Results
 
-**13 tests | 13 passed | 0 failed** — *2026-04-27 22:01*
+**13 tests | 13 passed | 0 failed** — *2026-04-28 10:26*
 
-Platform: PC (PC) (http://localhost:80) — version 1.5.0
+Platform: arduino-esp32 3.3.7 (esp32dev) (http://192.168.1.234:80) — version 1.5.0
 
 ## Summary
 
 | Test | Description | Level | Result | Checks |
 |------|-------------|-------|--------|--------|
-| test0 | Verify infrastructure modules (network, system status) are present; add any that are missing. | `format` | ✅ PASS | 5/5 |
+| test0 | Verify infrastructure modules (network, system status) are present; add any that are missing. | `format` | ✅ PASS | 6/6 |
 | test1 | Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule. | `integration` | ✅ PASS | 17/17 |
 | test2 | Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously. | `integration` | ✅ PASS | 8/8 |
 | test3 | Change GridLayout depth then width and verify the pipeline resizes without crashing. | `behavioral` | ✅ PASS | 10/10 |
@@ -30,16 +30,16 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 187266 | n/a |
-| base-pipeline-32x32 | resize-32h | 176960 | n/a |
-| base-pipeline-speed | add-ripples | 188929 | n/a |
-| base-pipeline-speed | speed-slow | 139958 | n/a |
-| base-pipeline-speed | speed-default | 126486 | n/a |
-| base-pipeline-speed | speed-fast | 136836 | n/a |
-| base-pipeline | add-status | 909091 | n/a |
-| base-pipeline | add-driver | 505561 | n/a |
-| base-pipeline | add-ripples | 181258 | n/a |
-| base-pipeline | set-speed | 139334 | n/a |
-| two-layers | add-ripples | 139567 | n/a |
-| two-layers | add-lines | 127649 | n/a |
-| xmas-tree-3d | add-ripples | 136184 | n/a |
+| base-pipeline-32x32 | add-ripples | 994 | 121 |
+| base-pipeline-32x32 | resize-32h | 1050 | 107 |
+| base-pipeline-speed | add-ripples | 2292 | 126 |
+| base-pipeline-speed | speed-slow | 2440 | 126 |
+| base-pipeline-speed | speed-default | 2255 | 126 |
+| base-pipeline-speed | speed-fast | 1354 | 126 |
+| base-pipeline | add-status | 6755 | 123 |
+| base-pipeline | add-driver | 6243 | 127 |
+| base-pipeline | add-ripples | 3000 | 126 |
+| base-pipeline | set-speed | 3169 | 126 |
+| two-layers | add-ripples | 3964 | 132 |
+| two-layers | add-lines | 2856 | 124 |
+| xmas-tree-3d | add-ripples | 887 | 126 |

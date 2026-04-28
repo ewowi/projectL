@@ -349,6 +349,38 @@ inline float flash_speed_mhz() {
 #endif
 }
 
+// SPI mode used for flash access (QIO, QOUT, DIO, DOUT).
+inline const char* flash_chip_mode() {
+#if defined(ARDUINO)
+  switch (ESP.getFlashChipMode()) {
+  case FM_QIO:       return "QIO";
+  case FM_QOUT:      return "QOUT";
+  case FM_DIO:       return "DIO";
+  case FM_DOUT:      return "DOUT";
+  case FM_FAST_READ: return "FAST_READ";
+  case FM_SLOW_READ: return "SLOW_READ";
+  default:           return "unknown";
+  }
+#else
+  return "";
+#endif
+}
+
+// PSRAM bus mode: "OPI" (octal, e.g. ESP32-S3 N16R8), "QSPI" (quad), or "none".
+// Determined at compile time — the firmware must be built for the installed PSRAM type.
+inline const char* psram_mode() {
+#if defined(ARDUINO) || defined(IDF_VER)
+  if (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) == 0) return "none";
+  #if defined(CONFIG_SPIRAM_MODE_OCT)
+  return "OPI";
+  #else
+  return "QSPI";
+  #endif
+#else
+  return "none";
+#endif
+}
+
 // Firmware binary size in KB (bytes actually written to the running OTA partition).
 // ESP.getSketchSize() returns 0 when OTA metadata is uninitialised on first flash;
 // falls back to reading the image header via the IDF partition API.
@@ -949,6 +981,66 @@ inline bool fs_remove(const char* path) {
 #else
   std::error_code ec;
   return std::filesystem::remove(path, ec);
+#endif
+}
+
+// --- OTA (over-the-air firmware update) ------------------------------------
+// ota_begin  — start OTA write session for next update partition; fills out.
+// ota_write  — stream a chunk of image data; returns false on error.
+// ota_end    — validate image, set boot partition; returns false on error.
+// ota_abort  — cancel an in-progress OTA session.
+//
+// On PC: all functions are no-ops returning success; used for testing only.
+
+#if defined(ARDUINO)
+using OtaHandle = esp_ota_handle_t;
+#else
+using OtaHandle = int;
+#endif
+
+inline bool ota_begin(size_t imageSize, OtaHandle& out) {
+#if defined(ARDUINO)
+  const esp_partition_t* p = esp_ota_get_next_update_partition(nullptr);
+  if (!p) { printf("[pal::ota_begin] no OTA partition\n"); return false; }
+  esp_err_t err = esp_ota_begin(p, imageSize > 0 ? imageSize : OTA_SIZE_UNKNOWN, &out);
+  if (err != ESP_OK) { printf("[pal::ota_begin] error %d\n", (int)err); return false; }
+  return true;
+#else
+  out = 0;
+  printf("[pal::ota_begin] PC stub, imageSize=%zu\n", imageSize);
+  return true;
+#endif
+}
+
+inline bool ota_write(OtaHandle h, const uint8_t* data, size_t len) {
+#if defined(ARDUINO)
+  return esp_ota_write(h, data, len) == ESP_OK;
+#else
+  (void)h; (void)data; (void)len;
+  return true;
+#endif
+}
+
+// Validates the image, then sets the boot partition.
+inline bool ota_end(OtaHandle h) {
+#if defined(ARDUINO)
+  if (esp_ota_end(h) != ESP_OK) { printf("[pal::ota_end] end failed\n"); return false; }
+  const esp_partition_t* p = esp_ota_get_next_update_partition(nullptr);
+  if (!p) { printf("[pal::ota_end] no partition for set_boot\n"); return false; }
+  if (esp_ota_set_boot_partition(p) != ESP_OK) { printf("[pal::ota_end] set_boot failed\n"); return false; }
+  return true;
+#else
+  (void)h;
+  printf("[pal::ota_end] PC stub\n");
+  return true;
+#endif
+}
+
+inline void ota_abort(OtaHandle h) {
+#if defined(ARDUINO)
+  esp_ota_abort(h);
+#else
+  (void)h;
 #endif
 }
 

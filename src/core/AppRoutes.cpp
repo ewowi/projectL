@@ -8,6 +8,7 @@
 #include "core/HttpServer.h"
 #include "core/Logger.h"
 #include "core/ModuleManager.h"
+#include "core/OtaState.h"
 #include "frontend/frontend_bundle.h"
 #include "pal/Pal.h"
 
@@ -172,4 +173,40 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     g_logLevel = lv;
     return HttpResponse{200, "application/json", R"({"ok":true})"};
   });
+
+  // POST /api/firmware — stream a binary firmware image; write directly to OTA partition.
+  // Body: raw application/octet-stream. Chunks are forwarded to pal::ota_write without buffering.
+  server.onPostBinary(
+      "/api/firmware",
+      [](const uint8_t* data, size_t len, size_t offset, size_t total) -> bool {
+        if (offset == 0) {
+          snprintf(g_otaStatus, sizeof(g_otaStatus), "flashing");
+          g_otaPct = 0;
+          if (!pal::ota_begin(total, g_otaHandle)) {
+            snprintf(g_otaStatus, sizeof(g_otaStatus), "error: begin failed");
+            return false;
+          }
+        }
+        if (!pal::ota_write(g_otaHandle, data, len)) {
+          snprintf(g_otaStatus, sizeof(g_otaStatus), "error: write failed");
+          return false;
+        }
+        if (total > 0) g_otaPct = (int)((offset + len) * 100 / total);
+        return true;
+      },
+      [](bool ok) -> HttpResponse {
+        if (!ok) {
+          pal::ota_abort(g_otaHandle);
+          snprintf(g_otaStatus, sizeof(g_otaStatus), "error");
+          return HttpResponse{500, "application/json", R"({"ok":false,"error":"upload failed"})"};
+        }
+        if (!pal::ota_end(g_otaHandle)) {
+          snprintf(g_otaStatus, sizeof(g_otaStatus), "error: verify failed");
+          return HttpResponse{500, "application/json", R"({"ok":false,"error":"ota_end failed"})"};
+        }
+        g_otaPct = 100;
+        snprintf(g_otaStatus, sizeof(g_otaStatus), "done - rebooting");
+        pal::reboot();
+        return HttpResponse{200, "application/json", R"({"ok":true})"};
+      });
 }

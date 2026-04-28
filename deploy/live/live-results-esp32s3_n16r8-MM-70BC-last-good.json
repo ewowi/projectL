@@ -1,17 +1,17 @@
 {
   "host": "http://192.168.1.156:80",
-  "timestamp": "2026-04-27T20:02:25",
+  "timestamp": "2026-04-28T10:26:00",
   "device": {
     "host": "http://192.168.1.156:80",
     "ip": "192.168.1.156",
     "mac": "24:58:7C:DE:70:BC",
-    "firmware_version": "1.4.0",
-    "build_date": "2026-04-26",
-    "build_time": "21:56:02",
+    "firmware_version": "1.6.0",
+    "build_date": "2026-04-28",
+    "build_time": "08:21:08",
     "platform_version": "arduino-esp32 3.3.7 (esp32s3_n16r8)",
     "chip_model": "ESP32-S3 Rev 2",
-    "heap_free_kb": 191.0,
-    "fps": 1053
+    "heap_free_kb": 180.6,
+    "fps": 27
   },
   "results": [
     {

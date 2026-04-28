@@ -12,6 +12,7 @@
 #include "modules/system/DeviceDiscovery.h"
 #include "modules/system/Ethernet.h"
 #include "modules/system/FileManagerModule.h"
+#include "modules/system/FirmwareUpdateModule.h"
 #include "modules/system/Network.h"
 #include "modules/system/SystemStatus.h"
 #include "modules/system/TasksModule.h"
@@ -26,3 +27,4 @@ REGISTER_MODULE(EthernetModule)
 REGISTER_MODULE(DeviceDiscoveryModule)
 REGISTER_MODULE(TasksModule)
 REGISTER_MODULE(FileManagerModule)
+REGISTER_MODULE(FirmwareUpdateModule)

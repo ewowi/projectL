@@ -26,10 +26,11 @@
 
 | Problem | Sprint |
 |---------|--------|
-| No over-the-air firmware update path | Sprint 1 (OTA) |
-| No Windows build or release binary | Sprint 2 (Windows build + CI) |
-| ESP32-P4 not yet targeted | Sprint 3 (ESP32-P4 target) |
-| Scenario baselines not populated from hardware | Sprint 4 (Scenario baseline + `extends`) |
+| No over-the-air firmware update path | Sprint 1 (FirmwareUpdateModule: file + GitHub) |
+| No firmware assets on GitHub releases / no nightly build | Sprint 2 (CI release pipeline) |
+| No Windows build or release binary | Sprint 3 (Windows build + CI) |
+| ESP32-P4 not yet targeted | Sprint 4 (ESP32-P4 target) |
+| Scenario baselines not populated from hardware | Sprint 5 (Scenario baseline + `extends`) |
 | Developer tooling gaps vs. agentic harness best practices | Completed in R6 (uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server) |
 | Classic ESP32 memory pressure causing HTTP server crash | Completed in R6S8 (pal::check_alloc + 90 KB reserve; MM-C1BC HTTP crash fixed) |
 | Classic ESP32 static RAM / fragmentation headroom still thin | Sprint 5 (LOG_RING_SIZE tuning, WiFi buffer counts, dual check_alloc guard) |
@@ -41,40 +42,160 @@
 
 | Sprint | Goal |
 |--------|------|
-| [Sprint 1](#sprint-1) | OTA: `pal::ota_*` + `POST /api/firmware` + `FirmwareUpdateModule` + frontend file picker |
-| [Sprint 2](#sprint-2) | Windows build: `#ifdef _WIN32` in WsServer.h and Pal.h; `ws2_32` link; CI job; `.zip` release artifact |
-| [Sprint 3](#sprint-3) | ESP32-P4 target: `[env:esp32p4]`, P4 CI job, PSRAM and PPA evaluation |
-| [Sprint 4](#sprint-4) | Scenario baseline: first hardware `--update-baseline` run; `"extends"` inheritance; wire into `all.py` |
-| [Sprint 5](#sprint-5) | Static RAM hardening: per-device `LOG_RING_SIZE`, WiFi buffer tuning, dual `check_alloc` guard |
-| [Sprint 6](#sprint-6) | `GET /api/log` frontend panel: WS push of ring buffer entries; collapsible log UI |
+| [Sprint 1](#sprint-1) | FirmwareUpdateModule: OTA PAL + file upload + GitHub releases UI + env in SystemStatus |
+| [Sprint 2](#sprint-2) | CI release pipeline: firmware assets on tagged releases + nightly pre-release build |
+| [Sprint 3](#sprint-3) | Windows build: `#ifdef _WIN32` in WsServer.h and Pal.h; `ws2_32` link; CI job; `.zip` artifact |
+| [Sprint 4](#sprint-4) | ESP32-P4 target: `[env:esp32p4]`, P4 CI job, PSRAM and PPA evaluation |
+| [Sprint 5](#sprint-5) | Scenario baseline: first hardware `--update-baseline` run; `"extends"` inheritance; wire into `all.py` |
+| [Sprint 6](#sprint-6) | Static RAM hardening: per-device `LOG_RING_SIZE`, WiFi buffer tuning, dual `check_alloc` guard |
+| [Sprint 7](#sprint-7) | `GET /api/log` frontend panel: WS push of ring buffer entries; collapsible log UI |
 
 ---
 
-## Sprint 1 — OTA / FirmwareUpdateModule {#sprint-1}
+## Sprint 1 — FirmwareUpdateModule {#sprint-1}
 
-> **Scope:** Over-the-air firmware update via `POST /api/firmware`. Hardware-in-the-loop verification required on at least one ESP32 device.
+> **Scope:** Full over-the-air firmware update: PAL plumbing, a `POST /api/firmware` endpoint, and a `FirmwareUpdateModule` that supports both a local file upload and one-click flashing from GitHub releases. The GitHub releases path fetches the public releases API in the browser, matches assets to the current device environment, and streams the binary to the device — no internet access required on the ESP32 itself.
 
-**Deferred from:** Release 5 original scope (removed to keep Release 5 focused on virtual/physical pipeline).
+**Deferred from:** Release 5 original scope.
 
 ### Planned scope
 
-- `pal::ota_begin()`, `pal::ota_write()`, `pal::ota_end()`, `pal::ota_abort()` in `Pal.h` (stub on PC).
-- `FirmwareUpdateModule` in `src/modules/system/`: exposes `firmware_url` control (string), triggers download + flash on `POST /api/firmware` with a binary payload.
-- Frontend file picker: `<input type="file">` → `POST /api/firmware` with progress bar (WebSocket progress events).
-- Partition scheme: requires `min_spiffs.csv` or equivalent dual-OTA layout.
-- On PC: stub that writes received bytes to a temp file and prints a success log.
-- Tests: mock OTA in-process; live test flashes a known good binary and checks version increments.
+**PAL and endpoint:**
 
-### Prerequisites
+- `pal::ota_begin()`, `pal::ota_write(buf, len)`, `pal::ota_end()`, `pal::ota_abort()` in `Pal.h`. On ESP32: wraps `esp_ota_*`. On PC: writes received bytes to a temp file and prints a log line.
+- `POST /api/firmware` (multipart or chunked binary body): streams bytes through `pal::ota_write`, calls `pal::ota_end()` on completion, triggers reboot. Returns `{"ok":true}` or `{"error":"..."}`.
+- Partition scheme: dual-OTA layout (`partitions/esp32dev-ota.csv`, `partitions/esp32s3-ota.csv`) so a running image can be updated without erasing LittleFS.
 
-- ESP32 dual-OTA partition layout confirmed in `platformio.ini`.
-- `pal::ota_*` PAL calls designed and reviewed before implementation.
+**SystemStatus — env field:**
+
+- Add `"env": BUILD_TARGET` to `GET /api/system` response and to `SystemStatus::healthReport()`. `BUILD_TARGET` is already a compile-time define (`esp32dev`, `esp32s3_n16r8`, `PC`, …). This field is what the update UI uses to match GitHub release assets to the current device.
+
+**FirmwareUpdateModule:**
+
+- Registered in `ModuleRegistrations.cpp`; `isPermanent() = true`.
+- Exposes an `"update_status"` display control (idle / downloading / flashing X% / done / error) updated via `disableSelf()` is NOT used here; the module stays alive through the update.
+- WebSocket push: progress events `{"type":"ota","pct":42}` every ~5% so the frontend can update a progress bar without polling.
+
+**Frontend — two update paths in one card:**
+
+- **File upload tab:** `<input type="file" accept=".bin">` → reads file as `ArrayBuffer` → `POST /api/firmware` with `Content-Type: application/octet-stream`. Shows a progress bar driven by `XMLHttpRequest.upload.onprogress`.
+- **GitHub releases tab:** on open, browser JS calls `https://api.github.com/repos/ewowi/projectMM/releases?per_page=5` directly (public API, no auth, no device internet required). For each release shows: tag name, release title, date, pre-release badge. Downloads the asset matching `projectMM-{env}.bin` (where `env` comes from `GET /api/system`). Streams the downloaded `ArrayBuffer` to `POST /api/firmware`. Shows the same progress bar. If no matching asset exists for a release, that release is greyed out.
+- Maximum 5 releases shown; controlled by the `per_page` query parameter.
+- Error handling: network failure fetching GitHub API shows "GitHub unreachable — use file upload"; missing asset shows "No firmware for {env} in this release".
+
+**Tests:**
+
+- Unit test: `pal::ota_*` PC stub writes bytes correctly and returns success.
+- Unit test: `POST /api/firmware` with a 1 KB payload calls `ota_write` N times and `ota_end` once.
+- Live test: flash a known-good binary via `POST /api/firmware`; assert version field in `GET /api/system` matches expected value after reboot.
+
+### Definition of Done
+
+- [x] `pal::ota_begin/write/end/abort` implemented in `Pal.h` (ESP32 wraps `esp_ota_*`; PC stubs return true and print)
+- [x] `OtaHandle` type alias: `esp_ota_handle_t` on ESP32, `int` on PC
+- [x] `POST /api/firmware` using `onPostBinary` (no body buffering; chunks stream directly to `pal::ota_write`)
+- [x] `onPostBinary` added to `HttpServer.h` (ESP32: upload/body callback; PC: buffers once, calls chunk handler)
+- [x] `OtaState.h` inline globals (`g_otaStatus`, `g_otaPct`, `g_otaHandle`) shared between AppRoutes and module
+- [x] `FirmwareUpdateModule` registered in `CoreRegistrations.cpp`; `isPermanent() = true`
+- [x] `FirmwareUpdateModule` auto-created by `ensureInfraModules` on first boot (embedded only)
+- [x] `"env": BUILD_TARGET` added to `GET /api/system` via `SystemStatus::fillSystemJson`
+- [x] Frontend: File Upload tab in FirmwareUpdateModule card (file picker + XHR progress bar)
+- [x] Frontend: GitHub Releases tab (fetches public API, 1 hr sessionStorage cache, matches `projectMM-{env}.bin`)
+- [x] Frontend: Version badge in status bar when newer non-prerelease GitHub release has a matching asset
+- [x] `flash_chip_mode()` and `psram_mode()` PAL functions added; wired into `SystemStatus` controls and `fillSystemJson` (psram_mode inside `totalPsramKb_ > 0` guard)
+- [x] Light mode fix: `#preview-section` gets `background: #f5f5fa` override so sticky bar blends with body in day mode
+- [x] 11 new unit tests (pal::ota_* stubs, OtaState globals, FirmwareUpdateModule lifecycle); 375/375 pass
+- [x] PC live test: PASS; ESP32 live tests: MM-70BC PASS, MM-ESP32 PASS
+- [x] esp32dev and esp32s3_n16r8 build successfully
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 375/375 pass (11 new) |
+| PC live tests | 13/13 PASS |
+| ESP32 live tests | MM-70BC PASS, MM-ESP32 PASS |
+| esp32dev build | SUCCESS (~1.16 MB) |
+| esp32s3_n16r8 build | SUCCESS (~1.16 MB) |
+| `POST /api/firmware` | Returns `{"ok":true}` (PC stub); streams via body callback on ESP32 |
+| Version badge | Shown when GitHub latest release tag newer than `firmware_version` and has matching `.bin` |
+| `flash_chip_mode` / `psram_mode` | PAL functions + SystemStatus controls; psram_mode guarded by `totalPsramKb_ > 0` |
+| Light mode | `#preview-section` background override added; day mode preview bar now white |
+
+**Backlogged from this sprint (per user Q decisions):**
+- Device-side WS progress events during OTA (Q1-B); XHR `upload.onprogress` used instead
+- Nightly pre-release channel in version badge (Q2-B); only stable releases shown
+- Live test: flash binary + verify version (requires hardware access with known binary on GitHub releases)
+
+### Retrospective
+
+**What went well:**
+- `onPostBinary` cleanly separated from `onPost` (no RAM buffering for large binaries)
+- Dual-OTA partitions already in place; no CSV changes needed
+- Browser-direct GitHub API (CORS OK on public repos) avoids device internet access
+- `checkForUpdate()` uses sessionStorage to rate-limit GitHub API calls (1 hr TTL)
+- `OtaState.h` inline globals give clean shared state between the HTTP route and module without any RTOS sync overhead
+- `flash_chip_mode` / `psram_mode` PAL functions fit the existing pattern cleanly; compile-time `CONFIG_SPIRAM_MODE_OCT` is the reliable OPI indicator
+
+**What was tricky:**
+- `ota_end` re-fetches the next OTA partition via `esp_ota_get_next_update_partition(nullptr)` since `set_boot_partition` is not called before `ota_end`; easy to miss
+- Light mode required an explicit `#preview-section` background override because sticky positioning pins the dark base color through the body override
+
+**Seeds for future sprints:**
+- Sprint 2 (CI Release Pipeline) is the next step: assets must be published before the GitHub tab or version badge show anything useful
+- Live OTA test (flash + verify version change) is backlogged until Sprint 2 ships firmware assets
 
 ---
 
-## Sprint 2 — Windows Build {#sprint-2}
+## Sprint 2 — CI Release Pipeline {#sprint-2}
 
-> **Scope:** projectMM builds and runs as a native Windows binary (CMake + MSVC or MinGW). CI job produces a `.zip` release artifact.
+> **Scope:** Attach firmware binaries as GitHub release assets on every tagged release, and add a nightly pre-release that rebuilds automatically each night. These assets are what `FirmwareUpdateModule`'s GitHub tab fetches.
+
+**Depends on:** Sprint 1 (asset naming convention must match what `FirmwareUpdateModule` expects).
+
+### Asset naming convention
+
+| Asset | Source path | Matches env |
+|-------|-------------|-------------|
+| `projectMM-esp32dev.bin` | `.pio/build/esp32dev/firmware.bin` | `esp32dev` |
+| `projectMM-esp32s3_n16r8.bin` | `.pio/build/esp32s3_n16r8/firmware.bin` | `esp32s3_n16r8` |
+| `projectMM-pc-macos` | `deploy/build/pc/projectMM` | `PC` (macOS CI runner) |
+| `projectMM-pc-linux` | `deploy/build/pc/projectMM` | `PC` (Linux CI runner) |
+| `projectMM-pc-windows.exe` | `deploy/build/pc/projectMM.exe` | `PC` (Windows, Sprint 3) |
+
+New ESP32 environments added in future sprints are included automatically if the release workflow iterates over all `[env:*]` entries in `platformio.ini`.
+
+### Planned scope
+
+**`.github/workflows/release.yml` — tag-triggered:**
+
+- Triggered by `push: tags: ['v*']`.
+- Jobs: `build-esp32` (builds all envs in `platformio.ini`), `build-pc-macos`, `build-pc-linux` (Ubuntu).
+- After all builds pass: uses `softprops/action-gh-release` to upload all firmware assets to the release that triggered the workflow. The release already exists (created manually via `gh release create`); this job only attaches assets.
+- Fails the workflow if any env fails to build, so a release never has partial assets.
+
+**`.github/workflows/nightly.yml` — cron-triggered:**
+
+- Triggered on `schedule: cron: '0 2 * * *'` (02:00 UTC daily) and on `workflow_dispatch` (manual trigger).
+- Builds all envs (same matrix as release workflow).
+- Creates or updates a pre-release with tag `nightly` and title `Nightly (YYYY-MM-DD)`:
+  - Uses `softprops/action-gh-release` with `prerelease: true`, `tag_name: nightly`, `target_commitish: main`.
+  - Overwrites existing `nightly` assets so there is always exactly one nightly pre-release visible in the GitHub releases API.
+- The nightly pre-release appears in `FirmwareUpdateModule`'s release list with a "pre-release" badge. Users who want bleeding-edge can flash it with one click; stable users ignore it.
+
+**`scripts/list_pio_envs.py` — helper:**
+
+- Reads `platformio.ini`, emits a space-separated list of `[env:*]` names. Used by CI matrix to build all envs without hardcoding the list in the workflow YAML.
+
+**`deploy/build.py` update:**
+
+- Add `--all-envs` flag: builds all envs found by `list_pio_envs.py` and copies firmware binaries to `deploy/build/esp32/` with the `projectMM-{env}.bin` naming convention, ready for upload.
+
+---
+
+## Sprint 3 — Windows Build {#sprint-3}
+
+> **Scope:** projectMM builds and runs as a native Windows binary (CMake + MSVC or MinGW). CI job produces a `.zip` release artifact, and the release workflow (Sprint 2) gains a `build-pc-windows` job.
 
 **Deferred from:** Release 5 original scope.
 
@@ -82,12 +203,11 @@
 
 - `#ifdef _WIN32` guards in `WsServer.h` and `Pal.h` (Winsock2 instead of POSIX sockets).
 - `ws2_32` link in `CMakeLists.txt`.
-- GitHub Actions CI job on `windows-latest`.
-- Release workflow: tag-triggered `.zip` artifact with `projectMM.exe` and a minimal `README.txt`.
+- GitHub Actions CI job on `windows-latest`; adds `projectMM-pc-windows.exe` to the release asset list from Sprint 2.
 
 ---
 
-## Sprint 3 — ESP32-P4 Target {#sprint-3}
+## Sprint 4 — ESP32-P4 Target {#sprint-4}
 
 > **Scope:** Add `[env:esp32p4]` PlatformIO environment; verify PSRAM init and PPA availability; evaluate PPA-accelerated blending in `DriverLayer`.
 
@@ -96,13 +216,13 @@
 ### Planned scope
 
 - New `[env:esp32p4]` in `platformio.ini` with correct board, flash, and PSRAM flags.
-- CI job: ESP32-P4 compile check (no flash in CI).
+- CI job: ESP32-P4 compile check (no flash in CI). Sprint 2's `list_pio_envs.py` automatically includes `esp32p4` in release builds once the env is added.
 - PPA evaluation: benchmark `DriverLayer` blend with and without Pixel Processing Accelerator; document results.
 - If PPA benefit is significant: `pal::ppa_blend()` abstraction; fall back to software blend on other targets.
 
 ---
 
-## Sprint 4 — Scenario Baseline and `extends` {#sprint-4}
+## Sprint 5 — Scenario Baseline and `extends` {#sprint-5}
 
 > **Scope:** Populate `deploy/test/scenario-baseline.json` from a real ESP32 run; add `"extends"` inheritance to scenario files; wire `--compare-baseline` into `deploy/all.py`.
 
@@ -117,7 +237,7 @@
 
 ---
 
-## Sprint 5 — Static RAM Hardening for Classic ESP32 {#sprint-5}
+## Sprint 6 — Static RAM Hardening for Classic ESP32 {#sprint-6}
 
 > **Scope:** Reduce the permanent `.bss` footprint on esp32dev (no PSRAM) to give module setup more headroom. The 8 KB log ring buffer and WiFi buffer allocation are the two largest tunable levers.
 
@@ -132,7 +252,7 @@
 
 ---
 
-## Sprint 6 — `GET /api/log` Frontend Panel {#sprint-6}
+## Sprint 7 — `GET /api/log` Frontend Panel {#sprint-7}
 
 > **Scope:** Surface the existing ring buffer (R6S2) in the frontend as a live log panel, removing the need for a serial monitor during field debugging.
 

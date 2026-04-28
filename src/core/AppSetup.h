@@ -95,6 +95,10 @@ inline void ensureInfraModules(ModuleManager& mm) {
     printf("[AppSetup] no SystemStatus found — adding sysinfo1\n");
     mm.addModule("SystemStatus", "sysinfo1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
   }
+  if (!hasModuleType(mm, "FirmwareUpdateModule")) {
+    printf("[AppSetup] no FirmwareUpdateModule found — adding firmware1\n");
+    mm.addModule("FirmwareUpdateModule", "firmware1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
+  }
 }
 
 // Wire routes, start servers, create FreeRTOS tasks.

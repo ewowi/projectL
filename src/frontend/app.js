@@ -668,6 +668,9 @@ function buildCard(mod, parentId = null) {
         card.appendChild(childrenDiv);
     }
 
+    // Firmware update UI injected for FirmwareUpdateModule cards.
+    if (mod.type === 'FirmwareUpdateModule') card.appendChild(buildOtaPanel());
+
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
@@ -1168,6 +1171,236 @@ function applyTheme(t) {
 }
 
 /* ============================================================
+   Firmware update — OTA upload helpers and GitHub release check
+   ============================================================ */
+let currentEnv = null;
+let currentFirmwareVersion = null;
+
+const GH_CACHE_KEY = 'pmm_gh_releases';
+const GH_CACHE_TTL = 3600000;  // 1 hour
+
+async function fetchGithubReleases() {
+    try {
+        const cached = sessionStorage.getItem(GH_CACHE_KEY);
+        if (cached) {
+            const obj = JSON.parse(cached);
+            if (Date.now() - obj.ts < GH_CACHE_TTL) return obj.data;
+        }
+        const res = await fetch('https://api.github.com/repos/ewowi/projectMM/releases?per_page=5');
+        if (!res.ok) return null;
+        const data = await res.json();
+        sessionStorage.setItem(GH_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+        return data;
+    } catch (_) {
+        return null;
+    }
+}
+
+function isNewerVersion(current, candidate) {
+    const strip = v => v.replace(/^v/, '').split('-')[0].split('.').map(Number);
+    const a = strip(String(current)), b = strip(String(candidate));
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const x = a[i] || 0, y = b[i] || 0;
+        if (y > x) return true;
+        if (y < x) return false;
+    }
+    return false;
+}
+
+async function checkForUpdate(version, env) {
+    currentFirmwareVersion = version;
+    currentEnv = env;
+    const badge = document.getElementById('update-badge');
+    if (!badge || !env || env === 'PC') { if (badge) badge.style.display = 'none'; return; }
+    const releases = await fetchGithubReleases();
+    if (!releases) { badge.style.display = 'none'; return; }
+    for (const r of releases) {
+        if (r.prerelease) continue;
+        if (!isNewerVersion(version, r.tag_name)) continue;
+        const assetName = 'projectMM-' + env + '.bin';
+        const asset = (r.assets || []).find(a => a.name === assetName);
+        if (!asset) continue;
+        badge.textContent = r.tag_name + ' available';
+        badge.style.display = '';
+        badge.title = 'New firmware — open FirmwareUpdate module to install';
+        badge.dataset.assetUrl = asset.browser_download_url;
+        badge.dataset.tag = r.tag_name;
+        return;
+    }
+    badge.style.display = 'none';
+}
+
+function doUpload(buf, label, msgEl, progEl) {
+    return new Promise(resolve => {
+        msgEl.textContent = 'Uploading ' + label + '...';
+        progEl.style.display = '';
+        progEl.value = 0;
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/firmware');
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        xhr.upload.onprogress = e => {
+            if (e.lengthComputable) {
+                progEl.value = Math.round(e.loaded * 100 / e.total);
+                msgEl.textContent = 'Flashing: ' + progEl.value + '%';
+            }
+        };
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                msgEl.textContent = 'Done — device rebooting...';
+                progEl.value = 100;
+            } else {
+                msgEl.textContent = 'Upload failed: HTTP ' + xhr.status;
+                progEl.style.display = 'none';
+            }
+            resolve();
+        };
+        xhr.onerror = () => {
+            msgEl.textContent = 'Upload error (connection lost)';
+            progEl.style.display = 'none';
+            resolve();
+        };
+        xhr.send(buf);
+    });
+}
+
+async function installFromUrl(url, label, msgEl, progEl) {
+    msgEl.textContent = 'Downloading ' + label + '...';
+    progEl.style.display = '';
+    progEl.value = 0;
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Download failed: HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        await doUpload(buf, label, msgEl, progEl);
+    } catch (e) {
+        msgEl.textContent = 'Error: ' + e.message;
+        progEl.style.display = 'none';
+    }
+}
+
+async function populateGhList(listEl, msgEl, progEl) {
+    listEl.innerHTML = '';
+    const env = currentEnv;
+    if (!env || env === 'PC') {
+        listEl.innerHTML = '<div class="ota-msg">GitHub releases not available for PC build.</div>';
+        return;
+    }
+    listEl.innerHTML = '<div class="ota-msg">Loading...</div>';
+    const releases = await fetchGithubReleases();
+    if (!releases) {
+        listEl.innerHTML = '<div class="ota-msg">GitHub unreachable — use file upload.</div>';
+        return;
+    }
+    listEl.innerHTML = '';
+    const assetName = 'projectMM-' + env + '.bin';
+    for (const r of releases) {
+        const item = document.createElement('div');
+        item.className = 'release-item';
+        const info = document.createElement('span');
+        const date = r.published_at ? r.published_at.substring(0, 10) : '';
+        info.innerHTML =
+            '<span class="release-tag">' + esc(r.tag_name) + '</span>' +
+            (r.prerelease ? '<span class="release-pre">pre</span>' : '') +
+            '<span class="release-date">' + esc(date) + '</span>';
+        item.appendChild(info);
+        const asset = (r.assets || []).find(a => a.name === assetName);
+        const btn = document.createElement('button');
+        btn.className = 'install-btn';
+        btn.textContent = 'Install';
+        if (!asset) {
+            btn.disabled = true;
+            btn.title = 'No ' + assetName + ' in this release';
+        } else {
+            btn.onclick = async () => {
+                btn.disabled = true;
+                await installFromUrl(asset.browser_download_url, r.tag_name, msgEl, progEl);
+            };
+        }
+        item.appendChild(btn);
+        listEl.appendChild(item);
+    }
+    if (!listEl.children.length) {
+        listEl.innerHTML = '<div class="ota-msg">No releases found.</div>';
+    }
+}
+
+function buildOtaPanel() {
+    const section = document.createElement('div');
+    section.className = 'ota-section';
+
+    const tabs = document.createElement('div');
+    tabs.className = 'ota-tabs';
+    const tabFile = document.createElement('button');
+    tabFile.className = 'ota-tab active';
+    tabFile.textContent = 'File Upload';
+    const tabGh = document.createElement('button');
+    tabGh.className = 'ota-tab';
+    tabGh.textContent = 'GitHub';
+    tabs.appendChild(tabFile);
+    tabs.appendChild(tabGh);
+    section.appendChild(tabs);
+
+    const msgEl = document.createElement('div');
+    msgEl.className = 'ota-msg';
+    section.appendChild(msgEl);
+
+    const progEl = document.createElement('progress');
+    progEl.className = 'ota-progress';
+    progEl.max = 100;
+    progEl.value = 0;
+    progEl.style.display = 'none';
+    section.appendChild(progEl);
+
+    // File upload panel
+    const filePanel = document.createElement('div');
+    filePanel.className = 'ota-panel active';
+    const fileRow = document.createElement('div');
+    fileRow.className = 'ota-file-row';
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.bin';
+    fileInput.className = 'ota-file-input';
+    const uploadBtn = document.createElement('button');
+    uploadBtn.className = 'install-btn';
+    uploadBtn.textContent = 'Upload';
+    uploadBtn.disabled = true;
+    fileInput.onchange = () => { uploadBtn.disabled = !fileInput.files || !fileInput.files.length; };
+    uploadBtn.onclick = async () => {
+        if (!fileInput.files || !fileInput.files.length) return;
+        uploadBtn.disabled = true;
+        fileInput.disabled = true;
+        const buf = await fileInput.files[0].arrayBuffer();
+        await doUpload(buf, fileInput.files[0].name, msgEl, progEl);
+        uploadBtn.disabled = false;
+        fileInput.disabled = false;
+    };
+    fileRow.appendChild(fileInput);
+    fileRow.appendChild(uploadBtn);
+    filePanel.appendChild(fileRow);
+    section.appendChild(filePanel);
+
+    // GitHub releases panel
+    const ghPanel = document.createElement('div');
+    ghPanel.className = 'ota-panel';
+    const ghList = document.createElement('div');
+    ghPanel.appendChild(ghList);
+    section.appendChild(ghPanel);
+
+    // Tab switching
+    tabFile.onclick = () => {
+        tabFile.classList.add('active'); tabGh.classList.remove('active');
+        filePanel.classList.add('active'); ghPanel.classList.remove('active');
+    };
+    tabGh.onclick = async () => {
+        tabGh.classList.add('active'); tabFile.classList.remove('active');
+        ghPanel.classList.add('active'); filePanel.classList.remove('active');
+        await populateGhList(ghList, msgEl, progEl);
+    };
+
+    return section;
+}
+
+/* ============================================================
    System status panel — polls GET /api/system every 2 s
    ============================================================ */
 async function loadSystemStatus() {
@@ -1179,15 +1412,12 @@ async function loadSystemStatus() {
         if (!el) return;
         const parts = [];
         if (d.uptime_s != null) parts.push(fmtTime(d.uptime_s));
-        if (d.free_heap > 0) {
-            const kb = d.free_heap / 1024;
-            parts.push(kb >= 1024 ? (kb / 1024).toFixed(1) + 'M heap'
-                                  : kb.toFixed(0) + 'K heap');
-        }
-        if (d.temp_c != null) parts.push(d.temp_c.toFixed(1) + '°C');
+        if (d.heap_free_kb > 0) parts.push(d.heap_free_kb.toFixed(0) + 'K heap');
+        if (d.core_temp != null && d.core_temp > 0) parts.push(d.core_temp.toFixed(1) + '°C');
         el.textContent = parts.join(' · ');
         document.getElementById('reboot-btn')
             .classList.toggle('crashed', !!d.is_crash);
+        if (d.firmware_version && d.env) checkForUpdate(d.firmware_version, d.env);
     } catch (_) {}
 }
 

@@ -1,14 +1,14 @@
 # Unit Test Results
 
-**364 total | 364 passed | 0 failed** — *2026-04-28 00:00*
+**375 total | 375 passed | 0 failed** — *2026-04-28 10:21*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
-| `smoke` | 13 | no-crash / lifecycle only |
-| `format` | 36 | string or schema format checks |
-| `behavioral` | 286 | actual module behavior: output, state, counts |
+| `smoke` | 15 | no-crash / lifecycle only |
+| `format` | 37 | string or schema format checks |
+| `behavioral` | 294 | actual module behavior: output, state, counts |
 | `integration` | 30 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -451,7 +451,7 @@
 
 ## System Status
 
-✅ **17/17 passed** — `test_system_info.cpp`
+✅ **28/28 passed** — `test_system_info.cpp`
 
 - ✅ `behavioral` LogLevel enum ordering is cumulative
 - ✅ `behavioral` logLevelFromString parses all valid names
@@ -470,6 +470,17 @@
 - ✅ `behavioral` fillMemoryJson returns all expected top-level keys
 - ✅ `behavioral` fillMemoryJson modules array is non-empty and has id + setup_delta_kb fields
 - ✅ `behavioral` fillMemoryJson numeric values are non-negative on all platforms
+- ✅ `behavioral` pal::ota_begin PC stub returns true and sets handle to 0
+- ✅ `behavioral` pal::ota_write PC stub returns true for non-empty data
+- ✅ `behavioral` pal::ota_end PC stub returns true
+- ✅ `smoke` pal::ota_abort PC stub does not crash
+- ✅ `behavioral` g_otaStatus initial value is 'idle'
+- ✅ `behavioral` g_otaStatus and g_otaPct can be written and read back
+- ✅ `smoke` FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown
+- ✅ `behavioral` FirmwareUpdateModule exposes update_status and update_pct controls
+- ✅ `behavioral` FirmwareUpdateModule is permanent
+- ✅ `behavioral` FirmwareUpdateModule loop1s reflects g_otaStatus changes
+- ✅ `format` FirmwareUpdateModule has no heap allocation
 
 ## System Utility Modules
 
@@ -516,16 +527,16 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 227,376 |
-| base-pipeline-32x32 | resize-32h | 184,573 |
-| base-pipeline-speed | add-ripples | 235,363 |
-| base-pipeline-speed | speed-slow | 234,539 |
-| base-pipeline-speed | speed-default | 226,607 |
-| base-pipeline-speed | speed-fast | 225,843 |
-| base-pipeline | add-status | 5,025,000 |
-| base-pipeline | add-driver | 770,115 |
-| base-pipeline | add-ripples | 194,203 |
-| base-pipeline | set-speed | 209,812 |
-| two-layers | add-ripples | 181,244 |
-| two-layers | add-lines | 194,015 |
-| xmas-tree-3d | add-ripples | 162,490 |
+| base-pipeline-32x32 | add-ripples | 233,993 |
+| base-pipeline-32x32 | resize-32h | 194,015 |
+| base-pipeline-speed | add-ripples | 228,669 |
+| base-pipeline-speed | speed-slow | 230,505 |
+| base-pipeline-speed | speed-default | 239,857 |
+| base-pipeline-speed | speed-fast | 232,908 |
+| base-pipeline | add-status | 4,568,182 |
+| base-pipeline | add-driver | 934,884 |
+| base-pipeline | add-ripples | 229,190 |
+| base-pipeline | set-speed | 237,589 |
+| two-layers | add-ripples | 220,637 |
+| two-layers | add-lines | 179,625 |
+| xmas-tree-3d | add-ripples | 166,805 |

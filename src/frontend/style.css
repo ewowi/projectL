@@ -613,6 +613,65 @@ body {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
+/* ---- Update-available badge in status bar ---- */
+#update-badge {
+    background: #1e3a2a;
+    color: #4ade80;
+    border: 1px solid #4ade80;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+#update-badge:hover { background: #1e4a2e; }
+/* ---- OTA panel inside FirmwareUpdateModule card ---- */
+.ota-section {
+    padding: 0.5rem 0.5rem 0.3rem;
+    border-top: 1px solid #2a2a4a;
+    margin-top: 0.2rem;
+}
+.ota-tabs { display: flex; gap: 0.3rem; margin-bottom: 0.5rem; }
+.ota-tab {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #3a3a5a;
+    border-radius: 4px;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 0.75rem;
+}
+.ota-tab.active { background: #2a2a4a; color: #c4b5fd; border-color: #7c3aed; }
+.ota-panel { display: none; }
+.ota-panel.active { display: block; }
+.ota-msg { font-size: 0.75rem; color: #6b7280; margin: 0.2rem 0; min-height: 1.1em; }
+.ota-progress { width: 100%; margin: 0.3rem 0; height: 6px; }
+.ota-file-row { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.ota-file-input { font-size: 0.75rem; color: #9ca3af; max-width: 160px; }
+.install-btn {
+    padding: 0.2rem 0.5rem;
+    border: 1px solid #7c3aed;
+    border-radius: 3px;
+    background: transparent;
+    color: #c4b5fd;
+    cursor: pointer;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+.install-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.release-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid #2a2a4a;
+    font-size: 0.75rem;
+}
+.release-item:last-child { border-bottom: none; }
+.release-tag { color: #c4b5fd; font-weight: 600; }
+.release-date { color: #6b7280; margin-left: 0.3rem; }
+.release-pre { color: #f59e0b; font-size: 0.7rem; margin-left: 0.2rem; }
 /* ---- fps/ms toggle on stats line ---- */
 .module-stats { cursor: pointer; user-select: none; }
 .module-stats:hover { color: #a78bfa; }
@@ -660,6 +719,7 @@ body {
 [data-theme="light"] #health-table td      { color: #4b5563 !important; }
 [data-theme="light"] #health-table td:first-child { color: #5b21b6 !important; }
 [data-theme="light"] #health-table tr:hover td { background: #e8e8f8 !important; }
+[data-theme="light"] #preview-section      { background: #f5f5fa !important; }
 [data-theme="light"] #preview              { border-color: #c8c8dc !important; }
 [data-theme="light"] #log-section details  { background: #eaeaf4 !important; border-color: #c8c8dc !important; }
 [data-theme="light"] #log-section summary  { color: #4b5563 !important; }

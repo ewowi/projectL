@@ -1,121 +1,220 @@
 projectMM hello [PC]
-[HttpServer] listening on http://0.0.0.0:80
+[MemBoot] RAM: 12288KB total  12204KB free at start
+[MemBoot]   Network                  setup -0.2KB = 16253.1KB (frag=0%, largest=16253.1KB)
+[MemBoot]     DeviceDiscovery          setup -0.6KB = 16252.5KB (frag=0%, largest=16252.5KB)
+[MemBoot]     WifiSta                  setup -0.2KB = 16256.3KB (frag=0%, largest=16256.3KB)
+[MemBoot]     WifiAp                   setup -0.2KB = 16260.0KB (frag=0%, largest=16260.0KB)
+[MemLive]   Network                  setup +10.8KB = 16264.1KB (frag=0%, largest=16264.1KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 16262.6KB (frag=0%, largest=16262.6KB)
+[MemLive]   SystemStatus             setup +2.8KB = 16267.0KB (frag=0%, largest=16267.0KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 16267.0KB (frag=0%, largest=16267.0KB)
+[MemLive]   PreviewModule            setup +3.9KB = 16270.9KB (frag=0%, largest=16270.9KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 16269.4KB (frag=0%, largest=16269.4KB)
+[MemLive]   SystemStatus             setup +2.8KB = 16273.7KB (frag=0%, largest=16273.7KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 16270.7KB (frag=0%, largest=16270.7KB)
+[MemBoot]     XmasTreeLayout           setup -0.4KB = 16270.2KB (frag=0%, largest=16270.2KB)
+[MemLive]   DriverLayer              setup +1.2KB = 16274.9KB (frag=0%, largest=16274.9KB)
+[MemBoot]   EffectsLayer             setup +3999.6KB = 20274.5KB (frag=0%, largest=20274.5KB)
+[MemBoot]     RipplesEffect            setup -0.2KB = 20274.3KB (frag=0%, largest=20274.3KB)
+[MemLive]   EffectsLayer             setup +4007.7KB = 20282.6KB (frag=0%, largest=20282.6KB)
+[MemBoot] ws.begin                         +0.0KB = 20272.9KB (frag=0%, largest=20272.9KB)
 [WsServer] listening on ws://0.0.0.0:81
+[MemBoot] server.begin                     -0.1KB = 20272.8KB (frag=0%, largest=20272.8KB)
+[HttpServer] listening on http://0.0.0.0:80
+[MemBoot] --------------------------------------------------
+[MemBoot] consumed: -8060.0KB  free now: 20263.6KB
+[MemBoot] PSRAM: not present
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
 [NET] Network: device=MM-PC mac=00:00:00:00:00:00
 HEALTH module=Network device=MM-PC mac=00:00:00:00:00:00
 HEALTH module=DeviceDiscovery devices=0 port=23452
 HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
 HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=SystemStatus fps=245768.8 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=42 temp=0.0
+HEALTH module=SystemStatus fps=242429.5 heap_free_kb=20350.4 max_alloc_kb=20350.4 frag_pct=0 uptime_s=54 temp=0.0
 HEALTH module=PreviewModule tick=0 0x0x0 valid=0 checksum=0
-HEALTH module=SystemStatus fps=245769.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=42 temp=0.0
+HEALTH module=SystemStatus fps=242428.8 heap_free_kb=20350.4 max_alloc_kb=20350.4 frag_pct=0 uptime_s=54 temp=0.0
 HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 31x16x31
 HEALTH module=XmasTreeLayout height=16 strings=4 ledsPerString=50 total=200
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=369354
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms EffectsLayer=0.03ms(own=0.00ms) RipplesEffect=0.03ms total=0.03ms [idle]=0.00ms fps=34955
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=404616
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.01ms [idle]=0.00ms fps=197754
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.01ms [idle]=0.00ms fps=127014
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.02ms(own=0.00ms) ArtNetOutModule=0.29ms EffectsLayer=0.00ms total=0.03ms [idle]=0.00ms fps=281008
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.55ms(own=0.00ms) ArtNetOutModule=0.54ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=0.57ms [idle]=0.00ms fps=1739
-[MemLive] frag=0% largest=0B free=0B
-[WsServer] client connected fd=7
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=368104
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms EffectsLayer=0.03ms(own=0.00ms) RipplesEffect=0.03ms total=0.03ms [idle]=0.00ms fps=34555
+[MemLive] periodic = 20261.8KB (frag=0%, largest=20261.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.01ms fps=107517
+[MemLive] periodic = 24457.3KB (frag=0%, largest=24457.3KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 24448.7KB (frag=0%, largest=24448.7KB)
+[MemLive]   DriverLayer              setup -3.3KB = 24448.3KB (frag=0%, largest=24448.3KB)
+[MemBoot]   GridLayout               setup -0.8KB = 24442.9KB (frag=0%, largest=24442.9KB)
+[MemLive]   GridLayout               setup +3.4KB = 24447.1KB (frag=0%, largest=24447.1KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24438.5KB (frag=0%, largest=24438.5KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24442.7KB (frag=0%, largest=24442.7KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 24437.5KB (frag=0%, largest=24437.5KB)
+[MemLive]   RipplesEffect            setup +3.9KB = 24441.6KB (frag=0%, largest=24441.6KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=361353
+[MemLive] periodic = 24446.7KB (frag=0%, largest=24446.7KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24430.7KB (frag=0%, largest=24430.7KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24434.9KB (frag=0%, largest=24434.9KB)
+[MemBoot]   LinesEffect              setup -0.2KB = 24429.8KB (frag=0%, largest=24429.8KB)
+[MemLive]   LinesEffect              setup +3.8KB = 24433.8KB (frag=0%, largest=24433.8KB)
+[MemLive] delta -7.8KB = 24438.9KB (frag=0%, largest=24438.9KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=206945
+[MemLive] periodic = 24456.5KB (frag=0%, largest=24456.5KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24440.6KB (frag=0%, largest=24440.6KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24444.8KB (frag=0%, largest=24444.8KB)
+[MemBoot]   SineEffect               setup -0.2KB = 24439.9KB (frag=0%, largest=24439.9KB)
+[MemLive]   SineEffect               setup +3.9KB = 24444.0KB (frag=0%, largest=24444.0KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 24440.6KB (frag=0%, largest=24440.6KB)
+[MemLive]   DriverLayer              setup -3.2KB = 24440.4KB (frag=0%, largest=24440.4KB)
+[MemBoot]   ArtNetOutModule          setup -0.8KB = 24430.9KB (frag=0%, largest=24430.9KB)
+[MemLive]   ArtNetOutModule          setup +3.3KB = 24435.0KB (frag=0%, largest=24435.0KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24424.3KB (frag=0%, largest=24424.3KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24428.5KB (frag=0%, largest=24428.5KB)
+[MemBoot]   ArtNetInModule           setup -0.2KB = 24419.7KB (frag=0%, largest=24419.7KB)
+[MemLive]   ArtNetInModule           setup +3.8KB = 24423.7KB (frag=0%, largest=24423.7KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.16ms(own=0.00ms) ArtNetOutModule=0.43ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms total=0.17ms [idle]=0.00ms fps=153578
+[MemLive] periodic = 24424.0KB (frag=0%, largest=24424.0KB)
+[MemBoot]   DriverLayer              setup -7.0KB = 24408.3KB (frag=0%, largest=24408.3KB)
+[MemLive]   DriverLayer              setup -7.2KB = 24408.1KB (frag=0%, largest=24416.2KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.54ms(own=0.00ms) ArtNetOutModule=0.54ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=0.57ms [idle]=0.00ms fps=1755
+[MemLive] periodic = 24417.2KB (frag=0%, largest=24417.2KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=1.03ms(own=0.00ms) ArtNetOutModule=1.02ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=1.06ms [idle]=0.00ms fps=947
+[MemLive] periodic = 24417.2KB (frag=0%, largest=24417.2KB)
 HEALTH module=Network device=MM-PC mac=00:00:00:00:00:00
-HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=DeviceDiscovery devices=2 port=23452
 HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
 HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=SystemStatus fps=1668.9 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=9 temp=0.0
+HEALTH module=SystemStatus fps=946.8 heap_free_kb=24417.2 max_alloc_kb=24417.2 frag_pct=0 uptime_s=9 temp=0.0
 HEALTH module=PreviewModule tick=0 0x0x0 valid=0 checksum=0
-HEALTH module=SystemStatus fps=1668.9 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=9 temp=0.0
-HEALTH module=SineEffect tick=29634 checksum=381300
+HEALTH module=SystemStatus fps=946.8 heap_free_kb=24417.2 max_alloc_kb=24417.2 frag_pct=0 uptime_s=9 temp=0.0
+HEALTH module=SineEffect tick=9765 checksum=381200
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
-HEALTH module=ArtNetOutModule universe_start=0 packets_tx=35862 ip=255.255.255.255
-HEALTH module=ArtNetInModule universe_start=0 packets_rx=4795 handle=6
+HEALTH module=ArtNetOutModule universe_start=0 packets_tx=36756 ip=255.255.255.255
+HEALTH module=ArtNetInModule universe_start=0 packets_rx=5353 handle=6
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms DriverLayer=0.58ms(own=0.00ms) ArtNetOutModule=0.58ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=0.61ms [idle]=0.00ms fps=1638
+[MemLive] periodic = 24417.1KB (frag=0%, largest=24417.1KB)
 [NET] Network: device=MM-PC mac=00:00:00:00:00:00
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=314223
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=1133152
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms total=0.00ms [idle]=0.00ms fps=690970
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms total=0.00ms [idle]=0.00ms fps=890397
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=434977
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=253306
-[MemLive] frag=0% largest=0B free=0B
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=1.04ms(own=0.01ms) ArtNetOutModule=1.03ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=1.06ms [idle]=0.00ms fps=944
+[MemLive] periodic = 24412.9KB (frag=0%, largest=24412.9KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 24447.8KB (frag=0%, largest=24447.8KB)
+[MemLive]   DriverLayer              setup -3.2KB = 24447.6KB (frag=0%, largest=24447.6KB)
+[MemBoot]   GridLayout               setup -0.4KB = 24442.5KB (frag=0%, largest=24442.5KB)
+[MemLive]   GridLayout               setup +3.8KB = 24446.7KB (frag=0%, largest=24446.7KB)
+[MemBoot]   GridLayout               setup -0.4KB = 24444.7KB (frag=0%, largest=24444.7KB)
+[MemLive]   GridLayout               setup +3.8KB = 24448.9KB (frag=0%, largest=24448.9KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24438.1KB (frag=0%, largest=24438.1KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24442.2KB (frag=0%, largest=24442.2KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 24437.5KB (frag=0%, largest=24437.5KB)
+[MemLive]   RipplesEffect            setup +3.9KB = 24441.5KB (frag=0%, largest=24441.5KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=335617
+[MemLive] periodic = 24446.7KB (frag=0%, largest=24446.7KB)
+[MemLive] delta -4.7KB = 24441.9KB (frag=0%, largest=24441.9KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=1068612
+[MemLive] periodic = 24456.3KB (frag=0%, largest=24456.3KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 24447.7KB (frag=0%, largest=24447.7KB)
+[MemLive]   DriverLayer              setup -3.2KB = 24447.5KB (frag=0%, largest=24447.5KB)
+[MemBoot]   GridLayout               setup -0.8KB = 24441.8KB (frag=0%, largest=24441.8KB)
+[MemLive]   GridLayout               setup +3.4KB = 24446.0KB (frag=0%, largest=24446.0KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms total=0.00ms [idle]=0.00ms fps=852628
+[MemLive] periodic = 24453.5KB (frag=0%, largest=24453.5KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24437.6KB (frag=0%, largest=24437.6KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24441.8KB (frag=0%, largest=24441.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms total=0.00ms [idle]=0.00ms fps=947189
+[MemLive] periodic = 24446.4KB (frag=0%, largest=24446.4KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 24436.7KB (frag=0%, largest=24436.7KB)
+[MemLive]   RipplesEffect            setup +3.9KB = 24440.7KB (frag=0%, largest=24440.7KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=473576
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=231629
+[MemLive] periodic = 24446.7KB (frag=0%, largest=24446.7KB)
 HEALTH module=Network device=MM-PC mac=00:00:00:00:00:00
-HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=DeviceDiscovery devices=2 port=23452
 HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
 HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=SystemStatus fps=286237.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=19 temp=0.0
+HEALTH module=SystemStatus fps=231628.8 heap_free_kb=24446.7 max_alloc_kb=24446.7 frag_pct=0 uptime_s=19 temp=0.0
 HEALTH module=PreviewModule tick=0 0x0x0 valid=0 checksum=0
-HEALTH module=SystemStatus fps=286237.4 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=19 temp=0.0
+HEALTH module=SystemStatus fps=231627.6 heap_free_kb=24446.7 max_alloc_kb=24446.7 frag_pct=0 uptime_s=19 temp=0.0
 HEALTH module=DriverLayer phys_kb=3 psram=0 sources=1 32x32x1
 HEALTH module=GridLayout width=32 height=32 depth=1 serpentine=0
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=12017
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=12449
 [NET] Network: device=MM-PC mac=00:00:00:00:00:00
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=1152190
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms total=0.00ms [idle]=0.00ms fps=845889
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms total=0.00ms [idle]=0.00ms fps=970080
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=443605
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=244231
-[MemLive] frag=0% largest=0B free=0B
-HEALTH module=DeviceDiscovery devices=1 port=23452
+[MemLive] delta -14.2KB = 24432.5KB (frag=0%, largest=24432.5KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=1031895
+[MemLive] periodic = 24456.3KB (frag=0%, largest=24456.3KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 24447.7KB (frag=0%, largest=24447.7KB)
+[MemLive]   DriverLayer              setup -3.2KB = 24447.5KB (frag=0%, largest=24447.5KB)
+[MemBoot]   GridLayout               setup -0.8KB = 24441.8KB (frag=0%, largest=24441.8KB)
+[MemLive]   GridLayout               setup +3.4KB = 24446.0KB (frag=0%, largest=24446.0KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms total=0.00ms [idle]=0.00ms fps=848998
+[MemLive] periodic = 24453.5KB (frag=0%, largest=24453.5KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24437.6KB (frag=0%, largest=24437.6KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24441.8KB (frag=0%, largest=24441.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms total=0.00ms [idle]=0.00ms fps=972840
+[MemLive] periodic = 24446.4KB (frag=0%, largest=24446.4KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 24436.7KB (frag=0%, largest=24436.7KB)
+[MemLive]   RipplesEffect            setup +3.9KB = 24440.7KB (frag=0%, largest=24440.7KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=503044
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=239659
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=0.00ms fps=159623
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=226523
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+HEALTH module=DeviceDiscovery devices=3 port=23452
 HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
 HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=SystemStatus fps=221426.6 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=29 temp=0.0
-HEALTH module=SystemStatus fps=221426.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=29 temp=0.0
+HEALTH module=SystemStatus fps=226522.5 heap_free_kb=24445.8 max_alloc_kb=24445.8 frag_pct=0 uptime_s=29 temp=0.0
+HEALTH module=SystemStatus fps=226521.6 heap_free_kb=24445.8 max_alloc_kb=24445.8 frag_pct=0 uptime_s=29 temp=0.0
 HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 10x10x1
 HEALTH module=GridLayout width=10 height=10 depth=1 serpentine=0
-HEALTH module=RipplesEffect speed=90 interval=128 checksum=38692
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=466328
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=0.00ms fps=638447
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms total=0.00ms [idle]=0.00ms fps=962568
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=399601
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=243674
-[MemLive] frag=0% largest=0B free=0B
-HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=36980
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=346108
+[MemLive] periodic = 24456.3KB (frag=0%, largest=24456.3KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 24447.7KB (frag=0%, largest=24447.7KB)
+[MemLive]   DriverLayer              setup -3.2KB = 24447.5KB (frag=0%, largest=24447.5KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=0.00ms fps=642818
+[MemLive] periodic = 24452.5KB (frag=0%, largest=24452.5KB)
+[MemBoot]   GridLayout               setup -0.8KB = 24441.8KB (frag=0%, largest=24441.8KB)
+[MemLive]   GridLayout               setup +3.4KB = 24446.0KB (frag=0%, largest=24446.0KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24437.6KB (frag=0%, largest=24437.6KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24441.8KB (frag=0%, largest=24441.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms total=0.00ms [idle]=0.00ms fps=947430
+[MemLive] periodic = 24446.4KB (frag=0%, largest=24446.4KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 24436.7KB (frag=0%, largest=24436.7KB)
+[MemLive]   RipplesEffect            setup +3.9KB = 24440.7KB (frag=0%, largest=24440.7KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=455419
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+HEALTH module=DeviceDiscovery devices=3 port=23452
 HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
 HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=SystemStatus fps=243673.5 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=39 temp=0.0
-HEALTH module=SystemStatus fps=243673.8 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=39 temp=0.0
+HEALTH module=SystemStatus fps=455419.5 heap_free_kb=24445.8 max_alloc_kb=24445.8 frag_pct=0 uptime_s=39 temp=0.0
+HEALTH module=SystemStatus fps=455366.6 heap_free_kb=24445.8 max_alloc_kb=24445.8 frag_pct=0 uptime_s=39 temp=0.0
 HEALTH module=GridLayout width=10 height=10 depth=1 serpentine=0
-HEALTH module=RipplesEffect speed=75 interval=128 checksum=37037
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=745985
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=0.00ms fps=1024729
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms total=0.00ms [idle]=0.00ms fps=911496
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=728864
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=244522
-[MemLive] frag=0% largest=0B free=0B
-TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=729093
-[MemLive] frag=0% largest=0B free=0B
+HEALTH module=RipplesEffect speed=75 interval=128 checksum=40076
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=239416
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=634370
+[MemLive] periodic = 24456.3KB (frag=0%, largest=24456.3KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 24447.7KB (frag=0%, largest=24447.7KB)
+[MemLive]   DriverLayer              setup -3.2KB = 24447.5KB (frag=0%, largest=24447.5KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=0.00ms fps=1061059
+[MemLive] periodic = 24452.5KB (frag=0%, largest=24452.5KB)
+[MemBoot]   GridLayout               setup -0.8KB = 24441.8KB (frag=0%, largest=24441.8KB)
+[MemLive]   GridLayout               setup +3.4KB = 24446.0KB (frag=0%, largest=24446.0KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms total=0.00ms [idle]=0.00ms fps=854336
+[MemLive] periodic = 24453.5KB (frag=0%, largest=24453.5KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24437.6KB (frag=0%, largest=24437.6KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24441.8KB (frag=0%, largest=24441.8KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 24436.7KB (frag=0%, largest=24436.7KB)
+[MemLive]   RipplesEffect            setup +3.9KB = 24440.7KB (frag=0%, largest=24440.7KB)
+[MemLive] delta -7.7KB = 24445.8KB (frag=0%, largest=24445.8KB)
+TIMING Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=0.00ms fps=219740
+[MemLive] periodic = 24445.8KB (frag=0%, largest=24445.8KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 24429.9KB (frag=0%, largest=24429.9KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 24434.1KB (frag=0%, largest=24434.1KB)
+[MemBoot]   LinesEffect              setup -0.2KB = 24429.0KB (frag=0%, largest=24429.0KB)
+[MemLive]   LinesEffect              setup +3.8KB = 24433.0KB (frag=0%, largest=24433.0KB)
+[MemLive] delta -7.7KB = 24438.1KB (frag=0%, largest=24438.1KB)
 HEALTH module=Network device=MM-PC mac=00:00:00:00:00:00
-HEALTH module=DeviceDiscovery devices=1 port=23452
-HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
-HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=SystemStatus fps=729093.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=49 temp=0.0
-HEALTH module=PreviewModule tick=0 0x0x0 valid=0 checksum=0
-HEALTH module=SystemStatus fps=729089.3 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=49 temp=0.0
-[NET] Network: device=MM-PC mac=00:00:00:00:00:00
-TIMING Network=0.00ms(own=0.00ms) D
+HEALTH module=DeviceDiscovery devices=3 port=23452
+HEALTH module=WifiSta sta
 PASS: live test [PC]
