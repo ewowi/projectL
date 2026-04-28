@@ -4237,6 +4237,11 @@ Architecture and design rationale is in <a href="../architecture/">architecture.
 <p>Add <code>llvm-mingw/bin</code> and <code>ninja</code> to <code>PATH</code> before building. With <a href="https://scoop.sh/">scoop</a>:</p>
 <div class="highlight"><pre><span></span><code>scoop<span class="w"> </span>install<span class="w"> </span>llvm-mingw<span class="w"> </span>ninja
 </code></pre></div>
+<p><strong>Windows Long Path support (recommended, one-time):</strong> PlatformIO's ESP32 framework generates very long include paths. Without Long Path support enabled, PlatformIO prints a warning and shortens paths automatically — the build still succeeds, but with a performance penalty. Enable it once to suppress the warning:</p>
+<div class="highlight"><pre><span></span><code><span class="c"># Run PowerShell as Administrator, then restart Windows</span>
+<span class="nb">New-ItemProperty</span> <span class="n">-Path</span> <span class="s1">&#39;HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem&#39;</span> <span class="p">`</span>
+  <span class="n">-Name</span> <span class="s1">&#39;LongPathsEnabled&#39;</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-PropertyType</span> <span class="n">DWORD</span> <span class="n">-Force</span>
+</code></pre></div>
 <h3 id="esp32">ESP32<a class="headerlink" href="#esp32" title="Permanent link">&para;</a></h3>
 <ul>
 <li><a href="https://docs.platformio.org/en/latest/core/installation/">PlatformIO Core CLI</a> — self-managed penv at <code>~/.platformio/penv/</code>; requires Python 3.10–3.13 (see <a href="#platformio-python-version">below</a>)</li>
