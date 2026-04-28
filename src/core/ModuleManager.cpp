@@ -553,6 +553,7 @@ RemoveResult ModuleManager::removeModule(const char* id) {
     // Called before erase() (m is still alive) and while schedulerMutex_ is held
     // (scheduler cannot run between this call and the erase).
     for (auto& e : owned_) {
+      // cppcheck-suppress mismatchingContainers -- e and owned_[i] are the same vector; m is a captured raw pointer
       if (e.module.get() != m) e.module->onInputRemoved(m);
     }
 
