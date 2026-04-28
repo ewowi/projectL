@@ -1,8 +1,10 @@
-# Live Test Results — 2026-04-28 18:24
+# Live Test Results — 2026-04-28 22:20
 
 ✅ **13/13 tests pass on all devices**
 
-| Test | Description | Level | esp32s3_n16r8-MM-70BC (ESP32-S3) |
+> \* MM-70BC — result from last-good run (2026-04-28T10:26:00)
+
+| Test | Description | Level | MM-70BC (ESP32-S3) \* |
 |------|-------------|-------|---|
 | test0 | Verify infrastructure modules (network, system status) are present; add any that are missing. | `format` | ✅ |
 | test1 | Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule. | `integration` | ✅ |

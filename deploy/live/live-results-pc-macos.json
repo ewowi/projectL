@@ -1,0 +1,122 @@
+{
+  "host": "http://localhost:80",
+  "timestamp": "2026-04-28T22:20:01",
+  "device": {
+    "host": "http://localhost:80",
+    "ip": "localhost",
+    "mac": "00:00:00:00:00:00",
+    "firmware_version": "1.6.0",
+    "build_date": "2026-04-28",
+    "build_time": "20:18:53",
+    "platform_version": "PC (PC)",
+    "chip_model": "",
+    "heap_free_kb": 24444.4,
+    "fps": 112271
+  },
+  "results": [
+    {
+      "name": "test0",
+      "description": "Verify infrastructure modules (network, system status) are present; add any that are missing.",
+      "level": "format",
+      "passed": 5,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "test1",
+      "description": "Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.",
+      "level": "integration",
+      "passed": 17,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "test2",
+      "description": "Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.",
+      "level": "integration",
+      "passed": 8,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "test3",
+      "description": "Change GridLayout depth then width and verify the pipeline resizes without crashing.",
+      "level": "behavioral",
+      "passed": 10,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "test4",
+      "description": "Verify DeviceDiscoveryModule is running and has discovered at least one peer.",
+      "level": "integration",
+      "passed": 3,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "test5",
+      "description": "Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.",
+      "level": "integration",
+      "passed": 10,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "test6",
+      "description": "GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).",
+      "level": "smoke",
+      "passed": 4,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "test7",
+      "description": "Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0.",
+      "level": "behavioral",
+      "passed": 22,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_base_pipeline_32x32",
+      "description": "Scenario replay: base-pipeline-32x32",
+      "level": "behavioral",
+      "passed": 11,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_base_pipeline_speed",
+      "description": "Scenario replay: base-pipeline-speed",
+      "level": "behavioral",
+      "passed": 12,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_base_pipeline",
+      "description": "Scenario replay: base-pipeline",
+      "level": "behavioral",
+      "passed": 11,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_two_layers",
+      "description": "Scenario replay: two-layers",
+      "level": "behavioral",
+      "passed": 11,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_xmas_tree_3d",
+      "description": "Scenario replay: xmas-tree-3d",
+      "level": "behavioral",
+      "passed": 9,
+      "failed": 0,
+      "ok": true
+    }
+  ]
+}

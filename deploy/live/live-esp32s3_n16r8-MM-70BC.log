@@ -22,12 +22,12 @@ Connected to http://192.168.1.156:80
     ✓  grid1 present
     ✓  effects1 present
     ✓  ripples1 present
-    ✓  driver1 ms_per_tick > 0  [ms_per_tick=0.119]
-    ✓  effects1 ms_per_tick > 0  [ms_per_tick=0.074]
+    ✓  driver1 ms_per_tick > 0  [ms_per_tick=0.125]
+    ✓  effects1 ms_per_tick > 0  [ms_per_tick=0.402]
     ✓  grid1 width=10  [got 10]
     ✓  grid1 height=10  [got 10]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=4476]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=39568]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -35,22 +35,22 @@ Connected to http://192.168.1.156:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 ms_per_tick > 0  [ms_per_tick=0.029]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 62848}]
-    ✓  ripples1 still running after lines added  [checksum=2985]
-    ✓  driver1 blending two sources, ms_per_tick > 0  [ms_per_tick=0.108]
+    ✓  effects2 ms_per_tick > 0  [ms_per_tick=0.034]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'beat': 21266}]
+    ✓  ripples1 still running after lines added  [checksum=38869]
+    ✓  driver1 blending two sources, ms_per_tick > 0  [ms_per_tick=0.142]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
     ✓  set grid1 depth=5
     ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=20102]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=2985 after=20102]
+    ✓  ripples1 running after depth resize  [checksum=21044]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=38750 after=21044]
     ✓  driver1 running after depth resize
     ✓  set grid1 width=20
     ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=40657]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=20102 after=40657]
+    ✓  ripples1 running after width resize  [checksum=35955]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=21044 after=35955]
     ✓  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────
@@ -75,7 +75,7 @@ Connected to http://192.168.1.156:80
 ── test6 ─────────────────────────────────────────────────────
    GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
     ✓  GET / returns HTTP 200  [got 200]
-    ✓  response body non-empty (frontend bundle present in firmware)  [23307 bytes]
+    ✓  response body non-empty (frontend bundle present in firmware)  [23943 bytes]
     ✓  Content-Encoding: gzip  [got 'gzip']
     ✓  decompressed body is HTML  [starts with: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8']
 
@@ -99,10 +99,10 @@ Connected to http://192.168.1.156:80
     ✓  grid7b present
     ✓  eff7 present
     ✓  ripples7 present
-    ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 1, 'sources': 1}]
-    ✓  driver7 ms_per_tick > 0 (pipeline running)  [ms_per_tick=0.019]
-    ✓  eff7 ms_per_tick > 0  [ms_per_tick=0.397]
-    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=37250]
+    ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 1, 'sources': 0}]
+    ✓  driver7 ms_per_tick > 0 (pipeline running)  [ms_per_tick=0.012]
+    ✓  eff7 ms_per_tick > 0  [ms_per_tick=1.558]
+    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=37034]
 
 ── scenario_base_pipeline_32x32 ──────────────────────────────
    Scenario replay: base-pipeline-32x32
@@ -116,10 +116,10 @@ Connected to http://192.168.1.156:80
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=2552  heap=183 KB free
+    measure add-ripples  fps=963  heap=181 KB free
     ✓  resize-32: setControl grid1.width=32
     ✓  resize-32h: setControl grid1.height=32
-    measure resize-32h  fps=455  heap=179 KB free
+    measure resize-32h  fps=445  heap=177 KB free
 
 ── scenario_base_pipeline_speed ──────────────────────────────
    Scenario replay: base-pipeline-speed
@@ -133,13 +133,13 @@ Connected to http://192.168.1.156:80
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=2287  heap=181 KB free
+    measure add-ripples  fps=1106  heap=180 KB free
     ✓  speed-slow: setControl ripples1.speed=10
-    measure speed-slow  fps=2259  heap=177 KB free
+    measure speed-slow  fps=872  heap=180 KB free
     ✓  speed-default: setControl ripples1.speed=50
-    measure speed-default  fps=2257  heap=181 KB free
+    measure speed-default  fps=877  heap=180 KB free
     ✓  speed-fast: setControl ripples1.speed=90
-    measure speed-fast  fps=1577  heap=177 KB free
+    measure speed-fast  fps=446  heap=179 KB free
 
 ── scenario_base_pipeline ────────────────────────────────────
    Scenario replay: base-pipeline
@@ -148,17 +148,17 @@ Connected to http://192.168.1.156:80
     ✓  add-sta: addModule WifiStaModule/sta1
     ✓  add-ap: addModule WifiApModule/ap1
     ✓  add-status: addModule SystemStatusModule/sysinfo1
-    measure add-status  fps=462  heap=184 KB free
+    measure add-status  fps=3778  heap=181 KB free
     ✓  add-driver: addModule DriverLayer/driver1
-    measure add-driver  fps=458  heap=184 KB free
+    measure add-driver  fps=3692  heap=181 KB free
     ✓  add-grid: addModule GridLayout/grid1
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=2412  heap=183 KB free
-    ✓  add-ripples: fps 2412 >= min 1000  [fps=2412 below threshold 1000]
+    measure add-ripples  fps=891  heap=180 KB free
+    ✗  add-ripples: fps 891 >= min 1000  [fps=891 below threshold 1000]
     ✓  set-speed: setControl ripples1.speed=75
-    measure set-speed  fps=2332  heap=183 KB free
+    measure set-speed  fps=880  heap=180 KB free
 
 ── scenario_two_layers ───────────────────────────────────────
    Scenario replay: two-layers
@@ -172,10 +172,10 @@ Connected to http://192.168.1.156:80
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects1: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=2329  heap=183 KB free
+    measure add-ripples  fps=879  heap=180 KB free
     ✓  add-effects2: addModule EffectsLayer/effects2
     ✓  add-lines: addModule LinesEffectModule/lines1
-    measure add-lines  fps=2038  heap=182 KB free
+    measure add-lines  fps=866  heap=179 KB free
 
 ── scenario_xmas_tree_3d ─────────────────────────────────────
    Scenario replay: xmas-tree-3d
@@ -189,7 +189,7 @@ Connected to http://192.168.1.156:80
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=27  heap=181 KB free
+    measure add-ripples  fps=49  heap=182 KB free
 
 ──────────────────────────────────────────────────────────────
   Summary
@@ -204,7 +204,7 @@ Connected to http://192.168.1.156:80
   PASS  test7                     ●●●●●●●●●●●●●●●●●●●●●●  22/22
   PASS  scenario_base_pipeline_32x32  ●●●●●●●●●●●  11/11
   PASS  scenario_base_pipeline_speed  ●●●●●●●●●●●●  12/12
-  PASS  scenario_base_pipeline    ●●●●●●●●●●●  11/11
+  FAIL  scenario_base_pipeline    ●●●●●●●●●●○  10/11
   PASS  scenario_two_layers       ●●●●●●●●●●●  11/11
   PASS  scenario_xmas_tree_3d     ●●●●●●●●●  9/9
 ──────────────────────────────────────────────────────────────
@@ -212,7 +212,7 @@ Connected to http://192.168.1.156:80
   ip:       192.168.1.156
   mac:      24:58:7C:DE:70:BC
   version:  1.6.0
-  built:    2026-04-28 08:21:08
+  built:    2026-04-28 19:28:34
   platform: arduino-esp32 3.3.7 (esp32s3_n16r8)
   chip:     ESP32-S3 Rev 2
   Results saved to deploy/live/live-results-esp32s3_n16r8-MM-70BC.json

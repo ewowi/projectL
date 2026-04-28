@@ -1,8 +1,8 @@
-# Live Test Results — 2026-04-28 18:24
+# Live Test Results — 2026-04-28 22:20
 
 ✅ **13/13 tests pass on all devices**
 
-| Test | Description | Level | esp32dev-MM-C1BC (ESP32-D0WD-V3) |
+| Test | Description | Level | MM-ESP32 (ESP32-D0WD-V3) |
 |------|-------------|-------|---|
 | test0 | Verify infrastructure modules (network, system status) are present; add any that are missing. | `format` | ✅ |
 | test1 | Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule. | `integration` | ✅ |

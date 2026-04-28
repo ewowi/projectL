@@ -76,11 +76,16 @@ def build_esp32(target, log, pio, env_path):
     out_dir = Path(f"deploy/build/esp32/{target}")
     src = Path(f".pio/build/{target}")
 
-    # Copy binary artifacts.
-    for name in ("firmware.bin", "bootloader.bin", "partitions.bin"):
-        p = src / name
+    # Copy binary artifacts; firmware gets the release name (matches CI artifact).
+    fw_name = f"projectMM-{target}.bin"
+    for src_name, dst_name in [
+        ("firmware.bin",    fw_name),
+        ("bootloader.bin",  "bootloader.bin"),
+        ("partitions.bin",  "partitions.bin"),
+    ]:
+        p = src / src_name
         if p.exists():
-            shutil.copy2(p, out_dir / name)
+            shutil.copy2(p, out_dir / dst_name)
 
     # Copy boot_app0.bin from the Arduino framework.
     for p in glob.glob(os.path.expanduser(
@@ -117,7 +122,7 @@ def build_esp32(target, log, pio, env_path):
             {"offset": bl_offset, "file": "bootloader.bin"},
             {"offset": "0x8000",  "file": "partitions.bin"},
             {"offset": "0xe000",  "file": "boot_app0.bin"},
-            {"offset": "0x10000", "file": "firmware.bin"},
+            {"offset": "0x10000", "file": fw_name},
         ],
     }
     fa_path = out_dir / "flash_args.json"

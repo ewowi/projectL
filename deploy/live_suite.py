@@ -1033,9 +1033,14 @@ def main():
 
     if args.out:
         runner.save_results(results, args.out, device_info)
+        stem = os.path.splitext(os.path.basename(args.out))[0]  # e.g. live-results-pc-macos
+        if "-MM-" in stem:
+            stem = stem.rsplit("-MM-", 1)[0]  # strip mac suffix: live-results-esp32dev
+        md_path = os.path.join(_REPO, "docs", "status", stem + ".md")
+    else:
+        md_path = os.path.join(_REPO, "docs", "status", "live-results.md")
 
-    generate_status_md(results, device_info,
-                       os.path.join(_REPO, "docs", "status", "live-results.md"))
+    generate_status_md(results, device_info, md_path)
 
     sys.exit(0 if all_ok else 1)
 

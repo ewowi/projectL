@@ -175,8 +175,6 @@ def _run_esp32_test(d: dict) -> bool:
         print(f"  PASS: live test [{device_name}]", flush=True)
         return True
     else:
-        if out_path.exists():
-            out_path.unlink()
         print(f"  FAIL: live test [{device_name}] (see {log_path})", flush=True)
         return False
 
@@ -275,8 +273,6 @@ def main():
                 shutil.copy2(out_path, last_good)
                 pass_count += 1
             else:
-                if out_path.exists():
-                    out_path.unlink()
                 print(f"  FAIL: live test [PC] (see {log_path})", flush=True)
                 with open(log_path, "a") as f:
                     f.write("\nFAIL: live test [PC]\n")

@@ -60,7 +60,10 @@
       "Bash(powershell -Command \"Format-Hex 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\partitions\\\\esp32dev.csv' | Select-Object -First 40\")",
       "Bash(powershell -Command \"Format-Hex 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\partitions\\\\esp32s3_n16r8.csv' | Select-Object -First 40\")",
       "Bash(git -C d:/GitHub/ewowi/projectMM commit -m ' *)",
-      "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run pre-commit run clang-format --all-files 2>&1 | Select-Object -Last 20\")"
+      "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run pre-commit run clang-format --all-files 2>&1 | Select-Object -Last 20\")",
+      "mcp__projectmm-deploy__run_all_pc",
+      "mcp__projectmm-deploy__run_build",
+      "mcp__projectmm-deploy__run_flash"
     ]
   }
 }
