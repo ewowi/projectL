@@ -80,7 +80,6 @@ class GridLayout : public StatefulModule<GridLayout, Layout> {
   const uint32_t* requestMappings() const { return mappings_; }
   uint32_t mappingCount() const { return mappingCount_; }
 
-
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "width=%u height=%u depth=%u serpentine=%d", width_, height_, depth_, (int)serpentine_); }
 
  private:

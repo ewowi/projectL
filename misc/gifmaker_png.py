@@ -1,7 +1,8 @@
 import os
+import shutil
 import subprocess
 import tempfile
-import shutil
+
 
 def png_to_gif(input_folder, output_gif, fps=3, width=900, height=700):
     """
@@ -43,7 +44,7 @@ def png_to_gif(input_folder, output_gif, fps=3, width=900, height=700):
             output_gif
         ]
         result = subprocess.run(cmd, capture_output=True, text=True)
-        
+
         if result.returncode != 0:
             print(f"Error: {result.stderr}")
         else:

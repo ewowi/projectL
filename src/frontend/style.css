@@ -45,6 +45,14 @@ body {
 }
 .ws-dot.connected    { color: #22c55e; }
 .ws-dot.disconnected { color: #4b5563; }
+.setup-dot {
+    font-size: 0.55rem;
+    margin-right: 0.3rem;
+    vertical-align: middle;
+    cursor: default;
+}
+.setup-dot.ok   { color: #22c55e; }
+.setup-dot.fail { color: #f87171; }
 #reconnect-btn, #reboot-btn {
     font-size: 0.8rem;
     background: transparent;

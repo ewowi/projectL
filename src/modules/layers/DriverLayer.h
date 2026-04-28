@@ -103,6 +103,21 @@ class DriverLayer : public StatefulModule<DriverLayer> {
     }
 
     const uint16_t w = (uint16_t)W, h = (uint16_t)H, d = (uint16_t)D;
+
+    // Proactive heap guard: check if EffectsLayer (double-buffer) could afford the new size.
+    // Catches the problem at the layout level before propagating to sources.
+    if (!pal::check_alloc((uint32_t)w * h * d * sizeof(RGB) * 2)) {
+      // Mark the most recently added layout child as the problem; all others stay green.
+      for (int8_t i = (int8_t)childCount_ - 1; i >= 0; --i) {
+        if (strcmp(children_[i]->category(), "layout") == 0) {
+          static_cast<StatefulModuleBase*>(children_[i])->disableSelf();
+          LOG_SETUP("[DriverLayer] geometry %ux%ux%u too large for heap, disabling last layout\n", w, h, d);
+          break;
+        }
+      }
+      return;
+    }
+
     if (w == width_ && h == height_ && d == depth_) {
       notifySources_();
       preAllocateLayerMaps_();
@@ -263,16 +278,28 @@ class DriverLayer : public StatefulModule<DriverLayer> {
   }
 
   void allocate_() {
-    pal::psram_free(physical_.pixels);
-    physical_.pixels = nullptr;
-
     const uint32_t virt_npix = (uint32_t)width_ * height_ * depth_;
     const uint32_t phys_npix = physMap_.empty() ? virt_npix : physMap_.physCount();
 
-    physical_.width = width_;
+    // Guard: refuse if the allocation would exhaust the internal heap reserve.
+    if (!pal::check_alloc(phys_npix * sizeof(RGB))) {
+      LOG_SETUP("[DriverLayer] refused: %u pixels would exhaust heap, keeping previous\n", phys_npix);
+      disableSelf();
+      return;
+    }
+    // Allocate before freeing: on OOM the existing buffer stays valid.
+    RGB* n = (RGB*)pal::psram_malloc(phys_npix * sizeof(RGB));
+    if (!n) {
+      LOG_SETUP("[DriverLayer] OOM: alloc %u pixels failed, keeping previous\n", phys_npix);
+      disableSelf();
+      return;
+    }
+    setupOk_ = true;  // re-enable if a previous resize was refused but this one succeeds
+    pal::psram_free(physical_.pixels);
+    physical_.pixels = n;
+    physical_.width  = width_;
     physical_.height = height_;
-    physical_.depth = depth_;
-    physical_.pixels = (RGB*)pal::psram_malloc(phys_npix * sizeof(RGB));
+    physical_.depth  = depth_;
 
     ready_.store(nullptr);
     notifySources_();

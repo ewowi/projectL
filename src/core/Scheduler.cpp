@@ -1,6 +1,7 @@
 #include "Scheduler.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -62,7 +63,7 @@ void Scheduler::setHealthInterval(int64_t intervalUs, int64_t durationUs) {
 }
 
 void Scheduler::setup() {
-  setupUs_ = timeMicros();
+  setupUs_ = pal::micros();
   last20msUs_ = setupUs_;
   last1sUs_ = setupUs_;
   healthChecksDone_ = 0;
@@ -74,9 +75,9 @@ void Scheduler::loopCore(uint8_t core) {
   for (size_t i = 0; i < modules_.size(); ++i) {
     if (cores_[i] != core) continue;
     lastModule_ = modules_[i]->name();
-    int64_t t0 = timeMicros();
+    int64_t t0 = pal::micros();
     modules_[i]->runLoop();  // recurses into children automatically
-    int64_t elapsed = timeMicros() - t0;
+    int64_t elapsed = pal::micros() - t0;
 
     // Detect timing spike before updating the running average so the comparison
     // uses the pre-spike mean. Require at least 10 prior ticks for a stable average.
@@ -91,8 +92,7 @@ void Scheduler::loopCore(uint8_t core) {
 
 // Append timing entry for one module and recurse into children.
 // Root modules: "name=wall(own=self)ms"; children: "name=selfms".
-static void appendTimingEntry(char* buf, size_t& pos, size_t cap,
-                               Module* m, bool isRoot) {
+static void appendTimingEntry(char* buf, size_t& pos, size_t cap, Module* m, bool isRoot) {
   auto* sm = static_cast<StatefulModuleBase*>(m);
   float wall = sm->msPerTick();
   float self = sm->selfMsPerTick();
@@ -102,12 +102,11 @@ static void appendTimingEntry(char* buf, size_t& pos, size_t cap,
   else
     n = snprintf(buf + pos, cap - pos, " %s=%.2fms", m->name(), wall);
   if (n > 0) pos = std::min(pos + (size_t)n, cap - 1);
-  for (uint8_t i = 0; i < sm->childCount(); ++i)
-    appendTimingEntry(buf, pos, cap, sm->child(i), false);
+  for (uint8_t i = 0; i < sm->childCount(); ++i) appendTimingEntry(buf, pos, cap, sm->child(i), false);
 }
 
 void Scheduler::tickPeriodic() {
-  int64_t nowUs = timeMicros();
+  int64_t nowUs = pal::micros();
   if (nowUs - last20msUs_ >= 20000LL) {
     last20msUs_ = nowUs;
     for (size_t i = 0; i < modules_.size(); ++i) modules_[i]->runLoop20ms();
@@ -125,40 +124,125 @@ void Scheduler::tickPeriodic() {
     uint32_t tickCount = winTimings_.empty() ? 0 : winTimings_[0].count;
     float totalMsPerTick = 0.0f;
     for (size_t i = 0; i < modules_.size(); ++i) {
-      float ms = winTimings_[i].count > 0
-                   ? winTimings_[i].totalUs / (winTimings_[i].count * 1000.0f)
-                   : 0.0f;
+      float ms = winTimings_[i].count > 0 ? winTimings_[i].totalUs / (winTimings_[i].count * 1000.0f) : 0.0f;
       static_cast<StatefulModuleBase*>(modules_[i])->setMsPerTick(ms);
       totalMsPerTick += ms;
       winTimings_[i].reset();
     }
 
     // TIMING log line — only meaningful once at least one window has elapsed.
-    // _LOG_EMIT's internal 128-byte scratch buffer would truncate a long timing
-    // line, so we printf directly and push to WS separately.
+    // Gate: suppress if totalMsPerTick changed by < 20% AND < 60 s since last.
+    // _LOG_EMIT's 128-byte buffer would truncate; printf directly and logPush
+    // for ring+WS (ring truncates at 127 chars, WS gets the full line).
     if (tickCount > 0 && g_logLevel >= LogLevel::Health) {
-      float fps    = static_cast<float>(tickCount);
-      float idleMs = fps > 0.0f ? 1000.0f / fps - totalMsPerTick : 0.0f;
-      if (idleMs < 0.0f) idleMs = 0.0f;
-      char buf[512];
-      size_t pos = (size_t)snprintf(buf, sizeof(buf), "TIMING");
-      for (Module* m : modules_) appendTimingEntry(buf, pos, sizeof(buf), m, true);
-      int n = snprintf(buf + pos, sizeof(buf) - pos,
-                       " total=%.2fms [idle]=%.2fms fps=%.0f", totalMsPerTick, idleMs, fps);
-      if (n > 0 && pos + (size_t)n < sizeof(buf)) buf[pos + n] = '\0';
-      printf("%s\n", buf);
-      if (g_logWsPushFn) g_logWsPushFn(buf);
+      float lastMs = lastTimingTotalMs_;
+      float change = (lastMs > 0.0f) ? fabsf(totalMsPerTick - lastMs) / lastMs : 1.0f;
+      bool timingChanged = (lastMs < 0.0f) || (change >= 0.20f);
+      bool timingSilent = (nowUs - lastTimingLogUs_ >= 60000000LL);
+      if (timingChanged || timingSilent) {
+        float fps = static_cast<float>(tickCount);
+        float idleMs = fps > 0.0f ? 1000.0f / fps - totalMsPerTick : 0.0f;
+        if (idleMs < 0.0f) idleMs = 0.0f;
+        char buf[512];
+        size_t pos = (size_t)snprintf(buf, sizeof(buf), "TIMING");
+        for (Module* m : modules_) appendTimingEntry(buf, pos, sizeof(buf), m, true);
+        int n = snprintf(buf + pos, sizeof(buf) - pos, " total=%.2fms [idle]=%.2fms fps=%.0f", totalMsPerTick, idleMs, fps);
+        if (n > 0 && pos + (size_t)n < sizeof(buf)) buf[pos + n] = '\0';
+        printf("%s\n", buf);
+        logPush(buf);
+        lastTimingTotalMs_ = totalMsPerTick;
+        lastTimingLogUs_ = nowUs;
+
+        // Emit a MemLive snapshot on the same cadence as TIMING.
+        uint32_t mlLargest = pal::max_alloc_bytes();
+        uint32_t mlFree    = pal::free_heap_bytes();
+        uint32_t mlFrag    = mlFree > 0 ? 100u - mlLargest * 100u / mlFree : 0u;
+        if (g_logLevel >= LogLevel::Health) {
+          char _lb[160];
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] periodic = %.1fKB (frag=%u%%, largest=%.1fKB)",
+                            mlFree / 1024.0f, mlFrag, mlLargest / 1024.0f);
+          uint32_t _psram = pal::free_psram_bytes();
+          if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+            int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+            snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+            lastLivePsramBytes_ = _psram;
+          }
+          printf("%s\n", _lb);
+          logPush(_lb);
+        }
+        lastLiveFreeBytes_ = mlFree;
+      }
     }
 
-    // Fragmentation warning.
+    // MemLive: fragmentation edge warning + delta-triggered immediate log.
     {
       uint32_t largestBlock = pal::max_alloc_bytes();
-      uint32_t totalFree    = pal::free_heap_bytes();
-      uint32_t fragPct      = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
-      if (fragPct > 50u) {
+      uint32_t totalFree = pal::free_heap_bytes();
+      uint32_t fragPct = totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
+
+      // Rising/falling edge of frag > 50%.
+      // cppcheck-suppress unsignedLessThanZero -- fragPct>50 is a valid threshold, not a zero-check
+      bool nowFragmented = fragPct > 50u;
+      if (nowFragmented && !memWarnActive_) {
         ++memWarnings_;
-        LOG_HEALTH("[MemLive] WARNING frag=%u%% largest=%uB free=%uB last_module=%s\n",
-                   fragPct, largestBlock, totalFree, lastModule_ ? lastModule_ : "none");
+        if (g_logLevel >= LogLevel::Health) {
+          char _lb[160];
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] WARNING = %.1fKB (frag=%u%%, largest=%.1fKB) last=%s",
+                            totalFree / 1024.0f, fragPct, largestBlock / 1024.0f,
+                            lastModule_ ? lastModule_ : "none");
+          uint32_t _psram = pal::free_psram_bytes();
+          if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+            int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+            snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+            lastLivePsramBytes_ = _psram;
+          }
+          printf("%s\n", _lb);
+          logPush(_lb);
+        }
+        lastLiveFreeBytes_ = totalFree;
+      } else if (!nowFragmented && memWarnActive_) {
+        if (g_logLevel >= LogLevel::Health) {
+          char _lb[160];
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] OK = %.1fKB (frag=%u%%, largest=%.1fKB)",
+                            totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
+          uint32_t _psram = pal::free_psram_bytes();
+          if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+            int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+            snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+            lastLivePsramBytes_ = _psram;
+          }
+          printf("%s\n", _lb);
+          logPush(_lb);
+        }
+        lastLiveFreeBytes_ = totalFree;
+      }
+      memWarnActive_ = nowFragmented;
+
+      // Delta gate: fire immediately when free heap changes by > MEMLIVE_DELTA_BYTES
+      // since the last logged value. Catches live module allocations (EffectsLayer
+      // resize, module add/remove) within one scheduler tick.
+      if (totalFree > 0) {
+        if (lastLiveFreeBytes_ == 0) {
+          lastLiveFreeBytes_ = totalFree;
+        } else {
+          int32_t delta = (int32_t)totalFree - (int32_t)lastLiveFreeBytes_;
+          if (delta > (int32_t)MEMLIVE_DELTA_BYTES || delta < -(int32_t)MEMLIVE_DELTA_BYTES) {
+            if (g_logLevel >= LogLevel::Health) {
+              char _lb[160];
+              int _n = snprintf(_lb, sizeof(_lb), "[MemLive] delta %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
+                                delta / 1024.0f, totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
+              uint32_t _psram = pal::free_psram_bytes();
+              if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
+                int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
+                snprintf(_lb + _n, sizeof(_lb) - _n, " PR: %+.1fKB = %.1fKB", _pd / 1024.0f, _psram / 1024.0f);
+                lastLivePsramBytes_ = _psram;
+              }
+              printf("%s\n", _lb);
+              logPush(_lb);
+            }
+            lastLiveFreeBytes_ = totalFree;
+          }
+        }
       }
     }
   }
@@ -167,7 +251,7 @@ void Scheduler::tickPeriodic() {
     printNetworkInfo();
   }
   // Periodic health checks: every healthIntervalUs_ for the first healthDurationUs_.
-  int64_t elapsed = timeMicros() - setupUs_;
+  int64_t elapsed = pal::micros() - setupUs_;
   if (elapsed < healthDurationUs_) {
     int64_t dueChecks = elapsed / healthIntervalUs_ + 1;
     if ((int64_t)healthChecksDone_ < dueChecks) {
@@ -251,11 +335,15 @@ void Scheduler::printTimings() const {
 }
 
 void Scheduler::printNetworkInfo() const {
+  if (lastNetReport_.size() != modules_.size()) lastNetReport_.assign(modules_.size(), "");
   for (size_t i = 0; i < modules_.size(); ++i) {
     Module* m = modules_[i];
     if (strcmp(m->category(), "network") != 0) continue;
     m->healthReport(healthScratch_, sizeof(healthScratch_));
-    if (healthScratch_[0] != '\0') printf("[NET] %s: %s\n", m->name(), healthScratch_);
+    if (healthScratch_[0] != '\0' && lastNetReport_[i] != healthScratch_) {
+      printf("[NET] %s: %s\n", m->name(), healthScratch_);
+      lastNetReport_[i] = healthScratch_;
+    }
   }
 }
 
@@ -277,9 +365,7 @@ void Scheduler::printHealthReports() const {
   }
 }
 
-void Scheduler::printCounters() const {
-  printf("[LiveTest] memory warnings: %u  timing spikes: %u\n", memWarnings_, timingSpikes_);
-}
+void Scheduler::printCounters() const { printf("[LiveTest] memory warnings: %u  timing spikes: %u\n", memWarnings_, timingSpikes_); }
 
 void Scheduler::printSizes() const {
   LOG_TIMING("\nModule Sizes (static + dynamic footprint):\n");

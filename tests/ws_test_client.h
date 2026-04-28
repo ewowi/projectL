@@ -132,7 +132,9 @@ class WsTestClient {
     fd_set fds;
     FD_ZERO(&fds);
     FD_SET(fd_, &fds);
-    struct timeval tv{timeoutSec, 0};
+    struct timeval tv {
+      timeoutSec, 0
+    };
     return ::select(fd_ + 1, &fds, nullptr, nullptr, &tv) > 0;
   }
 

@@ -7,11 +7,10 @@
 //   - SystemStatusModule lifecycle and health report
 //   - ModuleManager::fillMemoryJson() structure and tree correctness
 
+#include <ArduinoJson.h>
 #include <doctest/doctest.h>
 
 #include <string>
-
-#include <ArduinoJson.h>
 
 #include "core/Logger.h"
 #include "core/ModuleManager.h"
@@ -132,6 +131,7 @@ TEST_CASE("SystemStatusModule has no heap allocation") {
   CHECK(si.heapSize() == 0u);
   si.teardown();
 }
+
 
 TEST_CASE("SystemStatusModule classSize is sizeof(SystemStatusModule)") {
   SystemStatusModule si;

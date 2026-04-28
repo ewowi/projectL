@@ -1,8 +1,10 @@
-// test_logger.cpp — tests for Logger level control and WS push function (Sprint 8)
+// test_logger.cpp — tests for Logger level control, WS push, and ring buffer (Sprints 8, 2)
 
 #include <doctest/doctest.h>
 
 #include <cstring>
+#include <string>
+#include <vector>
 
 #include "core/Logger.h"
 
@@ -85,4 +87,61 @@ TEST_CASE("Logger - WS push not called when fn is null") {
   LOG_DEBUG("null push fn test\n");
 
   g_logLevel = saved;
+}
+
+TEST_CASE("Logger ring - logPush stores entries in order") {
+  logClearRing();
+  logPush("first");
+  logPush("second");
+  logPush("third");
+
+  std::vector<std::string> got;
+  logVisitEntries([](const char* e, void* ctx) { static_cast<std::vector<std::string>*>(ctx)->push_back(e); }, &got);
+
+  REQUIRE(got.size() == 3);
+  CHECK(got[0] == "first");
+  CHECK(got[1] == "second");
+  CHECK(got[2] == "third");
+}
+
+TEST_CASE("Logger ring - overflow evicts oldest entries") {
+  logClearRing();
+  // Push 70 entries into a 64-slot ring; first 6 should be evicted.
+  for (int i = 0; i < 70; ++i) {
+    char buf[32];
+    snprintf(buf, sizeof(buf), "entry%d", i);
+    logPush(buf);
+  }
+
+  std::vector<std::string> got;
+  logVisitEntries([](const char* e, void* ctx) { static_cast<std::vector<std::string>*>(ctx)->push_back(e); }, &got);
+
+  CHECK(got.size() == 64);
+  CHECK(got.front() == "entry6");  // oldest surviving
+  CHECK(got.back() == "entry69");  // newest
+}
+
+TEST_CASE("Logger ring - empty string is not stored") {
+  logClearRing();
+  logPush("");
+  logPush(nullptr);
+  logPush("real");
+
+  std::vector<std::string> got;
+  logVisitEntries([](const char* e, void* ctx) { static_cast<std::vector<std::string>*>(ctx)->push_back(e); }, &got);
+
+  REQUIRE(got.size() == 1);
+  CHECK(got[0] == "real");
+}
+
+TEST_CASE("Logger ring - logPush calls WS push fn") {
+  logClearRing();
+  static std::string captured;
+  captured.clear();
+  g_logWsPushFn = [](const char* msg) { captured = msg; };
+
+  logPush("ws_test");
+  CHECK(captured == "ws_test");
+
+  g_logWsPushFn = nullptr;
 }

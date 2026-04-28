@@ -6,6 +6,9 @@ build/
 state/
 .claude/esp32_port
 
+# uv virtual environment
+.venv/
+
 # Device secrets — never commit these.
 deploy/devicelist.json
 deploy/__pycache__/

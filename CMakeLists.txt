@@ -94,6 +94,26 @@ target_compile_definitions(projectMM PRIVATE
     "BUILD_TIME=\"${BUILD_TIME}\""
 )
 
+# PAL boundary enforcement: compile the PAL-free core headers with src_stubs/
+# before src/ on the include path. Any #include "pal/..." in a listed file
+# hits a stub that triggers a #error, making the violation a compile error.
+# Excluded from this target (documented violations, see release-06.md Sprint 1):
+#   StatefulModule.h/TypeRegistry.h/ProducerModule.h/ConsumerModule.h/ModuleManager.h
+#                   -- via StatefulModule.h -> pal/Pal.h (runSetup/runLoop inline bodies)
+#   Scheduler.h/cpp -- pal/MemoryStats.h, pal/Pal.h (timing, semaphore, logging)
+#   PhysMap.h       -- pal/Pal.h (psram_malloc/free)
+#   ModuleManager.cpp -- pal/Pal.h, pal/FileSystem.h (state persistence)
+add_library(core_only OBJECT
+    src/core/Logger.cpp
+    tests/pal_boundary_check.cpp
+)
+target_include_directories(core_only PRIVATE
+    tests/pal_stubs  # fake pal/ headers that #error on inclusion — must come first
+    src
+)
+target_link_libraries(core_only PRIVATE ArduinoJson)
+target_compile_definitions(core_only PRIVATE BUILD_TARGET="core_only" APP_VERSION="0.0.0")
+
 # Tests
 enable_testing()
 add_subdirectory(tests)

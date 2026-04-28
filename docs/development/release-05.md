@@ -1966,18 +1966,4 @@ These sprints were originally scoped for Release 5 but deferred so Release 5 can
 
 ## Release 5 Backlog
 
-> All items below have been promoted to the [cross-release backlog](index.md#backlog) as part of the Release 6 preparation. They are preserved here for historical reference.
-
-- **3D previewer camera presets.** Presets per fixture type (top-down for rings, side-on for matrix walls).
-- **Per-module WebGL preview pane.** Miniature canvas per module card.
-- **Modifier: palette remapping.** Map virtual RGB through a palette LUT before driving physical pixels.
-- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT.
-- **Performance telemetry for PhysMap projection.** Measure the projection loop's share of frame time before PPA acceleration.
-- **FastLED-MM worked example.** Full step-by-step walkthrough in `library.md`.
-- **Timing baseline regression file.** `tests/timing_baseline.json` with `--count N` deviation check. (Deferred from Sprint 8 Part E.)
-- **ESP32 hardware-in-the-loop live test in CI.** (Deferred from Sprint 8 Part E.)
-- **Persistent crash log in RTC RAM.** `RTC_NOINIT_ATTR` ring buffer + `GET /api/crashlog`. (Deferred from Sprint 8.)
-- **ESP32 panic handler hook.** Write last module name, heap state, fragmentation to RTC buffer before reset. (Deferred from Sprint 8.)
-- **Scenario `"extends"` inheritance.** Eliminate copy-paste of base pipeline steps across scenario files. (Deferred from Sprint 10.)
-- **Scenario baseline from ESP32.** First hardware run of `deploy/scenario.py --update-baseline`. (Deferred from Sprint 10.)
-- **Table control type.** `"table"` control in frontend + `StatefulModule`. (Deferred from original Release 5 scope.)
+All items consolidated into the [cross-release backlog](index.md#backlog).

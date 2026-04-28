@@ -220,18 +220,22 @@ class R:
         return self.failed == 0
 
     def to_dict(self) -> dict:
-        return {
+        d = {
             "name": self.name,
             "description": self.description,
             "level": self.level,
             "passed": self.passed,
             "failed": self.failed,
             "ok": self.ok(),
-            "assertions": [
-                {"status": s, "description": d, "detail": x}
-                for s, d, x in self._items
-            ],
         }
+        failures = [
+            {"status": s, "description": desc, "detail": x}
+            for s, desc, x in self._items
+            if s != "PASS"
+        ]
+        if failures:
+            d["assertions"] = failures
+        return d
 
 
 # ── Test runner ───────────────────────────────────────────────────────────────
@@ -352,6 +356,20 @@ def collect_device_info(client: Client) -> dict:
     # On PC there is no WifiStaModule; fall back to the host we connected to.
     if not info["ip"]:
         info["ip"] = client.base.split("//")[-1].split(":")[0]
+
+    # heap_free_kb from /api/system (already fetched above; 0 on PC)
+    raw_heap = sys_data.get("heap_free_kb")
+    info["heap_free_kb"] = None
+    if raw_heap is not None:
+        try:
+            v = float(raw_heap)
+            if v > 0:
+                info["heap_free_kb"] = round(v, 1)
+        except (TypeError, ValueError):
+            pass
+
+    # fps populated in main() from last measured scenario step
+    info["fps"] = None
 
     return info
 
@@ -894,13 +912,13 @@ def generate_status_md(results: list, device_info: dict, path: str) -> None:
         "",
         "## Summary",
         "",
-        "| Test | Level | Result | Checks |",
-        "|------|-------|--------|--------|",
+        "| Test | Description | Level | Result | Checks |",
+        "|------|-------------|-------|--------|--------|",
     ]
     for r in results:
         icon   = "✅ PASS" if r.ok() else "❌ FAIL"
         checks = f"{r.passed}/{r.passed + r.failed}"
-        lines.append(f"| {r.name} | `{r.level}` | {icon} | {checks} |")
+        lines.append(f"| {r.name} | {r.description} | `{r.level}` | {icon} | {checks} |")
 
     # Scenarios section — built from r.meta["scenario_steps"] on scenario tests.
     scenario_results = [r for r in results if "scenario_steps" in r.meta]
@@ -994,6 +1012,21 @@ def main():
 
     # Collect device info after tests (test0 ensures infra modules are running).
     device_info = collect_device_info(client)
+
+    # Capture fps from the last measured scenario step (most meaningful perf signal).
+    for r in reversed(results):
+        for step in reversed(r.meta.get("scenario_steps", [])):
+            if step.get("measured") and not step.get("skipped"):
+                raw_fps = step.get("fps")
+                if raw_fps not in (None, "n/a"):
+                    try:
+                        device_info["fps"] = int(float(str(raw_fps).replace(",", "")))
+                    except (ValueError, TypeError):
+                        pass
+                    break
+        if device_info["fps"] is not None:
+            break
+
     all_ok = runner.print_summary(results)
     print()
     print_device_info(device_info)

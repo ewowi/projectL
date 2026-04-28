@@ -51,7 +51,12 @@ class ArtNetOutModule : public StatefulModule<ArtNetOutModule> {
     addControl(universe_start_, "universe_start", "slider", 0, 255);
     addControl(ip_, sizeof(ip_), "ip", "text");
     pkt_ = static_cast<uint8_t*>(malloc(ARTNET_MAX_PKT));
-    if (pkt_) buildHeader_();
+    if (!pkt_) {
+      LOG_SETUP("[ArtNetOut] OOM: failed to allocate packet buffer\n");
+      disableSelf();
+      return;
+    }
+    buildHeader_();
     packets_tx_ = 0;
     LOG_SETUP("[ArtNetOut] setup uni=%u ip=%s\n", universe_start_, ip_);
   }

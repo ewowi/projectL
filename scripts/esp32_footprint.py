@@ -40,13 +40,13 @@ _PATTERN = re.compile(
 )
 
 
-def parse_log(log_path: str) -> dict:
-    """Return {"ram_bytes": int, "ram_total": int, "flash_bytes": int, "flash_total": int}."""
+def parse_log(log_path: str) -> dict | None:
+    """Return footprint dict, or None if the log has no size lines (e.g. build failed)."""
     try:
         text = open(log_path).read()
     except FileNotFoundError:
-        print(f"ERROR: log file not found: {log_path}", file=sys.stderr)
-        sys.exit(1)
+        print(f"WARNING: log file not found: {log_path}", file=sys.stderr)
+        return None
 
     results = {}
     for m in _PATTERN.finditer(text):
@@ -56,8 +56,9 @@ def parse_log(log_path: str) -> dict:
 
     for key in ("ram_bytes", "ram_total", "flash_bytes", "flash_total"):
         if key not in results:
-            print(f"ERROR: could not parse '{key}' from {log_path}", file=sys.stderr)
-            sys.exit(1)
+            print(f"WARNING: could not parse '{key}' from {log_path} — build may have failed",
+                  file=sys.stderr)
+            return None
 
     return results
 
@@ -171,7 +172,12 @@ def main() -> None:
                         help="Append Markdown to $GITHUB_STEP_SUMMARY")
     args = parser.parse_args()
 
-    current  = parse_log(args.log)
+    current = parse_log(args.log)
+    if current is None:
+        print("WARNING: footprint data unavailable — skipping report (build may have failed)",
+              file=sys.stderr)
+        sys.exit(0)
+
     baseline = load_baseline(args.baseline)
     report   = build_report(current, baseline)
 

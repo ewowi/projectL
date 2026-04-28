@@ -69,12 +69,10 @@ class Scheduler {
   }
 
   // Name of the root module at index idx (for --count N spike reports).
-  const char* moduleNameAt(size_t idx) const {
-    return idx < modules_.size() ? modules_[idx]->name() : nullptr;
-  }
+  const char* moduleNameAt(size_t idx) const { return idx < modules_.size() ? modules_[idx]->name() : nullptr; }
 
   // Running violation counters (E3). Incremented in loopCore() and tickPeriodic().
-  uint32_t memWarnings()  const { return memWarnings_; }
+  uint32_t memWarnings() const { return memWarnings_; }
   uint32_t timingSpikes() const { return timingSpikes_; }
 
   // Print "[LiveTest] memory warnings: N  timing spikes: N\n".
@@ -89,7 +87,7 @@ class Scheduler {
   std::vector<Module*> modules_;
   std::vector<ModuleTiming> timings_;
   std::vector<ModuleTiming> winTimings_;  // windowed accumulator, reset every second
-  std::vector<uint8_t> cores_;  // per-module core affinity; parallel to modules_
+  std::vector<uint8_t> cores_;            // per-module core affinity; parallel to modules_
   mutable MemoryStats memStats_;
 
   // Health check state
@@ -114,6 +112,20 @@ class Scheduler {
   mutable char healthScratch_[128] = {};
 
   // E3 violation counters — incremented in loopCore() and tickPeriodic().
-  uint32_t memWarnings_  = 0;  // fragPct > 50% events
+  uint32_t memWarnings_ = 0;   // fragPct > 50% events
   uint32_t timingSpikes_ = 0;  // per-module elapsed > 5x rolling average
+
+  // Sprint 2: Serial output discipline.
+  // TIMING gate: suppress if total changed < 20% AND < 60 s since last log.
+  float lastTimingTotalMs_ = -1.0f;  // negative = force first log
+  int64_t lastTimingLogUs_ = 0;
+  // MemLive gate: only log on rising/falling edge of the frag>50% threshold.
+  bool memWarnActive_ = false;
+  // MemLive delta gate: last free-heap value when MemLive was logged; fire
+  // immediately when free heap changes by more than MEMLIVE_DELTA_BYTES.
+  uint32_t lastLiveFreeBytes_ = 0;
+  uint32_t lastLivePsramBytes_ = 0;
+  static constexpr uint32_t MEMLIVE_DELTA_BYTES = 4096;
+  // printNetworkInfo() gate: only print when the health string changes.
+  mutable std::vector<std::string> lastNetReport_;
 };

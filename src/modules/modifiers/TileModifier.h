@@ -38,9 +38,7 @@ class TileModifier : public StatefulModule<TileModifier, ModifierModule> {
     if (repeatsZ_ > 1) p.z = p.z % dims.z;
   }
 
-  void healthReport(char* buf, size_t len) const override {
-    snprintf(buf, len, "repeatsX=%u repeatsY=%u repeatsZ=%u", repeatsX_, repeatsY_, repeatsZ_);
-  }
+  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "repeatsX=%u repeatsY=%u repeatsZ=%u", repeatsX_, repeatsY_, repeatsZ_); }
 
  private:
   uint8_t repeatsX_ = 1;

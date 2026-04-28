@@ -56,7 +56,6 @@ class RingLayout : public StatefulModule<RingLayout, Layout> {
     }
   }
 
-
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "ledCount=%u radius=%u", ledCount_, radius_); }
 
  private:

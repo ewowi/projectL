@@ -5,8 +5,8 @@
 
 #include "core/Logger.h"
 #include "core/StatefulModule.h"
-#include "core/Timing.h"
 #include "modules/layers/EffectsLayer.h"
+#include "pal/Pal.h"
 
 // DistortionWaves2DEffect — two interfering sine waves mapped to hue (WLED port).
 //
@@ -45,7 +45,7 @@ class DistortionWaves2DEffect : public StatefulModule<DistortionWaves2DEffect> {
 
     memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
 
-    const float t = (float)timeMicros() / 1e6f * ((float)speed_ / 20.0f);
+    const float t = (float)pal::micros() / 1e6f * ((float)speed_ / 20.0f);
     const float tw = (float)freq_x_ * 6.283185f / (float)w;
     const float th = (float)freq_y_ * 6.283185f / (float)h;
 
@@ -60,7 +60,6 @@ class DistortionWaves2DEffect : public StatefulModule<DistortionWaves2DEffect> {
   }
 
   void teardown() override { LOG_SETUP("[DistortionWaves2D] teardown\n"); }
-
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

@@ -62,8 +62,6 @@ public:
         layer_ = nullptr;
     }
 
-    size_t classSize() const override { return sizeof(*this); }
-
 private:
     EffectsLayer* layer_ = nullptr;
     uint8_t speed_ = 128;

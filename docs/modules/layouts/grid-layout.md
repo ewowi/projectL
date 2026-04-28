@@ -67,4 +67,4 @@ Called by `DriverLayer::onChildrenReady()` to query this layout's pixel extent.
 
 → [Effect and Driver Layers](../../status/test-results.md#effect-and-driver-layers) — extent reporting, `setProps` sizing, saveState/loadState round-trip, straight and serpentine `requestMappings`.
 
-Live pipeline: [test3](../../status/deploy-summary.md#live-system-tests) — GridLayout resize (depth 1→5, width 10→20) on real hardware without crashing.
+Live pipeline: [test3](../../status/live-results.md) — GridLayout resize (depth 1→5, width 10→20) on real hardware without crashing.

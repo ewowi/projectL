@@ -106,7 +106,6 @@ class GameOfLifeEffect : public StatefulModule<GameOfLifeEffect> {
     LOG_SETUP("[GameOfLifeEffect] teardown\n");
   }
 
-
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "seed=%u alive=%u", seed_, liveCount()); }
 
   // Test helpers — deterministic grid manipulation without rendering.

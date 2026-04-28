@@ -152,6 +152,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **KvStore hash table.** Linear scan is fine for ≤16 entries.
   *When:* entry count exceeds 16 and profiling shows KvStore in the hot path.
 
+- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** The 8 KB `LOG_RING_SIZE` ring (Sprint 2, R6) and ~104 B of new `Scheduler` fields live in `.bss` on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. The ring cannot be moved to PSRAM without a PAL extension. Options: make ring size a per-device-class compile constant, move to a PSRAM-backed allocation in `setup()`, or reduce the default on classic ESP32.
+  *When:* R7/R8 device-class memory budget review, or if esp32dev free heap becomes a reliability concern.
+
 - ~~**Minimize floats in the hot path.**~~ *Picked up in [Release 2 Sprint 9](release-02.md#sprint-9) Part G.* Integer `ControlDescriptor` variant with `min`/`max`/`step`; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.
 
 - **Consolidating ModuleManager and Scheduler** — or letting one implement the other.
@@ -188,6 +191,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **WS2812Driver** — GPIO LED driver module using FastLED (or ESP-IDF RMT directly). Reads `DriverLayer` output and `GridLayout` mapping to write physical pixel data. Stub on PC. Art-NET out is the higher-priority output path; this is deferred until the Art-NET driver story is clearer.
   *When:* Art-NET out is shipping and a GPIO hardware test rig is available.
 
+- **FastLED-MM worked example.** Full step-by-step walkthrough in `library.md` showing how to connect FastLED output to the projectMM pipeline (DriverLayer → WS2812Driver → physical LEDs).
+  *When:* WS2812Driver is shipping and a hardware test rig is available. (From R5 backlog.)
+
 - **Art-NET output driver** — `ArtNetDriver` module that sends `DriverLayer` pixels as Art-NET UDP frames. Requires `GridLayout.requestMappings()` (Sprint 6) and a UDP send PAL call.
   *When:* Sprint 7 PAL is in place (UDP send is a PAL function).
 
@@ -200,8 +206,7 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Persistent crash log in RTC RAM.** Store the last 16 log events in `RTC_NOINIT_ATTR` memory; on boot, dump to serial and expose via `GET /api/crashlog`. Pair with an ESP32 panic handler hook that writes the last known module name, heap state, and fragmentation before reset. (Deferred from Sprint 8.)
   *When:* a production device crashes without a serial monitor attached.
 
-- **ESP32 CI build: WiFiUDP.h not found.** The ESP32 CI job fails with `WiFiUDP.h: No such file or directory` on core files (ModuleManager.cpp etc.). Multiple fixes attempted: `lib_deps = WiFi` in platformio.ini, moving `#include <WiFiUDP.h>` from the global ARDUINO block to the UDP implementation section in Pal.h. Neither resolved it. Root cause likely involves how PlatformIO's library scanner resolves transitive includes from project headers vs. library headers.
-  *When:* someone can reproduce the failure locally with PlatformIO and trace the exact scanner path.
+- ~~**ESP32 CI build: WiFiUDP.h / NetworkInterface.h not found.** Fixed. `lib_ldf_mode = chain+` resolved `WiFiUDP.h`. A follow-on issue (`NetworkInterface.h`, `Network.h`) was fixed by changing `lib_compat_mode = strict` to `soft` and adding `lib_ignore = RPAsyncTCP, ESPAsyncTCP` — `soft` mode allows framework-internal headers to resolve while explicit ignores prevent the Raspberry Pi TCP backend from being compiled on ESP32.~~
 
 - **rPi and Linux/Windows builds in CI.**
   *When:* a rPi CI runner is available.
@@ -211,18 +216,18 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Multi-board CI test rig.** USB hub (16 ports) with classic, S3, P4 boards. `deploy/all.py` already supports multi-device runs; CI hardware rig requires a self-hosted runner. See [deploy.md](../developer-guide/deploy.md#ci).
   *When:* USB hub assembled and at least two board variants available.
-  *Scheduled (software side):* [Release 6 Sprint 6](release-06.md#sprint-6) covers parallel flash + test and `devicelist.json` group/pool fields. Self-hosted CI runner remains deferred.
+  *Done (software side):* [Release 6 Sprint 6](release-06.md#sprint-6) delivers parallel flash + test (`--workers N`) and `devicelist.json` `group` field. Self-hosted CI runner remains deferred.
 
 - **ESP32-S3 N16R8 board support.** New `[env:esp32s3_n16r8]` PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
   *When:* physical N16R8 board available.
 
 - **Board farm port management.** `deploy/devicelist.py` enumerates boards by USB serial port → `deploy/devicelist.json`; all deploy scripts select by any field (`-env`, `-ip`, `-device_name`, etc.).
   *When:* second board added to the farm.
-  *Scheduled:* [Release 6 Sprint 6](release-06.md#sprint-6) extends `devicelist.json` with `group` and `pool` fields.
+  *Done:* [Release 6 Sprint 6](release-06.md#sprint-6) added `"group"` field to `devicelist.json`; all scripts support `-group <name>` filter.
 
 - **`devicelist.py` port-change merging.** When a known device (identified by `device_name` from the hello line) reappears on a different USB port, the script currently creates a duplicate bare entry instead of updating the port on the existing rich entry. Should merge by `device_name` and update `port` and `last_seen` in place.
   *When:* devices are regularly moved between USB ports or machines.
-  *Scheduled:* [Release 6 Sprint 6](release-06.md#sprint-6) (`devicelist.py --merge-ports` command).
+  *Scheduled:* [Release 6 Sprint 7](release-06.md#sprint-7) (`devicelist.py --merge-ports` command).
 
 - **ESP-IDF vs Arduino framework.** Affects FastLED compatibility. See [implementation.md](../developer-guide/architecture.md#esp-idf-vs-arduino-framework).
   *When:* first ESP32 LED driver Module is needed.
@@ -248,6 +253,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Slider hang browser automation test.** Sprint 3 `dragTs` suppression prevents mid-drag WS state overwriting the slider, but no automated test covers it. Needs Playwright/Puppeteer drag-while-broadcasting test.
   *When:* browser automation harness is in place.
 
+- **Board presets.** Named fixture configurations (16x16 matrix, xmas tree, ring) as one-click UI presets. Stores a named `modulemanager.json` snapshot that can be applied to a fresh device without manual wiring.
+  *When:* at least three common fixture types are in regular use and onboarding friction is reported. (From R7 backlog.)
+
 - **3D previewer camera presets.** Presets per fixture type (top-down for rings, side-on for matrix walls). Pick up after the 3D preview is proven with real users.
   *When:* user feedback identifies preset positions as a usability gap.
 
@@ -272,6 +280,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 ---
 
 ### Scenarios and benchmarking
+
+- **Performance telemetry for PhysMap projection.** Measure the `requestMappings()` projection loop's share of frame time before PPA acceleration is added (R7 Sprint 3). Baseline on PC and ESP32-S3; identify whether per-LED coordinate transform is the bottleneck or negligible vs the blend loop.
+  *When:* ESP32-P4 PPA evaluation (R7 Sprint 3) is in progress; provides the before/after comparison baseline. (From R5 backlog.)
 
 - **Scenario `"extends"` inheritance.** Resolve `"extends"` recursively before executing steps to eliminate copy-paste of base pipeline steps in every variant. Straightforward to implement.
   *When:* scenario file count grows or copy-paste becomes maintenance friction.
@@ -302,6 +313,18 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
   *When:* serial logging is no longer the primary observability path (see item above).
   *Scheduled:* [Release 6 Sprint 2](release-06.md#sprint-2) (256-entry ring buffer + `GET /api/log`).
 
+- **Extract `StatefulModule` inline PAL calls to a `.cpp` file.** `runSetup()` and `runLoop()` are defined inline in `StatefulModule.h` and call `pal::micros()` and `pal::free_heap_bytes()`. Moving them to `StatefulModule.cpp` would remove the direct `pal/Pal.h` include from the header, making `StatefulModule.h`, `TypeRegistry.h`, `ProducerModule.h`, `ConsumerModule.h`, and `ModuleManager.h` all PAL-free. The `core_only` boundary check target would then verify all five. Identified and documented in [Release 6 Sprint 1](release-06.md#sprint-1).
+  *When:* a sprint focuses on PAL boundary hardening or module system refactoring.
+
+- **`GET /api/log` WebSocket streaming.** The ring buffer (R6S2, 256 entries) is accessible via REST but not pushed to the frontend. Streaming new entries over the existing WebSocket connection and rendering them in a frontend log panel would make runtime diagnostics visible without a serial monitor.
+  *When:* serial-only diagnostics become friction for field debugging or demos. (From R6 backlog.)
+
+- **`HEALTH module=` serial suppression.** `printHealthReports()` currently emits via `LOG_HEALTH` which appears on serial even in normal runs. Moving it to `LOG_DEBUG` would suppress it by default while keeping it accessible via `--log-level debug`; `GET /api/log` and `GET /api/system` already expose the same data.
+  *When:* serial noise from health lines is reported as friction in `deploy/run.py` captures. (From R6 backlog.)
+
+- **Architecture Decision Records.** A `docs/adr/` directory with numbered ADRs (ADR-0001, ...) makes individual design decisions citable and searchable. Currently rationale lives in `architecture.md` and sprint retrospectives.
+  *When:* the project has external contributors who need to understand why specific architectural choices were made. (From R6 backlog.)
+
 ---
 
 ### Project identity
@@ -317,6 +340,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Repository move.** `ewowi/projectMM` → `MoonModules/projectMM`.
   *When:* name is final **and** CI/CD is in place on all platforms.
+
+- **Copier template for multi-device products.** If projectMM is used as a base for multiple independent device products, Copier enables scaffolding and upstream-sync from the projectMM template without manual merges.
+  *When:* a second product using projectMM as a base template is in development. (From R6 backlog.)
 
 ---
 

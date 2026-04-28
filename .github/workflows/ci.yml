@@ -17,24 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install clang-format
-        run: sudo apt-get install -y clang-format
+      - uses: astral-sh/setup-uv@v5
 
-      - name: Check C++ formatting
-        run: |
-          find src tests -name "*.h" -o -name "*.cpp" \
-            | grep -v "frontend_bundle.h" \
-            | xargs clang-format --dry-run --Werror
+      - name: Install dev dependencies
+        run: uv sync --extra dev
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-
-      - name: Install ruff
-        run: pip install ruff
-
-      - name: Check Python style
-        run: ruff check
+      - name: Check C++ formatting and Python style via pre-commit
+        run: uv run pre-commit run --all-files
 
       - name: Install cppcheck
         run: sudo apt-get install -y cppcheck
@@ -57,38 +46,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Configure CMake
-        run: cmake -B deploy/build/pc -DCMAKE_BUILD_TYPE=Release
+      - uses: astral-sh/setup-uv@v5
 
-      - name: Build
-        run: cmake --build deploy/build/pc 2>&1 | tee deploy/build/pc/build.log
-
-      - name: Run
-        run: |
-          mkdir -p deploy/run
-          deploy/build/pc/projectMM --verbose --count 1000 2>&1 | tee deploy/run/run-pc.log
-
-      - name: Test
-        shell: bash
-        run: |
-          mkdir -p deploy/test
-          set -o pipefail
-          deploy/build/pc/tests/tests --no-header -m fail 2>&1 | tee deploy/test/run-tests.log
+      - name: Run PC pipeline (build + unit tests + live tests)
+        run: uv run deploy/all_pc.py
 
       - name: Log summary
         if: always()
         run: |
           echo "## PC Build" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/build/pc/build.log >> $GITHUB_STEP_SUMMARY
+          { cat deploy/build/pc/build.log 2>/dev/null || echo "(build log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          echo "## PC Run" >> $GITHUB_STEP_SUMMARY
+          echo "## PC Live Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/run/run-pc.log >> $GITHUB_STEP_SUMMARY
+          { cat deploy/live/live-pc.log 2>/dev/null || echo "(live test log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          echo "## Tests" >> $GITHUB_STEP_SUMMARY
+          echo "## Unit Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          cat deploy/test/run-tests.log >> $GITHUB_STEP_SUMMARY
+          { cat deploy/test/run-tests.log 2>/dev/null || echo "(unit test log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload logs
@@ -201,15 +177,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
+      - uses: astral-sh/setup-uv@v5
 
-      - name: Install MkDocs
-        run: pip install mkdocs-material
+      - name: Install docs dependencies
+        run: uv sync --extra docs
 
       - name: Build docs
-        run: mkdocs build
+        run: uv run mkdocs build
 
       # Deploy to GitHub Pages on main and release branches.
       - name: Deploy to GitHub Pages

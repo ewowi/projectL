@@ -1,32 +1,36 @@
-[09:34:25.174] [MemBoot] RAM: 310KB total  264KB free at start
-[09:34:25.427] [MemBoot]   PreviewModule            setup: +0.0KB  (heap now 242.5KB)
-[09:34:25.551] [MemBoot]   Network                  setup: -52.7KB  (heap now 190.7KB)
-[09:34:25.559] [MemBoot]     WifiSta                  setup: -0.5KB  (heap now 190.1KB)
-[09:34:25.567] [MemBoot]     WifiAp                   setup: -1.3KB  (heap now 189.9KB)
-[09:34:25.578] [MemBoot]     DeviceDiscovery          setup: -2.5KB  (heap now 187.4KB)
-[09:34:25.962] [MemBoot]   SystemStatus             setup: -6.9KB  (heap now 182.9KB)
-[09:34:26.338] [MemBoot]   SystemStatus             setup: +4.1KB  (heap now 188.3KB)
-[09:34:26.350] [MemBoot]   DriverLayer              setup: -5.4KB  (heap now 184.3KB)
-[09:34:26.362] [MemBoot]     XmasTreeLayout           setup: -0.2KB  (heap now 186.3KB)
-[09:34:26.379] [MemBoot]   EffectsLayer             setup: -92.2KB  (heap now 96.0KB)
-[09:34:26.387] [MemBoot]     RipplesEffect            setup: -0.1KB  (heap now 95.9KB)
-[09:34:26.824] [MemBoot] server.begin                      -28.2KB  (free now 64.3KB)
-[09:34:26.835] [MemBoot] --------------------------------------------------
-[09:34:26.838] [MemBoot] consumed: +199.6KB  free now: 64.3KB
-[09:34:26.841] [MemBoot] PSRAM: not present
-[09:34:29.877] [MemBoot] RAM: 310KB total  264KB free at start
-[09:34:30.165] [MemBoot]   PreviewModule            setup: +0.0KB  (heap now 242.4KB)
-[09:34:30.266] [MemBoot]   Network                  setup: -52.7KB  (heap now 190.6KB)
-[09:34:30.275] [MemBoot]     WifiSta                  setup: -0.5KB  (heap now 190.0KB)
-[09:34:30.283] [MemBoot]     WifiAp                   setup: -1.3KB  (heap now 189.8KB)
-[09:34:30.294] [MemBoot]     DeviceDiscovery          setup: -2.5KB  (heap now 187.3KB)
-[09:34:30.682] [MemBoot]   SystemStatus             setup: -1.6KB  (heap now 188.0KB)
-[09:34:31.060] [MemBoot]   SystemStatus             setup: -0.9KB  (heap now 188.5KB)
-[09:34:31.071] [MemBoot]   DriverLayer              setup: -3.0KB  (heap now 186.9KB)
-[09:34:31.084] [MemBoot]     XmasTreeLayout           setup: -0.2KB  (heap now 186.5KB)
-[09:34:31.100] [MemBoot]   EffectsLayer             setup: -92.2KB  (heap now 96.3KB)
-[09:34:31.109] [MemBoot]     RipplesEffect            setup: -0.1KB  (heap now 96.1KB)
-[09:34:31.560] [MemBoot] server.begin                      -30.2KB  (free now 64.5KB)
-[09:34:31.571] [MemBoot] --------------------------------------------------
-[09:34:31.574] [MemBoot] consumed: +199.5KB  free now: 64.4KB
-[09:34:31.577] [MemBoot] PSRAM: not present
+[23:25:25.082] [MemBoot] RAM: 301KB total  256KB free at start
+[23:25:25.285] [MemBoot]   DriverLayer              setup -3.0KB = 235.7KB (frag=55%, largest=108.0KB)
+[23:25:25.296] [MemBoot]     WheelLayout              setup -0.2KB = 235.3KB (frag=55%, largest=108.0KB)
+[23:25:25.307] [MemLive]   DriverLayer              setup -0.3KB = 238.4KB (frag=55%, largest=108.0KB)
+[23:25:25.321] [MemBoot]   EffectsLayer             setup -6.1KB = 232.2KB (frag=54%, largest=108.0KB)
+[23:25:25.333] [MemBoot]     RipplesEffect            setup -0.1KB = 232.0KB (frag=54%, largest=108.0KB)
+[23:25:25.343] [MemLive]   EffectsLayer             setup -3.8KB = 234.6KB (frag=54%, largest=108.0KB)
+[23:25:25.354] [MemBoot]   PreviewModule            setup +0.0KB = 234.6KB (frag=54%, largest=108.0KB)
+[23:25:25.360] [MemLive]   PreviewModule            setup +1.1KB = 235.6KB (frag=55%, largest=108.0KB)
+[23:25:25.496] [MemBoot]   Network                  setup -52.9KB = 182.7KB (frag=41%, largest=108.0KB)
+[23:25:25.509] [MemBoot]     WifiSta                  setup -0.3KB = 182.0KB (frag=41%, largest=108.0KB)
+[23:25:25.515] [MemBoot]     WifiAp                   setup -1.3KB = 181.8KB (frag=41%, largest=108.0KB)
+[23:25:25.524] [MemLive]   Network                  setup -52.6KB = 183.0KB (frag=41%, largest=108.0KB)
+[23:25:25.885] [MemBoot]   SystemStatus             setup -1.9KB = 180.8KB (frag=41%, largest=108.0KB)
+[23:25:25.893] [MemLive]   SystemStatus             setup -0.5KB = 182.1KB (frag=41%, largest=108.0KB)
+[23:25:26.096] [MemBoot] server.begin                     -30.2KB = 148.8KB (frag=47%, largest=80.0KB)
+[23:25:26.107] [MemBoot] --------------------------------------------------
+[23:25:26.110] [MemBoot] consumed: +107.0KB  free now: 148.7KB
+[23:25:26.113] [MemBoot] PSRAM: not present
+[23:25:26.307] [MemLive] periodic = 126.5KB (frag=44%, largest=72.0KB)
+[23:25:28.285] [MemLive] delta -5.0KB = 121.5KB (frag=41%, largest=72.0KB)
+[23:25:30.287] [MemLive] delta +4.9KB = 126.4KB (frag=44%, largest=72.0KB)
+[23:25:31.287] [MemLive] delta -4.7KB = 121.7KB (frag=41%, largest=72.0KB)
+[23:25:34.289] [MemLive] delta +4.6KB = 126.3KB (frag=44%, largest=72.0KB)
+[23:25:38.319] [MemLive] delta -11.7KB = 114.6KB (frag=45%, largest=64.0KB)
+[23:25:39.319] [MemLive] delta +9.7KB = 124.3KB (frag=43%, largest=72.0KB)
+[23:25:40.319] [MemLive] delta -4.8KB = 119.5KB (frag=44%, largest=68.0KB)
+[23:25:42.319] [MemLive] delta -5.3KB = 114.2KB (frag=48%, largest=60.0KB)
+[23:25:43.321] [MemLive] delta -5.2KB = 109.0KB (frag=45%, largest=60.0KB)
+[23:25:44.322] [MemLive] delta +15.3KB = 124.3KB (frag=43%, largest=72.0KB)
+[23:25:45.323] [MemLive] delta -7.2KB = 117.1KB (frag=42%, largest=68.0KB)
+[23:25:47.323] [MemLive] delta +4.8KB = 121.9KB (frag=41%, largest=72.0KB)
+[23:25:50.326] [MemLive] delta -4.9KB = 117.0KB (frag=46%, largest=64.0KB)
+[23:25:52.328] [MemLive] delta +7.2KB = 124.2KB (frag=43%, largest=72.0KB)
+[23:25:53.328] [MemLive] delta -4.7KB = 119.5KB (frag=44%, largest=68.0KB)
+[23:25:54.329] [MemLive] delta +4.8KB = 124.2KB (frag=43%, largest=72.0KB)

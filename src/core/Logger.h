@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <cstdio>
+#include <cstring>
 
 // Logger — lightweight log-level filter for projectMM.
 //
@@ -32,6 +33,19 @@ extern LogLevel g_logLevel;
 // When non-null, every LOG_ macro also pushes the formatted message here.
 // Set by main.cpp after the WS server starts; null before that (no-op).
 extern void (*g_logWsPushFn)(const char*);
+
+// Push a NUL-terminated, newline-stripped message into the ring buffer and,
+// if g_logWsPushFn is set, to connected WebSocket clients.
+// Called by _LOG_EMIT and by the TIMING path in Scheduler (which manages its
+// own 512-byte buffer and calls logPush directly).
+void logPush(const char* msg);
+
+// Visit every ring entry oldest-to-newest. cb receives a NUL-terminated string
+// and the caller-supplied context pointer.
+void logVisitEntries(void (*cb)(const char* entry, void* ctx), void* ctx);
+
+// Discard all ring entries. For use in unit tests only.
+void logClearRing();
 
 // Parse a level name string ("none", "timing", "health", "state", "setup", "debug").
 // Returns false if the string is not recognised (g_logLevel unchanged).
@@ -82,18 +96,16 @@ inline const char* logLevelToString(LogLevel lv) {
   return "none";
 }
 
-// Internal helper: print and optionally push to WebSocket.
+// Internal helper: print and push to ring buffer + WebSocket.
 // Uses a 128-byte stack buffer — sufficient for all single-line log messages.
-#define _LOG_EMIT(fmt, ...)                                  \
-  do {                                                       \
-    char _lb[128];                                           \
-    snprintf(_lb, sizeof(_lb), fmt, ##__VA_ARGS__);          \
-    printf("%s", _lb);                                       \
-    if (g_logWsPushFn) {                                     \
-      size_t _n = strlen(_lb);                               \
-      if (_n > 0 && _lb[_n - 1] == '\n') _lb[_n - 1] = '\0'; \
-      if (_lb[0]) g_logWsPushFn(_lb);                        \
-    }                                                        \
+#define _LOG_EMIT(fmt, ...)                                \
+  do {                                                     \
+    char _lb[128];                                         \
+    snprintf(_lb, sizeof(_lb), fmt, ##__VA_ARGS__);        \
+    printf("%s", _lb);                                     \
+    size_t _n = strlen(_lb);                               \
+    if (_n > 0 && _lb[_n - 1] == '\n') _lb[_n - 1] = '\0'; \
+    logPush(_lb);                                          \
   } while (0)
 
 #define LOG_TIMING(fmt, ...)                                           \

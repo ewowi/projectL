@@ -56,7 +56,6 @@ class NetworkModule : public StatefulModule<NetworkModule> {
 
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "device=%s mac=%s", device_name_, mac_address_); }
 
-
  private:
   char device_name_[32] = {};
   char mac_address_[18] = {};

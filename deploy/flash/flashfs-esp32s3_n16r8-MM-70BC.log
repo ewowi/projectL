@@ -18,32 +18,32 @@ Flash will be erased from 0x00810000 to 0x00ffffff...
 Flash will be erased from 0x00000000 to 0x00004fff...
 Flash will be erased from 0x00008000 to 0x00008fff...
 Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x0012efff...
+Flash will be erased from 0x00010000 to 0x00135fff...
 Erasing flash...
-Took 3.67s to erase flash block.
+Took 7.15s to erase flash block.
 
-Wrote 8323072 bytes at 0x00810000 in 95.3 seconds (698.4 kbit/s).
+Wrote 8323072 bytes at 0x00810000 in 104.8 seconds (635.1 kbit/s).
 Hash of data verified.
 Erasing flash...
 SHA digest in image updated.
-Took 0.19s to erase flash block.
+Took 0.20s to erase flash block.
 
-Wrote 20480 bytes at 0x00000000 in 0.3 seconds (624.9 kbit/s).
+Wrote 20480 bytes at 0x00000000 in 0.3 seconds (559.1 kbit/s).
 Hash of data verified.
 Erasing flash...
 Took 0.04s to erase flash block.
 
-Wrote 3072 bytes at 0x00008000 in 0.0 seconds (720.4 kbit/s).
+Wrote 3072 bytes at 0x00008000 in 0.0 seconds (593.4 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 0.07s to erase flash block.
+Took 0.08s to erase flash block.
 
-Wrote 8192 bytes at 0x0000e000 in 0.1 seconds (747.0 kbit/s).
+Wrote 8192 bytes at 0x0000e000 in 0.1 seconds (644.3 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 3.66s to erase flash block.
+Took 3.65s to erase flash block.
 
-Wrote 1174528 bytes at 0x00010000 in 16.0 seconds (589.0 kbit/s).
+Wrote 1201152 bytes at 0x00010000 in 17.5 seconds (549.3 kbit/s).
 Hash of data verified.
 
 Hard resetting via RTS pin...

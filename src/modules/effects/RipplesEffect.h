@@ -5,8 +5,8 @@
 
 #include "core/Logger.h"
 #include "core/StatefulModule.h"
-#include "core/Timing.h"
 #include "modules/layers/EffectsLayer.h"
+#include "pal/Pal.h"
 
 // RipplesEffectModule — 3D dancing sine-wave ripples, direct port of MoonLight's Ripples.
 //
@@ -51,7 +51,7 @@ class RipplesEffectModule : public StatefulModule<RipplesEffectModule> {
     }
 
     // Match MoonLight: millis / (100 - speed) / 6.4
-    const float time_interval = (float)timeMicros() / 1e3f / (100.0f - (float)speed_) / 6.4f;
+    const float time_interval = (float)pal::micros() / 1e3f / (100.0f - (float)speed_) / 6.4f;
 
     const float cx = (float)(w - 1) / 2.0f;
     const float cz = (float)(d - 1) / 2.0f;
@@ -65,7 +65,7 @@ class RipplesEffectModule : public StatefulModule<RipplesEffectModule> {
         const float phase = dist / ripple_interval + time_interval;
         const uint16_t y = (uint16_t)floorf((float)h / 2.0f * (1.0f + sinf(phase)));
         if (y < h) {
-          const uint8_t hue = (uint8_t)(timeMicros() / 50000u + x * 3u + z * 7u);
+          const uint8_t hue = (uint8_t)(pal::micros() / 50000u + x * 3u + z * 7u);
           buf->pixels[(uint32_t)z * w * h + y * w + x] = hsvToRgb(hue, 255, 255);
         }
       }
@@ -73,7 +73,6 @@ class RipplesEffectModule : public StatefulModule<RipplesEffectModule> {
   }
 
   void teardown() override { LOG_SETUP("[RipplesEffect] teardown\n"); }
-
 
   void healthReport(char* buf, size_t len) const override {
     if (!layer_) {

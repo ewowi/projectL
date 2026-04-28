@@ -723,9 +723,9 @@ TEST_CASE("TileModifier modifyDims: each axis divided by repeat count") {
 
   uint16_t w = 10, h = 8, d = 6;
   m.modifyDims(w, h, d);
-  CHECK(w == 5);   // 10/2
-  CHECK(h == 2);   // 8/4
-  CHECK(d == 2);   // 6/3
+  CHECK(w == 5);  // 10/2
+  CHECK(h == 2);  // 8/4
+  CHECK(d == 2);  // 6/3
 
   m.teardown();
 }
@@ -741,8 +741,8 @@ TEST_CASE("TileModifier modifyDims: ceiling division on odd region size") {
 
   uint16_t w = 7, h = 4, d = 1;
   m.modifyDims(w, h, d);
-  CHECK(w == 3);   // ceil(7/3) = 3
-  CHECK(h == 4);   // repeatsY=1, unchanged
+  CHECK(w == 3);  // ceil(7/3) = 3
+  CHECK(h == 4);  // repeatsY=1, unchanged
   CHECK(d == 1);
 
   m.teardown();
@@ -774,20 +774,20 @@ TEST_CASE("TileModifier modifyXYZ: wraps XY coordinates via modulo") {
   m.modifyDims(w, h, d);
   Coord3D dims = {w, h, d};  // tile dims: 5x4
 
-  Coord3D p0 = {2, 3, 0};   // inside first tile — unchanged
+  Coord3D p0 = {2, 3, 0};  // inside first tile — unchanged
   m.modifyXYZ(p0, dims);
   CHECK(p0.x == 2);
   CHECK(p0.y == 3);
 
-  Coord3D p1 = {7, 5, 0};   // inside second tile — wraps to first
+  Coord3D p1 = {7, 5, 0};  // inside second tile — wraps to first
   m.modifyXYZ(p1, dims);
-  CHECK(p1.x == 2);          // 7 % 5
-  CHECK(p1.y == 1);          // 5 % 4
+  CHECK(p1.x == 2);  // 7 % 5
+  CHECK(p1.y == 1);  // 5 % 4
 
-  Coord3D p2 = {5, 4, 0};   // exactly at tile boundary
+  Coord3D p2 = {5, 4, 0};  // exactly at tile boundary
   m.modifyXYZ(p2, dims);
-  CHECK(p2.x == 0);          // 5 % 5
-  CHECK(p2.y == 0);          // 4 % 4
+  CHECK(p2.x == 0);  // 5 % 5
+  CHECK(p2.y == 0);  // 4 % 4
 
   m.teardown();
 }
@@ -808,7 +808,7 @@ TEST_CASE("TileModifier modifyXYZ: Z axis tiling") {
 
   Coord3D p = {0, 0, 4};
   m.modifyXYZ(p, dims);
-  CHECK(p.z == 1);   // 4 % 3
+  CHECK(p.z == 1);  // 4 % 3
 
   m.teardown();
 }
@@ -823,9 +823,9 @@ TEST_CASE("TileModifier bakes into EffectsLayer as a static modifier chain") {
   tm.setProps(doc.as<JsonObjectConst>());
   el.addChild(&tm);
 
-  tm.setup();           // drain pendingProps into repeatsX_/Y_ before EffectsLayer applies modifyDims
+  tm.setup();  // drain pendingProps into repeatsX_/Y_ before EffectsLayer applies modifyDims
   el.setup();
-  el.onChildrenReady(); // triggers applyModifierDims_() — required after static modifier setup
+  el.onChildrenReady();  // triggers applyModifierDims_() — required after static modifier setup
   CHECK(tm.isStatic());
   CHECK(el.hasStaticModifierChain());
   CHECK(el.width() == 5);   // 10/2

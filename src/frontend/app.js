@@ -319,7 +319,7 @@ function handleStateUpdate(state) {
                 }
                 const disp = document.querySelector(
                     'span[data-disp][data-mid="' + mid + '"][data-key="' + k + '"]');
-                if (disp) disp.textContent = fmtDisplay(value);
+                if (disp) disp.textContent = fmtDisplay(value, disp.dataset.type);
 
                 const prog = document.querySelector(
                     'progress[data-mid="' + mid + '"][data-key="' + k + '"]');
@@ -579,8 +579,10 @@ function buildCard(mod, parentId = null) {
     const catBadge = catEmoji ? '<span class="cat-badge" title="' + esc(mod.category) + '">' + catEmoji + '</span>' : '';
     const replaceBtn = mod.permanent ? '' :
         '<button class="replace-btn" title="replace module type">✎</button>';
+    const setupDot = '<span class="setup-dot ' + (mod.setup_ok === false ? 'fail' : 'ok') +
+        '" title="' + esc(mod.health || '') + '">&#9679;</span>';
     hdrText.innerHTML =
-        '<div class="module-name">' + esc(mod.name) + replaceBtn + '</div>' +
+        '<div class="module-name">' + setupDot + esc(mod.name) + replaceBtn + '</div>' +
         '<div class="module-meta">' + esc(mod.id) +
         ' &middot; ' + esc(mod.category) + catBadge + coreBadge + '</div>' +
         '<div class="module-stats" title="click to toggle: fps / ms">' +
@@ -1006,13 +1008,14 @@ function buildControl(moduleId, ctrl) {
         if (ctrl.default !== undefined)
             row.appendChild(makeResetBtn(moduleId, ctrl.key, ctrl.value, ctrl.default));
 
-    } else if (ctrl.type === 'display') {
+    } else if (ctrl.type === 'display' || ctrl.type === 'time') {
         const val = document.createElement('span');
         val.className = 'display-value';
         val.dataset.mid  = moduleId;
         val.dataset.key  = ctrl.key;
         val.dataset.disp = '1';
-        val.textContent  = fmtDisplay(ctrl.value);
+        val.dataset.type = ctrl.type;
+        val.textContent  = fmtDisplay(ctrl.value, ctrl.type);
         row.appendChild(val);
 
     } else if (ctrl.type === 'progress') {
@@ -1108,7 +1111,21 @@ async function postControl(moduleId, key, value) {
    ============================================================ */
 function fmt(v) { return Number(v).toFixed(2); }
 
-function fmtDisplay(v) {
+function fmtTime(v) {
+    const s = Math.floor(Number(v));
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    let out = '';
+    if (d > 0) out += d + 'd ';
+    if (d > 0 || h > 0) out += h + 'h ';
+    if (d > 0 || h > 0 || m > 0) out += m + 'm ';
+    return (out + sec + 's').trim();
+}
+
+function fmtDisplay(v, type) {
+    if (type === 'time') return fmtTime(v);
     if (typeof v === 'string') return v;
     const n = Number(v);
     if (isNaN(n)) return String(v);
@@ -1161,15 +1178,7 @@ async function loadSystemStatus() {
         const el = document.getElementById('sys-status');
         if (!el) return;
         const parts = [];
-        if (d.uptime_ms != null) {
-            const s = Math.floor(d.uptime_ms / 1000);
-            const h = Math.floor(s / 3600);
-            const m = Math.floor((s % 3600) / 60);
-            const sec = s % 60;
-            parts.push(h > 0 ? h + 'h ' + m + 'm'
-                      : m > 0 ? m + 'm ' + sec + 's'
-                      : sec + 's');
-        }
+        if (d.uptime_s != null) parts.push(fmtTime(d.uptime_s));
         if (d.free_heap > 0) {
             const kb = d.free_heap / 1024;
             parts.push(kb >= 1024 ? (kb / 1024).toFixed(1) + 'M heap'

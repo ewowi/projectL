@@ -11,6 +11,7 @@ Multiple filters AND together. If no filters given, defaults to test:true device
 Examples:
   python3 deploy/_lib.py select                          # all test:true
   python3 deploy/_lib.py select -type esp32              # all test:true ESP32
+  python3 deploy/_lib.py select -group default           # all test:true in group "default"
   python3 deploy/_lib.py select -mac 24:DC:C3:A0:C1:BC  # exact MAC
   python3 deploy/_lib.py select -env esp32dev            # all test:true with this env
   python3 deploy/_lib.py select -ip 192.168.1.234
@@ -90,19 +91,21 @@ def match_device(device, filters):
 def select(filters=None, default_test_true=True):
     """Return devices matching filters.
 
-    If filters is empty/None and default_test_true is True, returns only
-    test:true devices (the normal farm-run default).
+    default_test_true and filters are independent: both conditions must pass.
+    When default_test_true is True only test:true devices are included.
+    When filters is non-empty every filter key must match.
+
+    This means select({"group": "prod"}, default_test_true=True) returns
+    test:true devices in group prod — the expected farm-run behaviour.
     """
     filters = filters or {}
     devices = load_devices()
     result = []
     for d in devices:
-        if not filters and default_test_true:
-            if not d.get("test", False):
-                continue
-        elif filters:
-            if not match_device(d, filters):
-                continue
+        if default_test_true and not d.get("test", False):
+            continue
+        if filters and not match_device(d, filters):
+            continue
         result.append(d)
     return result
 
@@ -122,6 +125,45 @@ def upsert_device(new_entry, key_fields=("port", "mac")):
                 return
     devices.append(new_entry)
     save_devices(devices)
+
+
+def run_step(desc, cmd):
+    """Run a subprocess step with a banner; return True on success."""
+    import subprocess
+    print(file=sys.stderr)
+    print("══════════════════════════════════════════════", file=sys.stderr)
+    print(f"  {desc}", file=sys.stderr)
+    print("══════════════════════════════════════════════", file=sys.stderr)
+    result = subprocess.run(cmd)
+    if result.returncode == 0:
+        print(f"  => PASS: {desc}", file=sys.stderr)
+        return True
+    print(f"  => FAIL: {desc} (exit {result.returncode})", file=sys.stderr)
+    return False
+
+
+def wait_for_esp32s(timeout=60, interval=3):
+    """Poll /api/system on all test:true ESP32 devices until they respond."""
+    import time
+    from urllib.request import urlopen
+
+    devs = [d for d in select({}, default_test_true=True) if d.get("type") == "esp32" and d.get("ip")]
+    if not devs:
+        return
+    print("==> waiting for ESP32 devices to boot...", file=sys.stderr)
+    deadline = time.time() + timeout
+    pending = {d["ip"]: d.get("device_name", d["ip"]) for d in devs}
+    while pending and time.time() < deadline:
+        for ip in list(pending):
+            try:
+                urlopen(f"http://{ip}:80/api/system", timeout=2)
+                print(f"  online: {pending.pop(ip)} ({ip})", flush=True)
+            except Exception:
+                pass
+        if pending:
+            time.sleep(interval)
+    for ip, name in pending.items():
+        print(f"  TIMEOUT: {name} ({ip}) did not respond within {timeout}s", flush=True)
 
 
 if __name__ == "__main__":

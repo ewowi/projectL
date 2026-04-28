@@ -77,16 +77,17 @@ struct SpinModule : StatefulModuleBase {
   const char* name() const override { return "Spin"; }
   void loop() override {
     int64_t t = pal::micros();
-    while (pal::micros() - t < spinUs) {}
+    while (pal::micros() - t < spinUs) {
+    }
   }
 };
 
 // ---- E1b: Timing accumulator accuracy ---------------------------------------
 
 TEST_CASE("Scheduler timing accumulator tracks SpinModule within 5%") {
-  constexpr int64_t  kSpinUs     = 500;
-  constexpr uint32_t kTicks      = 50;
-  constexpr float    kExpectedMs = kSpinUs / 1000.0f;
+  constexpr int64_t kSpinUs = 500;
+  constexpr uint32_t kTicks = 50;
+  constexpr float kExpectedMs = kSpinUs / 1000.0f;
 
   Scheduler sched;
   SpinModule spin;
@@ -105,8 +106,8 @@ TEST_CASE("Scheduler timing accumulator tracks SpinModule within 5%") {
 // ---- E1c: Timing balance ----------------------------------------------------
 
 TEST_CASE("Timing balance: total module time + idle == tick budget within 2%") {
-  constexpr int64_t  kSpinUs = 200;
-  constexpr uint32_t kTicks  = 100;
+  constexpr int64_t kSpinUs = 200;
+  constexpr uint32_t kTicks = 100;
 
   Scheduler sched;
   SpinModule spin;
@@ -120,8 +121,8 @@ TEST_CASE("Timing balance: total module time + idle == tick budget within 2%") {
   int64_t elapsed = pal::micros() - t0;
 
   float tick_budget_ms = elapsed / (kTicks * 1000.0f);
-  float total_ms       = sched.timingFor(size_t(0)).avgMs();
-  float idle_ms        = tick_budget_ms - total_ms;
+  float total_ms = sched.timingFor(size_t(0)).avgMs();
+  float idle_ms = tick_budget_ms - total_ms;
 
   // Module time must not exceed the tick budget by more than 2%.
   CHECK(total_ms <= tick_budget_ms * 1.02f);
@@ -146,29 +147,17 @@ TEST_CASE("setupHeapDelta_ is 0 on PC because pal::free_heap_bytes() stubs to 0"
 // ---- E1e: Fragmentation threshold formula -----------------------------------
 
 // Mirror Scheduler::tickPeriodic()'s formula for arithmetic-only testing.
-static uint32_t fragFormula(uint32_t largestBlock, uint32_t totalFree) {
-  return totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u;
-}
+static uint32_t fragFormula(uint32_t largestBlock, uint32_t totalFree) { return totalFree > 0 ? 100u - largestBlock * 100u / totalFree : 0u; }
 
-TEST_CASE("Frag formula: largest == 50% of free gives frag == 50 (below threshold)") {
-  CHECK(fragFormula(50, 100) == 50u);
-}
+TEST_CASE("Frag formula: largest == 50% of free gives frag == 50 (below threshold)") { CHECK(fragFormula(50, 100) == 50u); }
 
-TEST_CASE("Frag formula: largest == 49% of free gives frag == 51 (above threshold)") {
-  CHECK(fragFormula(49, 100) == 51u);
-}
+TEST_CASE("Frag formula: largest == 49% of free gives frag == 51 (above threshold)") { CHECK(fragFormula(49, 100) == 51u); }
 
-TEST_CASE("Frag formula: zero totalFree returns 0 (guard against divide-by-zero)") {
-  CHECK(fragFormula(0, 0) == 0u);
-}
+TEST_CASE("Frag formula: zero totalFree returns 0 (guard against divide-by-zero)") { CHECK(fragFormula(0, 0) == 0u); }
 
-TEST_CASE("Frag formula: zero largestBlock gives frag == 100") {
-  CHECK(fragFormula(0, 100) == 100u);
-}
+TEST_CASE("Frag formula: zero largestBlock gives frag == 100") { CHECK(fragFormula(0, 100) == 100u); }
 
-TEST_CASE("Frag formula: largest == totalFree gives frag == 0 (fully contiguous)") {
-  CHECK(fragFormula(100, 100) == 0u);
-}
+TEST_CASE("Frag formula: largest == totalFree gives frag == 0 (fully contiguous)") { CHECK(fragFormula(100, 100) == 0u); }
 
 // ---- E1f: E3 counters initial state -----------------------------------------
 
@@ -183,16 +172,17 @@ TEST_CASE("Scheduler memWarnings and timingSpikes start at 0") {
 TEST_CASE("Scheduler timingSpikes increments when module exceeds 5x rolling average") {
   // kNormalUs sets the warmup average; kSpikeUs is 30ms which is >> 5x any
   // realistic warmup average even under heavy OS scheduling jitter.
-  constexpr int64_t  kNormalUs = 100;
-  constexpr int64_t  kSpikeUs  = 30000;
-  constexpr uint32_t kWarmup   = 20;
+  constexpr int64_t kNormalUs = 100;
+  constexpr int64_t kSpikeUs = 30000;
+  constexpr uint32_t kWarmup = 20;
 
   struct VarSpinModule : StatefulModuleBase {
     int64_t spinUs = kNormalUs;
     const char* name() const override { return "VarSpin"; }
     void loop() override {
       int64_t t = pal::micros();
-      while (pal::micros() - t < spinUs) {}
+      while (pal::micros() - t < spinUs) {
+      }
     }
   };
 
@@ -204,7 +194,8 @@ TEST_CASE("Scheduler timingSpikes increments when module exceeds 5x rolling aver
   mod.spinUs = kNormalUs;
   for (uint32_t i = 0; i < kWarmup; ++i) sched.loop();
 
-  // One spike tick: 30ms >> 5 * any warmup average
+  // One spike tick: 30ms >> 5 * any warmup average.
+  // cppcheck-suppress redundantAssignment -- intentional: first sets baseline, then spike
   mod.spinUs = kSpikeUs;
   sched.loop();
 

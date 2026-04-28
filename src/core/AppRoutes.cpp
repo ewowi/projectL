@@ -110,9 +110,14 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
   });
 
   server.onGet("/api/log", [](const std::string&) {
-    char body[32];
-    snprintf(body, sizeof(body), "{\"level\":\"%s\"}", logLevelToString(g_logLevel));
-    return HttpResponse{200, "application/json", std::string(body)};
+    JsonDocument doc;
+    JsonObject root = doc.to<JsonObject>();
+    root["level"] = logLevelToString(g_logLevel);
+    JsonArray entries = root["entries"].to<JsonArray>();
+    logVisitEntries([](const char* e, void* ctx) { static_cast<JsonArray*>(ctx)->add(std::string(e)); }, &entries);
+    std::string body;
+    serializeJson(doc, body);
+    return HttpResponse{200, "application/json", body};
   });
 
   server.onPost("/api/modules/replace", [&mm](const std::string& body) {

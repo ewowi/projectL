@@ -17,5 +17,4 @@ class CheckerboardModifier : public StatefulModule<CheckerboardModifier, Modifie
   void modifyXYZ(Coord3D& p, const Coord3D& /*dims*/) const override {
     if ((p.x + p.y + p.z) % 2 == 1) p = Coord3D::masked();
   }
-
 };

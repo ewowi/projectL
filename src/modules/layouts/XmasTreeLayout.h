@@ -24,20 +24,19 @@ class XmasTreeLayout : public StatefulModule<XmasTreeLayout, Layout> {
  public:
   XmasTreeLayout() = default;
 
-  const char* name()     const override { return "XmasTreeLayout"; }
-  const char* tags()     const override { return "🎄💡"; }
-  uint8_t     dim()      const override { return DIM_3D; }
+  const char* name() const override { return "XmasTreeLayout"; }
+  const char* tags() const override { return "🎄💡"; }
+  uint8_t dim() const override { return DIM_3D; }
 
   void setup() override {
     addOffsetControls();
-    addControl(ledsPerString_, "ledsPerString", "slider", 8.0f,  500.0f);
-    addControl(strings_,       "strings",       "slider", 1.0f,    8.0f);
-    addControl(height_,        "height",        "slider", 4.0f,   32.0f);
-    LOG_SETUP("[XmasTreeLayout] setup h=%u strings=%u lps=%u total=%u\n",
-              height_, strings_, ledsPerString_, strings_ * ledsPerString_);
+    addControl(ledsPerString_, "ledsPerString", "slider", 8.0f, 500.0f);
+    addControl(strings_, "strings", "slider", 1.0f, 8.0f);
+    addControl(height_, "height", "slider", 4.0f, 32.0f);
+    LOG_SETUP("[XmasTreeLayout] setup h=%u strings=%u lps=%u total=%u\n", height_, strings_, ledsPerString_, strings_ * ledsPerString_);
   }
 
-  void loop()     override {}
+  void loop() override {}
   void teardown() override { LOG_SETUP("[XmasTreeLayout] teardown\n"); }
 
   void onUpdate(const char* /*key*/) override {
@@ -83,13 +82,10 @@ class XmasTreeLayout : public StatefulModule<XmasTreeLayout, Layout> {
     }
   }
 
-  void healthReport(char* buf, size_t len) const override {
-    snprintf(buf, len, "height=%u strings=%u ledsPerString=%u total=%u",
-             height_, strings_, ledsPerString_, strings_ * ledsPerString_);
-  }
+  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "height=%u strings=%u ledsPerString=%u total=%u", height_, strings_, ledsPerString_, strings_ * ledsPerString_); }
 
  private:
-  uint32_t height_        = 12;
+  uint32_t height_ = 12;
   uint32_t ledsPerString_ = 50;
-  uint32_t strings_       = 1;
+  uint32_t strings_ = 1;
 };

@@ -107,4 +107,4 @@ On PC all modules run sequentially — core affinity has no effect.
 
 → [Modifiers](../../status/test-results.md#test_modifierscpp) — two-layer additive blend, static-chain bake, MirrorModifier per-layer map rebuild.
 
-Live pipeline: [test2](../../status/deploy-summary.md#live-system-tests) — DriverLayer blending two EffectsLayers simultaneously on real hardware.
+Live pipeline: [test2](../../status/live-results.md) — DriverLayer blending two EffectsLayers simultaneously on real hardware.

@@ -1,15 +1,17 @@
 {
   "host": "http://localhost:80",
-  "timestamp": "2026-04-27T00:00:41",
+  "timestamp": "2026-04-27T22:01:17",
   "device": {
     "host": "http://localhost:80",
     "ip": "localhost",
     "mac": "00:00:00:00:00:00",
-    "firmware_version": "1.4.0",
-    "build_date": "2026-04-26",
-    "build_time": "21:55:09",
+    "firmware_version": "1.5.0",
+    "build_date": "2026-04-27",
+    "build_time": "19:59:01",
     "platform_version": "PC (PC)",
-    "chip_model": ""
+    "chip_model": "",
+    "heap_free_kb": null,
+    "fps": 136184
   },
   "results": [
     {
@@ -18,34 +20,7 @@
       "level": "format",
       "passed": 5,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "NetworkModule already present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "SystemStatusModule already present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "WifiStaModule / WifiApModule skipped (PC platform)",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "DeviceDiscoveryModule already present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "PreviewModule already present",
-          "detail": ""
-        }
-      ]
+      "ok": true
     },
     {
       "name": "test1",
@@ -53,94 +28,7 @@
       "level": "integration",
       "passed": 17,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add driver1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add grid1 as child of driver1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid1 width=10",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid1 height=10",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid1 depth=1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add effects1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add ripples1 as child of effects1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "driver1 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "grid1 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "effects1 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "ripples1 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "driver1 ms_per_tick > 0",
-          "detail": "ms_per_tick=0.000"
-        },
-        {
-          "status": "PASS",
-          "description": "effects1 ms_per_tick > 0",
-          "detail": "ms_per_tick=0.004"
-        },
-        {
-          "status": "PASS",
-          "description": "grid1 width=10",
-          "detail": "got 10"
-        },
-        {
-          "status": "PASS",
-          "description": "grid1 height=10",
-          "detail": "got 10"
-        },
-        {
-          "status": "PASS",
-          "description": "grid1 depth=1",
-          "detail": "got 1"
-        },
-        {
-          "status": "PASS",
-          "description": "ripples1 checksum non-zero (pixels generated)",
-          "detail": "checksum=39842"
-        }
-      ]
+      "ok": true
     },
     {
       "name": "test2",
@@ -148,49 +36,7 @@
       "level": "integration",
       "passed": 8,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add effects2",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add lines1 as child of effects2",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "effects2 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "lines1 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "effects2 ms_per_tick > 0",
-          "detail": "ms_per_tick=0.000"
-        },
-        {
-          "status": "PASS",
-          "description": "lines1 running \u2014 'beat' present in health",
-          "detail": "{'bpm': 30, 'beat': 43089}"
-        },
-        {
-          "status": "PASS",
-          "description": "ripples1 still running after lines added",
-          "detail": "checksum=37346"
-        },
-        {
-          "status": "PASS",
-          "description": "driver1 blending two sources, ms_per_tick > 0",
-          "detail": "ms_per_tick=0.001"
-        }
-      ]
+      "ok": true
     },
     {
       "name": "test3",
@@ -198,59 +44,7 @@
       "level": "behavioral",
       "passed": 10,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "set grid1 depth=5",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "grid1 depth=5 applied",
-          "detail": "got 5"
-        },
-        {
-          "status": "PASS",
-          "description": "ripples1 running after depth resize",
-          "detail": "checksum=18434"
-        },
-        {
-          "status": "PASS",
-          "description": "ripples1 checksum changed (pixel space grew 5\u00d7)",
-          "detail": "before=37346 after=18434"
-        },
-        {
-          "status": "PASS",
-          "description": "driver1 running after depth resize",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid1 width=20",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "grid1 width=20 applied",
-          "detail": "got 20"
-        },
-        {
-          "status": "PASS",
-          "description": "ripples1 running after width resize",
-          "detail": "checksum=36303"
-        },
-        {
-          "status": "PASS",
-          "description": "ripples1 checksum changed (pixel space grew 2\u00d7)",
-          "detail": "before=18434 after=36303"
-        },
-        {
-          "status": "PASS",
-          "description": "driver1 running after width resize",
-          "detail": ""
-        }
-      ]
+      "ok": true
     },
     {
       "name": "test4",
@@ -258,24 +52,7 @@
       "level": "integration",
       "passed": 3,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "discovery1 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "healthReport format ok ('devices=2 port=23452')",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "at least 1 peer discovered (devices=2)",
-          "detail": "devices=2 \u2014 expected \u22651 (both PC and ESP32 must be running)"
-        }
-      ]
+      "ok": true
     },
     {
       "name": "test5",
@@ -283,59 +60,7 @@
       "level": "integration",
       "passed": 10,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add tx_eff",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add tx_sine",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add tx_drv",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "wire tx_eff -> tx_drv (ok if auto-wired)",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add artout",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add rx_eff",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add artin",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add rx_drv",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "artout sent packets",
-          "detail": "packets_tx=25703"
-        },
-        {
-          "status": "PASS",
-          "description": "artin received packets (broadcast loopback)",
-          "detail": "packets_rx=3830"
-        }
-      ]
+      "ok": true
     },
     {
       "name": "test6",
@@ -343,29 +68,7 @@
       "level": "smoke",
       "passed": 4,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "GET / returns HTTP 200",
-          "detail": "got 200"
-        },
-        {
-          "status": "PASS",
-          "description": "response body non-empty (frontend bundle present in firmware)",
-          "detail": "20815 bytes"
-        },
-        {
-          "status": "PASS",
-          "description": "Content-Encoding: gzip",
-          "detail": "got 'gzip'"
-        },
-        {
-          "status": "PASS",
-          "description": "decompressed body is HTML",
-          "detail": "starts with: '<!DOCTYPE html>\\n<html lang=\"en\">\\n<head>\\n<meta charset=\"UTF-8'"
-        }
-      ]
+      "ok": true
     },
     {
       "name": "test7",
@@ -373,119 +76,7 @@
       "level": "behavioral",
       "passed": 22,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add driver7",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add grid7a as child of driver7",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7a width=4",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7a height=2",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7a depth=1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7a offsetX=0",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add grid7b as child of driver7",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7b width=4",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7b height=2",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7b depth=1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "set grid7b offsetX=4",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add eff7",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add ripples7",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "driver7 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "grid7a present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "grid7b present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "eff7 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "ripples7 present",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "driver7 health parseable",
-          "detail": "{'phys_kb': 0, 'psram': 0, 'sources': 1}"
-        },
-        {
-          "status": "PASS",
-          "description": "driver7 ms_per_tick > 0 (pipeline running)",
-          "detail": "ms_per_tick=0.000"
-        },
-        {
-          "status": "PASS",
-          "description": "eff7 ms_per_tick > 0",
-          "detail": "ms_per_tick=0.003"
-        },
-        {
-          "status": "PASS",
-          "description": "ripples7 producing pixels (checksum non-zero)",
-          "detail": "checksum=40063"
-        }
-      ]
+      "ok": true
     },
     {
       "name": "scenario_base_pipeline_32x32",
@@ -493,64 +84,7 @@
       "level": "behavioral",
       "passed": 11,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add-network: addModule NetworkModule/network1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-sta: addModule WifiStaModule/sta1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ap: addModule WifiApModule/ap1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-status: addModule SystemStatusModule/sysinfo1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-driver: addModule DriverLayer/driver1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-grid-16: addModule GridLayout/grid1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-preview: addModule PreviewModule/preview1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-effects: addModule EffectsLayer/effects1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ripples: addModule RipplesEffectModule/ripples1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "resize-32: setControl grid1.width=32",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "resize-32h: setControl grid1.height=32",
-          "detail": ""
-        }
-      ]
+      "ok": true
     },
     {
       "name": "scenario_base_pipeline_speed",
@@ -558,69 +92,7 @@
       "level": "behavioral",
       "passed": 12,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add-network: addModule NetworkModule/network1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-sta: addModule WifiStaModule/sta1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ap: addModule WifiApModule/ap1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-status: addModule SystemStatusModule/sysinfo1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-driver: addModule DriverLayer/driver1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-grid: addModule GridLayout/grid1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-preview: addModule PreviewModule/preview1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-effects: addModule EffectsLayer/effects1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ripples: addModule RipplesEffectModule/ripples1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "speed-slow: setControl ripples1.speed=10",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "speed-default: setControl ripples1.speed=50",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "speed-fast: setControl ripples1.speed=90",
-          "detail": ""
-        }
-      ]
+      "ok": true
     },
     {
       "name": "scenario_base_pipeline",
@@ -628,64 +100,7 @@
       "level": "behavioral",
       "passed": 11,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add-network: addModule NetworkModule/network1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-sta: addModule WifiStaModule/sta1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ap: addModule WifiApModule/ap1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-status: addModule SystemStatusModule/sysinfo1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-driver: addModule DriverLayer/driver1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-grid: addModule GridLayout/grid1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-preview: addModule PreviewModule/preview1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-effects: addModule EffectsLayer/effects1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ripples: addModule RipplesEffectModule/ripples1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ripples: fps 137608 >= min 1000",
-          "detail": "fps=137608 below threshold 1000"
-        },
-        {
-          "status": "PASS",
-          "description": "set-speed: setControl ripples1.speed=75",
-          "detail": ""
-        }
-      ]
+      "ok": true
     },
     {
       "name": "scenario_two_layers",
@@ -693,64 +108,7 @@
       "level": "behavioral",
       "passed": 11,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add-network: addModule NetworkModule/network1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-sta: addModule WifiStaModule/sta1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ap: addModule WifiApModule/ap1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-status: addModule SystemStatusModule/sysinfo1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-driver: addModule DriverLayer/driver1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-grid: addModule GridLayout/grid1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-preview: addModule PreviewModule/preview1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-effects1: addModule EffectsLayer/effects1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ripples: addModule RipplesEffectModule/ripples1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-effects2: addModule EffectsLayer/effects2",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-lines: addModule LinesEffectModule/lines1",
-          "detail": ""
-        }
-      ]
+      "ok": true
     },
     {
       "name": "scenario_xmas_tree_3d",
@@ -758,54 +116,7 @@
       "level": "behavioral",
       "passed": 9,
       "failed": 0,
-      "ok": true,
-      "assertions": [
-        {
-          "status": "PASS",
-          "description": "add-network: addModule NetworkModule/network1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-sta: addModule WifiStaModule/sta1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ap: addModule WifiApModule/ap1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-status: addModule SystemStatusModule/sysinfo1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-driver: addModule DriverLayer/driver1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-tree: addModule XmasTreeLayout/tree1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-preview: addModule PreviewModule/preview1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-effects: addModule EffectsLayer/effects1",
-          "detail": ""
-        },
-        {
-          "status": "PASS",
-          "description": "add-ripples: addModule RipplesEffectModule/ripples1",
-          "detail": ""
-        }
-      ]
+      "ok": true
     }
   ]
 }

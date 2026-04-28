@@ -21,27 +21,42 @@ Read the latest release's final retrospective and the Backlog before starting an
 
 A cross-platform module runtime for loop-driven processes (targeting ~20ms frame time). Modules run through a `setup()` / `loop()` / `teardown()` lifecycle. The primary domain is light control (LEDs via GPIO, Art-NET, DDP, E1.31), but the runtime is domain-agnostic. Targets: ESP32 (classic), Raspberry Pi, and PC (macOS/Linux/Windows) as peer builds from day one.
 
+## First-time Setup (agentic harness)
+
+This project uses uv for Python dependency management and pre-commit for local hooks. Run these once after cloning:
+
+```sh
+# Install uv (skip if already installed)
+brew install uv        # macOS
+# or: curl -LsSf https://astral.sh/uv/install.sh | sh
+
+uv sync --extra dev    # installs ruff, pre-commit into the project venv
+uv run pre-commit install  # wires clang-format + ruff into .git/hooks/pre-commit
+```
+
+After this, every `git commit` automatically checks C++ formatting (clang-format) and Python style (ruff). CI runs the same checks via `uv run pre-commit run --all-files`.
+
 ## Build Commands
 
 All build, flash, test, and summary steps use the cross-platform Python scripts in `deploy/`.
 
 **PC:**
 ```sh
-python3 deploy/build.py -target pc     # CMake configure + build → deploy/build/pc/
-python3 deploy/unittest.py             # run doctest suite → deploy/test/
+uv run deploy/build.py -target pc     # CMake configure + build → deploy/build/pc/
+uv run deploy/unittest.py             # run doctest suite → deploy/test/
 cd deploy/build/pc && ./projectMM     # run server (state/ is relative to binary cwd)
 ```
 
 **ESP32:**
 ```sh
-python3 deploy/build.py -target esp32dev       # PlatformIO build
-python3 deploy/flash.py                         # flash all test:true devices
-python3 deploy/flashfs.py --wifi                # flash LittleFS + WiFi credentials
+uv run deploy/build.py -target esp32dev       # PlatformIO build
+uv run deploy/flash.py                         # flash all test:true devices
+uv run deploy/flashfs.py --wifi                # flash LittleFS + WiFi credentials
 ```
 
 **Full pipeline (PC + all ESP32 devices):**
 ```sh
-python3 deploy/all.py
+uv run deploy/all.py
 ```
 
 CI runs on every push/PR (`.github/workflows/ci.yml`): PC CMake build + tests, ESP32 PlatformIO compile (no hardware flash in CI).
@@ -116,7 +131,7 @@ curl -X POST http://localhost:80/api/modules \
 
 Framework: doctest (single-header, C++17). Tests live in `tests/test_*.cpp`.
 
-Run all tests: `python3 deploy/unittest.py` (or directly: `deploy/build/pc/tests/tests`)
+Run all tests: `uv run deploy/unittest.py` (or directly: `deploy/build/pc/tests/tests`)
 
 Test rules from `standards-and-guidelines.md`:
 - Non-trivial tests only — not compile-only; cover actual behavior (state transitions, output correctness, boundary conditions)
