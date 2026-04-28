@@ -153,43 +153,71 @@
 
 **Depends on:** Sprint 1 (asset naming convention must match what `FirmwareUpdateModule` expects).
 
+**Complexity:** S (YAML only; no C++ or Python changes).
+
 ### Asset naming convention
 
 | Asset | Source path | Matches env |
 |-------|-------------|-------------|
 | `projectMM-esp32dev.bin` | `.pio/build/esp32dev/firmware.bin` | `esp32dev` |
 | `projectMM-esp32s3_n16r8.bin` | `.pio/build/esp32s3_n16r8/firmware.bin` | `esp32s3_n16r8` |
-| `projectMM-pc-macos` | `deploy/build/pc/projectMM` | `PC` (macOS CI runner) |
-| `projectMM-pc-linux` | `deploy/build/pc/projectMM` | `PC` (Linux CI runner) |
+| `projectMM-pc-macos.tar.gz` | `deploy/build/pc/projectMM` | `PC` (macOS CI runner) |
 | `projectMM-pc-windows.exe` | `deploy/build/pc/projectMM.exe` | `PC` (Windows, Sprint 3) |
 
-New ESP32 environments added in future sprints are included automatically if the release workflow iterates over all `[env:*]` entries in `platformio.ini`.
+### Scope (confirmed)
 
-### Planned scope
+**`.github/workflows/release.yml` — aligned and complete:**
 
-**`.github/workflows/release.yml` — tag-triggered:**
+- Triggered by `push: tags: ['v*']` or `workflow_dispatch` with tag input.
+- PC build: `astral-sh/setup-uv@v5` + `uv run deploy/build.py -target pc` (aligned with `ci.yml`).
+- ESP32 builds: Python 3.12 pinned, PlatformIO pinned to `<7`, PlatformIO package cache added (both gaps vs `ci.yml` fixed).
+- `upload-assets` job uses `gh release upload --clobber` after all three build jobs pass.
 
-- Triggered by `push: tags: ['v*']`.
-- Jobs: `build-esp32` (builds all envs in `platformio.ini`), `build-pc-macos`, `build-pc-linux` (Ubuntu).
-- After all builds pass: uses `softprops/action-gh-release` to upload all firmware assets to the release that triggered the workflow. The release already exists (created manually via `gh release create`); this job only attaches assets.
-- Fails the workflow if any env fails to build, so a release never has partial assets.
+**`.github/workflows/nightly.yml` — new:**
 
-**`.github/workflows/nightly.yml` — cron-triggered:**
+- Triggered on `schedule: cron: '0 2 * * *'` (02:00 UTC daily) and `workflow_dispatch`.
+- Identical build matrix to `release.yml` (macOS PC + esp32dev + esp32s3_n16r8).
+- `publish-nightly` job: deletes existing `nightly` release + tag, re-creates as pre-release titled `Nightly (YYYY-MM-DD)` with short commit SHA in notes. Idempotent: the `gh release delete ... || true` guard handles first run.
+- The nightly pre-release appears in `FirmwareUpdateModule`'s GitHub releases tab with a "pre-release" badge.
 
-- Triggered on `schedule: cron: '0 2 * * *'` (02:00 UTC daily) and on `workflow_dispatch` (manual trigger).
-- Builds all envs (same matrix as release workflow).
-- Creates or updates a pre-release with tag `nightly` and title `Nightly (YYYY-MM-DD)`:
-  - Uses `softprops/action-gh-release` with `prerelease: true`, `tag_name: nightly`, `target_commitish: main`.
-  - Overwrites existing `nightly` assets so there is always exactly one nightly pre-release visible in the GitHub releases API.
-- The nightly pre-release appears in `FirmwareUpdateModule`'s release list with a "pre-release" badge. Users who want bleeding-edge can flash it with one click; stable users ignore it.
+**Backlogged from this sprint:**
 
-**`scripts/list_pio_envs.py` — helper:**
+- `scripts/list_pio_envs.py` + `deploy/build.py --all-envs`: not needed while only 2 ESP32 envs exist; pick up when Sprint 4 adds ESP32-P4.
+- PC Linux build artifact: macOS binary covers the main use case for now.
 
-- Reads `platformio.ini`, emits a space-separated list of `[env:*]` names. Used by CI matrix to build all envs without hardcoding the list in the workflow YAML.
+### Definition of Done
 
-**`deploy/build.py` update:**
+- [x] `release.yml`: PC build uses `uv run deploy/build.py -target pc` (was raw cmake)
+- [x] `release.yml`: ESP32 jobs pin Python 3.12 and `platformio<7` (was `3.x` + unpinned)
+- [x] `release.yml`: PlatformIO package cache added to both ESP32 jobs
+- [x] `nightly.yml` created: cron 02:00 UTC + `workflow_dispatch`; builds macOS PC + esp32dev + esp32s3_n16r8
+- [x] `nightly.yml`: `publish-nightly` job deletes and re-creates `nightly` pre-release (idempotent)
+- [x] Asset names match `FirmwareUpdateModule` expectations (`projectMM-{env}.bin`)
 
-- Add `--all-envs` flag: builds all envs found by `list_pio_envs.py` and copies firmware binaries to `deploy/build/esp32/` with the `projectMM-{env}.bin` naming convention, ready for upload.
+### Result
+
+| Metric | Value |
+|--------|-------|
+| `release.yml` | Aligned with `ci.yml`; tag-triggered; 3 build jobs + upload |
+| `nightly.yml` | New; cron 02:00 UTC; delete+recreate `nightly` pre-release |
+| Asset naming | `projectMM-esp32dev.bin`, `projectMM-esp32s3_n16r8.bin`, `projectMM-pc-macos.tar.gz` |
+| Python/PlatformIO | Pinned to 3.12 and `<7` in both workflows (consistent with `ci.yml`) |
+| Unit tests | 375/375 (no new tests; YAML-only sprint) |
+
+### Retrospective
+
+**What went well:**
+- `release.yml` already existed with the core structure; this sprint was alignment + nightly, not a rebuild from scratch
+- `gh release delete nightly --yes --cleanup-tag 2>/dev/null || true` pattern is clean and idempotent; no third-party action needed
+- Build matrix in `nightly.yml` is identical to `release.yml` so both stay in sync by copy
+
+**What was tricky:**
+- `release.yml` had `python-version: '3.x'` and unpinned PlatformIO; these would have broken on PlatformIO 7 release or a Python 3.13 runner update (same issue `ci.yml` already fixed months ago)
+
+**Seeds for future sprints:**
+- Sprint 3 (Windows) adds `projectMM-pc-windows.exe` to both `release.yml` and `nightly.yml`
+- Sprint 4 (ESP32-P4) adds a third ESP32 build job; at that point `list_pio_envs.py` becomes worth adding to avoid three copies of the same job
+- Once a tagged release exists, run a manual `workflow_dispatch` to verify the upload-assets path end-to-end
 
 ---
 
