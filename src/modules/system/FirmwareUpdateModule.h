@@ -36,9 +36,7 @@ class FirmwareUpdateModule : public StatefulModule<FirmwareUpdateModule> {
 
   void teardown() override { LOG_SETUP("[FirmwareUpdate] teardown\n"); }
 
-  void healthReport(char* buf, size_t len) const override {
-    snprintf(buf, len, "status=%s pct=%.0f", statusStr_, pct_);
-  }
+  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "status=%s pct=%.0f", statusStr_, pct_); }
 
  private:
   char statusStr_[64] = "idle";

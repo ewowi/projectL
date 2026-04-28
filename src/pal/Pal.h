@@ -285,8 +285,7 @@ inline void mem_boot_init() {
   s_memBootBase_() = now;
   printf("[MemBoot] RAM: %.0fKB total  %.0fKB free at start\n", total_heap_kb(), now / 1024.0f);
   float psramTotal = total_psram_kb();
-  if (psramTotal > 0)
-    printf("[MemBoot] PSRAM: %.0fKB total  %.0fKB free at start\n", psramTotal, free_psram_kb());
+  if (psramTotal > 0) printf("[MemBoot] PSRAM: %.0fKB total  %.0fKB free at start\n", psramTotal, free_psram_kb());
 }
 
 // Log heap delta from the previous memEvent (or mem_boot_init) call.
@@ -299,9 +298,7 @@ inline void memEvent(const char* label) {
   if (lastFree < 0) lastFree = (int32_t)now;
   uint32_t largNow = max_alloc_bytes();
   uint32_t fragNow = now > 0 ? 100u - largNow * 100u / now : 0u;
-  printf("[MemBoot] %-32s %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
-         label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f,
-         fragNow, largNow / 1024.0f);
+  printf("[MemBoot] %-32s %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)", label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f, fragNow, largNow / 1024.0f);
   lastFree = (int32_t)now;
   uint32_t psramNow = free_psram_bytes();
   if (psramNow > 0) {
@@ -353,13 +350,20 @@ inline float flash_speed_mhz() {
 inline const char* flash_chip_mode() {
 #if defined(ARDUINO)
   switch (ESP.getFlashChipMode()) {
-  case FM_QIO:       return "QIO";
-  case FM_QOUT:      return "QOUT";
-  case FM_DIO:       return "DIO";
-  case FM_DOUT:      return "DOUT";
-  case FM_FAST_READ: return "FAST_READ";
-  case FM_SLOW_READ: return "SLOW_READ";
-  default:           return "unknown";
+  case FM_QIO:
+    return "QIO";
+  case FM_QOUT:
+    return "QOUT";
+  case FM_DIO:
+    return "DIO";
+  case FM_DOUT:
+    return "DOUT";
+  case FM_FAST_READ:
+    return "FAST_READ";
+  case FM_SLOW_READ:
+    return "SLOW_READ";
+  default:
+    return "unknown";
   }
 #else
   return "";
@@ -1001,9 +1005,15 @@ using OtaHandle = int;
 inline bool ota_begin(size_t imageSize, OtaHandle& out) {
 #if defined(ARDUINO)
   const esp_partition_t* p = esp_ota_get_next_update_partition(nullptr);
-  if (!p) { printf("[pal::ota_begin] no OTA partition\n"); return false; }
+  if (!p) {
+    printf("[pal::ota_begin] no OTA partition\n");
+    return false;
+  }
   esp_err_t err = esp_ota_begin(p, imageSize > 0 ? imageSize : OTA_SIZE_UNKNOWN, &out);
-  if (err != ESP_OK) { printf("[pal::ota_begin] error %d\n", (int)err); return false; }
+  if (err != ESP_OK) {
+    printf("[pal::ota_begin] error %d\n", (int)err);
+    return false;
+  }
   return true;
 #else
   out = 0;
@@ -1016,7 +1026,9 @@ inline bool ota_write(OtaHandle h, const uint8_t* data, size_t len) {
 #if defined(ARDUINO)
   return esp_ota_write(h, data, len) == ESP_OK;
 #else
-  (void)h; (void)data; (void)len;
+  (void)h;
+  (void)data;
+  (void)len;
   return true;
 #endif
 }
@@ -1024,10 +1036,19 @@ inline bool ota_write(OtaHandle h, const uint8_t* data, size_t len) {
 // Validates the image, then sets the boot partition.
 inline bool ota_end(OtaHandle h) {
 #if defined(ARDUINO)
-  if (esp_ota_end(h) != ESP_OK) { printf("[pal::ota_end] end failed\n"); return false; }
+  if (esp_ota_end(h) != ESP_OK) {
+    printf("[pal::ota_end] end failed\n");
+    return false;
+  }
   const esp_partition_t* p = esp_ota_get_next_update_partition(nullptr);
-  if (!p) { printf("[pal::ota_end] no partition for set_boot\n"); return false; }
-  if (esp_ota_set_boot_partition(p) != ESP_OK) { printf("[pal::ota_end] set_boot failed\n"); return false; }
+  if (!p) {
+    printf("[pal::ota_end] no partition for set_boot\n");
+    return false;
+  }
+  if (esp_ota_set_boot_partition(p) != ESP_OK) {
+    printf("[pal::ota_end] set_boot failed\n");
+    return false;
+  }
   return true;
 #else
   (void)h;

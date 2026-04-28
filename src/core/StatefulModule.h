@@ -448,10 +448,7 @@ class StatefulModuleBase : public Module {
     if (heapBefore > 0) {
       uint32_t largNow = pal::max_alloc_bytes();
       uint32_t fragNow = heapAfter > 0 ? 100u - largNow * 100u / heapAfter : 0u;
-      printf("[MemBoot] %*s%-24s setup %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
-             (myDepth + 1) * 2, "", name(),
-             setupHeapDelta_ / 1024.0f, heapAfter / 1024.0f,
-             fragNow, largNow / 1024.0f);
+      printf("[MemBoot] %*s%-24s setup %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)", (myDepth + 1) * 2, "", name(), setupHeapDelta_ / 1024.0f, heapAfter / 1024.0f, fragNow, largNow / 1024.0f);
       if (psramBefore > 0) {
         int32_t psramDelta = (int32_t)psramAfter - (int32_t)psramBefore;
         printf(" PR: %+.1fKB = %.1fKB", psramDelta / 1024.0f, psramAfter / 1024.0f);
@@ -484,10 +481,7 @@ class StatefulModuleBase : public Module {
         uint32_t largest = pal::max_alloc_bytes();
         uint32_t frag = 100u - largest * 100u / freeNow;
         int32_t totalDelta = (int32_t)freeNow - (int32_t)heapBefore;
-        printf("[MemLive] %*s%-24s setup %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
-               (myDepth + 1) * 2, "", name(),
-               totalDelta / 1024.0f, freeNow / 1024.0f,
-               frag, largest / 1024.0f);
+        printf("[MemLive] %*s%-24s setup %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)", (myDepth + 1) * 2, "", name(), totalDelta / 1024.0f, freeNow / 1024.0f, frag, largest / 1024.0f);
         if (psramBefore > 0) {
           uint32_t psramFreeNow = pal::free_psram_bytes();
           int32_t psramTotalDelta = (int32_t)psramFreeNow - (int32_t)psramBefore;
@@ -582,7 +576,7 @@ class StatefulModuleBase : public Module {
   float selfMsPerTick_ = 0.0f;  // written at each 1s reset from windowedSelf_
   float msPerTick_ = 0.0f;      // wall-clock ms/tick; set by Scheduler for roots
   bool enabled_ = true;
-  bool setupOk_ = true;         // false after disableSelf(); skips loop() and surfaces as red dot in UI
+  bool setupOk_ = true;  // false after disableSelf(); skips loop() and surfaces as red dot in UI
   int32_t setupHeapDelta_ = 0;
 
   ControlDescriptor* controls_ = nullptr;

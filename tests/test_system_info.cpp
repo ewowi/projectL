@@ -138,7 +138,6 @@ TEST_CASE("SystemStatusModule has no heap allocation") {
   si.teardown();
 }
 
-
 TEST_CASE("SystemStatusModule classSize is sizeof(SystemStatusModule)") {
   SystemStatusModule si;
   CHECK(si.classSize() == sizeof(SystemStatusModule));

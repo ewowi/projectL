@@ -117,7 +117,7 @@ def main():
                 mem_lines = []
                 try:
                     pc_text = log_path.read_text(errors="replace")
-                    mem_lines += [l for l in pc_text.splitlines() if "[MemBoot]" in l]
+                    mem_lines += [line for line in pc_text.splitlines() if "[MemBoot]" in line]
                 except Exception:
                     pass
                 try:
@@ -251,7 +251,7 @@ def main():
                         try:
                             log_resp = urlopen(f"http://{ip}:80/api/log", timeout=5)
                             ring = json.loads(log_resp.read().decode()).get("entries", [])
-                            seen = set(l.split("] ", 1)[-1] for l in mem_lines)
+                            seen = set(line.split("] ", 1)[-1] for line in mem_lines)
                             for entry in ring:
                                 if "[MemLive]" in entry and entry not in seen:
                                     mem_lines.append(entry)

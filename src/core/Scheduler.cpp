@@ -155,12 +155,11 @@ void Scheduler::tickPeriodic() {
 
         // Emit a MemLive snapshot on the same cadence as TIMING.
         uint32_t mlLargest = pal::max_alloc_bytes();
-        uint32_t mlFree    = pal::free_heap_bytes();
-        uint32_t mlFrag    = mlFree > 0 ? 100u - mlLargest * 100u / mlFree : 0u;
+        uint32_t mlFree = pal::free_heap_bytes();
+        uint32_t mlFrag = mlFree > 0 ? 100u - mlLargest * 100u / mlFree : 0u;
         if (g_logLevel >= LogLevel::Health) {
           char _lb[160];
-          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] periodic = %.1fKB (frag=%u%%, largest=%.1fKB)",
-                            mlFree / 1024.0f, mlFrag, mlLargest / 1024.0f);
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] periodic = %.1fKB (frag=%u%%, largest=%.1fKB)", mlFree / 1024.0f, mlFrag, mlLargest / 1024.0f);
           uint32_t _psram = pal::free_psram_bytes();
           if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
             int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
@@ -187,9 +186,7 @@ void Scheduler::tickPeriodic() {
         ++memWarnings_;
         if (g_logLevel >= LogLevel::Health) {
           char _lb[160];
-          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] WARNING = %.1fKB (frag=%u%%, largest=%.1fKB) last=%s",
-                            totalFree / 1024.0f, fragPct, largestBlock / 1024.0f,
-                            lastModule_ ? lastModule_ : "none");
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] WARNING = %.1fKB (frag=%u%%, largest=%.1fKB) last=%s", totalFree / 1024.0f, fragPct, largestBlock / 1024.0f, lastModule_ ? lastModule_ : "none");
           uint32_t _psram = pal::free_psram_bytes();
           if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
             int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
@@ -203,8 +200,7 @@ void Scheduler::tickPeriodic() {
       } else if (!nowFragmented && memWarnActive_) {
         if (g_logLevel >= LogLevel::Health) {
           char _lb[160];
-          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] OK = %.1fKB (frag=%u%%, largest=%.1fKB)",
-                            totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
+          int _n = snprintf(_lb, sizeof(_lb), "[MemLive] OK = %.1fKB (frag=%u%%, largest=%.1fKB)", totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
           uint32_t _psram = pal::free_psram_bytes();
           if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
             int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;
@@ -229,8 +225,7 @@ void Scheduler::tickPeriodic() {
           if (delta > (int32_t)MEMLIVE_DELTA_BYTES || delta < -(int32_t)MEMLIVE_DELTA_BYTES) {
             if (g_logLevel >= LogLevel::Health) {
               char _lb[160];
-              int _n = snprintf(_lb, sizeof(_lb), "[MemLive] delta %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)",
-                                delta / 1024.0f, totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
+              int _n = snprintf(_lb, sizeof(_lb), "[MemLive] delta %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)", delta / 1024.0f, totalFree / 1024.0f, fragPct, largestBlock / 1024.0f);
               uint32_t _psram = pal::free_psram_bytes();
               if (_psram > 0 && _n > 0 && (size_t)_n < sizeof(_lb) - 1) {
                 int32_t _pd = lastLivePsramBytes_ > 0 ? (int32_t)_psram - (int32_t)lastLivePsramBytes_ : 0;

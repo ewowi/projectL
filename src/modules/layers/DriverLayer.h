@@ -297,9 +297,9 @@ class DriverLayer : public StatefulModule<DriverLayer> {
     setupOk_ = true;  // re-enable if a previous resize was refused but this one succeeds
     pal::psram_free(physical_.pixels);
     physical_.pixels = n;
-    physical_.width  = width_;
+    physical_.width = width_;
     physical_.height = height_;
-    physical_.depth  = depth_;
+    physical_.depth = depth_;
 
     ready_.store(nullptr);
     notifySources_();
