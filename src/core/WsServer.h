@@ -280,12 +280,12 @@ class WsServer {
   explicit WsServer(uint16_t port = kWsPort) : port_(port) {}
 
   void begin() {
-#ifdef _WIN32
+  #ifdef _WIN32
     WSADATA wsa;
     WSAStartup(MAKEWORD(2, 2), &wsa);
-#else
+  #else
     ::signal(SIGPIPE, SIG_IGN);  // prevent crash on broken pipe (macOS + Linux)
-#endif
+  #endif
 
     listenFd_ = _wsOpen();
     if (listenFd_ < 0) {
@@ -353,9 +353,9 @@ class WsServer {
     std::lock_guard<std::mutex> lk(mx_);
     for (int fd : clients_) _wsClose(fd);
     clients_.clear();
-#ifdef _WIN32
+  #ifdef _WIN32
     WSACleanup();
-#endif
+  #endif
   }
 
  private:

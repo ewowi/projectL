@@ -803,14 +803,14 @@ inline bool udp_send(const char*, uint16_t, const char*, size_t) { return false;
 // On Windows SOCKET is UINT_PTR — cast to int is safe for small fd values,
 // and INVALID_SOCKET casts to -1 on both 32- and 64-bit Windows.
 inline int udp_bind(uint16_t port) {
-#ifdef _WIN32
+  #ifdef _WIN32
   SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
   if (raw == INVALID_SOCKET) return -1;
   int fd = (int)raw;
-#else
+  #else
   int fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (fd < 0) return -1;
-#endif
+  #endif
   int yes = 1;
   setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&yes), sizeof(yes));
   #ifdef SO_REUSEPORT
@@ -822,40 +822,40 @@ inline int udp_bind(uint16_t port) {
   addr.sin_port = htons(port);
   addr.sin_addr.s_addr = INADDR_ANY;
   if (bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
-#ifdef _WIN32
+  #ifdef _WIN32
     closesocket((SOCKET)fd);
-#else
+  #else
     close(fd);
-#endif
+  #endif
     return -1;
   }
-#ifdef _WIN32
+  #ifdef _WIN32
   u_long mode = 1;
   ioctlsocket((SOCKET)fd, FIONBIO, &mode);
-#else
+  #else
   int flags = fcntl(fd, F_GETFL, 0);
   fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-#endif
+  #endif
   return fd;
 }
 
 inline void udp_close(int fd) {
-#ifdef _WIN32
+  #ifdef _WIN32
   if (fd >= 0) closesocket((SOCKET)fd);
-#else
+  #else
   if (fd >= 0) close(fd);
-#endif
+  #endif
 }
 
 inline int udp_recv(int fd, char* buf, size_t len, char* from_ip, size_t ip_len) {
   if (fd < 0 || len == 0) return 0;
   struct sockaddr_in from = {};
   socklen_t from_len = sizeof(from);
-#ifdef _WIN32
+  #ifdef _WIN32
   int n = ::recvfrom((SOCKET)fd, buf, (int)(len - 1), 0, (struct sockaddr*)&from, &from_len);
-#else
+  #else
   int n = (int)recvfrom(fd, buf, len - 1, 0, (struct sockaddr*)&from, &from_len);
-#endif
+  #endif
   if (n <= 0) return 0;
   buf[n] = '\0';
   if (from_ip && ip_len > 0) {
@@ -867,55 +867,55 @@ inline int udp_recv(int fd, char* buf, size_t len, char* from_ip, size_t ip_len)
 }
 
 inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
-#ifdef _WIN32
+  #ifdef _WIN32
   SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
   if (raw == INVALID_SOCKET) return false;
   int fd = (int)raw;
-#else
+  #else
   int fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (fd < 0) return false;
-#endif
+  #endif
   int yes = 1;
   setsockopt(fd, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&yes), sizeof(yes));
   struct sockaddr_in addr = {};
   addr.sin_family = AF_INET;
   addr.sin_port = htons(port);
   addr.sin_addr.s_addr = inet_addr("255.255.255.255");
-#ifdef _WIN32
+  #ifdef _WIN32
   int sent = ::sendto((SOCKET)fd, buf, (int)len, 0, (struct sockaddr*)&addr, sizeof(addr));
   closesocket((SOCKET)fd);
   return sent == (int)len;
-#else
+  #else
   int sent = (int)sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
   close(fd);
   return sent == (int)len;
-#endif
+  #endif
 }
 
 inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len) {
-#ifdef _WIN32
+  #ifdef _WIN32
   SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
   if (raw == INVALID_SOCKET) return false;
   int fd = (int)raw;
-#else
+  #else
   int fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (fd < 0) return false;
-#endif
+  #endif
   int yes = 1;
   setsockopt(fd, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&yes), sizeof(yes));
   struct sockaddr_in addr = {};
   addr.sin_family = AF_INET;
   addr.sin_port = htons(port);
   addr.sin_addr.s_addr = inet_addr(ip);
-#ifdef _WIN32
+  #ifdef _WIN32
   int sent = ::sendto((SOCKET)fd, buf, (int)len, 0, (struct sockaddr*)&addr, sizeof(addr));
   closesocket((SOCKET)fd);
   return sent == (int)len;
-#else
+  #else
   int sent = (int)sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
   close(fd);
   return sent == (int)len;
-#endif
+  #endif
 }
 
 #endif  // UDP platform switch

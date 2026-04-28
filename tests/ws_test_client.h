@@ -10,13 +10,13 @@
 //   - readText() skips binary and control frames until a text frame arrives.
 //   - Not thread-safe; use from one thread at a time.
 
-#include "pal/PcSocketShims.h"
-
 #include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <string>
 #include <vector>
+
+#include "pal/PcSocketShims.h"
 
 class WsTestClient {
  public:

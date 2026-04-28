@@ -58,6 +58,14 @@ Add `llvm-mingw/bin` and `ninja` to `PATH` before building. With [scoop](https:/
 scoop install llvm-mingw ninja
 ```
 
+**Windows Long Path support (recommended, one-time):** PlatformIO's ESP32 framework generates very long include paths. Without Long Path support enabled, PlatformIO prints a warning and shortens paths automatically — the build still succeeds, but with a performance penalty. Enable it once to suppress the warning:
+
+```powershell
+# Run PowerShell as Administrator, then restart Windows
+New-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' `
+  -Name 'LongPathsEnabled' -Value 1 -PropertyType DWORD -Force
+```
+
 ### ESP32
 
 - [PlatformIO Core CLI](https://docs.platformio.org/en/latest/core/installation/) — self-managed penv at `~/.platformio/penv/`; requires Python 3.10–3.13 (see [below](#platformio-python-version))

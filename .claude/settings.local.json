@@ -56,7 +56,11 @@
       "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run deploy/build.py -target pc 2>&1 | Select-Object -Last 10\")",
       "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run deploy/run.py -target pc 2>&1 | Select-Object -Last 20\")",
       "Bash(powershell -Command \"Start-Process -FilePath 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\deploy\\\\build\\\\pc\\\\windows\\\\projectMM.exe' -WorkingDirectory 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\deploy\\\\build\\\\pc\\\\windows' -RedirectStandardOutput 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\deploy\\\\run\\\\run-pc-windows.log' -RedirectStandardError 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\deploy\\\\run\\\\run-pc-windows-err.log' -NoNewWindow; Start-Sleep 5; Stop-Process -Name projectMM -ErrorAction SilentlyContinue\")",
-      "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run deploy/build.py -target pc 2>&1 | Select-Object -Last 5\")"
+      "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run deploy/build.py -target pc 2>&1 | Select-Object -Last 5\")",
+      "Bash(powershell -Command \"Format-Hex 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\partitions\\\\esp32dev.csv' | Select-Object -First 40\")",
+      "Bash(powershell -Command \"Format-Hex 'D:\\\\GitHub\\\\ewowi\\\\projectMM\\\\partitions\\\\esp32s3_n16r8.csv' | Select-Object -First 40\")",
+      "Bash(git -C d:/GitHub/ewowi/projectMM commit -m ' *)",
+      "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run pre-commit run clang-format --all-files 2>&1 | Select-Object -Last 20\")"
     ]
   }
 }
