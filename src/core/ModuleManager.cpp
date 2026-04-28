@@ -549,6 +549,13 @@ RemoveResult ModuleManager::removeModule(const char* id) {
     // (deepest-first) before the module itself releases its resources.
     m->runTeardown();
 
+    // Notify all remaining modules so they can clear any raw pointer to m.
+    // Called before erase() (m is still alive) and while schedulerMutex_ is held
+    // (scheduler cannot run between this call and the erase).
+    for (auto& e : owned_) {
+      if (e.module.get() != m) e.module->onInputRemoved(m);
+    }
+
     if (!pid.empty()) {
       // Child module: detach from parent's children_ list.
       StatefulModuleBase* parent = findById(pid);

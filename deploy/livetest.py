@@ -19,8 +19,10 @@ Options:
 PC: starts the server, waits for it to be ready, runs live tests, stops server.
 ESP32: requires device to be running (no flash step).
 
-Log: deploy/live/live-<env>-MM-<last4>.log  (ESP32)
-     deploy/live/live-pc.log                (PC)
+Log:    deploy/live/live-<env>-MM-<last4>.log               (ESP32)
+        deploy/live/live-pc-{platform}.log                 (PC)
+Result: deploy/live/live-results-<env>-MM-<last4>.json     (ESP32)
+        deploy/live/live-results-pc-{platform}.json        (PC)
 """
 import sys
 
@@ -28,6 +30,7 @@ sys.dont_write_bytecode = True
 
 import argparse
 import json
+import os
 import subprocess
 import time
 import urllib.error
@@ -36,7 +39,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from deploy._lib import parse_filters, select
+from deploy._lib import parse_filters, pc_platform, select
 
 
 def _rest(base: str, method: str, path: str, body: dict = None) -> dict:
@@ -159,11 +162,12 @@ def _run_esp32_test(d: dict) -> bool:
     out_path = Path(f"deploy/live/live-results-{env}-{mac_id}.json")
     print(f"  ==> live test [{device_name} / {ip}] -> {log_path}", flush=True)
 
-    with open(log_path, "w") as logf:
+    with open(log_path, "w", encoding="utf-8") as logf:
         ret = subprocess.run(
             [sys.executable, "deploy/live_suite.py", "--host", ip,
              "--out", str(out_path)],
-            stdout=logf, stderr=logf
+            stdout=logf, stderr=logf,
+            env={**os.environ, "PYTHONUTF8": "1"}
         )
     last_good = out_path.with_name(out_path.stem + "-last-good.json")
     if ret.returncode == 0:
@@ -176,42 +180,6 @@ def _run_esp32_test(d: dict) -> bool:
         print(f"  FAIL: live test [{device_name}] (see {log_path})", flush=True)
         return False
 
-
-def _merge_results(all_passed: bool) -> None:
-    """Merge per-device result files into deploy/live/live-results-all.json."""
-    import shutil
-    import time as _time
-    live_dir = Path("deploy/live")
-    entries = []
-    for d in select({}, default_test_true=True):
-        dtype   = d.get("type", "esp32")
-        env     = d.get("env", "pc")
-        mac_raw = d.get("mac", "").replace(":", "")
-        mac_id  = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
-        label   = d.get("device_name", env)
-        if dtype == "pc":
-            cur  = live_dir / "live-results-pc.json"
-            last = live_dir / "live-results-pc-last-good.json"
-        else:
-            cur  = live_dir / f"live-results-{env}-{mac_id}.json"
-            last = live_dir / f"live-results-{env}-{mac_id}-last-good.json"
-        for path, current in [(cur, True), (last, False)]:
-            if path.exists():
-                try:
-                    r = json.load(open(path))
-                    entries.append({"label": label, "current": current,
-                                    "type": dtype, "env": env, **r})
-                    break
-                except Exception:
-                    pass
-    all_path = live_dir / "live-results-all.json"
-    all_last = live_dir / "live-results-all-last-good.json"
-    merged = {"timestamp": _time.strftime("%Y-%m-%dT%H:%M:%S"), "devices": entries}
-    with open(all_path, "w") as f:
-        json.dump(merged, f, indent=2)
-    print(f"  wrote {all_path}", flush=True)
-    if all_passed:
-        shutil.copy2(all_path, all_last)
 
 
 def main():
@@ -241,18 +209,19 @@ def main():
 
     if pc_device:
         import shutil
-        log_path = Path("deploy/live/live-pc.log")
-        out_path = Path("deploy/live/live-results-pc.json")
+        plat = pc_platform()
+        log_path = Path(f"deploy/live/live-pc-{plat}.log")
+        out_path = Path(f"deploy/live/live-results-pc-{plat}.json")
         print(f"  ==> live test [PC / localhost] -> {log_path}", flush=True)
 
-        win = sys.platform == "win32"
-        binary = Path("deploy/build/pc/projectMM") if not win else Path("deploy/build/pc/projectMM.exe")
+        exe = "projectMM.exe" if plat == "windows" else "projectMM"
+        binary = Path(f"deploy/build/pc/{plat}/{exe}")
         if not binary.exists():
             print(f"  FAIL PC: {binary} not found — run deploy/build.py -target pc", flush=True)
             fail_count += 1
         else:
             binary_abs = binary.resolve()
-            cwd_pc = Path("deploy/build/pc")
+            cwd_pc = Path(f"deploy/build/pc/{plat}")
             cwd_pc.mkdir(parents=True, exist_ok=True)
             (cwd_pc / "state").mkdir(exist_ok=True)
             with open(log_path, "w") as logf:
@@ -263,7 +232,8 @@ def main():
             # PC live suite
             ret = subprocess.run(
                 [sys.executable, "deploy/live_suite.py", "--host", "localhost",
-                 "--out", str(out_path)]
+                 "--out", str(out_path)],
+                env={**os.environ, "PYTHONUTF8": "1"}
             )
 
             # Delete all transient modules from the PC server (test5 Art-Net broadcast)
@@ -321,7 +291,6 @@ def main():
                 else:
                     fail_count += 1
 
-    _merge_results(all_passed=(fail_count == 0))
     print(f"\n=== livetest.py: {pass_count} passed, {fail_count} failed ===", flush=True)
     return 1 if fail_count > 0 else 0
 

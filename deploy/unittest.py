@@ -18,6 +18,9 @@ import re
 import subprocess
 from pathlib import Path
 
+sys.path.insert(0, ".")
+from deploy._lib import pc_platform
+
 # Test complexity levels — used as inline badges in test-results.md.
 #   smoke       — verifies only that the code does not crash (lifecycle tests)
 #   format      — checks string/schema format; no behavior verified (trivial)
@@ -99,8 +102,8 @@ def _parse_scenario_log(log_path) -> list:
 def main():
     argparse.ArgumentParser(description="Run unit tests").parse_args()
 
-    win = sys.platform == "win32"
-    tests_bin = Path("deploy/build/pc/tests") / ("tests.exe" if win else "tests")
+    plat = pc_platform()
+    tests_bin = Path(f"deploy/build/pc/{plat}/tests") / ("tests.exe" if plat == "windows" else "tests")
     if not tests_bin.exists():
         print(f"ERROR: {tests_bin} not found — run deploy/build.py -target pc first",
               file=sys.stderr)
@@ -111,6 +114,13 @@ def main():
     print(f"==> unit tests -> {log}", file=sys.stderr)
 
     run_tee([str(tests_bin)], log)
+
+    # Strip blank lines produced by the doctest runner
+    raw = log.read_text(encoding="utf-8", errors="replace")
+    log.write_text(
+        "".join(line for line in raw.splitlines(keepends=True) if line.strip()),
+        encoding="utf-8"
+    )
 
     results_path = Path("deploy/test/test-results.json")
     if not results_path.exists():
@@ -231,7 +241,7 @@ def main():
 
     Path("docs/status").mkdir(parents=True, exist_ok=True)
     md = Path("docs/status/test-results.md")
-    md.write_text("\n".join(lines))
+    md.write_text("\n".join(lines), encoding="utf-8")
     print(f"    wrote {md} ({len(file_cases)} files, {total} cases)")
 
     print(file=sys.stderr)

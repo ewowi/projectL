@@ -13,9 +13,9 @@ Completes in under 60 s on a warm build. Used in CI and for local
 development iteration without hardware attached.
 
 Logs:
-  deploy/build/pc/build.log
+  deploy/build/pc/{platform}/build.log
   deploy/test/run-tests.log
-  deploy/live/live-pc.log
+  deploy/live/live-pc-{platform}.log
 """
 import sys
 

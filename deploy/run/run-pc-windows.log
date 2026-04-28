@@ -1,0 +1,23 @@
+projectMM hello [PC]
+[MemBoot] RAM: 524288KB total  524072KB free at start
+[MemBoot]   DriverLayer              setup +0.0KB = 524008.0KB (frag=97%, largest=524008.0KB)
+[MemBoot]     PreviewModule            setup +0.0KB = 524008.0KB (frag=97%, largest=524008.0KB)
+[MemBoot]     GridLayout               setup -1636.0KB = 522372.0KB (frag=97%, largest=522372.0KB)
+[MemLive]   DriverLayer              setup -6136.0KB = 517872.0KB (frag=98%, largest=517872.0KB)
+[MemBoot]   SystemStatus             setup +0.0KB = 517872.0KB (frag=98%, largest=517872.0KB)
+[MemLive]   SystemStatus             setup +0.0KB = 517872.0KB (frag=98%, largest=517872.0KB)
+[MemBoot]   FirmwareUpdate           setup +0.0KB = 517872.0KB (frag=98%, largest=517872.0KB)
+[MemLive]   FirmwareUpdate           setup +0.0KB = 517872.0KB (frag=98%, largest=517872.0KB)
+[MemBoot]   SystemStatus             setup +0.0KB = 517872.0KB (frag=98%, largest=517872.0KB)
+[MemLive]   SystemStatus             setup +0.0KB = 517872.0KB (frag=98%, largest=517872.0KB)
+[MemBoot]   EffectsLayer             setup -2456.0KB = 515416.0KB (frag=98%, largest=515416.0KB)
+[MemBoot]     DistortionWaves2DEffect  setup +0.0KB = 515416.0KB (frag=98%, largest=515416.0KB)
+[MemLive]   EffectsLayer             setup -2456.0KB = 515416.0KB (frag=98%, largest=515416.0KB)
+[MemBoot] ws.begin                         +0.0KB = 515416.0KB (frag=0%, largest=515416.0KB)
+[WsServer] listening on ws://0.0.0.0:81
+[MemBoot] server.begin                     -24.0KB = 515392.0KB (frag=0%, largest=515392.0KB)
+[HttpServer] listening on http://0.0.0.0:80
+[MemBoot] --------------------------------------------------
+[MemBoot] consumed: +8704.0KB  free now: 515368.0KB
+[MemBoot] PSRAM: not present
+[main] HTTP on http://localhost:80  WS on ws://localhost:81

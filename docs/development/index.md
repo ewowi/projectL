@@ -113,6 +113,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ### Runtime and infrastructure {#deferred-features}
 
+- **Effects animate slowly in preview/WebGL on PC-Windows (fine on PC-macOS).** The server FPS is high but the WebGL preview window shows the effect moving slowly. Observed on Windows only; macOS is unaffected. Possible causes to investigate: (a) `PreviewModule` WS push rate is throttled independently of server FPS — browser only receives frames at the push cadence; (b) effect uses frame-count rather than elapsed time, so visual speed is coupled to loop rate which differs between platforms; (c) browser `requestAnimationFrame` at 60 Hz cap causes a growing WS message queue that lags behind the server push rate; (d) `pal::millis()` / `pal::micros()` unit mismatch on Windows — effect passes microseconds where milliseconds are expected (or vice versa), running the animation 1000x too slow. Art-NET output not yet tested; issue may be preview-specific.
+  *When:* Windows is used as a primary development or demo platform. (From R7S3.)
+
 - **PhysMap index-width optimisation.** `PhysMap` uses `uint32_t` always (R5S2 Q1:A). On boards without PSRAM, `uint16_t` would halve the map's memory footprint (20 KB to 10 KB at 5000 LEDs). Requires a PAL-gated allocation or a template parameter.
   *When:* large installations on non-PSRAM boards make the 4-byte-per-LED cost visible in RAM budget.
 
@@ -315,6 +318,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Extract `StatefulModule` inline PAL calls to a `.cpp` file.** `runSetup()` and `runLoop()` are defined inline in `StatefulModule.h` and call `pal::micros()` and `pal::free_heap_bytes()`. Moving them to `StatefulModule.cpp` would remove the direct `pal/Pal.h` include from the header, making `StatefulModule.h`, `TypeRegistry.h`, `ProducerModule.h`, `ConsumerModule.h`, and `ModuleManager.h` all PAL-free. The `core_only` boundary check target would then verify all five. Identified and documented in [Release 6 Sprint 1](release-06.md#sprint-1).
   *When:* a sprint focuses on PAL boundary hardening or module system refactoring.
+
+- **Windows MemBoot/MemLive frag percentage accuracy.** On Windows, `free_heap_bytes()` and `max_alloc_bytes()` each do a separate `VirtualQueryEx` scan; background OS activity between the two scans causes `largNow != now`, so `frag` shows ~97% instead of 0%. Additionally, `largNow * 100u` overflows `uint32_t` at ~500 MB values in `StatefulModule.h` (module setup lines) and `Scheduler.cpp` (MemLive periodic/warning lines), producing a wrong frag% via the same overflow already fixed in `pal::memEvent()`. Fix: (a) apply the `(uint64_t)` cast to all remaining `largNow * 100u` sites, and (b) use the `s_freeHeapCache_()` pattern so `max_alloc_bytes()` returns the cached value from the most recent `free_heap_bytes()` call (no second scan). On embedded targets both functions hit the same `heap_caps` call so neither issue arises there.
+  *When:* Windows is used as a primary development platform and frag noise in MemBoot output becomes misleading. (From R7S3.)
 
 - **`GET /api/log` WebSocket streaming.** The ring buffer (R6S2, 256 entries) is accessible via REST but not pushed to the frontend. Streaming new entries over the existing WebSocket connection and rendering them in a frontend log panel would make runtime diagnostics visible without a serial monitor.
   *When:* serial-only diagnostics become friction for field debugging or demos. (From R6 backlog.)

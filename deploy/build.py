@@ -8,7 +8,7 @@ Usage: python3 deploy/build.py -target <target> [--help]
   -target esp32s3_n16r8   pio run --environment esp32s3_n16r8
 
 Outputs:
-  deploy/build/pc/build.log
+  deploy/build/pc/{platform}/build.log
   deploy/build/esp32/<target>/build.log
 
 ESP32: uses PlatformIO's bundled Python — no system Python / fatfs conflicts.
@@ -27,7 +27,7 @@ import subprocess
 from pathlib import Path
 
 sys.path.insert(0, ".")
-from deploy._lib import pio_paths
+from deploy._lib import pc_platform, pio_paths
 
 
 def run_tee(cmd, log_path, append=False, env=None):
@@ -44,12 +44,20 @@ def run_tee(cmd, log_path, append=False, env=None):
 
 
 def build_pc(log):
-    Path("deploy/build/pc").mkdir(parents=True, exist_ok=True)
+    plat = pc_platform()
+    build_dir = f"deploy/build/pc/{plat}"
+    Path(build_dir).mkdir(parents=True, exist_ok=True)
     print(f"==> build PC -> {log}", file=sys.stderr)
-    rc = run_tee(["cmake", "-B", "deploy/build/pc", "-DCMAKE_BUILD_TYPE=Release"], log)
+    configure_cmd = ["cmake", "-B", build_dir, "-DCMAKE_BUILD_TYPE=Release"]
+    # Ninja gives a single-config generator on Windows so the binary lands at
+    # deploy/build/pc/{plat}/projectMM.exe, not in a Release/ subdirectory
+    # produced by the default MSVC multi-config generator.
+    if plat == "windows":
+        configure_cmd += ["-G", "Ninja"]
+    rc = run_tee(configure_cmd, log)
     if rc != 0:
         return rc
-    rc = run_tee(["cmake", "--build", "deploy/build/pc"], log, append=True)
+    rc = run_tee(["cmake", "--build", build_dir, "--config", "Release"], log, append=True)
     if rc == 0:
         with open(log, "a") as f:
             f.write("    PASS: build pc\n")
@@ -130,7 +138,8 @@ def main():
     target = args.target
 
     if target == "pc":
-        return build_pc("deploy/build/pc/build.log")
+        plat = pc_platform()
+        return build_pc(f"deploy/build/pc/{plat}/build.log")
     else:
         paths = pio_paths()
         if not paths["pio"].exists():

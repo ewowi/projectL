@@ -24,8 +24,8 @@ Device selection (any field from devicelist.json):
 ESP32: prefers HTTP /api/system if ip present, else falls back to serial.
 PC:    starts build/pc/projectMM, hits /api/system, stops server.
 
-Log: deploy/run/run-<env>-MM-<last4>.log  (ESP32)
-     deploy/run/run-pc.log                (PC)
+Log: deploy/run/run-<env>-MM-<last4>.log      (ESP32)
+     deploy/run/run-pc-{platform}.log       (PC)
 """
 import sys
 
@@ -40,7 +40,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 sys.path.insert(0, ".")
-from deploy._lib import parse_filters, select
+from deploy._lib import parse_filters, pc_platform, select
 
 
 def main():
@@ -75,22 +75,23 @@ def main():
 
         # ── PC ────────────────────────────────────────────────────────────────
         if dtype == "pc":
-            log_path = Path("deploy/run/run-pc.log")
+            plat = pc_platform()
+            log_path = Path(f"deploy/run/run-pc-{plat}.log")
             print(f"  ==> run [PC / localhost] -> {log_path}", flush=True)
-            win = sys.platform == "win32"
-            binary = Path("deploy/build/pc/projectMM") if not win else Path("deploy/build/pc/projectMM.exe")
+            exe = "projectMM.exe" if plat == "windows" else "projectMM"
+            binary = Path(f"deploy/build/pc/{plat}/{exe}")
             if not binary.exists():
                 print(f"  FAIL PC: {binary} not found", flush=True)
                 fail_count += 1
                 continue
 
             binary_abs = binary.resolve()
-            cwd_pc = Path("deploy/build/pc")
+            cwd_pc = Path(f"deploy/build/pc/{plat}")
             cwd_pc.mkdir(parents=True, exist_ok=True)
             (cwd_pc / "state").mkdir(exist_ok=True)
 
             # Kill any leftover instance before starting a fresh one.
-            if sys.platform == "win32":
+            if plat == "windows":
                 subprocess.run(["taskkill", "/F", "/IM", "projectMM.exe"],
                                capture_output=True)
             else:

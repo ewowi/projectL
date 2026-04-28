@@ -86,6 +86,15 @@ add_executable(projectMM
     src/modules/ModuleRegistrations.cpp
 )
 target_link_libraries(projectMM PRIVATE core httplib)
+if(WIN32)
+  target_link_libraries(projectMM PRIVATE ws2_32)
+  if(NOT MSVC)
+    # Statically link C++ runtime + Clang/MinGW support libs (libc++, libunwind)
+    # so the exe runs without llvm-mingw DLLs on the target machine.
+    # MSVC runtime is always present on Windows 10+ via VC redist — no /MT needed.
+    target_link_options(projectMM PRIVATE -static)
+  endif()
+endif()
 add_dependencies(projectMM frontend_bundle)
 string(TIMESTAMP BUILD_DATE "%Y-%m-%d" UTC)
 string(TIMESTAMP BUILD_TIME "%H:%M:%S" UTC)

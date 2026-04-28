@@ -56,11 +56,11 @@ jobs:
         run: |
           echo "## PC Build" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          { cat deploy/build/pc/build.log 2>/dev/null || echo "(build log not available)"; } >> $GITHUB_STEP_SUMMARY
+          { cat deploy/build/pc/macos/build.log 2>/dev/null || echo "(build log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "## PC Live Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
-          { cat deploy/live/live-pc.log 2>/dev/null || echo "(live test log not available)"; } >> $GITHUB_STEP_SUMMARY
+          { cat deploy/live/live-pc-macos.log 2>/dev/null || echo "(live test log not available)"; } >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "## Unit Tests" >> $GITHUB_STEP_SUMMARY
           echo '```' >> $GITHUB_STEP_SUMMARY
@@ -80,7 +80,38 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: projectMM-pc-${{ github.ref_name }}
-          path: deploy/build/pc/projectMM
+          path: deploy/build/pc/macos/projectMM
+
+  build-pc-windows:
+    name: PC (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Build
+        run: uv run deploy/build.py -target pc
+
+      - name: Unit tests
+        run: uv run deploy/unittest.py
+
+      - name: Log summary
+        if: always()
+        shell: pwsh
+        run: |
+          echo "## PC Windows Build" >> $env:GITHUB_STEP_SUMMARY
+          echo '```' >> $env:GITHUB_STEP_SUMMARY
+          if (Test-Path deploy/build/pc/windows/build.log) { Get-Content deploy/build/pc/windows/build.log >> $env:GITHUB_STEP_SUMMARY } else { echo "(build log not available)" >> $env:GITHUB_STEP_SUMMARY }
+          echo '```' >> $env:GITHUB_STEP_SUMMARY
+
+      # Upload the Windows executable as a named artifact on release branches.
+      - name: Upload Windows executable (release)
+        if: contains(github.ref_name, 'release') || contains(github.ref_name, 'Release')
+        uses: actions/upload-artifact@v4
+        with:
+          name: projectMM-pc-windows-${{ github.ref_name }}
+          path: deploy/build/pc/windows/projectMM.exe
 
   build-esp32:
     name: ESP32

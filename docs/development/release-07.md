@@ -161,8 +161,8 @@
 |-------|-------------|-------------|
 | `projectMM-esp32dev.bin` | `.pio/build/esp32dev/firmware.bin` | `esp32dev` |
 | `projectMM-esp32s3_n16r8.bin` | `.pio/build/esp32s3_n16r8/firmware.bin` | `esp32s3_n16r8` |
-| `projectMM-pc-macos.tar.gz` | `deploy/build/pc/projectMM` | `PC` (macOS CI runner) |
-| `projectMM-pc-windows.exe` | `deploy/build/pc/projectMM.exe` | `PC` (Windows, Sprint 3) |
+| `projectMM-pc-macos.tar.gz` | `deploy/build/pc/macos/projectMM` | `PC` (macOS CI runner) |
+| `projectMM-pc-windows.zip` | `deploy/build/pc/windows/projectMM.exe` | `PC` (Windows, Sprint 3) |
 
 ### Scope (confirmed)
 
@@ -223,15 +223,86 @@
 
 ## Sprint 3 — Windows Build {#sprint-3}
 
-> **Scope:** projectMM builds and runs as a native Windows binary (CMake + MSVC or MinGW). CI job produces a `.zip` release artifact, and the release workflow (Sprint 2) gains a `build-pc-windows` job.
+> **Scope:** projectMM builds and runs as a native Windows binary (CMake + Clang/Ninja via llvm-mingw). CI job produces a `.zip` release artifact, and both `release.yml` and `nightly.yml` gain a `build-pc-windows` job. macOS build is unaffected.
 
 **Deferred from:** Release 5 original scope.
 
 ### Planned scope
 
 - `#ifdef _WIN32` guards in `WsServer.h` and `Pal.h` (Winsock2 instead of POSIX sockets).
-- `ws2_32` link in `CMakeLists.txt`.
-- GitHub Actions CI job on `windows-latest`; adds `projectMM-pc-windows.exe` to the release asset list from Sprint 2.
+- `ws2_32` link in `CMakeLists.txt` and `tests/CMakeLists.txt`.
+- GitHub Actions CI job on `windows-latest` (build + unit tests); adds `projectMM-pc-windows.zip` to release and nightly artifact lists.
+- `deploy/build.py`: `-G Ninja` on Windows (single-config generator, binary at predictable path).
+
+**Additional work discovered during implementation:**
+
+- `src/pal/MemoryStats.h`: Windows branch using `GetDiskFreeSpaceExA` (no `sys/statvfs.h`).
+- `tests/ws_test_client.h`: full rewrite with `_wstc*` socket shims for Winsock2 compatibility.
+- `tests/test_module_manager.cpp`, `tests/test_reorder.cpp`: fix hardcoded `/tmp/` paths to relative paths (no `/tmp/` on Windows).
+- `deploy/unittest.py`: add `encoding='utf-8'` to markdown write (Windows default codec lacks emoji support); add blank-line stripping from `run-tests.log` output.
+- `deploy/_lib.py`: add `pc_platform()` helper (`"windows"` / `"macos"` / `"linux"`).
+- All deploy scripts (`build.py`, `run.py`, `livetest.py`, `summarise.py`, `unittest.py`): paths updated from `deploy/build/pc/` to `deploy/build/pc/{platform}/` and logs from `*-pc.log` to `*-pc-{platform}.log`.
+- **Socket code sharing:** `src/pal/PcSocketShims.h` created as a shared header with unified `_ws*` shim functions (open, close, accept, connect, recv, send, wait). `src/pal/PcSockets.h` merged in and deleted. `WsServer.h` and `ws_test_client.h` both include `PcSocketShims.h`; `ws_test_client.h` no longer has its own `_wstc*` duplicates.
+- **Windows MemBoot/MemLive:** `pal::free_heap_bytes()` on Windows implemented via `VirtualQueryEx` (walks committed private virtual memory regions; "free" = 512 MB ceiling minus committed). `pal::total_heap_kb()` returns the matching ceiling. `pal::s_freeHeapCache_()` caches the last scan so `max_alloc_bytes()` avoids a second scan in the same tick. `MemBoot` and `MemLive` lines now appear in the Windows server log with correct per-module deltas.
+- **Output file improvements:** `live-results-pc.json` renamed to `live-results-pc-{platform}.json`; `live-results-all.json` dropped entirely. `docs/status/live-results.md` split into per-env files (`live-results-pc-windows.md`, `live-results-esp32dev.md`, `live-results-esp32s3_n16r8.md`). `livetest_out.txt` deleted. `deploy/summarise.py` rewritten to read per-device JSON files directly.
+- **`docs/developer-guide/deploy.md`:** fully updated for Windows (toolchain requirements, Ninja, llvm-mingw, `uv run` throughout, per-platform binary paths, CI table with Windows row, log file table).
+
+### Definition of Done
+
+- [x] `src/core/WsServer.h`: Winsock2 shims replace POSIX socket calls under `#ifdef _WIN32`.
+- [x] `src/pal/Pal.h`: UDP functions (`udp_bind`, `udp_recv`, `udp_send`, `udp_broadcast`) compile on Windows.
+- [x] `src/pal/MemoryStats.h`: Windows branch provides `getMemoryStats()` via `GetDiskFreeSpaceExA`.
+- [x] `CMakeLists.txt` + `tests/CMakeLists.txt`: `ws2_32` linked on Windows.
+- [x] `tests/ws_test_client.h`: cross-platform socket shims; test helper compiles on Windows.
+- [x] `deploy/build.py`: Ninja generator selected on Windows; binary at `deploy/build/pc/windows/projectMM.exe`.
+- [x] All 375 unit tests pass on Windows (Clang 18 + llvm-mingw-ucrt + Ninja).
+- [x] `ci.yml`: `build-pc-windows` job (build + unit tests).
+- [x] `release.yml` + `nightly.yml`: `build-pc-windows` job; `.zip` artifact included.
+- [x] Deploy scripts use `deploy/build/pc/{platform}/` paths; macOS logs remain `*-pc-macos.log`.
+- [x] All 13 live test groups pass on Windows (`all_pc.py: 4 passed, 0 failed`).
+- [x] `src/pal/PcSocketShims.h`: unified socket shim header; `PcSockets.h` merged in and deleted; `WsServer.h` and `ws_test_client.h` both include `PcSocketShims.h`.
+- [x] `pal::free_heap_bytes()` on Windows via `VirtualQueryEx`; `MemBoot`/`MemLive` lines appear in Windows server log with correct per-module deltas.
+- [x] Live result files split per platform (`live-results-pc-{platform}.json`); per-env `docs/status/live-results-*.md` files generated; `live-results-all.json` dropped.
+- [x] `docs/developer-guide/deploy.md` updated: Windows toolchain requirements, `uv run` throughout, per-platform paths, CI table with Windows row.
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests (Windows) | 375 / 375 passed |
+| Test assertions (Windows) | 1807 / 1807 passed |
+| Live test groups (Windows) | 13 / 13 passed (133 assertions) |
+| `all_pc.py` result | 4 / 4 steps passed |
+| Toolchain | Clang 18.1.8 + llvm-mingw-20240619-ucrt-x86_64 + Ninja |
+| Build target | `projectMM.exe` (Windows x86-64) |
+| Files changed | 50 source, deploy, docs, and CI files |
+| macOS tests (unaffected) | unchanged (375 pass in CI) |
+| Windows MemBoot | Correct per-module deltas via VirtualQueryEx (frag% display deferred — see backlog) |
+| Socket shim files | `PcSocketShims.h` unified; `PcSockets.h` deleted |
+
+### Retrospective
+
+**What went well:**
+- The socket shim pattern (`_ws*` unified in `PcSocketShims.h`) kept platform branches out of class bodies and eliminated the duplicate `_wstc*` block that had grown alongside the original `_ws*` set.
+- `pc_platform()` in `_lib.py` gives a single source of truth for the three-way platform string; all deploy scripts and CI reference it.
+- UDP broadcast loopback (Art-Net test5) works on Windows without any changes.
+- `VirtualQueryEx` gives realistic, per-module heap deltas in `MemBoot` — the approach is correct even though the frag% display has a pending fix.
+- Splitting `live-results-all.json` into per-platform files and `live-results.md` into per-env files removes the aggregation step and makes each device's results self-contained.
+
+**What was tricky:**
+- `sys/statvfs.h` (MemoryStats.h) and `arpa/inet.h` (ws_test_client.h) are not available on Windows and required additional platform guards not in the original scope.
+- `/tmp/` hardcoded in several test files causes silent failures on Windows (file not written, module not loaded, `findById` returns nullptr). Fixed by switching to relative paths.
+- `std::filesystem::path::write_text` on Windows uses the system default encoding (cp1252) which cannot encode emoji (`✅`) used in `test-results.md`. Fixed by passing `encoding='utf-8'`.
+- The `build/pc/` flat layout conflated macOS and Windows artifacts. Restructured to `build/pc/{platform}/` in the same sprint.
+- **Latent dangling-pointer bug exposed by Windows:** `DriverLayer` stores raw `EffectsLayer*` pointers in `sources_[]`. When `delete_all_modules()` freed an `EffectsLayer`, `driver1` retained a stale pointer and crashed on the next `loop()` tick. macOS tolerated the dangling access; Windows terminated the process. Fixed by adding `Module::onInputRemoved(Module*)`.
+- **Windows heap measurement:** `HeapWalk` (Win32 default heap) and `GlobalMemoryStatusEx` (system-wide RAM) were tried and rejected before settling on `VirtualQueryEx`. HeapWalk walks the wrong heap (Win32 vs UCRT malloc), giving ~20 KB values that triggered `check_alloc()` denial and crashed the server. GlobalMemoryStatusEx returns 4 GB+ with no per-allocation granularity.
+- **frag% overflow:** `largNow * 100u` overflows `uint32_t` at ~500 MB values. Fixed in `pal::memEvent()` with a `(uint64_t)` cast; the same overflow exists in `StatefulModule.h` and `Scheduler.cpp` and is deferred to the backlog (see index.md).
+
+**Seeds for future sprints:**
+- Linux PC build is CI-tested only on macOS. A `ubuntu-latest` CI leg would close the triangle (low effort: same `uv run deploy/build.py -target pc` command, `linux` slug already in `pc_platform()`).
+- The timing-sensitive test `Scheduler timing accumulator tracks SpinModule within 5%` occasionally flakes under heavy CI load on Windows (passes in isolation). Consider widening epsilon or moving to a dedicated timing fixture.
+- Windows MemBoot frag% accuracy: apply the `(uint64_t)` overflow fix to `StatefulModule.h` and `Scheduler.cpp`, and fix call order (max_alloc before free_heap in Scheduler). Tracked in the backlog.
+- Effects animate slowly in the WebGL preview on Windows but not on macOS. Root cause not yet identified (push-rate throttle, time-unit mismatch, or browser queue lag). Tracked in the backlog.
 
 ---
 

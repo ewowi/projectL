@@ -81,6 +81,11 @@ class Module {
   // Empty string means no specific restriction.
   virtual const char* allowedChildCategories() const { return ""; }
 
+  // Called by ModuleManager when module `m` is about to be freed.
+  // Override to clear any raw pointer that references `m` (e.g. sources_[] in DriverLayer).
+  // Default: no-op.
+  virtual void onInputRemoved(Module* /*m*/) {}
+
   // Core affinity hint for FreeRTOS dispatch on dual-core ESP32.
   // 0 = Net/WiFi core (compute-heavy effects and blending).
   // 1 = App core (timing-sensitive output drivers, default).

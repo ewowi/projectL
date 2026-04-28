@@ -22,13 +22,35 @@ jobs:
 
       - name: Package binary
         run: |
-          cp deploy/build/pc/projectMM projectMM-pc-macos
+          cp deploy/build/pc/macos/projectMM projectMM-pc-macos
           tar czf projectMM-pc-macos.tar.gz projectMM-pc-macos
 
       - uses: actions/upload-artifact@v4
         with:
           name: pc-binary
           path: projectMM-pc-macos.tar.gz
+
+  build-pc-windows:
+    name: Build PC (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Build
+        run: uv run deploy/build.py -target pc
+
+      - name: Package binary
+        shell: pwsh
+        run: |
+          Copy-Item deploy/build/pc/windows/projectMM.exe projectMM-pc-windows.exe
+          Compress-Archive -Path projectMM-pc-windows.exe -DestinationPath projectMM-pc-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-windows-binary
+          path: projectMM-pc-windows.zip
 
   build-esp32dev:
     name: Build esp32dev
@@ -94,7 +116,7 @@ jobs:
 
   publish-nightly:
     name: Publish nightly pre-release
-    needs: [build-pc, build-esp32dev, build-esp32s3]
+    needs: [build-pc, build-pc-windows, build-esp32dev, build-esp32s3]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -104,6 +126,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: pc-binary
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: pc-windows-binary
 
       - uses: actions/download-artifact@v4
         with:
@@ -125,5 +151,6 @@ jobs:
             --title "Nightly ($DATE)" \
             --notes "Automated nightly build from $(git rev-parse --short HEAD) on $DATE. Not for production use." \
             projectMM-pc-macos.tar.gz \
+            projectMM-pc-windows.zip \
             projectMM-esp32dev.bin \
             projectMM-esp32s3_n16r8.bin

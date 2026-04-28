@@ -50,14 +50,22 @@
   #include <freertos/semphr.h>
   #include <freertos/task.h>
 #else
-  #include <arpa/inet.h>
-  #include <fcntl.h>
-  #include <netinet/in.h>
-  #include <sys/socket.h>
-  #include <unistd.h>
-
   #include <chrono>
   #include <filesystem>
+
+  #ifdef _WIN32
+    #ifndef WIN32_LEAN_AND_MEAN
+      #define WIN32_LEAN_AND_MEAN
+    #endif
+    #include <winsock2.h>
+    #include <ws2tcpip.h>
+  #else
+    #include <arpa/inet.h>
+    #include <fcntl.h>
+    #include <netinet/in.h>
+    #include <sys/socket.h>
+    #include <unistd.h>
+  #endif
 
   #if defined(__APPLE__)
     #include <malloc/malloc.h>
@@ -171,9 +179,18 @@ inline float total_heap_kb() {
 #elif defined(__linux__)
   struct mallinfo2 mi = mallinfo2();
   return mi.arena / 1024.0f;
+#elif defined(_WIN32)
+  return 512.0f * 1024.0f;  // matches kCeiling in free_heap_bytes()
 #else
   return 0.0f;
 #endif
+}
+
+// Cache for the Windows VirtualQueryEx result so that max_alloc_bytes() called
+// immediately after free_heap_bytes() returns the same value (no second scan).
+inline uint32_t& s_freeHeapCache_() {
+  static uint32_t v = 0;
+  return v;
 }
 
 inline uint32_t free_heap_bytes() {
@@ -186,6 +203,24 @@ inline uint32_t free_heap_bytes() {
 #elif defined(__linux__)
   struct mallinfo2 mi = mallinfo2();
   return (uint32_t)mi.fordblks;
+#elif defined(_WIN32)
+  // Walk committed private virtual memory regions to measure how much the process
+  // has allocated from the OS. "Free" = kCeiling - committed; this decreases as
+  // the process allocates more memory and gives accurate per-module deltas for
+  // MemBoot logging. kCeiling is a soft limit for display purposes.
+  // The Win32 default heap (GetProcessHeap) is separate from the UCRT malloc heap
+  // so HeapWalk gives misleadingly small values — VirtualQueryEx is more reliable.
+  static const uint64_t kCeiling = 512ULL * 1024 * 1024;  // 512 MB
+  MEMORY_BASIC_INFORMATION mbi;
+  uint64_t committed = 0;
+  LPVOID addr = nullptr;
+  while (VirtualQueryEx(GetCurrentProcess(), addr, &mbi, sizeof(mbi)) == sizeof(mbi)) {
+    if (mbi.State == MEM_COMMIT && mbi.Type == MEM_PRIVATE) committed += mbi.RegionSize;
+    addr = (LPVOID)((ULONG_PTR)addr + mbi.RegionSize);
+  }
+  uint32_t result = (uint32_t)(committed < kCeiling ? kCeiling - committed : 0u);
+  s_freeHeapCache_() = result;
+  return result;
 #else
   return 0u;
 #endif
@@ -194,9 +229,12 @@ inline uint32_t free_heap_bytes() {
 inline uint32_t max_alloc_bytes() {
 #if defined(ARDUINO) || defined(IDF_VER)
   return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
+#elif defined(_WIN32)
+  // Return the cached value from the most recent free_heap_bytes() call so that
+  // frag = (now - largNow) / now stays 0% when both are measured in the same tick.
+  return s_freeHeapCache_() ? s_freeHeapCache_() : free_heap_bytes();
 #elif defined(__APPLE__) || defined(__linux__)
-  // No direct equivalent on PC; return free bytes as an approximation.
-  return free_heap_bytes();
+  return free_heap_bytes();  // approximation: largest ≈ total free on PC
 #else
   return 0u;
 #endif
@@ -302,7 +340,7 @@ inline void memEvent(const char* label) {
   static int32_t lastPsramFree = -1;
   if (lastFree < 0) lastFree = (int32_t)now;
   uint32_t largNow = max_alloc_bytes();
-  uint32_t fragNow = now > 0 ? 100u - largNow * 100u / now : 0u;
+  uint32_t fragNow = now > 0 ? (uint32_t)(100u - (uint64_t)largNow * 100u / now) : 0u;
   printf("[MemBoot] %-32s %+.1fKB = %.1fKB (frag=%u%%, largest=%.1fKB)", label, ((int32_t)now - lastFree) / 1024.0f, now / 1024.0f, fragNow, largNow / 1024.0f);
   lastFree = (int32_t)now;
   uint32_t psramNow = free_psram_bytes();
@@ -761,37 +799,63 @@ inline bool udp_send(const char*, uint16_t, const char*, size_t) { return false;
 
 #else  // PC / Raspberry Pi — POSIX sockets
 
+// Open a UDP socket and return an int handle; returns -1 on failure.
+// On Windows SOCKET is UINT_PTR — cast to int is safe for small fd values,
+// and INVALID_SOCKET casts to -1 on both 32- and 64-bit Windows.
 inline int udp_bind(uint16_t port) {
+#ifdef _WIN32
+  SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
+  if (raw == INVALID_SOCKET) return -1;
+  int fd = (int)raw;
+#else
   int fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (fd < 0) return -1;
+#endif
   int yes = 1;
-  setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
+  setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&yes), sizeof(yes));
   #ifdef SO_REUSEPORT
-  setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &yes, sizeof(yes));
+  setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, reinterpret_cast<const char*>(&yes), sizeof(yes));
   #endif
-  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&yes), sizeof(yes));
   struct sockaddr_in addr = {};
   addr.sin_family = AF_INET;
   addr.sin_port = htons(port);
   addr.sin_addr.s_addr = INADDR_ANY;
   if (bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0) {
+#ifdef _WIN32
+    closesocket((SOCKET)fd);
+#else
     close(fd);
+#endif
     return -1;
   }
+#ifdef _WIN32
+  u_long mode = 1;
+  ioctlsocket((SOCKET)fd, FIONBIO, &mode);
+#else
   int flags = fcntl(fd, F_GETFL, 0);
   fcntl(fd, F_SETFL, flags | O_NONBLOCK);
+#endif
   return fd;
 }
 
 inline void udp_close(int fd) {
+#ifdef _WIN32
+  if (fd >= 0) closesocket((SOCKET)fd);
+#else
   if (fd >= 0) close(fd);
+#endif
 }
 
 inline int udp_recv(int fd, char* buf, size_t len, char* from_ip, size_t ip_len) {
   if (fd < 0 || len == 0) return 0;
   struct sockaddr_in from = {};
   socklen_t from_len = sizeof(from);
-  ssize_t n = recvfrom(fd, buf, len - 1, 0, (struct sockaddr*)&from, &from_len);
+#ifdef _WIN32
+  int n = ::recvfrom((SOCKET)fd, buf, (int)(len - 1), 0, (struct sockaddr*)&from, &from_len);
+#else
+  int n = (int)recvfrom(fd, buf, len - 1, 0, (struct sockaddr*)&from, &from_len);
+#endif
   if (n <= 0) return 0;
   buf[n] = '\0';
   if (from_ip && ip_len > 0) {
@@ -799,35 +863,59 @@ inline int udp_recv(int fd, char* buf, size_t len, char* from_ip, size_t ip_len)
     strncpy(from_ip, ip, ip_len - 1);
     from_ip[ip_len - 1] = '\0';
   }
-  return (int)n;
+  return n;
 }
 
 inline bool udp_broadcast(uint16_t port, const char* buf, size_t len) {
+#ifdef _WIN32
+  SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
+  if (raw == INVALID_SOCKET) return false;
+  int fd = (int)raw;
+#else
   int fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (fd < 0) return false;
+#endif
   int yes = 1;
-  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&yes), sizeof(yes));
   struct sockaddr_in addr = {};
   addr.sin_family = AF_INET;
   addr.sin_port = htons(port);
   addr.sin_addr.s_addr = inet_addr("255.255.255.255");
-  ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
+#ifdef _WIN32
+  int sent = ::sendto((SOCKET)fd, buf, (int)len, 0, (struct sockaddr*)&addr, sizeof(addr));
+  closesocket((SOCKET)fd);
+  return sent == (int)len;
+#else
+  int sent = (int)sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
   close(fd);
-  return sent == (ssize_t)len;
+  return sent == (int)len;
+#endif
 }
 
 inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len) {
+#ifdef _WIN32
+  SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
+  if (raw == INVALID_SOCKET) return false;
+  int fd = (int)raw;
+#else
   int fd = socket(AF_INET, SOCK_DGRAM, 0);
   if (fd < 0) return false;
+#endif
   int yes = 1;
-  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&yes), sizeof(yes));
   struct sockaddr_in addr = {};
   addr.sin_family = AF_INET;
   addr.sin_port = htons(port);
   addr.sin_addr.s_addr = inet_addr(ip);
-  ssize_t sent = sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
+#ifdef _WIN32
+  int sent = ::sendto((SOCKET)fd, buf, (int)len, 0, (struct sockaddr*)&addr, sizeof(addr));
+  closesocket((SOCKET)fd);
+  return sent == (int)len;
+#else
+  int sent = (int)sendto(fd, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
   close(fd);
-  return sent == (ssize_t)len;
+  return sent == (int)len;
+#endif
 }
 
 #endif  // UDP platform switch

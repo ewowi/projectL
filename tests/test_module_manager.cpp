@@ -504,7 +504,7 @@ TEST_CASE("ModuleManager - auto-creates default pipeline when no modules exist")
 }
 
 TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist") {
-  static const char* kCfg = "/tmp/mm_test_has_pipeline.json";
+  static const char* kCfg = "mm_test_has_pipeline.json";
   {
     std::ofstream f(kCfg);
     f << R"([{"id":"d1","type":"DriverLayer"},{"id":"e1","type":"EffectsLayer"}])";
@@ -529,7 +529,7 @@ TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+Effect
 TEST_CASE("replaceModule - leaf effect child changes type, preserves id") {
   // Config: EffectsLayer "p1" with SineEffectModule child "s1".
   // parent_id makes s1 a hierarchical child so replaceModule re-wires it correctly.
-  static const char* kCfg = "/tmp/mm_test_replace1.json";
+  static const char* kCfg = "mm_test_replace1.json";
   {
     std::ofstream f(kCfg);
     f << R"([
@@ -566,7 +566,7 @@ TEST_CASE("replaceModule - layout child triggers DriverLayer remap") {
   // GridLayout must be a child of DriverLayer (not EffectsLayer) so that
   // replacing it calls DriverLayer::onChildrenReady() and rebuilds the PhysMap.
   // heapSize = physMap_.physCount() * sizeof(RGB) — changes from 16*3=48 to 60*3=180.
-  static const char* kCfg = "/tmp/mm_test_replace2.json";
+  static const char* kCfg = "mm_test_replace2.json";
   {
     std::ofstream f(kCfg);
     f << R"([
@@ -607,7 +607,7 @@ TEST_CASE("replaceModule - parent with children re-wires children to new instanc
   // Replace EffectsLayer "p1" with a fresh EffectsLayer. s1 has parent_id:"p1"
   // so it is a hierarchical child; replaceModule must re-wire it to the new instance
   // before deleting the old one. A dangling layer_ pointer would crash loop().
-  static const char* kCfg = "/tmp/mm_test_replace3.json";
+  static const char* kCfg = "mm_test_replace3.json";
   {
     std::ofstream f(kCfg);
     f << R"([

@@ -1,0 +1,327 @@
+projectMM hello [PC]
+[WsServer] listening on ws://0.0.0.0:81
+[HttpServer] listening on http://0.0.0.0:80
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 31x16x31
+HEALTH module=PreviewModule tick=1 31x16x31 valid=1 checksum=4710
+HEALTH module=PreviewModule tick=1 31x16x31 valid=1 checksum=4710
+HEALTH module=XmasTreeLayout height=16 strings=4 ledsPerString=50 total=200
+HEALTH module=SystemStatus fps=13205.9 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=436 temp=0.0
+HEALTH module=FirmwareUpdate status=idle pct=0
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=DeviceDiscovery devices=0 port=23452
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=13205.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=183 temp=0.0
+HEALTH module=RipplesEffect speed=75 interval=128 checksum=368189
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms XmasTreeLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.10ms(own=0.00ms) RipplesEffect=0.10ms total=0.13ms [idle]=0.00ms fps=7808
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.03ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms XmasTreeLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.12ms(own=0.00ms) RipplesEffect=0.12ms total=0.15ms [idle]=0.00ms fps=6464
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms XmasTreeLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.09ms(own=0.00ms) RipplesEffect=0.09ms total=0.11ms [idle]=0.00ms fps=8696
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms XmasTreeLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.12ms(own=0.00ms) RipplesEffect=0.12ms total=0.14ms [idle]=0.00ms fps=6881
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[WsServer] client connected fd=340
+HEALTH module=PreviewModule tick=78588 31x16x31 valid=1 checksum=4899
+HEALTH module=PreviewModule tick=78588 31x16x31 valid=1 checksum=4899
+HEALTH module=XmasTreeLayout height=16 strings=4 ledsPerString=50 total=200
+HEALTH module=SystemStatus fps=8025.4 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=9 temp=0.0
+HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=8025.5 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=8 temp=0.0
+HEALTH module=RipplesEffect speed=75 interval=128 checksum=369550
+TIMING DriverLayer=0.03ms(own=0.00ms) PreviewModule=0.02ms PreviewModule=0.01ms XmasTreeLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.15ms(own=0.00ms) RipplesEffect=0.15ms total=0.19ms [idle]=0.00ms fps=5222
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms XmasTreeLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.11ms(own=0.00ms) RipplesEffect=0.11ms total=0.14ms [idle]=0.00ms fps=6861
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+HEALTH module=PreviewModule tick=146516 31x16x31 valid=1 checksum=8988
+HEALTH module=PreviewModule tick=146516 31x16x31 valid=1 checksum=8988
+HEALTH module=XmasTreeLayout height=16 strings=4 ledsPerString=50 total=200
+HEALTH module=SystemStatus fps=7423.9 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=19 temp=0.0
+HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=7424.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=19 temp=0.0
+HEALTH module=RipplesEffect speed=75 interval=128 checksum=367957
+TIMING DriverLayer=0.03ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.14ms(own=0.00ms) RipplesEffect=0.14ms total=0.18ms [idle]=0.00ms fps=5554
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.06ms total=0.09ms [idle]=0.00ms fps=11222
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=40621
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+HEALTH module=PreviewModule tick=321588 31x16x31 valid=1 checksum=9551
+HEALTH module=PreviewModule tick=321588 31x16x31 valid=1 checksum=9551
+HEALTH module=SystemStatus fps=41909.6 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=29 temp=0.0
+HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=41909.3 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=29 temp=0.0
+HEALTH module=DriverLayer phys_kb=0 psram=0 sources=0 31x16x31
+HEALTH module=PreviewModule tick=756222 31x16x31 valid=1 checksum=0
+HEALTH module=PreviewModule tick=756222 31x16x31 valid=1 checksum=0
+HEALTH module=SystemStatus fps=45470.1 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=39 temp=0.0
+HEALTH module=FirmwareUpdate status=idle pct=0
+HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
+HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=45464.2 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=39 temp=0.0
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=0.00ms fps=53195
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.03ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.03ms [idle]=0.00ms fps=29101
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.06ms [idle]=0.00ms fps=17398
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+HEALTH module=DriverLayer phys_kb=4 psram=0 sources=0 10x32x5
+HEALTH module=PreviewModule tick=1179698 10x32x5 valid=1 checksum=0
+HEALTH module=PreviewModule tick=1179698 10x32x5 valid=1 checksum=0
+HEALTH module=GridLayout width=10 height=32 depth=5 serpentine=0
+HEALTH module=SystemStatus fps=17397.2 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=49 temp=0.0
+HEALTH module=DeviceDiscovery devices=1 port=23452
+HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
+HEALTH module=WifiAp ap=no WiFi pwr=0.0
+HEALTH module=SystemStatus fps=17397.7 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=49 temp=0.0
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.03ms [idle]=0.00ms fps=37828
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=0.00ms fps=53329
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=107810
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.00ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=139175
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.00ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=0.00ms fps=190693
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.00ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.00ms [idle]=0.00ms fps=239646
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.00ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.01ms total=0.00ms [idle]=0.00ms fps=183026
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.00ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.02ms [idle]=0.00ms fps=57939
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.02ms [idle]=0.00ms fps=41445
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.04ms [idle]=0.00ms fps=24342
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.03ms [idle]=0.00ms fps=32710
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.04ms [idle]=0.00ms fps=26367
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.01ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.03ms [idle]=0.00ms fps=33033
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.02ms [idle]=0.00ms fps=42070
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=60007
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=77283
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.02ms(own=0.00ms) SineEffect=0.05ms total=0.03ms [idle]=0.00ms fps=28037
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.05ms(own=0.00ms) SineEffect=0.05ms total=0.07ms [idle]=0.00ms fps=14350
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.05ms(own=0.00ms) SineEffect=0.05ms DriverLayer=0.15ms(own=0.01ms) ArtNetOutModule=1.15ms total=0.22ms [idle]=0.00ms fps=4425
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.05ms(own=0.00ms) SineEffect=0.05ms DriverLayer=1.05ms(own=0.01ms) ArtNetOutModule=1.04ms total=1.13ms [idle]=0.02ms fps=873
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.06ms(own=0.00ms) SineEffect=0.06ms DriverLayer=1.36ms(own=0.01ms) ArtNetOutModule=1.35ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms total=1.46ms [idle]=0.02ms fps=677
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.03ms(own=0.02ms) PreviewModule=0.00ms PreviewModule=0.01ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.16ms(own=0.00ms) SineEffect=0.15ms DriverLayer=1.82ms(own=0.01ms) ArtNetOutModule=1.82ms EffectsLayer=0.02ms(own=0.00ms) ArtNetInModule=0.01ms total=2.03ms [idle]=0.00ms fps=492
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.04ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.05ms(own=0.00ms) SineEffect=0.05ms DriverLayer=1.43ms(own=0.01ms) ArtNetOutModule=1.42ms EffectsLayer=0.03ms(own=0.00ms) ArtNetInModule=0.03ms DriverLayer=0.02ms total=1.57ms [idle]=0.01ms fps=631
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.02ms(own=0.02ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.05ms(own=0.00ms) SineEffect=0.05ms DriverLayer=1.07ms(own=0.01ms) ArtNetOutModule=1.07ms EffectsLayer=0.01ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=1.17ms [idle]=0.00ms fps=851
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=1.57ms(own=0.01ms) ArtNetOutModule=1.56ms EffectsLayer=0.02ms(own=0.00ms) ArtNetInModule=0.02ms DriverLayer=0.01ms total=1.63ms [idle]=0.01ms fps=608
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=1.21ms(own=0.01ms) ArtNetOutModule=1.20ms EffectsLayer=0.02ms(own=0.00ms) ArtNetInModule=0.01ms DriverLayer=0.01ms total=1.26ms [idle]=0.01ms fps=789
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=0.17ms EffectsLayer=0.00ms(own=0.00ms) ArtNetInModule=0.00ms DriverLayer=0.01ms total=0.21ms [idle]=0.00ms fps=4696
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=0.01ms EffectsLayer=0.00ms(own=0.00ms) ArtNetInModule=0.00ms DriverLayer=0.01ms total=0.04ms [idle]=0.00ms fps=22940
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=0.01ms EffectsLayer=0.00ms total=0.03ms [idle]=0.01ms fps=24109
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.02ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=0.01ms EffectsLayer=0.00ms total=0.04ms [idle]=0.00ms fps=26832
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms DriverLayer=0.01ms EffectsLayer=0.00ms total=0.03ms [idle]=0.00ms fps=34004
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=50621
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=41201
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=79992
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=0.00ms fps=58130
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=73023
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms total=0.02ms [idle]=0.00ms fps=48490
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms total=0.01ms [idle]=0.00ms fps=64739
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.04ms [idle]=0.00ms fps=27060
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.03ms [idle]=0.00ms fps=33727
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.04ms [idle]=0.00ms fps=27083
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms GridLayout=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.03ms [idle]=0.00ms fps=35116
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.04ms [idle]=0.00ms fps=25462
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.03ms [idle]=0.00ms fps=34508
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=49167
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=69466
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.01ms PreviewModule=0.01ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=0.00ms fps=54439
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=68212
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=54719
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.01ms total=0.02ms [idle]=0.00ms fps=43503
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.03ms [idle]=0.00ms fps=33272
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.01ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.04ms [idle]=0.00ms fps=25310
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.03ms [idle]=0.00ms fps=33480
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.04ms [idle]=0.00ms fps=27488
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.02ms(own=0.01ms) PreviewModule=0.01ms PreviewModule=0.00ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.02ms(own=0.00ms) RipplesEffect=0.02ms total=0.04ms [idle]=0.00ms fps=22020
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.03ms [idle]=0.00ms fps=34252
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=46915
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.01ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.02ms [idle]=0.00ms fps=60789
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=89001
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=66657
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.01ms(own=0.00ms) PreviewModule=0.00ms PreviewModule=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=0.00ms fps=87639
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.04ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.04ms [idle]=0.00ms fps=22159
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.06ms(own=0.02ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.06ms [idle]=0.00ms fps=15691
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.03ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.08ms [idle]=0.00ms fps=13058
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.02ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.06ms [idle]=0.00ms fps=17651
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.04ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.04ms [idle]=0.00ms fps=22675
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.06ms [idle]=0.00ms fps=17309
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.11ms(own=0.02ms) PreviewModule=0.05ms PreviewModule=0.04ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.12ms [idle]=0.01ms fps=8123
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.07ms(own=0.01ms) PreviewModule=0.03ms PreviewModule=0.03ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.08ms [idle]=0.00ms fps=12626
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.06ms [idle]=0.00ms fps=16243
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.04ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=21073
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.06ms [idle]=0.00ms fps=15557
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.08ms(own=0.02ms) PreviewModule=0.03ms PreviewModule=0.03ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.09ms [idle]=0.00ms fps=10456
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=17899
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.07ms(own=0.03ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.08ms [idle]=0.00ms fps=11941
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.10ms(own=0.05ms) PreviewModule=0.02ms PreviewModule=0.03ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.02ms(own=0.00ms) RipplesEffect=0.02ms total=0.12ms [idle]=0.00ms fps=8419
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.07ms(own=0.03ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.08ms [idle]=0.00ms fps=11903
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.08ms(own=0.04ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.02ms(own=0.00ms) RipplesEffect=0.02ms total=0.10ms [idle]=0.00ms fps=9541
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.13ms(own=0.05ms) PreviewModule=0.03ms PreviewModule=0.04ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.15ms [idle]=0.00ms fps=6550
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.03ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.08ms [idle]=0.00ms fps=12893
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=20596
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.03ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.07ms [idle]=0.00ms fps=13846
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=19252
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.07ms [idle]=0.00ms fps=14261
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=18819
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.01ms) PreviewModule=0.03ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.07ms [idle]=0.00ms fps=13899
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=20649
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.02ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.06ms [idle]=0.00ms fps=16439
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.07ms(own=0.03ms) PreviewModule=0.03ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.09ms [idle]=0.00ms fps=10873
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.11ms(own=0.06ms) PreviewModule=0.03ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.02ms(own=0.00ms) RipplesEffect=0.02ms EffectsLayer=0.00ms total=0.13ms [idle]=0.00ms fps=7414
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.15ms(own=0.08ms) PreviewModule=0.04ms PreviewModule=0.03ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.02ms(own=0.00ms) RipplesEffect=0.02ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.17ms [idle]=0.01ms fps=5522
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.12ms(own=0.06ms) PreviewModule=0.02ms PreviewModule=0.03ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.13ms [idle]=0.00ms fps=7284
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.08ms(own=0.05ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.10ms [idle]=0.00ms fps=10154
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.10ms(own=0.06ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.02ms(own=0.00ms) RipplesEffect=0.02ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.12ms [idle]=0.00ms fps=8449
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.08ms(own=0.04ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.09ms [idle]=0.00ms fps=10666
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.09ms(own=0.05ms) PreviewModule=0.02ms PreviewModule=0.02ms GridLayout=0.00ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.11ms [idle]=0.00ms fps=8838
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.08ms(own=0.05ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.08ms [idle]=0.00ms fps=11788
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.12ms(own=0.06ms) PreviewModule=0.03ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.12ms [idle]=0.00ms fps=7928
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.09ms(own=0.05ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms EffectsLayer=0.00ms total=0.10ms [idle]=0.00ms fps=10059
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.12ms(own=0.07ms) PreviewModule=0.03ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms EffectsLayer=0.00ms total=0.13ms [idle]=0.00ms fps=7389
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.10ms(own=0.05ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms EffectsLayer=0.00ms total=0.10ms [idle]=0.00ms fps=9717
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.07ms(own=0.03ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms EffectsLayer=0.00ms total=0.08ms [idle]=0.00ms fps=13151
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=18058
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
+TIMING DriverLayer=0.07ms(own=0.02ms) PreviewModule=0.03ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.07ms [idle]=0.00ms fps=13140
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.06ms [idle]=0.00ms fps=17714
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.07ms(own=0.02ms) PreviewModule=0.03ms PreviewModule=0.03ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.08ms [idle]=0.00ms fps=12586
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.05ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.02ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.00ms(own=0.00ms) DeviceDiscovery=0.00ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.05ms [idle]=0.00ms fps=18041
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.06ms(own=0.01ms) PreviewModule=0.02ms PreviewModule=0.03ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.07ms [idle]=0.00ms fps=13832
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.16ms(own=0.02ms) PreviewModule=0.09ms PreviewModule=0.05ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.17ms [idle]=0.01ms fps=5567
+[MemLive] periodic = 0.0KB (frag=0%, largest=0.0KB)
+TIMING DriverLayer=0.11ms(own=0.02ms) PreviewModule=0.05ms PreviewModule=0.05ms SystemStatus=0.00ms FirmwareUpdate=0.00ms Network=0.01ms(own=0.00ms) DeviceDiscovery=0.01ms WifiSta=
+PASS: live test [PC]

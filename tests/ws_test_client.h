@@ -5,40 +5,37 @@
 // reads incoming frames using select()-based timeouts.
 //
 // Limitations (by design — this is a test helper, not a production client):
-//   - Server→client frames only; never sends WS frames after the handshake.
+//   - Server->client frames only; never sends WS frames after the handshake.
 //   - No fragmented frames; no ping/pong handling.
 //   - readText() skips binary and control frames until a text frame arrives.
 //   - Not thread-safe; use from one thread at a time.
 
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <sys/select.h>
-#include <sys/socket.h>
-#include <unistd.h>
+#include "pal/PcSocketShims.h"
 
 #include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <string>
+#include <vector>
 
 class WsTestClient {
  public:
   // Connect to host:port and perform the WebSocket handshake.
   // Returns true on success.  timeoutSec controls the handshake read timeout.
   bool connect(const char* host, uint16_t port, int timeoutSec = 5) {
-    fd_ = ::socket(AF_INET, SOCK_STREAM, 0);
+    fd_ = _wsOpen();
     if (fd_ < 0) return false;
 
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_port = htons(port);
     if (inet_pton(AF_INET, host, &addr.sin_addr) <= 0) {
-      ::close(fd_);
+      _wsClose(fd_);
       fd_ = -1;
       return false;
     }
-    if (::connect(fd_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
-      ::close(fd_);
+    if (_wsConnect(fd_, reinterpret_cast<sockaddr*>(&addr), (int)sizeof(addr)) < 0) {
+      _wsClose(fd_);
       fd_ = -1;
       return false;
     }
@@ -46,8 +43,8 @@ class WsTestClient {
     // HTTP Upgrade request (fixed key — we only verify the 101 response).
     const std::string req = std::string("GET / HTTP/1.1\r\n") + "Host: " + host + "\r\n" + "Upgrade: websocket\r\nConnection: Upgrade\r\n" + "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n" + "Sec-WebSocket-Version: 13\r\n\r\n";
 
-    if (::send(fd_, req.data(), req.size(), 0) != (ssize_t)req.size()) {
-      ::close(fd_);
+    if (_wsSend(fd_, req.data(), (int)req.size(), 0) != (int)req.size()) {
+      _wsClose(fd_);
       fd_ = -1;
       return false;
     }
@@ -56,13 +53,13 @@ class WsTestClient {
     std::string resp;
     char c;
     while (resp.size() < 8192) {
-      if (!waitReadable(timeoutSec)) {
-        ::close(fd_);
+      if (!_wsWait(fd_, timeoutSec)) {
+        _wsClose(fd_);
         fd_ = -1;
         return false;
       }
-      if (::recv(fd_, &c, 1, 0) <= 0) {
-        ::close(fd_);
+      if (_wsRecv(fd_, &c, 1, 0) <= 0) {
+        _wsClose(fd_);
         fd_ = -1;
         return false;
       }
@@ -100,7 +97,7 @@ class WsTestClient {
     while (true) {
       int remMs = static_cast<int>(std::chrono::duration_cast<std::chrono::milliseconds>(deadline - std::chrono::steady_clock::now()).count());
       if (remMs <= 0) return {};
-      // Ceiling: always pass ≥1 s to readFrame so sub-second remainders
+      // Ceiling: always pass >=1 s to readFrame so sub-second remainders
       // still get a full waitReadable call.
       int remSec = (remMs + 999) / 1000;
 
@@ -117,7 +114,7 @@ class WsTestClient {
 
   void close() {
     if (fd_ >= 0) {
-      ::close(fd_);
+      _wsClose(fd_);
       fd_ = -1;
     }
   }
@@ -127,22 +124,11 @@ class WsTestClient {
  private:
   int fd_ = -1;
 
-  // Wait until fd_ is readable (or timeout).  Returns false on timeout/error.
-  bool waitReadable(int timeoutSec) const {
-    fd_set fds;
-    FD_ZERO(&fds);
-    FD_SET(fd_, &fds);
-    struct timeval tv {
-      timeoutSec, 0
-    };
-    return ::select(fd_ + 1, &fds, nullptr, nullptr, &tv) > 0;
-  }
-
   bool recvAll(uint8_t* buf, size_t n) {
     size_t got = 0;
     while (got < n) {
-      if (!waitReadable(5)) return false;
-      ssize_t r = ::recv(fd_, buf + got, n - got, 0);
+      if (!_wsWait(fd_, 5)) return false;
+      int r = _wsRecv(fd_, (char*)(buf + got), (int)(n - got), 0);
       if (r <= 0) return false;
       got += static_cast<size_t>(r);
     }
@@ -152,7 +138,7 @@ class WsTestClient {
   // Read one complete WebSocket frame.  Returns {opcode, payload}.
   // opcode == -1 signals a read error or timeout.
   std::pair<int, std::string> readFrame(int timeoutSec) {
-    if (fd_ < 0 || !waitReadable(timeoutSec)) return {-1, {}};
+    if (fd_ < 0 || !_wsWait(fd_, timeoutSec)) return {-1, {}};
 
     uint8_t hdr[2];
     if (!recvAll(hdr, 2)) return {-1, {}};

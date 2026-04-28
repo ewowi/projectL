@@ -1,0 +1,17 @@
+we have setup the deploy folder having one type of pc (macos), now we add windows, we have to extend the naming to also support windows. examples:
+- build/pc should be build/pc/macos and build/pc/windows
+- live-pc.log should be live-pc-windows/macos.log
+- same for run-pc.log and run-pc-mem.log
+
+remarks on output files:
+- rename deploy/live/live-results-pc-last-good.json to deploy/live/live-results-pc-windows-last-good.json
+- rename deploy/live/live-results-pc.json to deploy/live/live-results-pc-windows.json
+- run-tests.log: remove blank lines
+- deploy-summary.md and status/index.md: PC | pc line should be split in PC | macos and PC | windows
+- status/live-results.md should be split for each platform we have: live-esp32-dev-results / live-esp32-s3-results / live-pc-windows-results / live-pc-macos-results.md
+- what is livetest_out,txt ?can it be deleted?
+- status/live-results-all.json should be split for each platform we have, like live-results.md
+- is live-results-all(-last-good).json needed as we have live-results-platforms allready?
+- ws_test_client contaains a lot of code also found in WsServer.h, can't ws_test_client include wsserver.h?
+
+effects running really slow, although fps shown is  high enough

@@ -50,6 +50,16 @@ class DriverLayer : public StatefulModule<DriverLayer> {
     if (sourceCount_ < kMaxDriverSources) sources_[sourceCount_++] = src;
   }
 
+  void onInputRemoved(Module* m) override {
+    for (uint8_t s = 0; s < sourceCount_; ++s) {
+      if (static_cast<Module*>(sources_[s]) == m) {
+        for (uint8_t j = s; j < sourceCount_ - 1u; ++j) sources_[j] = sources_[j + 1];
+        sources_[--sourceCount_] = nullptr;
+        return;
+      }
+    }
+  }
+
   void setup() override {
     ready_.store(nullptr);
     mapsBuilt_ = false;
