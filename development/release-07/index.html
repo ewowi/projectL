@@ -3127,10 +3127,43 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#planned-scope_1" class="md-nav__link">
+  <a href="#scope-confirmed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Planned scope
+        Scope (confirmed)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
       
     </span>
   </a>
@@ -3155,7 +3188,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_2" class="md-nav__link">
+  <a href="#planned-scope_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3183,7 +3216,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_3" class="md-nav__link">
+  <a href="#planned-scope_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3211,7 +3244,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_4" class="md-nav__link">
+  <a href="#planned-scope_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3239,7 +3272,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_5" class="md-nav__link">
+  <a href="#planned-scope_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3267,7 +3300,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_6" class="md-nav__link">
+  <a href="#planned-scope_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3785,10 +3818,43 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#planned-scope_1" class="md-nav__link">
+  <a href="#scope-confirmed" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Planned scope
+        Scope (confirmed)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
       
     </span>
   </a>
@@ -3813,7 +3879,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_2" class="md-nav__link">
+  <a href="#planned-scope_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3841,7 +3907,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_3" class="md-nav__link">
+  <a href="#planned-scope_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3869,7 +3935,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_4" class="md-nav__link">
+  <a href="#planned-scope_3" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3897,7 +3963,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_5" class="md-nav__link">
+  <a href="#planned-scope_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -3925,7 +3991,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#planned-scope_6" class="md-nav__link">
+  <a href="#planned-scope_5" class="md-nav__link">
     <span class="md-ellipsis">
       
         Planned scope
@@ -4245,6 +4311,7 @@
 <p><strong>Scope:</strong> Attach firmware binaries as GitHub release assets on every tagged release, and add a nightly pre-release that rebuilds automatically each night. These assets are what <code>FirmwareUpdateModule</code>'s GitHub tab fetches.</p>
 </blockquote>
 <p><strong>Depends on:</strong> Sprint 1 (asset naming convention must match what <code>FirmwareUpdateModule</code> expects).</p>
+<p><strong>Complexity:</strong> S (YAML only; no C++ or Python changes).</p>
 <h3 id="asset-naming-convention">Asset naming convention<a class="headerlink" href="#asset-naming-convention" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -4266,14 +4333,9 @@
 <td><code>esp32s3_n16r8</code></td>
 </tr>
 <tr>
-<td><code>projectMM-pc-macos</code></td>
+<td><code>projectMM-pc-macos.tar.gz</code></td>
 <td><code>deploy/build/pc/projectMM</code></td>
 <td><code>PC</code> (macOS CI runner)</td>
-</tr>
-<tr>
-<td><code>projectMM-pc-linux</code></td>
-<td><code>deploy/build/pc/projectMM</code></td>
-<td><code>PC</code> (Linux CI runner)</td>
 </tr>
 <tr>
 <td><code>projectMM-pc-windows.exe</code></td>
@@ -4282,39 +4344,84 @@
 </tr>
 </tbody>
 </table>
-<p>New ESP32 environments added in future sprints are included automatically if the release workflow iterates over all <code>[env:*]</code> entries in <code>platformio.ini</code>.</p>
-<h3 id="planned-scope_1">Planned scope<a class="headerlink" href="#planned-scope_1" title="Permanent link">&para;</a></h3>
-<p><strong><code>.github/workflows/release.yml</code> — tag-triggered:</strong></p>
+<h3 id="scope-confirmed">Scope (confirmed)<a class="headerlink" href="#scope-confirmed" title="Permanent link">&para;</a></h3>
+<p><strong><code>.github/workflows/release.yml</code> — aligned and complete:</strong></p>
 <ul>
-<li>Triggered by <code>push: tags: ['v*']</code>.</li>
-<li>Jobs: <code>build-esp32</code> (builds all envs in <code>platformio.ini</code>), <code>build-pc-macos</code>, <code>build-pc-linux</code> (Ubuntu).</li>
-<li>After all builds pass: uses <code>softprops/action-gh-release</code> to upload all firmware assets to the release that triggered the workflow. The release already exists (created manually via <code>gh release create</code>); this job only attaches assets.</li>
-<li>Fails the workflow if any env fails to build, so a release never has partial assets.</li>
+<li>Triggered by <code>push: tags: ['v*']</code> or <code>workflow_dispatch</code> with tag input.</li>
+<li>PC build: <code>astral-sh/setup-uv@v5</code> + <code>uv run deploy/build.py -target pc</code> (aligned with <code>ci.yml</code>).</li>
+<li>ESP32 builds: Python 3.12 pinned, PlatformIO pinned to <code>&lt;7</code>, PlatformIO package cache added (both gaps vs <code>ci.yml</code> fixed).</li>
+<li><code>upload-assets</code> job uses <code>gh release upload --clobber</code> after all three build jobs pass.</li>
 </ul>
-<p><strong><code>.github/workflows/nightly.yml</code> — cron-triggered:</strong></p>
+<p><strong><code>.github/workflows/nightly.yml</code> — new:</strong></p>
 <ul>
-<li>Triggered on <code>schedule: cron: '0 2 * * *'</code> (02:00 UTC daily) and on <code>workflow_dispatch</code> (manual trigger).</li>
-<li>Builds all envs (same matrix as release workflow).</li>
-<li>Creates or updates a pre-release with tag <code>nightly</code> and title <code>Nightly (YYYY-MM-DD)</code>:</li>
-<li>Uses <code>softprops/action-gh-release</code> with <code>prerelease: true</code>, <code>tag_name: nightly</code>, <code>target_commitish: main</code>.</li>
-<li>Overwrites existing <code>nightly</code> assets so there is always exactly one nightly pre-release visible in the GitHub releases API.</li>
-<li>The nightly pre-release appears in <code>FirmwareUpdateModule</code>'s release list with a "pre-release" badge. Users who want bleeding-edge can flash it with one click; stable users ignore it.</li>
+<li>Triggered on <code>schedule: cron: '0 2 * * *'</code> (02:00 UTC daily) and <code>workflow_dispatch</code>.</li>
+<li>Identical build matrix to <code>release.yml</code> (macOS PC + esp32dev + esp32s3_n16r8).</li>
+<li><code>publish-nightly</code> job: deletes existing <code>nightly</code> release + tag, re-creates as pre-release titled <code>Nightly (YYYY-MM-DD)</code> with short commit SHA in notes. Idempotent: the <code>gh release delete ... || true</code> guard handles first run.</li>
+<li>The nightly pre-release appears in <code>FirmwareUpdateModule</code>'s GitHub releases tab with a "pre-release" badge.</li>
 </ul>
-<p><strong><code>scripts/list_pio_envs.py</code> — helper:</strong></p>
+<p><strong>Backlogged from this sprint:</strong></p>
 <ul>
-<li>Reads <code>platformio.ini</code>, emits a space-separated list of <code>[env:*]</code> names. Used by CI matrix to build all envs without hardcoding the list in the workflow YAML.</li>
+<li><code>scripts/list_pio_envs.py</code> + <code>deploy/build.py --all-envs</code>: not needed while only 2 ESP32 envs exist; pick up when Sprint 4 adds ESP32-P4.</li>
+<li>PC Linux build artifact: macOS binary covers the main use case for now.</li>
 </ul>
-<p><strong><code>deploy/build.py</code> update:</strong></p>
+<h3 id="definition-of-done_1">Definition of Done<a class="headerlink" href="#definition-of-done_1" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Add <code>--all-envs</code> flag: builds all envs found by <code>list_pio_envs.py</code> and copies firmware binaries to <code>deploy/build/esp32/</code> with the <code>projectMM-{env}.bin</code> naming convention, ready for upload.</li>
+<li>[x] <code>release.yml</code>: PC build uses <code>uv run deploy/build.py -target pc</code> (was raw cmake)</li>
+<li>[x] <code>release.yml</code>: ESP32 jobs pin Python 3.12 and <code>platformio&lt;7</code> (was <code>3.x</code> + unpinned)</li>
+<li>[x] <code>release.yml</code>: PlatformIO package cache added to both ESP32 jobs</li>
+<li>[x] <code>nightly.yml</code> created: cron 02:00 UTC + <code>workflow_dispatch</code>; builds macOS PC + esp32dev + esp32s3_n16r8</li>
+<li>[x] <code>nightly.yml</code>: <code>publish-nightly</code> job deletes and re-creates <code>nightly</code> pre-release (idempotent)</li>
+<li>[x] Asset names match <code>FirmwareUpdateModule</code> expectations (<code>projectMM-{env}.bin</code>)</li>
 </ul>
+<h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>release.yml</code></td>
+<td>Aligned with <code>ci.yml</code>; tag-triggered; 3 build jobs + upload</td>
+</tr>
+<tr>
+<td><code>nightly.yml</code></td>
+<td>New; cron 02:00 UTC; delete+recreate <code>nightly</code> pre-release</td>
+</tr>
+<tr>
+<td>Asset naming</td>
+<td><code>projectMM-esp32dev.bin</code>, <code>projectMM-esp32s3_n16r8.bin</code>, <code>projectMM-pc-macos.tar.gz</code></td>
+</tr>
+<tr>
+<td>Python/PlatformIO</td>
+<td>Pinned to 3.12 and <code>&lt;7</code> in both workflows (consistent with <code>ci.yml</code>)</td>
+</tr>
+<tr>
+<td>Unit tests</td>
+<td>375/375 (no new tests; YAML-only sprint)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong>
+- <code>release.yml</code> already existed with the core structure; this sprint was alignment + nightly, not a rebuild from scratch
+- <code>gh release delete nightly --yes --cleanup-tag 2&gt;/dev/null || true</code> pattern is clean and idempotent; no third-party action needed
+- Build matrix in <code>nightly.yml</code> is identical to <code>release.yml</code> so both stay in sync by copy</p>
+<p><strong>What was tricky:</strong>
+- <code>release.yml</code> had <code>python-version: '3.x'</code> and unpinned PlatformIO; these would have broken on PlatformIO 7 release or a Python 3.13 runner update (same issue <code>ci.yml</code> already fixed months ago)</p>
+<p><strong>Seeds for future sprints:</strong>
+- Sprint 3 (Windows) adds <code>projectMM-pc-windows.exe</code> to both <code>release.yml</code> and <code>nightly.yml</code>
+- Sprint 4 (ESP32-P4) adds a third ESP32 build job; at that point <code>list_pio_envs.py</code> becomes worth adding to avoid three copies of the same job
+- Once a tagged release exists, run a manual <code>workflow_dispatch</code> to verify the upload-assets path end-to-end</p>
 <hr />
 <h2 id="sprint-3">Sprint 3 — Windows Build<a class="headerlink" href="#sprint-3" title="Permanent link">&para;</a></h2>
 <blockquote>
 <p><strong>Scope:</strong> projectMM builds and runs as a native Windows binary (CMake + MSVC or MinGW). CI job produces a <code>.zip</code> release artifact, and the release workflow (Sprint 2) gains a <code>build-pc-windows</code> job.</p>
 </blockquote>
 <p><strong>Deferred from:</strong> Release 5 original scope.</p>
-<h3 id="planned-scope_2">Planned scope<a class="headerlink" href="#planned-scope_2" title="Permanent link">&para;</a></h3>
+<h3 id="planned-scope_1">Planned scope<a class="headerlink" href="#planned-scope_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>#ifdef _WIN32</code> guards in <code>WsServer.h</code> and <code>Pal.h</code> (Winsock2 instead of POSIX sockets).</li>
 <li><code>ws2_32</code> link in <code>CMakeLists.txt</code>.</li>
@@ -4326,7 +4433,7 @@
 <p><strong>Scope:</strong> Add <code>[env:esp32p4]</code> PlatformIO environment; verify PSRAM init and PPA availability; evaluate PPA-accelerated blending in <code>DriverLayer</code>.</p>
 </blockquote>
 <p><strong>Deferred from:</strong> Release 5 original scope (listed as "rough ideas" sprint).</p>
-<h3 id="planned-scope_3">Planned scope<a class="headerlink" href="#planned-scope_3" title="Permanent link">&para;</a></h3>
+<h3 id="planned-scope_2">Planned scope<a class="headerlink" href="#planned-scope_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>New <code>[env:esp32p4]</code> in <code>platformio.ini</code> with correct board, flash, and PSRAM flags.</li>
 <li>CI job: ESP32-P4 compile check (no flash in CI). Sprint 2's <code>list_pio_envs.py</code> automatically includes <code>esp32p4</code> in release builds once the env is added.</li>
@@ -4339,7 +4446,7 @@
 <p><strong>Scope:</strong> Populate <code>deploy/test/scenario-baseline.json</code> from a real ESP32 run; add <code>"extends"</code> inheritance to scenario files; wire <code>--compare-baseline</code> into <code>deploy/all.py</code>.</p>
 </blockquote>
 <p><strong>Deferred from:</strong> Sprint 10 retrospective seeds.</p>
-<h3 id="planned-scope_4">Planned scope<a class="headerlink" href="#planned-scope_4" title="Permanent link">&para;</a></h3>
+<h3 id="planned-scope_3">Planned scope<a class="headerlink" href="#planned-scope_3" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Run <code>deploy/scenario.py --update-baseline</code> against MM-70BC (ESP32-S3, 211KB free); commit result.</li>
 <li>Implement <code>"extends"</code> key: resolve recursively before executing steps, so variant files only contain their delta steps.</li>
@@ -4352,7 +4459,7 @@
 <p><strong>Scope:</strong> Reduce the permanent <code>.bss</code> footprint on esp32dev (no PSRAM) to give module setup more headroom. The 8 KB log ring buffer and WiFi buffer allocation are the two largest tunable levers.</p>
 </blockquote>
 <p><strong>Identified in:</strong> R6S8 live device analysis (esp32dev free-heap floor ~109 KB, only 19 KB above 90 KB reserve; fragmentation 55%+).</p>
-<h3 id="planned-scope_5">Planned scope<a class="headerlink" href="#planned-scope_5" title="Permanent link">&para;</a></h3>
+<h3 id="planned-scope_4">Planned scope<a class="headerlink" href="#planned-scope_4" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Make <code>LOG_RING_SIZE</code> a per-device-class compile constant in <code>platformio.ini</code>: 4 KB on <code>esp32dev</code>, 8 KB on PSRAM boards. Saves 4 KB of static RAM on classic ESP32 with no functional change (ring still holds the most recent N lines).</li>
 <li>Tune WiFi dynamic RX buffer count via <code>build_flags</code>: reduce <code>CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM</code> from 32 to 16 on <code>esp32dev</code>; measure heap delta and verify no packet-drop regression under ArtNet/DDP load.</li>
@@ -4365,7 +4472,7 @@
 <p><strong>Scope:</strong> Surface the existing ring buffer (R6S2) in the frontend as a live log panel, removing the need for a serial monitor during field debugging.</p>
 </blockquote>
 <p><strong>Identified in:</strong> R6S2 retrospective ("ring buffer exists; streaming it to the frontend is the obvious next step") and R6 backlog.</p>
-<h3 id="planned-scope_6">Planned scope<a class="headerlink" href="#planned-scope_6" title="Permanent link">&para;</a></h3>
+<h3 id="planned-scope_5">Planned scope<a class="headerlink" href="#planned-scope_5" title="Permanent link">&para;</a></h3>
 <ul>
 <li>WebSocket: push new ring buffer entries to connected clients as <code>{"type":"log","entries":[…]}</code> messages. Batch entries added since the last WS push (avoid per-line sends at high log rates).</li>
 <li>Frontend: add a collapsible log panel below the module list. Entries are <code>{ts, level, msg}</code> rows; <code>WARN</code>/<code>ERROR</code> rows get a coloured background. Panel auto-scrolls but pauses on manual scroll-up (standard log UX).</li>
