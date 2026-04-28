@@ -2304,7 +2304,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../status/live-results/" class="md-nav__link">
+      <a href="../../../status/live-results.md" class="md-nav__link">
         
   
   
@@ -3540,7 +3540,7 @@ y       = floor(height/2 × (1 + sin(phase)))
 <p>Uses <code>sqrtf</code>, <code>sinf</code>, <code>fmodf</code>. The module owns no pixel memory — allocation is in <code>EffectsLayer</code>. On ESP32, the FPU handles the per-pixel float math; <code>ripple_interval</code> and <code>time_interval</code> are hoisted out of the inner loop so only <code>sqrtf</code> + <code>sinf</code> run per pixel.</p>
 <hr />
 <h2 id="test-coverage">Test coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h2>
-<p>Live pipeline: <a href="../../../status/live-results/">test1 — Ripples pipeline</a> — full DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule pipeline verified on PC and ESP32; non-zero checksums asserted each run.</p>
+<p>Live pipeline: <a href="../../status/live-results.md">test1 — Ripples pipeline</a> — full DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule pipeline verified on PC and ESP32; non-zero checksums asserted each run.</p>
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/effects/RipplesEffect.h">src/modules/effects/RipplesEffect.h</a></li>
