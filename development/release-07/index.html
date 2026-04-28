@@ -3169,12 +3169,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — Developer Tooling
+        Sprint 5 — Static RAM Hardening for Classic ESP32
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — Developer Tooling">
+    <nav class="md-nav" aria-label="Sprint 5 — Static RAM Hardening for Classic ESP32">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3197,12 +3197,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Classic ESP32 Memory Hardening
+        Sprint 6 — GET /api/log Frontend Panel
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Classic ESP32 Memory Hardening">
+    <nav class="md-nav" aria-label="Sprint 6 — GET /api/log Frontend Panel">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3766,12 +3766,12 @@
   <a href="#sprint-5" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 5 — Developer Tooling
+        Sprint 5 — Static RAM Hardening for Classic ESP32
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 5 — Developer Tooling">
+    <nav class="md-nav" aria-label="Sprint 5 — Static RAM Hardening for Classic ESP32">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3794,12 +3794,12 @@
   <a href="#sprint-6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 6 — Classic ESP32 Memory Hardening
+        Sprint 6 — GET /api/log Frontend Panel
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 6 — Classic ESP32 Memory Hardening">
+    <nav class="md-nav" aria-label="Sprint 6 — GET /api/log Frontend Panel">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3937,11 +3937,19 @@
 </tr>
 <tr>
 <td>Developer tooling gaps vs. agentic harness best practices</td>
-<td>Sprint 5 (uv workspace, pre-commit hooks, PAL compile-time enforcement)</td>
+<td>Completed in R6 (uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server)</td>
 </tr>
 <tr>
 <td>Classic ESP32 memory pressure causing HTTP server crash</td>
-<td>Sprint 6 (Memory hardening for esp32dev)</td>
+<td>Completed in R6S8 (pal::check_alloc + 90 KB reserve; MM-C1BC HTTP crash fixed)</td>
+</tr>
+<tr>
+<td>Classic ESP32 static RAM / fragmentation headroom still thin</td>
+<td>Sprint 5 (LOG_RING_SIZE tuning, WiFi buffer counts, dual check_alloc guard)</td>
+</tr>
+<tr>
+<td>Ring buffer diagnostics not visible without serial monitor</td>
+<td>Sprint 6 (GET /api/log WebSocket streaming + frontend log panel)</td>
 </tr>
 </tbody>
 </table>
@@ -3973,11 +3981,11 @@
 </tr>
 <tr>
 <td><a href="#sprint-5">Sprint 5</a></td>
-<td>Developer tooling: uv workspace for <code>deploy/</code>, pre-commit hooks, PAL compile-time boundary enforcement</td>
+<td>Static RAM hardening: per-device <code>LOG_RING_SIZE</code>, WiFi buffer tuning, dual <code>check_alloc</code> guard</td>
 </tr>
 <tr>
 <td><a href="#sprint-6">Sprint 6</a></td>
-<td>Memory hardening: root-cause and fix the HTTP server crash on classic ESP32 (frag 60%+, 64KB free)</td>
+<td><code>GET /api/log</code> frontend panel: WS push of ring buffer entries; collapsible log UI</td>
 </tr>
 </tbody>
 </table>
@@ -4041,46 +4049,34 @@
 <li>Add <code>base-pipeline-64x64.json</code> and <code>four-layers.json</code> stress scenarios.</li>
 </ul>
 <hr />
-<h2 id="sprint-5">Sprint 5 — Developer Tooling<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-5">Sprint 5 — Static RAM Hardening for Classic ESP32<a class="headerlink" href="#sprint-5" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p><strong>Scope:</strong> Adopt the agentic harness improvements identified in the esp32-hex-starter comparison: uv workspace for Python tooling, pre-commit hooks for C++ and Python, and a compile-time PAL boundary check.</p>
+<p><strong>Scope:</strong> Reduce the permanent <code>.bss</code> footprint on esp32dev (no PSRAM) to give module setup more headroom. The 8 KB log ring buffer and WiFi buffer allocation are the two largest tunable levers.</p>
 </blockquote>
-<p><strong>Identified in:</strong> Release 5 Sprint 10 + esp32-hex-starter related-projects comparison.</p>
+<p><strong>Identified in:</strong> R6S8 live device analysis (esp32dev free-heap floor ~109 KB, only 19 KB above 90 KB reserve; fragmentation 55%+).</p>
 <h3 id="planned-scope_4">Planned scope<a class="headerlink" href="#planned-scope_4" title="Permanent link">&para;</a></h3>
 <ul>
-<li><code>pyproject.toml</code> + <code>uv.lock</code> for <code>deploy/</code> scripts; <code>uv sync</code> replaces manual pip installs.</li>
-<li><code>pre-commit</code> hooks: clang-format, cppcheck, ruff — run locally before push (CI already runs them; pre-commit catches them earlier).</li>
-<li>PAL boundary CI check: compile <code>src/core/</code> in isolation (no PAL symbols on include path) to make PAL violations a compile error rather than a review finding.</li>
-<li>Evaluate MCP server wrapping <code>deploy/build.py</code>, <code>deploy/flash.py</code>, <code>deploy/livetest.py</code>.</li>
+<li>Make <code>LOG_RING_SIZE</code> a per-device-class compile constant in <code>platformio.ini</code>: 4 KB on <code>esp32dev</code>, 8 KB on PSRAM boards. Saves 4 KB of static RAM on classic ESP32 with no functional change (ring still holds the most recent N lines).</li>
+<li>Tune WiFi dynamic RX buffer count via <code>build_flags</code>: reduce <code>CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM</code> from 32 to 16 on <code>esp32dev</code>; measure heap delta and verify no packet-drop regression under ArtNet/DDP load.</li>
+<li>Upgrade <code>pal::check_alloc</code> to a dual guard: <code>free_heap_bytes() &gt;= bytes + reserve</code> AND <code>max_alloc_bytes() &gt;= bytes</code>. Surface the failure reason in the log (<code>"check_alloc: largest block too small"</code> vs <code>"check_alloc: reserve violation"</code>).</li>
+<li>Update MemBoot/MemLive baseline table in docs with post-hardening numbers from MM-C1BC.</li>
 </ul>
 <hr />
-<h2 id="sprint-6">Sprint 6 — Classic ESP32 Memory Hardening<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-6">Sprint 6 — <code>GET /api/log</code> Frontend Panel<a class="headerlink" href="#sprint-6" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p><strong>Scope:</strong> Root-cause and fix the HTTP server crash on MM-C1BC (esp32dev, no PSRAM, 64KB free after boot, frag 60%+).</p>
+<p><strong>Scope:</strong> Surface the existing ring buffer (R6S2) in the frontend as a live log panel, removing the need for a serial monitor during field debugging.</p>
 </blockquote>
-<p><strong>Identified in:</strong> Release 5 / Release 6 preparation (MM-C1BC showed connection refused after startup).</p>
+<p><strong>Identified in:</strong> R6S2 retrospective ("ring buffer exists; streaming it to the frontend is the obvious next step") and R6 backlog.</p>
 <h3 id="planned-scope_5">Planned scope<a class="headerlink" href="#planned-scope_5" title="Permanent link">&para;</a></h3>
 <ul>
-<li>Instrument <code>WsServer</code> and <code>AsyncWebServer</code> allocation at startup; identify the failing allocation.</li>
-<li>Evaluate: pre-allocate the HTTP server buffer at boot before heap fragments (similar to WebSocket pixel buffer fix in Sprint 7).</li>
-<li>Reduce startup allocation order: defer optional subsystems (DeviceDiscovery, WebSocket preview) until after the HTTP server is confirmed listening.</li>
-<li>Add a live test that checks port 80 responds within 10s of boot.</li>
-<li>Target: MM-C1BC serves HTTP reliably with a 16x16 Ripples pipeline loaded.</li>
+<li>WebSocket: push new ring buffer entries to connected clients as <code>{"type":"log","entries":[…]}</code> messages. Batch entries added since the last WS push (avoid per-line sends at high log rates).</li>
+<li>Frontend: add a collapsible log panel below the module list. Entries are <code>{ts, level, msg}</code> rows; <code>WARN</code>/<code>ERROR</code> rows get a coloured background. Panel auto-scrolls but pauses on manual scroll-up (standard log UX).</li>
+<li><code>GET /api/log</code> already returns the full ring; the new WS push is additive, not a replacement.</li>
+<li>Configurable max displayed lines (default 100) to avoid DOM growth on long-running sessions.</li>
 </ul>
 <hr />
 <h2 id="release-7-backlog">Release 7 Backlog<a class="headerlink" href="#release-7-backlog" title="Permanent link">&para;</a></h2>
-<p>Items deferred from Release 5 that do not fit the sprints above:</p>
-<ul>
-<li><strong>Performance telemetry for PhysMap projection.</strong> Measure once PPA (Sprint 3) is available.</li>
-<li><strong>FastLED-MM worked example.</strong> Full walkthrough in <code>library.md</code>.</li>
-<li><strong>3D previewer camera presets.</strong> Per-fixture-type defaults.</li>
-<li><strong>Per-module WebGL preview pane.</strong> Miniature canvas per module card.</li>
-<li><strong>Modifier: palette remapping.</strong> Map virtual RGB through a palette LUT.</li>
-<li><strong>Non-rectangular modifiers.</strong> <code>FoldModifier</code>, arbitrary permutation via LUT.</li>
-<li><strong>Persistent crash log in RTC RAM + panic handler hook.</strong> (Deferred from Sprint 8.)</li>
-<li><strong>Table control type.</strong> (Deferred from original Release 5 scope.)</li>
-<li><strong>Board presets.</strong> Named fixture configurations (16x16 matrix, xmas tree) as one-click UI presets.</li>
-</ul>
+<p>All items consolidated into the <a href="../#backlog">cross-release backlog</a>.</p>
 
 
 

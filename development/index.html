@@ -4106,6 +4106,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> Art-NET out is shipping and a GPIO hardware test rig is available.</p>
 </li>
 <li>
+<p><strong>FastLED-MM worked example.</strong> Full step-by-step walkthrough in <code>library.md</code> showing how to connect FastLED output to the projectMM pipeline (DriverLayer → WS2812Driver → physical LEDs).
+  <em>When:</em> WS2812Driver is shipping and a hardware test rig is available. (From R5 backlog.)</p>
+</li>
+<li>
 <p><strong>Art-NET output driver</strong> — <code>ArtNetDriver</code> module that sends <code>DriverLayer</code> pixels as Art-NET UDP frames. Requires <code>GridLayout.requestMappings()</code> (Sprint 6) and a UDP send PAL call.
   <em>When:</em> Sprint 7 PAL is in place (UDP send is a PAL function).</p>
 </li>
@@ -4183,6 +4187,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> browser automation harness is in place.</p>
 </li>
 <li>
+<p><strong>Board presets.</strong> Named fixture configurations (16x16 matrix, xmas tree, ring) as one-click UI presets. Stores a named <code>modulemanager.json</code> snapshot that can be applied to a fresh device without manual wiring.
+  <em>When:</em> at least three common fixture types are in regular use and onboarding friction is reported. (From R7 backlog.)</p>
+</li>
+<li>
 <p><strong>3D previewer camera presets.</strong> Presets per fixture type (top-down for rings, side-on for matrix walls). Pick up after the 3D preview is proven with real users.
   <em>When:</em> user feedback identifies preset positions as a usability gap.</p>
 </li>
@@ -4214,6 +4222,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <hr />
 <h3 id="scenarios-and-benchmarking">Scenarios and benchmarking<a class="headerlink" href="#scenarios-and-benchmarking" title="Permanent link">&para;</a></h3>
 <ul>
+<li>
+<p><strong>Performance telemetry for PhysMap projection.</strong> Measure the <code>requestMappings()</code> projection loop's share of frame time before PPA acceleration is added (R7 Sprint 3). Baseline on PC and ESP32-S3; identify whether per-LED coordinate transform is the bottleneck or negligible vs the blend loop.
+  <em>When:</em> ESP32-P4 PPA evaluation (R7 Sprint 3) is in progress; provides the before/after comparison baseline. (From R5 backlog.)</p>
+</li>
 <li>
 <p><strong>Scenario <code>"extends"</code> inheritance.</strong> Resolve <code>"extends"</code> recursively before executing steps to eliminate copy-paste of base pipeline steps in every variant. Straightforward to implement.
   <em>When:</em> scenario file count grows or copy-paste becomes maintenance friction.</p>
@@ -4255,6 +4267,18 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <p><strong>Extract <code>StatefulModule</code> inline PAL calls to a <code>.cpp</code> file.</strong> <code>runSetup()</code> and <code>runLoop()</code> are defined inline in <code>StatefulModule.h</code> and call <code>pal::micros()</code> and <code>pal::free_heap_bytes()</code>. Moving them to <code>StatefulModule.cpp</code> would remove the direct <code>pal/Pal.h</code> include from the header, making <code>StatefulModule.h</code>, <code>TypeRegistry.h</code>, <code>ProducerModule.h</code>, <code>ConsumerModule.h</code>, and <code>ModuleManager.h</code> all PAL-free. The <code>core_only</code> boundary check target would then verify all five. Identified and documented in <a href="release-06/#sprint-1">Release 6 Sprint 1</a>.
   <em>When:</em> a sprint focuses on PAL boundary hardening or module system refactoring.</p>
 </li>
+<li>
+<p><strong><code>GET /api/log</code> WebSocket streaming.</strong> The ring buffer (R6S2, 256 entries) is accessible via REST but not pushed to the frontend. Streaming new entries over the existing WebSocket connection and rendering them in a frontend log panel would make runtime diagnostics visible without a serial monitor.
+  <em>When:</em> serial-only diagnostics become friction for field debugging or demos. (From R6 backlog.)</p>
+</li>
+<li>
+<p><strong><code>HEALTH module=</code> serial suppression.</strong> <code>printHealthReports()</code> currently emits via <code>LOG_HEALTH</code> which appears on serial even in normal runs. Moving it to <code>LOG_DEBUG</code> would suppress it by default while keeping it accessible via <code>--log-level debug</code>; <code>GET /api/log</code> and <code>GET /api/system</code> already expose the same data.
+  <em>When:</em> serial noise from health lines is reported as friction in <code>deploy/run.py</code> captures. (From R6 backlog.)</p>
+</li>
+<li>
+<p><strong>Architecture Decision Records.</strong> A <code>docs/adr/</code> directory with numbered ADRs (ADR-0001, ...) makes individual design decisions citable and searchable. Currently rationale lives in <code>architecture.md</code> and sprint retrospectives.
+  <em>When:</em> the project has external contributors who need to understand why specific architectural choices were made. (From R6 backlog.)</p>
+</li>
 </ul>
 <hr />
 <h3 id="project-identity">Project identity<a class="headerlink" href="#project-identity" title="Permanent link">&para;</a></h3>
@@ -4274,6 +4298,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>Repository move.</strong> <code>ewowi/projectMM</code> → <code>MoonModules/projectMM</code>.
   <em>When:</em> name is final <strong>and</strong> CI/CD is in place on all platforms.</p>
+</li>
+<li>
+<p><strong>Copier template for multi-device products.</strong> If projectMM is used as a base for multiple independent device products, Copier enables scaffolding and upstream-sync from the projectMM template without manual merges.
+  <em>When:</em> a second product using projectMM as a base template is in development. (From R6 backlog.)</p>
 </li>
 </ul>
 <hr />
