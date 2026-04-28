@@ -2190,7 +2190,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../status/live-results.md" class="md-nav__link">
+      <a href="../status/live-results/" class="md-nav__link">
         
   
   
@@ -3932,7 +3932,7 @@
 <p>Before committing, verify the sprint is complete:
 If complete, ask an AI agent to do the commit with a descriptive commit message.</p>
 <blockquote>
-<p><em>Prompt (maintainer will ask AI!):</em> "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message, leave out Co-Authored-By: Claude ... as last sentence"</p>
+<p><em>Prompt (maintainer will ask AI!):</em> "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"</p>
 </blockquote>
 <hr />
 <h2 id="style">Style<a class="headerlink" href="#style" title="Permanent link">&para;</a></h2>
@@ -4003,10 +4003,6 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <hr />
 <h3 id="deferred-features">Runtime and infrastructure<a class="headerlink" href="#deferred-features" title="Permanent link">&para;</a></h3>
 <ul>
-<li>
-<p><strong>Effects animate slowly in preview/WebGL on PC-Windows (fine on PC-macOS).</strong> The server FPS is high but the WebGL preview window shows the effect moving slowly. Observed on Windows only; macOS is unaffected. Possible causes to investigate: (a) <code>PreviewModule</code> WS push rate is throttled independently of server FPS — browser only receives frames at the push cadence; (b) effect uses frame-count rather than elapsed time, so visual speed is coupled to loop rate which differs between platforms; (c) browser <code>requestAnimationFrame</code> at 60 Hz cap causes a growing WS message queue that lags behind the server push rate; (d) <code>pal::millis()</code> / <code>pal::micros()</code> unit mismatch on Windows — effect passes microseconds where milliseconds are expected (or vice versa), running the animation 1000x too slow. Art-NET output not yet tested; issue may be preview-specific.
-  <em>When:</em> Windows is used as a primary development or demo platform. (From R7S3.)</p>
-</li>
 <li>
 <p><strong>PhysMap index-width optimisation.</strong> <code>PhysMap</code> uses <code>uint32_t</code> always (R5S2 Q1:A). On boards without PSRAM, <code>uint16_t</code> would halve the map's memory footprint (20 KB to 10 KB at 5000 LEDs). Requires a PAL-gated allocation or a template parameter.
   <em>When:</em> large installations on non-PSRAM boards make the 4-byte-per-LED cost visible in RAM budget.</p>
@@ -4270,10 +4266,6 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>Extract <code>StatefulModule</code> inline PAL calls to a <code>.cpp</code> file.</strong> <code>runSetup()</code> and <code>runLoop()</code> are defined inline in <code>StatefulModule.h</code> and call <code>pal::micros()</code> and <code>pal::free_heap_bytes()</code>. Moving them to <code>StatefulModule.cpp</code> would remove the direct <code>pal/Pal.h</code> include from the header, making <code>StatefulModule.h</code>, <code>TypeRegistry.h</code>, <code>ProducerModule.h</code>, <code>ConsumerModule.h</code>, and <code>ModuleManager.h</code> all PAL-free. The <code>core_only</code> boundary check target would then verify all five. Identified and documented in <a href="release-06/#sprint-1">Release 6 Sprint 1</a>.
   <em>When:</em> a sprint focuses on PAL boundary hardening or module system refactoring.</p>
-</li>
-<li>
-<p><strong>Windows MemBoot/MemLive frag percentage accuracy.</strong> On Windows, <code>free_heap_bytes()</code> and <code>max_alloc_bytes()</code> each do a separate <code>VirtualQueryEx</code> scan; background OS activity between the two scans causes <code>largNow != now</code>, so <code>frag</code> shows ~97% instead of 0%. Additionally, <code>largNow * 100u</code> overflows <code>uint32_t</code> at ~500 MB values in <code>StatefulModule.h</code> (module setup lines) and <code>Scheduler.cpp</code> (MemLive periodic/warning lines), producing a wrong frag% via the same overflow already fixed in <code>pal::memEvent()</code>. Fix: (a) apply the <code>(uint64_t)</code> cast to all remaining <code>largNow * 100u</code> sites, and (b) use the <code>s_freeHeapCache_()</code> pattern so <code>max_alloc_bytes()</code> returns the cached value from the most recent <code>free_heap_bytes()</code> call (no second scan). On embedded targets both functions hit the same <code>heap_caps</code> call so neither issue arises there.
-  <em>When:</em> Windows is used as a primary development platform and frag noise in MemBoot output becomes misleading. (From R7S3.)</p>
 </li>
 <li>
 <p><strong><code>GET /api/log</code> WebSocket streaming.</strong> The ring buffer (R6S2, 256 entries) is accessible via REST but not pushed to the frontend. Streaming new entries over the existing WebSocket connection and rendering them in a frontend log panel would make runtime diagnostics visible without a serial monitor.

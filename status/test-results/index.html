@@ -18,7 +18,7 @@
         <link rel="prev" href="../deploy-summary/">
       
       
-        <link rel="next" href="../../developer-guide/architecture/">
+        <link rel="next" href="../live-results/">
       
       
         
@@ -2550,7 +2550,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../live-results.md" class="md-nav__link">
+      <a href="../live-results/" class="md-nav__link">
         
   
   
@@ -3983,7 +3983,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>375 total | 375 passed | 0 failed</strong> — <em>2026-04-28 22:19</em></p>
+<p><strong>364 total | 364 passed | 0 failed</strong> — <em>2026-04-28 00:00</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -3996,17 +3996,17 @@
 <tbody>
 <tr>
 <td><code>smoke</code></td>
-<td>15</td>
+<td>13</td>
 <td>no-crash / lifecycle only</td>
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>37</td>
+<td>36</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>294</td>
+<td>286</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -4433,7 +4433,7 @@
 <li>✅ <code>behavioral</code> R4S9/A: defVal is unchanged after saveState/loadState round-trip</li>
 </ul>
 <h2 id="system-status">System Status<a class="headerlink" href="#system-status" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>28/28 passed</strong> — <code>test_system_info.cpp</code></p>
+<p>✅ <strong>17/17 passed</strong> — <code>test_system_info.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> LogLevel enum ordering is cumulative</li>
 <li>✅ <code>behavioral</code> logLevelFromString parses all valid names</li>
@@ -4452,17 +4452,6 @@
 <li>✅ <code>behavioral</code> fillMemoryJson returns all expected top-level keys</li>
 <li>✅ <code>behavioral</code> fillMemoryJson modules array is non-empty and has id + setup_delta_kb fields</li>
 <li>✅ <code>behavioral</code> fillMemoryJson numeric values are non-negative on all platforms</li>
-<li>✅ <code>behavioral</code> pal::ota_begin PC stub returns true and sets handle to 0</li>
-<li>✅ <code>behavioral</code> pal::ota_write PC stub returns true for non-empty data</li>
-<li>✅ <code>behavioral</code> pal::ota_end PC stub returns true</li>
-<li>✅ <code>smoke</code> pal::ota_abort PC stub does not crash</li>
-<li>✅ <code>behavioral</code> g_otaStatus initial value is 'idle'</li>
-<li>✅ <code>behavioral</code> g_otaStatus and g_otaPct can be written and read back</li>
-<li>✅ <code>smoke</code> FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown</li>
-<li>✅ <code>behavioral</code> FirmwareUpdateModule exposes update_status and update_pct controls</li>
-<li>✅ <code>behavioral</code> FirmwareUpdateModule is permanent</li>
-<li>✅ <code>behavioral</code> FirmwareUpdateModule loop reflects g_otaStatus changes</li>
-<li>✅ <code>format</code> FirmwareUpdateModule has no heap allocation</li>
 </ul>
 <h2 id="system-utility-modules">System Utility Modules<a class="headerlink" href="#system-utility-modules" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>10/10 passed</strong> — <code>test_system_utils.cpp</code></p>
@@ -4516,22 +4505,22 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>240,143</td>
+<td>227,376</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>186,284</td>
+<td>184,573</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>212,474</td>
+<td>235,363</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>237,589</td>
+<td>234,539</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
@@ -4541,42 +4530,42 @@
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>233,179</td>
+<td>225,843</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>5,153,846</td>
+<td>5,025,000</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>971,014</td>
+<td>770,115</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>219,672</td>
+<td>194,203</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>222,591</td>
+<td>209,812</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>212,249</td>
+<td>181,244</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>187,151</td>
+<td>194,015</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>156,786</td>
+<td>162,490</td>
 </tr>
 </tbody>
 </table>

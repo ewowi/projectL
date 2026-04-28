@@ -2190,7 +2190,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../status/live-results.md" class="md-nav__link">
+      <a href="../../status/live-results/" class="md-nav__link">
         
   
   
@@ -2561,21 +2561,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pc-macos-linux" class="md-nav__link">
+  <a href="#pc-macos-linux-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PC (macOS / Linux)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pc-windows" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC (Windows)
+        PC (macOS / Linux / Windows)
       
     </span>
   </a>
@@ -3782,21 +3771,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#pc-macos-linux" class="md-nav__link">
+  <a href="#pc-macos-linux-windows" class="md-nav__link">
     <span class="md-ellipsis">
       
-        PC (macOS / Linux)
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#pc-windows" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC (Windows)
+        PC (macOS / Linux / Windows)
       
     </span>
   </a>
@@ -4219,29 +4197,13 @@ Architecture and design rationale is in <a href="../architecture/">architecture.
 </code></pre></div>
 <hr />
 <h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
-<h3 id="pc-macos-linux">PC (macOS / Linux)<a class="headerlink" href="#pc-macos-linux" title="Permanent link">&para;</a></h3>
+<h3 id="pc-macos-linux-windows">PC (macOS / Linux / Windows)<a class="headerlink" href="#pc-macos-linux-windows" title="Permanent link">&para;</a></h3>
 <ul>
 <li>CMake ≥ 3.16</li>
-<li>A C++17-capable compiler (Clang or GCC)</li>
-<li><a href="https://github.com/astral-sh/uv">uv</a> (Python package manager, replaces bare <code>python3</code> for all deploy scripts)</li>
+<li>A C++17-capable compiler (Clang, GCC, or MSVC)</li>
+<li>Python 3.10+ (for <code>deploy/</code> scripts)</li>
 <li>Git (used by CMake to download <a href="https://github.com/doctest/doctest">doctest</a> at configure time)</li>
 </ul>
-<h3 id="pc-windows">PC (Windows)<a class="headerlink" href="#pc-windows" title="Permanent link">&para;</a></h3>
-<ul>
-<li>CMake ≥ 3.16</li>
-<li><strong><a href="https://github.com/mstorsjo/llvm-mingw">llvm-mingw</a></strong> (UCRT variant, Clang 18+) — provides <code>clang++</code> and the UCRT runtime. MSVC is not supported.</li>
-<li><strong><a href="https://ninja-build.org/">Ninja</a></strong> — required as the CMake generator on Windows (single-config; binary lands at a predictable path).</li>
-<li><a href="https://github.com/astral-sh/uv">uv</a> (Python package manager)</li>
-<li>Git</li>
-</ul>
-<p>Add <code>llvm-mingw/bin</code> and <code>ninja</code> to <code>PATH</code> before building. With <a href="https://scoop.sh/">scoop</a>:</p>
-<div class="highlight"><pre><span></span><code>scoop<span class="w"> </span>install<span class="w"> </span>llvm-mingw<span class="w"> </span>ninja
-</code></pre></div>
-<p><strong>Windows Long Path support (recommended, one-time):</strong> PlatformIO's ESP32 framework generates very long include paths. Without Long Path support enabled, PlatformIO prints a warning and shortens paths automatically — the build still succeeds, but with a performance penalty. Enable it once to suppress the warning:</p>
-<div class="highlight"><pre><span></span><code><span class="c"># Run PowerShell as Administrator, then restart Windows</span>
-<span class="nb">New-ItemProperty</span> <span class="n">-Path</span> <span class="s1">&#39;HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem&#39;</span> <span class="p">`</span>
-  <span class="n">-Name</span> <span class="s1">&#39;LongPathsEnabled&#39;</span> <span class="n">-Value</span> <span class="n">1</span> <span class="n">-PropertyType</span> <span class="n">DWORD</span> <span class="n">-Force</span>
-</code></pre></div>
 <h3 id="esp32">ESP32<a class="headerlink" href="#esp32" title="Permanent link">&para;</a></h3>
 <ul>
 <li><a href="https://docs.platformio.org/en/latest/core/installation/">PlatformIO Core CLI</a> — self-managed penv at <code>~/.platformio/penv/</code>; requires Python 3.10–3.13 (see <a href="#platformio-python-version">below</a>)</li>
@@ -4306,18 +4268,18 @@ Architecture and design rationale is in <a href="../architecture/">architecture.
 </tbody>
 </table>
 <p>Scan USB serial ports and update the registry automatically:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/devicelist.py<span class="w">             </span><span class="c1"># probe all ports, update last_seen</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/devicelist.py<span class="w"> </span>--reset<span class="w">     </span><span class="c1"># DTR-reset each device to capture hello line</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/devicelist.py<span class="w"> </span>--timeout<span class="w"> </span><span class="m">10</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/devicelist.py<span class="w">             </span><span class="c1"># probe all ports, update last_seen</span>
+python3<span class="w"> </span>deploy/devicelist.py<span class="w"> </span>--reset<span class="w">     </span><span class="c1"># DTR-reset each device to capture hello line</span>
+python3<span class="w"> </span>deploy/devicelist.py<span class="w"> </span>--timeout<span class="w"> </span><span class="m">10</span>
 </code></pre></div>
 <p>Boards running projectMM are identified by the <code>projectMM hello device=MM-XXXX</code> serial line and promoted to <code>firmware: "projectmm"</code>. Unknown boards are recorded as inventory.</p>
 <hr />
 <h2 id="device-selection">Device selection<a class="headerlink" href="#device-selection" title="Permanent link">&para;</a></h2>
 <p>All deploy scripts accept <code>-&lt;field&gt; &lt;value&gt;</code> filters to select a subset of devices from <code>devicelist.json</code>:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/flash.py<span class="w"> </span>-type<span class="w"> </span>esp32<span class="w">              </span><span class="c1"># all test:true ESP32 devices</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.1.234<span class="w">     </span><span class="c1"># single device by IP</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-env<span class="w"> </span>esp32s3_n16r8<span class="w">    </span><span class="c1"># all test:true devices of this env</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w">       </span><span class="c1"># single device by name</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/flash.py<span class="w"> </span>-type<span class="w"> </span>esp32<span class="w">              </span><span class="c1"># all test:true ESP32 devices</span>
+python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.1.234<span class="w">     </span><span class="c1"># single device by IP</span>
+python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-env<span class="w"> </span>esp32s3_n16r8<span class="w">    </span><span class="c1"># all test:true devices of this env</span>
+python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w">       </span><span class="c1"># single device by name</span>
 </code></pre></div>
 <p>Multiple flags AND together. No flags = all <code>test:true</code> devices.</p>
 <hr />
@@ -4332,47 +4294,47 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w
 </thead>
 <tbody>
 <tr>
-<td><code>uv run deploy/build.py -target pc</code></td>
-<td>CMake configure + build (auto-detects platform)</td>
-<td><code>deploy/build/pc/{platform}/</code></td>
+<td><code>deploy/build.py -target pc</code></td>
+<td>CMake configure + build</td>
+<td><code>deploy/build/pc/</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/build.py -target &lt;env&gt;</code></td>
+<td><code>deploy/build.py -target &lt;env&gt;</code></td>
 <td>PlatformIO build</td>
 <td><code>deploy/build/esp32/&lt;env&gt;/</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/unittest.py</code></td>
+<td><code>deploy/unittest.py</code></td>
 <td>Run doctest suite</td>
 <td><code>deploy/test/</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/flash.py [-&lt;field&gt; &lt;value&gt;]</code></td>
+<td><code>deploy/flash.py [-&lt;field&gt; &lt;value&gt;]</code></td>
 <td>Flash firmware to ESP32(s)</td>
 <td><code>deploy/flash/</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/flashfs.py [--wifi]</code></td>
+<td><code>deploy/flashfs.py [--wifi]</code></td>
 <td>Build + flash LittleFS FS</td>
 <td><code>deploy/flash/</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/run.py [-&lt;field&gt; &lt;value&gt;]</code></td>
+<td><code>deploy/run.py [-&lt;field&gt; &lt;value&gt;]</code></td>
 <td>Verify devices responding</td>
 <td><code>deploy/run/</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/livetest.py [-&lt;field&gt; &lt;value&gt;]</code></td>
+<td><code>deploy/livetest.py [-&lt;field&gt; &lt;value&gt;]</code></td>
 <td>Live REST tests (starts PC server automatically)</td>
 <td><code>deploy/live/</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/summarise.py</code></td>
+<td><code>deploy/summarise.py</code></td>
 <td>Parse all logs → markdown table</td>
 <td><code>docs/status/deploy-summary.md</code></td>
 </tr>
 <tr>
-<td><code>uv run deploy/all.py</code></td>
+<td><code>deploy/all.py</code></td>
 <td>Full pipeline in one command</td>
 <td>all of the above</td>
 </tr>
@@ -4381,83 +4343,79 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w
 <hr />
 <h2 id="pc-workflow">PC workflow<a class="headerlink" href="#pc-workflow" title="Permanent link">&para;</a></h2>
 <h3 id="build">Build<a class="headerlink" href="#build" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>pc
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>pc
 </code></pre></div>
-<p>Runs CMake configure + build. On Windows, <code>build.py</code> selects Ninja automatically (<code>-G Ninja</code>). Output: <code>deploy/build/pc/{platform}/projectMM</code> (macOS/Linux) or <code>deploy/build/pc/windows/projectMM.exe</code> (Windows). Log: <code>deploy/build/pc/{platform}/build.log</code>.</p>
+<p>Runs CMake configure + build. Output: <code>deploy/build/pc/projectMM</code> (or <code>.exe</code> on Windows). Log: <code>deploy/build/pc/build.log</code>.</p>
 <h3 id="run-unit-tests">Run unit tests<a class="headerlink" href="#run-unit-tests" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/unittest.py
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/unittest.py
 </code></pre></div>
-<p>Runs <code>deploy/build/pc/{platform}/tests/tests[.exe]</code>, streams output to stdout and <code>deploy/test/run-tests.log</code>, and generates <code>docs/status/test-results.md</code> from the JSON results.</p>
+<p>Runs <code>deploy/build/pc/tests/tests</code>, streams output to stdout and <code>deploy/test/run-tests.log</code>, and generates <code>docs/status/test-results.md</code> from the JSON results.</p>
 <h3 id="run-the-pc-server-manually">Run the PC server manually<a class="headerlink" href="#run-the-pc-server-manually" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><span class="c1"># macOS / Linux</span>
-deploy/build/pc/macos/projectMM<span class="w"> </span>--count<span class="w"> </span><span class="m">999999999</span><span class="w">   </span><span class="c1"># run until Ctrl-C</span>
-deploy/build/pc/macos/projectMM<span class="w"> </span>--count<span class="w"> </span><span class="m">2000</span><span class="w">        </span><span class="c1"># run ~2 s then exit cleanly</span>
-deploy/build/pc/macos/projectMM<span class="w"> </span>--verbose<span class="w">           </span><span class="c1"># lifecycle + health logging</span>
-
-<span class="c1"># Windows</span>
-deploy<span class="se">\b</span>uild<span class="se">\p</span>c<span class="se">\w</span>indows<span class="se">\p</span>rojectMM.exe<span class="w"> </span>--count<span class="w"> </span><span class="m">999999999</span>
+<div class="highlight"><pre><span></span><code>deploy/build/pc/projectMM<span class="w"> </span>--count<span class="w"> </span><span class="m">999999999</span><span class="w">   </span><span class="c1"># run until Ctrl-C</span>
+deploy/build/pc/projectMM<span class="w"> </span>--count<span class="w"> </span><span class="m">2000</span><span class="w">        </span><span class="c1"># run ~2 s then exit cleanly</span>
+deploy/build/pc/projectMM<span class="w"> </span>--verbose<span class="w">           </span><span class="c1"># lifecycle + health logging</span>
 </code></pre></div>
 <p>Always run from repo root so the server finds its state files in <code>state/</code>.</p>
 <h3 id="verify-the-pc-server">Verify the PC server<a class="headerlink" href="#verify-the-pc-server" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w"> </span>-type<span class="w"> </span>pc
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-type<span class="w"> </span>pc
 </code></pre></div>
-<p>Starts the binary, hits <code>/api/system</code>, stops it. Log: <code>deploy/run/run-pc-{platform}.log</code> (e.g. <code>run-pc-macos.log</code>, <code>run-pc-windows.log</code>).</p>
+<p>Starts the binary, hits <code>/api/system</code>, stops it. Log: <code>deploy/run/run-pc.log</code>.</p>
 <h3 id="run-live-tests-against-pc">Run live tests against PC<a class="headerlink" href="#run-live-tests-against-pc" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-type<span class="w"> </span>pc
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-type<span class="w"> </span>pc
 </code></pre></div>
-<p>Starts the binary, waits for it to be ready, runs <code>deploy/live_suite.py</code>, stops the binary. Log: <code>deploy/live/live-pc-{platform}.log</code>.</p>
+<p>Starts the binary, waits for it to be ready, runs <code>deploy/live_suite.py</code>, stops the binary. Log: <code>deploy/live/live-pc.log</code>.</p>
 <h3 id="full-pc-pipeline">Full PC pipeline<a class="headerlink" href="#full-pc-pipeline" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/all.py
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/all.py
 </code></pre></div>
 <hr />
 <h2 id="esp32-workflow">ESP32 workflow<a class="headerlink" href="#esp32-workflow" title="Permanent link">&para;</a></h2>
 <h3 id="build_1">Build<a class="headerlink" href="#build_1" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>esp32dev
-uv<span class="w"> </span>run<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>esp32s3_n16r8
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>esp32dev
+python3<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>esp32s3_n16r8
 </code></pre></div>
 <p>Calls PlatformIO, copies artifacts to <code>deploy/build/esp32/&lt;env&gt;/</code>, and writes <code>flash_args.json</code> (chip, offsets, baud). Log: <code>deploy/build/esp32/&lt;env&gt;/build.log</code>.</p>
 <h3 id="flash-firmware">Flash firmware<a class="headerlink" href="#flash-firmware" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/flash.py<span class="w">                          </span><span class="c1"># all test:true ESP32 devices</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/flash.py<span class="w"> </span>-env<span class="w"> </span>esp32s3_n16r8<span class="w">       </span><span class="c1"># all devices of this env</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/flash.py<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.1.234<span class="w">        </span><span class="c1"># single device by IP</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/flash.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w">     </span><span class="c1"># single device by name</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/flash.py<span class="w">                          </span><span class="c1"># all test:true ESP32 devices</span>
+python3<span class="w"> </span>deploy/flash.py<span class="w"> </span>-env<span class="w"> </span>esp32s3_n16r8<span class="w">       </span><span class="c1"># all devices of this env</span>
+python3<span class="w"> </span>deploy/flash.py<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.1.234<span class="w">        </span><span class="c1"># single device by IP</span>
+python3<span class="w"> </span>deploy/flash.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w">     </span><span class="c1"># single device by name</span>
 </code></pre></div>
 <p>Reads <code>flash_args.json</code> produced by <code>build.py</code>, calls esptool directly with <code>flash-mode keep</code> and <code>flash-freq keep</code> (safe for qio_opi boards). Log: <code>deploy/flash/flash-&lt;env&gt;-MM-&lt;last4&gt;.log</code>.</p>
 <h3 id="flash-littlefs-filesystem">Flash LittleFS filesystem<a class="headerlink" href="#flash-littlefs-filesystem" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/flashfs.py<span class="w">                        </span><span class="c1"># all test:true ESP32 devices</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<span class="w">                 </span><span class="c1"># verify WiFi creds in data/state/sta1.json first</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/flashfs.py<span class="w">                        </span><span class="c1"># all test:true ESP32 devices</span>
+python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<span class="w">                 </span><span class="c1"># verify WiFi creds in data/state/sta1.json first</span>
 </code></pre></div>
 <p>Builds the LittleFS image via PlatformIO (once per env), then flashes it alongside firmware in a single esptool pass. Log: <code>deploy/flash/flashfs-&lt;env&gt;-MM-&lt;last4&gt;.log</code>.</p>
 <blockquote>
 <p><strong>Warning:</strong> flashing LittleFS erases all device state (module list, saved controls).</p>
 </blockquote>
 <p><strong>WiFi credentials:</strong></p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/wifi.py<span class="w"> </span>--ssid<span class="w"> </span>&lt;ssid&gt;<span class="w"> </span>--password<span class="w"> </span>&lt;pw&gt;<span class="w">   </span><span class="c1"># writes data/state/sta1.json</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<span class="w">                        </span><span class="c1"># verifies creds, then flashes</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/wifi.py<span class="w"> </span>--ssid<span class="w"> </span>&lt;ssid&gt;<span class="w"> </span>--password<span class="w"> </span>&lt;pw&gt;<span class="w">   </span><span class="c1"># writes data/state/sta1.json</span>
+python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<span class="w">                        </span><span class="c1"># verifies creds, then flashes</span>
 </code></pre></div>
 <p><code>data/state/sta1.json</code> is gitignored — credentials stay local. Without it, credentials can be entered at runtime via the web UI (connect to the AP <code>MM-XXXX</code>, open <code>http://4.3.2.1</code>).</p>
 <h3 id="verify-esp32-devices">Verify ESP32 devices<a class="headerlink" href="#verify-esp32-devices" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w">                            </span><span class="c1"># all test:true devices</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w"> </span>-env<span class="w"> </span>esp32dev<span class="w">              </span><span class="c1"># single env</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/run.py<span class="w">                            </span><span class="c1"># all test:true devices</span>
+python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-env<span class="w"> </span>esp32dev<span class="w">              </span><span class="c1"># single env</span>
 </code></pre></div>
 <p>Prefers HTTP <code>/api/system</code> if <code>ip</code> is set in devicelist; falls back to serial (pyserial). Log: <code>deploy/run/run-&lt;env&gt;-MM-&lt;last4&gt;.log</code>.</p>
 <p><strong>Serial memory monitoring</strong> (<code>--monitor</code>, <code>--reset</code>):</p>
 <div class="highlight"><pre><span></span><code><span class="c1"># Capture boot balance sheet from first byte: reset device, record 30 s</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w"> </span>--monitor<span class="w"> </span><span class="m">30</span><span class="w"> </span>--reset
+python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w"> </span>--monitor<span class="w"> </span><span class="m">30</span><span class="w"> </span>--reset
 
 <span class="c1"># Watch for fragmentation warnings on a running device (no reset)</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w"> </span>--monitor<span class="w"> </span><span class="m">60</span>
+python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-device_name<span class="w"> </span>MM-70BC<span class="w"> </span>--monitor<span class="w"> </span><span class="m">60</span>
 </code></pre></div>
 <p><code>--monitor &lt;seconds&gt;</code> switches to time-based serial capture; each line is timestamped. <code>[MemBoot]</code> and <code>[MemLive]</code> lines are echoed live to the console and also written to a filtered <code>run-&lt;env&gt;-MM-&lt;last4&gt;-mem.log</code> alongside the full log.</p>
 <p><code>--reset</code> toggles DTR before capturing so <code>[MemBoot]</code> boot balance-sheet lines are recorded from the very start of boot. Omit <code>--reset</code> for routine monitoring of a running device — this captures <code>[MemLive]</code> fragmentation warnings without disturbing the device.</p>
 <h3 id="run-live-tests-against-esp32">Run live tests against ESP32<a class="headerlink" href="#run-live-tests-against-esp32" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-type<span class="w"> </span>esp32<span class="w">           </span><span class="c1"># all test:true ESP32 devices</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.1.234<span class="w">     </span><span class="c1"># single device</span>
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-type<span class="w"> </span>esp32<span class="w">           </span><span class="c1"># all test:true ESP32 devices</span>
+python3<span class="w"> </span>deploy/livetest.py<span class="w"> </span>-ip<span class="w"> </span><span class="m">192</span>.168.1.234<span class="w">     </span><span class="c1"># single device</span>
 </code></pre></div>
 <p>Requires the device to be running (no flash step). Log: <code>deploy/live/live-&lt;env&gt;-MM-&lt;last4&gt;.log</code>.</p>
 <h3 id="resetting-stale-littlefs-state">Resetting stale LittleFS state<a class="headerlink" href="#resetting-stale-littlefs-state" title="Permanent link">&para;</a></h3>
 <p>Flashing new firmware does <strong>not</strong> clear the LittleFS partition. If the running binary loads stale state from a previous firmware version, use <code>flashfs.py</code> to wipe and re-flash:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/flashfs.py
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/flashfs.py
 </code></pre></div>
 <p>Then re-add modules via the UI or REST API.</p>
 <h3 id="platformio-ide-index-rebuilding-warning">PlatformIO IDE index rebuilding warning<a class="headerlink" href="#platformio-ide-index-rebuilding-warning" title="Permanent link">&para;</a></h3>
@@ -4470,7 +4428,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span cla
 </code></pre></div>
 <hr />
 <h2 id="full-pipeline">Full pipeline<a class="headerlink" href="#full-pipeline" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>deploy/all.py
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>deploy/all.py
 </code></pre></div>
 <p>Runs every step against all <code>test:true</code> devices in <code>devicelist.json</code>:</p>
 <ol>
@@ -4490,19 +4448,19 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span cla
 <p><code>deploy/live_suite.py</code> runs REST API integration tests against a running projectMM server — PC or ESP32 — with no USB cable required. Tests set up a known module pipeline, exercise it, and verify observable state via <code>GET /api/system</code>.</p>
 <h3 id="basic-usage">Basic usage<a class="headerlink" href="#basic-usage" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><span class="c1"># Against the local PC server (must already be running)</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py
+python3<span class="w"> </span>deploy/live_suite.py
 
 <span class="c1"># Against an ESP32 over WiFi</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--host<span class="w"> </span><span class="m">192</span>.168.1.234
+python3<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--host<span class="w"> </span><span class="m">192</span>.168.1.234
 
 <span class="c1"># Run specific tests</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--tests<span class="w"> </span>test0,test1
+python3<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--tests<span class="w"> </span>test0,test1
 
 <span class="c1"># Custom settle time (seconds to wait after each module add)</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--settle<span class="w"> </span><span class="m">1</span>.5
+python3<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--settle<span class="w"> </span><span class="m">1</span>.5
 
 <span class="c1"># Custom output file</span>
-uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--out<span class="w"> </span>deploy/live/live-results-esp32dev.json
+python3<span class="w"> </span>deploy/live_suite.py<span class="w"> </span>--out<span class="w"> </span>deploy/live/live-results-esp32dev.json
 </code></pre></div>
 <h3 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h3>
 <table>
@@ -4605,8 +4563,8 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span c
 </thead>
 <tbody>
 <tr>
-<td><code>deploy/build/pc/{platform}/build.log</code></td>
-<td>CMake configure + build output (<code>platform</code> = <code>macos</code> / <code>windows</code> / <code>linux</code>)</td>
+<td><code>deploy/build/pc/build.log</code></td>
+<td>CMake configure + build output</td>
 </tr>
 <tr>
 <td><code>deploy/build/esp32/&lt;env&gt;/build.log</code></td>
@@ -4621,8 +4579,8 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span c
 <td>Machine-readable doctest results (CI)</td>
 </tr>
 <tr>
-<td><code>deploy/run/run-pc-{platform}.log</code></td>
-<td>PC <code>/api/system</code> response (<code>platform</code> = <code>macos</code> / <code>windows</code> / <code>linux</code>)</td>
+<td><code>deploy/run/run-pc.log</code></td>
+<td>PC <code>/api/system</code> response</td>
 </tr>
 <tr>
 <td><code>deploy/run/run-&lt;env&gt;-MM-&lt;last4&gt;.log</code></td>
@@ -4641,7 +4599,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span c
 <td>esptool LittleFS flash output per device</td>
 </tr>
 <tr>
-<td><code>deploy/live/live-pc-{platform}.log</code></td>
+<td><code>deploy/live/live-pc.log</code></td>
 <td>PC server output + live test log</td>
 </tr>
 <tr>
@@ -4649,7 +4607,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span c
 <td>Live test log per ESP32 device</td>
 </tr>
 <tr>
-<td><code>deploy/live/live-results-pc-{platform}.json</code></td>
+<td><code>deploy/live/live-results-pc.json</code></td>
 <td>Live test JSON results (PC)</td>
 </tr>
 <tr>
@@ -4681,12 +4639,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span c
 <tr>
 <td>PC (macOS)</td>
 <td><code>macos-latest</code></td>
-<td>CMake + Clang build, doctest suite, run verification</td>
-</tr>
-<tr>
-<td>PC (Windows)</td>
-<td><code>windows-latest</code></td>
-<td>CMake + llvm-mingw/Clang build, doctest suite (Ninja generator)</td>
+<td>CMake build + doctest suite + run verification</td>
 </tr>
 <tr>
 <td>ESP32 (<code>esp32dev</code>)</td>
@@ -4704,7 +4657,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span c
 <hr />
 <h2 id="footprint-report">Footprint report<a class="headerlink" href="#footprint-report" title="Permanent link">&para;</a></h2>
 <p>Every CI run appends an ESP32 flash/RAM report to the job summary. To run locally:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>scripts/esp32_footprint.py<span class="w"> </span>--log<span class="w"> </span>deploy/build/esp32/esp32dev/build.log
+<div class="highlight"><pre><span></span><code>python3<span class="w"> </span>scripts/esp32_footprint.py<span class="w"> </span>--log<span class="w"> </span>deploy/build/esp32/esp32dev/build.log
 </code></pre></div>
 <p>Budget caps and thresholds are in <a href="../standards/#footprint-budgeting">standards.md — Footprint Budgeting</a>.</p>
 <p>→ <a href="../../status/test-results/#memory-and-filesystem">Memory and Filesystem test coverage</a> — <code>MemoryStats</code> filesystem stats, heap sanity checks, consistent snapshots across multiple calls.</p>
