@@ -27,12 +27,14 @@
   #include <freertos/FreeRTOS.h>
   #include <freertos/semphr.h>
   #include <freertos/task.h>
-  // WiFiUDP.h (and its transitive cbuf.h) must be included before namespace pal
+  // WiFiUdp.h (and its transitive cbuf.h) must be included before namespace pal
   // opens. If included inside the namespace, NetworkUDP and cbuf land in pal::,
   // breaking ESPAsyncWebServer (expects ::cbuf) and the linker (prebuilt Arduino
   // library exports ::NetworkUDP symbols, not pal::NetworkUDP).
+  // Arduino-ESP32 3.x renamed WiFiUDP.h -> WiFiUdp.h; use the lowercase form
+  // so Linux CI (case-sensitive FS) finds it.
   #include <WiFi.h>
-  #include <WiFiUDP.h>
+  #include <WiFiUdp.h>
 #elif defined(IDF_VER)
   #include <driver/gpio.h>
   #include <esp_chip_info.h>
