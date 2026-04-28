@@ -13,6 +13,12 @@ The entry domain is light control — LEDs and other light sources, driven direc
   <figcaption>MoonLight running on a browser</figcaption>
 </figure>
 
+## Get started
+
+Download the latest nightly build from [GitHub Releases](https://github.com/ewowi/projectMM/releases/tag/nightly) and run it, or flash an ESP32 directly from the same page. On first launch, macOS and Windows will show a security warning for the unsigned binary — see the [Getting Started guide](https://ewowi.github.io/projectMM/user-guide/getting-started/) for how to bypass it and what to do next.
+
+Prefer to build from source? The same guide covers that too.
+
 ## Documentation
 
 | Section | What it covers |

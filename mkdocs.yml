@@ -86,6 +86,10 @@ nav:
     - Deploy Summary: status/deploy-summary.md
     - Unit Test Results: status/test-results.md
     - Live Test Results: status/live-results.md
+    - Live Results (esp32dev): status/live-results-esp32dev.md
+    - Live Results (esp32s3): status/live-results-esp32s3_n16r8.md
+    - Live Results (macos): status/live-results-pc-macos.md
+    - Live Results (windows): status/live-results-pc-windows.md
   - Developer Guide:
     - Architecture: developer-guide/architecture.md
     - Platform Abstraction Layer: developer-guide/pal.md
