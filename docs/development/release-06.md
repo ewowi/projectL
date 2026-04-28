@@ -600,11 +600,4 @@ The Arduino WiFi stack is a thin wrapper over the same ESP-IDF lwIP + WiFi drive
 
 ## Release 6 Backlog
 
-Items identified in this release theme that do not fit the sprints above:
-
-- **Copier template for multi-device products.** If projectMM is used as a base for multiple independent device products, Copier enables scaffolding and upstream-sync. Deferred: no multi-product use case yet.
-- **HIL instrument integration.** A `pytest -m hil` tier reading from a logic analyzer or power profiler closes the electrical validation gap. Hardware (DLA Mini, 24 MHz logic analyzer) and the manual capture workflow are documented in [testing.md, "Electrical validation with a logic analyzer"](../developer-guide/testing.md#electrical-validation-with-a-logic-analyzer). Deferred: needs scripted capture + decode + assertion harness.
-- **Architecture Decision Records.** A `docs/adr/` directory with numbered ADRs (ADR-0001, ...) makes individual design decisions easier to cite and search. Deferred: rationale currently lives in `architecture.md` and sprint retrospectives.
-- **`GET /api/log` streaming.** Sprint 2 adds a ring buffer; a follow-on could stream it over WebSocket to the frontend log pane.
-- **`HEALTH module=` serial suppression.** Sprint 2 change-gates and time-limits health serial output (60 s window). Moving `LOG_HEALTH` in `printHealthReports()` to `LOG_DEBUG` would further suppress it in normal runs while keeping it available via `--log-level debug`. Deferred: `GET /api/system` and `GET /api/log` already expose the same data.
-- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** Sprint 2's 8 KB log ring buffer (`LOG_RING_SIZE = 8192`) and the ~104 B added to `Scheduler` (4 new fields for TIMING gate logic) are permanent static RAM costs. On esp32dev (no PSRAM, ~320 KB total RAM), every KB of `.bss`/`.data` competes directly with heap. The ring is the larger concern: it cannot be moved to PSRAM without a PAL extension. Pick up in R7/R8 when device-class memory budgets are reviewed: options include making the ring size a compile-time constant per device class, moving to PSRAM-backed allocation in `setup()`, or reducing the default ring size on classic ESP32.
+All items consolidated into the [cross-release backlog](index.md#backlog).

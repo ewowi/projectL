@@ -30,8 +30,10 @@
 | No Windows build or release binary | Sprint 2 (Windows build + CI) |
 | ESP32-P4 not yet targeted | Sprint 3 (ESP32-P4 target) |
 | Scenario baselines not populated from hardware | Sprint 4 (Scenario baseline + `extends`) |
-| Developer tooling gaps vs. agentic harness best practices | Sprint 5 (uv workspace, pre-commit hooks, PAL compile-time enforcement) |
-| Classic ESP32 memory pressure causing HTTP server crash | Sprint 6 (Memory hardening for esp32dev) |
+| Developer tooling gaps vs. agentic harness best practices | Completed in R6 (uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server) |
+| Classic ESP32 memory pressure causing HTTP server crash | Completed in R6S8 (pal::check_alloc + 90 KB reserve; MM-C1BC HTTP crash fixed) |
+| Classic ESP32 static RAM / fragmentation headroom still thin | Sprint 5 (LOG_RING_SIZE tuning, WiFi buffer counts, dual check_alloc guard) |
+| Ring buffer diagnostics not visible without serial monitor | Sprint 6 (GET /api/log WebSocket streaming + frontend log panel) |
 
 ---
 
@@ -43,8 +45,8 @@
 | [Sprint 2](#sprint-2) | Windows build: `#ifdef _WIN32` in WsServer.h and Pal.h; `ws2_32` link; CI job; `.zip` release artifact |
 | [Sprint 3](#sprint-3) | ESP32-P4 target: `[env:esp32p4]`, P4 CI job, PSRAM and PPA evaluation |
 | [Sprint 4](#sprint-4) | Scenario baseline: first hardware `--update-baseline` run; `"extends"` inheritance; wire into `all.py` |
-| [Sprint 5](#sprint-5) | Developer tooling: uv workspace for `deploy/`, pre-commit hooks, PAL compile-time boundary enforcement |
-| [Sprint 6](#sprint-6) | Memory hardening: root-cause and fix the HTTP server crash on classic ESP32 (frag 60%+, 64KB free) |
+| [Sprint 5](#sprint-5) | Static RAM hardening: per-device `LOG_RING_SIZE`, WiFi buffer tuning, dual `check_alloc` guard |
+| [Sprint 6](#sprint-6) | `GET /api/log` frontend panel: WS push of ring buffer entries; collapsible log UI |
 
 ---
 
@@ -115,47 +117,36 @@
 
 ---
 
-## Sprint 5 — Developer Tooling {#sprint-5}
+## Sprint 5 — Static RAM Hardening for Classic ESP32 {#sprint-5}
 
-> **Scope:** Adopt the agentic harness improvements identified in the esp32-hex-starter comparison: uv workspace for Python tooling, pre-commit hooks for C++ and Python, and a compile-time PAL boundary check.
+> **Scope:** Reduce the permanent `.bss` footprint on esp32dev (no PSRAM) to give module setup more headroom. The 8 KB log ring buffer and WiFi buffer allocation are the two largest tunable levers.
 
-**Identified in:** Release 5 Sprint 10 + esp32-hex-starter related-projects comparison.
+**Identified in:** R6S8 live device analysis (esp32dev free-heap floor ~109 KB, only 19 KB above 90 KB reserve; fragmentation 55%+).
 
 ### Planned scope
 
-- `pyproject.toml` + `uv.lock` for `deploy/` scripts; `uv sync` replaces manual pip installs.
-- `pre-commit` hooks: clang-format, cppcheck, ruff — run locally before push (CI already runs them; pre-commit catches them earlier).
-- PAL boundary CI check: compile `src/core/` in isolation (no PAL symbols on include path) to make PAL violations a compile error rather than a review finding.
-- Evaluate MCP server wrapping `deploy/build.py`, `deploy/flash.py`, `deploy/livetest.py`.
+- Make `LOG_RING_SIZE` a per-device-class compile constant in `platformio.ini`: 4 KB on `esp32dev`, 8 KB on PSRAM boards. Saves 4 KB of static RAM on classic ESP32 with no functional change (ring still holds the most recent N lines).
+- Tune WiFi dynamic RX buffer count via `build_flags`: reduce `CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM` from 32 to 16 on `esp32dev`; measure heap delta and verify no packet-drop regression under ArtNet/DDP load.
+- Upgrade `pal::check_alloc` to a dual guard: `free_heap_bytes() >= bytes + reserve` AND `max_alloc_bytes() >= bytes`. Surface the failure reason in the log (`"check_alloc: largest block too small"` vs `"check_alloc: reserve violation"`).
+- Update MemBoot/MemLive baseline table in docs with post-hardening numbers from MM-C1BC.
 
 ---
 
-## Sprint 6 — Classic ESP32 Memory Hardening {#sprint-6}
+## Sprint 6 — `GET /api/log` Frontend Panel {#sprint-6}
 
-> **Scope:** Root-cause and fix the HTTP server crash on MM-C1BC (esp32dev, no PSRAM, 64KB free after boot, frag 60%+).
+> **Scope:** Surface the existing ring buffer (R6S2) in the frontend as a live log panel, removing the need for a serial monitor during field debugging.
 
-**Identified in:** Release 5 / Release 6 preparation (MM-C1BC showed connection refused after startup).
+**Identified in:** R6S2 retrospective ("ring buffer exists; streaming it to the frontend is the obvious next step") and R6 backlog.
 
 ### Planned scope
 
-- Instrument `WsServer` and `AsyncWebServer` allocation at startup; identify the failing allocation.
-- Evaluate: pre-allocate the HTTP server buffer at boot before heap fragments (similar to WebSocket pixel buffer fix in Sprint 7).
-- Reduce startup allocation order: defer optional subsystems (DeviceDiscovery, WebSocket preview) until after the HTTP server is confirmed listening.
-- Add a live test that checks port 80 responds within 10s of boot.
-- Target: MM-C1BC serves HTTP reliably with a 16x16 Ripples pipeline loaded.
+- WebSocket: push new ring buffer entries to connected clients as `{"type":"log","entries":[…]}` messages. Batch entries added since the last WS push (avoid per-line sends at high log rates).
+- Frontend: add a collapsible log panel below the module list. Entries are `{ts, level, msg}` rows; `WARN`/`ERROR` rows get a coloured background. Panel auto-scrolls but pauses on manual scroll-up (standard log UX).
+- `GET /api/log` already returns the full ring; the new WS push is additive, not a replacement.
+- Configurable max displayed lines (default 100) to avoid DOM growth on long-running sessions.
 
 ---
 
 ## Release 7 Backlog
 
-Items deferred from Release 5 that do not fit the sprints above:
-
-- **Performance telemetry for PhysMap projection.** Measure once PPA (Sprint 3) is available.
-- **FastLED-MM worked example.** Full walkthrough in `library.md`.
-- **3D previewer camera presets.** Per-fixture-type defaults.
-- **Per-module WebGL preview pane.** Miniature canvas per module card.
-- **Modifier: palette remapping.** Map virtual RGB through a palette LUT.
-- **Non-rectangular modifiers.** `FoldModifier`, arbitrary permutation via LUT.
-- **Persistent crash log in RTC RAM + panic handler hook.** (Deferred from Sprint 8.)
-- **Table control type.** (Deferred from original Release 5 scope.)
-- **Board presets.** Named fixture configurations (16x16 matrix, xmas tree) as one-click UI presets.
+All items consolidated into the [cross-release backlog](index.md#backlog).

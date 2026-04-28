@@ -191,6 +191,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **WS2812Driver** — GPIO LED driver module using FastLED (or ESP-IDF RMT directly). Reads `DriverLayer` output and `GridLayout` mapping to write physical pixel data. Stub on PC. Art-NET out is the higher-priority output path; this is deferred until the Art-NET driver story is clearer.
   *When:* Art-NET out is shipping and a GPIO hardware test rig is available.
 
+- **FastLED-MM worked example.** Full step-by-step walkthrough in `library.md` showing how to connect FastLED output to the projectMM pipeline (DriverLayer → WS2812Driver → physical LEDs).
+  *When:* WS2812Driver is shipping and a hardware test rig is available. (From R5 backlog.)
+
 - **Art-NET output driver** — `ArtNetDriver` module that sends `DriverLayer` pixels as Art-NET UDP frames. Requires `GridLayout.requestMappings()` (Sprint 6) and a UDP send PAL call.
   *When:* Sprint 7 PAL is in place (UDP send is a PAL function).
 
@@ -250,6 +253,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Slider hang browser automation test.** Sprint 3 `dragTs` suppression prevents mid-drag WS state overwriting the slider, but no automated test covers it. Needs Playwright/Puppeteer drag-while-broadcasting test.
   *When:* browser automation harness is in place.
 
+- **Board presets.** Named fixture configurations (16x16 matrix, xmas tree, ring) as one-click UI presets. Stores a named `modulemanager.json` snapshot that can be applied to a fresh device without manual wiring.
+  *When:* at least three common fixture types are in regular use and onboarding friction is reported. (From R7 backlog.)
+
 - **3D previewer camera presets.** Presets per fixture type (top-down for rings, side-on for matrix walls). Pick up after the 3D preview is proven with real users.
   *When:* user feedback identifies preset positions as a usability gap.
 
@@ -274,6 +280,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 ---
 
 ### Scenarios and benchmarking
+
+- **Performance telemetry for PhysMap projection.** Measure the `requestMappings()` projection loop's share of frame time before PPA acceleration is added (R7 Sprint 3). Baseline on PC and ESP32-S3; identify whether per-LED coordinate transform is the bottleneck or negligible vs the blend loop.
+  *When:* ESP32-P4 PPA evaluation (R7 Sprint 3) is in progress; provides the before/after comparison baseline. (From R5 backlog.)
 
 - **Scenario `"extends"` inheritance.** Resolve `"extends"` recursively before executing steps to eliminate copy-paste of base pipeline steps in every variant. Straightforward to implement.
   *When:* scenario file count grows or copy-paste becomes maintenance friction.
@@ -307,6 +316,15 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Extract `StatefulModule` inline PAL calls to a `.cpp` file.** `runSetup()` and `runLoop()` are defined inline in `StatefulModule.h` and call `pal::micros()` and `pal::free_heap_bytes()`. Moving them to `StatefulModule.cpp` would remove the direct `pal/Pal.h` include from the header, making `StatefulModule.h`, `TypeRegistry.h`, `ProducerModule.h`, `ConsumerModule.h`, and `ModuleManager.h` all PAL-free. The `core_only` boundary check target would then verify all five. Identified and documented in [Release 6 Sprint 1](release-06.md#sprint-1).
   *When:* a sprint focuses on PAL boundary hardening or module system refactoring.
 
+- **`GET /api/log` WebSocket streaming.** The ring buffer (R6S2, 256 entries) is accessible via REST but not pushed to the frontend. Streaming new entries over the existing WebSocket connection and rendering them in a frontend log panel would make runtime diagnostics visible without a serial monitor.
+  *When:* serial-only diagnostics become friction for field debugging or demos. (From R6 backlog.)
+
+- **`HEALTH module=` serial suppression.** `printHealthReports()` currently emits via `LOG_HEALTH` which appears on serial even in normal runs. Moving it to `LOG_DEBUG` would suppress it by default while keeping it accessible via `--log-level debug`; `GET /api/log` and `GET /api/system` already expose the same data.
+  *When:* serial noise from health lines is reported as friction in `deploy/run.py` captures. (From R6 backlog.)
+
+- **Architecture Decision Records.** A `docs/adr/` directory with numbered ADRs (ADR-0001, ...) makes individual design decisions citable and searchable. Currently rationale lives in `architecture.md` and sprint retrospectives.
+  *When:* the project has external contributors who need to understand why specific architectural choices were made. (From R6 backlog.)
+
 ---
 
 ### Project identity
@@ -322,6 +340,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Repository move.** `ewowi/projectMM` → `MoonModules/projectMM`.
   *When:* name is final **and** CI/CD is in place on all platforms.
+
+- **Copier template for multi-device products.** If projectMM is used as a base for multiple independent device products, Copier enables scaffolding and upstream-sync from the projectMM template without manual merges.
+  *When:* a second product using projectMM as a base template is in development. (From R6 backlog.)
 
 ---
 
