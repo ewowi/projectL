@@ -1,7 +1,14 @@
 #!/bin/sh
-# Pre-commit hook: stage build and run logs if they exist.
+# Pre-commit hook: run clang-format + ruff, then stage build/run logs if present.
 # The build/run is NOT performed here (too slow) — run manually first, then commit.
 # Activate once per clone: git config core.hooksPath .githooks
+
+# Run clang-format and ruff via the pre-commit tool (uses .pre-commit-config.yaml).
+# core.hooksPath points here, so the pre-commit tool cannot install its own hook;
+# we invoke it directly instead.
+if command -v uv >/dev/null 2>&1; then
+    uv run pre-commit run || exit 1
+fi
 
 for log in \
     build-logs/build-pc.log \

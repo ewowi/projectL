@@ -218,6 +218,7 @@ inline bool check_alloc(size_t bytes, size_t reserve_bytes = PAL_HEAP_RESERVE_BY
   const uint32_t free = free_heap_bytes();
   if (free == 0) return true;
   if (bytes + reserve_bytes < bytes) return false;  // overflow guard
+  // cppcheck-suppress unsignedLessThanZero
   return free >= bytes + reserve_bytes;
 }
 

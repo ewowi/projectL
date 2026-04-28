@@ -8,6 +8,10 @@
 # "condition always false". On ESP32 these return real values.
 knownConditionTrueFalse
 
+# PC stubs for ota_write, ota_end, etc. always return true. cppcheck flags
+# CHECK(pal::ota_write(...)) as "argument always 1". Same root cause as above.
+knownArgument
+
 # POSIX socket API requires (struct sockaddr*) casts — not replaceable with
 # reinterpret_cast in portable POSIX code.
 dangerousTypeCast:src/pal/Pal.h
