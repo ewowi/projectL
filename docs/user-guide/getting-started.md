@@ -8,7 +8,7 @@
 
 | Target | Requirements |
 |---|---|
-| **ESP32** | ESP32 classic (D0), USB cable, a computer with a browser |
+| **ESP32** | ESP32 classic (D0) or S3 (P4 soon), USB cable, a computer with a browser |
 | **PC** | macOS / Linux / Windows, CMake ≥ 3.16, a C++17 compiler, Git |
 
 ---

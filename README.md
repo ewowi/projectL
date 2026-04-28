@@ -2,7 +2,7 @@
 
 > **Working name:** projectMM (MM = MoonModules). Temporary name — may change before first release.
 
-A cross-platform, open-source runtime for **modular, loop-driven processes**. Small units of work (`Modules`) with a `setup()`/`loop()`/`teardown()` lifecycle, scheduled as fast as possible across ESP32, Raspberry Pi, and PC.
+A cross-platform, open-source runtime for **modular, loop-driven processes**. Small units of work (`Modules`) with a `setup()`/`loop()`/`teardown()` lifecycle, scheduled as fast as possible across ESP32 (D0, S3, P4 soon), Raspberry Pi (3/4/5), and PC (Windows and MacOS).
 
 The entry domain is light control — LEDs and other light sources, driven directly via GPIO or over a network (Art-NET, DDP, E1.31). The runtime is shaped to fit audio processing, sensor pipelines, and other repeating-process domains without modification.
 
@@ -15,7 +15,7 @@ The entry domain is light control — LEDs and other light sources, driven direc
 
 ## Get started
 
-Download the latest nightly build from [GitHub Releases](https://github.com/ewowi/projectMM/releases/tag/nightly) and run it, or flash an ESP32 directly from the same page. On first launch, macOS and Windows will show a security warning for the unsigned binary — see the [Getting Started guide](https://ewowi.github.io/projectMM/user-guide/getting-started/) for how to bypass it and what to do next.
+Download the latest nightly build from [GitHub Releases](https://github.com/ewowi/projectMM/releases/tag/nightly) and run it, or flash an ESP32 directly from the same page. On first launch, macOS and Windows will show a security warning for the unsigned binary — see the [Getting Started guide](docs/user-guide/getting-started.md) for how to bypass it and what to do next.
 
 Prefer to build from source? The same guide covers that too.
 
