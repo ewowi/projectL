@@ -659,10 +659,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#step-1-build" class="md-nav__link">
+  <a href="#step-1-download-or-build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Build
+        Step 1 — Download or build
       
     </span>
   </a>
@@ -670,10 +670,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-2-run" class="md-nav__link">
+  <a href="#step-2-first-launch-security-warning" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Run
+        Step 2 — First launch: security warning
       
     </span>
   </a>
@@ -681,10 +681,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-3-open-the-ui" class="md-nav__link">
+  <a href="#step-3-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Open the UI
+        Step 3 — Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-open-the-ui_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Open the UI
       
     </span>
   </a>
@@ -2432,6 +2443,118 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../status/live-results-esp32dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Results (esp32dev)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../status/live-results-esp32s3_n16r8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Results (esp32s3)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../status/live-results-pc-macos/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Results (macos)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../status/live-results-pc-windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Live Results (windows)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -3611,10 +3734,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#step-1-build" class="md-nav__link">
+  <a href="#step-1-download-or-build" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 1 — Build
+        Step 1 — Download or build
       
     </span>
   </a>
@@ -3622,10 +3745,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-2-run" class="md-nav__link">
+  <a href="#step-2-first-launch-security-warning" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 2 — Run
+        Step 2 — First launch: security warning
       
     </span>
   </a>
@@ -3633,10 +3756,21 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#step-3-open-the-ui" class="md-nav__link">
+  <a href="#step-3-run" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Step 3 — Open the UI
+        Step 3 — Run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#step-4-open-the-ui_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Step 4 — Open the UI
       
     </span>
   </a>
@@ -3751,15 +3885,49 @@ python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<s
 <p>→ <a href="../../status/test-results/#network-and-wifi">Network and WiFi test coverage</a></p>
 <hr />
 <h2 id="option-b-run-on-pc">Option B — Run on PC<a class="headerlink" href="#option-b-run-on-pc" title="Permanent link">&para;</a></h2>
-<h3 id="step-1-build">Step 1 — Build<a class="headerlink" href="#step-1-build" title="Permanent link">&para;</a></h3>
+<h3 id="step-1-download-or-build">Step 1 — Download or build<a class="headerlink" href="#step-1-download-or-build" title="Permanent link">&para;</a></h3>
+<p><strong>From a nightly release (easiest):</strong> download the latest archive from the <a href="https://github.com/ewowi/projectMM/releases/tag/nightly">GitHub nightly release</a> and extract it.</p>
+<table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code>projectMM-pc-macos.tar.gz</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>projectMM-pc-windows.zip</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>From source:</strong></p>
 <div class="highlight"><pre><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ewowi/projectMM.git
 <span class="nb">cd</span><span class="w"> </span>projectMM
-python3<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>pc
+uv<span class="w"> </span>run<span class="w"> </span>deploy/build.py<span class="w"> </span>-target<span class="w"> </span>pc
 </code></pre></div>
-<h3 id="step-2-run">Step 2 — Run<a class="headerlink" href="#step-2-run" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>deploy/build/pc/projectMM
+<p>The binary is placed at <code>deploy/build/pc/macos/projectMM</code> (macOS/Linux) or <code>deploy/build/pc/windows/projectMM.exe</code> (Windows).</p>
+<h3 id="step-2-first-launch-security-warning">Step 2 — First launch: security warning<a class="headerlink" href="#step-2-first-launch-security-warning" title="Permanent link">&para;</a></h3>
+<p>Downloaded binaries are unsigned, so the OS will warn you on first run.</p>
+<p><strong>macOS:</strong> open System Settings, go to <strong>Privacy &amp; Security</strong>, scroll to the bottom and click <strong>Allow Anyway</strong> next to the projectMM entry. Alternatively, run in Terminal:</p>
+<div class="highlight"><pre><span></span><code>xattr<span class="w"> </span>-d<span class="w"> </span>com.apple.quarantine<span class="w"> </span>projectMM-pc-macos
 </code></pre></div>
-<h3 id="step-3-open-the-ui">Step 3 — Open the UI<a class="headerlink" href="#step-3-open-the-ui" title="Permanent link">&para;</a></h3>
+<p><strong>Windows:</strong> when SmartScreen blocks the exe, click <strong>More info</strong> then <strong>Run anyway</strong>.</p>
+<h3 id="step-3-run">Step 3 — Run<a class="headerlink" href="#step-3-run" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># macOS / Linux (extracted nightly)</span>
+./projectMM-pc-macos
+
+<span class="c1"># macOS / Linux (built from source)</span>
+deploy/build/pc/macos/projectMM
+
+<span class="c1"># Windows (extracted nightly)</span>
+projectMM-pc-windows.exe
+</code></pre></div>
+<h3 id="step-4-open-the-ui_1">Step 4 — Open the UI<a class="headerlink" href="#step-4-open-the-ui_1" title="Permanent link">&para;</a></h3>
 <p>Navigate to <strong><code>http://localhost</code></strong> (port 80) in your browser.</p>
 <hr />
 <h2 id="step-6-add-your-first-modules">Step 6 — Add your first modules<a class="headerlink" href="#step-6-add-your-first-modules" title="Permanent link">&para;</a></h2>
