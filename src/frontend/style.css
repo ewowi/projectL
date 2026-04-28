@@ -669,7 +669,8 @@ body {
     font-size: 0.75rem;
 }
 .release-item:last-child { border-bottom: none; }
-.release-tag { color: #c4b5fd; font-weight: 600; }
+.release-tag { color: #c4b5fd; font-weight: 600; text-decoration: none; }
+.release-tag:hover { text-decoration: underline; }
 .release-date { color: #6b7280; margin-left: 0.3rem; }
 .release-pre { color: #f59e0b; font-size: 0.7rem; margin-left: 0.2rem; }
 /* ---- fps/ms toggle on stats line ---- */

@@ -213,6 +213,9 @@ let wsRetryTimer = null;
 let wsPaused     = false;
 let wsHeartbeat  = null;
 
+let otaInProgress = false;
+let otaActiveMsgEl = null;
+
 function connectWs() {
     if (wsRetryTimer) { clearTimeout(wsRetryTimer); wsRetryTimer = null; }
     if (wsConn) {
@@ -227,6 +230,11 @@ function connectWs() {
     wsConn.onopen = () => {
         setWsDot(true);
         wsRetryDelay = 500;
+        if (otaInProgress && otaActiveMsgEl) {
+            otaActiveMsgEl.textContent = 'Reconnected! Update complete — device rebooted.';
+            otaInProgress = false;
+            otaActiveMsgEl = null;
+        }
         // Heartbeat: send a ping every 25 s so Safari doesn't kill idle connections.
         clearInterval(wsHeartbeat);
         wsHeartbeat = setInterval(() => {
@@ -236,6 +244,9 @@ function connectWs() {
     wsConn.onclose = () => {
         clearInterval(wsHeartbeat);
         setWsDot(false);
+        if (otaInProgress && otaActiveMsgEl) {
+            otaActiveMsgEl.textContent = 'Flash complete — device rebooting. Reconnecting...';
+        }
         const delay = wsRetryDelay;
         wsRetryDelay = Math.min(wsRetryDelay * 2, 5000);
         wsRetryTimer = setTimeout(connectWs, delay);
@@ -1179,12 +1190,14 @@ let currentFirmwareVersion = null;
 const GH_CACHE_KEY = 'pmm_gh_releases';
 const GH_CACHE_TTL = 3600000;  // 1 hour
 
-async function fetchGithubReleases() {
+async function fetchGithubReleases(useCache = true) {
     try {
-        const cached = sessionStorage.getItem(GH_CACHE_KEY);
-        if (cached) {
-            const obj = JSON.parse(cached);
-            if (Date.now() - obj.ts < GH_CACHE_TTL) return obj.data;
+        if (useCache) {
+            const cached = sessionStorage.getItem(GH_CACHE_KEY);
+            if (cached) {
+                const obj = JSON.parse(cached);
+                if (Date.now() - obj.ts < GH_CACHE_TTL) return obj.data;
+            }
         }
         const res = await fetch('https://api.github.com/repos/ewowi/projectMM/releases?per_page=5');
         if (!res.ok) return null;
@@ -1232,6 +1245,8 @@ async function checkForUpdate(version, env) {
 
 function doUpload(buf, label, msgEl, progEl) {
     return new Promise(resolve => {
+        otaInProgress = true;
+        otaActiveMsgEl = msgEl;
         msgEl.textContent = 'Uploading ' + label + '...';
         progEl.style.display = '';
         progEl.value = 0;
@@ -1246,17 +1261,23 @@ function doUpload(buf, label, msgEl, progEl) {
         };
         xhr.onload = () => {
             if (xhr.status === 200) {
-                msgEl.textContent = 'Done — device rebooting...';
                 progEl.value = 100;
+                msgEl.textContent = 'Flash complete — device rebooting automatically...';
             } else {
+                otaInProgress = false;
+                otaActiveMsgEl = null;
                 msgEl.textContent = 'Upload failed: HTTP ' + xhr.status;
                 progEl.style.display = 'none';
             }
             resolve();
         };
         xhr.onerror = () => {
-            msgEl.textContent = 'Upload error (connection lost)';
-            progEl.style.display = 'none';
+            // Connection drop during OTA usually means the device rebooted successfully
+            // before sending the response. Treat the same as success via WS disconnect.
+            if (!otaInProgress) {
+                msgEl.textContent = 'Upload error (connection lost)';
+                progEl.style.display = 'none';
+            }
             resolve();
         };
         xhr.send(buf);
@@ -1278,42 +1299,61 @@ async function installFromUrl(url, label, msgEl, progEl) {
     }
 }
 
+async function installFromDeviceUrl(url, label, msgEl, progEl) {
+    msgEl.textContent = 'Sending URL to device...';
+    progEl.style.display = 'none';
+    try {
+        const res = await fetch('/api/firmware/url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+        });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error || 'failed');
+        otaInProgress = true;
+        otaActiveMsgEl = msgEl;
+        msgEl.textContent = 'Device is downloading and flashing ' + label + '... (watch update_status for progress)';
+    } catch (e) {
+        msgEl.textContent = 'Error: ' + e.message;
+    }
+}
+
 async function populateGhList(listEl, msgEl, progEl) {
     listEl.innerHTML = '';
     const env = currentEnv;
-    if (!env || env === 'PC') {
-        listEl.innerHTML = '<div class="ota-msg">GitHub releases not available for PC build.</div>';
+    if (!env) {
+        listEl.innerHTML = '<div class="ota-msg">Waiting for device status...</div>';
         return;
     }
     listEl.innerHTML = '<div class="ota-msg">Loading...</div>';
-    const releases = await fetchGithubReleases();
+    const releases = await fetchGithubReleases(false);
     if (!releases) {
         listEl.innerHTML = '<div class="ota-msg">GitHub unreachable — use file upload.</div>';
         return;
     }
     listEl.innerHTML = '';
-    const assetName = 'projectMM-' + env + '.bin';
+    const assetName = env === 'PC' ? null : 'projectMM-' + env + '.bin';
     for (const r of releases) {
         const item = document.createElement('div');
         item.className = 'release-item';
         const info = document.createElement('span');
         const date = r.published_at ? r.published_at.substring(0, 10) : '';
         info.innerHTML =
-            '<span class="release-tag">' + esc(r.tag_name) + '</span>' +
+            '<a class="release-tag" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' + esc(r.tag_name) + '</a>' +
             (r.prerelease ? '<span class="release-pre">pre</span>' : '') +
             '<span class="release-date">' + esc(date) + '</span>';
         item.appendChild(info);
-        const asset = (r.assets || []).find(a => a.name === assetName);
+        const asset = assetName ? (r.assets || []).find(a => a.name === assetName) : null;
         const btn = document.createElement('button');
         btn.className = 'install-btn';
         btn.textContent = 'Install';
         if (!asset) {
             btn.disabled = true;
-            btn.title = 'No ' + assetName + ' in this release';
+            btn.title = assetName ? 'No ' + assetName + ' in this release' : 'Install not supported on PC';
         } else {
             btn.onclick = async () => {
                 btn.disabled = true;
-                await installFromUrl(asset.browser_download_url, r.tag_name, msgEl, progEl);
+                await installFromDeviceUrl(asset.browser_download_url, r.tag_name, msgEl, progEl);
             };
         }
         item.appendChild(btn);
@@ -1452,6 +1492,15 @@ async function loadHealth() {
    Init
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
+    // Set favicon from brand image so the base64 is declared only once.
+    const brandImg = document.querySelector('#app-brand img');
+    if (brandImg) {
+        const favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.type = 'image/png';
+        favicon.href = brandImg.src;
+        document.head.appendChild(favicon);
+    }
     initGL();
     loadTypes();
     loadModules();

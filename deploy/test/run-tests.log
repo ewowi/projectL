@@ -187,7 +187,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19702.0KB (frag=0%, largest=19702.0KB)
 [SineEffect] setup freq=3 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19701.8KB (frag=0%, largest=19701.8KB)
@@ -218,12 +218,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19701.9KB (frag=0%, largest=19701.9KB)
 [SineEffect] setup freq=3 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19701.7KB (frag=0%, largest=19701.7KB)
@@ -255,12 +255,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19701.8KB (frag=0%, largest=19701.8KB)
 [SineEffect] setup freq=1 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19701.6KB (frag=0%, largest=19701.6KB)
@@ -291,12 +291,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19701.8KB (frag=0%, largest=19701.8KB)
 [SineEffect] setup freq=1 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19701.4KB (frag=0%, largest=19701.4KB)
@@ -327,12 +327,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19701.5KB (frag=0%, largest=19701.5KB)
 [SineEffect] setup freq=1 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19701.3KB (frag=0%, largest=19701.3KB)
@@ -364,12 +364,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":0,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":0,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19695.5KB (frag=0%, largest=19695.5KB)
 [SineEffect] setup freq=0 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19695.3KB (frag=0%, largest=19695.3KB)
@@ -401,7 +401,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from test_debounce_tmp.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from test_debounce_tmp.json
 [ModuleManager] no pipeline found — creating default
 [ModuleManager] state state/grid1.json -> {"offsetX":0,"offsetY":0,"offsetZ":0,"width":1013,"height":1018,"depth":32,"serpentin[ModuleManager] state state/effects1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/ripples1.json -> {"speed":50,"interval":128,"enabled":false}
@@ -443,7 +443,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19695.3KB (frag=0%, largest=19695.3KB)
 [SineEffect] setup freq=5 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19695.1KB (frag=0%, largest=19695.1KB)
@@ -481,12 +481,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19695.2KB (frag=0%, largest=19695.2KB)
 [SineEffect] setup freq=5 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19695.1KB (frag=0%, largest=19695.1KB)
@@ -524,12 +524,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19695.2KB (frag=0%, largest=19695.2KB)
 [SineEffect] setup freq=5 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19695.0KB (frag=0%, largest=19695.0KB)
@@ -561,12 +561,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19695.1KB (frag=0%, largest=19695.1KB)
 [SineEffect] setup freq=5 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19694.9KB (frag=0%, largest=19694.9KB)
@@ -598,12 +598,12 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19695.0KB (frag=0%, largest=19695.0KB)
 [SineEffect] setup freq=5 amp=255
 [MemBoot]     SineEffect               setup -0.2KB = 19694.8KB (frag=0%, largest=19694.8KB)
@@ -634,7 +634,7 @@ HEALTH module=PreviewModule tick=1 8x8x1 valid=1 checksum=0
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
 [MemBoot]   EffectsLayer             setup -16.4KB = 19711.6KB (frag=0%, largest=19711.6KB)
 [SineEffect] setup freq=1 amp=255
@@ -1797,7 +1797,7 @@ HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=0
 [MemLive]   RipplesEffect            setup -0.2KB = 19702.0KB (frag=0%, largest=19702.0KB)
 [EffectsLayer] setup 4x4x10 (region 4x4x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"p1","type":"EffectsLayer","core":0,"props":{"width":4,"height":4},"inputs[ModuleManager] replaced id='s1' with type='RipplesEffectModule'
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=15480
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=14373
 [LiveTest] memory warnings: 0  timing spikes: 0
 [RipplesEffect] teardown
 [EffectsLayer] teardown
@@ -2000,14 +2000,14 @@ HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381000
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
-[LiveTest] memory warnings: 0  timing spikes: 51
+[LiveTest] memory warnings: 0  timing spikes: 159
 [SineEffect] teardown
 [EffectsLayer] teardown
 [EffectsLayer] teardown
 [DriverLayer] teardown
 [PreviewModule] teardown
 [SystemStatus] teardown
-[LiveTest] memory warnings: 0  timing spikes: 51
+[LiveTest] memory warnings: 0  timing spikes: 159
 [LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [LiveTest] memory warnings: 0  timing spikes: 0
@@ -2015,13 +2015,13 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [ModuleManager] first boot — loading from /tmp/test_reorder.json
 [ModuleManager] state state/e1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19664.1KB (frag=0%, largest=19664.1KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23760.1KB (frag=0%, largest=23760.1KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -2.2KB = 19668.3KB (frag=0%, largest=19668.3KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 23764.3KB (frag=0%, largest=23764.3KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19662.3KB (frag=0%, largest=19662.3KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23758.3KB (frag=0%, largest=23758.3KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.2KB = 19662.1KB (frag=0%, largest=19662.1KB)
+[MemLive]   EffectsLayer             setup -6.2KB = 23758.1KB (frag=0%, largest=23758.1KB)
 [ModuleManager] state state/e1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state /dev/null <- {"modules":[{"id":"e2","type":"EffectsLayer","core":0,"props":null,"inputs":null},{"id":"e1"[LiveTest] memory warnings: 0  timing spikes: 0
 [EffectsLayer] teardown
@@ -2030,13 +2030,13 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [ModuleManager] state /dev/null <- {"modules":[{"id":"e2","type":"EffectsLayer","core":0,"props":null,"inputs":null},{"id":"e1"[ModuleManager] first boot — loading from /tmp/test_reorder.json
 [ModuleManager] state state/e1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19664.1KB (frag=0%, largest=19664.1KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23760.1KB (frag=0%, largest=23760.1KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -2.2KB = 19668.3KB (frag=0%, largest=19668.3KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 23764.3KB (frag=0%, largest=23764.3KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19662.3KB (frag=0%, largest=19662.3KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23758.3KB (frag=0%, largest=23758.3KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.2KB = 19662.1KB (frag=0%, largest=19662.1KB)
+[MemLive]   EffectsLayer             setup -6.2KB = 23758.1KB (frag=0%, largest=23758.1KB)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [EffectsLayer] teardown
 [EffectsLayer] teardown
@@ -2044,13 +2044,13 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [ModuleManager] state /dev/null <- {"modules":[{"id":"e1","type":"EffectsLayer","core":0,"props":null,"inputs":null},{"id":"e2"[ModuleManager] first boot — loading from /tmp/test_reorder.json
 [ModuleManager] state state/e1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19664.0KB (frag=0%, largest=19664.0KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23760.0KB (frag=0%, largest=23760.0KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -2.2KB = 19668.2KB (frag=0%, largest=19668.2KB)
+[MemLive]   EffectsLayer             setup -2.2KB = 23764.2KB (frag=0%, largest=23764.2KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19662.2KB (frag=0%, largest=19662.2KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23758.2KB (frag=0%, largest=23758.2KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.2KB = 19662.0KB (frag=0%, largest=19662.0KB)
+[MemLive]   EffectsLayer             setup -6.2KB = 23758.0KB (frag=0%, largest=23758.0KB)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [EffectsLayer] teardown
 [EffectsLayer] teardown
@@ -2059,13 +2059,13 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [ModuleManager] state state/c1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/c2.json -> {"frequency":1,"amplitude":255}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19659.8KB (frag=0%, largest=19659.8KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23755.8KB (frag=0%, largest=23755.8KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19659.5KB (frag=0%, largest=19659.5KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23755.5KB (frag=0%, largest=23755.5KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19663.3KB (frag=0%, largest=19663.3KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23759.3KB (frag=0%, largest=23759.3KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup +1.6KB = 19667.4KB (frag=0%, largest=19667.4KB)
+[MemLive]   EffectsLayer             setup +1.6KB = 23763.4KB (frag=0%, largest=23763.4KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state state/c2.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/c1.json <- {"frequency":1,"amplitude":255}
@@ -2082,15 +2082,15 @@ HEALTH module=SineEffect tick=1 checksum=381000
 [ModuleManager] state state/c2.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/c3.json -> {"frequency":1,"amplitude":255}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19655.4KB (frag=0%, largest=19655.4KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23751.4KB (frag=0%, largest=23751.4KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19655.0KB (frag=0%, largest=19655.0KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23751.0KB (frag=0%, largest=23751.0KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19658.9KB (frag=0%, largest=19658.9KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23754.9KB (frag=0%, largest=23754.9KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19662.8KB (frag=0%, largest=19662.8KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23758.8KB (frag=0%, largest=23758.8KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup +5.4KB = 19666.8KB (frag=0%, largest=19666.8KB)
+[MemLive]   EffectsLayer             setup +5.4KB = 23762.8KB (frag=0%, largest=23762.8KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state state/c3.json <- {"frequency":1,"amplitude":255}
 [ModuleManager] state state/c1.json <- {"frequency":1,"amplitude":255}
@@ -2106,11 +2106,11 @@ HEALTH module=SineEffect tick=1 checksum=381000
 [ModuleManager] state /dev/null <- {"modules":[{"id":"parent","type":"EffectsLayer","core":0,"props":null,"inputs":null},{"id":[ModuleManager] first boot — loading from /tmp/test_reorder.json
 [ModuleManager] state state/c1.json -> {"frequency":1,"amplitude":255}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19664.4KB (frag=0%, largest=19664.4KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23760.4KB (frag=0%, largest=23760.4KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19664.0KB (frag=0%, largest=19664.0KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23760.0KB (frag=0%, largest=23760.0KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -2.3KB = 19668.1KB (frag=0%, largest=19668.1KB)
+[MemLive]   EffectsLayer             setup -2.3KB = 23764.1KB (frag=0%, largest=23764.1KB)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -2119,13 +2119,13 @@ HEALTH module=SineEffect tick=1 checksum=381000
 [ModuleManager] state state/c1.json -> {"frequency":1,"amplitude":255}
 [ModuleManager] state state/c2.json -> {"frequency":1,"amplitude":255}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19659.6KB (frag=0%, largest=19659.6KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23755.6KB (frag=0%, largest=23755.6KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19659.2KB (frag=0%, largest=19659.2KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23755.2KB (frag=0%, largest=23755.2KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19663.1KB (frag=0%, largest=19663.1KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23759.1KB (frag=0%, largest=23759.1KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup +1.6KB = 19667.2KB (frag=0%, largest=19667.2KB)
+[MemLive]   EffectsLayer             setup +1.6KB = 23763.2KB (frag=0%, largest=23763.2KB)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [SineEffect] teardown
@@ -2136,11 +2136,11 @@ HEALTH module=SineEffect tick=1 checksum=381000
 [ModuleManager] state state/m1.json -> {"speedX":0,"speedY":0,"speedZ":0}
 [ModuleManager] state state/m2.json -> {"speedX":0,"speedY":0,"speedZ":0}
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.0KB = 19659.5KB (frag=0%, largest=19659.5KB)
-[MemBoot]     ScrollModifier           setup -0.2KB = 19659.1KB (frag=0%, largest=19659.1KB)
-[MemBoot]     ScrollModifier           setup -0.2KB = 19663.0KB (frag=0%, largest=19663.0KB)
+[MemBoot]   EffectsLayer             setup -6.0KB = 23755.5KB (frag=0%, largest=23755.5KB)
+[MemBoot]     ScrollModifier           setup -0.2KB = 23755.1KB (frag=0%, largest=23755.1KB)
+[MemBoot]     ScrollModifier           setup -0.2KB = 23759.0KB (frag=0%, largest=23759.0KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup +1.6KB = 19667.1KB (frag=0%, largest=19667.1KB)
+[MemLive]   EffectsLayer             setup +1.6KB = 23763.1KB (frag=0%, largest=23763.1KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state state/m2.json <- {"speedX":0,"speedY":0,"speedZ":0}
 [ModuleManager] state state/m1.json <- {"speedX":0,"speedY":0,"speedZ":0}
@@ -2151,41 +2151,41 @@ HEALTH module=SineEffect tick=1 checksum=381000
 [ModuleManager] state /dev/null <- {"modules":[{"id":"effects","type":"EffectsLayer","core":0,"props":null,"inputs":null},{"id"
 [scenario] base-pipeline-32x32
 [ModuleManager] neither /dev/null nor /dev/null found
-[MemBoot]   Network                  setup -0.2KB = 19666.8KB (frag=0%, largest=19666.8KB)
-[MemLive]   Network                  setup -0.2KB = 19666.8KB (frag=0%, largest=19666.8KB)
+[MemBoot]   Network                  setup -0.2KB = 23762.8KB (frag=0%, largest=23762.8KB)
+[MemLive]   Network                  setup -0.2KB = 23762.8KB (frag=0%, largest=23762.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] added module id='network1' type='NetworkModule' parent=''
-[MemBoot]   WifiSta                  setup -0.2KB = 19665.9KB (frag=0%, largest=19665.9KB)
-[MemLive]   WifiSta                  setup -0.4KB = 19665.7KB (frag=0%, largest=19665.7KB)
+[MemBoot]   WifiSta                  setup -0.2KB = 23761.9KB (frag=0%, largest=23761.9KB)
+[MemLive]   WifiSta                  setup -0.4KB = 23761.7KB (frag=0%, largest=23761.7KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
-[MemBoot]   WifiAp                   setup -0.2KB = 19665.0KB (frag=0%, largest=19665.0KB)
-[MemLive]   WifiAp                   setup -0.2KB = 19665.0KB (frag=0%, largest=19665.0KB)
+[MemBoot]   WifiAp                   setup -0.2KB = 23761.0KB (frag=0%, largest=23761.0KB)
+[MemLive]   WifiAp                   setup -0.2KB = 23761.0KB (frag=0%, largest=23761.0KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19662.8KB (frag=0%, largest=19662.8KB)
-[MemLive]   SystemStatus             setup -1.5KB = 19662.8KB (frag=0%, largest=19662.8KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23758.8KB (frag=0%, largest=23758.8KB)
+[MemLive]   SystemStatus             setup -1.5KB = 23758.8KB (frag=0%, largest=23758.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
 [DriverLayer] setup 10x10x10 with 0 source(s)
-[MemBoot]   DriverLayer              setup -3.0KB = 19659.1KB (frag=0%, largest=19659.1KB)
-[MemLive]   DriverLayer              setup -3.2KB = 19658.9KB (frag=0%, largest=19658.9KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 23755.1KB (frag=0%, largest=23755.1KB)
+[MemLive]   DriverLayer              setup -3.2KB = 23754.9KB (frag=0%, largest=23754.9KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
 [GridLayout] setup 16x16x1 serpentine=0
-[MemBoot]   GridLayout               setup -1.4KB = 19652.4KB (frag=0%, largest=19652.4KB)
-[MemLive]   GridLayout               setup +2.7KB = 19656.5KB (frag=0%, largest=19656.5KB)
+[MemBoot]   GridLayout               setup -1.4KB = 23748.4KB (frag=0%, largest=23748.4KB)
+[MemLive]   GridLayout               setup +2.7KB = 23752.5KB (frag=0%, largest=23752.5KB)
 [DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19657.3KB (frag=0%, largest=19657.3KB)
-[MemLive]   PreviewModule            setup -0.2KB = 19657.1KB (frag=0%, largest=19657.1KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23753.3KB (frag=0%, largest=23753.3KB)
+[MemLive]   PreviewModule            setup -0.2KB = 23753.1KB (frag=0%, largest=23753.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19650.4KB (frag=0%, largest=19650.4KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23746.4KB (frag=0%, largest=23746.4KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.4KB = 19650.4KB (frag=0%, largest=19650.4KB)
+[MemLive]   EffectsLayer             setup -6.4KB = 23746.4KB (frag=0%, largest=23746.4KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
 [RipplesEffect] setup speed=50 interval=128
-[MemBoot]   RipplesEffect            setup -0.2KB = 19649.9KB (frag=0%, largest=19649.9KB)
-[MemLive]   RipplesEffect            setup -0.2KB = 19649.9KB (frag=0%, largest=19649.9KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 23745.9KB (frag=0%, largest=23745.9KB)
+[MemLive]   RipplesEffect            setup -0.2KB = 23745.9KB (frag=0%, largest=23745.9KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
 [NET] Network: device=MM-0000 mac=00:00:00:00:00:00
@@ -2196,10 +2196,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 16x16x1
 HEALTH module=GridLayout width=16 height=16 depth=1 serpentine=0
 HEALTH module=PreviewModule tick=1 16x16x1 valid=1 checksum=0
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=36614
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37670
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19646.2KB (frag=0%, largest=19646.2KB)
-  measure add-ripples  fps=233993 (roots=4)
+[MemLive] periodic = 23742.2KB (frag=0%, largest=23742.2KB)
+  measure add-ripples  fps=242461 (roots=4)
 [GridLayout] control width=32
 [EffectsLayer] setup 32x16x1 (region 32x16x1)
 [DriverLayer] onChildrenReady: 32x16x1 totalPhys=512
@@ -2207,8 +2207,8 @@ TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00
 [EffectsLayer] setup 32x32x1 (region 32x32x1)
 [DriverLayer] onChildrenReady: 32x32x1 totalPhys=1024
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19632.3KB (frag=0%, largest=19632.3KB)
-  measure resize-32h  fps=194015 (roots=4)
+[MemLive] periodic = 23728.3KB (frag=0%, largest=23728.3KB)
+  measure resize-32h  fps=195146 (roots=4)
 [LiveTest] memory warnings: 0  timing spikes: 1
 [SystemStatus] teardown
 [GridLayout] teardown
@@ -2219,41 +2219,41 @@ TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00
 
 [scenario] base-pipeline-speed
 [ModuleManager] neither /dev/null nor /dev/null found
-[MemBoot]   Network                  setup -0.2KB = 19666.1KB (frag=0%, largest=19666.1KB)
-[MemLive]   Network                  setup -0.2KB = 19666.1KB (frag=0%, largest=19666.1KB)
+[MemBoot]   Network                  setup -0.2KB = 23762.1KB (frag=0%, largest=23762.1KB)
+[MemLive]   Network                  setup -0.2KB = 23762.1KB (frag=0%, largest=23762.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] added module id='network1' type='NetworkModule' parent=''
-[MemBoot]   WifiSta                  setup -0.2KB = 19665.2KB (frag=0%, largest=19665.2KB)
-[MemLive]   WifiSta                  setup -0.4KB = 19665.0KB (frag=0%, largest=19665.0KB)
+[MemBoot]   WifiSta                  setup -0.2KB = 23761.2KB (frag=0%, largest=23761.2KB)
+[MemLive]   WifiSta                  setup -0.4KB = 23761.0KB (frag=0%, largest=23761.0KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
-[MemBoot]   WifiAp                   setup -0.2KB = 19664.3KB (frag=0%, largest=19664.3KB)
-[MemLive]   WifiAp                   setup -0.2KB = 19664.3KB (frag=0%, largest=19664.3KB)
+[MemBoot]   WifiAp                   setup -0.2KB = 23760.3KB (frag=0%, largest=23760.3KB)
+[MemLive]   WifiAp                   setup -0.2KB = 23760.3KB (frag=0%, largest=23760.3KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19662.1KB (frag=0%, largest=19662.1KB)
-[MemLive]   SystemStatus             setup -1.5KB = 19662.1KB (frag=0%, largest=19662.1KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23758.1KB (frag=0%, largest=23758.1KB)
+[MemLive]   SystemStatus             setup -1.5KB = 23758.1KB (frag=0%, largest=23758.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
 [DriverLayer] setup 10x10x10 with 0 source(s)
-[MemBoot]   DriverLayer              setup -3.0KB = 19658.4KB (frag=0%, largest=19658.4KB)
-[MemLive]   DriverLayer              setup -3.2KB = 19658.2KB (frag=0%, largest=19658.2KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 23754.4KB (frag=0%, largest=23754.4KB)
+[MemLive]   DriverLayer              setup -3.2KB = 23754.2KB (frag=0%, largest=23754.2KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
 [GridLayout] setup 16x16x1 serpentine=0
-[MemBoot]   GridLayout               setup -1.4KB = 19651.7KB (frag=0%, largest=19651.7KB)
-[MemLive]   GridLayout               setup +2.7KB = 19655.8KB (frag=0%, largest=19655.8KB)
+[MemBoot]   GridLayout               setup -1.4KB = 23747.7KB (frag=0%, largest=23747.7KB)
+[MemLive]   GridLayout               setup +2.7KB = 23751.8KB (frag=0%, largest=23751.8KB)
 [DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19656.6KB (frag=0%, largest=19656.6KB)
-[MemLive]   PreviewModule            setup -0.2KB = 19656.4KB (frag=0%, largest=19656.4KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23752.6KB (frag=0%, largest=23752.6KB)
+[MemLive]   PreviewModule            setup -0.2KB = 23752.4KB (frag=0%, largest=23752.4KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19649.7KB (frag=0%, largest=19649.7KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23745.7KB (frag=0%, largest=23745.7KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.4KB = 19649.7KB (frag=0%, largest=19649.7KB)
+[MemLive]   EffectsLayer             setup -6.4KB = 23745.7KB (frag=0%, largest=23745.7KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
 [RipplesEffect] setup speed=50 interval=128
-[MemBoot]   RipplesEffect            setup -0.2KB = 19649.2KB (frag=0%, largest=19649.2KB)
-[MemLive]   RipplesEffect            setup -0.2KB = 19649.2KB (frag=0%, largest=19649.2KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 23745.2KB (frag=0%, largest=23745.2KB)
+[MemLive]   RipplesEffect            setup -0.2KB = 23745.2KB (frag=0%, largest=23745.2KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
 [NET] Network: device=MM-0000 mac=00:00:00:00:00:00
@@ -2264,16 +2264,16 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 16x16x1
 HEALTH module=GridLayout width=16 height=16 depth=1 serpentine=0
 HEALTH module=PreviewModule tick=1 16x16x1 valid=1 checksum=0
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=36614
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37670
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19645.6KB (frag=0%, largest=19645.6KB)
-  measure add-ripples  fps=228669 (roots=4)
+[MemLive] periodic = 23741.6KB (frag=0%, largest=23741.6KB)
+  measure add-ripples  fps=240719 (roots=4)
 [RipplesEffect] control speed=10
-  measure speed-slow  fps=230505 (roots=4)
+  measure speed-slow  fps=243636 (roots=4)
 [RipplesEffect] control speed=50
-  measure speed-default  fps=239857 (roots=4)
+  measure speed-default  fps=245721 (roots=4)
 [RipplesEffect] control speed=90
-  measure speed-fast  fps=232908 (roots=4)
+  measure speed-fast  fps=240431 (roots=4)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SystemStatus] teardown
 [GridLayout] teardown
@@ -2284,19 +2284,19 @@ TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00
 
 [scenario] base-pipeline
 [ModuleManager] neither /dev/null nor /dev/null found
-[MemBoot]   Network                  setup -0.2KB = 19666.3KB (frag=0%, largest=19666.3KB)
-[MemLive]   Network                  setup -0.2KB = 19666.3KB (frag=0%, largest=19666.3KB)
+[MemBoot]   Network                  setup -0.2KB = 23762.3KB (frag=0%, largest=23762.3KB)
+[MemLive]   Network                  setup -0.2KB = 23762.3KB (frag=0%, largest=23762.3KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] added module id='network1' type='NetworkModule' parent=''
-[MemBoot]   WifiSta                  setup -0.2KB = 19665.4KB (frag=0%, largest=19665.4KB)
-[MemLive]   WifiSta                  setup -0.4KB = 19665.2KB (frag=0%, largest=19665.2KB)
+[MemBoot]   WifiSta                  setup -0.2KB = 23761.4KB (frag=0%, largest=23761.4KB)
+[MemLive]   WifiSta                  setup -0.4KB = 23761.2KB (frag=0%, largest=23761.2KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
-[MemBoot]   WifiAp                   setup -0.2KB = 19664.5KB (frag=0%, largest=19664.5KB)
-[MemLive]   WifiAp                   setup -0.2KB = 19664.5KB (frag=0%, largest=19664.5KB)
+[MemBoot]   WifiAp                   setup -0.2KB = 23760.5KB (frag=0%, largest=23760.5KB)
+[MemLive]   WifiAp                   setup -0.2KB = 23760.5KB (frag=0%, largest=23760.5KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19662.3KB (frag=0%, largest=19662.3KB)
-[MemLive]   SystemStatus             setup -1.5KB = 19662.3KB (frag=0%, largest=19662.3KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23758.3KB (frag=0%, largest=23758.3KB)
+[MemLive]   SystemStatus             setup -1.5KB = 23758.3KB (frag=0%, largest=23758.3KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
 [NET] Network: device=MM-0000 mac=00:00:00:00:00:00
 HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
@@ -2304,39 +2304,39 @@ HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
 HEALTH module=WifiAp ap=no WiFi pwr=0.0
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19662.0KB (frag=0%, largest=19662.0KB)
-  measure add-status  fps=4568182 (roots=2)
+[MemLive] periodic = 23758.0KB (frag=0%, largest=23758.0KB)
+  measure add-status  fps=5583334 (roots=2)
 [DriverLayer] setup 10x10x10 with 0 source(s)
-[MemBoot]   DriverLayer              setup -3.0KB = 19658.3KB (frag=0%, largest=19658.3KB)
-[MemLive]   DriverLayer              setup -3.2KB = 19658.1KB (frag=0%, largest=19658.1KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 23754.3KB (frag=0%, largest=23754.3KB)
+[MemLive]   DriverLayer              setup -3.2KB = 23754.1KB (frag=0%, largest=23754.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19657.4KB (frag=0%, largest=19657.4KB)
-  measure add-driver  fps=934884 (roots=3)
+[MemLive] periodic = 23753.4KB (frag=0%, largest=23753.4KB)
+  measure add-driver  fps=952607 (roots=3)
 [GridLayout] setup 16x16x1 serpentine=0
-[MemBoot]   GridLayout               setup -1.4KB = 19651.6KB (frag=0%, largest=19651.6KB)
-[MemLive]   GridLayout               setup +2.7KB = 19655.6KB (frag=0%, largest=19655.6KB)
+[MemBoot]   GridLayout               setup -1.4KB = 23747.6KB (frag=0%, largest=23747.6KB)
+[MemLive]   GridLayout               setup +2.7KB = 23751.6KB (frag=0%, largest=23751.6KB)
 [DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19656.5KB (frag=0%, largest=19656.5KB)
-[MemLive]   PreviewModule            setup -0.2KB = 19656.3KB (frag=0%, largest=19656.3KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23752.5KB (frag=0%, largest=23752.5KB)
+[MemLive]   PreviewModule            setup -0.2KB = 23752.3KB (frag=0%, largest=23752.3KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19649.6KB (frag=0%, largest=19649.6KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23745.6KB (frag=0%, largest=23745.6KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.4KB = 19649.6KB (frag=0%, largest=19649.6KB)
+[MemLive]   EffectsLayer             setup -6.4KB = 23745.6KB (frag=0%, largest=23745.6KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
 [RipplesEffect] setup speed=50 interval=128
-[MemBoot]   RipplesEffect            setup -0.2KB = 19649.1KB (frag=0%, largest=19649.1KB)
-[MemLive]   RipplesEffect            setup -0.2KB = 19649.1KB (frag=0%, largest=19649.1KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 23745.1KB (frag=0%, largest=23745.1KB)
+[MemLive]   RipplesEffect            setup -0.2KB = 23745.1KB (frag=0%, largest=23745.1KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19645.9KB (frag=0%, largest=19645.9KB)
-  measure add-ripples  fps=229190 (roots=4)
+[MemLive] periodic = 23741.9KB (frag=0%, largest=23741.9KB)
+  measure add-ripples  fps=208506 (roots=4)
 [RipplesEffect] control speed=75
-  measure set-speed  fps=237589 (roots=4)
+  measure set-speed  fps=224581 (roots=4)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SystemStatus] teardown
 [GridLayout] teardown
@@ -2347,41 +2347,41 @@ TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00
 
 [scenario] two-layers
 [ModuleManager] neither /dev/null nor /dev/null found
-[MemBoot]   Network                  setup -0.2KB = 19668.5KB (frag=0%, largest=19668.5KB)
-[MemLive]   Network                  setup -0.2KB = 19668.5KB (frag=0%, largest=19668.5KB)
+[MemBoot]   Network                  setup -0.2KB = 23764.5KB (frag=0%, largest=23764.5KB)
+[MemLive]   Network                  setup -0.2KB = 23764.5KB (frag=0%, largest=23764.5KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] added module id='network1' type='NetworkModule' parent=''
-[MemBoot]   WifiSta                  setup -0.2KB = 19667.6KB (frag=0%, largest=19667.6KB)
-[MemLive]   WifiSta                  setup -0.4KB = 19667.4KB (frag=0%, largest=19667.4KB)
+[MemBoot]   WifiSta                  setup -0.2KB = 23763.6KB (frag=0%, largest=23763.6KB)
+[MemLive]   WifiSta                  setup -0.4KB = 23763.4KB (frag=0%, largest=23763.4KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
-[MemBoot]   WifiAp                   setup -0.2KB = 19666.7KB (frag=0%, largest=19666.7KB)
-[MemLive]   WifiAp                   setup -0.2KB = 19666.7KB (frag=0%, largest=19666.7KB)
+[MemBoot]   WifiAp                   setup -0.2KB = 23762.7KB (frag=0%, largest=23762.7KB)
+[MemLive]   WifiAp                   setup -0.2KB = 23762.7KB (frag=0%, largest=23762.7KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19664.5KB (frag=0%, largest=19664.5KB)
-[MemLive]   SystemStatus             setup -1.5KB = 19664.5KB (frag=0%, largest=19664.5KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23760.5KB (frag=0%, largest=23760.5KB)
+[MemLive]   SystemStatus             setup -1.5KB = 23760.5KB (frag=0%, largest=23760.5KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
 [DriverLayer] setup 10x10x10 with 0 source(s)
-[MemBoot]   DriverLayer              setup -3.0KB = 19660.8KB (frag=0%, largest=19660.8KB)
-[MemLive]   DriverLayer              setup -3.2KB = 19660.6KB (frag=0%, largest=19660.6KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 23756.8KB (frag=0%, largest=23756.8KB)
+[MemLive]   DriverLayer              setup -3.2KB = 23756.6KB (frag=0%, largest=23756.6KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
 [GridLayout] setup 16x16x1 serpentine=0
-[MemBoot]   GridLayout               setup -1.4KB = 19654.1KB (frag=0%, largest=19654.1KB)
-[MemLive]   GridLayout               setup +2.7KB = 19658.1KB (frag=0%, largest=19658.1KB)
+[MemBoot]   GridLayout               setup -1.4KB = 23750.1KB (frag=0%, largest=23750.1KB)
+[MemLive]   GridLayout               setup +2.7KB = 23754.1KB (frag=0%, largest=23754.1KB)
 [DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19659.0KB (frag=0%, largest=19659.0KB)
-[MemLive]   PreviewModule            setup -0.2KB = 19658.8KB (frag=0%, largest=19658.8KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23755.0KB (frag=0%, largest=23755.0KB)
+[MemLive]   PreviewModule            setup -0.2KB = 23754.8KB (frag=0%, largest=23754.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19652.1KB (frag=0%, largest=19652.1KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23748.1KB (frag=0%, largest=23748.1KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.4KB = 19652.1KB (frag=0%, largest=19652.1KB)
+[MemLive]   EffectsLayer             setup -6.4KB = 23748.1KB (frag=0%, largest=23748.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
 [RipplesEffect] setup speed=50 interval=128
-[MemBoot]   RipplesEffect            setup -0.2KB = 19651.6KB (frag=0%, largest=19651.6KB)
-[MemLive]   RipplesEffect            setup -0.2KB = 19651.6KB (frag=0%, largest=19651.6KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 23747.6KB (frag=0%, largest=23747.6KB)
+[MemLive]   RipplesEffect            setup -0.2KB = 23747.6KB (frag=0%, largest=23747.6KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
 [NET] Network: device=MM-0000 mac=00:00:00:00:00:00
@@ -2392,24 +2392,23 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 16x16x1
 HEALTH module=GridLayout width=16 height=16 depth=1 serpentine=0
 HEALTH module=PreviewModule tick=1 16x16x1 valid=1 checksum=0
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=36614
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37805
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19648.0KB (frag=0%, largest=19648.0KB)
-  measure add-ripples  fps=220637 (roots=4)
+[MemLive] periodic = 23744.0KB (frag=0%, largest=23744.0KB)
+  measure add-ripples  fps=219912 (roots=4)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19641.2KB (frag=0%, largest=19641.2KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23737.2KB (frag=0%, largest=23737.2KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.4KB = 19641.2KB (frag=0%, largest=19641.2KB)
+[MemLive]   EffectsLayer             setup -6.4KB = 23737.2KB (frag=0%, largest=23737.2KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects2' type='EffectsLayer' parent=''
 [LinesEffect] setup bpm=30
-[MemBoot]   LinesEffect              setup -0.2KB = 19640.5KB (frag=0%, largest=19640.5KB)
-[MemLive]   LinesEffect              setup -0.2KB = 19640.5KB (frag=0%, largest=19640.5KB)
+[MemBoot]   LinesEffect              setup -0.2KB = 23736.5KB (frag=0%, largest=23736.5KB)
+[MemLive]   LinesEffect              setup -0.2KB = 23736.5KB (frag=0%, largest=23736.5KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='lines1' type='LinesEffectModule' parent='effects2'
-TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms EffectsLayer=0.00ms(own=0.00ms) LinesEffect=0.00ms total=0.01ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19639.4KB (frag=0%, largest=19639.4KB)
-  measure add-lines  fps=179625 (roots=5)
-[LiveTest] memory warnings: 0  timing spikes: 6
+[MemLive] delta -8.6KB = 23735.4KB (frag=0%, largest=23735.4KB)
+  measure add-lines  fps=209812 (roots=5)
+[LiveTest] memory warnings: 0  timing spikes: 1
 [SystemStatus] teardown
 [GridLayout] teardown
 [PreviewModule] teardown
@@ -2421,41 +2420,41 @@ TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00
 
 [scenario] xmas-tree-3d
 [ModuleManager] neither /dev/null nor /dev/null found
-[MemBoot]   Network                  setup -0.2KB = 19668.8KB (frag=0%, largest=19668.8KB)
-[MemLive]   Network                  setup -0.2KB = 19668.8KB (frag=0%, largest=19668.8KB)
+[MemBoot]   Network                  setup -0.2KB = 23764.8KB (frag=0%, largest=23764.8KB)
+[MemLive]   Network                  setup -0.2KB = 23764.8KB (frag=0%, largest=23764.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] added module id='network1' type='NetworkModule' parent=''
-[MemBoot]   WifiSta                  setup -0.2KB = 19668.0KB (frag=0%, largest=19668.0KB)
-[MemLive]   WifiSta                  setup -0.4KB = 19667.8KB (frag=0%, largest=19667.8KB)
+[MemBoot]   WifiSta                  setup -0.2KB = 23764.0KB (frag=0%, largest=23764.0KB)
+[MemLive]   WifiSta                  setup -0.4KB = 23763.8KB (frag=0%, largest=23763.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
-[MemBoot]   WifiAp                   setup -0.2KB = 19667.1KB (frag=0%, largest=19667.1KB)
-[MemLive]   WifiAp                   setup -0.2KB = 19667.1KB (frag=0%, largest=19667.1KB)
+[MemBoot]   WifiAp                   setup -0.2KB = 23763.1KB (frag=0%, largest=23763.1KB)
+[MemLive]   WifiAp                   setup -0.2KB = 23763.1KB (frag=0%, largest=23763.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19664.8KB (frag=0%, largest=19664.8KB)
-[MemLive]   SystemStatus             setup -1.5KB = 19664.8KB (frag=0%, largest=19664.8KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23760.8KB (frag=0%, largest=23760.8KB)
+[MemLive]   SystemStatus             setup -1.5KB = 23760.8KB (frag=0%, largest=23760.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
 [DriverLayer] setup 10x10x10 with 0 source(s)
-[MemBoot]   DriverLayer              setup -3.0KB = 19661.2KB (frag=0%, largest=19661.2KB)
-[MemLive]   DriverLayer              setup -3.2KB = 19661.0KB (frag=0%, largest=19661.0KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 23757.2KB (frag=0%, largest=23757.2KB)
+[MemLive]   DriverLayer              setup -3.2KB = 23757.0KB (frag=0%, largest=23757.0KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
 [XmasTreeLayout] setup h=16 strings=4 lps=50 total=200
-[MemBoot]   XmasTreeLayout           setup -0.4KB = 19655.4KB (frag=0%, largest=19655.4KB)
-[MemLive]   XmasTreeLayout           setup +3.7KB = 19659.5KB (frag=0%, largest=19659.5KB)
+[MemBoot]   XmasTreeLayout           setup -0.4KB = 23751.4KB (frag=0%, largest=23751.4KB)
+[MemLive]   XmasTreeLayout           setup +3.7KB = 23755.5KB (frag=0%, largest=23755.5KB)
 [DriverLayer] onChildrenReady: 31x16x31 totalPhys=200
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='tree1' type='XmasTreeLayout' parent='driver1'
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19660.6KB (frag=0%, largest=19660.6KB)
-[MemLive]   PreviewModule            setup -0.2KB = 19660.4KB (frag=0%, largest=19660.4KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23756.6KB (frag=0%, largest=23756.6KB)
+[MemLive]   PreviewModule            setup -0.2KB = 23756.4KB (frag=0%, largest=23756.4KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19653.7KB (frag=0%, largest=19653.7KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23749.7KB (frag=0%, largest=23749.7KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.4KB = 19653.7KB (frag=0%, largest=19653.7KB)
+[MemLive]   EffectsLayer             setup -6.4KB = 23749.7KB (frag=0%, largest=23749.7KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
 [RipplesEffect] setup speed=50 interval=128
-[MemBoot]   RipplesEffect            setup -0.2KB = 19653.2KB (frag=0%, largest=19653.2KB)
-[MemLive]   RipplesEffect            setup -0.2KB = 19653.2KB (frag=0%, largest=19653.2KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 23749.2KB (frag=0%, largest=23749.2KB)
+[MemLive]   RipplesEffect            setup -0.2KB = 23749.2KB (frag=0%, largest=23749.2KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
 [NET] Network: device=MM-0000 mac=00:00:00:00:00:00
@@ -2466,10 +2465,10 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 31x16x31
 HEALTH module=XmasTreeLayout height=16 strings=4 ledsPerString=50 total=200
 HEALTH module=PreviewModule tick=1 31x16x31 valid=1 checksum=0
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=36614
+HEALTH module=RipplesEffect speed=50 interval=128 checksum=37805
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.01ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19602.6KB (frag=0%, largest=19602.6KB)
-  measure add-ripples  fps=166805 (roots=4)
+[MemLive] periodic = 23698.6KB (frag=0%, largest=23698.6KB)
+  measure add-ripples  fps=175240 (roots=4)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SystemStatus] teardown
 [XmasTreeLayout] teardown
@@ -2480,19 +2479,19 @@ TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00
 
 [scenario] base-pipeline
 [ModuleManager] neither /dev/null nor /dev/null found
-[MemBoot]   Network                  setup -0.2KB = 19666.8KB (frag=0%, largest=19666.8KB)
-[MemLive]   Network                  setup -0.2KB = 19666.8KB (frag=0%, largest=19666.8KB)
+[MemBoot]   Network                  setup -0.2KB = 23762.8KB (frag=0%, largest=23762.8KB)
+[MemLive]   Network                  setup -0.2KB = 23762.8KB (frag=0%, largest=23762.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null}]}
 [ModuleManager] added module id='network1' type='NetworkModule' parent=''
-[MemBoot]   WifiSta                  setup -0.2KB = 19666.0KB (frag=0%, largest=19666.0KB)
-[MemLive]   WifiSta                  setup -0.4KB = 19665.8KB (frag=0%, largest=19665.8KB)
+[MemBoot]   WifiSta                  setup -0.2KB = 23762.0KB (frag=0%, largest=23762.0KB)
+[MemLive]   WifiSta                  setup -0.4KB = 23761.8KB (frag=0%, largest=23761.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sta1' type='WifiStaModule' parent='network1'
-[MemBoot]   WifiAp                   setup -0.2KB = 19665.1KB (frag=0%, largest=19665.1KB)
-[MemLive]   WifiAp                   setup -0.2KB = 19665.1KB (frag=0%, largest=19665.1KB)
+[MemBoot]   WifiAp                   setup -0.2KB = 23761.1KB (frag=0%, largest=23761.1KB)
+[MemLive]   WifiAp                   setup -0.2KB = 23761.1KB (frag=0%, largest=23761.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ap1' type='WifiApModule' parent='network1'
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19662.8KB (frag=0%, largest=19662.8KB)
-[MemLive]   SystemStatus             setup -1.5KB = 19662.8KB (frag=0%, largest=19662.8KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23758.8KB (frag=0%, largest=23758.8KB)
+[MemLive]   SystemStatus             setup -1.5KB = 23758.8KB (frag=0%, largest=23758.8KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='sysinfo1' type='SystemStatusModule' parent=''
 [NET] Network: device=MM-0000 mac=00:00:00:00:00:00
 HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
@@ -2500,39 +2499,39 @@ HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
 HEALTH module=WifiAp ap=no WiFi pwr=0.0
 HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 uptime_s=0 temp=0.0
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19662.5KB (frag=0%, largest=19662.5KB)
-  measure add-status  fps=5742857 (roots=2)
+[MemLive] periodic = 23758.5KB (frag=0%, largest=23758.5KB)
+  measure add-status  fps=5289474 (roots=2)
 [DriverLayer] setup 10x10x10 with 0 source(s)
-[MemBoot]   DriverLayer              setup -3.0KB = 19658.8KB (frag=0%, largest=19658.8KB)
-[MemLive]   DriverLayer              setup -3.2KB = 19658.7KB (frag=0%, largest=19658.7KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 23754.8KB (frag=0%, largest=23754.8KB)
+[MemLive]   DriverLayer              setup -3.2KB = 23754.7KB (frag=0%, largest=23754.7KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='driver1' type='DriverLayer' parent=''
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19657.9KB (frag=0%, largest=19657.9KB)
-  measure add-driver  fps=975728 (roots=3)
+[MemLive] periodic = 23753.9KB (frag=0%, largest=23753.9KB)
+  measure add-driver  fps=971014 (roots=3)
 [GridLayout] setup 16x16x1 serpentine=0
-[MemBoot]   GridLayout               setup -1.4KB = 19652.1KB (frag=0%, largest=19652.1KB)
-[MemLive]   GridLayout               setup +2.7KB = 19656.2KB (frag=0%, largest=19656.2KB)
+[MemBoot]   GridLayout               setup -1.4KB = 23748.1KB (frag=0%, largest=23748.1KB)
+[MemLive]   GridLayout               setup +2.7KB = 23752.2KB (frag=0%, largest=23752.2KB)
 [DriverLayer] onChildrenReady: 16x16x1 totalPhys=256
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='grid1' type='GridLayout' parent='driver1'
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19657.0KB (frag=0%, largest=19657.0KB)
-[MemLive]   PreviewModule            setup -0.2KB = 19656.9KB (frag=0%, largest=19656.9KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23753.0KB (frag=0%, largest=23753.0KB)
+[MemLive]   PreviewModule            setup -0.2KB = 23752.9KB (frag=0%, largest=23752.9KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='preview1' type='PreviewModule' parent='driver1'
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemBoot]   EffectsLayer             setup -6.4KB = 19650.1KB (frag=0%, largest=19650.1KB)
+[MemBoot]   EffectsLayer             setup -6.4KB = 23746.1KB (frag=0%, largest=23746.1KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
-[MemLive]   EffectsLayer             setup -6.4KB = 19650.1KB (frag=0%, largest=19650.1KB)
+[MemLive]   EffectsLayer             setup -6.4KB = 23746.1KB (frag=0%, largest=23746.1KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='effects1' type='EffectsLayer' parent=''
 [RipplesEffect] setup speed=50 interval=128
-[MemBoot]   RipplesEffect            setup -0.2KB = 19649.6KB (frag=0%, largest=19649.6KB)
-[MemLive]   RipplesEffect            setup -0.2KB = 19649.6KB (frag=0%, largest=19649.6KB)
+[MemBoot]   RipplesEffect            setup -0.2KB = 23745.6KB (frag=0%, largest=23745.6KB)
+[MemLive]   RipplesEffect            setup -0.2KB = 23745.6KB (frag=0%, largest=23745.6KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"network1","type":"NetworkModule","core":1,"props":null,"inputs":null},{"i[ModuleManager] added module id='ripples1' type='RipplesEffectModule' parent='effects1'
 TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00ms DriverLayer=0.00ms(own=0.00ms) GridLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.00ms(own=0.00ms) RipplesEffect=0.00ms total=0.00ms [idle]=4.97ms fps=201
-[MemLive] periodic = 19646.5KB (frag=0%, largest=19646.5KB)
-  measure add-ripples  fps=233721 (roots=4)
+[MemLive] periodic = 23742.5KB (frag=0%, largest=23742.5KB)
+  measure add-ripples  fps=229977 (roots=4)
 [RipplesEffect] control speed=75
-  measure set-speed  fps=237870 (roots=4)
+  measure set-speed  fps=241587 (roots=4)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SystemStatus] teardown
 [GridLayout] teardown
@@ -2571,26 +2570,26 @@ TIMING Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms SystemStatus=0.00
 [SystemStatus] teardown
 [ModuleManager] first boot — loading from tests/test_modules.json
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19645.3KB (frag=0%, largest=19645.3KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23741.3KB (frag=0%, largest=23741.3KB)
 [SineEffect] setup freq=1 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19645.2KB (frag=0%, largest=19645.2KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23741.2KB (frag=0%, largest=23741.2KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.5KB = 19649.2KB (frag=0%, largest=19649.2KB)
+[MemLive]   EffectsLayer             setup -12.5KB = 23745.2KB (frag=0%, largest=23745.2KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19632.8KB (frag=0%, largest=19632.8KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23728.8KB (frag=0%, largest=23728.8KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -16.4KB = 19632.8KB (frag=0%, largest=19632.8KB)
+[MemLive]   EffectsLayer             setup -16.4KB = 23728.8KB (frag=0%, largest=23728.8KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19649.8KB (frag=0%, largest=19649.8KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19653.7KB (frag=0%, largest=19653.7KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23745.8KB (frag=0%, largest=23745.8KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23749.7KB (frag=0%, largest=23749.7KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19653.7KB (frag=0%, largest=19653.7KB)
-[MemLive]   PreviewModule            setup -0.2KB = 19653.5KB (frag=0%, largest=19653.5KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23749.7KB (frag=0%, largest=23749.7KB)
+[MemLive]   PreviewModule            setup -0.2KB = 23749.5KB (frag=0%, largest=23749.5KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19652.0KB (frag=0%, largest=19652.0KB)
-[MemLive]   SystemStatus             setup -1.5KB = 19652.0KB (frag=0%, largest=19652.0KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23748.0KB (frag=0%, largest=23748.0KB)
+[MemLive]   SystemStatus             setup -1.5KB = 23748.0KB (frag=0%, largest=23748.0KB)
 HEALTH module=SineEffect tick=1 checksum=381000
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381000
@@ -2617,15 +2616,15 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [SineEffect] control frequency=7
 [SineEffect] control amplitude=200
 [SineEffect] setup freq=7 amp=200
-[MemBoot]   SineEffect               setup -0.2KB = 19665.8KB (frag=0%, largest=19665.8KB)
-[MemLive]   SineEffect               setup +3.8KB = 19669.8KB (frag=0%, largest=19669.8KB)
+[MemBoot]   SineEffect               setup -0.2KB = 23761.8KB (frag=0%, largest=23761.8KB)
+[MemLive]   SineEffect               setup +3.8KB = 23765.8KB (frag=0%, largest=23765.8KB)
 [SineEffect] teardown
-[MemBoot]   MetaUser                 setup -4.1KB = 19669.9KB (frag=0%, largest=19669.9KB)
-[MemLive]   MetaUser                 setup -4.3KB = 19669.7KB (frag=0%, largest=19669.7KB)
-[MemBoot]   MetaUser                 setup -4.1KB = 19669.9KB (frag=0%, largest=19669.9KB)
-[MemLive]   MetaUser                 setup -4.3KB = 19669.7KB (frag=0%, largest=19669.7KB)
-[MemBoot]   MetaUser                 setup +0.0KB = 19669.7KB (frag=0%, largest=19669.7KB)
-[MemLive]   MetaUser                 setup +0.0KB = 19669.7KB (frag=0%, largest=19669.7KB)
+[MemBoot]   MetaUser                 setup -4.1KB = 23765.9KB (frag=0%, largest=23765.9KB)
+[MemLive]   MetaUser                 setup -4.3KB = 23765.7KB (frag=0%, largest=23765.7KB)
+[MemBoot]   MetaUser                 setup -4.1KB = 23765.9KB (frag=0%, largest=23765.9KB)
+[MemLive]   MetaUser                 setup -4.3KB = 23765.7KB (frag=0%, largest=23765.7KB)
+[MemBoot]   MetaUser                 setup +0.0KB = 23765.7KB (frag=0%, largest=23765.7KB)
+[MemLive]   MetaUser                 setup +0.0KB = 23765.7KB (frag=0%, largest=23765.7KB)
 [EffectsLayer] setup 4x4x1 (region 4x4x1)
 [SineEffect] setup freq=1 amp=255
 [SineEffect] control frequency=6
@@ -2723,31 +2722,31 @@ HEALTH module=SystemStatus fps=0.0 heap_free_kb=0.0 max_alloc_kb=0.0 frag_pct=0 
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.8KB (frag=0%, largest=19624.8KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.8KB (frag=0%, largest=23720.8KB)
 [SineEffect] setup freq=5 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.6KB (frag=0%, largest=19624.6KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.6KB (frag=0%, largest=23720.6KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.9KB (frag=0%, largest=19632.9KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.9KB (frag=0%, largest=23728.9KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.5KB (frag=0%, largest=19616.5KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.5KB (frag=0%, largest=23712.5KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.7KB (frag=0%, largest=19620.7KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.7KB (frag=0%, largest=23716.7KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.7KB (frag=0%, largest=19637.7KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.5KB (frag=0%, largest=19641.5KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.7KB (frag=0%, largest=23733.7KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.5KB (frag=0%, largest=23737.5KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.5KB (frag=0%, largest=19641.5KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.5KB (frag=0%, largest=19645.5KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.5KB (frag=0%, largest=23737.5KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.5KB (frag=0%, largest=23741.5KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19644.0KB (frag=0%, largest=19644.0KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19648.3KB (frag=0%, largest=19648.3KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23740.0KB (frag=0%, largest=23740.0KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23744.3KB (frag=0%, largest=23744.3KB)
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=380900
-HEALTH module=SystemStatus fps=13422.8 heap_free_kb=23732.7 max_alloc_kb=23732.7 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=12820.5 heap_free_kb=36020.5 max_alloc_kb=36020.5 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -2758,38 +2757,38 @@ HEALTH module=SystemStatus fps=13422.8 heap_free_kb=23732.7 max_alloc_kb=23732.7
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13422.82,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.7KB (frag=0%, largest=19624.7KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12820.51,"heap_used_kb":843.4844,"heap_free_kb":36020.52,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.7KB (frag=0%, largest=23720.7KB)
 [SineEffect] setup freq=5 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.5KB (frag=0%, largest=19624.5KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.5KB (frag=0%, largest=23720.5KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.8KB (frag=0%, largest=19632.8KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.8KB (frag=0%, largest=23728.8KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.4KB (frag=0%, largest=19616.4KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.4KB (frag=0%, largest=23712.4KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.6KB (frag=0%, largest=19620.6KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.6KB (frag=0%, largest=23716.6KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.6KB (frag=0%, largest=19637.6KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.5KB (frag=0%, largest=19641.5KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.6KB (frag=0%, largest=23733.6KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.5KB (frag=0%, largest=23737.5KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.5KB (frag=0%, largest=19641.5KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.4KB (frag=0%, largest=19645.4KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.5KB (frag=0%, largest=23737.5KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.4KB (frag=0%, largest=23741.4KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19643.9KB (frag=0%, largest=19643.9KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19648.2KB (frag=0%, largest=19648.2KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23739.9KB (frag=0%, largest=23739.9KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23744.2KB (frag=0%, largest=23744.2KB)
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=380900
-HEALTH module=SystemStatus fps=13422.8 heap_free_kb=23732.7 max_alloc_kb=23732.7 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=12820.5 heap_free_kb=36020.5 max_alloc_kb=36020.5 frag_pct=0 uptime_s=0 temp=0.0
 TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms DriverLayer=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=499.98ms fps=2
-[MemLive] periodic = 19636.8KB (frag=0%, largest=19636.8KB)
+[MemLive] periodic = 23732.8KB (frag=0%, largest=23732.8KB)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -2800,38 +2799,38 @@ TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms Dri
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12658.23,"heap_used_kb":843.2031,"heap_free_kb":19636.8,"max_a[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13513.51,"heap_used_kb":843.2031,"heap_free_kb":23732.8,"max_a[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12658.23,"heap_used_kb":843.2031,"heap_free_kb":19636.8,"max_a[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.7KB (frag=0%, largest=19624.7KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13513.51,"heap_used_kb":843.2031,"heap_free_kb":23732.8,"max_a[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.7KB (frag=0%, largest=23720.7KB)
 [SineEffect] setup freq=5 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.5KB (frag=0%, largest=19624.5KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.5KB (frag=0%, largest=23720.5KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.7KB (frag=0%, largest=19632.7KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.7KB (frag=0%, largest=23728.7KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.4KB (frag=0%, largest=19616.4KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.4KB (frag=0%, largest=23712.4KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.5KB (frag=0%, largest=19620.5KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.5KB (frag=0%, largest=23716.5KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.5KB (frag=0%, largest=19637.5KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.4KB (frag=0%, largest=19641.4KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.5KB (frag=0%, largest=23733.5KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.4KB (frag=0%, largest=23737.4KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.4KB (frag=0%, largest=19641.4KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.3KB (frag=0%, largest=19645.3KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.4KB (frag=0%, largest=23737.4KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.3KB (frag=0%, largest=23741.3KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19643.8KB (frag=0%, largest=19643.8KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19648.2KB (frag=0%, largest=19648.2KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23739.8KB (frag=0%, largest=23739.8KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23744.2KB (frag=0%, largest=23744.2KB)
 HEALTH module=SineEffect tick=1 checksum=380900
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=380900
-HEALTH module=SystemStatus fps=12658.2 heap_free_kb=19636.8 max_alloc_kb=19636.8 frag_pct=0 uptime_s=0 temp=0.0
-TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms DriverLayer=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.02ms [idle]=499.98ms fps=2
-[MemLive] periodic = 19636.7KB (frag=0%, largest=19636.7KB)
+HEALTH module=SystemStatus fps=13513.5 heap_free_kb=23732.8 max_alloc_kb=23732.8 frag_pct=0 uptime_s=0 temp=0.0
+TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms DriverLayer=0.01ms PreviewModule=0.00ms SystemStatus=0.00ms total=0.01ms [idle]=499.99ms fps=2
+[MemLive] periodic = 23732.7KB (frag=0%, largest=23732.7KB)
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -2842,37 +2841,37 @@ TIMING EffectsLayer=0.01ms(own=0.00ms) SineEffect=0.01ms EffectsLayer=0.00ms Dri
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":5,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.6KB (frag=0%, largest=19624.6KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.6KB (frag=0%, largest=23720.6KB)
 [SineEffect] setup freq=5 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.4KB (frag=0%, largest=19624.4KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.4KB (frag=0%, largest=23720.4KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.7KB (frag=0%, largest=19632.7KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.7KB (frag=0%, largest=23728.7KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.3KB (frag=0%, largest=19616.3KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.3KB (frag=0%, largest=23712.3KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.5KB (frag=0%, largest=19620.5KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.5KB (frag=0%, largest=23716.5KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.5KB (frag=0%, largest=19637.5KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.4KB (frag=0%, largest=19641.4KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.5KB (frag=0%, largest=23733.5KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.4KB (frag=0%, largest=23737.4KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.4KB (frag=0%, largest=19641.4KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.3KB (frag=0%, largest=19645.3KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.4KB (frag=0%, largest=23737.4KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.3KB (frag=0%, largest=23741.3KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19643.8KB (frag=0%, largest=19643.8KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19648.1KB (frag=0%, largest=19648.1KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23739.8KB (frag=0%, largest=23739.8KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23744.1KB (frag=0%, largest=23744.1KB)
 [SineEffect] control frequency=3
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=13793.1 heap_free_kb=23732.7 max_alloc_kb=23732.7 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -2883,36 +2882,36 @@ HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.6KB (frag=0%, largest=19624.6KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.6KB (frag=0%, largest=23720.6KB)
 [SineEffect] setup freq=3 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.4KB (frag=0%, largest=19624.4KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.4KB (frag=0%, largest=23720.4KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.6KB (frag=0%, largest=19632.6KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.6KB (frag=0%, largest=23728.6KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.2KB (frag=0%, largest=19616.2KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.2KB (frag=0%, largest=23712.2KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.4KB (frag=0%, largest=19620.4KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.4KB (frag=0%, largest=23716.4KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.4KB (frag=0%, largest=19637.4KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.3KB (frag=0%, largest=19641.3KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.4KB (frag=0%, largest=23733.4KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.3KB (frag=0%, largest=23737.3KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.3KB (frag=0%, largest=19641.3KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.2KB (frag=0%, largest=19645.2KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.3KB (frag=0%, largest=23737.3KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.2KB (frag=0%, largest=23741.2KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19643.7KB (frag=0%, largest=19643.7KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19648.1KB (frag=0%, largest=19648.1KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23739.7KB (frag=0%, largest=23739.7KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23744.1KB (frag=0%, largest=23744.1KB)
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=13793.1 heap_free_kb=23732.7 max_alloc_kb=23732.7 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -2923,36 +2922,36 @@ HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.5KB (frag=0%, largest=19624.5KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.5KB (frag=0%, largest=23720.5KB)
 [SineEffect] setup freq=3 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.3KB (frag=0%, largest=19624.3KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.3KB (frag=0%, largest=23720.3KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.6KB (frag=0%, largest=19632.6KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.6KB (frag=0%, largest=23728.6KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.2KB (frag=0%, largest=19616.2KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.2KB (frag=0%, largest=23712.2KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.4KB (frag=0%, largest=19620.4KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.4KB (frag=0%, largest=23716.4KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.4KB (frag=0%, largest=19637.4KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.2KB (frag=0%, largest=19641.2KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.4KB (frag=0%, largest=23733.4KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.2KB (frag=0%, largest=23737.2KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.2KB (frag=0%, largest=19641.2KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.2KB (frag=0%, largest=19645.2KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.2KB (frag=0%, largest=23737.2KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.2KB (frag=0%, largest=23741.2KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19643.7KB (frag=0%, largest=19643.7KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19648.0KB (frag=0%, largest=19648.0KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23739.7KB (frag=0%, largest=23739.7KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23744.0KB (frag=0%, largest=23744.0KB)
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=13793.1 heap_free_kb=23732.7 max_alloc_kb=23732.7 frag_pct=0 uptime_s=0 temp=0.0
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
 [EffectsLayer] teardown
@@ -2963,39 +2962,39 @@ HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.4KB (frag=0%, largest=19624.4KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.4KB (frag=0%, largest=23720.4KB)
 [SineEffect] setup freq=3 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.2KB (frag=0%, largest=19624.2KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.2KB (frag=0%, largest=23720.2KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.5KB (frag=0%, largest=19632.5KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.5KB (frag=0%, largest=23728.5KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.1KB (frag=0%, largest=19616.1KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.1KB (frag=0%, largest=23712.1KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.3KB (frag=0%, largest=19620.3KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.3KB (frag=0%, largest=23716.3KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.3KB (frag=0%, largest=19637.3KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.2KB (frag=0%, largest=19641.2KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.3KB (frag=0%, largest=23733.3KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.2KB (frag=0%, largest=23737.2KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.2KB (frag=0%, largest=19641.2KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.1KB (frag=0%, largest=19645.1KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.2KB (frag=0%, largest=23737.2KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.1KB (frag=0%, largest=23741.1KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19643.6KB (frag=0%, largest=19643.6KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19647.9KB (frag=0%, largest=19647.9KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23739.6KB (frag=0%, largest=23739.6KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23743.9KB (frag=0%, largest=23743.9KB)
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=13793.1 heap_free_kb=23732.7 max_alloc_kb=23732.7 frag_pct=0 uptime_s=0 temp=0.0
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19630.2KB (frag=0%, largest=19630.2KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19634.6KB (frag=0%, largest=19634.6KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23726.2KB (frag=0%, largest=23726.2KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23730.6KB (frag=0%, largest=23730.6KB)
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] added module id='sysinfo_extra' type='SystemStatusModule' parent=''
 [LiveTest] memory warnings: 0  timing spikes: 0
 [SineEffect] teardown
@@ -3008,36 +3007,36 @@ HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json <- {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[ModuleManager] state state/sysinfo_extra.json <- {"uptime_s":0,"fps":0,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[ModuleManager] state state/sysinfo_extra.json <- {"uptime_s":0,"fps":0,"heap_used_kb":0,"heap_free_kb":0,"max_alloc_used_kb":0[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] first boot — loading from tests/test_modules.json
 [ModuleManager] state state/producer1.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/sine1.json -> {"frequency":3,"amplitude":255}
 [ModuleManager] state state/producer2.json -> {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/preview1.json -> {"width":16,"height":16,"depth":1}
-[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19624.4KB (frag=0%, largest=19624.4KB)
+[ModuleManager] state state/sysinfo1.json -> {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[EffectsLayer] setup 16x16x10 (region 16x16x10)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23720.4KB (frag=0%, largest=23720.4KB)
 [SineEffect] setup freq=3 amp=255
-[MemBoot]     SineEffect               setup -0.2KB = 19624.2KB (frag=0%, largest=19624.2KB)
+[MemBoot]     SineEffect               setup -0.2KB = 23720.2KB (frag=0%, largest=23720.2KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -8.3KB = 19632.4KB (frag=0%, largest=19632.4KB)
+[MemLive]   EffectsLayer             setup -8.3KB = 23728.4KB (frag=0%, largest=23728.4KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemBoot]   EffectsLayer             setup -16.4KB = 19616.0KB (frag=0%, largest=19616.0KB)
+[MemBoot]   EffectsLayer             setup -16.4KB = 23712.0KB (frag=0%, largest=23712.0KB)
 [EffectsLayer] setup 16x16x10 (region 16x16x10)
-[MemLive]   EffectsLayer             setup -12.2KB = 19620.2KB (frag=0%, largest=19620.2KB)
+[MemLive]   EffectsLayer             setup -12.2KB = 23716.2KB (frag=0%, largest=23716.2KB)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [EffectsLayer] setup 10x10x10 (region 10x10x10)
 [DriverLayer] setup 10x10x10 with 2 source(s)
-[MemBoot]   DriverLayer              setup +17.0KB = 19637.2KB (frag=0%, largest=19637.2KB)
-[MemLive]   DriverLayer              setup +20.9KB = 19641.1KB (frag=0%, largest=19641.1KB)
+[MemBoot]   DriverLayer              setup +17.0KB = 23733.2KB (frag=0%, largest=23733.2KB)
+[MemLive]   DriverLayer              setup +20.9KB = 23737.1KB (frag=0%, largest=23737.1KB)
 [PreviewModule] setup
-[MemBoot]   PreviewModule            setup +0.0KB = 19641.1KB (frag=0%, largest=19641.1KB)
-[MemLive]   PreviewModule            setup +3.9KB = 19645.0KB (frag=0%, largest=19645.0KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 23737.1KB (frag=0%, largest=23737.1KB)
+[MemLive]   PreviewModule            setup +3.9KB = 23741.0KB (frag=0%, largest=23741.0KB)
 [SystemStatus] setup
-[MemBoot]   SystemStatus             setup -1.5KB = 19643.5KB (frag=0%, largest=19643.5KB)
-[MemLive]   SystemStatus             setup +2.8KB = 19647.9KB (frag=0%, largest=19647.9KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 23739.5KB (frag=0%, largest=23739.5KB)
+[MemLive]   SystemStatus             setup +2.8KB = 23743.9KB (frag=0%, largest=23743.9KB)
 HEALTH module=SineEffect tick=1 checksum=381100
 HEALTH module=DriverLayer phys_kb=2 psram=0 sources=2 10x10x10
 HEALTH module=PreviewModule tick=1 10x10x10 valid=1 checksum=381100
-HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7 frag_pct=0 uptime_s=0 temp=0.0
+HEALTH module=SystemStatus fps=13793.1 heap_free_kb=23732.7 max_alloc_kb=23732.7 frag_pct=0 uptime_s=0 temp=0.0
 [SineEffect] teardown
 [ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16[ModuleManager] removed module id='sine1'
 [LiveTest] memory warnings: 0  timing spikes: 0
@@ -3048,7 +3047,7 @@ HEALTH module=SystemStatus fps=12578.6 heap_free_kb=19636.7 max_alloc_kb=19636.7
 [SystemStatus] teardown
 [ModuleManager] state state/producer1.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
 [ModuleManager] state state/producer2.json <- {"startX":0,"startY":0,"startZ":0,"endX":1,"endY":1,"endZ":1}
-[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":12578.62,"heap_used_kb":843.2656,"heap_free_kb":19636.73,"max_[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
+[ModuleManager] state state/sysinfo1.json <- {"uptime_s":0,"fps":13793.1,"heap_used_kb":843.2656,"heap_free_kb":23732.73,"max_a[ModuleManager] state /dev/null <- {"modules":[{"id":"producer1","type":"EffectsLayer","core":0,"props":{"width":16,"height":16===============================================================================
 [doctest] test cases:  375 |  375 passed | 0 failed | 0 skipped
 [doctest] assertions: 1808 | 1808 passed | 0 failed |
 [doctest] Status: SUCCESS!

@@ -310,13 +310,12 @@ TEST_CASE("FirmwareUpdateModule is permanent") {
   CHECK(fw.isPermanent());
 }
 
-TEST_CASE("FirmwareUpdateModule loop1s reflects g_otaStatus changes") {
-  // Write a known status into the global, then run loop1s.
+TEST_CASE("FirmwareUpdateModule loop reflects g_otaStatus changes") {
   snprintf(g_otaStatus, sizeof(g_otaStatus), "done - rebooting");
   g_otaPct = 100;
   FirmwareUpdateModule fw;
   fw.setup();
-  fw.loop1s();
+  fw.loop();
   char buf[64] = {};
   fw.healthReport(buf, sizeof(buf));
   std::string report(buf);

@@ -159,6 +159,19 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     return HttpResponse{ok ? 200 : 404, "application/json", ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found"})"};
   });
 
+  // POST /api/firmware/url — fetch a firmware binary from a URL and flash it.
+  // Body: {"url":"https://..."}.  On ESP32: spawns a background task, returns 202
+  // immediately; progress is visible via FirmwareUpdateModule controls.
+  // On PC: returns 501 (use file upload instead).
+  server.onPost("/api/firmware/url", [](const std::string& body) {
+    JsonDocument doc;
+    if (deserializeJson(doc, body)) return HttpResponse{400, "application/json", R"({"ok":false,"error":"bad json"})"};
+    const char* url = doc["url"] | "";
+    if (!url[0]) return HttpResponse{400, "application/json", R"({"ok":false,"error":"url required"})"};
+    if (!pal::http_fetch_to_ota(url, g_otaStatus, sizeof(g_otaStatus), &g_otaPct)) return HttpResponse{501, "application/json", R"({"ok":false,"error":"URL download not supported on PC — use file upload"})"};
+    return HttpResponse{202, "application/json", R"({"ok":true})"};
+  });
+
   server.onPost("/api/reboot", [](const std::string&) {
     pal::reboot();
     return HttpResponse{200, "application/json", R"({"ok":true})"};
@@ -206,7 +219,9 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
         }
         g_otaPct = 100;
         snprintf(g_otaStatus, sizeof(g_otaStatus), "done - rebooting");
-        pal::reboot();
+        // Return 200 first, then reboot after 600 ms so the browser receives the
+        // response and the WS push delivers "done - rebooting" before disconnect.
+        pal::reboot_after_ms(600);
         return HttpResponse{200, "application/json", R"({"ok":true})"};
       });
 }

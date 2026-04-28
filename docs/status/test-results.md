@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**375 total | 375 passed | 0 failed** — *2026-04-28 10:21*
+**375 total | 375 passed | 0 failed** — *2026-04-28 12:26*
 
 ## By complexity
 
@@ -479,7 +479,7 @@
 - ✅ `smoke` FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown
 - ✅ `behavioral` FirmwareUpdateModule exposes update_status and update_pct controls
 - ✅ `behavioral` FirmwareUpdateModule is permanent
-- ✅ `behavioral` FirmwareUpdateModule loop1s reflects g_otaStatus changes
+- ✅ `behavioral` FirmwareUpdateModule loop reflects g_otaStatus changes
 - ✅ `format` FirmwareUpdateModule has no heap allocation
 
 ## System Utility Modules
@@ -527,16 +527,16 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 233,993 |
-| base-pipeline-32x32 | resize-32h | 194,015 |
-| base-pipeline-speed | add-ripples | 228,669 |
-| base-pipeline-speed | speed-slow | 230,505 |
-| base-pipeline-speed | speed-default | 239,857 |
-| base-pipeline-speed | speed-fast | 232,908 |
-| base-pipeline | add-status | 4,568,182 |
-| base-pipeline | add-driver | 934,884 |
-| base-pipeline | add-ripples | 229,190 |
-| base-pipeline | set-speed | 237,589 |
-| two-layers | add-ripples | 220,637 |
-| two-layers | add-lines | 179,625 |
-| xmas-tree-3d | add-ripples | 166,805 |
+| base-pipeline-32x32 | add-ripples | 242,461 |
+| base-pipeline-32x32 | resize-32h | 195,146 |
+| base-pipeline-speed | add-ripples | 240,719 |
+| base-pipeline-speed | speed-slow | 243,636 |
+| base-pipeline-speed | speed-default | 245,721 |
+| base-pipeline-speed | speed-fast | 240,431 |
+| base-pipeline | add-status | 5,583,334 |
+| base-pipeline | add-driver | 952,607 |
+| base-pipeline | add-ripples | 208,506 |
+| base-pipeline | set-speed | 224,581 |
+| two-layers | add-ripples | 219,912 |
+| two-layers | add-lines | 209,812 |
+| xmas-tree-3d | add-ripples | 175,240 |

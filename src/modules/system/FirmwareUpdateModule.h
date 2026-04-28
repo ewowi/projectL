@@ -26,13 +26,11 @@ class FirmwareUpdateModule : public StatefulModule<FirmwareUpdateModule> {
     LOG_SETUP("[FirmwareUpdate] setup\n");
   }
 
-  void loop1s() override {
+  void loop() override {
     strncpy(statusStr_, g_otaStatus, sizeof(statusStr_) - 1);
     statusStr_[sizeof(statusStr_) - 1] = '\0';
     pct_ = (float)g_otaPct;
   }
-
-  void loop() override {}
 
   void teardown() override { LOG_SETUP("[FirmwareUpdate] teardown\n"); }
 

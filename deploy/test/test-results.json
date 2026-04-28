@@ -349,7 +349,7 @@
     {"name": "FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown", "suite": "", "status": "passed"},
     {"name": "FirmwareUpdateModule exposes update_status and update_pct controls", "suite": "", "status": "passed"},
     {"name": "FirmwareUpdateModule is permanent", "suite": "", "status": "passed"},
-    {"name": "FirmwareUpdateModule loop1s reflects g_otaStatus changes", "suite": "", "status": "passed"},
+    {"name": "FirmwareUpdateModule loop reflects g_otaStatus changes", "suite": "", "status": "passed"},
     {"name": "FirmwareUpdateModule has no heap allocation", "suite": "", "status": "passed"},
     {"name": "TasksModule - lifecycle does not crash", "suite": "", "status": "passed"},
     {"name": "TasksModule - healthReport format contains task_count=", "suite": "", "status": "passed"},

@@ -33,7 +33,9 @@
   // library exports ::NetworkUDP symbols, not pal::NetworkUDP).
   // Arduino-ESP32 3.x renamed WiFiUDP.h -> WiFiUdp.h; use the lowercase form
   // so Linux CI (case-sensitive FS) finds it.
+  #include <HTTPClient.h>
   #include <WiFi.h>
+  #include <WiFiClientSecure.h>
   #include <WiFiUdp.h>
 #elif defined(IDF_VER)
   #include <driver/gpio.h>
@@ -656,6 +658,29 @@ inline void reboot() {
 #endif
 }
 
+// reboot_after_ms — schedule a reboot after a delay on a background task so the
+// calling task (e.g., HTTP handler) can return a response before the device restarts.
+inline void reboot_after_ms(uint32_t ms) {
+#if defined(ARDUINO) || defined(IDF_VER)
+  struct Ctx {
+    uint32_t ms;
+  };
+  auto* ctx = new Ctx{ms};
+  xTaskCreate(
+      [](void* arg) {
+        auto* c = static_cast<Ctx*>(arg);
+        vTaskDelay(pdMS_TO_TICKS(c->ms));
+        delete c;
+        reboot();
+        vTaskDelete(nullptr);
+      },
+      "deferred-reboot", 1024, ctx, 5, nullptr);
+#else
+  (void)ms;
+  reboot();
+#endif
+}
+
 // --- UDP (device discovery, Art-Net) -----------------------------------------
 // udp_bind      — bind a UDP socket for receiving; returns handle (≥0) or -1
 // udp_close     — release a bound socket
@@ -1065,6 +1090,113 @@ inline void ota_abort(OtaHandle h) {
   esp_ota_abort(h);
 #else
   (void)h;
+#endif
+}
+
+// http_fetch_to_ota — download a firmware binary from url and flash it via OTA.
+// On ESP32: spawns a FreeRTOS task; returns true immediately. statusBuf and
+// *pctPtr are updated throughout; the device reboots on success.
+// On PC: returns false (URL download not supported).
+#if defined(ARDUINO)
+struct _HttpOtaParams {
+  char url[512];
+  char* statusBuf;
+  size_t statusLen;
+  int* pctPtr;
+};
+
+static void _httpOtaTask(void* arg) {
+  auto* p = static_cast<_HttpOtaParams*>(arg);
+  snprintf(p->statusBuf, p->statusLen, "downloading");
+  *p->pctPtr = 0;
+
+  WiFiClientSecure tls;
+  tls.setInsecure();  // cert validation skipped; authenticity ensured by OTA partition scheme
+  HTTPClient http;
+  http.setFollowRedirects(HTTPC_FORCE_FOLLOW_REDIRECTS);
+
+  if (!http.begin(tls, p->url)) {
+    snprintf(p->statusBuf, p->statusLen, "error: http begin failed");
+    delete p;
+    vTaskDelete(nullptr);
+    return;
+  }
+
+  int code = http.GET();
+  if (code != HTTP_CODE_OK) {
+    snprintf(p->statusBuf, p->statusLen, "error: HTTP %d", code);
+    http.end();
+    delete p;
+    vTaskDelete(nullptr);
+    return;
+  }
+
+  int total = http.getSize();
+  OtaHandle h = 0;
+  if (!ota_begin(total > 0 ? (size_t)total : 0, h)) {
+    snprintf(p->statusBuf, p->statusLen, "error: ota begin failed");
+    http.end();
+    delete p;
+    vTaskDelete(nullptr);
+    return;
+  }
+
+  WiFiClient* stream = http.getStreamPtr();
+  uint8_t buf[512];
+  int written = 0;
+  bool ok = true;
+
+  while (http.connected() && ok) {
+    int avail = stream->available();
+    if (avail > 0) {
+      int n = stream->readBytes(buf, (size_t)min((int)sizeof(buf), avail));
+      if (n > 0) {
+        if (!ota_write(h, buf, (size_t)n)) {
+          ok = false;
+          break;
+        }
+        written += n;
+        if (total > 0) *p->pctPtr = written * 100 / total;
+      }
+    } else {
+      vTaskDelay(1 / portTICK_PERIOD_MS);
+    }
+  }
+
+  http.end();
+
+  if (!ok || !ota_end(h)) {
+    ota_abort(h);
+    snprintf(p->statusBuf, p->statusLen, "error: flash failed");
+  } else {
+    *p->pctPtr = 100;
+    snprintf(p->statusBuf, p->statusLen, "done - rebooting");
+    // Allow the WS push (every 200 ms) to send the final status before restart.
+    vTaskDelay(pdMS_TO_TICKS(600));
+    reboot();
+  }
+
+  delete p;
+  vTaskDelete(nullptr);
+}
+#endif  // ARDUINO
+
+inline bool http_fetch_to_ota(const char* url, char* statusBuf, size_t statusLen, int* pctPtr) {
+#if defined(ARDUINO)
+  auto* p = new _HttpOtaParams;
+  strncpy(p->url, url, sizeof(p->url) - 1);
+  p->url[sizeof(p->url) - 1] = '\0';
+  p->statusBuf = statusBuf;
+  p->statusLen = statusLen;
+  p->pctPtr = pctPtr;
+  xTaskCreate(_httpOtaTask, "urlOta", 12288, p, 5, nullptr);
+  return true;
+#else
+  (void)url;
+  (void)statusBuf;
+  (void)statusLen;
+  (void)pctPtr;
+  return false;
 #endif
 }
 
