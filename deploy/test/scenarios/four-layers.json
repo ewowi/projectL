@@ -1,0 +1,13 @@
+{
+  "name": "four-layers",
+  "extends": "two-layers",
+  "description": "Extend two-layers: add GameOfLifeEffect and NoiseEffect2D on two more EffectsLayers. Measures heap growth per additional layer.",
+  "steps": [
+    { "name": "add-effects3",  "op": "add_module", "id": "effects3",  "type": "EffectsLayer" },
+    { "name": "add-gameoflife","op": "add_module", "id": "gol1",       "type": "GameOfLifeEffect",   "parent_id": "effects3",
+      "measure": true },
+    { "name": "add-effects4",  "op": "add_module", "id": "effects4",  "type": "EffectsLayer" },
+    { "name": "add-noise",     "op": "add_module", "id": "noise1",    "type": "NoiseEffect2D",      "parent_id": "effects4",
+      "measure": true }
+  ]
+}

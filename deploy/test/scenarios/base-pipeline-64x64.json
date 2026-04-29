@@ -1,0 +1,10 @@
+{
+  "name": "base-pipeline-64x64",
+  "extends": "base-pipeline-32x32",
+  "description": "Extend base-pipeline-32x32: resize the grid from 32x32 to 64x64. Measures pixel-buffer reallocation at 4096 pixels.",
+  "steps": [
+    { "name": "resize-64",  "op": "set_control", "id": "grid1", "key": "width",  "value": 64 },
+    { "name": "resize-64h", "op": "set_control", "id": "grid1", "key": "height", "value": 64,
+      "measure": true }
+  ]
+}

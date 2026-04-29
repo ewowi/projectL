@@ -195,7 +195,14 @@ class StatefulModuleBase : public Module {
         return true;
       }
       float fval = value.as<float>();
+      float oldVal = readThrough(controls_[i]);
       writeThrough(controls_[i], fval);
+      size_t need = controlAllocBytes(key);
+      if (need > 0 && !pal::check_alloc(need)) {
+        writeThrough(controls_[i], oldVal);
+        LOG_SETUP("[%s] refused %s=%.4g: heap check failed\n", name(), key, fval);
+        return false;
+      }
       LOG_SETUP("[%s] control %s=%.4g\n", name(), key, fval);
       onUpdate(key);
       return true;
@@ -212,7 +219,14 @@ class StatefulModuleBase : public Module {
       if (controls_[i].type == CtrlType::String) return false;
       if (controls_[i].type == CtrlType::FloatConst) return false;
       if (controls_[i].type == CtrlType::EditStr) return false;
+      float oldVal = readThrough(controls_[i]);
       writeThrough(controls_[i], value);
+      size_t need = controlAllocBytes(key);
+      if (need > 0 && !pal::check_alloc(need)) {
+        writeThrough(controls_[i], oldVal);
+        LOG_SETUP("[%s] refused %s=%.4g: heap check failed\n", name(), key, value);
+        return false;
+      }
       LOG_SETUP("[%s] control %s=%.4g\n", name(), key, value);
       onUpdate(key);
       return true;
@@ -224,12 +238,14 @@ class StatefulModuleBase : public Module {
   // Override to recompute derived values (e.g. a lookup table after frequency changes).
   virtual void onUpdate(const char* /*key*/) {}
 
-  bool isEnabled() const override { return enabled_; }
+  // Called by setControl() after writing the new value to compute how many extra
+  // bytes this change would need to allocate. Return 0 to skip the heap check
+  // (default). Return the byte delta (new allocation minus current) if growing;
+  // return 0 for shrinking (no check needed). setControl() calls check_alloc()
+  // with the returned value and auto-reverts the control if the check fails.
+  virtual size_t controlAllocBytes(const char* /*key*/) const { return 0; }
 
-  // Returns true for modules that must always be present and cannot be removed
-  // at runtime (e.g. ModuleManager itself). Default: false.
-  // See docs/design.md#module-hierarchy-and-master-detail.
-  virtual bool isPermanent() const { return false; }
+  bool isEnabled() const override { return enabled_; }
 
   // Module category — used by the frontend for grouping and labelling.
   // Override in each leaf class. Valid values: "effect", "modifier",
@@ -666,6 +682,21 @@ class StatefulModuleBase : public Module {
   }
 
   // Write a float through a typed stored pointer.
+  static float readThrough(const ControlDescriptor& d) {
+    switch (d.type) {
+    case CtrlType::Float:
+      return *reinterpret_cast<const float*>(d.ptr);
+    case CtrlType::Uint8:
+      return (float)*reinterpret_cast<const uint8_t*>(d.ptr);
+    case CtrlType::Uint32:
+      return (float)*reinterpret_cast<const uint32_t*>(d.ptr);
+    case CtrlType::Bool:
+      return *reinterpret_cast<const bool*>(d.ptr) ? 1.0f : 0.0f;
+    default:
+      return 0.0f;
+    }
+  }
+
   static void writeThrough(const ControlDescriptor& d, float value) {
     switch (d.type) {
     case CtrlType::Float:

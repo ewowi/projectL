@@ -48,11 +48,17 @@ SCENARIOS_DIR = os.path.join(_HERE, "test", "scenarios")
 INFRA_TYPES = {
     "NetworkModule",
     "SystemStatusModule",
-    "PreviewModule",           # always present; WebSocket pixel preview target
     "WifiStaModule",
     "WifiApModule",
     "DeviceDiscoveryModule",
 }
+
+# Types where only one instance should ever exist. _scenario_step skips an
+# add_module step if the type is already present (regardless of id), to prevent
+# a second instance being created when the running id differs from the scenario.
+# FirmwareUpdateModule is included because ensureInfraModules() recreates it on
+# every boot — a scenario should never add a second one.
+SINGLETON_TYPES = INFRA_TYPES | {"FirmwareUpdateModule"}
 
 
 # ── REST client ───────────────────────────────────────────────────────────────
@@ -432,10 +438,6 @@ def test0_infrastructure(client: Client, r: R, settle_s: float):
     _ensure_type(client, r, "DeviceDiscoveryModule", "discovery1", settle_s,
                  parent_id="network1", inputs={"network": "network1"})
 
-    # PreviewModule — all platforms; survives test teardowns so the browser always
-    # has a preview target. Source is wired per-test (e.g. to driver1 in test1).
-    _ensure_type(client, r, "PreviewModule", "preview1", settle_s)
-
 
 def test1_ripples_pipeline(client: Client, r: R, settle_s: float):
     """Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule."""
@@ -447,10 +449,11 @@ def test1_ripples_pipeline(client: Client, r: R, settle_s: float):
     # Add DriverLayer first so EffectsLayer auto-wires to it as pixel source.
     # add_or_exists: treats 409 as success when the module already exists with
     # the right type. Needed because AppSetup pre-creates driver1/grid1/effects1/
-    # ripples1 as the default pipeline, and preview1 (infra) is always a child of
-    # driver1, so driver1 cannot be fully deleted by delete_all_modules().
+    # ripples1 as the default pipeline.
     r.check(client.add_or_exists("DriverLayer",         "driver1").get("ok"),
             "add driver1")
+    r.check(client.add_or_exists("PreviewModule",       "preview1", parent_id="driver1").get("ok"),
+            "add preview1 as child of driver1")
     r.check(client.add_or_exists("GridLayout",          "grid1",   parent_id="driver1").get("ok"),
             "add grid1 as child of driver1")
     # Set dimensions explicitly — device may restore saved state on re-add.
@@ -597,6 +600,7 @@ def test5_artnet_loopback(client: Client, r: R, settle_s: float):
     r.check(client.add_module("SineEffectModule","tx_sine", parent_id="tx_eff",
                                inputs={"layer": "tx_eff"}).get("ok"),  "add tx_sine")
     r.check(client.add_module("DriverLayer",     "tx_drv").get("ok"),  "add tx_drv")
+    r.check(client.add_module("PreviewModule",  "preview_tx", parent_id="tx_drv").get("ok"), "add preview_tx as child of tx_drv")
     r.check(client.set_control("tx_drv", "source", "tx_eff").get("ok") or True,
             "wire tx_eff -> tx_drv (ok if auto-wired)")
 
@@ -611,6 +615,7 @@ def test5_artnet_loopback(client: Client, r: R, settle_s: float):
                                parent_id="rx_eff",
                                inputs={"layer": "rx_eff"}).get("ok"), "add artin")
     r.check(client.add_module("DriverLayer",   "rx_drv").get("ok"),  "add rx_drv")
+    r.check(client.add_module("PreviewModule", "preview_rx", parent_id="rx_drv").get("ok"), "add preview_rx as child of rx_drv")
 
     time.sleep(max(settle_s * 4, 3.0))  # allow several frames to be sent and received
 
@@ -665,7 +670,8 @@ def test7_multi_layout(client: Client, r: R, settle_s: float):
     # ── 1. Setup ───────────────────────────────────────────────────────────────
     # add_or_exists: treat 409 as success when module already exists with right type
     # (device may retain driver7/grid7a/grid7b from a previous test run that wasn't cleaned up).
-    r.check(client.add_or_exists("DriverLayer", "driver7").get("ok"), "add driver7")
+    r.check(client.add_or_exists("DriverLayer",   "driver7").get("ok"),  "add driver7")
+    r.check(client.add_or_exists("PreviewModule", "preview7", parent_id="driver7").get("ok"), "add preview7 as child of driver7")
 
     # grid7a: 4x2 at offset (0,0)
     r.check(client.add_or_exists("GridLayout", "grid7a", parent_id="driver7").get("ok"),
@@ -753,6 +759,13 @@ def _scenario_step(client: Client, r: R, step: dict, settle_s: float) -> bool:
         props    = step.get("props")
         inputs   = step.get("inputs")
         parent   = step.get("parent_id")
+        # Singleton guard: if a module of this type already exists (any id),
+        # skip the add. Prevents scenarios from creating a second instance of
+        # infrastructure or permanent modules (e.g. SystemStatusModule,
+        # FirmwareUpdateModule) when the running id differs from the scenario's id.
+        if type_ in SINGLETON_TYPES and type_ in client.types_present():
+            r.check(True, f"{name}: {type_} already present (skipped)")
+            return True
         # add_or_exists treats 409 as success when the module ID already exists
         # with the correct type. This avoids false skips caused by AppRoutes
         # returning "id exists, unknown type, or invalid parent" (which contains
@@ -832,6 +845,19 @@ def run_scenario(scenario_path: str, client: Client, r: R, settle_s: float) -> N
     """
     with open(scenario_path) as f:
         scenario = json.load(f)
+
+    # Single-level extends: load parent steps and prepend them.
+    parent_name = scenario.get("extends")
+    if parent_name:
+        parent_path = os.path.join(os.path.dirname(scenario_path), parent_name)
+        if not os.path.exists(parent_path):
+            parent_path += ".json"
+        if os.path.exists(parent_path):
+            with open(parent_path) as pf:
+                parent = json.load(pf)
+            merged = {**parent, **scenario}
+            merged["steps"] = list(parent.get("steps", [])) + list(scenario.get("steps", []))
+            scenario = merged
 
     name = scenario.get("name", os.path.basename(scenario_path))
     print(f"  [scenario] {name}")

@@ -133,14 +133,7 @@ TEST_CASE("ModuleManager - wires modules correctly (pipeline runs without crash)
   std::remove(kTmpConfig);
 }
 
-// ---- Sprint 5: isPermanent, addModule, removeModule -------------------------
-
-TEST_CASE("ModuleManager - isPermanent returns true") {
-  Scheduler sched;
-  ModuleManager mm(sched);
-  // ModuleManager is a StatefulModuleBase — cast it and verify permanence.
-  CHECK(static_cast<StatefulModuleBase&>(mm).isPermanent());
-}
+// ---- Sprint 5: addModule, removeModule --------------------------------------
 
 TEST_CASE("ModuleManager - addModule happy path") {
   writeTmpConfig();
@@ -213,7 +206,6 @@ TEST_CASE("ModuleManager - removeModule happy path") {
 
   size_t before = sched.moduleCount();
 
-  // "pv1" (PreviewModule) is not permanent — should be removable.
   REQUIRE(mm.removeModule("pv1") == RemoveResult::Ok);
   CHECK(sched.moduleCount() == before - 1);
   CHECK(mm.findById("pv1") == nullptr);
@@ -236,7 +228,7 @@ TEST_CASE("ModuleManager - removeModule not found returns NotFound") {
   mm.teardown();
 }
 
-TEST_CASE("ModuleManager - removeModule permanent module rejected") {
+TEST_CASE("ModuleManager - removeModule add then remove ok") {
   writeTmpConfig();
 
   Scheduler sched;

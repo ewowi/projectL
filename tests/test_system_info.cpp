@@ -305,11 +305,6 @@ TEST_CASE("FirmwareUpdateModule exposes update_status and update_pct controls") 
   fw.teardown();
 }
 
-TEST_CASE("FirmwareUpdateModule is permanent") {
-  FirmwareUpdateModule fw;
-  CHECK(fw.isPermanent());
-}
-
 TEST_CASE("FirmwareUpdateModule loop reflects g_otaStatus changes") {
   snprintf(g_otaStatus, sizeof(g_otaStatus), "done - rebooting");
   g_otaPct = 100;

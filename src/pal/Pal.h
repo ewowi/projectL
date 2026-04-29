@@ -253,15 +253,25 @@ inline float max_alloc_kb() { return max_alloc_bytes() / 1024.0f; }
 // always returns true in practice, but MemBoot/MemLive still log real deltas.
 constexpr size_t PAL_HEAP_RESERVE_BYTES = 90 * 1024;
 
-// Returns false if allocating `bytes` from internal heap would leave less than
-// `reserve_bytes` free. Callers should refuse the allocation and call disableSelf().
-// On PC the free arena is large enough that this always returns true.
+// Returns false if allocating `bytes` would leave less than `reserve_bytes` free
+// OR if no contiguous block large enough exists. Both conditions are checked so
+// that a fragmented heap with enough total free but no large-enough block is
+// also refused. On PC the arena is large enough that this always returns true.
 inline bool check_alloc(size_t bytes, size_t reserve_bytes = PAL_HEAP_RESERVE_BYTES) {
   const uint32_t free = free_heap_bytes();
-  if (free == 0) return true;
+  if (free == 0) return true;                       // PC path
   if (bytes + reserve_bytes < bytes) return false;  // overflow guard
-  // cppcheck-suppress unsignedLessThanZero
-  return free >= bytes + reserve_bytes;
+  if (free < bytes + reserve_bytes) {
+    // cppcheck-suppress unsignedLessThanZero
+    printf("[check_alloc] reserve violation: free=%u need=%u+%u\n", (unsigned)free, (unsigned)bytes, (unsigned)reserve_bytes);
+    return false;
+  }
+  const uint32_t largest = max_alloc_bytes();
+  if (largest < bytes) {
+    printf("[check_alloc] largest block too small: largest=%u need=%u\n", (unsigned)largest, (unsigned)bytes);
+    return false;
+  }
+  return true;
 }
 
 inline float heap_min_kb() {

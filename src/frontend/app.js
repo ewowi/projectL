@@ -240,6 +240,11 @@ function connectWs() {
         wsHeartbeat = setInterval(() => {
             if (wsConn && wsConn.readyState === WebSocket.OPEN) wsConn.send('ping');
         }, 25000);
+        // Backfill log history from the ring buffer for late-connecting clients.
+        fetch('/api/log').then(r => r.json()).then(data => {
+            if (data && Array.isArray(data.entries))
+                data.entries.forEach(e => appendLogLine(e));
+        }).catch(() => {});
     };
     wsConn.onclose = () => {
         clearInterval(wsHeartbeat);
@@ -270,18 +275,27 @@ function connectWs() {
 }
 
 let logLineCount = 0;
+let logAtBottom = true;
 const LOG_MAX_LINES = 100;
+
+function _logClass(text) {
+    const t = text.toLowerCase();
+    if (t.includes('error') || t.includes('fail')) return 'log-error';
+    if (t.includes('warn'))                          return 'log-warn';
+    return '';
+}
 
 function appendLogLine(text) {
     const out = document.getElementById('log-output');
     if (!out) return;
     const div = document.createElement('div');
-    div.className = 'log-line';
+    const extra = _logClass(text);
+    div.className = extra ? `log-line ${extra}` : 'log-line';
     div.textContent = text;
     out.appendChild(div);
     // Trim oldest lines when over limit.
     while (out.childElementCount > LOG_MAX_LINES) out.removeChild(out.firstChild);
-    out.scrollTop = out.scrollHeight;
+    if (logAtBottom) out.scrollTop = out.scrollHeight;
     logLineCount = out.childElementCount;
     const cnt = document.getElementById('log-count');
     if (cnt) cnt.textContent = String(logLineCount);
@@ -588,8 +602,7 @@ function buildCard(mod, parentId = null) {
     const CATEGORY_EMOJI = { system: '⚙️', network: '🌐', effect: '✨', driver: '💡', layout: '📐' };
     const catEmoji = CATEGORY_EMOJI[mod.category] || '';
     const catBadge = catEmoji ? '<span class="cat-badge" title="' + esc(mod.category) + '">' + catEmoji + '</span>' : '';
-    const replaceBtn = mod.permanent ? '' :
-        '<button class="replace-btn" title="replace module type">✎</button>';
+    const replaceBtn = '<button class="replace-btn" title="replace module type">✎</button>';
     const setupDot = '<span class="setup-dot ' + (mod.setup_ok === false ? 'fail' : 'ok') +
         '" title="' + esc(mod.health || '') + '">&#9679;</span>';
     hdrText.innerHTML =
@@ -691,16 +704,14 @@ function buildCard(mod, parentId = null) {
     addBtn.onclick = () => showTypePicker(mod.id, card, addBtn, mod.type);
     actions.appendChild(addBtn);
 
-    if (!mod.permanent) {
-        const hasKids = mod._children && mod._children.length > 0;
-        const delBtn = document.createElement('button');
-        delBtn.className = 'del-btn';
-        delBtn.textContent = '✕ delete';
-        delBtn.disabled = hasKids;
-        delBtn.title = hasKids ? 'remove children first' : 'delete ' + mod.id;
-        delBtn.onclick = () => deleteModule(mod.id);
-        actions.appendChild(delBtn);
-    }
+    const hasKids = mod._children && mod._children.length > 0;
+    const delBtn = document.createElement('button');
+    delBtn.className = 'del-btn';
+    delBtn.textContent = '✕ delete';
+    delBtn.disabled = hasKids;
+    delBtn.title = hasKids ? 'remove children first' : 'delete ' + mod.id;
+    delBtn.onclick = () => deleteModule(mod.id);
+    actions.appendChild(delBtn);
 
     card.appendChild(actions);
     return card;
@@ -1509,8 +1520,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('log-clear').onclick = () => {
         document.getElementById('log-output').innerHTML = '';
         logLineCount = 0;
+        logAtBottom = true;
         document.getElementById('log-count').textContent = '0';
     };
+    const logOut = document.getElementById('log-output');
+    if (logOut) logOut.addEventListener('scroll', () => {
+        logAtBottom = logOut.scrollTop + logOut.clientHeight >= logOut.scrollHeight - 5;
+    }, { passive: true });
     setInterval(loadHealth, 30000);
 
     // Theme

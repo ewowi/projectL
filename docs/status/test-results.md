@@ -1,13 +1,13 @@
 # Unit Test Results
 
-**375 total | 375 passed | 0 failed** — *2026-04-28 22:19*
+**376 total | 376 passed | 0 failed** — *2026-04-29 11:53*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
-| `format` | 37 | string or schema format checks |
+| `format` | 38 | string or schema format checks |
 | `behavioral` | 294 | actual module behavior: output, state, counts |
 | `integration` | 30 | multi-module pipeline or cross-device |
 
@@ -169,7 +169,7 @@
 
 ## test_layouts.cpp
 
-✅ **18/18 passed** — `test_layouts.cpp`
+✅ **21/21 passed** — `test_layouts.cpp`
 
 - ✅ `behavioral` RingLayout - extent is (2*radius+1) squared by 1
 - ✅ `behavioral` RingLayout - physCount matches ledCount
@@ -189,6 +189,9 @@
 - ✅ `behavioral` Multi-layout: two offset GridLayouts produce union bounding box
 - ✅ `behavioral` Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region
 - ✅ `behavioral` Multi-layout: physMap covers entire union canvas without gaps
+- ✅ `behavioral` GridLayout - growing dimensions updates mappingCount
+- ✅ `behavioral` GridLayout - shrinking dimensions updates mappingCount
+- ✅ `format` GridLayout - healthReport reflects current dimensions after resize
 
 ## Logger
 
@@ -256,7 +259,7 @@
 
 ## Module Manager
 
-✅ **30/30 passed** — `test_module_manager.cpp`
+✅ **29/29 passed** — `test_module_manager.cpp`
 
 - ✅ `behavioral` TypeRegistry - registered types are findable
 - ✅ `behavioral` TypeRegistry - create returns correct type
@@ -265,13 +268,12 @@
 - ✅ `behavioral` SineEffect - setProps and saveState/loadState round-trip
 - ✅ `behavioral` ModuleManager - loads config and registers all modules
 - ✅ `integration` ModuleManager - wires modules correctly (pipeline runs without crash)
-- ✅ `behavioral` ModuleManager - isPermanent returns true
 - ✅ `behavioral` ModuleManager - addModule happy path
 - ✅ `behavioral` ModuleManager - addModule duplicate id rejected
 - ✅ `behavioral` ModuleManager - addModule unknown type rejected
 - ✅ `behavioral` ModuleManager - removeModule happy path
 - ✅ `behavioral` ModuleManager - removeModule not found returns NotFound
-- ✅ `behavioral` ModuleManager - removeModule permanent module rejected
+- ✅ `behavioral` ModuleManager - removeModule add then remove ok
 - ✅ `behavioral` TypeRegistry - getTypes returns all registered type names
 - ✅ `behavioral` ModuleManager - addModule with valid parent_id succeeds
 - ✅ `behavioral` ModuleManager - addModule with invalid parent_id rejected
@@ -451,7 +453,7 @@
 
 ## System Status
 
-✅ **28/28 passed** — `test_system_info.cpp`
+✅ **27/27 passed** — `test_system_info.cpp`
 
 - ✅ `behavioral` LogLevel enum ordering is cumulative
 - ✅ `behavioral` logLevelFromString parses all valid names
@@ -478,7 +480,6 @@
 - ✅ `behavioral` g_otaStatus and g_otaPct can be written and read back
 - ✅ `smoke` FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown
 - ✅ `behavioral` FirmwareUpdateModule exposes update_status and update_pct controls
-- ✅ `behavioral` FirmwareUpdateModule is permanent
 - ✅ `behavioral` FirmwareUpdateModule loop reflects g_otaStatus changes
 - ✅ `format` FirmwareUpdateModule has no heap allocation
 
@@ -527,16 +528,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 240,143 |
-| base-pipeline-32x32 | resize-32h | 186,284 |
-| base-pipeline-speed | add-ripples | 212,474 |
-| base-pipeline-speed | speed-slow | 237,589 |
-| base-pipeline-speed | speed-default | 226,607 |
-| base-pipeline-speed | speed-fast | 233,179 |
-| base-pipeline | add-status | 5,153,846 |
-| base-pipeline | add-driver | 971,014 |
-| base-pipeline | add-ripples | 219,672 |
-| base-pipeline | set-speed | 222,591 |
-| two-layers | add-ripples | 212,249 |
-| two-layers | add-lines | 187,151 |
-| xmas-tree-3d | add-ripples | 156,786 |
+| base-pipeline-32x32 | add-ripples | 31,713 |
+| base-pipeline-32x32 | resize-32h | 85,532 |
+| base-pipeline-64x64 | add-ripples | 64,589 |
+| base-pipeline-64x64 | resize-32h | 89,492 |
+| base-pipeline-64x64 | resize-64h | 18,796 |
+| base-pipeline-speed | add-ripples | 114,792 |
+| base-pipeline-speed | speed-slow | 120,866 |
+| base-pipeline-speed | speed-default | 85,824 |
+| base-pipeline-speed | speed-fast | 71,429 |
+| base-pipeline | add-status | 3,295,082 |
+| base-pipeline | add-driver | 392,578 |
+| base-pipeline | add-ripples | 121,157 |
+| base-pipeline | set-speed | 113,881 |
+| four-layers | add-ripples | 115,717 |
+| four-layers | add-lines | 104,524 |
+| four-layers | add-gameoflife | 79,857 |
+| four-layers | add-noise | 52,742 |
+| two-layers | add-ripples | 78,424 |
+| two-layers | add-lines | 102,499 |
+| xmas-tree-3d | add-ripples | 51,106 |

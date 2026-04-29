@@ -19,6 +19,7 @@ import argparse
 import datetime
 import json
 import os
+import platform
 import re
 from pathlib import Path
 
@@ -26,6 +27,9 @@ sys.path.insert(0, ".")
 from deploy._lib import load_devices
 
 KNOWN_PC_PLATFORMS = ("windows", "macos", "linux")
+
+_PLAT_MAP = {"darwin": "macos", "windows": "windows", "linux": "linux"}
+CURRENT_PC_PLATFORM = _PLAT_MAP.get(platform.system().lower(), platform.system().lower())
 
 
 def log_status(path):
@@ -412,6 +416,11 @@ def _write_live_results_md(status_dir: Path, now: str, device_entries: list) -> 
 
     written: dict = {}
     for env, entries in by_env.items():
+        # Skip PC-platform MD files for other operating systems: the JSON data for
+        # foreign platforms may exist in git (committed from CI) but the MD should
+        # only be written by the machine that actually ran those tests.
+        if env.startswith("pc-") and env != f"pc-{CURRENT_PC_PLATFORM}":
+            continue
         out = status_dir / f"live-results-{env}.md"
         _write_single_env_results(out, now, entries)
         written[env] = out

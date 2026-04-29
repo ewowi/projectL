@@ -19,16 +19,18 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     JsonDocument doc;
     mm.getModulesJson(doc.to<JsonArray>());
     std::string body;
+    body.reserve(measureJson(doc) + 1);
     serializeJson(doc, body);
-    return HttpResponse{200, "application/json", body};
+    return HttpResponse{200, "application/json", std::move(body)};
   });
 
   server.onGet("/api/types", [&mm](const std::string&) {
     JsonDocument doc;
     mm.getTypesJson(doc.to<JsonArray>());
     std::string body;
+    body.reserve(measureJson(doc) + 1);
     serializeJson(doc, body);
-    return HttpResponse{200, "application/json", body};
+    return HttpResponse{200, "application/json", std::move(body)};
   });
 
   server.onPost("/api/control", [&mm](const std::string& body) {
@@ -61,8 +63,6 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
       return HttpResponse{200, "application/json", R"({"ok":true})"};
     case RemoveResult::HasChildren:
       return HttpResponse{409, "application/json", R"({"ok":false,"error":"module has children — remove children first"})"};
-    case RemoveResult::Permanent:
-      return HttpResponse{403, "application/json", R"({"ok":false,"error":"permanent module"})"};
     default:
       return HttpResponse{404, "application/json", R"({"ok":false,"error":"not found"})"};
     }
@@ -88,8 +88,9 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     JsonDocument doc;
     mm.getHealthJson(doc.to<JsonObject>());
     std::string body;
+    body.reserve(measureJson(doc) + 1);
     serializeJson(doc, body);
-    return HttpResponse{200, "application/json", body};
+    return HttpResponse{200, "application/json", std::move(body)};
   });
 
   server.onGet("/api/system", [&mm](const std::string&) {
@@ -98,16 +99,18 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     mm.fillSystemJson(root);
     mm.getSystemModulesJson(root["modules"].to<JsonArray>());
     std::string body;
+    body.reserve(measureJson(doc) + 1);
     serializeJson(doc, body);
-    return HttpResponse{200, "application/json", body};
+    return HttpResponse{200, "application/json", std::move(body)};
   });
 
   server.onGet("/api/memory", [&mm](const std::string&) {
     JsonDocument doc;
     mm.fillMemoryJson(doc.to<JsonObject>());
     std::string body;
+    body.reserve(measureJson(doc) + 1);
     serializeJson(doc, body);
-    return HttpResponse{200, "application/json", body};
+    return HttpResponse{200, "application/json", std::move(body)};
   });
 
   server.onGet("/api/log", [](const std::string&) {
@@ -117,8 +120,9 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     JsonArray entries = root["entries"].to<JsonArray>();
     logVisitEntries([](const char* e, void* ctx) { static_cast<JsonArray*>(ctx)->add(std::string(e)); }, &entries);
     std::string body;
+    body.reserve(measureJson(doc) + 1);
     serializeJson(doc, body);
-    return HttpResponse{200, "application/json", body};
+    return HttpResponse{200, "application/json", std::move(body)};
   });
 
   server.onPost("/api/modules/replace", [&mm](const std::string& body) {
@@ -128,7 +132,7 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     const char* newType = doc["type"] | "";
     if (!id[0] || !newType[0]) return HttpResponse{400, "application/json", R"({"ok":false,"error":"id and type required"})"};
     bool ok = mm.replaceModule(id, newType);
-    return HttpResponse{ok ? 200 : 400, "application/json", ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found, unknown type, or permanent"})"};
+    return HttpResponse{ok ? 200 : 400, "application/json", ok ? R"({"ok":true})" : R"({"ok":false,"error":"not found or unknown type"})"};
   });
 
   server.onPost("/api/modules/reorder", [&mm](const std::string& body) {

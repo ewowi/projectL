@@ -172,7 +172,17 @@ def collect_metrics(client: Client, settle_s: float) -> dict:
 
 def load_scenario(path: str) -> dict:
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        data = json.load(f)
+    parent_name = data.get("extends")
+    if parent_name:
+        parent_path = find_scenario(parent_name)
+        with open(parent_path, encoding="utf-8") as f:
+            parent = json.load(f)
+        # Child metadata wins; parent steps run first, child steps appended.
+        merged = {**parent, **data}
+        merged["steps"] = list(parent.get("steps", [])) + list(data.get("steps", []))
+        data = merged
+    return data
 
 
 def find_scenario(name: str) -> str:

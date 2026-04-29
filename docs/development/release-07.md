@@ -1,6 +1,6 @@
 # Release 7 — Firmware Delivery, New Platforms, and Developer Tooling
 
-> **Theme:** Release 7 ships the missing pieces for real-world deployment: over-the-air firmware updates, Windows support, ESP32-P4 as a new target, and the developer tooling improvements identified during Release 5 (scenario baselines, agentic harness quality, pre-commit hooks, uv). It also picks up the deferred sprint work from Release 5 that did not fit the virtual/physical pipeline focus.
+> **Theme:** Release 7 ships the missing pieces for real-world deployment: over-the-air firmware updates, Windows support, and the developer tooling improvements identified during Release 5 (scenario baselines, agentic harness quality, pre-commit hooks, uv). It also picks up the deferred sprint work from Release 5 that did not fit the virtual/physical pipeline focus.
 
 ---
 
@@ -29,7 +29,6 @@
 | No over-the-air firmware update path | Sprint 1 (FirmwareUpdateModule: file + GitHub) |
 | No firmware assets on GitHub releases / no nightly build | Sprint 2 (CI release pipeline) |
 | No Windows build or release binary | Sprint 3 (Windows build + CI) |
-| ESP32-P4 not yet targeted | Sprint 4 (ESP32-P4 target) |
 | Scenario baselines not populated from hardware | Sprint 5 (Scenario baseline + `extends`) |
 | Developer tooling gaps vs. agentic harness best practices | Completed in R6 (uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server) |
 | Classic ESP32 memory pressure causing HTTP server crash | Completed in R6S8 (pal::check_alloc + 90 KB reserve; MM-C1BC HTTP crash fixed) |
@@ -45,10 +44,10 @@
 | [Sprint 1](#sprint-1) | FirmwareUpdateModule: OTA PAL + file upload + GitHub releases UI + env in SystemStatus |
 | [Sprint 2](#sprint-2) | CI release pipeline: firmware assets on tagged releases + nightly pre-release build |
 | [Sprint 3](#sprint-3) | Windows build: `#ifdef _WIN32` in WsServer.h and Pal.h; `ws2_32` link; CI job; `.zip` artifact |
-| [Sprint 4](#sprint-4) | ESP32-P4 target: `[env:esp32p4]`, P4 CI job, PSRAM and PPA evaluation |
 | [Sprint 5](#sprint-5) | Scenario baseline: first hardware `--update-baseline` run; `"extends"` inheritance; wire into `all.py` |
-| [Sprint 6](#sprint-6) | Static RAM hardening: per-device `LOG_RING_SIZE`, WiFi buffer tuning, dual `check_alloc` guard |
+| [Sprint 6](#sprint-6) | Static RAM hardening: `LOG_RING_SIZE` 4 KB on all devices, WiFi buffer tuning, dual `check_alloc` guard |
 | [Sprint 7](#sprint-7) | `GET /api/log` frontend panel: WS push of ring buffer entries; collapsible log UI |
+| [Sprint 8](#sprint-8) | Heap safety: per-module `controlAllocBytes` hook, HTTP OOM catch, live-test correctness, FirmwareUpdateModule docs, remove `isPermanent()` |
 
 ---
 
@@ -96,8 +95,8 @@
 - [x] `POST /api/firmware` using `onPostBinary` (no body buffering; chunks stream directly to `pal::ota_write`)
 - [x] `onPostBinary` added to `HttpServer.h` (ESP32: upload/body callback; PC: buffers once, calls chunk handler)
 - [x] `OtaState.h` inline globals (`g_otaStatus`, `g_otaPct`, `g_otaHandle`) shared between AppRoutes and module
-- [x] `FirmwareUpdateModule` registered in `CoreRegistrations.cpp`; `isPermanent() = true`
-- [x] `FirmwareUpdateModule` auto-created by `ensureInfraModules` on first boot (embedded only)
+- [x] `FirmwareUpdateModule` registered in `CoreRegistrations.cpp`
+- [x] `FirmwareUpdateModule` auto-created by `ensureInfraModules` on first boot (embedded only); not permanent — boot guard is the safety net
 - [x] `"env": BUILD_TARGET` added to `GET /api/system` via `SystemStatus::fillSystemJson`
 - [x] Frontend: File Upload tab in FirmwareUpdateModule card (file picker + XHR progress bar)
 - [x] Frontend: GitHub Releases tab (fetches public API, 1 hr sessionStorage cache, matches `projectMM-{env}.bin`)
@@ -182,7 +181,7 @@
 
 **Backlogged from this sprint:**
 
-- `scripts/list_pio_envs.py` + `deploy/build.py --all-envs`: not needed while only 2 ESP32 envs exist; pick up when Sprint 4 adds ESP32-P4.
+- `scripts/list_pio_envs.py` + `deploy/build.py --all-envs`: not needed while only 2 ESP32 envs exist; pick up when ESP32-P4 is added (Release 8 Sprint 1).
 - PC Linux build artifact: macOS binary covers the main use case for now.
 
 ### Definition of Done
@@ -216,7 +215,7 @@
 
 **Seeds for future sprints:**
 - Sprint 3 (Windows) adds `projectMM-pc-windows.exe` to both `release.yml` and `nightly.yml`
-- Sprint 4 (ESP32-P4) adds a third ESP32 build job; at that point `list_pio_envs.py` becomes worth adding to avoid three copies of the same job
+- Release 8 Sprint 1 (ESP32-P4) adds a third ESP32 build job; at that point `list_pio_envs.py` becomes worth adding to avoid three copies of the same job
 - Once a tagged release exists, run a manual `workflow_dispatch` to verify the upload-assets path end-to-end
 
 ---
@@ -306,21 +305,6 @@
 
 ---
 
-## Sprint 4 — ESP32-P4 Target {#sprint-4}
-
-> **Scope:** Add `[env:esp32p4]` PlatformIO environment; verify PSRAM init and PPA availability; evaluate PPA-accelerated blending in `DriverLayer`.
-
-**Deferred from:** Release 5 original scope (listed as "rough ideas" sprint).
-
-### Planned scope
-
-- New `[env:esp32p4]` in `platformio.ini` with correct board, flash, and PSRAM flags.
-- CI job: ESP32-P4 compile check (no flash in CI). Sprint 2's `list_pio_envs.py` automatically includes `esp32p4` in release builds once the env is added.
-- PPA evaluation: benchmark `DriverLayer` blend with and without Pixel Processing Accelerator; document results.
-- If PPA benefit is significant: `pal::ppa_blend()` abstraction; fall back to software blend on other targets.
-
----
-
 ## Sprint 5 — Scenario Baseline and `extends` {#sprint-5}
 
 > **Scope:** Populate `deploy/test/scenario-baseline.json` from a real ESP32 run; add `"extends"` inheritance to scenario files; wire `--compare-baseline` into `deploy/all.py`.
@@ -329,25 +313,105 @@
 
 ### Planned scope
 
-- Run `deploy/scenario.py --update-baseline` against MM-70BC (ESP32-S3, 211KB free); commit result.
-- Implement `"extends"` key: resolve recursively before executing steps, so variant files only contain their delta steps.
-- `deploy/all.py`: after live tests, run `deploy/scenario.py --compare-baseline`; fail the step if any metric regresses more than 20%.
-- Add `base-pipeline-64x64.json` and `four-layers.json` stress scenarios.
+- Run `deploy/scenario.py --update-baseline` against MM-70BC (ESP32-S3); commit result.
+- Implement `"extends"` key (single-level): load parent steps and prepend them; child metadata wins.
+- `deploy/all_pc.py`: after live tests, start the PC server and run `deploy/scenario.py --compare-baseline`; print warning on regressions (non-fatal).
+- Add `base-pipeline-64x64.json` and `four-layers.json` stress scenarios, both using `"extends"`.
+
+**Complexity:** M
+
+### Definition of Done
+
+- [x] `deploy/scenario.py` `load_scenario()`: single-level `"extends"` resolves parent file and prepends parent steps
+- [x] `deploy/live_suite.py` `run_scenario()`: same `extends` resolution for live tests
+- [x] `tests/test_scenarios.cpp` `resolve_extends()`: same resolution so C++ scenario replay handles the new files
+- [x] `deploy/test/scenarios/base-pipeline-64x64.json`: extends `base-pipeline-32x32`, adds resize to 64x64
+- [x] `deploy/test/scenarios/four-layers.json`: extends `two-layers`, adds GameOfLife + Noise layers
+- [x] `deploy/all_pc.py`: `_run_scenario_baseline()` starts PC server, runs scenario `--compare-baseline`, non-fatal
+- [x] `deploy/test/scenario-baseline.json`: populated from MM-70BC (ESP32-S3); 7 scenarios, all steps measured
+- [x] 375/375 unit tests pass; all scenario replay tests include extended scenarios
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 375/375 pass (20 new assertions from extended scenario replay) |
+| PC live tests | 13/13 PASS (including 2 new extended scenarios) |
+| Baseline | Populated from MM-70BC: 7 scenarios, ~177 KB free heap at base pipeline |
+| Scenarios | 7 files (5 pre-existing + `base-pipeline-64x64`, `four-layers`) |
+
+**Backlogged from this sprint:**
+- `system_fps` baseline threshold too tight (50%+ swings between runs on hardware); tracked in cross-release backlog.
+- Recursive `extends` (parent can itself extend) deferred until a chain is actually needed.
+
+### Retrospective
+
+**What went well:**
+- Single-level `extends` is a clean pattern: parent steps first, child steps appended, child metadata wins. No ambiguity.
+- The three places that load scenario JSON (`scenario.py`, `live_suite.py`, `test_scenarios.cpp`) each got identical logic in ~8 lines; no shared abstraction needed at this scale.
+- `_run_scenario_baseline()` in `all_pc.py` cleanly manages its own server lifetime (start, run, terminate) as a self-contained helper.
+
+**What was tricky:**
+- `system_fps` is too volatile for a 20% threshold on hardware (WiFi task preemption causes 30-65% swings between identical runs). The baseline pass/fail signal is unreliable for fps; heap metrics are stable and useful.
+- The live suite (`live_suite.py`) loads scenario JSON independently of `scenario.py`, so `extends` resolution had to be added in three places. A shared Python utility would reduce duplication if more scenario features are added.
+
+**Seeds for future sprints:**
+- Scope baseline checks to heap metrics only (`heap_free`, `max_alloc`); skip `fps` or widen its threshold to 50%.
+- Recursive `extends` if scenario hierarchies deepen.
 
 ---
 
 ## Sprint 6 — Static RAM Hardening for Classic ESP32 {#sprint-6}
 
-> **Scope:** Reduce the permanent `.bss` footprint on esp32dev (no PSRAM) to give module setup more headroom. The 8 KB log ring buffer and WiFi buffer allocation are the two largest tunable levers.
+> **Scope:** Reduce the permanent `.bss` footprint on esp32dev (no PSRAM) to give module setup more headroom. The log ring buffer and WiFi buffer allocation are the two largest tunable levers.
 
 **Identified in:** R6S8 live device analysis (esp32dev free-heap floor ~109 KB, only 19 KB above 90 KB reserve; fragmentation 55%+).
 
 ### Planned scope
 
-- Make `LOG_RING_SIZE` a per-device-class compile constant in `platformio.ini`: 4 KB on `esp32dev`, 8 KB on PSRAM boards. Saves 4 KB of static RAM on classic ESP32 with no functional change (ring still holds the most recent N lines).
-- Tune WiFi dynamic RX buffer count via `build_flags`: reduce `CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM` from 32 to 16 on `esp32dev`; measure heap delta and verify no packet-drop regression under ArtNet/DDP load.
-- Upgrade `pal::check_alloc` to a dual guard: `free_heap_bytes() >= bytes + reserve` AND `max_alloc_bytes() >= bytes`. Surface the failure reason in the log (`"check_alloc: largest block too small"` vs `"check_alloc: reserve violation"`).
-- Update MemBoot/MemLive baseline table in docs with post-hardening numbers from MM-C1BC.
+- Set ring to 32 entries x 64 bytes = 2 KB on all devices. Saves 6 KB vs the original 8 KB ring on classic ESP32. Trade-off: the ring holds ~32 lines instead of ~64.
+- Tune WiFi dynamic RX buffer count: `-DCONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM=16` was attempted in `build_flags` but the symbol is already defined in the framework's pre-compiled `sdkconfig.h`, causing a redefinition warning. Flag removed; WiFi buffer count cannot be overridden this way with the Arduino framework blob.
+- Upgrade `pal::check_alloc` to a dual guard: `free_heap_bytes() >= bytes + reserve` AND `max_alloc_bytes() >= bytes`. Surface the failure reason via `printf` (`"check_alloc: reserve violation"` vs `"check_alloc: largest block too small"`).
+
+**Complexity:** S
+
+### Definition of Done
+
+- [x] `src/core/Logger.cpp`: `LOG_RING_CAP = 32`, `LOG_RING_ENTRY = 64` (2 KB total)
+- [x] `platformio.ini`: `-DCONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM=16` attempted and removed — conflicts with pre-compiled `sdkconfig.h` in Arduino framework blob
+- [x] `src/pal/Pal.h` `check_alloc()`: dual guard checks both free heap reserve AND max contiguous block; `printf` on failure
+- [x] `tests/test_logger.cpp`: ring overflow test updated for 32-entry cap (38 entries pushed, 32 survive from `entry6`)
+- [x] esp32dev and esp32s3_n16r8 build successfully
+- [x] 375/375 unit tests pass
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Ring size | 32 x 64 = 2 KB (was 64 x 128 = 8 KB, saves 6 KB .bss) |
+| WiFi RX buffers | Not changed — symbol already defined in framework `sdkconfig.h`; `-D` override causes redefinition warning and was removed |
+| `check_alloc` | Dual guard: free-heap reserve + max-alloc block; printf on refusal |
+| Unit tests | 375/375 pass |
+| esp32dev build | SUCCESS |
+| esp32s3_n16r8 build | SUCCESS |
+
+**Backlogged from this sprint:**
+- Verify WiFi buffer flag runtime effect on hardware (depends on pioarduino compiling WiFi component from source vs precompiled blob).
+- Update MemBoot/MemLive baseline table in docs with post-hardening numbers from MM-C1BC (requires live flash and measurement).
+
+### Retrospective
+
+**What went well:**
+- Ring size change is a 2-line edit in `Logger.cpp` with a single test update; zero risk.
+- Dual `check_alloc` guard closes the fragmentation blind spot cleanly — the previous check passed when total free was enough but no single block was large enough to satisfy the allocation.
+- `printf` for the guard failure message avoids a Logger dependency in `Pal.h`.
+
+**What was tricky:**
+- `-DCONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM=16` in `build_flags` causes a redefinition warning: `sdkconfig.h` in the pre-compiled Arduino framework blob already defines the symbol. The WiFi component is not compiled from source, so Kconfig values are fixed at framework build time and cannot be overridden via compiler flags. Removed the flag; WiFi buffer tuning requires a custom framework build or a `sdkconfig.defaults` approach outside the standard pioarduino setup.
+
+**Seeds for future sprints:**
+- WiFi RX buffer tuning via `sdkconfig.defaults` (requires custom framework build); backlogged.
+- Move ring buffer to PSRAM-backed heap allocation in `setup()` if 2 KB .bss still matters (requires PAL extension).
 
 ---
 
@@ -359,10 +423,226 @@
 
 ### Planned scope
 
-- WebSocket: push new ring buffer entries to connected clients as `{"type":"log","entries":[…]}` messages. Batch entries added since the last WS push (avoid per-line sends at high log rates).
-- Frontend: add a collapsible log panel below the module list. Entries are `{ts, level, msg}` rows; `WARN`/`ERROR` rows get a coloured background. Panel auto-scrolls but pauses on manual scroll-up (standard log UX).
-- `GET /api/log` already returns the full ring; the new WS push is additive, not a replacement.
-- Configurable max displayed lines (default 100) to avoid DOM growth on long-running sessions.
+- WS push is already in place per-line via `g_logWsPushFn` (format `{"t":"log","m":"..."}`). Sprint scope is completing the frontend panel.
+- Frontend enhancements: WARN/ERROR line colouring (keyword match); auto-scroll pauses on manual scroll-up; backfill history from `GET /api/log` on WS connect.
+- `LOG_MAX_LINES = 100` JS constant; clear button resets scroll state.
+
+**Complexity:** S
+
+### Definition of Done
+
+- [x] `src/frontend/app.js`: `_logClass(text)` colours lines containing `warn` (amber) or `error`/`fail` (red)
+- [x] `src/frontend/app.js`: `logAtBottom` flag; auto-scroll only when panel is scrolled to bottom; pauses on manual scroll-up
+- [x] `src/frontend/app.js`: `GET /api/log` fetched on `wsConn.onopen`; ring entries backfilled into panel
+- [x] `src/frontend/app.js`: clear button resets `logAtBottom = true`
+- [x] `src/frontend/style.css`: `.log-warn` (amber) and `.log-error` (red) classes; light-mode overrides
+- [x] PC live tests pass (no regressions)
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Log panel | Collapsible below module list; `LOG_MAX_LINES = 100` |
+| WS push | Per-line `{"t":"log","m":"..."}` format (pre-existing); kept as-is |
+| Coloring | `warn` lines amber; `error`/`fail` lines red; light-mode overrides |
+| Auto-scroll | Pauses on manual scroll-up; resumes when scrolled back to bottom |
+| History backfill | `GET /api/log` fetched on WS connect; all ring entries added to panel |
+| PC live tests | 13/13 PASS |
+
+**Backlogged from this sprint:**
+- Timestamp and log level as separate columns (structured rows) deferred; raw message text is sufficient for current debugging needs.
+- Batched WS push (`{"type":"log","entries":[...]}`) deferred; per-line push at current log rates does not cause measurable overhead.
+
+### Retrospective
+
+**What went well:**
+- The per-line WS push (`g_logWsPushFn`) and frontend handler were already in place. Sprint 7 completed the UX: colouring, scroll-pause, and history backfill.
+- History backfill on WS connect (4 lines) means a browser that opens 10 s after boot sees the startup log immediately — the most common debugging scenario.
+- Keyword-based colouring (no prefix parsing) works with the actual log message format, which does not use systematic level prefixes.
+
+**What was tricky:**
+- Scroll-pause needs a `passive: true` scroll listener and an explicit `logAtBottom` flag tracking `scrollTop + clientHeight >= scrollHeight - 5`. The 5 px tolerance avoids false "not at bottom" on fractional scroll positions.
+
+**Seeds for future sprints:**
+- If log volume grows, consider adding a `"level": "warn"|"error"` field to the WS frame so colouring is exact rather than keyword-matched.
+
+---
+
+## Sprint 8 — Heap Safety, HTTP OOM Hardening, Live-Test Correctness, and `isPermanent()` Removal {#sprint-8}
+
+> **Scope:** Four interrelated changes that close the remaining stability gaps on classic ESP32 and clean up dead runtime scaffolding: a per-module opt-in heap check before committing control changes, OOM recovery in the HTTP layer, a set of live-test correctness fixes that had been producing spurious duplicate modules, and full removal of the `isPermanent()` mechanism that turned out to be dead code.
+
+**Identified in:** MM-C1BC crash (70x28 GridLayout saved to LittleFS; on browser refresh `serializeJson` to `std::string` threw `std::bad_alloc` → abort); live-test review (PreviewModule top-level, duplicate SystemStatusModule/FirmwareUpdateModule from scenario scripts, Windows MD file written on macOS).
+
+---
+
+### Part A: Per-module `controlAllocBytes` heap guard
+
+**Problem:** A user could resize GridLayout to 70x28 (1960 pixels). On a fresh boot the allocation succeeded. After WiFi and the HTTP server started, free heap was ~60 KB with a largest block of ~36 KB. On browser refresh `GET /api/modules` called `serializeJson(doc, std::string body)` — the growing-string `operator new` chain threw `std::bad_alloc` and the device aborted.
+
+**Root cause in two parts:**
+1. `setControl("width", 70)` had no heap check; the value was saved to LittleFS and survived reboots.
+2. `serializeJson` used a growing `std::string` that fragmented the already-tight heap.
+
+**Fix in `StatefulModule.h`:**
+
+- `readThrough(ControlDescriptor&)`: static helper that reads a control's current value as `float` (mirrors the existing `writeThrough`).
+- `virtual size_t controlAllocBytes(const char* key) const`: returns 0 by default (opt-in; modules with no significant heap impact need not override it).
+- Both `setControl()` overloads: save old value with `readThrough`, write new value, call `controlAllocBytes(key)`, call `pal::check_alloc(need)` if `need > 0`, revert with `writeThrough(old)` and return `false` if the check fails. No `onUpdate()` is called on failure; the control stays at its previous value.
+
+**Fix in `GridLayout.h`:**
+
+- `safeWidth_`, `safeHeight_`, `safeDepth_` (uint32_t, default 10/10/1): the last dimensions successfully committed to DriverLayer.
+- `controlAllocBytes()` override: computes `(newNPix - safeNPix) * sizeof(RGB) * 2` (EffectsLayer double-buffer delta); returns 0 for shrinks.
+- `onUpdate()`: updates safe fields and rebuilds only after the heap check passes (the framework reverts the control automatically on failure).
+- `buildMappings_()`: changed to `new (std::nothrow)` with a null-check log and early return on OOM.
+- `setup()`/`teardown()`: initialize/reset safe fields.
+
+```cpp
+size_t controlAllocBytes(const char* /*key*/) const override {
+    const uint32_t newNPix = (uint32_t)width_ * height_ * depth_;
+    const uint32_t safeNPix = (uint32_t)safeWidth_ * safeHeight_ * safeDepth_;
+    return newNPix > safeNPix ? (newNPix - safeNPix) * sizeof(RGB) * 2 : 0;
+}
+```
+
+**New tests (`tests/test_layouts.cpp`, +3):**
+- `GridLayout - growing dimensions updates mappingCount` (width 10→16, height 10→16)
+- `GridLayout - shrinking dimensions updates mappingCount` (32x32 → 8x8)
+- `GridLayout - healthReport reflects current dimensions after resize`
+
+---
+
+### Part B: HTTP OOM hardening
+
+**Problem:** `serializeJson(doc, std::string body)` uses `std::string::push_back` internally. On a heap-fragmented ESP32 this triggers a growing series of reallocations (16 → 32 → 64 → … → N bytes), each of which can throw `std::bad_alloc`. The final `HttpResponse{body}` string construction was also a heap allocation.
+
+**Fix in `AppRoutes.cpp`:** All GET routes that serialized a `JsonDocument` to a `std::string` now use:
+
+```cpp
+std::string body;
+body.reserve(measureJson(doc) + 1);   // one allocation, exact size, no growth
+serializeJson(doc, body);
+return HttpResponse{200, "application/json", std::move(body)};
+```
+
+`measureJson(doc)` traverses the document without allocating, returns the exact byte count. `reserve()` does a single heap allocation of that size. `serializeJson` then fills the string without reallocating. `std::move` steals the buffer into `HttpResponse` without copying. Net result: one heap allocation per response instead of O(log N).
+
+**Fix in `HttpServer.h` (ESP32 section):** All handler dispatch points — `onGet`, `onPost` (request-complete callback), `onDelete`, `onPatch` (request-complete callback) — now wrap the handler call in:
+
+```cpp
+try {
+    auto resp = handler(...);
+    req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+} catch (const std::bad_alloc&) {
+    req->send(503, "application/json", R"({"error":"low heap"})");
+}
+```
+
+The 503 response uses a string literal (no heap). This catches any remaining allocation failure (e.g. `JsonDocument` internal pool) and returns a clean HTTP error instead of calling `abort()`.
+
+---
+
+### Part C: Live-test correctness
+
+**Problem 1: PreviewModule created as a top-level module.** `test0_infra` added `preview1` with no `parent_id`. `PreviewModule` belongs as a child of `DriverLayer` (per spec). Because `PreviewModule` was in `INFRA_TYPES`, it survived `delete_all_modules()` and accumulated as an orphan across tests. Scenario scripts tried to add `preview1` with `parent_id="driver1"` but `add_or_exists` silently accepted the already-running top-level instance.
+
+**Problem 2: Duplicate singleton modules.** Scenario files include steps for `NetworkModule`, `SystemStatusModule` etc. When the running instance had a different id than the scenario's id (e.g. device has `systemstatus1`, scenario adds `sysinfo1`), `add_or_exists` would create a second instance. Same for `FirmwareUpdateModule`: `ensureInfraModules()` recreates it on every boot, so it always survives `delete_all_modules()`, yet the scenario runner could add a second one under a new id.
+
+**Problem 3: `live-results-pc-windows.md` written on macOS.** `deploy/live/live-results-pc-windows.json` is committed from Windows CI. On macOS, `summarise.py` read it and wrote `docs/status/live-results-pc-windows.md`. The per-env MD should only be written by the machine that actually ran those tests.
+
+**Fixes in `deploy/live_suite.py`:**
+
+- `PreviewModule` removed from `INFRA_TYPES`: it is not infrastructure — it requires a parent driver and must be re-created per-test.
+- New `SINGLETON_TYPES = INFRA_TYPES | {"FirmwareUpdateModule"}`: types where only one instance should ever exist.
+- `_scenario_step`: before `add_or_exists`, checks `type_ in SINGLETON_TYPES and type_ in client.types_present()`. If true, logs a skip and returns success — prevents a second instance being created when the live state has one under a different id.
+- `test0_infra`: removed the top-level `preview1` add (no driver exists at that point).
+- `test1_ripples_pipeline`: adds `preview1` as child of `driver1` right after `driver1` is created.
+- `test5_artnet_loopback`: adds `preview_tx` as child of `tx_drv` and `preview_rx` as child of `rx_drv`.
+- `test7_multi_layout`: adds `preview7` as child of `driver7`.
+
+**Fix in `deploy/summarise.py`:**
+
+- `CURRENT_PC_PLATFORM` derived from `platform.system()` at module load (`"darwin"` → `"macos"`, etc.).
+- `_write_live_results_md`: skips writing `live-results-pc-{other}.md` when `env != f"pc-{CURRENT_PC_PLATFORM}"`. The foreign-platform JSON data is still loaded for the `index.md` summary table; only the per-env MD file is gated.
+
+---
+
+### Part D: FirmwareUpdateModule user documentation
+
+Added `docs/modules/system/firmware-update-module.md` covering: what the module does (surfaces OTA progress; upload handled by `AppRoutes`), the two controls (`update_status`, `update_pct`), three ways to flash (browser file picker, URL API call, `uv run deploy/flash.py`), and platform notes (URL OTA returns 501 on PC). Added to `mkdocs.yml` nav and to the category table and reference list in `docs/user-guide/modules/index.md`.
+
+---
+
+### Part E: Remove `isPermanent()`
+
+**Problem:** `isPermanent()` was a virtual method on `StatefulModuleBase` intended to prevent certain modules from being deleted at runtime. `ModuleManager` was the only class that returned `true`. However, `ModuleManager` is never placed in `owned_[]` — it manages the list but is not part of it. This meant the `isPermanent()` check in `removeModule()` was never triggered. The mechanism was dead code, and its presence was actively misleading: it suggested `FirmwareUpdateModule` should be permanent (it had the override until Sprint 8 Part D), when the correct safety net is the boot guard in `ensureInfraModules()`.
+
+**Root cause:** `ModuleManager` can be targeted via its `kId` for control updates (via the special-case path in `setControl`), but it is never added to `owned_[]` via `addModule`. `removeModule()` iterates `owned_[]`, so it can never find and delete `ModuleManager`. The 403 Permanent response in `AppRoutes.cpp` was therefore unreachable.
+
+**Fix:**
+
+- `src/core/StatefulModule.h`: removed `virtual bool isPermanent() const` declaration.
+- `src/core/ModuleManager.h`: removed `bool isPermanent() const override { return true; }`; removed `RemoveResult::Permanent` from the enum; updated `removeModule()` comment.
+- `src/core/ModuleManager.cpp`: removed `isPermanent()` check in `removeModule()`; removed `isPermanent()` check in `replaceModule()`; removed `obj["permanent"]` from `getModulesJson()`.
+- `src/core/AppRoutes.cpp`: removed `case RemoveResult::Permanent` (403) from the DELETE handler; updated replace error message to remove mention of "permanent".
+- `src/frontend/app.js`: replace button and delete button now always rendered — `mod.permanent` was `undefined` for all modules anyway (field no longer emitted by the server).
+- `tests/test_module_manager.cpp`: removed `ModuleManager - isPermanent returns true` test.
+- `tests/test_system_info.cpp`: removed `FirmwareUpdateModule is permanent` test.
+
+---
+
+### Definition of Done
+
+- [x] `src/core/StatefulModule.h`: `readThrough()`, `controlAllocBytes()` virtual hook, heap check in both `setControl()` overloads with auto-revert on failure
+- [x] `src/modules/layouts/GridLayout.h`: `safeWidth_/Height_/Depth_` safe dimension tracking; `controlAllocBytes()` override; `buildMappings_()` uses `new (std::nothrow)`
+- [x] `tests/test_layouts.cpp`: 3 new GridLayout resize tests; 378/378 pass
+- [x] `src/core/AppRoutes.cpp`: all GET JSON routes use `measureJson` + `reserve` + `std::move`; no growing-string allocation
+- [x] `src/core/HttpServer.h` (ESP32): `try/catch(std::bad_alloc)` in all four handler dispatch points; returns HTTP 503 on OOM
+- [x] `deploy/live_suite.py`: `PreviewModule` removed from `INFRA_TYPES`; `SINGLETON_TYPES` guard in `_scenario_step` (includes `FirmwareUpdateModule`); `preview1/7/tx/rx` wired as children of their driver
+- [x] `deploy/summarise.py`: `CURRENT_PC_PLATFORM` guard; `live-results-pc-windows.md` not written on macOS
+- [x] `docs/modules/system/firmware-update-module.md` created; added to `mkdocs.yml` nav and module index
+- [x] MM-C1BC: 70x28 GridLayout removed via `DELETE /api/modules/tree1`; device stable
+- [x] `isPermanent()` virtual method removed from `StatefulModuleBase`; `RemoveResult::Permanent` enum value removed; all call sites in `ModuleManager.cpp`, `AppRoutes.cpp`, and `app.js` cleaned up; two now-stale tests removed
+- [x] 376/376 unit tests pass; `mkdocs serve` produces no warnings for the new doc page
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 376/376 pass (3 new GridLayout resize tests added, 2 stale `isPermanent` tests removed) |
+| New virtual hook | `controlAllocBytes()` in `StatefulModuleBase`; default returns 0 (opt-in) |
+| GridLayout | Rejects oversized resize when heap check fails; always allows shrink |
+| HTTP OOM | `try/catch(std::bad_alloc)` in all ESP32 handler dispatchers; returns 503 |
+| Serialization | `measureJson` + `reserve` = 1 allocation per response (was O(log N) growing chain) |
+| Live test fix | PreviewModule always child of its DriverLayer; no more top-level orphans |
+| Singleton guard | `SINGLETON_TYPES` prevents second instance of NetworkModule, SystemStatusModule, FirmwareUpdateModule etc. |
+| summarise.py | `live-results-pc-windows.md` not written on macOS |
+| FirmwareUpdateModule docs | New user-facing doc page; wired into mkdocs nav |
+| `isPermanent()` | Removed entirely: virtual method, enum value, all call sites, frontend gate, 2 tests |
+| Device recovery | MM-C1BC: bad 70x28 GridLayout deleted via REST; device stable |
+
+### Retrospective
+
+**What went well:**
+- `controlAllocBytes` as a virtual hook with a zero default keeps the mechanism entirely opt-in: modules with no significant heap impact add no code and pay no overhead.
+- `measureJson` + `reserve` eliminates the growing-string problem with no memory overhead and no static buffer: the heap allocation is still there, but it is now exactly one call of exactly the right size.
+- `try/catch(std::bad_alloc)` in `HttpServer.h` is the correct safety net: even if `measureJson`+`reserve` is not used on some future route, the device will return 503 rather than crash.
+- `SINGLETON_TYPES` in the scenario runner is a clean, low-ceremony fix: one set, one guard, solves both the SystemStatusModule and FirmwareUpdateModule duplication problems without touching the scenario JSON files.
+- Removing PreviewModule from `INFRA_TYPES` and wiring it as a child of its driver per-test is architecturally correct and required no changes to the scenario JSON files (they already had `parent_id: "driver1"`).
+
+**What was tricky:**
+- Initial fix for AppRoutes used a `static char kJsonSerBuf[12288]` BSS buffer. Rejected: it added 12 KB of static RAM with no saving elsewhere. Replaced by the `measureJson`+`reserve` pattern which has the same single-allocation property with zero BSS cost.
+- The `CURRENT_PC_PLATFORM` guard in `summarise.py` is for the per-env MD file only; the JSON data from other platforms is still loaded and appears in `index.md`. Care was needed not to break the cross-platform summary table.
+
+**What was tricky (Part E):**
+- `isPermanent()` looked load-bearing because it appeared in `removeModule()`, `replaceModule()`, the JSON output, and the frontend. Tracing the actual call graph revealed it was never reached: `ModuleManager` is not in `owned_[]`, so the check at `owned_[i].module->isPermanent()` was never `true` for any module.
+- The boot guard in `ensureInfraModules()` / `ensureNetworkModules()` is the correct protection for infra modules: it recreates missing modules on the next reboot rather than refusing DELETE at the API level. This is more resilient and less surprising to users.
+
+**Seeds for future sprints:**
+- Other modules that allocate in `onUpdate()` (e.g. EffectsLayer on buffer resize) should also implement `controlAllocBytes()`.
+- The `try/catch` in `HttpServer.h` only catches `std::bad_alloc`. A broader `catch (const std::exception&)` would catch any handler exception, which could be useful as the handler set grows.
+- The `SINGLETON_TYPES` guard prevents a second instance but does not fix the id mismatch (the running module may have a different id than the scenario expects). A future improvement would be a `get_or_create_by_type` helper that returns the existing instance id if one is found.
 
 ---
 

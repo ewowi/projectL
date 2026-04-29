@@ -10,12 +10,13 @@ LogLevel g_logLevel = LogLevel::Setup;
 // also pushes the formatted message to connected WebSocket clients.
 void (*g_logWsPushFn)(const char*) = nullptr;
 
-// Ring buffer: 64 entries x 128 chars = 8 KB static RAM.
+// Ring buffer: 32 entries x 64 chars = 2 KB static RAM.
 // Entries are NUL-terminated and newline-stripped before storage.
-// TIMING lines (512-byte buffer) are truncated at entry 127; WS still gets
-// the full string because logPush forwards msg before copying into the ring.
-static constexpr int LOG_RING_CAP = 64;
-static constexpr int LOG_RING_ENTRY = 128;
+// TIMING lines are truncated at entry 63; WS still gets the full string
+// because logPush forwards msg before copying into the ring.
+// Increase LOG_RING_CAP/LOG_RING_ENTRY when more history is needed.
+static constexpr int LOG_RING_CAP = 32;
+static constexpr int LOG_RING_ENTRY = 64;
 static char g_logRing[LOG_RING_CAP][LOG_RING_ENTRY];
 static int g_logRingHead = 0;   // index of the oldest valid entry
 static int g_logRingCount = 0;  // number of valid entries (0..LOG_RING_CAP)

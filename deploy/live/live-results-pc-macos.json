@@ -1,17 +1,17 @@
 {
   "host": "http://localhost:80",
-  "timestamp": "2026-04-28T22:20:01",
+  "timestamp": "2026-04-29T09:53:59",
   "device": {
     "host": "http://localhost:80",
     "ip": "localhost",
     "mac": "00:00:00:00:00:00",
     "firmware_version": "1.6.0",
-    "build_date": "2026-04-28",
-    "build_time": "20:18:53",
+    "build_date": "2026-04-29",
+    "build_time": "07:42:11",
     "platform_version": "PC (PC)",
     "chip_model": "",
-    "heap_free_kb": 24444.4,
-    "fps": 112271
+    "heap_free_kb": 28538.6,
+    "fps": 132205
   },
   "results": [
     {
@@ -87,6 +87,14 @@
       "ok": true
     },
     {
+      "name": "scenario_base_pipeline_64x64",
+      "description": "Scenario replay: base-pipeline-64x64",
+      "level": "behavioral",
+      "passed": 13,
+      "failed": 0,
+      "ok": true
+    },
+    {
       "name": "scenario_base_pipeline_speed",
       "description": "Scenario replay: base-pipeline-speed",
       "level": "behavioral",
@@ -99,6 +107,14 @@
       "description": "Scenario replay: base-pipeline",
       "level": "behavioral",
       "passed": 11,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_four_layers",
+      "description": "Scenario replay: four-layers",
+      "level": "behavioral",
+      "passed": 15,
       "failed": 0,
       "ok": true
     },

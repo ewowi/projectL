@@ -8,9 +8,10 @@
 
 // FirmwareUpdateModule — surfaces OTA flashing progress as live display controls.
 //
-// The module is permanent and auto-created on first boot (see AppSetup.h).
+// Not permanent: ensureInfraModules() (AppSetup.h) recreates it on every boot if absent,
+// which is the correct safety net — same pattern as NetworkModule.
 // AppRoutes.cpp writes g_otaStatus / g_otaPct during POST /api/firmware; this module
-// reads them in loop1s() so the WebSocket state push picks up the changes every ~200 ms.
+// reads them in loop() so the WebSocket state push picks up the changes every tick.
 //
 // The actual upload UI (file picker + GitHub releases list) lives in the frontend;
 // the module only provides the progress display and status string.
@@ -18,7 +19,6 @@
 class FirmwareUpdateModule : public StatefulModule<FirmwareUpdateModule> {
  public:
   const char* name() const override { return "FirmwareUpdate"; }
-  bool isPermanent() const override { return true; }
 
   void setup() override {
     addControl(statusStr_, "update_status", "display");

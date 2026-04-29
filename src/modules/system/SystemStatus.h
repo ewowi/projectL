@@ -59,10 +59,10 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     addControl(fsUsedKb_, "fs_used_kb", "progress", 0.0f, fsMax);
     addControl(fsFreeKb_, "fs_free_kb", "display", 0.0f, fsMax);
 
+    addControl(pal::sketch_kb(), "firmware_kb", "progress", 0.0f, pal::sketch_partition_kb());
+
     addControl(coreTemp_, "core_temp", "display", -40.0f, 125.0f);
     addControl(pal::reset_reason_str(), "reset_reason", "display");
-
-    addControl(pal::sketch_kb(), "firmware_kb", "progress", 0.0f, pal::sketch_partition_kb());
 
     addControl(APP_VERSION, "firmware_version", "display");
     addControl(BUILD_TARGET, "env", "display");

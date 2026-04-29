@@ -529,11 +529,6 @@ RemoveResult ModuleManager::removeModule(const char* id) {
   for (size_t i = 0; i < owned_.size(); ++i) {
     if (owned_[i].id != id) continue;
 
-    if (owned_[i].module->isPermanent()) {
-      LOG_SETUP("[ModuleManager] removeModule: '%s' is permanent\n", id);
-      return RemoveResult::Permanent;
-    }
-
     // Reject if any module has this one as its parent.
     for (const auto& e : owned_) {
       if (e.parentId == id) {
@@ -592,8 +587,6 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
   }
   if (idx == owned_.size()) return false;
   auto& entry = owned_[idx];
-  if (entry.module->isPermanent()) return false;
-
   StatefulModuleBase* oldModule = entry.module.get();
   const std::string parentId = entry.parentId;
   const uint8_t core = entry.core;
@@ -784,7 +777,6 @@ void ModuleManager::getModulesJson(JsonArray out) const {
     JsonObject obj = out.add<JsonObject>();
     obj["id"] = entry.id;
     obj["type"] = entry.type;
-    obj["permanent"] = entry.module->isPermanent();
     obj["core"] = entry.core;
     if (!entry.parentId.empty()) obj["parent_id"] = entry.parentId;
     obj["class_size_bytes"] = (unsigned)entry.module->classSize();

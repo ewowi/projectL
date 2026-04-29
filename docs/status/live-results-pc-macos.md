@@ -1,6 +1,6 @@
-# Live Test Results — 2026-04-28 22:20
+# Live Test Results — 2026-04-29 11:12
 
-✅ **13/13 tests pass on all devices**
+✅ **15/15 tests pass on all devices**
 
 | Test | Description | Level | PC (macos) |
 |------|-------------|-------|---|
@@ -13,8 +13,10 @@
 | test6 | GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware). | `smoke` | ✅ |
 | test7 | Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0. | `behavioral` | ✅ |
 | scenario_base_pipeline_32x32 | Scenario replay: base-pipeline-32x32 | `behavioral` | ✅ |
+| scenario_base_pipeline_64x64 | Scenario replay: base-pipeline-64x64 | `behavioral` | ✅ |
 | scenario_base_pipeline_speed | Scenario replay: base-pipeline-speed | `behavioral` | ✅ |
 | scenario_base_pipeline | Scenario replay: base-pipeline | `behavioral` | ✅ |
+| scenario_four_layers | Scenario replay: four-layers | `behavioral` | ✅ |
 | scenario_two_layers | Scenario replay: two-layers | `behavioral` | ✅ |
 | scenario_xmas_tree_3d | Scenario replay: xmas-tree-3d | `behavioral` | ✅ |
 

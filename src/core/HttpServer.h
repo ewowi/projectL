@@ -62,8 +62,12 @@ class HttpServer {
 
   void onGet(const char* path, HttpHandler handler) {
     server_.on(path, HTTP_GET, [handler](AsyncWebServerRequest* req) {
-      auto resp = handler("");
-      req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      try {
+        auto resp = handler("");
+        req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      } catch (const std::bad_alloc&) {
+        req->send(503, "application/json", R"({"error":"low heap"})");
+      }
     });
   }
 
@@ -96,8 +100,12 @@ class HttpServer {
           }
           for (auto& ph : postHandlers_) {
             if (ph.path == p) {
-              auto resp = ph.handler(body);
-              req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              try {
+                auto resp = ph.handler(body);
+                req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              } catch (const std::bad_alloc&) {
+                req->send(503, "application/json", R"({"error":"low heap"})");
+              }
               return;
             }
           }
@@ -115,8 +123,12 @@ class HttpServer {
     std::string pattern(path);
     if (pattern.size() >= 3 && pattern.substr(pattern.size() - 3) == "/.+") pattern.replace(pattern.size() - 3, 3, "/*");
     server_.on(pattern.c_str(), HTTP_DELETE, [handler](AsyncWebServerRequest* req) {
-      auto resp = handler(req->url().c_str());
-      req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      try {
+        auto resp = handler(req->url().c_str());
+        req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      } catch (const std::bad_alloc&) {
+        req->send(503, "application/json", R"({"error":"low heap"})");
+      }
     });
   }
 
@@ -140,8 +152,12 @@ class HttpServer {
           }
           for (auto& ph : patchHandlers_) {
             if (p.rfind(ph.prefix, 0) == 0) {
-              auto resp = ph.handler(p, body);
-              req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              try {
+                auto resp = ph.handler(p, body);
+                req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              } catch (const std::bad_alloc&) {
+                req->send(503, "application/json", R"({"error":"low heap"})");
+              }
               return;
             }
           }

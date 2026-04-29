@@ -14,6 +14,7 @@
 #include "modules/drivers/PreviewModule.h"
 #include "modules/effects/ArtNetInModule.h"
 #include "modules/effects/DistortionWaves2DEffect.h"
+#include "modules/effects/FlowFluidEffect.h"
 #include "modules/effects/GameOfLifeEffect.h"
 #include "modules/effects/LinesEffect.h"
 #include "modules/effects/NoiseEffect2D.h"
@@ -42,6 +43,7 @@ REGISTER_MODULE(RipplesEffectModule)
 REGISTER_MODULE(LinesEffectModule)
 REGISTER_MODULE(GameOfLifeEffect)
 REGISTER_MODULE(NoiseEffect2D)
+REGISTER_MODULE(FlowFluidEffect)
 REGISTER_MODULE(DistortionWaves2DEffect)
 REGISTER_MODULE(MirrorModifier)
 REGISTER_MODULE(CheckerboardModifier)

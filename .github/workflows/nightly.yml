@@ -164,7 +164,7 @@ jobs:
           gh release create nightly \
             --prerelease \
             --title "Nightly ($DATE)" \
-            --notes "Automated nightly build from $(git rev-parse --short HEAD) on $DATE. Not for production use." \
+            --notes "Automated nightly build from $(git rev-parse --short HEAD) on $DATE. Not for production use. See [Getting Started](https://ewowi.github.io/projectMM/user-guide/getting-started/) for instructions." \
             projectMM-pc-macos.tar.gz \
             projectMM-pc-windows.zip \
             projectMM-esp32dev.bin \

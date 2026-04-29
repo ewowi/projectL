@@ -556,7 +556,9 @@ body {
     white-space: pre-wrap;
     word-break: break-all;
 }
-#log-output .log-line { padding: 0.05rem 0; border-bottom: 1px solid #1a1a3a; }
+#log-output .log-line       { padding: 0.05rem 0; border-bottom: 1px solid #1a1a3a; }
+#log-output .log-warn       { color: #fbbf24; }
+#log-output .log-error      { color: #f87171; }
 #log-clear {
     font-size: 0.7rem;
     background: transparent;
@@ -725,5 +727,7 @@ body {
 [data-theme="light"] #log-section details  { background: #eaeaf4 !important; border-color: #c8c8dc !important; }
 [data-theme="light"] #log-section summary  { color: #4b5563 !important; }
 [data-theme="light"] #log-output           { color: #4b5563 !important; }
+[data-theme="light"] #log-output .log-warn  { color: #b45309 !important; }
+[data-theme="light"] #log-output .log-error { color: #dc2626 !important; }
 [data-theme="light"] .nav-community a      { color: #9ca3af !important; border-color: #c8c8dc !important; }
 [data-theme="light"] .nav-community a:hover { color: #7c3aed !important; border-color: #7c3aed !important; }

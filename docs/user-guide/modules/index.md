@@ -42,7 +42,7 @@ DriverLayer (blends all EffectsLayers)
 | `modifier` | BrightnessModifierModule | Reads pixel data, modifies it in-place |
 | `layout` | EffectsLayer, DriverLayer | Owns pixel buffers, mediates data flow |
 | `driver` | *(future)* | Sends pixel data to real hardware |
-| `system` | SystemStatusModule | Reports device health; permanent on all platforms |
+| `system` | SystemStatusModule, FirmwareUpdateModule | Reports device health; flashes firmware OTA; permanent on all platforms |
 | `network` | [NetworkModule](../../modules/network/network-module.md), [WifiStaModule](../../modules/network/wifi-sta-module.md), [WifiApModule](../../modules/network/wifi-ap-module.md), [EthernetModule](../../modules/network/ethernet-module.md) | Network connectivity; permanent on ESP32 |
 
 ---
@@ -68,6 +68,7 @@ Detailed per-module documentation:
 - [ScrollModifier](../../modules/modifiers/scroll-modifier.md) — scrolls the layer buffer over time; dynamic chain
 - [PreviewModule](../../modules/drivers/preview-module.md) — WebGL canvas preview
 - [SystemStatusModule](../../modules/system/system-info-module.md) — heap, CPU, and health reporting
+- [FirmwareUpdateModule](../../modules/system/firmware-update-module.md) — OTA firmware flashing via file upload or URL; shows progress as live controls
 - [NetworkModule](../../modules/network/network-module.md) — device name and MAC address; puts radio into AP+STA mode
 - [WifiStaModule](../../modules/network/wifi-sta-module.md) — connects to an existing Wi-Fi network (STA mode)
 - [WifiApModule](../../modules/network/wifi-ap-module.md) — hosts an open Wi-Fi access point for recovery

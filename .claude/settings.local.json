@@ -63,7 +63,23 @@
       "Bash(powershell -Command \"& 'C:\\\\Users\\\\ewoud\\\\.local\\\\bin\\\\uv.exe' run pre-commit run clang-format --all-files 2>&1 | Select-Object -Last 20\")",
       "mcp__projectmm-deploy__run_all_pc",
       "mcp__projectmm-deploy__run_build",
-      "mcp__projectmm-deploy__run_flash"
+      "mcp__projectmm-deploy__run_flash",
+      "Bash(./projectMM)",
+      "Bash(echo \"PID=$!\")",
+      "Bash(pkill -f \"deploy/build/pc/macos/projectMM\")",
+      "Bash(deploy/build/pc/macos/tests/tests --list-test-cases)",
+      "Bash(ninja tests *)",
+      "Bash(./tests/tests --list-test-cases)",
+      "Bash(./tests/tests -tc=\"GridLayout - growing*\" -tc=\"GridLayout - shrinking*\" -tc=\"GridLayout - healthReport*\")",
+      "Bash(./tests/tests)",
+      "mcp__projectmm-deploy__list_devices",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM ls-files deploy/live/)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM log --oneline -10 -- deploy/live_suite.py src/core/MemoryStats.h src/core/MemoryStats.cpp)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM show 7d2f3ef --stat)"
+    ],
+    "additionalDirectories": [
+      "/private/tmp",
+      "/Users/ewoud/Developer/GitHub/ewowi/projectMM/deploy/build/pc/macos/state"
     ]
   }
 }

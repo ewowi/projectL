@@ -100,6 +100,7 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 5](release-05.md) | Virtual/Physical Layer Architecture | Complete | [v1.5.0](https://github.com/ewowi/projectMM/releases/tag/v1.5.0) |
 | [Release 6](release-06.md) | Deploy Pipeline Hardening and Agentic Harness | Planned | — |
 | [Release 7](release-07.md) | Firmware Delivery, New Platforms, and Developer Tooling | Planned | — |
+| [Release 8](release-08.md) | ESP32-P4 and New Platform Targets | Planned | — |
 
 The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 
@@ -155,8 +156,14 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **KvStore hash table.** Linear scan is fine for ≤16 entries.
   *When:* entry count exceeds 16 and profiling shows KvStore in the hot path.
 
-- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** The 8 KB `LOG_RING_SIZE` ring (Sprint 2, R6) and ~104 B of new `Scheduler` fields live in `.bss` on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. The ring cannot be moved to PSRAM without a PAL extension. Options: make ring size a per-device-class compile constant, move to a PSRAM-backed allocation in `setup()`, or reduce the default on classic ESP32.
+- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** `LOG_RING_SIZE` set to 2 KB (32 entries x 64 bytes) on all devices (R7S6); ~104 B of `Scheduler` fields still live in `.bss` on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. Moving the ring to a PSRAM-backed allocation in `setup()` would free 2 KB of `.bss` on PSRAM boards but requires a PAL extension. Increase ring size when longer history is needed (edit `LOG_RING_CAP`/`LOG_RING_ENTRY` in `Logger.cpp`).
   *When:* R7/R8 device-class memory budget review, or if esp32dev free heap becomes a reliability concern.
+
+- **WiFi RX buffer tuning on esp32dev.** `CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM` is baked into the pre-compiled Arduino framework `sdkconfig.h` and cannot be overridden via `-D` in `build_flags` (causes redefinition warning; no runtime effect). Reducing from 32 to 16 would save ~16 KB heap on classic ESP32 but requires either a custom framework build or `sdkconfig.defaults` with the pioarduino custom-framework build path. (R7S6)
+  *When:* esp32dev heap margin is tight enough to justify a custom framework build.
+
+- **Scenario baseline `system_fps` threshold too tight for hardware.** The 20% regression threshold causes false positives for `system_fps` on ESP32: WiFi scheduling and background tasks can swing fps 50%+ between runs even on a warm device. Options: (a) exclude `system_fps` from baseline checks and only check `heap_free`/`max_alloc`; (b) widen the fps threshold to 50%; (c) add a `"volatile": true` flag per metric to skip baseline comparison. (From R7S5.)
+  *When:* scenario baseline is actively used to catch regressions.
 
 - ~~**Minimize floats in the hot path.**~~ *Picked up in [Release 2 Sprint 9](release-02.md#sprint-9) Part G.* Integer `ControlDescriptor` variant with `min`/`max`/`step`; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.
 
