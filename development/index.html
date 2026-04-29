@@ -1775,6 +1775,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../modules/system/firmware-update-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FirmwareUpdateModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../modules/system/tasks-module/" class="md-nav__link">
         
   
@@ -3362,6 +3390,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="release-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 8 — ESP32-P4 and New Platform Targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -3379,10 +3435,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
         
           
-          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_10" id="__nav_6_10_label" tabindex="">
             
   
   
@@ -3400,8 +3456,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_9">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_10">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4106,6 +4162,12 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <td>Planned</td>
 <td>—</td>
 </tr>
+<tr>
+<td><a href="release-08/">Release 8</a></td>
+<td>ESP32-P4 and New Platform Targets</td>
+<td>Planned</td>
+<td>—</td>
+</tr>
 </tbody>
 </table>
 <p>The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the <a href="moonlight-scope/">MoonLight Scope</a> subfolder for reference.</p>
@@ -4172,8 +4234,16 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
   <em>When:</em> entry count exceeds 16 and profiling shows KvStore in the hot path.</p>
 </li>
 <li>
-<p><strong>Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.</strong> The 8 KB <code>LOG_RING_SIZE</code> ring (Sprint 2, R6) and ~104 B of new <code>Scheduler</code> fields live in <code>.bss</code> on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. The ring cannot be moved to PSRAM without a PAL extension. Options: make ring size a per-device-class compile constant, move to a PSRAM-backed allocation in <code>setup()</code>, or reduce the default on classic ESP32.
+<p><strong>Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.</strong> <code>LOG_RING_SIZE</code> set to 2 KB (32 entries x 64 bytes) on all devices (R7S6); ~104 B of <code>Scheduler</code> fields still live in <code>.bss</code> on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. Moving the ring to a PSRAM-backed allocation in <code>setup()</code> would free 2 KB of <code>.bss</code> on PSRAM boards but requires a PAL extension. Increase ring size when longer history is needed (edit <code>LOG_RING_CAP</code>/<code>LOG_RING_ENTRY</code> in <code>Logger.cpp</code>).
   <em>When:</em> R7/R8 device-class memory budget review, or if esp32dev free heap becomes a reliability concern.</p>
+</li>
+<li>
+<p><strong>WiFi RX buffer tuning on esp32dev.</strong> <code>CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM</code> is baked into the pre-compiled Arduino framework <code>sdkconfig.h</code> and cannot be overridden via <code>-D</code> in <code>build_flags</code> (causes redefinition warning; no runtime effect). Reducing from 32 to 16 would save ~16 KB heap on classic ESP32 but requires either a custom framework build or <code>sdkconfig.defaults</code> with the pioarduino custom-framework build path. (R7S6)
+  <em>When:</em> esp32dev heap margin is tight enough to justify a custom framework build.</p>
+</li>
+<li>
+<p><strong>Scenario baseline <code>system_fps</code> threshold too tight for hardware.</strong> The 20% regression threshold causes false positives for <code>system_fps</code> on ESP32: WiFi scheduling and background tasks can swing fps 50%+ between runs even on a warm device. Options: (a) exclude <code>system_fps</code> from baseline checks and only check <code>heap_free</code>/<code>max_alloc</code>; (b) widen the fps threshold to 50%; (c) add a <code>"volatile": true</code> flag per metric to skip baseline comparison. (From R7S5.)
+  <em>When:</em> scenario baseline is actively used to catch regressions.</p>
 </li>
 <li>
 <p><del><strong>Minimize floats in the hot path.</strong></del> <em>Picked up in <a href="release-02/#sprint-9">Release 2 Sprint 9</a> Part G.</em> Integer <code>ControlDescriptor</code> variant with <code>min</code>/<code>max</code>/<code>step</code>; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.</p>

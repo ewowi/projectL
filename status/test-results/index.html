@@ -1775,6 +1775,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../modules/system/firmware-update-module/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FirmwareUpdateModule
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../modules/system/tasks-module/" class="md-nav__link">
         
   
@@ -3427,6 +3455,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../development/release-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 8 — ESP32-P4 and New Platform Targets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
     
@@ -3441,10 +3497,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
         
           
-          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
             
   
   
@@ -3462,8 +3518,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_9">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_10">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4095,7 +4151,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>375 total | 375 passed | 0 failed</strong> — <em>2026-04-28 22:19</em></p>
+<p><strong>376 total | 376 passed | 0 failed</strong> — <em>2026-04-29 11:53</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4113,7 +4169,7 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>37</td>
+<td>38</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
@@ -4278,7 +4334,7 @@
 <li>✅ <code>behavioral</code> StatefulModuleBase timing resets on runSetup</li>
 </ul>
 <h2 id="test_layoutscpp">test_layouts.cpp<a class="headerlink" href="#test_layoutscpp" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>18/18 passed</strong> — <code>test_layouts.cpp</code></p>
+<p>✅ <strong>21/21 passed</strong> — <code>test_layouts.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> RingLayout - extent is (2*radius+1) squared by 1</li>
 <li>✅ <code>behavioral</code> RingLayout - physCount matches ledCount</li>
@@ -4298,6 +4354,9 @@
 <li>✅ <code>behavioral</code> Multi-layout: two offset GridLayouts produce union bounding box</li>
 <li>✅ <code>behavioral</code> Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region</li>
 <li>✅ <code>behavioral</code> Multi-layout: physMap covers entire union canvas without gaps</li>
+<li>✅ <code>behavioral</code> GridLayout - growing dimensions updates mappingCount</li>
+<li>✅ <code>behavioral</code> GridLayout - shrinking dimensions updates mappingCount</li>
+<li>✅ <code>format</code> GridLayout - healthReport reflects current dimensions after resize</li>
 </ul>
 <h2 id="logger">Logger<a class="headerlink" href="#logger" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>10/10 passed</strong> — <code>test_logger.cpp</code></p>
@@ -4361,7 +4420,7 @@
 <li>✅ <code>behavioral</code> TileModifier bakes into EffectsLayer as a static modifier chain</li>
 </ul>
 <h2 id="module-manager">Module Manager<a class="headerlink" href="#module-manager" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>30/30 passed</strong> — <code>test_module_manager.cpp</code></p>
+<p>✅ <strong>29/29 passed</strong> — <code>test_module_manager.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> TypeRegistry - registered types are findable</li>
 <li>✅ <code>behavioral</code> TypeRegistry - create returns correct type</li>
@@ -4370,13 +4429,12 @@
 <li>✅ <code>behavioral</code> SineEffect - setProps and saveState/loadState round-trip</li>
 <li>✅ <code>behavioral</code> ModuleManager - loads config and registers all modules</li>
 <li>✅ <code>integration</code> ModuleManager - wires modules correctly (pipeline runs without crash)</li>
-<li>✅ <code>behavioral</code> ModuleManager - isPermanent returns true</li>
 <li>✅ <code>behavioral</code> ModuleManager - addModule happy path</li>
 <li>✅ <code>behavioral</code> ModuleManager - addModule duplicate id rejected</li>
 <li>✅ <code>behavioral</code> ModuleManager - addModule unknown type rejected</li>
 <li>✅ <code>behavioral</code> ModuleManager - removeModule happy path</li>
 <li>✅ <code>behavioral</code> ModuleManager - removeModule not found returns NotFound</li>
-<li>✅ <code>behavioral</code> ModuleManager - removeModule permanent module rejected</li>
+<li>✅ <code>behavioral</code> ModuleManager - removeModule add then remove ok</li>
 <li>✅ <code>behavioral</code> TypeRegistry - getTypes returns all registered type names</li>
 <li>✅ <code>behavioral</code> ModuleManager - addModule with valid parent_id succeeds</li>
 <li>✅ <code>behavioral</code> ModuleManager - addModule with invalid parent_id rejected</li>
@@ -4545,7 +4603,7 @@
 <li>✅ <code>behavioral</code> R4S9/A: defVal is unchanged after saveState/loadState round-trip</li>
 </ul>
 <h2 id="system-status">System Status<a class="headerlink" href="#system-status" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>28/28 passed</strong> — <code>test_system_info.cpp</code></p>
+<p>✅ <strong>27/27 passed</strong> — <code>test_system_info.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> LogLevel enum ordering is cumulative</li>
 <li>✅ <code>behavioral</code> logLevelFromString parses all valid names</li>
@@ -4572,7 +4630,6 @@
 <li>✅ <code>behavioral</code> g_otaStatus and g_otaPct can be written and read back</li>
 <li>✅ <code>smoke</code> FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown</li>
 <li>✅ <code>behavioral</code> FirmwareUpdateModule exposes update_status and update_pct controls</li>
-<li>✅ <code>behavioral</code> FirmwareUpdateModule is permanent</li>
 <li>✅ <code>behavioral</code> FirmwareUpdateModule loop reflects g_otaStatus changes</li>
 <li>✅ <code>format</code> FirmwareUpdateModule has no heap allocation</li>
 </ul>
@@ -4628,67 +4685,102 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>240,143</td>
+<td>31,713</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>186,284</td>
+<td>85,532</td>
+</tr>
+<tr>
+<td>base-pipeline-64x64</td>
+<td>add-ripples</td>
+<td>64,589</td>
+</tr>
+<tr>
+<td>base-pipeline-64x64</td>
+<td>resize-32h</td>
+<td>89,492</td>
+</tr>
+<tr>
+<td>base-pipeline-64x64</td>
+<td>resize-64h</td>
+<td>18,796</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>212,474</td>
+<td>114,792</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>237,589</td>
+<td>120,866</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>226,607</td>
+<td>85,824</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>233,179</td>
+<td>71,429</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>5,153,846</td>
+<td>3,295,082</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>971,014</td>
+<td>392,578</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>219,672</td>
+<td>121,157</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>222,591</td>
+<td>113,881</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-ripples</td>
+<td>115,717</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-lines</td>
+<td>104,524</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-gameoflife</td>
+<td>79,857</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-noise</td>
+<td>52,742</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>212,249</td>
+<td>78,424</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>187,151</td>
+<td>102,499</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>156,786</td>
+<td>51,106</td>
 </tr>
 </tbody>
 </table>
