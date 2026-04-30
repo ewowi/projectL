@@ -9,6 +9,7 @@
 #include "core/Logger.h"
 #include "core/ModuleManager.h"
 #include "core/OtaState.h"
+#include "core/TypeRegistry.h"
 #include "frontend/frontend_bundle.h"
 #include "pal/Pal.h"
 
@@ -51,7 +52,14 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     if (!type[0] || !id[0]) return HttpResponse{400, "application/json", R"({"ok":false,"error":"type and id required"})"};
     uint8_t core = doc["core"] | uint8_t(1);
     bool ok = mm.addModule(type, id, doc["props"].as<JsonObjectConst>(), doc["inputs"].as<JsonObjectConst>(), core, parentId);
-    return HttpResponse{ok ? 201 : 409, "application/json", ok ? R"({"ok":true})" : R"({"ok":false,"error":"id exists, unknown type, or invalid parent"})"};
+    if (ok) return HttpResponse{201, "application/json", R"({"ok":true})"};
+    // Determine which of the three failure cases occurred so callers can react.
+    const char* reason = "id_exists";
+    if (!mm.findById(id)) {
+      reason = TypeRegistry::instance().hasType(type) ? "invalid_parent" : "unknown_type";
+    }
+    std::string errBody = std::string(R"({"ok":false,"reason":")") + reason + "\"}";
+    return HttpResponse{409, "application/json", errBody};
   });
 
   server.onDelete("/api/modules/.+", [&mm](const std::string& path) {

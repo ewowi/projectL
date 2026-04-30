@@ -6,6 +6,8 @@
 //   - Non-blocking connect: pal::wifi_sta_connect() is called from startConnect(),
 //     then loop() polls pal::wifi_sta_is_connected() each tick.
 //   - onUpdate("ssid"|"password") sets status to "connecting..." immediately.
+//   - onUpdate("enabled") disconnects when disabled, reconnects when re-enabled so
+//     NetworkModule can gate STA alongside Ethernet management.
 //
 // Parent: Network.
 // PC build: no-op connect, status_ = "no WiFi".
@@ -28,7 +30,7 @@ class WifiStaModule : public StatefulModule<WifiStaModule> {
     addControl(password_, sizeof(password_), "password", "password");
     addControl(status_, "status", "display");
     addControl(ip_address_, "ip_address", "display");
-    startConnect();
+    if (isEnabled()) startConnect();
   }
 
   void loop() override {
@@ -54,6 +56,17 @@ class WifiStaModule : public StatefulModule<WifiStaModule> {
   void teardown() override {}
 
   void onUpdate(const char* key) override {
+    if (strcmp(key, "enabled") == 0) {
+      if (isEnabled()) {
+        startConnect();
+      } else {
+        pal::wifi_sta_disconnect();
+        connecting_ = false;
+        ip_address_[0] = '\0';
+        strncpy(status_, "disabled", sizeof(status_) - 1);
+      }
+      return;
+    }
     if (strcmp(key, "ssid") == 0 || strcmp(key, "password") == 0) {
       if (ssid_[0] != '\0') strncpy(status_, "connecting...", sizeof(status_) - 1);
       pendingConnect_ = true;

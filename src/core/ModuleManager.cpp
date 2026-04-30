@@ -68,16 +68,19 @@ void ModuleManager::setup() {
 
   moduleCount_ = (uint32_t)owned_.size();
 
-  // Auto-create default pipeline if no DriverLayer+EffectsLayer pair found.
+  // Auto-create default modules on PC when no top-level modules were loaded.
+  // On embedded the equivalent logic runs in pal::ensureDefaultModules (AppSetup.h).
   // Skipped in tests (inhibitState_ == true) since tests manage their own modules.
   if (!inhibitState_) {
-    bool hasDriver = false, hasEffects = false;
+    bool hasTopLevel = false;
     for (const auto& e : owned_) {
-      if (e.type == "DriverLayer") hasDriver = true;
-      if (e.type == "EffectsLayer") hasEffects = true;
+      if (e.parentId.empty()) {
+        hasTopLevel = true;
+        break;
+      }
     }
-    if (!hasDriver && !hasEffects) {
-      LOG_SETUP("[ModuleManager] no pipeline found — creating default\n");
+    if (!hasTopLevel) {
+      LOG_SETUP("[ModuleManager] no top-level modules — creating default set\n");
       instantiateDefaultPipeline_();
     }
   }
@@ -342,15 +345,19 @@ void ModuleManager::instantiateDefaultPipeline_() {
     return;
   }
 
-  // Minimal first-boot pipeline: DriverLayer + GridLayout (10×10×1) + EffectsLayer
-  // + RipplesEffectModule + PreviewModule. Pass 2b auto-wiring handles the
-  // DriverLayer↔EffectsLayer cross-links; PreviewModule needs an explicit input.
+  // Full first-boot default set: infra modules + pixel pipeline.
+  // Pass 2b auto-wiring handles DriverLayer↔EffectsLayer cross-links.
+  // SystemStatusModule/FirmwareUpdateModule/DeviceDiscoveryModule are only created
+  // if registered (they are in standalone projectMM; may be absent in library builds).
   const char* json = R"([
-        {"id":"driver1","type":"DriverLayer"},
-        {"id":"grid1","type":"GridLayout","parent_id":"driver1"},
-        {"id":"effects1","type":"EffectsLayer"},
-        {"id":"ripples1","type":"RipplesEffectModule","parent_id":"effects1"},
-        {"id":"preview1","type":"PreviewModule","props":{"width":10,"height":10},"inputs":{"source":"driver1"}}
+        {"id":"sysinfo1",   "type":"SystemStatusModule"},
+        {"id":"firmware1",  "type":"FirmwareUpdateModule"},
+        {"id":"discovery1", "type":"DeviceDiscoveryModule"},
+        {"id":"driver1",    "type":"DriverLayer"},
+        {"id":"grid1",      "type":"GridLayout","parent_id":"driver1"},
+        {"id":"effects1",   "type":"EffectsLayer"},
+        {"id":"ripples1",   "type":"RipplesEffectModule","parent_id":"effects1"},
+        {"id":"preview1",   "type":"PreviewModule","props":{"width":10,"height":10},"inputs":{"source":"driver1"}}
     ])";
   JsonDocument doc;
   DeserializationError err = deserializeJson(doc, json);

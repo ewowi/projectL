@@ -94,7 +94,7 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler, HttpServer& ser
   printf("Scheduler setup complete\n");
 
   pal::ensureNetworkModules(mm);
-  pal::ensureInfraModules(mm);
+  pal::ensureDefaultModules(mm);
   if (firstBootFn) firstBootFn(mm);
   mm.saveAllState();
 

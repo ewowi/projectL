@@ -1,5 +1,5 @@
     ✓  PC: add ArtNetOutModule
-    ✓  ESP32: add ArtNetInModule
-    ✓  PC ArtNetOut sent packets  [packets_tx=68443]
-    ✓  ESP32 ArtNetIn received packets  [packets_rx=440]
-PASS: two-device Art-Net
+    ✗  ESP32: add ArtNetInModule  [<urlopen error timed out>]
+    ✓  PC ArtNetOut sent packets  [packets_tx=229515]
+    ✗  ESP32 ArtNetIn received packets  [packets_rx=0]
+FAIL: two-device Art-Net

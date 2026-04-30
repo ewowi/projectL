@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**386 total | 386 passed | 0 failed** — *2026-04-30 12:03*
+**390 total | 390 passed | 0 failed** — *2026-04-30 18:10*
 
 ## By complexity
 
@@ -8,8 +8,8 @@
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
 | `format` | 39 | string or schema format checks |
-| `behavioral` | 303 | actual module behavior: output, state, counts |
-| `integration` | 30 | multi-module pipeline or cross-device |
+| `behavioral` | 309 | actual module behavior: output, state, counts |
+| `integration` | 28 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -283,8 +283,8 @@
 - ✅ `behavioral` ModuleManager - child wired into parent's children_ list
 - ✅ `behavioral` ModuleManager - addModule child: added to parent, not Scheduler
 - ✅ `behavioral` ModuleManager - removeModule child: detached from parent, not Scheduler
-- ✅ `integration` ModuleManager - auto-creates default pipeline when no modules exist
-- ✅ `integration` ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist
+- ✅ `behavioral` ModuleManager - auto-creates full default set when no top-level modules exist
+- ✅ `behavioral` ModuleManager - does NOT auto-create default set when any top-level module exists
 - ✅ `behavioral` replaceModule - leaf effect child changes type, preserves id
 - ✅ `behavioral` replaceModule - layout child triggers DriverLayer remap
 - ✅ `behavioral` replaceModule - parent with children re-wires children to new instance
@@ -293,7 +293,7 @@
 
 ## Network and WiFi
 
-✅ **31/31 passed** — `test_network.cpp`
+✅ **35/35 passed** — `test_network.cpp`
 
 - ✅ `behavioral` NetworkModule - default device_name on PC starts with MM- and has length 7
 - ✅ `behavioral` NetworkModule - setProps overrides device_name
@@ -326,6 +326,10 @@
 - ✅ `behavioral` DeviceDiscoveryModule - setInput network accepted without crash
 - ✅ `behavioral` DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip
 - ✅ `behavioral` DeviceDiscoveryModule - getControlValues includes status field
+- ✅ `behavioral` WifiApModule - onUpdate enabled false sets status to disabled
+- ✅ `behavioral` WifiApModule - onUpdate enabled true after false restores AP (no WiFi on PC)
+- ✅ `behavioral` WifiStaModule - onUpdate enabled false sets status to disabled
+- ✅ `behavioral` EthernetModule - isConnected returns false on PC
 
 ## test_observability.cpp
 
@@ -538,23 +542,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 232,370 |
-| base-pipeline-32x32 | resize-32h | 193,455 |
-| base-pipeline-64x64 | add-ripples | 237,870 |
-| base-pipeline-64x64 | resize-32h | 196,098 |
-| base-pipeline-64x64 | resize-64h | 56,508 |
-| base-pipeline-speed | add-ripples | 236,749 |
-| base-pipeline-speed | speed-slow | 251,564 |
-| base-pipeline-speed | speed-default | 234,813 |
-| base-pipeline-speed | speed-fast | 232,639 |
-| base-pipeline | add-status | 5,583,334 |
-| base-pipeline | add-driver | 995,049 |
-| base-pipeline | add-ripples | 226,862 |
-| base-pipeline | set-speed | 228,929 |
-| four-layers | add-ripples | 250,623 |
-| four-layers | add-lines | 213,150 |
-| four-layers | add-gameoflife | 154,023 |
-| four-layers | add-noise | 124,690 |
-| two-layers | add-ripples | 249,071 |
-| two-layers | add-lines | 216,129 |
-| xmas-tree-3d | add-ripples | 174,177 |
+| base-pipeline-32x32 | add-ripples | 241,587 |
+| base-pipeline-32x32 | resize-32h | 191,429 |
+| base-pipeline-64x64 | add-ripples | 246,324 |
+| base-pipeline-64x64 | resize-32h | 193,084 |
+| base-pipeline-64x64 | resize-64h | 57,759 |
+| base-pipeline-speed | add-ripples | 243,341 |
+| base-pipeline-speed | speed-slow | 229,190 |
+| base-pipeline-speed | speed-default | 233,449 |
+| base-pipeline-speed | speed-fast | 224,832 |
+| base-pipeline | add-status | 4,785,714 |
+| base-pipeline | add-driver | 943,662 |
+| base-pipeline | add-ripples | 241,007 |
+| base-pipeline | set-speed | 231,567 |
+| four-layers | add-ripples | 242,169 |
+| four-layers | add-lines | 199,405 |
+| four-layers | add-gameoflife | 159,524 |
+| four-layers | add-noise | 133,911 |
+| two-layers | add-ripples | 235,363 |
+| two-layers | add-lines | 186,284 |
+| xmas-tree-3d | add-ripples | 174,935 |

@@ -23,6 +23,9 @@ class EthernetModule : public StatefulModule<EthernetModule> {
   void loop() override {}
   void teardown() override {}
 
+  // Returns true when Ethernet link is up. Stub until Sprint 11 implements the PAL layer.
+  bool isConnected() const { return false; }
+
   void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "eth=unsupported"); }
 
  private:

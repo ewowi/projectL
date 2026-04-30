@@ -472,32 +472,38 @@ TEST_CASE("ModuleManager - removeModule child: detached from parent, not Schedul
   std::remove(kParentConfig);
 }
 
-// ---- Sprint 4: auto-setup default pipeline -----------------------------------
+// ---- Sprint 4 / Sprint 10: auto-setup default module set ---------------------
 
-TEST_CASE("ModuleManager - auto-creates default pipeline when no modules exist") {
+TEST_CASE("ModuleManager - auto-creates full default set when no top-level modules exist") {
   // Both config paths point to /dev/null → no modules loaded.
-  // inhibitState_ is false so the auto-pipeline fires.
+  // inhibitState_ is false so instantiateDefaultPipeline_() fires.
   Scheduler sched;
   ModuleManager mm(sched);
   mm.setConfigPaths("/dev/null", "/dev/null");
   mm.setup();
   sched.setup();
 
+  // Pixel pipeline
   CHECK(mm.findById("driver1") != nullptr);
   CHECK(mm.findById("effects1") != nullptr);
   CHECK(mm.findById("grid1") != nullptr);
   CHECK(mm.findById("ripples1") != nullptr);
   CHECK(mm.findById("preview1") != nullptr);
-  CHECK(mm.ownedCount() >= 5);
+  // Infra modules added in Sprint 10
+  CHECK(mm.findById("sysinfo1") != nullptr);
+  CHECK(mm.findById("firmware1") != nullptr);
+  CHECK(mm.findById("discovery1") != nullptr);
+  CHECK(mm.ownedCount() >= 8);
 
-  // Disable state persistence after assertions: pipeline already verified; no need
-  // to write state/grid1.json etc. to the working directory on teardown.
+  // Disable state persistence: verified above; no need to write state/ files.
   mm.disableStatePersistence();
   sched.teardown();
   mm.teardown();
 }
 
-TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist") {
+TEST_CASE("ModuleManager - does NOT auto-create default set when any top-level module exists") {
+  // Sprint 10: trigger condition changed from "no DriverLayer+EffectsLayer" to
+  // "no top-level modules at all". Any top-level module suppresses auto-creation.
   static const char* kCfg = "mm_test_has_pipeline.json";
   {
     std::ofstream f(kCfg);
@@ -511,7 +517,8 @@ TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+Effect
 
   CHECK(mm.findById("d1") != nullptr);
   CHECK(mm.findById("e1") != nullptr);
-  CHECK(mm.findById("driver1") == nullptr);  // auto-pipeline was NOT triggered
+  CHECK(mm.findById("driver1") == nullptr);   // auto-set was NOT triggered
+  CHECK(mm.findById("sysinfo1") == nullptr);  // infra modules also not created
 
   sched.teardown();
   mm.teardown();

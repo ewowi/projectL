@@ -81,7 +81,13 @@
       "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff --stat HEAD)",
       "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM status)",
       "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff HEAD -- docs/status/live-results-esp32dev.md)",
-      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff --stat HEAD -- docs/status/live-results-esp32*.md)"
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff --stat HEAD -- docs/status/live-results-esp32*.md)",
+      "Bash(deploy/build/pc/macos/tests/tests)",
+      "Bash(deploy/build/pc/macos/tests/tests --no-exitcode)",
+      "Bash(pkill -f \"deploy/build/pc/projectMM\")",
+      "Bash(rm -f deploy/build/pc/state/*.json)",
+      "Bash(pkill -f \"projectMM\")",
+      "Bash(rm -f /Users/ewoud/Developer/GitHub/ewowi/projectMM/deploy/build/pc/macos/state/*.json)"
     ],
     "additionalDirectories": [
       "/private/tmp",

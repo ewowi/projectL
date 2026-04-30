@@ -77,12 +77,6 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 
 ---
 
-## Style
-
-This section uses **we** throughout (not "I"). projectMM is intended as a community project from day one, and the voice should reflect that. Personal anecdotes and single-maintainer history belong in the Background section of the home page, framed as *learnings*, not as authorship.
-
----
-
 ## Standards and Guidelines
 
 The dedicated [Standards and Guidelines](../developer-guide/standards.md) document covers coding standards for C/C++ and JS, the anti-debt checklist, the human/AI readability rule, non-trivial testing, AI workflow rules, and the contribution workflow.

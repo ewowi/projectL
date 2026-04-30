@@ -1,29 +1,54 @@
-# Live Test Results — 2026-04-30 11:37
+# Live Test Results
 
-❌ **14/15 tests pass on all devices**
+**15 tests | 15 passed | 0 failed** — *2026-04-30 18:12*
 
-| Test | Description | Level | PC (macos) |
-|------|-------------|-------|---|
-| test0 | Verify infrastructure modules (network, system status) are present; add any that are missing. | `format` | ✅ |
-| test1 | Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule. | `integration` | ✅ |
-| test2 | Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously. | `integration` | ✅ |
-| test3 | Change GridLayout depth then width and verify the pipeline resizes without crashing. | `behavioral` | ✅ |
-| test4 | Verify DeviceDiscoveryModule is running and has discovered at least one peer. | `integration` | ❌ |
-| test5 | Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0. | `integration` | ✅ |
-| test6 | GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware). | `smoke` | ✅ |
-| test7 | Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0. | `behavioral` | ✅ |
-| scenario_base_pipeline_32x32 | Scenario replay: base-pipeline-32x32 | `behavioral` | ✅ |
-| scenario_base_pipeline_64x64 | Scenario replay: base-pipeline-64x64 | `behavioral` | ✅ |
-| scenario_base_pipeline_speed | Scenario replay: base-pipeline-speed | `behavioral` | ✅ |
-| scenario_base_pipeline | Scenario replay: base-pipeline | `behavioral` | ✅ |
-| scenario_four_layers | Scenario replay: four-layers | `behavioral` | ✅ |
-| scenario_two_layers | Scenario replay: two-layers | `behavioral` | ✅ |
-| scenario_xmas_tree_3d | Scenario replay: xmas-tree-3d | `behavioral` | ✅ |
+Platform: PC (PC) (http://localhost:80) — version 1.6.0
 
-## Failures
+## Summary
 
-### PC (macos)
+| Test | Description | Level | Result | Checks |
+|------|-------------|-------|--------|--------|
+| test0 | Verify infrastructure modules (network, system status) are present; add any that are missing. | `format` | ✅ PASS | 4/4 |
+| test1 | Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule. | `integration` | ✅ PASS | 18/18 |
+| test2 | Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously. | `integration` | ✅ PASS | 8/8 |
+| test3 | Change GridLayout depth then width and verify the pipeline resizes without crashing. | `behavioral` | ✅ PASS | 10/10 |
+| test4 | Verify DeviceDiscoveryModule is running and has discovered at least one peer. | `integration` | ✅ PASS | 3/3 |
+| test5 | Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0. | `integration` | ✅ PASS | 12/12 |
+| test6 | GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware). | `smoke` | ✅ PASS | 4/4 |
+| test7 | Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0. | `behavioral` | ✅ PASS | 23/23 |
+| scenario_base_pipeline_32x32 | Scenario replay: base-pipeline-32x32 | `behavioral` | ✅ PASS | 11/11 |
+| scenario_base_pipeline_64x64 | Scenario replay: base-pipeline-64x64 | `behavioral` | ✅ PASS | 13/13 |
+| scenario_base_pipeline_speed | Scenario replay: base-pipeline-speed | `behavioral` | ✅ PASS | 12/12 |
+| scenario_base_pipeline | Scenario replay: base-pipeline | `behavioral` | ✅ PASS | 11/11 |
+| scenario_four_layers | Scenario replay: four-layers | `behavioral` | ✅ PASS | 15/15 |
+| scenario_two_layers | Scenario replay: two-layers | `behavioral` | ✅ PASS | 11/11 |
+| scenario_xmas_tree_3d | Scenario replay: xmas-tree-3d | `behavioral` | ✅ PASS | 9/9 |
 
-- ❌ **test4**: Verify DeviceDiscoveryModule is running and has discovered at least one peer.
-  - at least 1 peer discovered (devices=0) — devices=0 — expected ≥1 (both PC and ESP32 must be running)
+## Scenarios
 
+Scenarios are replayed via REST against a live server. Steps marked `measure` wait 1+ s for the scheduler window and collect fps and heap from the API.
+
+> On PC, fps and heap show as `n/a` (sub-µs per tick, below float precision; `pal::free_heap_kb()` returns 0). Meaningful numbers come from ESP32 runs.
+
+| Scenario | Step | fps | heap free (KB) |
+|----------|------|-----|----------------|
+| base-pipeline-32x32 | add-ripples | 158554 | 44924 |
+| base-pipeline-32x32 | resize-32h | 149813 | 44907 |
+| base-pipeline-64x64 | add-ripples | 170707 | 44923 |
+| base-pipeline-64x64 | resize-32h | 158253 | 44907 |
+| base-pipeline-64x64 | resize-64h | 36666 | 44823 |
+| base-pipeline-speed | add-ripples | 138236 | 44913 |
+| base-pipeline-speed | speed-slow | 128717 | 44913 |
+| base-pipeline-speed | speed-default | 139373 | 44913 |
+| base-pipeline-speed | speed-fast | 135575 | 44913 |
+| base-pipeline | add-status | 1455604 | 44925 |
+| base-pipeline | add-driver | 619195 | 44921 |
+| base-pipeline | add-ripples | 139899 | 44913 |
+| base-pipeline | set-speed | 137552 | 44913 |
+| four-layers | add-ripples | 138715 | 44913 |
+| four-layers | add-lines | 127828 | 44905 |
+| four-layers | add-gameoflife | 99671 | 44897 |
+| four-layers | add-noise | 83794 | 44889 |
+| two-layers | add-ripples | 134862 | 44913 |
+| two-layers | add-lines | 124517 | 44905 |
+| xmas-tree-3d | add-ripples | 85638 | 44830 |

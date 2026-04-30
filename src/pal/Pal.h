@@ -991,6 +991,12 @@ inline bool wifi_sta_is_connected() {
 #endif
 }
 
+inline void wifi_sta_disconnect() {
+#if defined(ARDUINO)
+  WiFi.disconnect(/*wifioff=*/false);
+#endif
+}
+
 // wifi_sta_local_ip: write the current STA IP address as a string into buf.
 inline void wifi_sta_local_ip(char* buf, size_t len) {
 #if defined(ARDUINO)

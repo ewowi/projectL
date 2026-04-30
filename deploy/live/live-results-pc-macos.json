@@ -1,17 +1,17 @@
 {
   "host": "http://localhost:80",
-  "timestamp": "2026-04-30T11:30:19",
+  "timestamp": "2026-04-30T18:12:18",
   "device": {
     "host": "http://localhost:80",
     "ip": "localhost",
     "mac": "00:00:00:00:00:00",
     "firmware_version": "1.6.0",
     "build_date": "2026-04-30",
-    "build_time": "09:28:44",
+    "build_time": "16:10:39",
     "platform_version": "PC (PC)",
     "chip_model": "",
-    "heap_free_kb": 28488.8,
-    "fps": 84502
+    "heap_free_kb": 44830.4,
+    "fps": 85638
   },
   "results": [
     {
@@ -50,16 +50,9 @@
       "name": "test4",
       "description": "Verify DeviceDiscoveryModule is running and has discovered at least one peer.",
       "level": "integration",
-      "passed": 2,
-      "failed": 1,
-      "ok": false,
-      "assertions": [
-        {
-          "status": "FAIL",
-          "description": "at least 1 peer discovered (devices=0)",
-          "detail": "devices=0 \u2014 expected \u22651 (both PC and ESP32 must be running)"
-        }
-      ]
+      "passed": 3,
+      "failed": 0,
+      "ok": true
     },
     {
       "name": "test5",

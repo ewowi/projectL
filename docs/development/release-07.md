@@ -58,6 +58,18 @@
 
 **Deferred from:** Release 5 original scope.
 
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| PAL + HTTP endpoint | `pal::ota_*` functions, `POST /api/firmware` streaming endpoint, dual-OTA partition scheme | M |
+| FirmwareUpdateModule | Module lifecycle, `update_status` control, OTA state integration | S |
+| Frontend: file upload | File picker tab, XHR streaming to endpoint, progress bar | S |
+| Frontend: GitHub releases | Browser-direct GitHub API, asset matching by env, version badge, sessionStorage cache | M |
+| SystemStatus env field | `"env": BUILD_TARGET` in `GET /api/system` and `healthReport()` | XS |
+| Tests | PAL stub tests, endpoint test (ota_write call count, ota_end once) | S |
+| **Total** | | **L** |
+
 ### Planned scope
 
 **PAL and endpoint:**
@@ -155,6 +167,14 @@
 
 **Complexity:** S (YAML only; no C++ or Python changes).
 
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| `release.yml` alignment | Pin Python 3.12 + PlatformIO `<7`, add PIO package cache, asset upload job | S |
+| `nightly.yml` | New workflow: cron 02:00 UTC, idempotent delete+recreate nightly pre-release | S |
+| **Total** | | **S** |
+
 ### Asset naming convention
 
 | Asset | Source path | Matches env |
@@ -226,6 +246,19 @@
 > **Scope:** projectMM builds and runs as a native Windows binary (CMake + Clang/Ninja via llvm-mingw). CI job produces a `.zip` release artifact, and both `release.yml` and `nightly.yml` gain a `build-pc-windows` job. macOS build is unaffected.
 
 **Deferred from:** Release 5 original scope.
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| Winsock2 guards | `WsServer.h` + `Pal.h` UDP: POSIX socket calls behind `#ifdef _WIN32` | S |
+| Socket shim unification | `PcSocketShims.h` unified header; `PcSockets.h` deleted; both consumers updated | S |
+| CMake + build scripts | Ninja on Windows, `pc_platform()` helper, per-platform binary paths in all deploy scripts | M |
+| Windows memory stats | `VirtualQueryEx` for `free_heap_bytes()`; `MemBoot`/`MemLive` correct on Windows | M |
+| Output file split | `live-results-pc-{platform}.json`, per-env MD files; `live-results-all.json` dropped | S |
+| CI integration | `build-pc-windows` job in `ci.yml`, `release.yml`, `nightly.yml`; `.zip` artifact | S |
+| Test + misc fixes | `/tmp/` relative-path fix, UTF-8 encoding, dangling-pointer `onInputRemoved` fix | M |
+| **Total** | | **XL** |
 
 ### Planned scope
 
@@ -312,14 +345,24 @@
 
 **Deferred from:** Sprint 10 retrospective seeds.
 
+**Complexity:** M
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| `extends` support | Single-level inheritance in `scenario.py`, `live_suite.py`, `test_scenarios.cpp` (identical logic in each) | M |
+| New scenario files | `base-pipeline-64x64.json` and `four-layers.json` using extends | S |
+| Baseline population | Run on MM-70BC hardware, commit `scenario-baseline.json` | S |
+| `all_pc.py` integration | `_run_scenario_baseline()`: start server, compare baseline, non-fatal | S |
+| **Total** | | **M** |
+
 ### Planned scope
 
 - Run `deploy/scenario.py --update-baseline` against MM-70BC (ESP32-S3); commit result.
 - Implement `"extends"` key (single-level): load parent steps and prepend them; child metadata wins.
 - `deploy/all_pc.py`: after live tests, start the PC server and run `deploy/scenario.py --compare-baseline`; print warning on regressions (non-fatal).
 - Add `base-pipeline-64x64.json` and `four-layers.json` stress scenarios, both using `"extends"`.
-
-**Complexity:** M
 
 ### Definition of Done
 
@@ -367,6 +410,17 @@
 > **Scope:** Reduce the permanent `.bss` footprint on esp32dev (no PSRAM) to give module setup more headroom. The log ring buffer and WiFi buffer allocation are the two largest tunable levers.
 
 **Identified in:** R6S8 live device analysis (esp32dev free-heap floor ~109 KB, only 19 KB above 90 KB reserve; fragmentation 55%+).
+
+**Complexity:** S
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| Ring buffer resize | `LOG_RING_CAP=32`, `LOG_RING_ENTRY=64` (2 KB, saves 6 KB .bss); test updated | XS |
+| `check_alloc` dual guard | Adds max-alloc block check alongside free-heap reserve; `printf` on failure reason | S |
+| WiFi buffer investigation | `-DCONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM` attempted then removed (pre-compiled framework conflict) | XS |
+| **Total** | | **S** |
 
 ### Planned scope
 
@@ -422,13 +476,22 @@
 
 **Identified in:** R6S2 retrospective ("ring buffer exists; streaming it to the frontend is the obvious next step") and R6 backlog.
 
+**Complexity:** S
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| Log colouring | `_logClass()` for warn/error; `.log-warn`/`.log-error` CSS classes; light-mode overrides | S |
+| Scroll management | `logAtBottom` flag; auto-scroll pauses on manual scroll-up, resumes at bottom | S |
+| History backfill | `GET /api/log` fetched on WS connect; ring entries prepended to panel | S |
+| **Total** | | **S** |
+
 ### Planned scope
 
 - WS push is already in place per-line via `g_logWsPushFn` (format `{"t":"log","m":"..."}`). Sprint scope is completing the frontend panel.
 - Frontend enhancements: WARN/ERROR line colouring (keyword match); auto-scroll pauses on manual scroll-up; backfill history from `GET /api/log` on WS connect.
 - `LOG_MAX_LINES = 100` JS constant; clear button resets scroll state.
-
-**Complexity:** S
 
 ### Definition of Done
 
@@ -474,6 +537,17 @@
 > **Scope:** Four interrelated changes that close the remaining stability gaps on classic ESP32 and clean up dead runtime scaffolding: a per-module opt-in heap check before committing control changes, OOM recovery in the HTTP layer, a set of live-test correctness fixes that had been producing spurious duplicate modules, and full removal of the `isPermanent()` mechanism that turned out to be dead code.
 
 **Identified in:** MM-C1BC crash (70x28 GridLayout saved to LittleFS; on browser refresh `serializeJson` to `std::string` threw `std::bad_alloc` → abort); live-test review (PreviewModule top-level, duplicate SystemStatusModule/FirmwareUpdateModule from scenario scripts, Windows MD file written on macOS).
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| A: controlAllocBytes heap guard | Per-module `controlAllocBytes()` opt-in; `setControl` checks heap before committing large allocs | M |
+| B: HTTP OOM hardening | Heap check before JSON serialisation in `AppRoutes`; 503 on OOM; `DynamicJsonDocument` size guard | M |
+| C: Live-test correctness | `INFRA_TYPES`/`SINGLETON_TYPES`, `summarise.py` ESP32 guard, `unittest.py` cwd fix, state pollution fix | M |
+| D: FirmwareUpdateModule docs | User-guide page and module doc page | S |
+| E: `isPermanent()` removal | Delete `isPermanent()` from all modules and base class; remove 403 route guard | S |
+| **Total** | | **L** |
 
 ---
 
@@ -650,6 +724,16 @@ Added `docs/modules/system/firmware-update-module.md` covering: what the module 
 ## Sprint 9 — `select` Control Type {#sprint-9}
 
 > **Scope:** Add `CtrlType::Select` to the control system: a `uint8_t`-backed dropdown registered via `addControl(..., "select")` followed by `addControlValue("label")` calls, or via a single `addControl()` call that takes a pre-declared static options array. Option strings are C string literals and live in flash (`.rodata`), not DRAM; only the pointer array costs heap, and with the static-array form even that is zero. The backing field stores a `uint8_t` index (1 byte), not the selected string. The schema emits an `"options"` array; the frontend renders a native `<select>` element. No changes to existing control types.
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| A: Memory strategy | `ControlEntry` union (inline 8-char + heap overflow), `addControlValue()`, `teardown()` cleanup | M |
+| B: `addControl` overloads | 3-arg select overload; remove defaults from `uint8_t` generic to avoid ambiguity | S |
+| C: Schema + persistence | `getSchema()` emits `"options"` array; `saveState()`/`loadState()` by index; `setControl()` by label | M |
+| D: Frontend dropdown | `app.js` renders `select` as `<select>`; sends index on change | M |
+| **Total** | | **L** |
 
 ---
 
@@ -948,6 +1032,480 @@ See [test results](../status/test-results.md) for full pass/fail breakdown.
 - Proper range-clamping in `setControl()` for Select: clamp submitted value to `[0, optionCount-1]` rather than relying on `uint8_t` truncation. Frontend-submitted values are always valid; REST misuse is the only exposure.
 - `addControlValue()` 8-slot pre-allocation: measure whether realloc churn during `setup()` causes fragmentation on ESP32 dev before adding the optimization.
 - Other modules with natural discrete parameters: `NoiseEffect2D` blend mode, `RipplesEffect` shape, `MirrorModifier` axis. Each is a one-liner `addControl` + static array addition.
+
+---
+
+## Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management {#sprint-10}
+
+> **Scope:** Replace the ad-hoc `ensureNetworkModules` / `ensureInfraModules` / `instantiateDefaultPipeline_` boot logic with a single coherent rule: on first boot (no non-network top-level modules), create the full default set; otherwise leave the pipeline alone. Add `EthernetModule` to the initial network group. Add dynamic WiFi management to `NetworkModule` so the AP is automatically disabled when STA or Ethernet is connected, and re-enabled when connectivity is lost. Investigate and fix the root causes of apparent duplicate modules (type name bug in `AppSetup.h`, scenario script behavior, ambiguous 409 error response).
+
+**Identified from:** Sprint 9 retrospective seeds; user request after Sprint 10 scope discussion.
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| A: EthernetModule in boot | Add `eth1` (child of network1) to first-boot network group in `ensureNetworkModules` | XS |
+| B: `ensureDefaultModules` | Replace `ensureDefaultPipeline`+`ensureInfraModules`; "no non-network top-level modules" rule; update PC `instantiateDefaultPipeline_` | M |
+| C: Dynamic WiFi management | `NetworkModule` 10 s ticker + 60 s grace-period debounce; `onUpdate("enabled")` on WifiAp/WifiSta; `setInput` wiring | L |
+| D: ui.md boot section | Document boot module creation, dynamic WiFi, delete-to-prevent-recreation | S |
+| E: Duplicate investigation + 409 | AppSetup type name bug fixed via B; 409 `reason` field in `AppRoutes` | S |
+| **Total** | | **L** |
+
+---
+
+### Current boot logic (before this sprint)
+
+On **embedded** (`AppSetup.cpp`):
+1. `mm.setup()` — if no `DriverLayer` AND no `EffectsLayer`: create driver1 + grid1 + effects1 + ripples1 + preview1.
+2. `ensureNetworkModules()` — if no `NetworkModule`: create network1 + sta1 + ap1.
+3. `ensureInfraModules()` — calls `ensureDefaultPipeline()` (patches EffectsLayer / Preview onto an existing DriverLayer if absent), then unconditionally adds `SystemStatus` and `FirmwareUpdateModule` if not present.
+
+On **PC** (`main.cpp`):
+1. `mm.setup()` — same pixel-pipeline creation as embedded step 1. No SystemStatus, Firmware, or network modules created.
+
+**Problems with the current logic:**
+- `ensureDefaultPipeline` patchwork adds EffectsLayer / PreviewModule even when the user deliberately built a custom pipeline without them.
+- SystemStatus and FirmwareUpdateModule are added unconditionally, even on partially customised setups.
+- EthernetModule is never auto-created.
+- No dynamic WiFi management: AP runs permanently even when STA is connected.
+
+---
+
+### Part A: Extend `ensureNetworkModules` — add EthernetModule {#s10-parta}
+
+`ensureNetworkModules()` currently creates network1 + sta1 + ap1 on first boot (guarded by `hasModuleType("NetworkModule")`). Add eth1 to this initial creation:
+
+```cpp
+mm.addModule("EthernetModule", "eth1", {}, {}, 1, "network1");  // child of network1
+```
+
+**"If later deleted, don't recreate" guarantee:** This is already provided by the `hasModuleType("NetworkModule")` guard — `ensureNetworkModules` is a no-op on any boot where `NetworkModule` already exists. EthernetModule is only created once, alongside the rest of the network group, and is never checked for independently.
+
+---
+
+### Part B: Replace `ensureDefaultPipeline` + `ensureInfraModules` with `ensureDefaultModules` {#s10-partb}
+
+Replace both functions with a single `ensureDefaultModules(mm)` that applies the new rule:
+
+**New rule:** count top-level modules (parentId == "") whose type is not `"NetworkModule"`. If the count is zero, create the full default set. Otherwise, do nothing.
+
+```
+top-level non-network modules == 0  →  create full default set
+top-level non-network modules  > 0  →  do nothing
+```
+
+**Full default set (created atomically):**
+
+| id | type | parent |
+|----|------|--------|
+| sysinfo1 | SystemStatusModule | — |
+| firmware1 | FirmwareUpdateModule | — |
+| discovery1 | DeviceDiscoveryModule | — |
+| driver1 | DriverLayer | — |
+| grid1 | GridLayout | driver1 |
+| effects1 | EffectsLayer | — |
+| ripples1 | RipplesEffectModule | effects1 |
+| preview1 | PreviewModule | driver1 |
+
+**Behavior changes from current logic:**
+
+| Scenario | Before | After |
+|----------|--------|-------|
+| Completely blank first boot | pixel pipeline only, then SystemStatus + Firmware added separately | full default set created atomically |
+| Only DriverLayer exists | EffectsLayer + Preview patched in; SystemStatus + Firmware added | do nothing |
+| Only NetworkModule + children | full default pipeline created | full default set created |
+| Any non-network top-level module | partial patching applied | do nothing |
+
+**`ModuleManager::instantiateDefaultPipeline_()` (PC):**
+The existing function runs on PC where `AppSetup.h` is not compiled. It should be updated to apply the same rule: check for any top-level module (on PC there is no NetworkModule so the check becomes "any top-level module exists"). If none exist, create the full default set including SystemStatus, FirmwareUpdateModule, and DeviceDiscoveryModule. The PC build does register all three types.
+
+**`ModuleManager::setup()` (both platforms):**
+Remove the `!hasDriver && !hasEffects` auto-pipeline check. On embedded, `ensureDefaultModules` handles first-boot creation. On PC, `instantiateDefaultPipeline_` (updated) handles it. The condition that triggers it changes from "no DriverLayer+EffectsLayer" to "no top-level modules at all".
+
+---
+
+### Part C: Dynamic WiFi management in `NetworkModule` {#s10-partc}
+
+`NetworkModule::loop()` currently does nothing. Add a 10-second periodic check that manages the AP based on current connectivity:
+
+**Priority (highest wins):**
+1. Ethernet connected → disable both WiFi AP and WiFi STA.
+2. STA connected → disable WiFi AP (keep STA running).
+3. Neither connected, grace period expired → enable WiFi AP (recovery path for configuration access).
+
+**Grace period for STA loss:**
+A brief disconnection (network hiccup, AP reboot) should not immediately re-enable the AP — toggling the AP is disruptive (clients connecting mid-hiccup, mDNS flapping). A configurable grace period lets STA recover before any AP change is made.
+
+- When STA was connected and then drops: record `staLostMs_` (millis timestamp).
+- Each tick: if `now - staLostMs_ >= sta_grace_ms_` and no other connectivity, enable AP.
+- If STA reconnects or Ethernet comes up before the grace period expires: clear `staLostMs_`, no AP change.
+- On first boot (STA never connected): no grace period — enable AP immediately.
+- `sta_grace_ms_` is a private constant (default 60 000 ms). A future control could expose it; for Sprint 10 a compile-time default is sufficient.
+
+**Implementation sketch:**
+
+`NetworkModule` needs typed pointers to its children to call `setControl("enabled", ...)` on them. Wiring approach: `NetworkModule` implements `setInput("sta", ...)`, `setInput("ap", ...)`, `setInput("eth", ...)`, receiving the module pointers when the wiring pass runs. `ensureNetworkModules` passes the child ids as inputs to network1 after creating all children (or a dedicated post-creation wiring step).
+
+`WifiApModule` and `WifiStaModule` must override `onUpdate("enabled")` to actually start/stop their WiFi interface when the enabled control changes. Currently, `enabled_` only gates loop execution; setting it to false does not call `teardown()` or stop WiFi. This change makes enabled semantically equivalent to "WiFi interface is running".
+
+**10-second ticker and grace-period state in NetworkModule:**
+```cpp
+uint32_t lastCheckMs_ = 0;
+uint32_t staLostMs_   = 0;   // 0 = STA connected or never-connected; non-zero = grace countdown started
+bool     staWasConnected_ = false;
+static constexpr uint32_t STA_GRACE_MS = 60000;
+
+void loop() override {
+#ifdef ARDUINO
+    uint32_t now = pal::millis();
+    if (now - lastCheckMs_ < 10000) return;
+    lastCheckMs_ = now;
+    manageWifi_(now);
+#endif
+}
+```
+
+`manageWifi_(now)` logic:
+```
+ethConn = eth_ && eth_->isConnected()
+staConn = sta_ && pal::wifi_sta_is_connected()
+
+if ethConn:
+    clear staLostMs_; disable AP and STA
+else if staConn:
+    clear staLostMs_; disable AP          // STA healthy: AP not needed
+else:
+    if staWasConnected_ and staLostMs_ == 0:
+        staLostMs_ = now                  // STA just dropped: start grace timer
+    if staLostMs_ != 0 and (now - staLostMs_) >= STA_GRACE_MS:
+        enable AP; clear staLostMs_       // grace expired: open recovery AP
+    // else: within grace period — do nothing, wait for STA to recover
+
+staWasConnected_ = staConn
+```
+
+The children's `onUpdate("enabled")` handlers propagate the change to the WiFi stack.
+
+**EthernetModule `isConnected()`:** currently always returns false. The interface is added now so `NetworkModule` can call it; the stub is replaced when real Ethernet support is implemented.
+
+---
+
+### Part D: Update `docs/user-guide/ui.md` {#s10-partd}
+
+Add (or update) a "Boot module creation" section that describes:
+- First boot: what modules are created and in what order.
+- Network group: NetworkModule + WifiSta + WifiAp + Ethernet.
+- Default pipeline: only created when no non-network top-level modules exist.
+- Dynamic WiFi: AP is automatically disabled when STA or Ethernet is connected; re-enabled when not.
+- User control: delete any default module to prevent it being recreated on next boot.
+
+---
+
+### Part E: Duplicate module investigation and 409 error clarity {#s10-parte}
+
+`ModuleManager::addModule` already checks for duplicate IDs at line 416-418 and returns `false` (HTTP 409) if the ID is already registered. The guard is solid. Despite this, users occasionally see duplicate modules in the UI. Three root causes were identified:
+
+**1. `AppSetup.h` type name bug (primary cause)**
+
+`ensureInfraModules()` calls `mm.addModule("SystemStatus", ...)` but the TypeRegistry key is `"SystemStatusModule"` (the class name, set by `REGISTER_MODULE(SystemStatusModule)`). The type lookup fails silently and the module is never created. The live-test `test0_infrastructure` scenario then creates it using a different id (`systemstatus1`) via HTTP, so the user sees two apparent SystemStatus entries after running test0 more than once: the real `sysinfo1` (if it ever existed from a prior boot) and `systemstatus1` from test0. Fix: change `"SystemStatus"` to `"SystemStatusModule"` throughout `AppSetup.h`, or eliminate the call entirely via Part B's `ensureDefaultModules`.
+
+**2. Scenario scripts using `add_or_exists` (secondary cause)**
+
+`live_suite.py`'s `add_or_exists` treats HTTP 409 as success if a module with the same ID already exists (type-checked). For types listed in `SINGLETON_TYPES` (`INFRA_TYPES | {"FirmwareUpdateModule"}`), the test step will skip re-creation when the correct type is already present. For non-singleton types (e.g., EffectsLayer, DriverLayer), a POST with a different ID will create a second instance if the first was not cleaned up. The `delete_all_modules` step at the start of each scenario should prevent this, but it preserves INFRA_TYPES modules — so if a prior scenario left a non-infra module with the same type but a different id, a new one will be created.
+
+**3. Ambiguous HTTP 409 error message (diagnostic cause)**
+
+`AppRoutes.cpp` returns 409 for three distinct failures: ID already exists, unknown type, invalid parent ID. These are currently indistinguishable from the HTTP response alone, making debugging harder. Fix: return a `reason` field in the JSON body distinguishing the three cases.
+
+**Fixes in this sprint:**
+
+- `AppSetup.h`: fix `"SystemStatus"` → `"SystemStatusModule"` (addressed implicitly by Part B's `ensureDefaultModules` rewrite)
+- `AppRoutes.cpp`: return distinct `reason` strings in the 409 response body (`"id_exists"`, `"unknown_type"`, `"invalid_parent"`)
+
+---
+
+### Design decisions
+
+**Why "else do nothing" instead of per-type checks?**
+The previous "patch up missing pieces" approach was opaque — it was hard to predict whether a module would be added on the next reboot. The new rule is a single, testable invariant: the first-boot state is fully deterministic; any subsequent state is entirely the user's configuration.
+
+**Why is `SystemStatusModule` part of the conditional set?**
+Previously it was added unconditionally. Making it conditional brings it in line with the other defaults — if the user removes it they clearly don't want it. The boot-guard pattern (`ensureNetworkModules` re-creates network if deleted) is reserved for modules that are genuinely required for the device to be accessible (networking). Infra/status modules are optional from the device's perspective.
+
+**Why `onUpdate("enabled")` on WiFi child modules rather than direct PAL calls from NetworkModule?**
+Direct PAL calls from NetworkModule would bypass the module's state machine and leave its `status_` control stale. Routing through `setControl("enabled")` → `onUpdate` keeps the module self-consistent and makes the WiFi state visible in the UI.
+
+---
+
+### Definition of Done
+
+- [x] `AppSetup.h`: `ensureNetworkModules` creates eth1 (child of network1) alongside sta1 and ap1 on first boot
+- [x] `AppSetup.h`: `ensureDefaultModules` replaces `ensureDefaultPipeline` + `ensureInfraModules`; creates full default set only when no non-network top-level modules exist
+- [x] `AppSetup.cpp`: calls `ensureNetworkModules` then `ensureDefaultModules` (replacing the old pair)
+- [x] `ModuleManager.cpp`: `instantiateDefaultPipeline_` updated for PC — checks "no top-level modules" and creates full default set (including SystemStatus, FirmwareUpdateModule, DeviceDiscoveryModule)
+- [x] `ModuleManager.cpp`: removes the `!hasDriver && !hasEffects` auto-pipeline check from `setup()`
+- [x] `NetworkModule`: `setInput("sta", ...)`, `setInput("ap", ...)`, `setInput("eth", ...)` added; `loop()` manages WiFi with 10-second ticker; `lastCheckMs_` uint32_t member
+- [x] `WifiApModule`: `onUpdate("enabled")` calls `wifi_ap_stop()` on disable and `startAp()` on enable
+- [x] `WifiStaModule`: `onUpdate("enabled")` disconnects on disable and reconnects on enable
+- [x] `EthernetModule`: `isConnected()` method added (returns false; stub for future Ethernet implementation)
+- [x] `ensureNetworkModules` wires sta1, ap1, eth1 as inputs to network1 so NetworkModule receives the typed pointers
+- [x] Tests: new unit tests for `ensureDefaultModules` (no modules → full set created; DriverLayer present → nothing added)
+- [x] Tests: `WifiApModule.onUpdate("enabled")` stops/starts AP; `WifiStaModule.onUpdate("enabled")` disconnects/reconnects; `EthernetModule.isConnected()` returns false on PC
+- Note: `NetworkModule` grace-period logic is `#ifdef ARDUINO`-only — not testable on PC; verified by code review
+- [x] `AppRoutes.cpp`: HTTP 409 response body includes a `reason` field (`"id_exists"`, `"unknown_type"`, `"invalid_parent"`) so callers can distinguish the three failure cases
+- [x] `docs/user-guide/ui.md`: boot module creation section added
+- [x] PC live tests pass (7/7 scenarios); ESP32 live tests skipped (no devices connected during sprint completion)
+- [x] esp32dev and esp32s3_n16r8 build successfully
+
+---
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 390/390 pass (4 new) |
+| PC live tests | 7/7 scenarios pass |
+| esp32dev build | 1374 KB flash, 19.9% RAM |
+| esp32s3_n16r8 build | 1362 KB flash, 19.3% RAM |
+| `AppSetup.h` | `ensureNetworkModules` + `ensureDefaultModules` replace 3 old boot functions |
+| `NetworkModule` | WiFi management with 10 s ticker and 60 s STA grace period |
+| `WifiApModule` / `WifiStaModule` | `onUpdate("enabled")` reactive AP/STA control |
+| HTTP 409 | Now includes `reason` field: `id_exists` / `unknown_type` / `invalid_parent` |
+
+See [test results](../status/test-results.md) for full pass/fail breakdown.
+
+---
+
+### Retrospective
+
+**What went well:**
+- The "no non-network top-level modules" rule (`countTopLevelNonNetwork()`) gives a single, testable invariant for first-boot behavior — deterministic and easy to reason about compared to the patchwork of `hasDriver && hasEffects` checks it replaced.
+- Routing WiFi enable/disable through `setControl("enabled") -> onUpdate` keeps each module self-consistent. `NetworkModule` never needs to know about STA/AP internals; the child modules keep their own `status_` display up to date.
+- `rewireModule("network1", inputs)` after creating the four network modules is a clean pattern — create children first, then wire the parent. No ordering constraint on `addModule` itself.
+- The `StatefulModuleBase*` type for `ap_` and `sta_` in `NetworkModule` solved the circular-include problem cleanly: `WifiAp.h` and `WifiSta.h` both include `Network.h`, so `Network.h` cannot include them. The base pointer is sufficient for `setControl()` calls.
+
+**What was tricky:**
+- `runSetup()` vs `setup()` in tests: `setup()` does not register the `enabled_` control — that is `runSetup()`'s job (the base-class wrapper). The three new behavior tests initially called `ap.setup()` and the `setControl("enabled", false)` returned false silently (control not found), so `onUpdate` was never called and status stayed "starting". Fixed by switching to `runSetup()`.
+- The circular-include problem between `Network.h` and `WifiAp.h`/`WifiSta.h` was not obvious until the first compile. Storing `ap_`/`sta_` as `StatefulModuleBase*` and casting in `setInput()` is the right fix, but required understanding which header depends on which.
+- `AppSetup.h` previously used `"SystemStatus"` (wrong) instead of `"SystemStatusModule"` as the type name string. The bug was latent until Sprint 10's investigation of apparent duplicate-creation. Eliminating `ensureInfraModules` entirely fixed it without a targeted patch.
+
+**Complexity estimate:** Large. Three distinct sub-systems changed (boot logic, WiFi management, HTTP error details) plus four test files and the ui.md doc.
+
+**Seeds for future sprints:**
+- Sprint 11: implement `EthernetModule` for real (LAN8720/W5500); `NetworkModule.manageWifi_()` already calls `eth_->isConnected()` — just needs the stub replaced.
+- Expose `STA_GRACE_MS` (currently 60 000 ms compile-time constant) as a `NetworkModule` control for field-adjustable debounce.
+- Add a NetworkModule live test: bring STA up, verify AP disables; bring STA down, wait grace period, verify AP re-enables. Requires hardware or a WiFi simulation stub.
+
+---
+
+## Sprint 11 — Ethernet Implementation {#sprint-11}
+
+> **Scope:** Implement `EthernetModule` for real on ESP32 classic (LAN8720 RMII) and ESP32-S3 (W5500 SPI). Add Ethernet PAL functions to `Pal.h` covering both the Arduino `ETH.h` path and the bare `IDF_VER` path so a future Arduino-free build compiles cleanly. Add DHCP client and static IP modes; static IP mode serves as the direct-connect ("AP analog") path. Document what ESP32-P4 Ethernet will require when hardware arrives.
+
+**Depends on:** Sprint 10 (wires `eth_` pointer in `NetworkModule`; adds `isConnected()` stub; Sprint 11 makes it real).
+
+**Identified from:** Sprint 10 retrospective seeds; user request.
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| A: Ethernet PAL functions | 6 PAL functions (`eth_init`, `eth_is_connected`, etc.); ARDUINO, IDF_VER, and PC stub branches | M |
+| B: EthernetModule implementation | Full module replacing stub: setup/loop/isConnected, DHCP+static controls, `healthReport()` | M |
+| C: Direct-connect mode | Static IP path (AP analog); recommended defaults; link-local note; doc update | S |
+| D: ESP32-P4 documentation | GMAC, SDIO WiFi coprocessor, IDF 5.3+, PAL additions needed; no implementation | S |
+| **Total** | | **M** |
+
+---
+
+### Background: PAL structure and the IDF_VER path {#s11-pal-background}
+
+All network PAL functions follow a three-way platform switch that must be preserved for every new function added:
+
+```cpp
+#ifdef ARDUINO
+    // Arduino ESP32 framework — ETH.h / WiFi.h / esp_netif via Arduino wrappers
+#elif defined(IDF_VER)
+    // Bare ESP-IDF — esp_eth / esp_netif / lwIP directly; no Arduino wrappers
+#else
+    // PC build — no-op stubs, returns false / empty string
+#endif
+```
+
+The `IDF_VER` path exists today for WiFi but has minimal/stub bodies. Every Ethernet PAL function added in this sprint must have a real `IDF_VER` body (not just a stub) because the long-term goal is to be able to build without `Arduino.h`. This means using `esp_eth`, `esp_netif`, and `esp_event` APIs directly in the `IDF_VER` branch, not delegating to `ETH.h`.
+
+The `ARDUINO` and `IDF_VER` implementations can share the same PAL function signatures; the `#ifdef` is inside the function body, not in the declaration.
+
+---
+
+### Hardware variants and board-specific configuration {#s11-hardware}
+
+Two Ethernet hardware variants are supported. The selection is made at compile time via a flag defined in `platformio.ini` per board environment:
+
+| Board | Hardware | Interface | Flag |
+|-------|----------|-----------|------|
+| esp32dev | LAN8720 | RMII (GPIO) | `-DETH_PHY_LAN8720` |
+| esp32s3_n16r8 | W5500 | SPI | `-DETH_PHY_W5500` |
+
+Pin assignments (MDC, MDIO, PHY address for RMII; SCK, MISO, MOSI, CS, IRQ for SPI) are defined as compile-time constants in the same board-specific `platformio.ini` env, e.g.:
+
+```ini
+[env:esp32dev]
+build_flags =
+    -DETH_PHY_LAN8720
+    -DETH_RMII_MDC=23
+    -DETH_RMII_MDIO=18
+    -DETH_RMII_PHY_ADDR=1
+
+[env:esp32s3_n16r8]
+build_flags =
+    -DETH_PHY_W5500
+    -DETH_SPI_SCK=12
+    -DETH_SPI_MISO=13
+    -DETH_SPI_MOSI=11
+    -DETH_SPI_CS=10
+    -DETH_SPI_IRQ=14
+```
+
+`EthernetModule` itself contains no pin numbers. It calls PAL functions; the PAL reads the compile-time constants and dispatches to the right hardware init.
+
+---
+
+### Part A: Ethernet PAL functions {#s11-parta}
+
+Add to `src/pal/Pal.h`:
+
+```cpp
+// Returns true if Ethernet hardware is compiled in for this board.
+inline constexpr bool has_ethernet();
+
+// Initialise the Ethernet peripheral. Called once from EthernetModule::setup().
+// Returns true if the hardware was found and initialisation succeeded.
+inline bool eth_init();
+
+// True if Ethernet link is up and an IP address has been assigned (DHCP or static).
+inline bool eth_is_connected();
+
+// Write the current Ethernet IP address into buf (null-terminated). Empty string if not connected.
+inline void eth_local_ip(char* buf, size_t len);
+
+// Switch to DHCP client mode (default after eth_init).
+inline void eth_set_dhcp();
+
+// Set a static IP immediately. Disables DHCP client.
+// Pass nullptr for gateway/subnet to use defaults (gw = ip with last octet 1, /24).
+inline void eth_set_static_ip(const char* ip, const char* gateway, const char* subnet);
+```
+
+**`ARDUINO` implementation:** delegates to `ETH.h` (`ETH.begin(...)`, `ETH.config(...)`, `ETH.localIP().toString()`). `eth_init()` dispatches on `ETH_PHY_LAN8720` vs `ETH_PHY_W5500` at compile time to call the correct `ETH.begin()` overload.
+
+**`IDF_VER` implementation:** uses `esp_eth_driver_install`, `esp_netif_new`, `esp_eth_start`, `esp_event_handler_register(ETH_EVENT, ...)`. Static IP uses `esp_netif_set_ip_info`. DHCP client uses `esp_netif_dhcpc_start`.
+
+**PC stub:** `has_ethernet()` returns `false`; all other functions are no-ops / return `false` / write empty strings.
+
+---
+
+### Part B: EthernetModule implementation {#s11-partb}
+
+Replace the current stub (`src/modules/system/Ethernet.h`) with a full implementation:
+
+**`setup()`:**
+1. Calls `pal::eth_init()`. If it returns false, sets `status_ = "init_failed"` and returns.
+2. If a static IP is configured (loaded from saved state), calls `pal::eth_set_static_ip(...)`.
+3. Otherwise calls `pal::eth_set_dhcp()`.
+4. Registers controls (see below).
+
+**`loop()`:**
+- Polls `pal::eth_is_connected()` once per second (millis-based debounce).
+- On state change: updates `status_` and `ip_address_` controls; calls `pal::eth_local_ip()`.
+- On PC: `has_ethernet()` is false, so `loop()` is a no-op beyond the guard.
+
+**`isConnected()`** (used by `NetworkModule`): returns `pal::eth_is_connected()`.
+
+**Controls:**
+
+| key | type | description |
+|-----|------|-------------|
+| `status` | display | `"disconnected"` / `"connecting"` / `"connected"` / `"init_failed"` |
+| `ip_address` | display | Current IP (empty when disconnected) |
+| `mode` | select | `"dhcp"` \| `"static"` (default: `"dhcp"`) |
+| `static_ip` | text | Only active when `mode == "static"` |
+| `static_gateway` | text | Only active when `mode == "static"` |
+| `static_subnet` | text | Default `"255.255.255.0"` |
+
+`onUpdate("mode")` and `onUpdate("static_ip")` apply the new config immediately via PAL if Ethernet is already up.
+
+**`healthReport()`:** `"eth=connected ip=192.168.1.42"` / `"eth=disconnected"` / `"eth=unsupported"` (PC).
+
+---
+
+### Part C: Direct-connect mode (AP analog) {#s11-partc}
+
+When Ethernet is wired directly between the ESP32 and a laptop (no router), there is no DHCP server to assign addresses. Static IP mode serves as the "AP analog" for Ethernet: set a known fixed IP on the ESP32, then manually configure a matching IP on the laptop.
+
+**Recommended defaults for direct-connect:**
+- ESP32 static IP: `192.168.5.1` / gateway `192.168.5.1` / subnet `255.255.255.0`
+- Laptop: `192.168.5.2` / subnet `255.255.255.0` (manual config in OS network settings)
+- The device is then reachable at `http://192.168.5.1`
+
+**Relationship to WiFi AP:** `NetworkModule::manageWifi_()` (Sprint 10) disables the WiFi AP when Ethernet is connected — this applies to DHCP-connected Ethernet (router present). When using static IP for direct connect, the user is expected to also manage the WiFi AP manually if needed, or configure the ticker to treat static-IP-connected as "connected" (same `isConnected()` return value — no change needed).
+
+**Link-local (169.254.x.x):** lwIP supports APIPA link-local addressing. If DHCP fails and `mode == "dhcp"`, the ESP32 may auto-assign a 169.254 address after timeout. Modern OSes do the same. This provides a zero-config direct-connect path without any manual IP setting, but the 169.254.x.x address is non-deterministic. Document this as an observed behavior, not a designed feature. Static mode is the designed direct-connect path.
+
+---
+
+### Part D: ESP32-P4 — what will be needed {#s11-partd}
+
+The ESP32-P4 has on-board GMAC Ethernet and uses an external WiFi/BT coprocessor (e.g., ESP32-C6) connected via SDIO. No ESP32-P4 hardware is targeted in this sprint. This section documents what a future sprint will need.
+
+**PlatformIO:**
+- New `[env:esp32p4]` and `[env:esp32p4_eth]` entries in `platformio.ini`.
+- Board JSON files (`esp32_p4_nano.json`, `esp32_p4_eth.json`) in the PlatformIO boards directory or `boards/` in the project.
+- Framework: Arduino ESP32 core 3.x (P4 support landed in core 3.0); or bare IDF 5.3+.
+- Build flag: `-DETH_PHY_EMAC` (P4 uses its own internal EMAC + external PHY, typically IP101).
+
+**PAL changes:**
+- Add `ETH_PHY_EMAC` branch in `eth_init()` inside both `ARDUINO` and `IDF_VER` sections.
+- P4 EMAC uses `esp_eth_mac_new_esp32`, same `esp_netif` plumbing as classic ESP32, so the `IDF_VER` path is largely reusable.
+- WiFi on P4 requires SDIO bootstrap before `wifi_sta_connect()` / `wifi_ap_start()` can be called. `NetworkModule::setup()` will need a `pal::wifi_coprocessor_init()` call (P4 only) before the existing WiFi init.
+- Add `#ifdef ESP_PLATFORM_P4` guards (or `CONFIG_IDF_TARGET_ESP32P4` from sdkconfig) to any P4-specific bootstrap code.
+
+**What does NOT change:** `EthernetModule`, `NetworkModule`, WiFi modules — they call PAL functions only. All hardware differences are absorbed in `Pal.h`.
+
+---
+
+### Design decisions {#s11-design}
+
+**Why one `EthernetModule` for both RMII and W5500?**
+The module only calls PAL functions. The hardware difference is entirely inside `eth_init()`. Adding a second module type (`EthernetW5500Module`) would duplicate the status/IP/mode logic for no benefit.
+
+**Why put all pin constants in `platformio.ini` rather than a header?**
+`platformio.ini` is the single source of truth for board configuration. Scattering pin assignments across headers creates inconsistency between boards. The PAL reads the CMake/PlatformIO defines directly.
+
+**Why require an `IDF_VER` body now, not later?**
+The migration from Arduino to bare IDF is a future goal, not an immediate task. However, writing stub-only `IDF_VER` bodies now means they will rot — when the migration happens, every function needs rewriting anyway. Writing real bodies now keeps the IDF path exercisable and prevents silent compile failures when someone eventually enables `IDF_VER` on a board.
+
+**Why static IP instead of a DHCP server for direct connect?**
+Running a DHCP server on the Ethernet netif requires `esp_netif_dhcps_start()` and a server config, which works but adds state complexity to `EthernetModule`. Static IP achieves the same goal with one PAL call. A DHCP server on Ethernet is noted as a future enhancement.
+
+---
+
+### Definition of Done {#s11-dod}
+
+- [ ] `Pal.h`: `has_ethernet()`, `eth_init()`, `eth_is_connected()`, `eth_local_ip()`, `eth_set_dhcp()`, `eth_set_static_ip()` — all three platform branches (`ARDUINO`, `IDF_VER`, PC stub) present and compiling
+- [ ] `platformio.ini`: `ETH_PHY_LAN8720` + RMII pin flags added to `[env:esp32dev]`; `ETH_PHY_W5500` + SPI pin flags added to `[env:esp32s3_n16r8]`
+- [ ] `src/modules/system/Ethernet.h`: full implementation replacing stub — `setup()` init, `loop()` poll, `isConnected()`, status/ip/mode/static_ip/static_gateway/static_subnet controls, `healthReport()`
+- [ ] `onUpdate("mode")` and `onUpdate("static_ip")` apply config live if Ethernet is already initialised
+- [ ] `NetworkModule`: `manageWifi_()` treats `eth_->isConnected()` as real (no change to call site; Sprint 10 wired it; Sprint 11 provides the real value)
+- [ ] Tests: `test_network.cpp` updated — remove "status is unsupported" test; add tests for DHCP/static mode controls, `healthReport` format, `isConnected()` on PC (always false)
+- [ ] Tests: PC build compiles and all tests pass (Ethernet PAL stubs return safe values)
+- [ ] `docs/modules/network/ethernet-module.md`: updated with real controls, DHCP/static modes, direct-connect setup instructions
+- [ ] Direct-connect section added to `docs/user-guide/getting-started.md` or `ui.md` (static IP, recommended defaults)
+- [ ] `esp32dev` build compiles with `ETH_PHY_LAN8720` (no hardware flash required in CI)
+- [ ] `esp32s3_n16r8` build compiles with `ETH_PHY_W5500` (no hardware flash required in CI)
+- [ ] `docs/development/release-07.md`: Part D (P4 requirements) written (this section)
+- [ ] ESP32 live tests pass on both devices
 
 ---
 

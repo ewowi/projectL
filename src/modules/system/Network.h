@@ -4,7 +4,15 @@
 //   - Holds device_name (editable, persisted) and mac_address (read-only display).
 //   - On ESP32: calls WiFi.mode(WIFI_AP_STA) so STA and AP can run simultaneously.
 //   - Default device_name is "MM" + last 4 hex digits of the MAC address.
-//   - Child modules (WifiSta, WifiAp) read deviceName() for their SSID.
+//   - Child modules (WifiSta, WifiAp, Ethernet) read deviceName() for their SSID.
+//
+// Sprint 10: dynamic WiFi management.
+//   - setInput("sta"/"ap"/"eth") wires child module pointers for the management tick.
+//   - loop() runs a 10-second ticker that manages AP enable/disable based on
+//     STA and Ethernet connectivity, with a 60-second grace period on STA loss.
+//   - ap_ and sta_ are stored as StatefulModuleBase* to avoid circular includes
+//     (WifiAp.h and WifiSta.h both include this header).
+//   - eth_ is stored as EthernetModule* to call isConnected().
 //
 // Parent-child lifecycle: Network is the parent; its children are set up
 // after this module's own setup() via the StatefulModuleBase::runSetup() dispatch.
@@ -14,6 +22,8 @@
 #include <cstring>
 
 #include "core/StatefulModule.h"
+#include "modules/system/Ethernet.h"
+#include "pal/Pal.h"
 
 #ifdef ARDUINO
   #include <WiFi.h>
@@ -24,6 +34,12 @@ class NetworkModule : public StatefulModule<NetworkModule> {
  public:
   const char* name() const override { return "Network"; }
   const char* category() const override { return "network"; }
+
+  void setInput(const char* key, Module* source) override {
+    if (strcmp(key, "sta") == 0) sta_ = static_cast<StatefulModuleBase*>(source);
+    if (strcmp(key, "ap") == 0) ap_ = static_cast<StatefulModuleBase*>(source);
+    if (strcmp(key, "eth") == 0) eth_ = static_cast<EthernetModule*>(source);
+  }
 
   void setup() override {
 #ifdef ARDUINO
@@ -49,7 +65,15 @@ class NetworkModule : public StatefulModule<NetworkModule> {
     addControl(mac_address_, "mac_address", "display");
   }
 
-  void loop() override {}
+  void loop() override {
+#ifdef ARDUINO
+    uint32_t now = pal::millis();
+    if (now - lastCheckMs_ < CHECK_INTERVAL_MS) return;
+    lastCheckMs_ = now;
+    manageWifi_(now);
+#endif
+  }
+
   void teardown() override {}
 
   const char* deviceName() const { return device_name_; }
@@ -59,4 +83,46 @@ class NetworkModule : public StatefulModule<NetworkModule> {
  private:
   char device_name_[32] = {};
   char mac_address_[18] = {};
+
+  StatefulModuleBase* sta_ = nullptr;
+  StatefulModuleBase* ap_ = nullptr;
+  EthernetModule* eth_ = nullptr;
+
+  uint32_t lastCheckMs_ = 0;
+  uint32_t staLostMs_ = 0;  // non-zero while grace countdown is running
+  bool staWasConnected_ = false;
+
+  static constexpr uint32_t CHECK_INTERVAL_MS = 10000;
+  static constexpr uint32_t STA_GRACE_MS = 60000;
+
+  // cppcheck-suppress unusedPrivateFunction
+  void manageWifi_(uint32_t now) {
+    bool ethConn = eth_ && eth_->isConnected();
+    bool staConn = pal::wifi_sta_is_connected();
+
+    if (ethConn) {
+      // Ethernet up: disable both WiFi interfaces.
+      staLostMs_ = 0;
+      if (ap_) ap_->setControl("enabled", false);
+      if (sta_) sta_->setControl("enabled", false);
+    } else if (staConn) {
+      // STA healthy: disable AP, clear any pending grace timer.
+      staLostMs_ = 0;
+      if (ap_) ap_->setControl("enabled", false);
+    } else {
+      // No connectivity.
+      if (staWasConnected_ && staLostMs_ == 0) {
+        // STA just dropped — start grace countdown.
+        staLostMs_ = now;
+      }
+      if (staLostMs_ != 0 && (now - staLostMs_) >= STA_GRACE_MS) {
+        // Grace period expired — open the recovery AP.
+        if (ap_) ap_->setControl("enabled", true);
+        staLostMs_ = 0;
+      }
+      // Within grace period: do nothing, wait for STA to recover.
+    }
+
+    staWasConnected_ = staConn;
+  }
 };
