@@ -2648,6 +2648,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#arduino-idf-and-mixing-both" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arduino, IDF, and mixing both
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Arduino, IDF, and mixing both">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-idf_ver-branch-is-currently-dead-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The IDF_VER branch is currently dead code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#you-can-call-idf-directly-inside-an-arduino-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        You can call IDF directly inside an Arduino build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-arduino-wrappers-are-better" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When Arduino wrappers are better
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-direct-idf-calls-are-necessary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When direct IDF calls are necessary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#library-compatibility-with-bare-idf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Library compatibility with bare IDF
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-esp_platform-path-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The ESP_PLATFORM path forward
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#idf-migration-path" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3816,6 +3899,89 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#arduino-idf-and-mixing-both" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arduino, IDF, and mixing both
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Arduino, IDF, and mixing both">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-idf_ver-branch-is-currently-dead-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The IDF_VER branch is currently dead code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#you-can-call-idf-directly-inside-an-arduino-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        You can call IDF directly inside an Arduino build
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-arduino-wrappers-are-better" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When Arduino wrappers are better
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#when-direct-idf-calls-are-necessary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When direct IDF calls are necessary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#library-compatibility-with-bare-idf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Library compatibility with bare IDF
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-esp_platform-path-forward" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The ESP_PLATFORM path forward
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#idf-migration-path" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4231,6 +4397,79 @@
 </table>
 <p><strong>Arduino note:</strong> a pool of 4 <code>WiFiUDP</code> slots is held in <code>pal::_detail::udp_slot(i)</code> (C++17 inline function with local static — ODR-safe across translation units). <code>udp_bind</code> finds a free slot; the returned index is the handle.</p>
 <p><strong>IDF note:</strong> all four UDP functions are stubs — discovery is inactive on bare IDF until the driver is wired.</p>
+<hr />
+<h2 id="arduino-idf-and-mixing-both">Arduino, IDF, and mixing both<a class="headerlink" href="#arduino-idf-and-mixing-both" title="Permanent link">&para;</a></h2>
+<h3 id="the-idf_ver-branch-is-currently-dead-code">The IDF_VER branch is currently dead code<a class="headerlink" href="#the-idf_ver-branch-is-currently-dead-code" title="Permanent link">&para;</a></h3>
+<p>When building with <code>framework = arduino</code>, both <code>ARDUINO</code> and <code>IDF_VER</code> are defined — the Arduino ESP32 framework sits on top of ESP-IDF and exposes <code>IDF_VER</code> as the underlying IDF version string. Because <code>#ifdef ARDUINO</code> is checked first, the <code>#elif defined(IDF_VER)</code> branch is never compiled in any current build. It exists as a forward-looking path for a hypothetical future build that uses <code>framework = espidf</code> without the Arduino layer.</p>
+<h3 id="you-can-call-idf-directly-inside-an-arduino-build">You can call IDF directly inside an Arduino build<a class="headerlink" href="#you-can-call-idf-directly-inside-an-arduino-build" title="Permanent link">&para;</a></h3>
+<p><code>framework = arduino</code> does not prevent direct <code>esp_*</code> calls. All ESP-IDF headers are available alongside Arduino headers, and mixing them in the same <code>.cpp</code> file is common practice:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;WiFi.h&gt;</span><span class="c1">         // Arduino wrapper — convenient</span>
+<span class="cp">#include</span><span class="w"> </span><span class="cpf">&lt;esp_wifi.h&gt;</span><span class="c1">     // IDF directly — exposes what the wrapper doesn&#39;t</span>
+
+<span class="n">esp_wifi_set_ps</span><span class="p">(</span><span class="n">WIFI_PS_NONE</span><span class="p">);</span><span class="w">          </span><span class="c1">// power save: no Arduino equivalent</span>
+<span class="n">esp_pm_configure</span><span class="p">(</span><span class="o">&amp;</span><span class="n">pm_config</span><span class="p">);</span><span class="w">           </span><span class="c1">// dynamic CPU freq scaling</span>
+<span class="n">esp_task_wdt_reset</span><span class="p">();</span><span class="w">                   </span><span class="c1">// task watchdog</span>
+</code></pre></div>
+<p>This is the correct pattern when Arduino wrappers cover a feature well, bypass them when they do not.</p>
+<h3 id="when-arduino-wrappers-are-better">When Arduino wrappers are better<a class="headerlink" href="#when-arduino-wrappers-are-better" title="Permanent link">&para;</a></h3>
+<p>For features where Arduino has a mature, well-tested wrapper, use the wrapper in Pal.h. <code>ETH.begin(...)</code> is one line; the bare IDF equivalent (create MAC config, PHY config, install driver, create netif, register event handlers, start) is about 30 lines. <code>WiFi.begin()</code> handles event loop creation, netif init, and reconnect logic transparently.</p>
+<h3 id="when-direct-idf-calls-are-necessary">When direct IDF calls are necessary<a class="headerlink" href="#when-direct-idf-calls-are-necessary" title="Permanent link">&para;</a></h3>
+<p>Arduino wrappers do not expose everything. Examples where direct IDF calls are the only path:</p>
+<ul>
+<li>WiFi power save mode (<code>esp_wifi_set_ps</code>)</li>
+<li>Dynamic CPU frequency scaling (<code>esp_pm_configure</code>)</li>
+<li>Task watchdog tuning (<code>esp_task_wdt_*</code>)</li>
+<li>Partition table access (<code>esp_partition_*</code>)</li>
+<li>High-resolution timers (<code>esp_timer_create</code>)</li>
+<li>NimBLE Bluetooth (the Arduino BT wrapper is a thin facade; most production code uses NimBLE IDF APIs directly)</li>
+</ul>
+<p>For <strong>ESP32-P4</strong> this matters significantly. Arduino core support for P4 is partial and some features may never get wrappers. Hardware that will likely require direct IDF calls on P4:</p>
+<ul>
+<li>GMAC on-chip Ethernet</li>
+<li>SDIO WiFi coprocessor (ESP32-C6) initialisation</li>
+<li>Hardware JPEG codec and H.264 encoder/decoder</li>
+<li>MIPI DSI/CSI camera and display</li>
+</ul>
+<p>When adding P4 Ethernet support to Pal.h, there will be no <code>ETH.h</code> equivalent — direct IDF calls are the only option.</p>
+<h3 id="library-compatibility-with-bare-idf">Library compatibility with bare IDF<a class="headerlink" href="#library-compatibility-with-bare-idf" title="Permanent link">&para;</a></h3>
+<p>If <code>framework = espidf</code> were ever used (no Arduino layer), library compatibility varies:</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>Works without Arduino?</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESPAsyncWebServer</td>
+<td>No</td>
+<td>Hard dependency on <code>Arduino.h</code> types (<code>String</code>, <code>Print</code>, <code>Stream</code>) and AsyncTCP which wraps Arduino's network stack</td>
+</tr>
+<tr>
+<td>FastLED</td>
+<td>No</td>
+<td>Uses Arduino primitives throughout</td>
+</tr>
+<tr>
+<td>ArduinoJson v7</td>
+<td>Yes</td>
+<td>Explicitly designed to be Arduino-optional; requires only C++17 and the standard library</td>
+</tr>
+</tbody>
+</table>
+<p>Replacing ESPAsyncWebServer with the IDF-native <code>esp_http_server</code> would be the main blocker for dropping <code>framework = arduino</code> entirely.</p>
+<h3 id="the-esp_platform-path-forward">The ESP_PLATFORM path forward<a class="headerlink" href="#the-esp_platform-path-forward" title="Permanent link">&para;</a></h3>
+<p><code>ESP_PLATFORM</code> is defined for all ESP32 builds regardless of framework (Arduino or bare IDF). A future refactor could collapse the <code>ARDUINO</code> and <code>IDF_VER</code> branches into one:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">#ifdef ESP_PLATFORM   </span><span class="c1">// true for both arduino + bare-idf</span>
+<span class="w">    </span><span class="c1">// direct IDF calls throughout</span>
+<span class="cp">#else</span>
+<span class="w">    </span><span class="c1">// PC stubs</span>
+<span class="cp">#endif</span>
+</code></pre></div>
+<p>This would eliminate the dead <code>IDF_VER</code> branch and mean the same Pal.h code covers P4 GMAC and other features that have no Arduino wrapper. It is not done yet because the current Arduino wrappers are simpler for functions they cover well (WiFi, basic ETH). The refactor makes sense incrementally: use <code>ESP_PLATFORM</code> for new functions where no Arduino wrapper exists (P4 Ethernet, power management), and leave existing Arduino-wrapper functions as-is.</p>
+<p>One caveat when mixing: Arduino's <code>WiFi.h</code> calls <code>esp_netif_init()</code> and <code>esp_event_loop_create_default()</code> before <code>setup()</code> runs. Any Pal.h IDF code that also needs the netif or event loop must not call these again — they are not idempotent. The safe pattern is to skip those init calls in Pal.h and rely on Arduino having run them first.</p>
 <hr />
 <h2 id="idf-migration-path">IDF migration path<a class="headerlink" href="#idf-migration-path" title="Permanent link">&para;</a></h2>
 <p>Most <code>#elif defined(IDF_VER)</code> branches call the same underlying ESP-IDF API that Arduino wraps. The only functions that still return <code>0</code> on IDF and need follow-up work are:</p>

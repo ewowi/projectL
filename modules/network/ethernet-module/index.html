@@ -2097,6 +2097,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ip-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IP configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="IP configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dhcp-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DHCP (default)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#static-ip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static IP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-connect-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Direct-connect mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pin-configuration-platformioini" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pin configuration (platformio.ini)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#healthreport-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        healthReport format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#test-coverage" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3588,6 +3660,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ip-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IP configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="IP configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#dhcp-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DHCP (default)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#static-ip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static IP
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#direct-connect-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Direct-connect mode
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pin-configuration-platformioini" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pin configuration (platformio.ini)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#healthreport-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        healthReport format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#test-coverage" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3631,15 +3775,37 @@
 
 <h1 id="ethernetmodule">EthernetModule<a class="headerlink" href="#ethernetmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>Ethernet placeholder — registers the type in the TypeRegistry so it can appear in <code>state/modulemanager.json</code> without crashing. Ethernet is not yet implemented. Introduced in Sprint 8.</p>
+<p>Implemented in Sprint 11. Replaces the Sprint 8 stub with a full Ethernet driver supporting DHCP and static IP modes.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p><code>EthernetModule</code> is a stub. <code>setup()</code> writes <code>"unsupported"</code> to its <code>status</code> display control. <code>loop()</code> and <code>teardown()</code> are no-ops. The module exists so:</p>
-<ul>
-<li>The type can be added to the module tree today (future implementation won't require a schema migration).</li>
-<li><code>healthReport()</code> returns a predictable <code>"eth=unsupported"</code> string that automated tests can assert on.</li>
-</ul>
+<p><code>EthernetModule</code> initialises Ethernet hardware via the PAL layer and polls the link state every second. When the link comes up it reads the assigned IP address and updates the <code>status</code> and <code>ip_address</code> controls. <code>NetworkModule</code> calls <code>isConnected()</code> each management tick to gate the WiFi AP.</p>
+<p>Two hardware variants are supported, selected at compile time via <code>platformio.ini</code> build flags:</p>
+<table>
+<thead>
+<tr>
+<th>Board</th>
+<th>Hardware</th>
+<th>Interface</th>
+<th>Flag</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>esp32dev</td>
+<td>LAN8720A</td>
+<td>RMII (GPIO)</td>
+<td><code>-DPMM_ETH_LAN8720</code></td>
+</tr>
+<tr>
+<td>esp32s3_n16r8</td>
+<td>W5500</td>
+<td>SPI</td>
+<td><code>-DPMM_ETH_W5500</code></td>
+</tr>
+</tbody>
+</table>
+<p>On PC (no Ethernet hardware compiled in) <code>status</code> is <code>"unsupported"</code> and all PAL calls are no-ops.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
@@ -3647,26 +3813,129 @@
 <tr>
 <th>Key</th>
 <th>Type</th>
-<th>Value</th>
+<th>Persisted</th>
 <th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>status</code></td>
-<td><code>display</code></td>
-<td><code>"unsupported"</code></td>
-<td>Always set to <code>"unsupported"</code> in <code>setup()</code></td>
+<td>display</td>
+<td>no</td>
+<td><code>"unsupported"</code> / <code>"initialising"</code> / <code>"init_failed"</code> / <code>"disconnected"</code> / <code>"connected"</code></td>
+</tr>
+<tr>
+<td><code>ip_address</code></td>
+<td>display</td>
+<td>no</td>
+<td>Current IP address; empty when disconnected</td>
+</tr>
+<tr>
+<td><code>mode</code></td>
+<td>select</td>
+<td>yes</td>
+<td><code>"dhcp"</code> (default) or <code>"static"</code></td>
+</tr>
+<tr>
+<td><code>static_ip</code></td>
+<td>text</td>
+<td>yes</td>
+<td>Static IP address (e.g. <code>192.168.5.1</code>); only used when <code>mode == "static"</code></td>
+</tr>
+<tr>
+<td><code>static_gateway</code></td>
+<td>text</td>
+<td>yes</td>
+<td>Gateway IP; defaults to the static IP with the last octet set to <code>1</code> if left empty</td>
+</tr>
+<tr>
+<td><code>static_subnet</code></td>
+<td>text</td>
+<td>yes</td>
+<td>Subnet mask; defaults to <code>255.255.255.0</code></td>
+</tr>
+</tbody>
+</table>
+<p>Changing <code>mode</code> or any <code>static_*</code> field takes effect immediately if Ethernet is already initialised.</p>
+<hr />
+<h2 id="ip-configuration">IP configuration<a class="headerlink" href="#ip-configuration" title="Permanent link">&para;</a></h2>
+<h3 id="dhcp-default">DHCP (default)<a class="headerlink" href="#dhcp-default" title="Permanent link">&para;</a></h3>
+<p>Leave <code>mode</code> as <code>"dhcp"</code>. The module calls <code>ETH.begin()</code> and waits for a DHCP lease. <code>status</code> becomes <code>"connected"</code> and <code>ip_address</code> shows the assigned IP.</p>
+<h3 id="static-ip">Static IP<a class="headerlink" href="#static-ip" title="Permanent link">&para;</a></h3>
+<p>Set <code>mode</code> to <code>"static"</code> and fill in <code>static_ip</code>. Optionally set <code>static_gateway</code> and <code>static_subnet</code> (both have sensible defaults). The new config is applied immediately via <code>ETH.config()</code>.</p>
+<hr />
+<h2 id="direct-connect-mode">Direct-connect mode<a class="headerlink" href="#direct-connect-mode" title="Permanent link">&para;</a></h2>
+<p>When the ESP32 is wired directly to a laptop (no router, no DHCP server), use static IP:</p>
+<ol>
+<li>In the UI, set <code>mode = "static"</code>, <code>static_ip = "192.168.5.1"</code>, <code>static_gateway = "192.168.5.1"</code>.</li>
+<li>On the laptop, set a manual IP: <code>192.168.5.2</code>, subnet <code>255.255.255.0</code>, no gateway.</li>
+<li>The device is reachable at <code>http://192.168.5.1</code>.</li>
+</ol>
+<p>This is the Ethernet equivalent of the WiFi AP: a known fixed address that does not require a router.</p>
+<p><strong>Link-local (169.254.x.x):</strong> If <code>mode == "dhcp"</code> and no DHCP server is present, lwIP may auto-assign a 169.254 address after a timeout. Modern OSes do the same. This provides a zero-config direct-connect path, but the address is non-deterministic. Static mode is preferred for direct connect.</p>
+<p><strong>NetworkModule interaction:</strong> <code>NetworkModule::manageWifi_()</code> disables the WiFi AP when Ethernet is connected. For direct-connect static IP, the WiFi AP is also disabled once the Ethernet link comes up, which is usually the desired behaviour. If you need WiFi and Ethernet simultaneously, disable NetworkModule's automatic WiFi management by setting <code>network1.enabled = false</code>.</p>
+<hr />
+<h2 id="pin-configuration-platformioini">Pin configuration (platformio.ini)<a class="headerlink" href="#pin-configuration-platformioini" title="Permanent link">&para;</a></h2>
+<p>Pin assignments are compile-time constants defined in <code>platformio.ini</code>. Adjust for your specific board:</p>
+<p><strong>LAN8720 (esp32dev):</strong>
+<div class="highlight"><pre><span></span><code><span class="na">build_flags</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="na">-DPMM_ETH_LAN8720</span>
+<span class="w">    </span><span class="na">-DETH_RMII_PHY_ADDR</span><span class="o">=</span><span class="s">1</span><span class="w">        </span><span class="c1">; PHY address: 0 or 1 depending on board</span>
+<span class="w">    </span><span class="na">-DETH_RMII_MDC</span><span class="o">=</span><span class="s">23</span>
+<span class="w">    </span><span class="na">-DETH_RMII_MDIO</span><span class="o">=</span><span class="s">18</span>
+<span class="w">    </span><span class="na">-DETH_CLK_MODE</span><span class="o">=</span><span class="s">ETH_CLOCK_GPIO0_IN</span><span class="w">  </span><span class="c1">; external oscillator on GPIO0 (most boards)</span>
+</code></pre></div></p>
+<p><strong>W5500 (esp32s3_n16r8):</strong>
+<div class="highlight"><pre><span></span><code><span class="na">build_flags</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="na">-DPMM_ETH_W5500</span>
+<span class="w">    </span><span class="na">-DETH_SPI_HOST</span><span class="o">=</span><span class="s">2</span><span class="w">             </span><span class="c1">; 1 = SPI2/FSPI, 2 = SPI3/HSPI</span>
+<span class="w">    </span><span class="na">-DETH_SPI_FREQ</span><span class="o">=</span><span class="s">25000000</span>
+<span class="w">    </span><span class="na">-DETH_SPI_MOSI</span><span class="o">=</span><span class="s">11</span>
+<span class="w">    </span><span class="na">-DETH_SPI_MISO</span><span class="o">=</span><span class="s">13</span>
+<span class="w">    </span><span class="na">-DETH_SPI_SCK</span><span class="o">=</span><span class="s">12</span>
+<span class="w">    </span><span class="na">-DETH_SPI_CS</span><span class="o">=</span><span class="s">10</span>
+<span class="w">    </span><span class="na">-DETH_SPI_IRQ</span><span class="o">=</span><span class="s">4</span>
+</code></pre></div></p>
+<hr />
+<h2 id="healthreport-format">healthReport format<a class="headerlink" href="#healthreport-format" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PC / no hardware</td>
+<td><code>eth=unsupported</code></td>
+</tr>
+<tr>
+<td>Hardware present, link down</td>
+<td><code>eth=disconnected</code></td>
+</tr>
+<tr>
+<td>Hardware present, link up</td>
+<td><code>eth=connected ip=192.168.1.42</code></td>
 </tr>
 </tbody>
 </table>
 <hr />
 <h2 id="test-coverage">Test coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h2>
-<p>→ <a href="../../../status/test-results/#network-and-wifi">Network and WiFi</a> — lifecycle does not crash; <code>status</code> is <code>"unsupported"</code> after <code>setup()</code>; category is <code>"network"</code>.</p>
+<p>See <a href="../../../status/test-results/#network-and-wifi">Network and WiFi tests</a>. PC tests cover:</p>
+<ul>
+<li>Lifecycle does not crash</li>
+<li><code>status</code> is <code>"unsupported"</code> on PC (no hardware flag)</li>
+<li><code>healthReport</code> returns <code>eth=unsupported</code></li>
+<li><code>isConnected()</code> returns false</li>
+<li><code>loadState</code>/<code>saveState</code> round-trip for <code>mode</code> and <code>static_ip</code></li>
+<li>Default <code>static_subnet</code> is <code>255.255.255.0</code></li>
+</ul>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="https://github.com/ewowi/projectMM/blob/main/src/modules/system/Ethernet.h">src/modules/system/Ethernet.h</a></li>
+<li><a href="https://github.com/ewowi/projectMM/blob/main/src/pal/Pal.h">src/pal/Pal.h</a> — <code>eth_init</code>, <code>eth_is_connected</code>, <code>eth_local_ip</code>, <code>eth_set_dhcp</code>, <code>eth_set_static_ip</code>, <code>has_ethernet</code></li>
 </ul>
 
 

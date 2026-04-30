@@ -4151,7 +4151,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>390 total | 390 passed | 0 failed</strong> — <em>2026-04-30 18:10</em></p>
+<p><strong>392 total | 392 passed | 0 failed</strong> — <em>2026-04-30 21:54</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4174,7 +4174,7 @@
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>309</td>
+<td>311</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -4453,7 +4453,7 @@
 <li>✅ <code>behavioral</code> replaceModule - unknown type returns false and leaves original intact</li>
 </ul>
 <h2 id="network-and-wifi">Network and WiFi<a class="headerlink" href="#network-and-wifi" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>35/35 passed</strong> — <code>test_network.cpp</code></p>
+<p>✅ <strong>37/37 passed</strong> — <code>test_network.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> NetworkModule - default device_name on PC starts with MM- and has length 7</li>
 <li>✅ <code>behavioral</code> NetworkModule - setProps overrides device_name</li>
@@ -4476,9 +4476,12 @@
 <li>✅ <code>behavioral</code> WifiApModule - setInput network accepted without crash</li>
 <li>✅ <code>format</code> WifiApModule - category is network</li>
 <li>✅ <code>smoke</code> EthernetModule - lifecycle does not crash</li>
-<li>✅ <code>behavioral</code> EthernetModule - status is unsupported after setup</li>
+<li>✅ <code>behavioral</code> EthernetModule - status is unsupported on PC (no Ethernet hardware)</li>
 <li>✅ <code>format</code> EthernetModule - category is network</li>
-<li>✅ <code>format</code> EthernetModule - healthReport contains eth=unsupported</li>
+<li>✅ <code>format</code> EthernetModule - healthReport is eth=unsupported on PC</li>
+<li>✅ <code>behavioral</code> EthernetModule - isConnected returns false on PC</li>
+<li>✅ <code>behavioral</code> EthernetModule - loadState/saveState round-trip for mode and static_ip</li>
+<li>✅ <code>behavioral</code> EthernetModule - default static_subnet is 255.255.255.0</li>
 <li>✅ <code>smoke</code> DeviceDiscoveryModule - lifecycle on PC does not crash</li>
 <li>✅ <code>format</code> DeviceDiscoveryModule - category is network</li>
 <li>✅ <code>behavioral</code> DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls</li>
@@ -4489,7 +4492,6 @@
 <li>✅ <code>behavioral</code> WifiApModule - onUpdate enabled false sets status to disabled</li>
 <li>✅ <code>behavioral</code> WifiApModule - onUpdate enabled true after false restores AP (no WiFi on PC)</li>
 <li>✅ <code>behavioral</code> WifiStaModule - onUpdate enabled false sets status to disabled</li>
-<li>✅ <code>behavioral</code> EthernetModule - isConnected returns false on PC</li>
 </ul>
 <h2 id="test_observabilitycpp">test_observability.cpp<a class="headerlink" href="#test_observabilitycpp" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>16/16 passed</strong> — <code>test_observability.cpp</code></p>
@@ -4699,102 +4701,102 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>241,587</td>
+<td>222,838</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>191,429</td>
+<td>154,854</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>add-ripples</td>
-<td>246,324</td>
+<td>224,581</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-32h</td>
-<td>193,084</td>
+<td>183,562</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-64h</td>
-<td>57,759</td>
+<td>54,003</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>243,341</td>
+<td>221,366</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>229,190</td>
+<td>224,832</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>233,449</td>
+<td>225,336</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>224,832</td>
+<td>225,336</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>4,785,714</td>
+<td>4,369,566</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>943,662</td>
+<td>905,405</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>241,007</td>
+<td>223,085</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>231,567</td>
+<td>224,080</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-ripples</td>
-<td>242,169</td>
+<td>218,478</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-lines</td>
-<td>199,405</td>
+<td>179,625</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-gameoflife</td>
-<td>159,524</td>
+<td>138,049</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-noise</td>
-<td>133,911</td>
+<td>121,818</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>235,363</td>
+<td>182,065</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>186,284</td>
+<td>190,521</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>174,935</td>
+<td>163,282</td>
 </tr>
 </tbody>
 </table>
