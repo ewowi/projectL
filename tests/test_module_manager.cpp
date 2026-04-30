@@ -477,7 +477,6 @@ TEST_CASE("ModuleManager - removeModule child: detached from parent, not Schedul
 TEST_CASE("ModuleManager - auto-creates default pipeline when no modules exist") {
   // Both config paths point to /dev/null → no modules loaded.
   // inhibitState_ is false so the auto-pipeline fires.
-  // State writes go to /dev/null (writeFile returns false, harmlessly logged).
   Scheduler sched;
   ModuleManager mm(sched);
   mm.setConfigPaths("/dev/null", "/dev/null");
@@ -491,6 +490,9 @@ TEST_CASE("ModuleManager - auto-creates default pipeline when no modules exist")
   CHECK(mm.findById("preview1") != nullptr);
   CHECK(mm.ownedCount() >= 5);
 
+  // Disable state persistence after assertions: pipeline already verified; no need
+  // to write state/grid1.json etc. to the working directory on teardown.
+  mm.disableStatePersistence();
   sched.teardown();
   mm.teardown();
 }

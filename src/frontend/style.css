@@ -454,6 +454,16 @@ body {
     border-radius: 4px;
 }
 .toggle-input { cursor: pointer; }
+.select-input {
+    flex: 1;
+    font-size: 0.8rem;
+    background: #1e2a3a;
+    border: 1px solid #2a2a4a;
+    color: #e0e0e0;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
 .peek-btn { background: none; border: none; cursor: pointer; padding: 0 0.3rem; font-size: 0.9rem; opacity: 0.6; }
 .peek-btn:hover { opacity: 1; }
 /* ---- Part B: reset-to-default button ---- */
@@ -717,6 +727,7 @@ body {
 [data-theme="light"] .picker-chip        { border-color: #c8c8dc !important; }
 [data-theme="light"] .picker-chip.active { background: #d0d0f0 !important; border-color: #7c7cdc !important; }
 [data-theme="light"] .text-input           { background: #f0f0f8 !important; border-color: #c8c8dc !important; color: #1a1a2e !important; }
+[data-theme="light"] .select-input         { background: #f0f0f8 !important; border-color: #c8c8dc !important; color: #1a1a2e !important; }
 [data-theme="light"] #health-section details { background: #eaeaf4 !important; border-color: #c8c8dc !important; }
 [data-theme="light"] #health-section summary { color: #4b5563 !important; }
 [data-theme="light"] #health-table td      { color: #4b5563 !important; }

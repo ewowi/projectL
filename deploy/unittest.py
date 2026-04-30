@@ -48,11 +48,11 @@ def classify_test(name: str) -> str:
     return "behavioral"
 
 
-def run_tee(cmd, log_path, append=False):
+def run_tee(cmd, log_path, append=False, cwd=None):
     """Run cmd, stream output to stdout and log_path simultaneously."""
     mode = "a" if append else "w"
     with open(log_path, mode, encoding="utf-8") as f:
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, cwd=cwd)
         for raw in proc.stdout:
             text = raw.decode(errors="replace")
             sys.stdout.write(text)
@@ -113,7 +113,7 @@ def main():
     log = Path("deploy/test/run-tests.log")
     print(f"==> unit tests -> {log}", file=sys.stderr)
 
-    run_tee([str(tests_bin)], log)
+    run_tee([str(tests_bin.resolve())], log)
 
     # Strip blank lines produced by the doctest runner
     raw = log.read_text(encoding="utf-8", errors="replace")

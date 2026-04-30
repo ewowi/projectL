@@ -75,7 +75,13 @@
       "mcp__projectmm-deploy__list_devices",
       "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM ls-files deploy/live/)",
       "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM log --oneline -10 -- deploy/live_suite.py src/core/MemoryStats.h src/core/MemoryStats.cpp)",
-      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM show 7d2f3ef --stat)"
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM show 7d2f3ef --stat)",
+      "Bash(./deploy/build/pc/macos/tests/tests)",
+      "Bash(grep -v \"^--$\")",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff --stat HEAD)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM status)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff HEAD -- docs/status/live-results-esp32dev.md)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff --stat HEAD -- docs/status/live-results-esp32*.md)"
     ],
     "additionalDirectories": [
       "/private/tmp",

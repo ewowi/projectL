@@ -15,7 +15,7 @@ class PhysMap;        // forward-declared; only pointer used here (full def in P
 // Stores a typed pointer to the backing class field so setControl() can write
 // through it without per-tick JSON overhead.
 // See docs/design.md#control-declaration-and-direct-pointer-access.
-enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String, EditStr, FloatConst };
+enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String, EditStr, FloatConst, Select };
 
 struct ControlDescriptor {
   const char* key;     // JSON key used by REST / WebSocket and as UI label
@@ -24,8 +24,12 @@ struct ControlDescriptor {
   uintptr_t ptr;  // raw address of the backing field (must outlive descriptor)
                   // for String/EditStr: points to a char[] buffer in the module
   float minVal;
-  float maxVal;  // for EditStr: buffer capacity (maxLen)
+  float maxVal;  // for EditStr: buffer capacity (maxLen); for Select: optionCount-1
   float defVal;  // snapshot of value at addControl() time (unused for String/EditStr)
+  // Select-only fields. Non-Select descriptors leave these zero/null.
+  const char** options;  // pointer array of option labels; flash-resident or heap-owned
+  uint8_t optionCount;   // number of valid entries in options
+  bool ownsOptions;      // true: heap-allocated by addControlValue(); free on clear
 };
 
 // StatefulModule — extends Module with JSON-driven configuration, persistence,
@@ -104,6 +108,9 @@ class StatefulModuleBase : public Module {
       case CtrlType::EditStr:
         state[d.key] = reinterpret_cast<const char*>(d.ptr);
         break;
+      case CtrlType::Select:
+        state[d.key] = (int)*reinterpret_cast<const uint8_t*>(d.ptr);
+        break;
       }
     }
   }
@@ -119,7 +126,7 @@ class StatefulModuleBase : public Module {
   }
 
   // Register a uint8_t control and apply any pending prop/state value.
-  void addControl(uint8_t& variable, const char* key, const char* uiType, float minVal = 0.0f, float maxVal = 255.0f) {
+  void addControl(uint8_t& variable, const char* key, const char* uiType, float minVal, float maxVal) {
     ensureCapacity();
     controls_[controlCount_++] = {key, uiType, CtrlType::Uint8, reinterpret_cast<uintptr_t>(&variable), minVal, maxVal, (float)variable};
     applyPending_(controls_[controlCount_ - 1]);
@@ -153,6 +160,41 @@ class StatefulModuleBase : public Module {
   void addControl(float&& value, const char* key, const char* uiType, float minVal = 0.0f, float maxVal = 0.0f) {
     ensureCapacity();
     controls_[controlCount_++] = {key, uiType, CtrlType::FloatConst, 0, minVal, maxVal, value};
+  }
+
+  // Register a select (dropdown) control backed by a uint8_t index field.
+  // options must outlive the module (use static constexpr or inline const arrays).
+  // Zero heap cost: the descriptor stores a pointer directly into flash-resident data.
+  void addControl(uint8_t& variable, const char* key, const char* const* options, uint8_t count) {
+    ensureCapacity();
+    controls_[controlCount_++] = {key, "select", CtrlType::Select, reinterpret_cast<uintptr_t>(&variable), 0.0f, (float)(count - 1), (float)variable, const_cast<const char**>(options), count, false};
+    applyPending_(controls_[controlCount_ - 1]);
+  }
+
+  // Register a select control and populate options one at a time via addControlValue().
+  // The options pointer array is heap-allocated on the first addControlValue() call.
+  // uiType must be "select" — the argument exists only for consistency with other overloads.
+  void addControl(uint8_t& variable, const char* key, const char* uiType) {
+    ensureCapacity();
+    controls_[controlCount_++] = {key, "select", CtrlType::Select, reinterpret_cast<uintptr_t>(&variable), 0.0f, 0.0f, (float)variable, nullptr, 0, true};
+    applyPending_(controls_[controlCount_ - 1]);
+  }
+
+  // Append a label to the most recently registered select control.
+  // Must immediately follow addControl(uint8_t&, key, "select"). Reallocates the options
+  // array on each call; only runs during setup() so churn is acceptable.
+  void addControlValue(const char* label) {
+    for (int i = (int)controlCount_ - 1; i >= 0; --i) {
+      if (controls_[i].type != CtrlType::Select) continue;
+      ControlDescriptor& d = controls_[i];
+      const char** buf = static_cast<const char**>(realloc(d.options, (d.optionCount + 1) * sizeof(const char*)));
+      if (!buf) return;
+      buf[d.optionCount] = label;
+      d.options = buf;
+      ++d.optionCount;
+      d.maxVal = (float)(d.optionCount - 1);
+      return;
+    }
   }
 
   // Register a read-only string display control backed by a string literal or
@@ -324,6 +366,13 @@ class StatefulModuleBase : public Module {
         c["maxLen"] = (int)d.maxVal;
         c["value"] = reinterpret_cast<const char*>(d.ptr);
         break;
+      case CtrlType::Select: {
+        c["value"] = *reinterpret_cast<const uint8_t*>(d.ptr);
+        c["default"] = (uint8_t)d.defVal;
+        JsonArray opts = c["options"].to<JsonArray>();
+        for (uint8_t j = 0; j < d.optionCount; ++j) opts.add(d.options[j]);
+        break;
+      }
       }
     }
   }
@@ -355,6 +404,9 @@ class StatefulModuleBase : public Module {
       case CtrlType::EditStr:
         out[d.key] = reinterpret_cast<const char*>(d.ptr);
         break;
+      case CtrlType::Select:
+        out[d.key] = *reinterpret_cast<const uint8_t*>(d.ptr);
+        break;
       }
     }
   }
@@ -379,9 +431,12 @@ class StatefulModuleBase : public Module {
   // Caller must not free the pointer; it is valid until the next loop() tick.
   virtual bool snapshotRaw(const uint8_t*& /*data*/, size_t& /*len*/) const { return false; }
 
-  // Clear all registered controls. Call at the start of setup() when the same
-  // instance may be set up more than once (hot-reload scenario).
-  void clearControls() { controlCount_ = 0; }
+  // Clear all registered controls. Frees heap-owned options arrays first.
+  // Called at the start of runSetup() so hot-reload starts clean.
+  void clearControls() {
+    freeOwnedOptions_();
+    controlCount_ = 0;
+  }
 
   uint8_t controlCount() const { return controlCount_; }
 
@@ -548,6 +603,7 @@ class StatefulModuleBase : public Module {
 
   StatefulModuleBase() = default;
   ~StatefulModuleBase() override {
+    freeOwnedOptions_();
     delete[] controls_;
     delete[] children_;  // array only — modules are owned by ModuleManager
     delete meta_;
@@ -642,6 +698,7 @@ class StatefulModuleBase : public Module {
       *reinterpret_cast<float*>(d.ptr) = v.as<float>();
       break;
     case CtrlType::Uint8:
+    case CtrlType::Select:
       *reinterpret_cast<uint8_t*>(d.ptr) = v.as<uint8_t>();
       break;
     case CtrlType::Uint32:
@@ -667,6 +724,11 @@ class StatefulModuleBase : public Module {
     }
   }
 
+  void freeOwnedOptions_() {
+    for (uint8_t i = 0; i < controlCount_; ++i)
+      if (controls_[i].ownsOptions && controls_[i].options) free(controls_[i].options);
+  }
+
   // Grow controls_ buffer by 4 slots when full.
   // Called before every addControl() insert. Amortises allocation across setup() calls.
   void ensureCapacity() {
@@ -687,6 +749,7 @@ class StatefulModuleBase : public Module {
     case CtrlType::Float:
       return *reinterpret_cast<const float*>(d.ptr);
     case CtrlType::Uint8:
+    case CtrlType::Select:
       return (float)*reinterpret_cast<const uint8_t*>(d.ptr);
     case CtrlType::Uint32:
       return (float)*reinterpret_cast<const uint32_t*>(d.ptr);
@@ -703,6 +766,7 @@ class StatefulModuleBase : public Module {
       *reinterpret_cast<float*>(d.ptr) = value;
       break;
     case CtrlType::Uint8:
+    case CtrlType::Select:
       *reinterpret_cast<uint8_t*>(d.ptr) = (uint8_t)value;
       break;
     case CtrlType::Uint32:

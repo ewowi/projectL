@@ -1,14 +1,14 @@
 # Unit Test Results
 
-**376 total | 376 passed | 0 failed** — *2026-04-29 11:53*
+**386 total | 386 passed | 0 failed** — *2026-04-30 12:03*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
-| `format` | 38 | string or schema format checks |
-| `behavioral` | 294 | actual module behavior: output, state, counts |
+| `format` | 39 | string or schema format checks |
+| `behavioral` | 303 | actual module behavior: output, state, counts |
 | `integration` | 30 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -434,7 +434,7 @@
 
 ## Stateful Module
 
-✅ **13/14 passed** — `test_stateful_module.cpp`
+✅ **23/24 passed** — `test_stateful_module.cpp`
 
 - ✅ `behavioral` sprint9/B: SystemStatusModule has 'progress' type controls
 - ✅ `behavioral` sprint9/B: SystemStatusModule progress controls have min=0 and max>0
@@ -450,6 +450,16 @@
 - ✅ `behavioral` sprint7/D: meta() store survives teardown/runSetup cycle
 - ✅ `behavioral` R4S9/A: defVal captured from field initializer, not overwritten by setControl
 - ✅ `behavioral` R4S9/A: defVal is unchanged after saveState/loadState round-trip
+- ✅ `format` R7S9: select control - getSchema emits options array and value
+- ✅ `behavioral` R7S9: select control - setControl updates value
+- ✅ `behavioral` R7S9: select control - setControl rejects out-of-range via clamp
+- ✅ `behavioral` R7S9: select control - saveState and loadState round-trip
+- ✅ `behavioral` R7S9: select control - addControlValue dynamic form
+- ✅ `behavioral` R7S9: select control - hot-reload frees owned options without leak
+- ✅ `behavioral` R7S9: SineEffect - waveform select registered with 4 options
+- ✅ `behavioral` R7S9: SineEffect - square waveform produces different checksum than sine
+- ✅ `behavioral` R7S9: LinesEffect - axis select registered with 4 options
+- ✅ `behavioral` R7S9: LinesEffect - axis=x produces different output than axis=all
 
 ## System Status
 
@@ -528,23 +538,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 31,713 |
-| base-pipeline-32x32 | resize-32h | 85,532 |
-| base-pipeline-64x64 | add-ripples | 64,589 |
-| base-pipeline-64x64 | resize-32h | 89,492 |
-| base-pipeline-64x64 | resize-64h | 18,796 |
-| base-pipeline-speed | add-ripples | 114,792 |
-| base-pipeline-speed | speed-slow | 120,866 |
-| base-pipeline-speed | speed-default | 85,824 |
-| base-pipeline-speed | speed-fast | 71,429 |
-| base-pipeline | add-status | 3,295,082 |
-| base-pipeline | add-driver | 392,578 |
-| base-pipeline | add-ripples | 121,157 |
-| base-pipeline | set-speed | 113,881 |
-| four-layers | add-ripples | 115,717 |
-| four-layers | add-lines | 104,524 |
-| four-layers | add-gameoflife | 79,857 |
-| four-layers | add-noise | 52,742 |
-| two-layers | add-ripples | 78,424 |
-| two-layers | add-lines | 102,499 |
-| xmas-tree-3d | add-ripples | 51,106 |
+| base-pipeline-32x32 | add-ripples | 232,370 |
+| base-pipeline-32x32 | resize-32h | 193,455 |
+| base-pipeline-64x64 | add-ripples | 237,870 |
+| base-pipeline-64x64 | resize-32h | 196,098 |
+| base-pipeline-64x64 | resize-64h | 56,508 |
+| base-pipeline-speed | add-ripples | 236,749 |
+| base-pipeline-speed | speed-slow | 251,564 |
+| base-pipeline-speed | speed-default | 234,813 |
+| base-pipeline-speed | speed-fast | 232,639 |
+| base-pipeline | add-status | 5,583,334 |
+| base-pipeline | add-driver | 995,049 |
+| base-pipeline | add-ripples | 226,862 |
+| base-pipeline | set-speed | 228,929 |
+| four-layers | add-ripples | 250,623 |
+| four-layers | add-lines | 213,150 |
+| four-layers | add-gameoflife | 154,023 |
+| four-layers | add-noise | 124,690 |
+| two-layers | add-ripples | 249,071 |
+| two-layers | add-lines | 216,129 |
+| xmas-tree-3d | add-ripples | 174,177 |

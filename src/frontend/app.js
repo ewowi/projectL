@@ -354,6 +354,13 @@ function handleStateUpdate(state) {
                     if (ptxt) ptxt.textContent = fmtProgress(Number(value), Number(prog.max));
                 }
 
+                const sel = document.querySelector(
+                    'select.select-input[data-mid="' + mid + '"][data-key="' + k + '"]');
+                if (sel) {
+                    const lastDrag = dragTs[entry.id + ':' + key] || 0;
+                    if (Date.now() - lastDrag > 1000) sel.value = value;
+                }
+
                 const resetBtn = document.querySelector(
                     'button.reset-btn[data-mid="' + mid + '"][data-key="' + k + '"]');
                 if (resetBtn) {
@@ -1117,6 +1124,26 @@ function buildControl(moduleId, ctrl) {
         row.appendChild(cb);
         if (ctrl.default !== undefined)
             row.appendChild(makeResetBtn(moduleId, ctrl.key, ctrl.value ? 1 : 0, ctrl.default));
+
+    } else if (ctrl.type === 'select' && Array.isArray(ctrl.options)) {
+        const sel = document.createElement('select');
+        sel.className = 'select-input';
+        sel.dataset.mid = moduleId;
+        sel.dataset.key = ctrl.key;
+        ctrl.options.forEach((label, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = label;
+            if (i === ctrl.value) opt.selected = true;
+            sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => {
+            dragTs[moduleId + ':' + ctrl.key] = Date.now();
+            postControl(moduleId, ctrl.key, parseInt(sel.value));
+        });
+        row.appendChild(sel);
+        if (ctrl.default !== undefined)
+            row.appendChild(makeResetBtn(moduleId, ctrl.key, ctrl.value, ctrl.default));
     }
     return row;
 }

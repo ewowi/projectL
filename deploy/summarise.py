@@ -404,7 +404,8 @@ def _write_single_env_results(out: Path, now: str, device_entries: list) -> None
     print(f"    wrote {out}")
 
 
-def _write_live_results_md(status_dir: Path, now: str, device_entries: list) -> dict:
+def _write_live_results_md(status_dir: Path, now: str, device_entries: list,
+                           live_dir: Path = None) -> dict:
     """Write per-env live-results files in status_dir. Returns {env: Path} dict."""
     if not device_entries:
         return {}
@@ -414,6 +415,16 @@ def _write_live_results_md(status_dir: Path, now: str, device_entries: list) -> 
         env = entry.get("env", "unknown")
         by_env.setdefault(env, []).append(entry)
 
+    # Reference mtime: the current platform's PC live results JSON. Used below to
+    # detect whether a non-PC device was tested in this run or in a previous one.
+    run_ref_mtime = None
+    if live_dir is not None:
+        pc_json = live_dir / f"live-results-pc-{CURRENT_PC_PLATFORM}.json"
+        try:
+            run_ref_mtime = pc_json.stat().st_mtime
+        except OSError:
+            pass
+
     written: dict = {}
     for env, entries in by_env.items():
         # Skip PC-platform MD files for other operating systems: the JSON data for
@@ -421,6 +432,24 @@ def _write_live_results_md(status_dir: Path, now: str, device_entries: list) -> 
         # only be written by the machine that actually ran those tests.
         if env.startswith("pc-") and env != f"pc-{CURRENT_PC_PLATFORM}":
             continue
+
+        # Skip non-PC (ESP32) MD files when the live JSON predates the current PC
+        # run by more than 30 minutes — the device was not tested in this session.
+        if not env.startswith("pc-") and run_ref_mtime is not None and live_dir is not None:
+            esp_json_mtime = None
+            for p in sorted(live_dir.glob(f"live-results-{env}-MM-*.json")):
+                if "last-good" not in p.name:
+                    try:
+                        mt = p.stat().st_mtime
+                        if esp_json_mtime is None or mt > esp_json_mtime:
+                            esp_json_mtime = mt
+                    except OSError:
+                        pass
+            # No current JSON (only last-good) means the device was never tested in
+            # this run, or the run failed and left only the stale last-good backup.
+            if esp_json_mtime is None or (run_ref_mtime - esp_json_mtime) > 1800:
+                continue
+
         out = status_dir / f"live-results-{env}.md"
         _write_single_env_results(out, now, entries)
         written[env] = out
@@ -443,7 +472,7 @@ def main():
 
     status_dir.mkdir(parents=True, exist_ok=True)
 
-    live_files = _write_live_results_md(status_dir, now, device_entries)
+    live_files = _write_live_results_md(status_dir, now, device_entries, live_dir)
 
     _write_index_md(
         status_dir / "index.md", now, test_json, device_entries, live_files, devices

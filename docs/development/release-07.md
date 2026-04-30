@@ -48,6 +48,7 @@
 | [Sprint 6](#sprint-6) | Static RAM hardening: `LOG_RING_SIZE` 4 KB on all devices, WiFi buffer tuning, dual `check_alloc` guard |
 | [Sprint 7](#sprint-7) | `GET /api/log` frontend panel: WS push of ring buffer entries; collapsible log UI |
 | [Sprint 8](#sprint-8) | Heap safety: per-module `controlAllocBytes` hook, HTTP OOM catch, live-test correctness, FirmwareUpdateModule docs, remove `isPermanent()` |
+| [Sprint 9](#sprint-9) | `select` control type: `addControl(..., "select")` + `addControlValue()` for dropdown options; backend index storage; frontend `<select>` rendering |
 
 ---
 
@@ -643,6 +644,310 @@ Added `docs/modules/system/firmware-update-module.md` covering: what the module 
 - Other modules that allocate in `onUpdate()` (e.g. EffectsLayer on buffer resize) should also implement `controlAllocBytes()`.
 - The `try/catch` in `HttpServer.h` only catches `std::bad_alloc`. A broader `catch (const std::exception&)` would catch any handler exception, which could be useful as the handler set grows.
 - The `SINGLETON_TYPES` guard prevents a second instance but does not fix the id mismatch (the running module may have a different id than the scenario expects). A future improvement would be a `get_or_create_by_type` helper that returns the existing instance id if one is found.
+
+---
+
+## Sprint 9 — `select` Control Type {#sprint-9}
+
+> **Scope:** Add `CtrlType::Select` to the control system: a `uint8_t`-backed dropdown registered via `addControl(..., "select")` followed by `addControlValue("label")` calls, or via a single `addControl()` call that takes a pre-declared static options array. Option strings are C string literals and live in flash (`.rodata`), not DRAM; only the pointer array costs heap, and with the static-array form even that is zero. The backing field stores a `uint8_t` index (1 byte), not the selected string. The schema emits an `"options"` array; the frontend renders a native `<select>` element. No changes to existing control types.
+
+---
+
+### Design decision: store index (`uint8_t`) or selected string?
+
+This is the first design choice that must be made before any code is written.
+
+#### Option A: store as `uint8_t` index (recommended)
+
+The backing field holds the zero-based index of the selected option. Saved state JSON looks like `"waveform": 2`.
+
+**Pros:**
+- 1 byte in RAM and in saved JSON — critical on heap-constrained ESP32.
+- Consistent with existing `Uint8` control type; `setControl()`, `saveState()`, `getControlValues()` all reuse the same numeric path with minimal changes.
+- Fast in `loop()`: module code reads a `uint8_t` directly and uses it in a `switch` or array index — no string comparison.
+- `controlAllocBytes()` returns 0 naturally (index is always 1 byte regardless of option count).
+
+**Cons:**
+- Saved state is not self-documenting: `"waveform": 2` requires knowing the options list to interpret.
+- If option order changes between firmware builds, a saved index silently maps to the wrong option (breaking change). Option order must be treated as part of the API, the same as JSON key names.
+- REST and WebSocket clients must look up the schema to translate an index to a label.
+
+#### Option B: store as `char[]` string value
+
+The backing field holds the selected label as a C string. Saved state JSON looks like `"waveform": "triangle"`.
+
+**Pros:**
+- Self-documenting in saved state and in logs.
+- Robust to option reordering: the saved string still matches the right option after a firmware update that reorders the list (though renaming an option still breaks it).
+- REST clients can post `{"waveform": "triangle"}` without knowing indices.
+
+**Cons:**
+- `char[N]` backing field: typically 16-32 bytes vs 1 byte for a `uint8_t`. On a module with four select controls that adds 60-124 bytes of RAM overhead.
+- `loop()` must do `strcmp` or a linear search to map the string back to an integer branch — meaningfully slower on the hot path for effects modules.
+- `setControl()` needs a new string-matching path: iterate options list to find the index, then write the string into the backing buffer. More code; more failure modes.
+- Can still silently break if an option is renamed (different failure mode from index reordering, but equally possible).
+
+#### Verdict: Option A (`uint8_t` index)
+
+RAM and hot-path performance win on ESP32. The option-stability risk is the same class of breaking change as renaming a JSON key — already documented as requiring a version bump. The schema always includes the `"options"` array, so clients are never left guessing.
+
+---
+
+### Part A: memory strategy for option strings
+
+This is the second design decision, and the most important for ESP32.
+
+#### Where do the strings live?
+
+`"sine"`, `"triangle"`, `"square"` are C string literals. On ESP32 (and on all targets) they are stored in `.rodata` — flash memory, not DRAM. Accessing them requires a flash read (cached), but they cost **zero bytes of DRAM**. This is true whether they appear as `addControlValue("sine")` inline arguments or as elements of a `static constexpr const char*[]` array.
+
+The only DRAM cost is the **pointer array** that `ControlDescriptor::options` points to: 4 bytes per option on ESP32 (32-bit pointer). For a 4-option select that is 16 bytes of DRAM.
+
+#### Two registration styles and their costs
+
+**Style 1: `addControlValue()` — ergonomic, one small heap allocation**
+
+```cpp
+// in setup():
+addControl(waveform_, "waveform", "select");
+addControlValue("sine");
+addControlValue("triangle");
+addControlValue("square");
+addControlValue("sawtooth");
+```
+
+The pointer array is heap-allocated during `setup()`. To avoid `realloc` churn, the first `addControl("select")` call pre-allocates a fixed-size slot array (e.g. 8 pointers = 32 bytes). Each `addControlValue()` fills the next slot; no reallocation until the pre-allocated capacity is exceeded. `clearControls()` frees the array on `teardown()`.
+
+DRAM cost: 32 bytes pre-allocated pointer slots (fixed per select control, regardless of actual option count up to 8).
+
+**Style 2: static array — zero heap, all in flash**
+
+```cpp
+// file scope or class body (own code):
+static constexpr const char* kWaveforms[] = {"sine", "triangle", "square", "sawtooth"};
+
+// in setup():
+addControl(waveform_, "waveform", "select", kWaveforms, 4);
+```
+
+`kWaveforms` is a `constexpr` pointer array — it lives in `.rodata` (flash) alongside the string literals. The descriptor stores the pointer to `kWaveforms` directly. No heap allocation at any point. `clearControls()` does not free it.
+
+Library-defined arrays work identically, provided they are declared `inline` in the header:
+
+```cpp
+// in the library header (C++17 inline variable — one definition across all TUs):
+inline const char* const EMITTER_NAMES[EMITTER_COUNT] = {
+    "orbitaldots", "swarmingdots", "audiodots", "lissajous",
+    "borderrect",  "noisekaleido", "cube",       "fluidjet"
+};
+
+// in setup():
+addControl(emitter_, "emitter", "select", EMITTER_NAMES, EMITTER_COUNT);
+```
+
+The `inline` keyword (C++17) guarantees the linker keeps exactly one copy of the pointer array in the final binary even when the header is included from multiple translation units. Without `inline` the linker might emit a copy per `.o` file, wasting flash. Either way no DRAM is used — `inline` just prevents flash duplication.
+
+DRAM cost: 0 bytes. The array and all string data are in flash.
+
+#### Distinguishing owned vs. borrowed options
+
+`clearControls()` must know whether to `free(d.options)`. Add a single bit to `ControlDescriptor`:
+
+```cpp
+bool ownsOptions;  // true: heap-allocated by addControlValue(); false: static array
+```
+
+Set to `true` by `addControlValue()`, `false` by the static-array `addControl()` overload.
+
+#### Recommended strategy
+
+Use the static array form (`Style 2`) for any module that ships with a fixed option list — which is the common case (effects, drivers, layouts all have known-at-compile-time options). The `addControlValue()` form is available as convenience for prototyping or for option lists that are built dynamically from discovered resources (e.g. a list of available effects).
+
+#### ControlDescriptor changes
+
+```cpp
+struct ControlDescriptor {
+  const char* key;
+  const char* uiType;
+  CtrlType type;
+  uintptr_t ptr;
+  float minVal;
+  float maxVal;
+  float defVal;
+  const char** options;   // pointer to option labels; null for non-Select
+  uint8_t optionCount;    // number of valid entries in options
+  bool ownsOptions;       // true: heap-allocated; free on clearControls()
+};
+```
+
+Per-descriptor overhead for non-Select controls: 4 + 1 + 1 = 6 bytes (pointer + count + owns flag, with padding likely making it 8 bytes). For a module with 8 controls of which 1 is a 4-option static-array Select: 8 × 8 = 64 bytes extra DRAM — modest.
+
+#### Complete memory picture (ESP32dev, 4-option static-array select)
+
+| Item | Location | DRAM cost |
+|------|----------|-----------|
+| Option strings ("sine" etc.) | flash (.rodata) | 0 bytes |
+| `kWaveforms[]` pointer array | flash (.rodata) | 0 bytes |
+| `ControlDescriptor::options` pointer | heap (controls_ array) | 4 bytes |
+| `ControlDescriptor::optionCount` | heap (controls_ array) | 1 byte |
+| `ControlDescriptor::ownsOptions` | heap (controls_ array) | 1 byte |
+| Backing `uint8_t waveform_` field | module instance (heap) | 1 byte |
+| **Total extra DRAM per select** | | **~7 bytes** |
+
+With `addControlValue()` style instead: add 32 bytes for the pre-allocated pointer slots on heap.
+
+---
+
+### Part B: `addControl` overloads and `addControlValue`
+
+**Add `CtrlType::Select` to the enum in `StatefulModule.h`:**
+
+```cpp
+enum class CtrlType : uint8_t { Float, Uint8, Uint32, Bool, String, EditStr, FloatConst, Select };
+```
+
+**Static-array overload (preferred — zero heap):**
+
+```cpp
+// Register a select control backed by a uint8_t index. options must outlive the module
+// (use static constexpr). min/max are derived from optionCount.
+void addControl(uint8_t& variable, const char* key,
+                const char* const* options, uint8_t optionCount);
+```
+
+Sets `CtrlType::Select`, stores the pointer directly, `ownsOptions = false`, `maxVal = optionCount - 1`.
+
+**Dynamic `addControlValue()` overload (ergonomic, small heap allocation):**
+
+```cpp
+// Register a select control; call addControlValue() immediately after for each label.
+// uiType must be "select" — required for API consistency with all other addControl overloads.
+void addControl(uint8_t& variable, const char* key, const char* uiType);
+
+// Append a label to the most recently registered Select control.
+// Pre-allocates 8 pointer slots on first call; no realloc within that capacity.
+void addControlValue(const char* label);
+```
+
+`addControlValue()` finds the last `CtrlType::Select` descriptor, allocates 8-slot pointer array on the first call (`ownsOptions = true`), fills the next slot, increments `optionCount`, updates `maxVal`.
+
+**`clearControls()`:** iterate descriptors; for any with `ownsOptions == true`, call `free(d.options)`.
+
+`maxVal` on the descriptor equals `optionCount - 1` in both cases, so the existing range-clamp in `setControl()` rejects out-of-range indices without changes.
+
+---
+
+### Part C: schema emission, value reads, and persistence
+
+**`getSchema()` — add `Select` case:**
+
+```cpp
+case CtrlType::Select:
+  c["value"] = *reinterpret_cast<const uint8_t*>(d.ptr);
+  c["default"] = (uint8_t)d.defVal;
+  {
+    JsonArray opts = c["options"].to<JsonArray>();
+    for (uint8_t j = 0; j < d.optionCount; ++j) opts.add(d.options[j]);
+  }
+  break;
+```
+
+The `"type"` field in the schema JSON is already `d.uiType` (`"select"`), so no other changes are needed for the frontend to identify the control.
+
+**`getControlValues()` — add `Select` case:** identical to `Uint8` (emit the index as an integer).
+
+**`setControl()` — add `Select` case:** identical to `Uint8` (clamp to `[0, optionCount-1]`, write through the `uint8_t*` pointer, call `onUpdate()`).
+
+**`saveState()` / `loadState()`:** no changes needed — `Select` follows the `Uint8` save/load path (save as integer, load as integer via `applyPending_()`).
+
+---
+
+### Part D: frontend dropdown rendering (`app.js`)
+
+`getSchema()` already emits `"type": "select"` for the control. The frontend `renderControl()` function currently renders sliders for numeric types and checkboxes for bools. Add a branch for `"select"`:
+
+```js
+if (ctrl.type === 'select' && Array.isArray(ctrl.options)) {
+    const sel = document.createElement('select');
+    ctrl.options.forEach((label, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = label;
+        if (i === ctrl.value) opt.selected = true;
+        sel.appendChild(opt);
+    });
+    sel.onchange = () => sendControlUpdate(modId, ctrl.key, parseInt(sel.value));
+    return sel;
+}
+```
+
+WebSocket state updates that arrive mid-session must also update the `<select>` element's `selectedIndex`, following the same pattern as slider `value` updates.
+
+---
+
+### Definition of Done
+
+- [x] `CtrlType::Select` added to enum in `StatefulModule.h`
+- [x] `ControlDescriptor` extended with `options`, `optionCount`, `ownsOptions` fields; non-Select defaults to `nullptr` / 0 / `false`
+- [x] `addControl(uint8_t&, key, options, count)` — static-array form; zero heap; `ownsOptions = false`
+- [x] `addControl(uint8_t&, key, "select")` + `addControlValue(label)` — dynamic form; `"select"` uiType required for API consistency; `ownsOptions = true`; generic `uint8_t` overload has explicit min/max (no defaults) to eliminate 3-arg overload ambiguity
+- [x] `clearControls()` and destructor free `options` via `freeOwnedOptions_()` only when `ownsOptions == true`
+- [x] `getSchema()`: Select case emits `"value"`, `"default"`, `"options"` array
+- [x] `getControlValues()`: Select emits index as integer (same as Uint8)
+- [x] `setControl()`: Select reuses Uint8 path via `readThrough`/`writeThrough`; value stored as `uint8_t`
+- [x] `saveState()` / `loadState()` / `applyPending_()`: Select handled same as Uint8
+- [x] `SineEffectModule`: `waveform` select (sine/square/triangle/sawtooth); `wave_()` helper applies chosen shape; static-array form used
+- [x] `LinesEffectModule`: `axis` select (all/x/y/z); loop conditionally draws each plane; static-array form used
+- [x] Frontend: `<select class="select-input">` rendered for `type == "select"`, `addEventListener('change')` posts index, live WebSocket updates reflected via `select.value`
+- [x] CSS: `.select-input` matches `.text-input` styling; light-theme override included
+- [x] Tests: 10 new cases in `test_stateful_module.cpp` — registration, schema, setControl, saveState round-trip, hot-reload leak safety, `addControlValue` dynamic form, SineEffect waveform, LinesEffect axis
+- [x] 386/386 tests pass (10 new, 1 existing test updated for new SineEffect waveform control)
+- [x] `deploy/summarise.py`: ESP32 MD guard added — skips writing `live-results-esp32-*.md` when no current (non-last-good) ESP32 JSON exists, preventing stale ESP32 sections from being rewritten on `all_pc.py` runs
+- [x] `deploy/unittest.py`: `run_tee` accepts optional `cwd`; test binary invoked with absolute path
+- [x] `tests/test_module_manager.cpp`: auto-pipeline test calls `disableStatePersistence()` before teardown to prevent writing state files to the working directory
+- [x] `state/grid1.json`: reset to 16x16x1 (segfault fix: stale 1013x1018x32 values from a previous live-test run with the server started from the wrong directory)
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 386/386 pass (10 new, 1 updated) |
+| New control type | `CtrlType::Select` backed by `uint8_t` index; zero DRAM for static-array form |
+| New `ControlDescriptor` fields | `options` (4 B), `optionCount` (1 B), `ownsOptions` (1 B) per descriptor |
+| `addControl` overloads | Static-array form (zero heap) and dynamic `addControlValue()` form; both require explicit `"select"` uiType |
+| Hot-reload safety | `freeOwnedOptions_()` called from `clearControls()` and destructor |
+| `SineEffectModule` | New `waveform` select: sine / square / triangle / sawtooth |
+| `LinesEffectModule` | New `axis` select: all / x / y / z |
+| Frontend | `<select>` element rendered for `type == "select"`; live WS updates applied; CSS styled |
+| Schema | `"options"` array emitted by `getSchema()`; `"value"` and `"default"` as integer index |
+| PC live tests | All pass; test4 (device discovery) expected FAIL without ESP32 on network |
+
+See [test results](../status/test-results.md) for full pass/fail breakdown.
+
+### Retrospective
+
+**What went well:**
+- The `CtrlType::Select` case slots cleanly into every existing switch in `StatefulModule.h` because the backing type (`uint8_t`) is identical to `Uint8`. `readThrough`/`writeThrough`/`applyPending_`/`saveState` all just needed `case CtrlType::Select:` fall-through onto the existing `Uint8` case.
+- Static-array form (`addControl(var, key, kArr, N)`) costs exactly 6 bytes of DRAM per descriptor and zero heap — `kArr` and all string literals live in flash. This is the right default for any module with a compile-time-fixed option list.
+- The `ownsOptions` flag on `ControlDescriptor` cleanly separates the two ownership modes. `clearControls()` and the destructor both call the same `freeOwnedOptions_()` helper, so hot-reload and final teardown are handled identically.
+- Library-provided arrays (e.g. `inline const char* const EMITTER_NAMES[]`) work directly with the static-array overload — no adaptation needed.
+- Making `"select"` an explicit uiType argument on the dynamic form (`addControl(var, key, "select")`) aligns it with every other `addControl` overload. The API is now fully consistent: the uiType string is always the third argument, regardless of control type.
+- The `summarise.py` ESP32 guard (skip rewriting `live-results-esp32-*.md` when no current ESP32 JSON exists) prevents `all_pc.py` runs from silently overwriting the last good ESP32 status with a stale timestamp.
+
+**What was tricky:**
+- `clearControls()` previously just set `controlCount_ = 0` without freeing anything. Adding `freeOwnedOptions_()` there required also calling it from the destructor; overlooking either site would cause a leak on hot-reload or module destruction respectively.
+- The `memmove` in `runSetup()` that promotes `enabled_` to index 0 copies `ControlDescriptor` structs byte-for-byte, including `options` pointers. This is safe — the pointers remain valid — but it means two descriptor slots briefly point at the same `options` array. The old slot is immediately overwritten, so there is no double-free risk. Worth understanding before reading this code path.
+- `addControlValue()` uses `realloc` on each call. The sprint doc proposed 8-slot pre-allocation; the implementation went with simple realloc instead (simpler code, acceptable since it only runs during `setup()`). Backlogged if profiling ever shows setup-time fragmentation.
+- Adding `"select"` as an explicit uiType argument to `addControl(uint8_t&, key, uiType)` required removing the default min/max from the generic `uint8_t` overload to avoid a 3-argument ambiguity. No existing caller relied on those defaults (all passed explicit min/max), so the change was safe.
+- A stale `state/grid1.json` with dimensions 1013x1018x32 (written by a previous live-test session that started the server from the project root) caused a segfault on the next run. The `pal::check_alloc` guard correctly blocked the allocation, but the `state/` file survived. Fixed by resetting to 16x16x1. The `all_pc.py` pipeline always starts the server from `deploy/build/pc/{platform}/` so this state is isolated; running the binary from the project root directly can still contaminate the project-root `state/` directory.
+- The auto-pipeline unit test (`ModuleManager - auto-creates default pipeline when no modules exist`) did not call `disableStatePersistence()` after its assertions, causing it to write `state/grid1.json` (with default 10x10x1 dimensions) to the project root on every test run. Fixed by calling `disableStatePersistence()` after the assertions, before teardown.
+
+**Complexity estimate:** Medium. The core `StatefulModule.h` changes are straightforward switch-case additions. The non-trivial parts were: ownership lifecycle (`ownsOptions`, `freeOwnedOptions_`), verifying the `memmove` path is safe, and the two waveform implementations (`wave_()` and the `axis` conditional in `LinesEffect`).
+
+**Seeds for future sprints:**
+- Proper range-clamping in `setControl()` for Select: clamp submitted value to `[0, optionCount-1]` rather than relying on `uint8_t` truncation. Frontend-submitted values are always valid; REST misuse is the only exposure.
+- `addControlValue()` 8-slot pre-allocation: measure whether realloc churn during `setup()` causes fragmentation on ESP32 dev before adding the optimization.
+- Other modules with natural discrete parameters: `NoiseEffect2D` blend mode, `RipplesEffect` shape, `MirrorModifier` axis. Each is a one-liner `addControl` + static array addition.
 
 ---
 
