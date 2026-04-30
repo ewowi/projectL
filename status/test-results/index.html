@@ -4151,7 +4151,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>376 total | 376 passed | 0 failed</strong> — <em>2026-04-29 11:53</em></p>
+<p><strong>386 total | 386 passed | 0 failed</strong> — <em>2026-04-30 12:03</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4169,12 +4169,12 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>38</td>
+<td>39</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>294</td>
+<td>303</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -4585,7 +4585,7 @@
 <li>✅ <code>integration</code> PreviewModule - consumer sees producer frame checksum via layers</li>
 </ul>
 <h2 id="stateful-module">Stateful Module<a class="headerlink" href="#stateful-module" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>13/14 passed</strong> — <code>test_stateful_module.cpp</code></p>
+<p>✅ <strong>23/24 passed</strong> — <code>test_stateful_module.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule has 'progress' type controls</li>
 <li>✅ <code>behavioral</code> sprint9/B: SystemStatusModule progress controls have min=0 and max&gt;0</li>
@@ -4601,6 +4601,16 @@
 <li>✅ <code>behavioral</code> sprint7/D: meta() store survives teardown/runSetup cycle</li>
 <li>✅ <code>behavioral</code> R4S9/A: defVal captured from field initializer, not overwritten by setControl</li>
 <li>✅ <code>behavioral</code> R4S9/A: defVal is unchanged after saveState/loadState round-trip</li>
+<li>✅ <code>format</code> R7S9: select control - getSchema emits options array and value</li>
+<li>✅ <code>behavioral</code> R7S9: select control - setControl updates value</li>
+<li>✅ <code>behavioral</code> R7S9: select control - setControl rejects out-of-range via clamp</li>
+<li>✅ <code>behavioral</code> R7S9: select control - saveState and loadState round-trip</li>
+<li>✅ <code>behavioral</code> R7S9: select control - addControlValue dynamic form</li>
+<li>✅ <code>behavioral</code> R7S9: select control - hot-reload frees owned options without leak</li>
+<li>✅ <code>behavioral</code> R7S9: SineEffect - waveform select registered with 4 options</li>
+<li>✅ <code>behavioral</code> R7S9: SineEffect - square waveform produces different checksum than sine</li>
+<li>✅ <code>behavioral</code> R7S9: LinesEffect - axis select registered with 4 options</li>
+<li>✅ <code>behavioral</code> R7S9: LinesEffect - axis=x produces different output than axis=all</li>
 </ul>
 <h2 id="system-status">System Status<a class="headerlink" href="#system-status" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>27/27 passed</strong> — <code>test_system_info.cpp</code></p>
@@ -4685,102 +4695,102 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>31,713</td>
+<td>232,370</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>85,532</td>
+<td>193,455</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>add-ripples</td>
-<td>64,589</td>
+<td>237,870</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-32h</td>
-<td>89,492</td>
+<td>196,098</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-64h</td>
-<td>18,796</td>
+<td>56,508</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>114,792</td>
+<td>236,749</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>120,866</td>
+<td>251,564</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>85,824</td>
+<td>234,813</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>71,429</td>
+<td>232,639</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>3,295,082</td>
+<td>5,583,334</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>392,578</td>
+<td>995,049</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>121,157</td>
+<td>226,862</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>113,881</td>
+<td>228,929</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-ripples</td>
-<td>115,717</td>
+<td>250,623</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-lines</td>
-<td>104,524</td>
+<td>213,150</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-gameoflife</td>
-<td>79,857</td>
+<td>154,023</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-noise</td>
-<td>52,742</td>
+<td>124,690</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>78,424</td>
+<td>249,071</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>102,499</td>
+<td>216,129</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>51,106</td>
+<td>174,177</td>
 </tr>
 </tbody>
 </table>
