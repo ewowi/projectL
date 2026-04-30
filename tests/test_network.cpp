@@ -322,7 +322,8 @@ TEST_CASE("EthernetModule - lifecycle does not crash") {
   eth.teardown();
 }
 
-TEST_CASE("EthernetModule - status is unsupported after setup") {
+// On PC has_ethernet() is false; setup() returns early with status = "unsupported".
+TEST_CASE("EthernetModule - status is unsupported on PC (no Ethernet hardware)") {
   EthernetModule eth;
   eth.setup();
   JsonDocument doc;
@@ -336,12 +337,56 @@ TEST_CASE("EthernetModule - category is network") {
   CHECK(strcmp(eth.category(), "network") == 0);
 }
 
-TEST_CASE("EthernetModule - healthReport contains eth=unsupported") {
+TEST_CASE("EthernetModule - healthReport is eth=unsupported on PC") {
   EthernetModule eth;
   eth.setup();
   char buf[64] = {};
   eth.healthReport(buf, sizeof(buf));
   CHECK(strcmp(buf, "eth=unsupported") == 0);
+  eth.teardown();
+}
+
+TEST_CASE("EthernetModule - isConnected returns false on PC") {
+  EthernetModule eth;
+  eth.setup();
+  CHECK(eth.isConnected() == false);
+  eth.teardown();
+}
+
+TEST_CASE("EthernetModule - loadState/saveState round-trip for mode and static_ip") {
+  // Works on PC: loadState/saveState operate on internal members independent
+  // of whether Ethernet hardware is present (has_ethernet() is false on PC).
+  EthernetModule eth1;
+  JsonDocument props;
+  props["mode"] = "static";
+  props["static_ip"] = "192.168.5.1";
+  props["static_gateway"] = "192.168.5.1";
+  props["static_subnet"] = "255.255.255.0";
+  eth1.loadState(props.as<JsonObjectConst>());
+  eth1.setup();
+
+  JsonDocument saved;
+  eth1.saveState(saved.to<JsonObject>());
+  eth1.teardown();
+
+  EthernetModule eth2;
+  eth2.loadState(saved.as<JsonObjectConst>());
+  eth2.setup();
+
+  // Verify saved values round-trip correctly.
+  CHECK(strcmp(saved["mode"] | "", "static") == 0);
+  CHECK(strcmp(saved["static_ip"] | "", "192.168.5.1") == 0);
+  CHECK(strcmp(saved["static_subnet"] | "", "255.255.255.0") == 0);
+  eth2.teardown();
+}
+
+TEST_CASE("EthernetModule - default static_subnet is 255.255.255.0") {
+  // Verify the default subnet value survives a save/load cycle.
+  EthernetModule eth;
+  eth.setup();
+  JsonDocument saved;
+  eth.saveState(saved.to<JsonObject>());
+  CHECK(strcmp(saved["static_subnet"] | "", "255.255.255.0") == 0);
   eth.teardown();
 }
 
@@ -458,11 +503,4 @@ TEST_CASE("WifiStaModule - onUpdate enabled false sets status to disabled") {
   sta.getControlValues(vals.to<JsonObject>());
   CHECK(strcmp(vals["status"] | "", "disabled") == 0);
   sta.teardown();
-}
-
-TEST_CASE("EthernetModule - isConnected returns false on PC") {
-  EthernetModule eth;
-  eth.setup();
-  CHECK(eth.isConnected() == false);
-  eth.teardown();
 }

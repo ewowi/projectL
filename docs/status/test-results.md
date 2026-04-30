@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**390 total | 390 passed | 0 failed** — *2026-04-30 18:10*
+**392 total | 392 passed | 0 failed** — *2026-04-30 21:54*
 
 ## By complexity
 
@@ -8,7 +8,7 @@
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
 | `format` | 39 | string or schema format checks |
-| `behavioral` | 309 | actual module behavior: output, state, counts |
+| `behavioral` | 311 | actual module behavior: output, state, counts |
 | `integration` | 28 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -293,7 +293,7 @@
 
 ## Network and WiFi
 
-✅ **35/35 passed** — `test_network.cpp`
+✅ **37/37 passed** — `test_network.cpp`
 
 - ✅ `behavioral` NetworkModule - default device_name on PC starts with MM- and has length 7
 - ✅ `behavioral` NetworkModule - setProps overrides device_name
@@ -316,9 +316,12 @@
 - ✅ `behavioral` WifiApModule - setInput network accepted without crash
 - ✅ `format` WifiApModule - category is network
 - ✅ `smoke` EthernetModule - lifecycle does not crash
-- ✅ `behavioral` EthernetModule - status is unsupported after setup
+- ✅ `behavioral` EthernetModule - status is unsupported on PC (no Ethernet hardware)
 - ✅ `format` EthernetModule - category is network
-- ✅ `format` EthernetModule - healthReport contains eth=unsupported
+- ✅ `format` EthernetModule - healthReport is eth=unsupported on PC
+- ✅ `behavioral` EthernetModule - isConnected returns false on PC
+- ✅ `behavioral` EthernetModule - loadState/saveState round-trip for mode and static_ip
+- ✅ `behavioral` EthernetModule - default static_subnet is 255.255.255.0
 - ✅ `smoke` DeviceDiscoveryModule - lifecycle on PC does not crash
 - ✅ `format` DeviceDiscoveryModule - category is network
 - ✅ `behavioral` DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls
@@ -329,7 +332,6 @@
 - ✅ `behavioral` WifiApModule - onUpdate enabled false sets status to disabled
 - ✅ `behavioral` WifiApModule - onUpdate enabled true after false restores AP (no WiFi on PC)
 - ✅ `behavioral` WifiStaModule - onUpdate enabled false sets status to disabled
-- ✅ `behavioral` EthernetModule - isConnected returns false on PC
 
 ## test_observability.cpp
 
@@ -542,23 +544,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 241,587 |
-| base-pipeline-32x32 | resize-32h | 191,429 |
-| base-pipeline-64x64 | add-ripples | 246,324 |
-| base-pipeline-64x64 | resize-32h | 193,084 |
-| base-pipeline-64x64 | resize-64h | 57,759 |
-| base-pipeline-speed | add-ripples | 243,341 |
-| base-pipeline-speed | speed-slow | 229,190 |
-| base-pipeline-speed | speed-default | 233,449 |
-| base-pipeline-speed | speed-fast | 224,832 |
-| base-pipeline | add-status | 4,785,714 |
-| base-pipeline | add-driver | 943,662 |
-| base-pipeline | add-ripples | 241,007 |
-| base-pipeline | set-speed | 231,567 |
-| four-layers | add-ripples | 242,169 |
-| four-layers | add-lines | 199,405 |
-| four-layers | add-gameoflife | 159,524 |
-| four-layers | add-noise | 133,911 |
-| two-layers | add-ripples | 235,363 |
-| two-layers | add-lines | 186,284 |
-| xmas-tree-3d | add-ripples | 174,935 |
+| base-pipeline-32x32 | add-ripples | 222,838 |
+| base-pipeline-32x32 | resize-32h | 154,854 |
+| base-pipeline-64x64 | add-ripples | 224,581 |
+| base-pipeline-64x64 | resize-32h | 183,562 |
+| base-pipeline-64x64 | resize-64h | 54,003 |
+| base-pipeline-speed | add-ripples | 221,366 |
+| base-pipeline-speed | speed-slow | 224,832 |
+| base-pipeline-speed | speed-default | 225,336 |
+| base-pipeline-speed | speed-fast | 225,336 |
+| base-pipeline | add-status | 4,369,566 |
+| base-pipeline | add-driver | 905,405 |
+| base-pipeline | add-ripples | 223,085 |
+| base-pipeline | set-speed | 224,080 |
+| four-layers | add-ripples | 218,478 |
+| four-layers | add-lines | 179,625 |
+| four-layers | add-gameoflife | 138,049 |
+| four-layers | add-noise | 121,818 |
+| two-layers | add-ripples | 182,065 |
+| two-layers | add-lines | 190,521 |
+| xmas-tree-3d | add-ripples | 163,282 |

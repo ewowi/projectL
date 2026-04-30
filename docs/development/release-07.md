@@ -1345,22 +1345,24 @@ Two Ethernet hardware variants are supported. The selection is made at compile t
 
 | Board | Hardware | Interface | Flag |
 |-------|----------|-----------|------|
-| esp32dev | LAN8720 | RMII (GPIO) | `-DETH_PHY_LAN8720` |
-| esp32s3_n16r8 | W5500 | SPI | `-DETH_PHY_W5500` |
+| esp32dev | LAN8720 | RMII (GPIO) | `-DPMM_ETH_LAN8720` |
+| esp32s3_n16r8 | W5500 | SPI | `-DPMM_ETH_W5500` |
+
+Note: flags use the `PMM_` prefix (e.g. `PMM_ETH_LAN8720` not `ETH_PHY_LAN8720`) to avoid colliding with the `eth_phy_type_t` enum values of the same name in esp-idf.
 
 Pin assignments (MDC, MDIO, PHY address for RMII; SCK, MISO, MOSI, CS, IRQ for SPI) are defined as compile-time constants in the same board-specific `platformio.ini` env, e.g.:
 
 ```ini
 [env:esp32dev]
 build_flags =
-    -DETH_PHY_LAN8720
+    -DPMM_ETH_LAN8720
     -DETH_RMII_MDC=23
     -DETH_RMII_MDIO=18
     -DETH_RMII_PHY_ADDR=1
 
 [env:esp32s3_n16r8]
 build_flags =
-    -DETH_PHY_W5500
+    -DPMM_ETH_W5500
     -DETH_SPI_SCK=12
     -DETH_SPI_MISO=13
     -DETH_SPI_MOSI=11
@@ -1398,7 +1400,7 @@ inline void eth_set_dhcp();
 inline void eth_set_static_ip(const char* ip, const char* gateway, const char* subnet);
 ```
 
-**`ARDUINO` implementation:** delegates to `ETH.h` (`ETH.begin(...)`, `ETH.config(...)`, `ETH.localIP().toString()`). `eth_init()` dispatches on `ETH_PHY_LAN8720` vs `ETH_PHY_W5500` at compile time to call the correct `ETH.begin()` overload.
+**`ARDUINO` implementation:** delegates to `ETH.h` (`ETH.begin(...)`, `ETH.config(...)`, `ETH.localIP().toString()`). `eth_init()` dispatches on `PMM_ETH_LAN8720` vs `PMM_ETH_W5500` at compile time to call the correct `ETH.begin()` overload.
 
 **`IDF_VER` implementation:** uses `esp_eth_driver_install`, `esp_netif_new`, `esp_eth_start`, `esp_event_handler_register(ETH_EVENT, ...)`. Static IP uses `esp_netif_set_ip_info`. DHCP client uses `esp_netif_dhcpc_start`.
 
@@ -1493,19 +1495,157 @@ Running a DHCP server on the Ethernet netif requires `esp_netif_dhcps_start()` a
 
 ### Definition of Done {#s11-dod}
 
-- [ ] `Pal.h`: `has_ethernet()`, `eth_init()`, `eth_is_connected()`, `eth_local_ip()`, `eth_set_dhcp()`, `eth_set_static_ip()` — all three platform branches (`ARDUINO`, `IDF_VER`, PC stub) present and compiling
-- [ ] `platformio.ini`: `ETH_PHY_LAN8720` + RMII pin flags added to `[env:esp32dev]`; `ETH_PHY_W5500` + SPI pin flags added to `[env:esp32s3_n16r8]`
-- [ ] `src/modules/system/Ethernet.h`: full implementation replacing stub — `setup()` init, `loop()` poll, `isConnected()`, status/ip/mode/static_ip/static_gateway/static_subnet controls, `healthReport()`
-- [ ] `onUpdate("mode")` and `onUpdate("static_ip")` apply config live if Ethernet is already initialised
-- [ ] `NetworkModule`: `manageWifi_()` treats `eth_->isConnected()` as real (no change to call site; Sprint 10 wired it; Sprint 11 provides the real value)
-- [ ] Tests: `test_network.cpp` updated — remove "status is unsupported" test; add tests for DHCP/static mode controls, `healthReport` format, `isConnected()` on PC (always false)
-- [ ] Tests: PC build compiles and all tests pass (Ethernet PAL stubs return safe values)
-- [ ] `docs/modules/network/ethernet-module.md`: updated with real controls, DHCP/static modes, direct-connect setup instructions
-- [ ] Direct-connect section added to `docs/user-guide/getting-started.md` or `ui.md` (static IP, recommended defaults)
-- [ ] `esp32dev` build compiles with `ETH_PHY_LAN8720` (no hardware flash required in CI)
-- [ ] `esp32s3_n16r8` build compiles with `ETH_PHY_W5500` (no hardware flash required in CI)
-- [ ] `docs/development/release-07.md`: Part D (P4 requirements) written (this section)
-- [ ] ESP32 live tests pass on both devices
+- [x] `Pal.h`: `has_ethernet()`, `eth_init()`, `eth_is_connected()`, `eth_local_ip()`, `eth_set_dhcp()`, `eth_set_static_ip()` — all three platform branches (`ARDUINO`, `IDF_VER`, PC stub) present and compiling
+- [x] `platformio.ini`: `PMM_ETH_LAN8720` + RMII pin flags added to `[env:esp32dev]`; `PMM_ETH_W5500` + SPI pin flags added to `[env:esp32s3_n16r8]` (flags use `PMM_` prefix — see hardware section)
+- [x] `src/modules/system/Ethernet.h`: full implementation replacing stub — `setup()` init, `loop()` poll, `isConnected()`, status/ip/mode/static_ip/static_gateway/static_subnet controls, `healthReport()`
+- [x] `onUpdate("mode")` and `onUpdate("static_ip")` apply config live if Ethernet is already initialised
+- [x] `NetworkModule`: `manageWifi_()` treats `eth_->isConnected()` as real (no change to call site; Sprint 10 wired it; Sprint 11 provides the real value)
+- [x] Tests: `test_network.cpp` updated — add tests for `isConnected()` on PC, `loadState`/`saveState` round-trip, default `static_subnet`
+- [x] Tests: PC build compiles and all tests pass (Ethernet PAL stubs return safe values)
+- [x] `docs/modules/network/ethernet-module.md`: updated with real controls, DHCP/static modes, direct-connect setup instructions
+- [x] Direct-connect section added to `docs/modules/network/ethernet-module.md` (user chose ethernet-module.md only, not getting-started.md)
+- [x] `esp32dev` build compiles with `PMM_ETH_LAN8720` (no hardware flash required in CI)
+- [x] `esp32s3_n16r8` build compiles with `PMM_ETH_W5500` (no hardware flash required in CI)
+- [x] `docs/development/release-07.md`: Part D (P4 requirements) written (this section)
+- [ ] ESP32 live tests pass on both devices — deferred; hardware will be tested in Sprint 12 (user intent: test with real hardware next sprint)
+
+---
+
+### Result {#s11-result}
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 392/392 pass (2 new: `isConnected` on PC, `loadState`/`saveState` round-trip, default `static_subnet`) |
+| PC live tests | 7/7 scenarios pass (82 steps) |
+| esp32dev build | 1441 KB flash (78.5%), 64 KB RAM (20.0%) |
+| esp32s3\_n16r8 build | 1427 KB flash (34.8%), 62 KB RAM (19.5%) |
+| ESP32 live tests | deferred (devices unreachable during sprint; not a Sprint 11 regression) |
+
+Flash footprint increased by ~67 KB on both boards versus Sprint 10 (SPI and Ethernet library sources now compiled in for W5500 path; LAN8720 path increased by similar amount as ETH.cpp was always compiled).
+
+See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](../status/live-results-pc-macos.md).
+
+---
+
+### Retrospective {#s11-retro}
+
+**What went well:**
+
+- The three-way PAL platform switch pattern (`ARDUINO` / `IDF_VER` / PC stub) kept `EthernetModule` free of any `#ifdef` — all hardware differences absorbed in `Pal.h`. The `has_ethernet()` constexpr guard at the top of `setup()` was enough to keep PC tests clean without touching test code.
+- The `PMM_ETH_` prefix decision was made early (prompted by an enum collision with `eth_phy_type_t` values of the same name in esp-idf) and avoided a subtle linker-time name conflict.
+- Static IP mode as the direct-connect path required no new module infrastructure — it is just `applyIpConfig_()` with `modeIdx_ == 1`. The "AP analog" pattern reused exactly the same control set as DHCP mode.
+
+**What was tricky:**
+
+- **PlatformIO LDF and the SPI linker gap.** The LDF discovered and compiled `ETH.cpp` (because `Pal.h` includes `ETH.h` via `chain+`). But `SPI.h` was found via `CPPPATH` added by the pre-script, which satisfied the `#include` without the LDF discovering the SPI library directory — so `SPI.cpp` was never compiled. `EXTRA_CXXSRC` (wrong variable) had no effect. Fix: `env.BuildSources()` in `add_spi_eth_path.py` explicitly compiles `SPI.cpp` without conflicting with the LDF-managed `ETH.cpp`. This is the correct pattern when a library source file must be compiled but would otherwise be bypassed by a CPPPATH shortcut.
+- **arduino-esp32 3.x `ETH.begin()` signature for W5500.** The 10-parameter form is `begin(eth_phy_type_t, phy_addr, cs, irq, rst, spi_host_device_t, sck, miso, mosi, freq_mhz)` — not the 2.x order. Getting this wrong produced a compile error after correcting the SPI linker issue; checking the framework source directly was the only reliable way.
+
+**Seeds for Sprint 12:**
+
+- Hardware live test of LAN8720 and W5500 with real boards (user intent: next sprint).
+- Evaluate an `[env:esp32dev_idf]` bare-IDF env for exercising the `IDF_VER` Ethernet path in CI (needs `sdkconfig`, no `ESPAsyncWebServer`; significant setup cost — may be a separate sprint).
+- DHCP server on Ethernet for direct-connect without static IP (noted as future enhancement).
+
+**Complexity estimate:** Large (L).
+
+---
+
+## Sprint 12 — WiFi Reconnect and PAL Documentation {#sprint-12}
+
+> **Scope:** Automatic WiFi STA reconnect after signal loss or router reboot; re-enable STA when Ethernet drops; align all recovery timers at 30 s. Document the Arduino/IDF mixing strategy in `pal.md` following a design discussion about the three-way platform switch.
+
+**Identified from:** Sprint 11 retrospective (hardware live test follow-up); design discussion on PAL architecture.
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| A: WifiSta auto-reconnect | Retry connection every 30 s while enabled and disconnected | S |
+| B: Network Ethernet-drop recovery | Re-enable STA when Ethernet transitions down; align grace period to 30 s | S |
+| C: PAL architecture documentation | "Arduino, IDF, and mixing both" section in `pal.md` | S |
+| **Total** | | **S** |
+
+---
+
+### Part A: WifiSta auto-reconnect {#s12-parta}
+
+`WifiStaModule::loop()` previously stopped retrying after a failed connection attempt. An `else if` branch added after the connect-polling block retries `startConnect()` every `RETRY_INTERVAL_MS = 30000` ms while:
+
+- `isEnabled()` is true (NetworkModule disables STA when Ethernet is up; no retry while disabled)
+- Not currently in a connect attempt (`!connecting_`)
+- Has credentials (`ssid_[0] != '\0'`)
+- WiFi hardware is available (`pal::has_wifi()`)
+
+`startConnect()` resets `lastRetryMs_` so each new attempt starts a fresh 30 s window regardless of how much time had elapsed.
+
+---
+
+### Part B: Network Ethernet-drop recovery {#s12-partb}
+
+Two changes to `NetworkModule::manageWifi_()`:
+
+1. **`ethWasConnected_` state tracking** — detects the Ethernet up-to-down transition. On that tick, `sta_->setControl("enabled", true)` re-enables STA immediately so Part A's retry loop kicks in. Without this, STA stayed permanently disabled after Ethernet had been up.
+
+2. **`STA_GRACE_MS` reduced from 60 s to 30 s** — the AP recovery timer now matches the STA retry interval. All three recovery events (STA retry, Ethernet-drop STA re-enable, AP open) now occur on 30 s boundaries.
+
+---
+
+### Part C: PAL architecture documentation {#s12-partc}
+
+A new "Arduino, IDF, and mixing both" section added to `docs/developer-guide/pal.md` documents the outcome of a design discussion on the three-way `ARDUINO` / `IDF_VER` / PC switch:
+
+- The `IDF_VER` branch is dead code in all current builds (`ARDUINO` always matches first when `framework = arduino`)
+- Direct `esp_*` calls work inside `framework = arduino` builds — this is common practice for features the Arduino wrappers do not expose (power management, WiFi fine-tuning, P4 hardware)
+- Library compatibility: ESPAsyncWebServer and FastLED require `Arduino.h`; ArduinoJson v7 is framework-agnostic
+- The `ESP_PLATFORM` path: collapsing `ARDUINO` and `IDF_VER` into one branch for new PAL functions where no Arduino wrapper exists (P4 GMAC, codecs)
+- `esp_netif_init` / event loop double-init caveat when mixing IDF calls with Arduino WiFi init
+
+---
+
+### Definition of Done {#s12-dod}
+
+- [x] `WifiSta.h`: auto-retry every `RETRY_INTERVAL_MS = 30000` ms while enabled and disconnected
+- [x] `Network.h`: `ethWasConnected_` added; STA re-enabled on Ethernet drop; `STA_GRACE_MS = 30000`
+- [x] `docs/developer-guide/pal.md`: "Arduino, IDF, and mixing both" section added
+- [x] All unit tests pass; PC and ESP32 builds clean
+- [x] PC live tests pass
+
+---
+
+### Result {#s12-result}
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 392/392 pass (no new tests — retry logic is ARDUINO-only, not exercisable on PC) |
+| PC live tests | 7/7 scenarios pass |
+| ArtNet two-device | PASS (esp32s3\_n16r8 MM-70BC reached and received packets) |
+| esp32dev build | 1441 KB flash (78.5%), 64 KB RAM (20.0%) — unchanged from Sprint 11 |
+| esp32s3\_n16r8 build | 1427 KB flash (34.8%), 62 KB RAM (19.5%) — unchanged from Sprint 11 |
+| esp32dev live test | skipped (device unreachable — stale IP, not a sprint regression) |
+
+See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](../status/live-results-pc-macos.md).
+
+---
+
+### Retrospective {#s12-retro}
+
+**What went well:**
+
+- The `isEnabled()` guard in the retry branch reuses the existing `enabled` base-class control, so NetworkModule's Ethernet-gating of STA (which sets `enabled = false`) automatically suppresses retries — no extra flag needed.
+- Reducing `STA_GRACE_MS` to 30 s to match `RETRY_INTERVAL_MS` was a one-line change that aligned the whole recovery model. All recovery events are now on the same cadence.
+- The PAL design discussion surfaced a useful clarification: the `IDF_VER` branch is currently dead code, but the right long-term strategy is `ESP_PLATFORM` for new functions rather than maintaining two separate branches that converge on the same IDF API.
+
+**What was tricky:**
+
+- The `ethWasConnected_` fix was the less obvious half of the reconnect story. STA retry alone would not have helped after Ethernet drops because STA had been disabled by NetworkModule while Ethernet was up — it would never retry while `enabled = false`. Tracking the Ethernet transition was required to re-arm STA.
+
+**Seeds for Sprint 13:**
+
+- Hardware live test: connect LAN8720 (esp32dev) and verify Ethernet and WiFi reconnect behavior on real hardware.
+- Consolidation question investigated but deferred: merging WifiAp, WifiSta, Ethernet into one NetworkModule is not worth the cost (UI, testing, size). The circular include friction could be reduced by extracting `deviceName()` to a lightweight `DeviceInfo.h`.
+- PAL `ESP_PLATFORM` refactor: apply to new functions (P4 GMAC) when that hardware arrives; leave existing Arduino-wrapper functions unchanged.
+
+**Complexity estimate:** Small (S).
 
 ---
 

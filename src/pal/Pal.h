@@ -37,6 +37,10 @@
   #include <WiFi.h>
   #include <WiFiClientSecure.h>
   #include <WiFiUdp.h>
+  // ETH.h must also be included before namespace pal opens (same reason as WiFiUdp.h).
+  #if defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500)
+    #include <ETH.h>
+  #endif
 #elif defined(IDF_VER)
   #include <driver/gpio.h>
   #include <esp_chip_info.h>
@@ -49,6 +53,20 @@
   #include <freertos/FreeRTOS.h>
   #include <freertos/semphr.h>
   #include <freertos/task.h>
+  // Ethernet headers for bare-IDF builds — only compiled when a PHY type is selected.
+  #if defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500)
+    #include <esp_eth.h>
+    #include <esp_event.h>
+    #include <esp_netif.h>
+    #if defined(PMM_ETH_LAN8720)
+      #include <esp_eth_mac_esp.h>
+      #include <esp_eth_phy.h>
+    #endif
+    #if defined(PMM_ETH_W5500)
+      #include <driver/spi_master.h>
+      #include <esp_eth_mac_spi.h>
+    #endif
+  #endif
 #else
   #include <chrono>
   #include <filesystem>
@@ -1021,6 +1039,190 @@ inline float wifi_tx_power_dbm() {
   return static_cast<int>(WiFi.getTxPower()) / 4.0f;
 #else
   return 0.0f;
+#endif
+}
+
+// --- Ethernet ----------------------------------------------------------------
+// has_ethernet: compile-time constant; true when a PHY type is selected.
+//   Modules call this instead of #ifdefs so module code stays platform-clean.
+// eth_init:         initialise hardware; returns false if unsupported or failed.
+// eth_is_connected: true when link is up and an IP has been assigned.
+// eth_local_ip:     write current IP as a string into buf.
+// eth_set_dhcp:     switch to DHCP client mode (default after eth_init).
+// eth_set_static_ip: apply a fixed IP immediately; null gateway uses IP/.1 default.
+//
+// Pin assignments are supplied via build flags defined in platformio.ini:
+//   LAN8720 (RMII): ETH_RMII_PHY_ADDR, ETH_RMII_MDC, ETH_RMII_MDIO, ETH_CLK_MODE
+//   W5500   (SPI):  ETH_SPI_HOST, ETH_SPI_FREQ, ETH_SPI_MOSI, ETH_SPI_MISO,
+//                   ETH_SPI_SCK, ETH_SPI_CS, ETH_SPI_IRQ
+
+inline constexpr bool has_ethernet() {
+#if defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500)
+  return true;
+#else
+  return false;
+#endif
+}
+
+// IDF_VER path: event-driven state tracked in function-level statics.
+// Placed inside namespace pal so it does not leak to global scope.
+#if defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+namespace _eth {
+inline esp_eth_handle_t& handle() {
+  static esp_eth_handle_t h = nullptr;
+  return h;
+}
+inline esp_netif_t*& netif() {
+  static esp_netif_t* n = nullptr;
+  return n;
+}
+inline bool& connected() {
+  static bool c = false;
+  return c;
+}
+inline char* ip_buf() {
+  static char s[16] = {};
+  return s;
+}
+// Registered with ETH_EVENT and IP_EVENT to track link and IP state.
+// cppcheck-suppress unusedPrivateFunction
+inline void event_handler(void*, esp_event_base_t base, int32_t id, void* data) {
+  if (base == ETH_EVENT && id == ETHERNET_EVENT_DISCONNECTED) {
+    connected() = false;
+    ip_buf()[0] = '\0';
+  } else if (base == IP_EVENT && id == IP_EVENT_ETH_GOT_IP) {
+    auto* e = static_cast<ip_event_got_ip_t*>(data);
+    connected() = true;
+    snprintf(ip_buf(), 16, IPSTR, IP2STR(&e->ip_info.ip));
+  }
+}
+}  // namespace _eth
+#endif  // IDF_VER Ethernet helpers
+
+inline bool eth_init() {
+#if defined(ARDUINO) && defined(PMM_ETH_LAN8720)
+  // RMII LAN8720: ETH.begin(phyType, phyAddr, mdc, mdio, power, clkMode).
+  // ETH_CLK_MODE is defined in platformio.ini (e.g. ETH_CLOCK_GPIO0_IN).
+  // Adjust ETH_RMII_PHY_ADDR and clock mode for your specific board.
+  return ETH.begin(ETH_PHY_LAN8720, ETH_RMII_PHY_ADDR, ETH_RMII_MDC, ETH_RMII_MDIO, -1, (eth_clock_mode_t)ETH_CLK_MODE);
+#elif defined(ARDUINO) && defined(PMM_ETH_W5500)
+  // SPI W5500: begin(type, phyAddr, cs, irq, rst, spiHost, sck, miso, mosi, freqMhz).
+  // Adjust pins and SPI host for your specific board layout.
+  return ETH.begin(ETH_PHY_W5500, 1, ETH_SPI_CS, ETH_SPI_IRQ, -1, (spi_host_device_t)ETH_SPI_HOST, ETH_SPI_SCK, ETH_SPI_MISO, ETH_SPI_MOSI, (uint8_t)(ETH_SPI_FREQ / 1000000));
+#elif defined(IDF_VER) && defined(PMM_ETH_LAN8720)
+  // Bare IDF 5.x RMII path.
+  esp_netif_config_t ncfg = ESP_NETIF_DEFAULT_ETH();
+  _eth::netif() = esp_netif_new(&ncfg);
+  eth_mac_config_t mac_cfg = ETH_MAC_DEFAULT_CONFIG();
+  eth_esp32_emac_config_t emac_cfg = ETH_ESP32_EMAC_DEFAULT_CONFIG();
+  emac_cfg.smi_mdc_gpio_num = ETH_RMII_MDC;
+  emac_cfg.smi_mdio_gpio_num = ETH_RMII_MDIO;
+  esp_eth_mac_t* mac = esp_eth_mac_new_esp32(&emac_cfg, &mac_cfg);
+  eth_phy_config_t phy_cfg = ETH_PHY_DEFAULT_CONFIG();
+  phy_cfg.phy_addr = ETH_RMII_PHY_ADDR;
+  esp_eth_phy_t* phy = esp_eth_phy_new_lan87xx(&phy_cfg);
+  esp_eth_config_t eth_cfg = ETH_DEFAULT_CONFIG(mac, phy);
+  if (esp_eth_driver_install(&eth_cfg, &_eth::handle()) != ESP_OK) return false;
+  esp_netif_attach(_eth::netif(), esp_eth_new_netif_glue(_eth::handle()));
+  esp_event_handler_register(ETH_EVENT, ESP_EVENT_ANY_ID, _eth::event_handler, nullptr);
+  esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, _eth::event_handler, nullptr);
+  return esp_eth_start(_eth::handle()) == ESP_OK;
+#elif defined(IDF_VER) && defined(PMM_ETH_W5500)
+  // Bare IDF 5.x SPI W5500 path.
+  esp_netif_config_t ncfg = ESP_NETIF_DEFAULT_ETH();
+  _eth::netif() = esp_netif_new(&ncfg);
+  spi_bus_config_t buscfg = {};
+  buscfg.mosi_io_num = ETH_SPI_MOSI;
+  buscfg.miso_io_num = ETH_SPI_MISO;
+  buscfg.sclk_io_num = ETH_SPI_SCK;
+  buscfg.quadwp_io_num = -1;
+  buscfg.quadhd_io_num = -1;
+  spi_bus_initialize((spi_host_device_t)ETH_SPI_HOST, &buscfg, SPI_DMA_CH_AUTO);
+  spi_device_interface_config_t devcfg = {};
+  devcfg.mode = 0;
+  devcfg.clock_speed_hz = ETH_SPI_FREQ;
+  devcfg.input_delay_ns = 20;
+  devcfg.spics_io_num = ETH_SPI_CS;
+  devcfg.queue_size = 20;
+  spi_device_handle_t spi_hdl;
+  spi_bus_add_device((spi_host_device_t)ETH_SPI_HOST, &devcfg, &spi_hdl);
+  eth_w5500_config_t w5500_cfg = ETH_W5500_DEFAULT_CONFIG(spi_hdl);
+  w5500_cfg.int_gpio_num = ETH_SPI_IRQ;
+  eth_mac_config_t mac_cfg = ETH_MAC_DEFAULT_CONFIG();
+  eth_phy_config_t phy_cfg = ETH_PHY_DEFAULT_CONFIG();
+  phy_cfg.reset_gpio_num = -1;
+  esp_eth_mac_t* mac = esp_eth_mac_new_w5500(&w5500_cfg, &mac_cfg);
+  esp_eth_phy_t* phy = esp_eth_phy_new_w5500(&phy_cfg);
+  esp_eth_config_t eth_cfg = ETH_DEFAULT_CONFIG(mac, phy);
+  if (esp_eth_driver_install(&eth_cfg, &_eth::handle()) != ESP_OK) return false;
+  esp_netif_attach(_eth::netif(), esp_eth_new_netif_glue(_eth::handle()));
+  esp_event_handler_register(ETH_EVENT, ESP_EVENT_ANY_ID, _eth::event_handler, nullptr);
+  esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, _eth::event_handler, nullptr);
+  return esp_eth_start(_eth::handle()) == ESP_OK;
+#else
+  return false;
+#endif
+}
+
+inline bool eth_is_connected() {
+#if defined(ARDUINO) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  return ETH.linkUp() && ETH.hasIP();
+#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  return _eth::connected();
+#else
+  return false;
+#endif
+}
+
+inline void eth_local_ip(char* buf, size_t len) {
+#if defined(ARDUINO) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  strncpy(buf, ETH.localIP().toString().c_str(), len - 1);
+  buf[len - 1] = '\0';
+#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  strncpy(buf, _eth::ip_buf(), len - 1);
+  buf[len - 1] = '\0';
+#else
+  if (len > 0) buf[0] = '\0';
+#endif
+}
+
+inline void eth_set_dhcp() {
+#if defined(ARDUINO) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  // Passing zero-IPAddresses re-enables DHCP in arduino-esp32.
+  ETH.config(IPAddress(), IPAddress(), IPAddress());
+#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  if (_eth::netif()) esp_netif_dhcpc_start(_eth::netif());
+#endif
+}
+
+inline void eth_set_static_ip(const char* ip, const char* gateway, const char* subnet) {
+#if defined(ARDUINO) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  IPAddress a, g, s;
+  a.fromString(ip);
+  if (gateway && gateway[0]) {
+    g.fromString(gateway);
+  } else {
+    g = a;
+    g[3] = 1;  // default gateway: same subnet, host .1
+  }
+  s.fromString((subnet && subnet[0]) ? subnet : "255.255.255.0");
+  ETH.config(a, g, s);
+#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
+  if (!_eth::netif()) return;
+  esp_netif_dhcpc_stop(_eth::netif());
+  esp_netif_ip_info_t info = {};
+  esp_netif_str_to_ip4(ip, &info.ip);
+  if (gateway && gateway[0]) {
+    esp_netif_str_to_ip4(gateway, &info.gw);
+  } else {
+    info.gw = info.ip;  // no router; device is the endpoint
+  }
+  esp_netif_str_to_ip4((subnet && subnet[0]) ? subnet : "255.255.255.0", &info.netmask);
+  esp_netif_set_ip_info(_eth::netif(), &info);
+#else
+  (void)ip;
+  (void)gateway;
+  (void)subnet;
 #endif
 }
 

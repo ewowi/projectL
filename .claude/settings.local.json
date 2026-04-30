@@ -87,7 +87,12 @@
       "Bash(pkill -f \"deploy/build/pc/projectMM\")",
       "Bash(rm -f deploy/build/pc/state/*.json)",
       "Bash(pkill -f \"projectMM\")",
-      "Bash(rm -f /Users/ewoud/Developer/GitHub/ewowi/projectMM/deploy/build/pc/macos/state/*.json)"
+      "Bash(rm -f /Users/ewoud/Developer/GitHub/ewowi/projectMM/deploy/build/pc/macos/state/*.json)",
+      "Read(//Users/ewoud/.platformio/packages/framework-arduinoespressif32/libraries/Ethernet/src/**)",
+      "Read(//Users/ewoud/.platformio/packages/framework-arduinoespressif32/libraries/**)",
+      "Read(//Users/ewoud/.platformio/packages/framework-arduinoespressif32/**)",
+      "Bash(find .pio/build/esp32s3_n16r8/lib* -maxdepth 1 -type d)",
+      "Bash(find .pio/build/esp32dev/lib* -maxdepth 1 -type d)"
     ],
     "additionalDirectories": [
       "/private/tmp",

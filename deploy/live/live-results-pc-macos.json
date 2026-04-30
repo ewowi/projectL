@@ -1,6 +1,6 @@
 {
   "host": "http://localhost:80",
-  "timestamp": "2026-04-30T18:12:18",
+  "timestamp": "2026-04-30T21:56:00",
   "device": {
     "host": "http://localhost:80",
     "ip": "localhost",
@@ -10,8 +10,8 @@
     "build_time": "16:10:39",
     "platform_version": "PC (PC)",
     "chip_model": "",
-    "heap_free_kb": 44830.4,
-    "fps": 85638
+    "heap_free_kb": 53058.3,
+    "fps": 37329
   },
   "results": [
     {

@@ -14,6 +14,10 @@
 //     (WifiAp.h and WifiSta.h both include this header).
 //   - eth_ is stored as EthernetModule* to call isConnected().
 //
+// Sprint 12: reconnect logic.
+//   - When Ethernet drops, STA is re-enabled so it can reconnect automatically.
+//   - WifiSta retries the connection every 30 s while enabled and disconnected.
+//
 // Parent-child lifecycle: Network is the parent; its children are set up
 // after this module's own setup() via the StatefulModuleBase::runSetup() dispatch.
 
@@ -91,9 +95,10 @@ class NetworkModule : public StatefulModule<NetworkModule> {
   uint32_t lastCheckMs_ = 0;
   uint32_t staLostMs_ = 0;  // non-zero while grace countdown is running
   bool staWasConnected_ = false;
+  bool ethWasConnected_ = false;
 
   static constexpr uint32_t CHECK_INTERVAL_MS = 10000;
-  static constexpr uint32_t STA_GRACE_MS = 60000;
+  static constexpr uint32_t STA_GRACE_MS = 30000;
 
   // cppcheck-suppress unusedPrivateFunction
   void manageWifi_(uint32_t now) {
@@ -105,24 +110,32 @@ class NetworkModule : public StatefulModule<NetworkModule> {
       staLostMs_ = 0;
       if (ap_) ap_->setControl("enabled", false);
       if (sta_) sta_->setControl("enabled", false);
-    } else if (staConn) {
-      // STA healthy: disable AP, clear any pending grace timer.
-      staLostMs_ = 0;
-      if (ap_) ap_->setControl("enabled", false);
     } else {
-      // No connectivity.
-      if (staWasConnected_ && staLostMs_ == 0) {
-        // STA just dropped — start grace countdown.
-        staLostMs_ = now;
+      // Ethernet just dropped: re-enable STA so it can reconnect on its own.
+      if (ethWasConnected_) {
+        if (sta_) sta_->setControl("enabled", true);
       }
-      if (staLostMs_ != 0 && (now - staLostMs_) >= STA_GRACE_MS) {
-        // Grace period expired — open the recovery AP.
-        if (ap_) ap_->setControl("enabled", true);
+
+      if (staConn) {
+        // STA healthy: disable AP, clear any pending grace timer.
         staLostMs_ = 0;
+        if (ap_) ap_->setControl("enabled", false);
+      } else {
+        // No connectivity.
+        if (staWasConnected_ && staLostMs_ == 0) {
+          // STA just dropped — start grace countdown.
+          staLostMs_ = now;
+        }
+        if (staLostMs_ != 0 && (now - staLostMs_) >= STA_GRACE_MS) {
+          // Grace period expired — open the recovery AP.
+          if (ap_) ap_->setControl("enabled", true);
+          staLostMs_ = 0;
+        }
+        // Within grace period: do nothing, wait for STA to recover.
       }
-      // Within grace period: do nothing, wait for STA to recover.
     }
 
     staWasConnected_ = staConn;
+    ethWasConnected_ = ethConn;
   }
 };

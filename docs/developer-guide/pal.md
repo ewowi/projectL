@@ -139,6 +139,81 @@ Used by `DeviceDiscoveryModule` and (upcoming) Art-Net. The handle returned by `
 
 ---
 
+## Arduino, IDF, and mixing both
+
+### The IDF_VER branch is currently dead code
+
+When building with `framework = arduino`, both `ARDUINO` and `IDF_VER` are defined — the Arduino ESP32 framework sits on top of ESP-IDF and exposes `IDF_VER` as the underlying IDF version string. Because `#ifdef ARDUINO` is checked first, the `#elif defined(IDF_VER)` branch is never compiled in any current build. It exists as a forward-looking path for a hypothetical future build that uses `framework = espidf` without the Arduino layer.
+
+### You can call IDF directly inside an Arduino build
+
+`framework = arduino` does not prevent direct `esp_*` calls. All ESP-IDF headers are available alongside Arduino headers, and mixing them in the same `.cpp` file is common practice:
+
+```cpp
+#include <WiFi.h>         // Arduino wrapper — convenient
+#include <esp_wifi.h>     // IDF directly — exposes what the wrapper doesn't
+
+esp_wifi_set_ps(WIFI_PS_NONE);          // power save: no Arduino equivalent
+esp_pm_configure(&pm_config);           // dynamic CPU freq scaling
+esp_task_wdt_reset();                   // task watchdog
+```
+
+This is the correct pattern when Arduino wrappers cover a feature well, bypass them when they do not.
+
+### When Arduino wrappers are better
+
+For features where Arduino has a mature, well-tested wrapper, use the wrapper in Pal.h. `ETH.begin(...)` is one line; the bare IDF equivalent (create MAC config, PHY config, install driver, create netif, register event handlers, start) is about 30 lines. `WiFi.begin()` handles event loop creation, netif init, and reconnect logic transparently.
+
+### When direct IDF calls are necessary
+
+Arduino wrappers do not expose everything. Examples where direct IDF calls are the only path:
+
+- WiFi power save mode (`esp_wifi_set_ps`)
+- Dynamic CPU frequency scaling (`esp_pm_configure`)
+- Task watchdog tuning (`esp_task_wdt_*`)
+- Partition table access (`esp_partition_*`)
+- High-resolution timers (`esp_timer_create`)
+- NimBLE Bluetooth (the Arduino BT wrapper is a thin facade; most production code uses NimBLE IDF APIs directly)
+
+For **ESP32-P4** this matters significantly. Arduino core support for P4 is partial and some features may never get wrappers. Hardware that will likely require direct IDF calls on P4:
+
+- GMAC on-chip Ethernet
+- SDIO WiFi coprocessor (ESP32-C6) initialisation
+- Hardware JPEG codec and H.264 encoder/decoder
+- MIPI DSI/CSI camera and display
+
+When adding P4 Ethernet support to Pal.h, there will be no `ETH.h` equivalent — direct IDF calls are the only option.
+
+### Library compatibility with bare IDF
+
+If `framework = espidf` were ever used (no Arduino layer), library compatibility varies:
+
+| Library | Works without Arduino? | Reason |
+|---------|----------------------|--------|
+| ESPAsyncWebServer | No | Hard dependency on `Arduino.h` types (`String`, `Print`, `Stream`) and AsyncTCP which wraps Arduino's network stack |
+| FastLED | No | Uses Arduino primitives throughout |
+| ArduinoJson v7 | Yes | Explicitly designed to be Arduino-optional; requires only C++17 and the standard library |
+
+Replacing ESPAsyncWebServer with the IDF-native `esp_http_server` would be the main blocker for dropping `framework = arduino` entirely.
+
+### The ESP_PLATFORM path forward
+
+`ESP_PLATFORM` is defined for all ESP32 builds regardless of framework (Arduino or bare IDF). A future refactor could collapse the `ARDUINO` and `IDF_VER` branches into one:
+
+```cpp
+#ifdef ESP_PLATFORM   // true for both arduino + bare-idf
+    // direct IDF calls throughout
+#else
+    // PC stubs
+#endif
+```
+
+This would eliminate the dead `IDF_VER` branch and mean the same Pal.h code covers P4 GMAC and other features that have no Arduino wrapper. It is not done yet because the current Arduino wrappers are simpler for functions they cover well (WiFi, basic ETH). The refactor makes sense incrementally: use `ESP_PLATFORM` for new functions where no Arduino wrapper exists (P4 Ethernet, power management), and leave existing Arduino-wrapper functions as-is.
+
+One caveat when mixing: Arduino's `WiFi.h` calls `esp_netif_init()` and `esp_event_loop_create_default()` before `setup()` runs. Any Pal.h IDF code that also needs the netif or event loop must not call these again — they are not idempotent. The safe pattern is to skip those init calls in Pal.h and rely on Arduino having run them first.
+
+---
+
 ## IDF migration path
 
 Most `#elif defined(IDF_VER)` branches call the same underlying ESP-IDF API that Arduino wraps. The only functions that still return `0` on IDF and need follow-up work are:
