@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#live-test-results-2026-04-30-1137" class="md-skip">
+        <a href="#live-test-results" class="md-skip">
           Skip to content
         </a>
       
@@ -2367,30 +2367,24 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#failures" class="md-nav__link">
+  <a href="#summary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Failures
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Failures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pc-macos" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC (macos)
+        Summary
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenarios
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3543,30 +3537,24 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#failures" class="md-nav__link">
+  <a href="#summary" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Failures
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Failures">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#pc-macos" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        PC (macos)
+        Summary
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#scenarios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scenarios
+      
+    </span>
+  </a>
   
 </li>
       
@@ -3590,15 +3578,18 @@
   
 
 
-<h1 id="live-test-results-2026-04-30-1137">Live Test Results — 2026-04-30 11:37<a class="headerlink" href="#live-test-results-2026-04-30-1137" title="Permanent link">&para;</a></h1>
-<p>❌ <strong>14/15 tests pass on all devices</strong></p>
+<h1 id="live-test-results">Live Test Results<a class="headerlink" href="#live-test-results" title="Permanent link">&para;</a></h1>
+<p><strong>15 tests | 15 passed | 0 failed</strong> — <em>2026-04-30 18:12</em></p>
+<p>Platform: PC (PC) (http://localhost:80) — version 1.6.0</p>
+<h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Test</th>
 <th>Description</th>
 <th>Level</th>
-<th>PC (macos)</th>
+<th>Result</th>
+<th>Checks</th>
 </tr>
 </thead>
 <tbody>
@@ -3606,100 +3597,246 @@
 <td>test0</td>
 <td>Verify infrastructure modules (network, system status) are present; add any that are missing.</td>
 <td><code>format</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>4/4</td>
 </tr>
 <tr>
 <td>test1</td>
 <td>Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.</td>
 <td><code>integration</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>18/18</td>
 </tr>
 <tr>
 <td>test2</td>
 <td>Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.</td>
 <td><code>integration</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>8/8</td>
 </tr>
 <tr>
 <td>test3</td>
 <td>Change GridLayout depth then width and verify the pipeline resizes without crashing.</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>10/10</td>
 </tr>
 <tr>
 <td>test4</td>
 <td>Verify DeviceDiscoveryModule is running and has discovered at least one peer.</td>
 <td><code>integration</code></td>
-<td>❌</td>
+<td>✅ PASS</td>
+<td>3/3</td>
 </tr>
 <tr>
 <td>test5</td>
 <td>Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx &gt; 0.</td>
 <td><code>integration</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>12/12</td>
 </tr>
 <tr>
 <td>test6</td>
 <td>GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).</td>
 <td><code>smoke</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>4/4</td>
 </tr>
 <tr>
 <td>test7</td>
 <td>Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick &gt; 0.</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>23/23</td>
 </tr>
 <tr>
 <td>scenario_base_pipeline_32x32</td>
 <td>Scenario replay: base-pipeline-32x32</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>11/11</td>
 </tr>
 <tr>
 <td>scenario_base_pipeline_64x64</td>
 <td>Scenario replay: base-pipeline-64x64</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>13/13</td>
 </tr>
 <tr>
 <td>scenario_base_pipeline_speed</td>
 <td>Scenario replay: base-pipeline-speed</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>12/12</td>
 </tr>
 <tr>
 <td>scenario_base_pipeline</td>
 <td>Scenario replay: base-pipeline</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>11/11</td>
 </tr>
 <tr>
 <td>scenario_four_layers</td>
 <td>Scenario replay: four-layers</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>15/15</td>
 </tr>
 <tr>
 <td>scenario_two_layers</td>
 <td>Scenario replay: two-layers</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>11/11</td>
 </tr>
 <tr>
 <td>scenario_xmas_tree_3d</td>
 <td>Scenario replay: xmas-tree-3d</td>
 <td><code>behavioral</code></td>
-<td>✅</td>
+<td>✅ PASS</td>
+<td>9/9</td>
 </tr>
 </tbody>
 </table>
-<h2 id="failures">Failures<a class="headerlink" href="#failures" title="Permanent link">&para;</a></h2>
-<h3 id="pc-macos">PC (macos)<a class="headerlink" href="#pc-macos" title="Permanent link">&para;</a></h3>
-<ul>
-<li>❌ <strong>test4</strong>: Verify DeviceDiscoveryModule is running and has discovered at least one peer.</li>
-<li>at least 1 peer discovered (devices=0) — devices=0 — expected ≥1 (both PC and ESP32 must be running)</li>
-</ul>
+<h2 id="scenarios">Scenarios<a class="headerlink" href="#scenarios" title="Permanent link">&para;</a></h2>
+<p>Scenarios are replayed via REST against a live server. Steps marked <code>measure</code> wait 1+ s for the scheduler window and collect fps and heap from the API.</p>
+<blockquote>
+<p>On PC, fps and heap show as <code>n/a</code> (sub-µs per tick, below float precision; <code>pal::free_heap_kb()</code> returns 0). Meaningful numbers come from ESP32 runs.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Step</th>
+<th>fps</th>
+<th>heap free (KB)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base-pipeline-32x32</td>
+<td>add-ripples</td>
+<td>158554</td>
+<td>44924</td>
+</tr>
+<tr>
+<td>base-pipeline-32x32</td>
+<td>resize-32h</td>
+<td>149813</td>
+<td>44907</td>
+</tr>
+<tr>
+<td>base-pipeline-64x64</td>
+<td>add-ripples</td>
+<td>170707</td>
+<td>44923</td>
+</tr>
+<tr>
+<td>base-pipeline-64x64</td>
+<td>resize-32h</td>
+<td>158253</td>
+<td>44907</td>
+</tr>
+<tr>
+<td>base-pipeline-64x64</td>
+<td>resize-64h</td>
+<td>36666</td>
+<td>44823</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>add-ripples</td>
+<td>138236</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>speed-slow</td>
+<td>128717</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>speed-default</td>
+<td>139373</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>base-pipeline-speed</td>
+<td>speed-fast</td>
+<td>135575</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>add-status</td>
+<td>1455604</td>
+<td>44925</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>add-driver</td>
+<td>619195</td>
+<td>44921</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>add-ripples</td>
+<td>139899</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>base-pipeline</td>
+<td>set-speed</td>
+<td>137552</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-ripples</td>
+<td>138715</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-lines</td>
+<td>127828</td>
+<td>44905</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-gameoflife</td>
+<td>99671</td>
+<td>44897</td>
+</tr>
+<tr>
+<td>four-layers</td>
+<td>add-noise</td>
+<td>83794</td>
+<td>44889</td>
+</tr>
+<tr>
+<td>two-layers</td>
+<td>add-ripples</td>
+<td>134862</td>
+<td>44913</td>
+</tr>
+<tr>
+<td>two-layers</td>
+<td>add-lines</td>
+<td>124517</td>
+<td>44905</td>
+</tr>
+<tr>
+<td>xmas-tree-3d</td>
+<td>add-ripples</td>
+<td>85638</td>
+<td>44830</td>
+</tr>
+</tbody>
+</table>
 
 
 

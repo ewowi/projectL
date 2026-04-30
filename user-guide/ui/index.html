@@ -740,6 +740,56 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#boot-module-creation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boot module creation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Boot module creation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#network-group-always-created-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Network group (always created once)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#default-pipeline-created-on-first-boot-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Default pipeline (created on first boot only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dynamic-wifi-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamic WiFi management
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3815,6 +3865,56 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#boot-module-creation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Boot module creation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Boot module creation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#network-group-always-created-once" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Network group (always created once)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#default-pipeline-created-on-first-boot-only" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Default pipeline (created on first boot only)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#dynamic-wifi-management" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dynamic WiFi management
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3950,6 +4050,126 @@
 <li>When the tab becomes visible again (or is restored from the browser's back-forward cache on Safari), the connection resumes immediately without a reconnect.</li>
 <li>If the connection drops (network error or server restart), the frontend reconnects with exponential backoff starting at 500 ms.</li>
 </ul>
+<hr />
+<h2 id="boot-module-creation">Boot module creation<a class="headerlink" href="#boot-module-creation" title="Permanent link">&para;</a></h2>
+<p>On every boot the firmware checks the saved module list and creates missing groups if needed.</p>
+<h3 id="network-group-always-created-once">Network group (always created once)<a class="headerlink" href="#network-group-always-created-once" title="Permanent link">&para;</a></h3>
+<p>On first boot, four network modules are created automatically:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>type</th>
+<th>role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>network1</td>
+<td>NetworkModule</td>
+<td>parent; holds device name and MAC</td>
+</tr>
+<tr>
+<td>sta1</td>
+<td>WifiStaModule</td>
+<td>WiFi client (STA); connects to your router</td>
+</tr>
+<tr>
+<td>ap1</td>
+<td>WifiApModule</td>
+<td>WiFi access point (AP); open hotspot for initial config</td>
+</tr>
+<tr>
+<td>eth1</td>
+<td>EthernetModule</td>
+<td>wired Ethernet (stub until Sprint 11)</td>
+</tr>
+</tbody>
+</table>
+<p>Once created, these modules are <strong>not recreated</strong> if deleted. Deleting the NetworkModule (parent) removes the whole group. To get the group back, reboot with no saved state.</p>
+<h3 id="default-pipeline-created-on-first-boot-only">Default pipeline (created on first boot only)<a class="headerlink" href="#default-pipeline-created-on-first-boot-only" title="Permanent link">&para;</a></h3>
+<p>If no non-network top-level modules exist, the full default set is created atomically:</p>
+<table>
+<thead>
+<tr>
+<th>id</th>
+<th>type</th>
+<th>parent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sysinfo1</td>
+<td>SystemStatusModule</td>
+<td>—</td>
+</tr>
+<tr>
+<td>firmware1</td>
+<td>FirmwareUpdateModule</td>
+<td>—</td>
+</tr>
+<tr>
+<td>discovery1</td>
+<td>DeviceDiscoveryModule</td>
+<td>—</td>
+</tr>
+<tr>
+<td>driver1</td>
+<td>DriverLayer</td>
+<td>—</td>
+</tr>
+<tr>
+<td>grid1</td>
+<td>GridLayout</td>
+<td>driver1</td>
+</tr>
+<tr>
+<td>effects1</td>
+<td>EffectsLayer</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ripples1</td>
+<td>RipplesEffectModule</td>
+<td>effects1</td>
+</tr>
+<tr>
+<td>preview1</td>
+<td>PreviewModule</td>
+<td>driver1</td>
+</tr>
+</tbody>
+</table>
+<p>If <strong>any</strong> non-network top-level module already exists when the device boots, none of these are added. This is intentional: it means you can safely delete any default module and it will not come back.</p>
+<h3 id="dynamic-wifi-management">Dynamic WiFi management<a class="headerlink" href="#dynamic-wifi-management" title="Permanent link">&para;</a></h3>
+<p><code>NetworkModule</code> checks connectivity every 10 seconds and adjusts the AP automatically:</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ethernet connected</td>
+<td>disable AP and STA (wired connection is sufficient)</td>
+</tr>
+<tr>
+<td>STA connected to router</td>
+<td>disable AP (no longer needed for access)</td>
+</tr>
+<tr>
+<td>STA was connected but dropped</td>
+<td>wait 60 seconds before re-enabling AP (handles brief hiccups)</td>
+</tr>
+<tr>
+<td>No connectivity (or 60 s grace expired)</td>
+<td>enable AP so you can reconnect via the hotspot</td>
+</tr>
+</tbody>
+</table>
+<p>You can override this at any time by toggling the <code>enabled</code> control on <code>ap1</code> or <code>sta1</code> in the UI. The automatic management will resume on the next 10-second tick.</p>
 
 
 
