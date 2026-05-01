@@ -20,56 +20,8 @@ projectMM hello [PC]
 [MemBoot] server.begin                     +0.0KB = 16249.0KB (frag=0%, largest=16249.0KB)
 [HttpServer] listening on http://0.0.0.0:80
 [MemBoot] --------------------------------------------------
-[MemBoot] consumed: -4036.2KB  free now: 16239.9KB
+[MemBoot] consumed: -4036.0KB  free now: 16239.7KB
 [MemBoot] PSRAM: not present
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
-[NET] DeviceDiscovery: devices=1 port=23452
-[NET] Network: device=MM-0000 mac=00:00:00:00:00:00
-HEALTH module=SystemStatus fps=228299.5 heap_free_kb=53070.8 max_alloc_kb=53070.8 frag_pct=0 uptime_s=13470 temp=0.0
-HEALTH module=DeviceDiscovery devices=1 port=23452
-HEALTH module=Network device=MM-0000 mac=00:00:00:00:00:00
-HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
-HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=DriverLayer phys_kb=0 psram=0 sources=1 19x10x19
-HEALTH module=XmasTreeLayout height=10 strings=4 ledsPerString=50 total=200
-HEALTH module=PreviewModule tick=1 19x10x19 valid=1 checksum=13401
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=135525
-TIMING SystemStatus=0.00ms DeviceDiscovery=0.00ms Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.01ms [idle]=0.00ms fps=81245
-[MemLive] periodic = 16226.4KB (frag=0%, largest=16226.4KB)
-HEALTH module=SystemStatus fps=72722.1 heap_free_kb=16226.4 max_alloc_kb=16226.4 frag_pct=0 uptime_s=9 temp=0.0
-HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
-HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=XmasTreeLayout height=10 strings=4 ledsPerString=50 total=200
-HEALTH module=PreviewModule tick=735140 19x10x19 valid=1 checksum=34038
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=140840
-HEALTH module=SystemStatus fps=80292.0 heap_free_kb=16226.4 max_alloc_kb=16226.4 frag_pct=0 uptime_s=19 temp=0.0
-HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
-HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=XmasTreeLayout height=10 strings=4 ledsPerString=50 total=200
-HEALTH module=PreviewModule tick=1544708 19x10x19 valid=1 checksum=29860
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=139262
-HEALTH module=SystemStatus fps=82399.5 heap_free_kb=16226.4 max_alloc_kb=16226.4 frag_pct=0 uptime_s=29 temp=0.0
-HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
-HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=XmasTreeLayout height=10 strings=4 ledsPerString=50 total=200
-HEALTH module=PreviewModule tick=2348231 19x10x19 valid=1 checksum=4917
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=134972
-HEALTH module=SystemStatus fps=82987.6 heap_free_kb=16226.4 max_alloc_kb=16226.4 frag_pct=0 uptime_s=39 temp=0.0
-HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
-HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=XmasTreeLayout height=10 strings=4 ledsPerString=50 total=200
-HEALTH module=PreviewModule tick=3171132 19x10x19 valid=1 checksum=306
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=140785
-HEALTH module=SystemStatus fps=80523.7 heap_free_kb=16226.4 max_alloc_kb=16226.4 frag_pct=0 uptime_s=49 temp=0.0
-HEALTH module=WifiSta sta=no credentials ssid= pwr=0.0
-HEALTH module=WifiAp ap=no WiFi pwr=0.0
-HEALTH module=XmasTreeLayout height=10 strings=4 ledsPerString=50 total=200
-HEALTH module=PreviewModule tick=3958622 19x10x19 valid=1 checksum=381
-HEALTH module=RipplesEffect speed=50 interval=128 checksum=139033
-TIMING SystemStatus=0.00ms DeviceDiscovery=0.00ms Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.02ms [idle]=0.00ms fps=55493
-[MemLive] periodic = 16226.4KB (frag=0%, largest=16226.4KB)
-TIMING SystemStatus=0.00ms DeviceDiscovery=0.00ms Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.02ms(own=0.00ms) RipplesEffect=0.02ms total=0.02ms [idle]=0.00ms fps=44086
-[MemLive] periodic = 16226.4KB (frag=0%, largest=16226.4KB)
-TIMING SystemStatus=0.00ms DeviceDiscovery=0.00ms Network=0.00ms(own=0.00ms) WifiSta=0.00ms WifiAp=0.00ms DriverLayer=0.00ms(own=0.00ms) XmasTreeLayout=0.00ms PreviewModule=0.00ms EffectsLayer=0.01ms(own=0.00ms) RipplesEffect=0.01ms total=0.01ms [idle]=0.00ms fps=78042
-[MemLive] periodic = 16226.4KB (frag=0
+
 PASS: live test [PC]

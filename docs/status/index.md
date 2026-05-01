@@ -1,20 +1,20 @@
-# Status — 2026-05-01 10:56
+# Status — 2026-05-01 12:47
 
 ## Deploy summary
 
 | Device | Type | Build | Flash | Run | Live | Last tested |
 |--------|------|-------|-------|-----|------|-------------|
 | PC (windows) | pc | — | — | — | ✅ | 2026-04-28 23:05 |
-| PC (macos) | pc | ✅ | — | ✅ | ✅ | 2026-05-01 10:55 |
-| MM-70BC | esp32 | ✅ | ✅ | ✅ | ✅ | 2026-05-01 10:16 |
-| MM-ESP32 | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-01 10:15 |
+| PC (macos) | pc | ✅ | — | ✅ | ✅ | 2026-05-01 12:46 |
+| MM-70BC | esp32 | ✅ | ✅ | ✅ | ✅ | 2026-05-01 11:09 |
+| MM-ESP32 | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-01 10:57 |
 
 ## Test results
 
 | Device | Type | Unit Tests | Live Tests | Mem Free (KB) | FPS |
 |--------|------|-----------|-----------|---------------|-----|
 | PC (windows) | pc | ✅ 392/392 | [✅ 13/13](live-results-pc-windows.md) | — | 16,424 |
-| PC (macos) | pc | ✅ 392/392 | [✅ 15/15](live-results-pc-macos.md) | 53058 | 132,556 |
+| PC (macos) | pc | ✅ 392/392 | [✅ 15/15](live-results-pc-macos.md) | 53058 | 116,618 |
 | MM-ESP32 | esp32 | ✅ 392/392 | [✅ 13/13](live-results-esp32dev.md) | 109 | 980 |
 | MM-70BC | esp32 | ✅ 392/392 | [✅ 15/15](live-results-esp32s3_n16r8.md) | 185 | 68 |
 

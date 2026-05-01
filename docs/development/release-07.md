@@ -1,15 +1,15 @@
-# Release 7 — Firmware Delivery, New Platforms, and Developer Tooling
+# Release 7 — OTA, Ethernet, and Runtime Hardening (v1.7.0)
 
-> **Theme:** Release 7 ships the missing pieces for real-world deployment: over-the-air firmware updates, Windows support, and the developer tooling improvements identified during Release 5 (scenario baselines, agentic harness quality, pre-commit hooks, uv). It also picks up the deferred sprint work from Release 5 that did not fit the virtual/physical pipeline focus.
+> **Theme:** Release 7 completes the field deployment story: over-the-air firmware updates with a CI release pipeline, Windows support, and a full Ethernet + WiFi management stack with automatic reconnect. Runtime hardening spans heap/OOM safety, static RAM tuning, and WebSocket log streaming. It closes out with PAL simplification (IDF_VER removal) and deploy pipeline correctness fixes.
 
 ---
 
 ## Release Overview
 
-### What was delivered in Release 5 — build on this
+### Foundation from previous releases
 
-| Strength | Notes |
-|----------|-------|
+| Capability | Notes |
+|------------|-------|
 | Virtual/Physical layer split | Effects render in virtual space; layouts own the physical mapping |
 | PhysMap | 1:0, 1:1, 1:N pixel mappings; PSRAM-backed on S3 |
 | Modifier library | Mirror, Checkerboard, Scroll, Rotate, Tile |
@@ -18,22 +18,26 @@
 | Time observability | Per-second CPU accounting with module hierarchy; REST + WS exposure |
 | Scenario benchmarking | Declarative JSON pipelines shared by unit tests and live tests; fps + heap per step |
 | Live test suite | 13 tests (smoke / format / behavioral / integration) on PC + ESP32 via REST |
-| Deploy pipeline | `all.py` with post-flash mem capture (`--reset`), live tests, and deploy-summary.md |
+| Deploy pipeline | `all.py` with post-flash mem capture (`--reset`), live tests, and status docs |
 | 357 unit tests | All passing; smoke / format / behavioral / integration classification |
-| Related projects | esp32-hex-starter comparison and concept glossary in developer guide |
+| Developer tooling | uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server |
 
-### What Release 6 addresses
+### What Release 7 delivers
 
-| Problem | Sprint |
-|---------|--------|
+| Problem / Goal | Sprint |
+|----------------|--------|
 | No over-the-air firmware update path | Sprint 1 (FirmwareUpdateModule: file + GitHub) |
 | No firmware assets on GitHub releases / no nightly build | Sprint 2 (CI release pipeline) |
 | No Windows build or release binary | Sprint 3 (Windows build + CI) |
 | Scenario baselines not populated from hardware | Sprint 5 (Scenario baseline + `extends`) |
-| Developer tooling gaps vs. agentic harness best practices | Completed in R6 (uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server) |
-| Classic ESP32 memory pressure causing HTTP server crash | Completed in R6S8 (pal::check_alloc + 90 KB reserve; MM-C1BC HTTP crash fixed) |
-| Classic ESP32 static RAM / fragmentation headroom still thin | Sprint 5 (LOG_RING_SIZE tuning, WiFi buffer counts, dual check_alloc guard) |
-| Ring buffer diagnostics not visible without serial monitor | Sprint 6 (GET /api/log WebSocket streaming + frontend log panel) |
+| Classic ESP32 static RAM / fragmentation headroom thin | Sprint 6 (`LOG_RING_SIZE` tuning, WiFi buffer counts, dual `check_alloc`) |
+| Ring buffer diagnostics not visible without serial monitor | Sprint 7 (`GET /api/log` WebSocket streaming + frontend log panel) |
+| Heap safety and HTTP OOM crashes | Sprint 8 (per-module `controlAllocBytes`, HTTP OOM catch) |
+| No dropdown control type | Sprint 9 (`select` control: backend index + frontend `<select>`) |
+| Module creation UX and WiFi management gaps | Sprint 10 (boot module redesign, dynamic AP/STA management) |
+| No Ethernet support (LAN8720 / W5500) | Sprint 11 (EthernetModule, PAL functions, static IP) |
+| WiFi does not reconnect after signal loss or Ethernet drop | Sprint 12 (STA retry every 30 s, Ethernet-drop STA re-enable) |
+| PAL IDF_VER dead code; status doc duplication; pipeline bugs | Sprint 13 (IDF_VER removal, deploy-summary consolidation, pipeline fixes) |
 
 ---
 
@@ -47,8 +51,12 @@
 | [Sprint 5](#sprint-5) | Scenario baseline: first hardware `--update-baseline` run; `"extends"` inheritance; wire into `all.py` |
 | [Sprint 6](#sprint-6) | Static RAM hardening: `LOG_RING_SIZE` 4 KB on all devices, WiFi buffer tuning, dual `check_alloc` guard |
 | [Sprint 7](#sprint-7) | `GET /api/log` frontend panel: WS push of ring buffer entries; collapsible log UI |
-| [Sprint 8](#sprint-8) | Heap safety: per-module `controlAllocBytes` hook, HTTP OOM catch, live-test correctness, FirmwareUpdateModule docs, remove `isPermanent()` |
-| [Sprint 9](#sprint-9) | `select` control type: `addControl(..., "select")` + `addControlValue()` for dropdown options; backend index storage; frontend `<select>` rendering |
+| [Sprint 8](#sprint-8) | Heap safety: per-module `controlAllocBytes` hook, HTTP OOM catch, live-test correctness, `isPermanent()` removal |
+| [Sprint 9](#sprint-9) | `select` control type: `addControl(..., "select")` + `addControlValue()`; backend index storage; frontend `<select>` rendering |
+| [Sprint 10](#sprint-10) | Boot module creation redesign; dynamic AP/STA WiFi management with Ethernet gating |
+| [Sprint 11](#sprint-11) | EthernetModule: LAN8720 (RMII) + W5500 (SPI); PAL functions; DHCP + static IP |
+| [Sprint 12](#sprint-12) | WiFi reconnect: STA retry every 30 s; re-enable STA on Ethernet drop; PAL architecture docs |
+| [Sprint 13](#sprint-13) | PAL IDF_VER removal; `deploy-summary.md` consolidation; deploy pipeline correctness fixes |
 
 ---
 

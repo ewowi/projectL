@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**392 total | 392 passed | 0 failed** — *2026-05-01 10:54*
+**392 total | 392 passed | 0 failed** — *2026-05-01 12:45*
 
 ## By complexity
 
@@ -544,23 +544,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 226,607 |
-| base-pipeline-32x32 | resize-32h | 195,146 |
-| base-pipeline-64x64 | add-ripples | 236,471 |
-| base-pipeline-64x64 | resize-32h | 182,894 |
-| base-pipeline-64x64 | resize-64h | 56,908 |
-| base-pipeline-speed | add-ripples | 233,721 |
-| base-pipeline-speed | speed-slow | 229,977 |
-| base-pipeline-speed | speed-default | 210,913 |
-| base-pipeline-speed | speed-fast | 231,834 |
+| base-pipeline-32x32 | add-ripples | 229,452 |
+| base-pipeline-32x32 | resize-32h | 192,344 |
+| base-pipeline-64x64 | add-ripples | 233,721 |
+| base-pipeline-64x64 | resize-32h | 194,391 |
+| base-pipeline-64x64 | resize-64h | 55,973 |
+| base-pipeline-speed | add-ripples | 233,449 |
+| base-pipeline-speed | speed-slow | 235,639 |
+| base-pipeline-speed | speed-default | 235,088 |
+| base-pipeline-speed | speed-fast | 233,179 |
 | base-pipeline | add-status | 5,583,334 |
-| base-pipeline | add-driver | 877,729 |
-| base-pipeline | add-ripples | 232,370 |
-| base-pipeline | set-speed | 232,370 |
-| four-layers | add-ripples | 232,908 |
-| four-layers | add-lines | 201,000 |
-| four-layers | add-gameoflife | 150,449 |
-| four-layers | add-noise | 125,940 |
-| two-layers | add-ripples | 227,633 |
-| two-layers | add-lines | 188,379 |
-| xmas-tree-3d | add-ripples | 165,025 |
+| base-pipeline | add-driver | 975,728 |
+| base-pipeline | add-ripples | 227,376 |
+| base-pipeline | set-speed | 231,034 |
+| four-layers | add-ripples | 235,363 |
+| four-layers | add-lines | 203,854 |
+| four-layers | add-gameoflife | 150,112 |
+| four-layers | add-noise | 127,781 |
+| two-layers | add-ripples | 228,669 |
+| two-layers | add-lines | 197,835 |
+| xmas-tree-3d | add-ripples | 163,948 |
