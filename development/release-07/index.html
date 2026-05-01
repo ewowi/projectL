@@ -80,7 +80,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#release-7-firmware-delivery-new-platforms-and-developer-tooling" class="md-skip">
+        <a href="#release-7-ota-ethernet-and-runtime-hardening-v170" class="md-skip">
           Skip to content
         </a>
       
@@ -3117,10 +3117,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#what-was-delivered-in-release-5-build-on-this" class="md-nav__link">
+  <a href="#foundation-from-previous-releases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What was delivered in Release 5 — build on this
+        Foundation from previous releases
       
     </span>
   </a>
@@ -3128,10 +3128,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-release-6-addresses" class="md-nav__link">
+  <a href="#what-release-7-delivers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What Release 6 addresses
+        What Release 7 delivers
       
     </span>
   </a>
@@ -4824,10 +4824,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#what-was-delivered-in-release-5-build-on-this" class="md-nav__link">
+  <a href="#foundation-from-previous-releases" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What was delivered in Release 5 — build on this
+        Foundation from previous releases
       
     </span>
   </a>
@@ -4835,10 +4835,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#what-release-6-addresses" class="md-nav__link">
+  <a href="#what-release-7-delivers" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What Release 6 addresses
+        What Release 7 delivers
       
     </span>
   </a>
@@ -6153,17 +6153,17 @@
   
 
 
-<h1 id="release-7-firmware-delivery-new-platforms-and-developer-tooling">Release 7 — Firmware Delivery, New Platforms, and Developer Tooling<a class="headerlink" href="#release-7-firmware-delivery-new-platforms-and-developer-tooling" title="Permanent link">&para;</a></h1>
+<h1 id="release-7-ota-ethernet-and-runtime-hardening-v170">Release 7 — OTA, Ethernet, and Runtime Hardening (v1.7.0)<a class="headerlink" href="#release-7-ota-ethernet-and-runtime-hardening-v170" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Theme:</strong> Release 7 ships the missing pieces for real-world deployment: over-the-air firmware updates, Windows support, and the developer tooling improvements identified during Release 5 (scenario baselines, agentic harness quality, pre-commit hooks, uv). It also picks up the deferred sprint work from Release 5 that did not fit the virtual/physical pipeline focus.</p>
+<p><strong>Theme:</strong> Release 7 completes the field deployment story: over-the-air firmware updates with a CI release pipeline, Windows support, and a full Ethernet + WiFi management stack with automatic reconnect. Runtime hardening spans heap/OOM safety, static RAM tuning, and WebSocket log streaming. It closes out with PAL simplification (IDF_VER removal) and deploy pipeline correctness fixes.</p>
 </blockquote>
 <hr />
 <h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
-<h3 id="what-was-delivered-in-release-5-build-on-this">What was delivered in Release 5 — build on this<a class="headerlink" href="#what-was-delivered-in-release-5-build-on-this" title="Permanent link">&para;</a></h3>
+<h3 id="foundation-from-previous-releases">Foundation from previous releases<a class="headerlink" href="#foundation-from-previous-releases" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Strength</th>
+<th>Capability</th>
 <th>Notes</th>
 </tr>
 </thead>
@@ -6202,23 +6202,23 @@
 </tr>
 <tr>
 <td>Deploy pipeline</td>
-<td><code>all.py</code> with post-flash mem capture (<code>--reset</code>), live tests, and deploy-summary.md</td>
+<td><code>all.py</code> with post-flash mem capture (<code>--reset</code>), live tests, and status docs</td>
 </tr>
 <tr>
 <td>357 unit tests</td>
 <td>All passing; smoke / format / behavioral / integration classification</td>
 </tr>
 <tr>
-<td>Related projects</td>
-<td>esp32-hex-starter comparison and concept glossary in developer guide</td>
+<td>Developer tooling</td>
+<td>uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server</td>
 </tr>
 </tbody>
 </table>
-<h3 id="what-release-6-addresses">What Release 6 addresses<a class="headerlink" href="#what-release-6-addresses" title="Permanent link">&para;</a></h3>
+<h3 id="what-release-7-delivers">What Release 7 delivers<a class="headerlink" href="#what-release-7-delivers" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
-<th>Problem</th>
+<th>Problem / Goal</th>
 <th>Sprint</th>
 </tr>
 </thead>
@@ -6240,20 +6240,36 @@
 <td>Sprint 5 (Scenario baseline + <code>extends</code>)</td>
 </tr>
 <tr>
-<td>Developer tooling gaps vs. agentic harness best practices</td>
-<td>Completed in R6 (uv workspace, pre-commit hooks, PAL compile-time enforcement, MCP server)</td>
-</tr>
-<tr>
-<td>Classic ESP32 memory pressure causing HTTP server crash</td>
-<td>Completed in R6S8 (pal::check_alloc + 90 KB reserve; MM-C1BC HTTP crash fixed)</td>
-</tr>
-<tr>
-<td>Classic ESP32 static RAM / fragmentation headroom still thin</td>
-<td>Sprint 5 (LOG_RING_SIZE tuning, WiFi buffer counts, dual check_alloc guard)</td>
+<td>Classic ESP32 static RAM / fragmentation headroom thin</td>
+<td>Sprint 6 (<code>LOG_RING_SIZE</code> tuning, WiFi buffer counts, dual <code>check_alloc</code>)</td>
 </tr>
 <tr>
 <td>Ring buffer diagnostics not visible without serial monitor</td>
-<td>Sprint 6 (GET /api/log WebSocket streaming + frontend log panel)</td>
+<td>Sprint 7 (<code>GET /api/log</code> WebSocket streaming + frontend log panel)</td>
+</tr>
+<tr>
+<td>Heap safety and HTTP OOM crashes</td>
+<td>Sprint 8 (per-module <code>controlAllocBytes</code>, HTTP OOM catch)</td>
+</tr>
+<tr>
+<td>No dropdown control type</td>
+<td>Sprint 9 (<code>select</code> control: backend index + frontend <code>&lt;select&gt;</code>)</td>
+</tr>
+<tr>
+<td>Module creation UX and WiFi management gaps</td>
+<td>Sprint 10 (boot module redesign, dynamic AP/STA management)</td>
+</tr>
+<tr>
+<td>No Ethernet support (LAN8720 / W5500)</td>
+<td>Sprint 11 (EthernetModule, PAL functions, static IP)</td>
+</tr>
+<tr>
+<td>WiFi does not reconnect after signal loss or Ethernet drop</td>
+<td>Sprint 12 (STA retry every 30 s, Ethernet-drop STA re-enable)</td>
+</tr>
+<tr>
+<td>PAL IDF_VER dead code; status doc duplication; pipeline bugs</td>
+<td>Sprint 13 (IDF_VER removal, deploy-summary consolidation, pipeline fixes)</td>
 </tr>
 </tbody>
 </table>
@@ -6293,11 +6309,27 @@
 </tr>
 <tr>
 <td><a href="#sprint-8">Sprint 8</a></td>
-<td>Heap safety: per-module <code>controlAllocBytes</code> hook, HTTP OOM catch, live-test correctness, FirmwareUpdateModule docs, remove <code>isPermanent()</code></td>
+<td>Heap safety: per-module <code>controlAllocBytes</code> hook, HTTP OOM catch, live-test correctness, <code>isPermanent()</code> removal</td>
 </tr>
 <tr>
 <td><a href="#sprint-9">Sprint 9</a></td>
-<td><code>select</code> control type: <code>addControl(..., "select")</code> + <code>addControlValue()</code> for dropdown options; backend index storage; frontend <code>&lt;select&gt;</code> rendering</td>
+<td><code>select</code> control type: <code>addControl(..., "select")</code> + <code>addControlValue()</code>; backend index storage; frontend <code>&lt;select&gt;</code> rendering</td>
+</tr>
+<tr>
+<td><a href="#sprint-10">Sprint 10</a></td>
+<td>Boot module creation redesign; dynamic AP/STA WiFi management with Ethernet gating</td>
+</tr>
+<tr>
+<td><a href="#sprint-11">Sprint 11</a></td>
+<td>EthernetModule: LAN8720 (RMII) + W5500 (SPI); PAL functions; DHCP + static IP</td>
+</tr>
+<tr>
+<td><a href="#sprint-12">Sprint 12</a></td>
+<td>WiFi reconnect: STA retry every 30 s; re-enable STA on Ethernet drop; PAL architecture docs</td>
+</tr>
+<tr>
+<td><a href="#sprint-13">Sprint 13</a></td>
+<td>PAL IDF_VER removal; <code>deploy-summary.md</code> consolidation; deploy pipeline correctness fixes</td>
 </tr>
 </tbody>
 </table>
