@@ -1,6 +1,6 @@
 # Live Test Results
 
-**15 tests | 15 passed | 0 failed** — *2026-04-30 21:56*
+**15 tests | 15 passed | 0 failed** — *2026-05-01 10:55*
 
 Platform: PC (PC) (http://localhost:80) — version 1.6.0
 
@@ -32,23 +32,23 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 92859 | 53071 |
-| base-pipeline-32x32 | resize-32h | 81646 | 53054 |
-| base-pipeline-64x64 | add-ripples | 37085 | 53071 |
-| base-pipeline-64x64 | resize-32h | 43865 | 53054 |
-| base-pipeline-64x64 | resize-64h | 12570 | 52981 |
-| base-pipeline-speed | add-ripples | 49114 | 53071 |
-| base-pipeline-speed | speed-slow | 45645 | 53071 |
-| base-pipeline-speed | speed-default | 43762 | 53071 |
-| base-pipeline-speed | speed-fast | 39787 | 53071 |
-| base-pipeline | add-status | 618429 | 53082 |
-| base-pipeline | add-driver | 278552 | 53079 |
-| base-pipeline | add-ripples | 133351 | 53071 |
-| base-pipeline | set-speed | 136184 | 53071 |
-| four-layers | add-ripples | 136370 | 53071 |
-| four-layers | add-lines | 124626 | 53063 |
-| four-layers | add-gameoflife | 64334 | 53055 |
-| four-layers | add-noise | 32612 | 53047 |
-| two-layers | add-ripples | 58086 | 53071 |
-| two-layers | add-lines | 57130 | 53063 |
-| xmas-tree-3d | add-ripples | 37329 | 53058 |
+| base-pipeline-32x32 | add-ripples | 155642 | 53071 |
+| base-pipeline-32x32 | resize-32h | 147362 | 53054 |
+| base-pipeline-64x64 | add-ripples | 160694 | 53071 |
+| base-pipeline-64x64 | resize-32h | 147995 | 53054 |
+| base-pipeline-64x64 | resize-64h | 39023 | 52981 |
+| base-pipeline-speed | add-ripples | 193648 | 53071 |
+| base-pipeline-speed | speed-slow | 138600 | 53071 |
+| base-pipeline-speed | speed-default | 138908 | 53071 |
+| base-pipeline-speed | speed-fast | 137268 | 53071 |
+| base-pipeline | add-status | 1543210 | 53082 |
+| base-pipeline | add-driver | 642261 | 53079 |
+| base-pipeline | add-ripples | 188929 | 53071 |
+| base-pipeline | set-speed | 124116 | 53071 |
+| four-layers | add-ripples | 132066 | 53071 |
+| four-layers | add-lines | 120773 | 53063 |
+| four-layers | add-gameoflife | 90359 | 53055 |
+| four-layers | add-noise | 82021 | 53047 |
+| two-layers | add-ripples | 125834 | 53071 |
+| two-layers | add-lines | 126167 | 53063 |
+| xmas-tree-3d | add-ripples | 132556 | 53058 |

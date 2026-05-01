@@ -20,7 +20,7 @@ deploy/
   run.py           — verify devices are responding (/api/system or serial)
   livetest.py      — run live REST tests against all matched devices
   live_suite.py    — REST test library and standalone test runner
-  summarise.py     — parse all logs → docs/status/deploy-summary.md
+  summarise.py     — parse all logs → docs/status/index.md
   devicelist.py    — scan USB ports and update devicelist.json
   wifi.py          — manage WiFi credentials in data/state/sta1.json
 
@@ -147,7 +147,7 @@ Multiple flags AND together. No flags = all `test:true` devices.
 | `uv run deploy/flashfs.py [--wifi]` | Build + flash LittleFS FS | `deploy/flash/` |
 | `uv run deploy/run.py [-<field> <value>]` | Verify devices responding | `deploy/run/` |
 | `uv run deploy/livetest.py [-<field> <value>]` | Live REST tests (starts PC server automatically) | `deploy/live/` |
-| `uv run deploy/summarise.py` | Parse all logs → markdown table | `docs/status/deploy-summary.md` |
+| `uv run deploy/summarise.py` | Parse all logs → markdown table | `docs/status/index.md` |
 | `uv run deploy/all.py` | Full pipeline in one command | all of the above |
 
 ---
@@ -322,7 +322,7 @@ Runs every step against all `test:true` devices in `devicelist.json`:
 6. (waits for ESP32 devices to respond on HTTP)
 7. `run.py` (HTTP `/api/system` confirmation)
 8. `livetest.py`
-9. `summarise.py` → writes `docs/status/deploy-summary.md`
+9. `summarise.py` → writes `docs/status/index.md`
 
 Each step runs regardless of prior failures so the full summary is always produced.
 
@@ -426,7 +426,7 @@ All logs live under `deploy/` (gitignored by default, staged by pre-commit hook 
 | `deploy/live/live-results-pc-{platform}.json` | Live test JSON results (PC) |
 | `deploy/live/live-results-<env>-MM-<last4>.json` | Live test JSON results per ESP32 device |
 | `docs/status/test-results.md` | Human-readable test summary (served by mkdocs) |
-| `docs/status/deploy-summary.md` | Markdown table: all devices × all steps (served by mkdocs) |
+| `docs/status/index.md` | Markdown table: all devices × all steps (served by mkdocs) |
 
 ---
 

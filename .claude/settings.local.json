@@ -92,7 +92,8 @@
       "Read(//Users/ewoud/.platformio/packages/framework-arduinoespressif32/libraries/**)",
       "Read(//Users/ewoud/.platformio/packages/framework-arduinoespressif32/**)",
       "Bash(find .pio/build/esp32s3_n16r8/lib* -maxdepth 1 -type d)",
-      "Bash(find .pio/build/esp32dev/lib* -maxdepth 1 -type d)"
+      "Bash(find .pio/build/esp32dev/lib* -maxdepth 1 -type d)",
+      "mcp__projectmm-deploy__run_livetest"
     ],
     "additionalDirectories": [
       "/private/tmp",

@@ -1,10 +1,13 @@
 #pragma once
 // src/pal/Pal.h — Platform Abstraction Layer
 //
-// Three-way platform switch:
-//   ARDUINO   — Arduino ESP32 framework
-//   IDF_VER   — Bare ESP-IDF (5.x / 6.x), defined by the IDF toolchain
+// Two-way platform switch:
+//   ARDUINO   — Arduino ESP32 framework (pioarduino / arduino-esp32 3.x)
 //   (neither) — PC / Raspberry Pi
+//
+// Rule: use Arduino wrappers by default. Fall back to direct IDF calls only
+// when no Arduino wrapper exists for the specific feature (e.g. P4 GMAC,
+// power management APIs). See docs/developer-guide/pal.md for rationale.
 //
 // All platform-specific calls route through pal:: so modules have zero #ifdef.
 
@@ -41,32 +44,6 @@
   #if defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500)
     #include <ETH.h>
   #endif
-#elif defined(IDF_VER)
-  #include <driver/gpio.h>
-  #include <esp_chip_info.h>
-  #include <esp_flash.h>
-  #include <esp_heap_caps.h>
-  #include <esp_mac.h>
-  #include <esp_system.h>
-  #include <esp_timer.h>
-  #include <esp_vfs_littlefs.h>
-  #include <freertos/FreeRTOS.h>
-  #include <freertos/semphr.h>
-  #include <freertos/task.h>
-  // Ethernet headers for bare-IDF builds — only compiled when a PHY type is selected.
-  #if defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500)
-    #include <esp_eth.h>
-    #include <esp_event.h>
-    #include <esp_netif.h>
-    #if defined(PMM_ETH_LAN8720)
-      #include <esp_eth_mac_esp.h>
-      #include <esp_eth_phy.h>
-    #endif
-    #if defined(PMM_ETH_W5500)
-      #include <driver/spi_master.h>
-      #include <esp_eth_mac_spi.h>
-    #endif
-  #endif
 #else
   #include <chrono>
   #include <filesystem>
@@ -98,10 +75,9 @@
 namespace pal {
 
 // --- Timing ------------------------------------------------------------------
-// Both ARDUINO and IDF_VER use esp_timer_get_time() directly.
 
 inline int64_t micros() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return esp_timer_get_time();
 #else
   using namespace std::chrono;
@@ -110,7 +86,7 @@ inline int64_t micros() {
 }
 
 inline uint32_t millis() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return (uint32_t)(esp_timer_get_time() / 1000);
 #else
   using namespace std::chrono;
@@ -119,11 +95,9 @@ inline uint32_t millis() {
 }
 
 // --- PSRAM allocation --------------------------------------------------------
-// Uses heap_caps directly on both embedded platforms; Arduino ps_malloc() is
-// just a thin wrapper around the same heap_caps call.
 
 inline void* psram_malloc(size_t n) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0) ? heap_caps_malloc(n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) : malloc(n);
 #else
   return malloc(n);
@@ -135,10 +109,8 @@ inline void psram_free(void* p) { free(p); }
 // --- GPIO --------------------------------------------------------------------
 
 inline void gpio_write(int pin, bool value) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   digitalWrite(pin, value ? HIGH : LOW);
-#elif defined(IDF_VER)
-  gpio_set_level((gpio_num_t)pin, value ? 1 : 0);
 #else
   (void)pin;
   (void)value;
@@ -146,11 +118,10 @@ inline void gpio_write(int pin, bool value) {
 }
 
 // --- Logging -----------------------------------------------------------------
-// On IDF, printf() routes to UART0 by default — no Serial wrapper needed.
 
 template <typename... Args>
 inline void log(const char* fmt, Args... args) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   Serial.printf(fmt, args...);
 #else
   printf(fmt, args...);
@@ -158,37 +129,25 @@ inline void log(const char* fmt, Args... args) {
 }
 
 // --- System info -------------------------------------------------------------
-// ESP32 (both ARDUINO and IDF_VER): queries hardware APIs.
-// PC/rPi: returns zeros or empty strings.
 
 inline float cpu_freq_mhz() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return (float)ESP.getCpuFreqMHz();
-#elif defined(IDF_VER)
-  // CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ is a compile-time constant from sdkconfig.
-  #ifdef CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ
-  return (float)CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ;
-  #else
-  return 0.0f;
-  #endif
 #else
   return 0.0f;
 #endif
 }
 
-// portNUM_PROCESSORS is a FreeRTOS constant available on both ARDUINO and IDF.
 inline float cpu_cores() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return (float)portNUM_PROCESSORS;
 #else
   return 0.0f;
 #endif
 }
 
-// Heap functions: ARDUINO's ESP.get*Heap() calls these heap_caps functions
-// internally, so the IDF path is identical in behaviour.
 inline float total_heap_kb() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return heap_caps_get_total_size(MALLOC_CAP_INTERNAL) / 1024.0f;
 #elif defined(__APPLE__)
   malloc_statistics_t s{};
@@ -198,7 +157,7 @@ inline float total_heap_kb() {
   struct mallinfo2 mi = mallinfo2();
   return mi.arena / 1024.0f;
 #elif defined(_WIN32)
-  return 512.0f * 1024.0f;  // matches kCeiling in free_heap_bytes()
+  return 512.0f * 1024.0f;
 #else
   return 0.0f;
 #endif
@@ -212,7 +171,7 @@ inline uint32_t& s_freeHeapCache_() {
 }
 
 inline uint32_t free_heap_bytes() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
 #elif defined(__APPLE__)
   malloc_statistics_t s{};
@@ -245,14 +204,12 @@ inline uint32_t free_heap_bytes() {
 }
 
 inline uint32_t max_alloc_bytes() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL);
 #elif defined(_WIN32)
-  // Return the cached value from the most recent free_heap_bytes() call so that
-  // frag = (now - largNow) / now stays 0% when both are measured in the same tick.
   return s_freeHeapCache_() ? s_freeHeapCache_() : free_heap_bytes();
 #elif defined(__APPLE__) || defined(__linux__)
-  return free_heap_bytes();  // approximation: largest ≈ total free on PC
+  return free_heap_bytes();
 #else
   return 0u;
 #endif
@@ -293,7 +250,7 @@ inline bool check_alloc(size_t bytes, size_t reserve_bytes = PAL_HEAP_RESERVE_BY
 }
 
 inline float heap_min_kb() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
 #else
   return 0.0f;
@@ -301,19 +258,15 @@ inline float heap_min_kb() {
 }
 
 inline float core_temp() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return temperatureRead();
-#elif defined(IDF_VER)
-  // IDF 5.x temperature_sensor driver requires stateful init/enable/read/disable.
-  // Implement in a future sprint when migrating to bare IDF.
-  return 0.0f;
 #else
   return 0.0f;
 #endif
 }
 
 inline float total_psram_kb() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return heap_caps_get_total_size(MALLOC_CAP_SPIRAM) / 1024.0f;
 #else
   return 0.0f;
@@ -321,7 +274,7 @@ inline float total_psram_kb() {
 }
 
 inline float free_psram_kb() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024.0f;
 #else
   return 0.0f;
@@ -329,7 +282,7 @@ inline float free_psram_kb() {
 }
 
 inline uint32_t free_psram_bytes() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
 #else
   return 0u;
@@ -397,29 +350,24 @@ inline void mem_boot_summary() {
 // ---- End boot memory balance sheet -------------------------------------------
 
 inline float flash_size_mb() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return ESP.getFlashChipSize() / (1024.0f * 1024.0f);
-#elif defined(IDF_VER)
-  uint32_t size = 0;
-  esp_flash_get_size(NULL, &size);
-  return size / (1024.0f * 1024.0f);
 #else
   return 0.0f;
 #endif
 }
 
 inline float flash_speed_mhz() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return ESP.getFlashChipSpeed() / 1000000.0f;
 #else
-  // Not exposed via IDF public API; query from flash driver if needed.
   return 0.0f;
 #endif
 }
 
 // SPI mode used for flash access (QIO, QOUT, DIO, DOUT).
 inline const char* flash_chip_mode() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   switch (ESP.getFlashChipMode()) {
   case FM_QIO:
     return "QIO";
@@ -442,9 +390,8 @@ inline const char* flash_chip_mode() {
 }
 
 // PSRAM bus mode: "OPI" (octal, e.g. ESP32-S3 N16R8), "QSPI" (quad), or "none".
-// Determined at compile time — the firmware must be built for the installed PSRAM type.
 inline const char* psram_mode() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   if (heap_caps_get_total_size(MALLOC_CAP_SPIRAM) == 0) return "none";
   #if defined(CONFIG_SPIRAM_MODE_OCT)
   return "OPI";
@@ -457,10 +404,8 @@ inline const char* psram_mode() {
 }
 
 // Firmware binary size in KB (bytes actually written to the running OTA partition).
-// ESP.getSketchSize() returns 0 when OTA metadata is uninitialised on first flash;
-// falls back to reading the image header via the IDF partition API.
 inline float sketch_kb() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   uint32_t sz = ESP.getSketchSize();
   if (sz > 0) return sz / 1024.0f;
   const esp_partition_t* p = esp_ota_get_running_partition();
@@ -475,7 +420,7 @@ inline float sketch_kb() {
 
 // Total size of the running OTA partition (the firmware slot), in KB.
 inline float sketch_partition_kb() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   const esp_partition_t* p = esp_ota_get_running_partition();
   return p ? p->size / 1024.0f : 0.0f;
 #else
@@ -484,31 +429,23 @@ inline float sketch_partition_kb() {
 }
 
 inline float fs_total_kb() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return LittleFS.totalBytes() / 1024.0f;
-#elif defined(IDF_VER)
-  size_t total = 0, used = 0;
-  esp_littlefs_info("spiffs", &total, &used);
-  return total / 1024.0f;
 #else
   return 0.0f;
 #endif
 }
 
 inline float fs_used_kb() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return LittleFS.usedBytes() / 1024.0f;
-#elif defined(IDF_VER)
-  size_t total = 0, used = 0;
-  esp_littlefs_info("spiffs", &total, &used);
-  return used / 1024.0f;
 #else
   return 0.0f;
 #endif
 }
 
 inline float reset_reason() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return (float)esp_reset_reason();
 #else
   return 0.0f;
@@ -516,7 +453,7 @@ inline float reset_reason() {
 }
 
 inline const char* reset_reason_str() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   switch (esp_reset_reason()) {
   case ESP_RST_POWERON:
     return "power-on";
@@ -557,7 +494,7 @@ inline const char* reset_reason_str() {
 }
 
 inline bool is_crash_reset() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   esp_reset_reason_t r = esp_reset_reason();
   return r == ESP_RST_PANIC || r == ESP_RST_INT_WDT || r == ESP_RST_TASK_WDT || r == ESP_RST_WDT || r == ESP_RST_CPU_LOCKUP;
 #else
@@ -566,52 +503,25 @@ inline bool is_crash_reset() {
 }
 
 inline const char* sdk_version() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return ESP.getSdkVersion();
-#elif defined(IDF_VER)
-  return esp_get_idf_version();
 #else
   return "";
 #endif
 }
 
 inline void chip_model(char* buf, size_t len) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   esp_chip_info_t chip;
   esp_chip_info(&chip);
   snprintf(buf, len, "%s Rev %d", ESP.getChipModel(), chip.revision);
-#elif defined(IDF_VER)
-  esp_chip_info_t chip;
-  esp_chip_info(&chip);
-  const char* model;
-  switch (chip.model) {
-  case CHIP_ESP32:
-    model = "ESP32";
-    break;
-  case CHIP_ESP32S2:
-    model = "ESP32-S2";
-    break;
-  case CHIP_ESP32S3:
-    model = "ESP32-S3";
-    break;
-  case CHIP_ESP32C3:
-    model = "ESP32-C3";
-    break;
-  case CHIP_ESP32H2:
-    model = "ESP32-H2";
-    break;
-  default:
-    model = "ESP32-??";
-    break;
-  }
-  snprintf(buf, len, "%s Rev %d", model, chip.revision);
 #else
   buf[0] = '\0';
 #endif
 }
 
 inline void mac_address(char* buf, size_t len) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   uint8_t mac[6] = {};
   esp_efuse_mac_get_default(mac);
   snprintf(buf, len, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
@@ -623,31 +533,22 @@ inline void mac_address(char* buf, size_t len) {
 // --- Filesystem --------------------------------------------------------------
 
 inline bool fs_begin() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   if (LittleFS.begin(/*format_on_fail=*/false)) return true;
   printf("[pal] LittleFS mount failed — formatting (all state will be lost)\n");
   return LittleFS.begin(/*format_on_fail=*/true);
-#elif defined(IDF_VER)
-  esp_vfs_littlefs_conf_t conf = {
-      .base_path = "/spiffs",
-      .partition_label = "spiffs",
-      .format_if_mount_failed = true,
-      .dont_mount = false,
-  };
-  return esp_vfs_littlefs_register(&conf) == ESP_OK;
 #else
   return true;
 #endif
 }
 
 // --- FreeRTOS task helpers ---------------------------------------------------
-// FreeRTOS API is identical under ARDUINO and IDF_VER.
 // On PC the scheduler runs in the main thread; task_create_pinned is a no-op.
 
 using TaskFn = void (*)(void*);
 
 inline void task_create_pinned(TaskFn fn, const char* name, uint32_t stack, void* arg, uint32_t priority, uint8_t core) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   xTaskCreatePinnedToCore(fn, name, stack, arg, priority, nullptr, core);
 #else
   (void)fn;
@@ -660,13 +561,9 @@ inline void task_create_pinned(TaskFn fn, const char* name, uint32_t stack, void
 }
 
 // --- FreeRTOS binary semaphore helpers ---------------------------------------
-// sem_binary_create — allocate a binary semaphore; initially empty (not given).
-// sem_give / sem_take — signal and wait; sem_take blocks up to timeoutMs ms.
-// sem_delete — release the semaphore object.
-// On PC all calls are no-ops and sem_take always returns true (no tasks to sync).
 
 inline void* sem_binary_create() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return (void*)xSemaphoreCreateBinary();
 #else
   return nullptr;
@@ -674,16 +571,15 @@ inline void* sem_binary_create() {
 }
 
 inline void sem_give(void* h) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   xSemaphoreGive((SemaphoreHandle_t)h);
 #else
   (void)h;
 #endif
 }
 
-// Returns true if the semaphore was taken before the timeout expired.
 inline bool sem_take(void* h, uint32_t timeoutMs) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return xSemaphoreTake((SemaphoreHandle_t)h, pdMS_TO_TICKS(timeoutMs)) == pdTRUE;
 #else
   (void)h;
@@ -693,7 +589,7 @@ inline bool sem_take(void* h, uint32_t timeoutMs) {
 }
 
 inline void sem_delete(void* h) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   vSemaphoreDelete((SemaphoreHandle_t)h);
 #else
   (void)h;
@@ -701,13 +597,13 @@ inline void sem_delete(void* h) {
 }
 
 inline void yield() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   vTaskDelay(1);
 #endif
 }
 
 inline void suspend_forever() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   vTaskDelay(portMAX_DELAY);
 #else
   while (true) {
@@ -716,7 +612,7 @@ inline void suspend_forever() {
 }
 
 inline void reboot() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   vTaskDelay(pdMS_TO_TICKS(100));
   esp_restart();
 #else
@@ -724,10 +620,8 @@ inline void reboot() {
 #endif
 }
 
-// reboot_after_ms — schedule a reboot after a delay on a background task so the
-// calling task (e.g., HTTP handler) can return a response before the device restarts.
 inline void reboot_after_ms(uint32_t ms) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   struct Ctx {
     uint32_t ms;
   };
@@ -748,12 +642,12 @@ inline void reboot_after_ms(uint32_t ms) {
 }
 
 // --- UDP (device discovery, Art-Net) -----------------------------------------
-// udp_bind      — bind a UDP socket for receiving; returns handle (≥0) or -1
+// udp_bind      — bind a UDP socket for receiving; returns handle (>=0) or -1
 // udp_close     — release a bound socket
 // udp_recv      — non-blocking read of one incoming packet; 0 if nothing available
 // udp_broadcast — fire-and-forget send to 255.255.255.255:port
 
-#if defined(ARDUINO)
+#ifdef ARDUINO
 
 namespace _detail {
 static constexpr int UDP_SLOTS = 4;
@@ -761,7 +655,6 @@ struct UdpSlot {
   WiFiUDP udp;
   bool used = false;
 };
-// Local static in an inline function: ODR-safe, shared across all TUs (C++17).
 inline UdpSlot& udp_slot(int i) {
   static UdpSlot s[UDP_SLOTS];
   return s[i];
@@ -816,20 +709,8 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
   return tx.endPacket() != 0;
 }
 
-#elif defined(IDF_VER)
-
-// Bare IDF: UDP not yet wired. Discovery is inactive; stubs return safe values.
-inline int udp_bind(uint16_t) { return -1; }
-inline void udp_close(int) {}
-inline int udp_recv(int, char*, size_t, char*, size_t) { return 0; }
-inline bool udp_broadcast(uint16_t, const char*, size_t) { return false; }
-inline bool udp_send(const char*, uint16_t, const char*, size_t) { return false; }
-
 #else  // PC / Raspberry Pi — POSIX sockets
 
-// Open a UDP socket and return an int handle; returns -1 on failure.
-// On Windows SOCKET is UINT_PTR — cast to int is safe for small fd values,
-// and INVALID_SOCKET casts to -1 on both 32- and 64-bit Windows.
 inline int udp_bind(uint16_t port) {
   #ifdef _WIN32
   SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
@@ -949,20 +830,17 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
 #endif  // UDP platform switch
 
 // --- WiFi --------------------------------------------------------------------
-// has_wifi: compile-time constant; false on PC so modules avoid ifdefs.
+
 inline constexpr bool has_wifi() {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   return true;
 #else
   return false;
 #endif
 }
 
-// wifi_ap_start: configure AP IP (fixed 4.3.2.1) and start the access point.
-// password may be nullptr or "" for an open network.
-// Returns true on success; always false on PC / bare IDF (not yet wired).
 inline bool wifi_ap_start(const char* ssid, const char* password = nullptr) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   WiFi.softAPConfig(IPAddress(4, 3, 2, 1), IPAddress(4, 3, 2, 1), IPAddress(255, 255, 255, 0));
   return WiFi.softAP(ssid, (password && password[0]) ? password : nullptr);
 #else
@@ -973,15 +851,13 @@ inline bool wifi_ap_start(const char* ssid, const char* password = nullptr) {
 }
 
 inline void wifi_ap_stop() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   WiFi.softAPdisconnect(/*wifioff=*/false);
 #endif
 }
 
-// wifi_ap_default_ssid: fill buf with "MM-XXYY" where XX/YY are the last two
-// MAC bytes. Falls back to "MM-0000" on PC.
 inline void wifi_ap_default_ssid(char* buf, size_t len) {
-#if defined(ARDUINO) || defined(IDF_VER)
+#ifdef ARDUINO
   uint8_t mac[6] = {};
   esp_efuse_mac_get_default(mac);
   snprintf(buf, len, "MM-%02X%02X", mac[4], mac[5]);
@@ -990,9 +866,8 @@ inline void wifi_ap_default_ssid(char* buf, size_t len) {
 #endif
 }
 
-// wifi_sta_connect: enable STA mode and begin an async connection attempt.
 inline void wifi_sta_connect(const char* ssid, const char* password) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   WiFi.enableSTA(true);
   WiFi.begin(ssid, (password && password[0]) ? password : nullptr);
 #else
@@ -1002,7 +877,7 @@ inline void wifi_sta_connect(const char* ssid, const char* password) {
 }
 
 inline bool wifi_sta_is_connected() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return WiFi.status() == WL_CONNECTED;
 #else
   return false;
@@ -1010,14 +885,13 @@ inline bool wifi_sta_is_connected() {
 }
 
 inline void wifi_sta_disconnect() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   WiFi.disconnect(/*wifioff=*/false);
 #endif
 }
 
-// wifi_sta_local_ip: write the current STA IP address as a string into buf.
 inline void wifi_sta_local_ip(char* buf, size_t len) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   strncpy(buf, WiFi.localIP().toString().c_str(), len - 1);
   buf[len - 1] = '\0';
 #else
@@ -1025,17 +899,14 @@ inline void wifi_sta_local_ip(char* buf, size_t len) {
 #endif
 }
 
-// wifi_set_tx_power: restore board-specific TX power after WiFi.begin()/softAP().
-// Active only when WIFI_LOLIN_FIX is defined; a no-op on all other builds.
 inline void wifi_set_tx_power() {
 #if defined(ARDUINO) && defined(WIFI_LOLIN_FIX)
   WiFi.setTxPower(WIFI_POWER_8_5dBm);
 #endif
 }
 
-// wifi_tx_power_dbm: read current TX power in dBm (Arduino WiFi driver unit: 0.25 dBm).
 inline float wifi_tx_power_dbm() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return static_cast<int>(WiFi.getTxPower()) / 4.0f;
 #else
   return 0.0f;
@@ -1044,7 +915,6 @@ inline float wifi_tx_power_dbm() {
 
 // --- Ethernet ----------------------------------------------------------------
 // has_ethernet: compile-time constant; true when a PHY type is selected.
-//   Modules call this instead of #ifdefs so module code stays platform-clean.
 // eth_init:         initialise hardware; returns false if unsupported or failed.
 // eth_is_connected: true when link is up and an IP has been assigned.
 // eth_local_ip:     write current IP as a string into buf.
@@ -1055,6 +925,10 @@ inline float wifi_tx_power_dbm() {
 //   LAN8720 (RMII): ETH_RMII_PHY_ADDR, ETH_RMII_MDC, ETH_RMII_MDIO, ETH_CLK_MODE
 //   W5500   (SPI):  ETH_SPI_HOST, ETH_SPI_FREQ, ETH_SPI_MOSI, ETH_SPI_MISO,
 //                   ETH_SPI_SCK, ETH_SPI_CS, ETH_SPI_IRQ
+//
+// Future hardware (e.g. ESP32-P4 GMAC) that has no Arduino ETH.h wrapper should
+// add a new PMM_ETH_* flag and implement the PAL functions using direct IDF calls
+// inside the ARDUINO block. See docs/developer-guide/pal.md for the rule.
 
 inline constexpr bool has_ethernet() {
 #if defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500)
@@ -1064,101 +938,13 @@ inline constexpr bool has_ethernet() {
 #endif
 }
 
-// IDF_VER path: event-driven state tracked in function-level statics.
-// Placed inside namespace pal so it does not leak to global scope.
-#if defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
-namespace _eth {
-inline esp_eth_handle_t& handle() {
-  static esp_eth_handle_t h = nullptr;
-  return h;
-}
-inline esp_netif_t*& netif() {
-  static esp_netif_t* n = nullptr;
-  return n;
-}
-inline bool& connected() {
-  static bool c = false;
-  return c;
-}
-inline char* ip_buf() {
-  static char s[16] = {};
-  return s;
-}
-// Registered with ETH_EVENT and IP_EVENT to track link and IP state.
-// cppcheck-suppress unusedPrivateFunction
-inline void event_handler(void*, esp_event_base_t base, int32_t id, void* data) {
-  if (base == ETH_EVENT && id == ETHERNET_EVENT_DISCONNECTED) {
-    connected() = false;
-    ip_buf()[0] = '\0';
-  } else if (base == IP_EVENT && id == IP_EVENT_ETH_GOT_IP) {
-    auto* e = static_cast<ip_event_got_ip_t*>(data);
-    connected() = true;
-    snprintf(ip_buf(), 16, IPSTR, IP2STR(&e->ip_info.ip));
-  }
-}
-}  // namespace _eth
-#endif  // IDF_VER Ethernet helpers
-
 inline bool eth_init() {
 #if defined(ARDUINO) && defined(PMM_ETH_LAN8720)
   // RMII LAN8720: ETH.begin(phyType, phyAddr, mdc, mdio, power, clkMode).
-  // ETH_CLK_MODE is defined in platformio.ini (e.g. ETH_CLOCK_GPIO0_IN).
-  // Adjust ETH_RMII_PHY_ADDR and clock mode for your specific board.
   return ETH.begin(ETH_PHY_LAN8720, ETH_RMII_PHY_ADDR, ETH_RMII_MDC, ETH_RMII_MDIO, -1, (eth_clock_mode_t)ETH_CLK_MODE);
 #elif defined(ARDUINO) && defined(PMM_ETH_W5500)
   // SPI W5500: begin(type, phyAddr, cs, irq, rst, spiHost, sck, miso, mosi, freqMhz).
-  // Adjust pins and SPI host for your specific board layout.
   return ETH.begin(ETH_PHY_W5500, 1, ETH_SPI_CS, ETH_SPI_IRQ, -1, (spi_host_device_t)ETH_SPI_HOST, ETH_SPI_SCK, ETH_SPI_MISO, ETH_SPI_MOSI, (uint8_t)(ETH_SPI_FREQ / 1000000));
-#elif defined(IDF_VER) && defined(PMM_ETH_LAN8720)
-  // Bare IDF 5.x RMII path.
-  esp_netif_config_t ncfg = ESP_NETIF_DEFAULT_ETH();
-  _eth::netif() = esp_netif_new(&ncfg);
-  eth_mac_config_t mac_cfg = ETH_MAC_DEFAULT_CONFIG();
-  eth_esp32_emac_config_t emac_cfg = ETH_ESP32_EMAC_DEFAULT_CONFIG();
-  emac_cfg.smi_mdc_gpio_num = ETH_RMII_MDC;
-  emac_cfg.smi_mdio_gpio_num = ETH_RMII_MDIO;
-  esp_eth_mac_t* mac = esp_eth_mac_new_esp32(&emac_cfg, &mac_cfg);
-  eth_phy_config_t phy_cfg = ETH_PHY_DEFAULT_CONFIG();
-  phy_cfg.phy_addr = ETH_RMII_PHY_ADDR;
-  esp_eth_phy_t* phy = esp_eth_phy_new_lan87xx(&phy_cfg);
-  esp_eth_config_t eth_cfg = ETH_DEFAULT_CONFIG(mac, phy);
-  if (esp_eth_driver_install(&eth_cfg, &_eth::handle()) != ESP_OK) return false;
-  esp_netif_attach(_eth::netif(), esp_eth_new_netif_glue(_eth::handle()));
-  esp_event_handler_register(ETH_EVENT, ESP_EVENT_ANY_ID, _eth::event_handler, nullptr);
-  esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, _eth::event_handler, nullptr);
-  return esp_eth_start(_eth::handle()) == ESP_OK;
-#elif defined(IDF_VER) && defined(PMM_ETH_W5500)
-  // Bare IDF 5.x SPI W5500 path.
-  esp_netif_config_t ncfg = ESP_NETIF_DEFAULT_ETH();
-  _eth::netif() = esp_netif_new(&ncfg);
-  spi_bus_config_t buscfg = {};
-  buscfg.mosi_io_num = ETH_SPI_MOSI;
-  buscfg.miso_io_num = ETH_SPI_MISO;
-  buscfg.sclk_io_num = ETH_SPI_SCK;
-  buscfg.quadwp_io_num = -1;
-  buscfg.quadhd_io_num = -1;
-  spi_bus_initialize((spi_host_device_t)ETH_SPI_HOST, &buscfg, SPI_DMA_CH_AUTO);
-  spi_device_interface_config_t devcfg = {};
-  devcfg.mode = 0;
-  devcfg.clock_speed_hz = ETH_SPI_FREQ;
-  devcfg.input_delay_ns = 20;
-  devcfg.spics_io_num = ETH_SPI_CS;
-  devcfg.queue_size = 20;
-  spi_device_handle_t spi_hdl;
-  spi_bus_add_device((spi_host_device_t)ETH_SPI_HOST, &devcfg, &spi_hdl);
-  eth_w5500_config_t w5500_cfg = ETH_W5500_DEFAULT_CONFIG(spi_hdl);
-  w5500_cfg.int_gpio_num = ETH_SPI_IRQ;
-  eth_mac_config_t mac_cfg = ETH_MAC_DEFAULT_CONFIG();
-  eth_phy_config_t phy_cfg = ETH_PHY_DEFAULT_CONFIG();
-  phy_cfg.reset_gpio_num = -1;
-  esp_eth_mac_t* mac = esp_eth_mac_new_w5500(&w5500_cfg, &mac_cfg);
-  esp_eth_phy_t* phy = esp_eth_phy_new_w5500(&phy_cfg);
-  esp_eth_config_t eth_cfg = ETH_DEFAULT_CONFIG(mac, phy);
-  if (esp_eth_driver_install(&eth_cfg, &_eth::handle()) != ESP_OK) return false;
-  esp_netif_attach(_eth::netif(), esp_eth_new_netif_glue(_eth::handle()));
-  esp_event_handler_register(ETH_EVENT, ESP_EVENT_ANY_ID, _eth::event_handler, nullptr);
-  esp_event_handler_register(IP_EVENT, IP_EVENT_ETH_GOT_IP, _eth::event_handler, nullptr);
-  return esp_eth_start(_eth::handle()) == ESP_OK;
 #else
   return false;
 #endif
@@ -1167,8 +953,6 @@ inline bool eth_init() {
 inline bool eth_is_connected() {
 #if defined(ARDUINO) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
   return ETH.linkUp() && ETH.hasIP();
-#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
-  return _eth::connected();
 #else
   return false;
 #endif
@@ -1178,9 +962,6 @@ inline void eth_local_ip(char* buf, size_t len) {
 #if defined(ARDUINO) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
   strncpy(buf, ETH.localIP().toString().c_str(), len - 1);
   buf[len - 1] = '\0';
-#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
-  strncpy(buf, _eth::ip_buf(), len - 1);
-  buf[len - 1] = '\0';
 #else
   if (len > 0) buf[0] = '\0';
 #endif
@@ -1188,10 +969,8 @@ inline void eth_local_ip(char* buf, size_t len) {
 
 inline void eth_set_dhcp() {
 #if defined(ARDUINO) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
-  // Passing zero-IPAddresses re-enables DHCP in arduino-esp32.
+  // Passing zero IPAddresses re-enables DHCP in arduino-esp32.
   ETH.config(IPAddress(), IPAddress(), IPAddress());
-#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
-  if (_eth::netif()) esp_netif_dhcpc_start(_eth::netif());
 #endif
 }
 
@@ -1207,18 +986,6 @@ inline void eth_set_static_ip(const char* ip, const char* gateway, const char* s
   }
   s.fromString((subnet && subnet[0]) ? subnet : "255.255.255.0");
   ETH.config(a, g, s);
-#elif defined(IDF_VER) && (defined(PMM_ETH_LAN8720) || defined(PMM_ETH_W5500))
-  if (!_eth::netif()) return;
-  esp_netif_dhcpc_stop(_eth::netif());
-  esp_netif_ip_info_t info = {};
-  esp_netif_str_to_ip4(ip, &info.ip);
-  if (gateway && gateway[0]) {
-    esp_netif_str_to_ip4(gateway, &info.gw);
-  } else {
-    info.gw = info.ip;  // no router; device is the endpoint
-  }
-  esp_netif_str_to_ip4((subnet && subnet[0]) ? subnet : "255.255.255.0", &info.netmask);
-  esp_netif_set_ip_info(_eth::netif(), &info);
 #else
   (void)ip;
   (void)gateway;
@@ -1227,36 +994,29 @@ inline void eth_set_static_ip(const char* ip, const char* gateway, const char* s
 }
 
 inline const char* platform_version() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return "arduino-esp32 " PAL_XSTR(ESP_ARDUINO_VERSION_MAJOR) "." PAL_XSTR(ESP_ARDUINO_VERSION_MINOR) "." PAL_XSTR(ESP_ARDUINO_VERSION_PATCH) " (" BUILD_TARGET ")";
-#elif defined(IDF_VER)
-  return "esp-idf " IDF_VER " (" BUILD_TARGET ")";
 #else
   return "PC (" BUILD_TARGET ")";
 #endif
 }
 
 // --- State directory ---------------------------------------------------------
-// Returns the platform-specific path where module state files are stored.
 
 inline const char* state_dir() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return "/state";
-#elif defined(IDF_VER)
-  return "/spiffs/state";
 #else
   return "state";
 #endif
 }
 
 // --- Task list ---------------------------------------------------------------
-// Fills buf with one line per task: name, core, priority, stack watermark.
-// No-op on IDF and PC (returns empty string).
 
 inline void task_list(char* buf, size_t len) {
   if (len == 0) return;
   buf[0] = '\0';
-#if defined(ARDUINO)
+#ifdef ARDUINO
   TaskStatus_t* tasks = static_cast<TaskStatus_t*>(malloc(sizeof(TaskStatus_t) * 32));
   if (!tasks) return;
   uint32_t count = uxTaskGetSystemState(tasks, 32, nullptr);
@@ -1275,13 +1035,11 @@ inline void task_list(char* buf, size_t len) {
 }
 
 // --- Filesystem helpers ------------------------------------------------------
-// fs_list   — fills buf with "filename  size\n" for each regular file in dir.
-// fs_remove — deletes a single file; returns true on success.
 
 inline void fs_list(const char* dir, char* buf, size_t len) {
   if (len == 0) return;
   buf[0] = '\0';
-#if defined(ARDUINO)
+#ifdef ARDUINO
   File root = LittleFS.open(dir);
   if (!root || !root.isDirectory()) return;
   size_t pos = 0;
@@ -1293,10 +1051,6 @@ inline void fs_list(const char* dir, char* buf, size_t len) {
     }
     f = root.openNextFile();
   }
-#elif defined(IDF_VER)
-  (void)dir;
-  (void)buf;
-  (void)len;
 #else
   std::error_code ec;
   if (!std::filesystem::is_directory(dir, ec)) return;
@@ -1311,11 +1065,8 @@ inline void fs_list(const char* dir, char* buf, size_t len) {
 }
 
 inline bool fs_remove(const char* path) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return LittleFS.remove(path);
-#elif defined(IDF_VER)
-  (void)path;
-  return false;
 #else
   std::error_code ec;
   return std::filesystem::remove(path, ec);
@@ -1323,21 +1074,15 @@ inline bool fs_remove(const char* path) {
 }
 
 // --- OTA (over-the-air firmware update) ------------------------------------
-// ota_begin  — start OTA write session for next update partition; fills out.
-// ota_write  — stream a chunk of image data; returns false on error.
-// ota_end    — validate image, set boot partition; returns false on error.
-// ota_abort  — cancel an in-progress OTA session.
-//
-// On PC: all functions are no-ops returning success; used for testing only.
 
-#if defined(ARDUINO)
+#ifdef ARDUINO
 using OtaHandle = esp_ota_handle_t;
 #else
 using OtaHandle = int;
 #endif
 
 inline bool ota_begin(size_t imageSize, OtaHandle& out) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   const esp_partition_t* p = esp_ota_get_next_update_partition(nullptr);
   if (!p) {
     printf("[pal::ota_begin] no OTA partition\n");
@@ -1357,7 +1102,7 @@ inline bool ota_begin(size_t imageSize, OtaHandle& out) {
 }
 
 inline bool ota_write(OtaHandle h, const uint8_t* data, size_t len) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   return esp_ota_write(h, data, len) == ESP_OK;
 #else
   (void)h;
@@ -1367,9 +1112,8 @@ inline bool ota_write(OtaHandle h, const uint8_t* data, size_t len) {
 #endif
 }
 
-// Validates the image, then sets the boot partition.
 inline bool ota_end(OtaHandle h) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   if (esp_ota_end(h) != ESP_OK) {
     printf("[pal::ota_end] end failed\n");
     return false;
@@ -1392,7 +1136,7 @@ inline bool ota_end(OtaHandle h) {
 }
 
 inline void ota_abort(OtaHandle h) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   esp_ota_abort(h);
 #else
   (void)h;
@@ -1400,10 +1144,7 @@ inline void ota_abort(OtaHandle h) {
 }
 
 // http_fetch_to_ota — download a firmware binary from url and flash it via OTA.
-// On ESP32: spawns a FreeRTOS task; returns true immediately. statusBuf and
-// *pctPtr are updated throughout; the device reboots on success.
-// On PC: returns false (URL download not supported).
-#if defined(ARDUINO)
+#ifdef ARDUINO
 struct _HttpOtaParams {
   char url[512];
   char* statusBuf;
@@ -1477,7 +1218,6 @@ static void _httpOtaTask(void* arg) {
   } else {
     *p->pctPtr = 100;
     snprintf(p->statusBuf, p->statusLen, "done - rebooting");
-    // Allow the WS push (every 200 ms) to send the final status before restart.
     vTaskDelay(pdMS_TO_TICKS(600));
     reboot();
   }
@@ -1488,7 +1228,7 @@ static void _httpOtaTask(void* arg) {
 #endif  // ARDUINO
 
 inline bool http_fetch_to_ota(const char* url, char* statusBuf, size_t statusLen, int* pctPtr) {
-#if defined(ARDUINO)
+#ifdef ARDUINO
   auto* p = new _HttpOtaParams;
   strncpy(p->url, url, sizeof(p->url) - 1);
   p->url[sizeof(p->url) - 1] = '\0';

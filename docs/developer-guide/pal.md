@@ -12,27 +12,26 @@ Before PAL, platform guards were scattered through module files. Every new modul
 
 ---
 
-## Three-way platform switch
+## Two-way platform switch
 
 | Macro | Platform | Toolchain |
 |---|---|---|
 | `ARDUINO` | ESP32 with Arduino framework | PlatformIO / arduino-esp32 |
-| `IDF_VER` | ESP32 bare ESP-IDF 5.x / 6.x | ESP-IDF CMake |
 | _(neither)_ | PC / Raspberry Pi | CMake, standard C++17 |
 
 The pattern inside every PAL function:
 
 ```cpp
 inline T pal::foo() {
-#if defined(ARDUINO)
+#ifdef ARDUINO
     // Arduino ESP32 implementation
-#elif defined(IDF_VER)
-    // Bare ESP-IDF implementation (or stub returning 0 / false)
 #else
     // PC / Raspberry Pi — POSIX / std::chrono / no-op
 #endif
 }
 ```
+
+**Rule:** use Arduino wrappers by default. Fall back to direct IDF calls only when no Arduino wrapper exists for the specific feature (e.g. ESP32-P4 GMAC, power management APIs). When that is necessary, the direct IDF call goes *inside* the `ARDUINO` block, not in a separate `IDF_VER` branch.
 
 ---
 
@@ -211,19 +210,6 @@ Replacing ESPAsyncWebServer with the IDF-native `esp_http_server` would be the m
 This would eliminate the dead `IDF_VER` branch and mean the same Pal.h code covers P4 GMAC and other features that have no Arduino wrapper. It is not done yet because the current Arduino wrappers are simpler for functions they cover well (WiFi, basic ETH). The refactor makes sense incrementally: use `ESP_PLATFORM` for new functions where no Arduino wrapper exists (P4 Ethernet, power management), and leave existing Arduino-wrapper functions as-is.
 
 One caveat when mixing: Arduino's `WiFi.h` calls `esp_netif_init()` and `esp_event_loop_create_default()` before `setup()` runs. Any Pal.h IDF code that also needs the netif or event loop must not call these again — they are not idempotent. The safe pattern is to skip those init calls in Pal.h and rely on Arduino having run them first.
-
----
-
-## IDF migration path
-
-Most `#elif defined(IDF_VER)` branches call the same underlying ESP-IDF API that Arduino wraps. The only functions that still return `0` on IDF and need follow-up work are:
-
-| Function | Reason |
-|---|---|
-| `core_temp()` | IDF 5.x temperature sensor requires stateful init/enable/read/disable |
-| `flash_speed_mhz()` | Not exposed via public IDF API |
-| `sketch_kb()` / `free_sketch_kb()` | Arduino OTA-partition concept; no direct IDF equivalent |
-| UDP functions | Stubs — POSIX sockets need wiring under IDF VFS |
 
 ---
 

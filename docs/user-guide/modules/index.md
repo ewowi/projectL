@@ -81,7 +81,7 @@ Detailed per-module documentation:
 Every module has automated test coverage. Current results:
 
 - [Unit Test Results](../../status/test-results.md) — 205 tests across 16 feature areas; run on every build
-- [Deploy Summary](../../status/deploy-summary.md) — live pipeline tests on PC and ESP32 hardware
+- [Status](../../status/index.md) — deploy pipeline and live test results on PC and ESP32 hardware
 
 Each module reference page below includes a **Test coverage** section linking directly to the relevant test sections.
 

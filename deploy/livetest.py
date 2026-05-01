@@ -158,6 +158,13 @@ def _run_esp32_test(d: dict) -> bool:
         print(f"  SKIP {device_name}: no ip in devicelist.json", flush=True)
         return True  # skip is not a failure
 
+    # Check reachability before touching any output files so that an unreachable
+    # device never overwrites the log or JSON from the last successful run.
+    probe = _rest(f"http://{ip}:80", "GET", "/api/system")
+    if probe.get("error"):
+        print(f"  SKIP [{device_name}]: unreachable ({probe['error']}) — previous results preserved", flush=True)
+        return False
+
     log_path = Path(f"deploy/live/live-{env}-{mac_id}.log")
     out_path = Path(f"deploy/live/live-results-{env}-{mac_id}.json")
     print(f"  ==> live test [{device_name} / {ip}] -> {log_path}", flush=True)

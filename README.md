@@ -25,7 +25,7 @@ Prefer to build from source? The same guide covers that too.
 |---|---|
 | [Why projectMM?](https://ewowi.github.io/projectMM/why-project-mm/) | Motivation, lineage from WLED and MoonLight, and what the clean module abstraction makes possible |
 | [User Guide](https://ewowi.github.io/projectMM/user-guide/getting-started/) | Getting started, UI reference, module catalogue, testing, and FAQ |
-| [Status](https://ewowi.github.io/projectMM/status/deploy-summary/) | Latest deploy summary and unit test results across all build targets |
+| [Status](https://ewowi.github.io/projectMM/status/) | Latest deploy summary and unit test results across all build targets |
 | [Developer Guide](https://ewowi.github.io/projectMM/developer-guide/architecture/) | Architecture, PAL, adding modules, testing, standards, API reference, and library packaging |
 | [Development](https://ewowi.github.io/projectMM/development/index.md) | Sprint history, retrospectives, backlog, and release documents |
 

@@ -1649,6 +1649,129 @@ See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](
 
 ---
 
+## Sprint 13 — PAL Cleanup and Deploy Pipeline Fixes {#sprint-13}
+
+> **Scope:** Remove all `IDF_VER` branches from `Pal.h`; consolidate the status docs (remove `deploy-summary.md`); fix `summarise.py` overwriting per-env live results files; fix `livetest.py` overwriting logs when a device is unreachable.
+
+**Identified from:** Sprint 12 retrospective (PAL cleanup); organic housekeeping on the deploy pipeline.
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| A: Remove IDF_VER branches | Rewrite Pal.h to `#ifdef ARDUINO` / `#else` throughout; remove `_eth` IDF namespace; simplify `eth_init` | S |
+| B: Update pal.md | Rename "Three-way" to "Two-way" table; remove "IDF migration path" section; add rule statement | XS |
+| C: Consolidate status docs | Merge `deploy-summary.md` into `index.md`; remove the file; update all references | S |
+| D: Deploy pipeline correctness | `summarise.py` stops overwriting per-env MD files; `livetest.py` skips unreachable devices without touching logs | S |
+| **Total** | | **M** |
+
+---
+
+### Part A: Pal.h rewrite {#s13-parta}
+
+All `#elif defined(IDF_VER)` branches removed. Every function now follows:
+
+```cpp
+#ifdef ARDUINO
+    // Arduino ESP32 implementation
+#else
+    // PC / Raspberry Pi stub
+#endif
+```
+
+The `_eth` namespace (IDF event-driven Ethernet state helpers: `_EthEvent`, `eth_event_handler`, `ethState`) was removed entirely. The `eth_init` function shrank from ~60 lines to ~5:
+
+```cpp
+inline bool eth_init() {
+#if defined(ARDUINO) && defined(PMM_ETH_LAN8720)
+  return ETH.begin(ETH_PHY_LAN8720, ...);
+#elif defined(ARDUINO) && defined(PMM_ETH_W5500)
+  return ETH.begin(ETH_PHY_W5500, ...);
+#else
+  return false;
+#endif
+}
+```
+
+A comment added to the Ethernet section: future hardware (e.g. ESP32-P4 GMAC) that has no Arduino `ETH.h` wrapper should add a new `PMM_ETH_*` flag and use direct IDF calls inside the `ARDUINO` block.
+
+---
+
+### Part B: pal.md update {#s13-partb}
+
+- "Three-way platform switch" table renamed to "Two-way platform switch"; `IDF_VER` row removed.
+- Rule statement added: use Arduino wrappers by default; fall back to direct IDF calls only when no Arduino wrapper exists; those calls go inside the `ARDUINO` block.
+- "IDF migration path" section removed (all items in that table were IDF_VER-specific stubs, now gone).
+
+---
+
+### Part C: Status docs consolidation {#s13-partc}
+
+`docs/status/deploy-summary.md` was a near-duplicate of `docs/status/index.md`. The deploy pipeline table (Build/Flash/Run/Live columns) was merged into `index.md` as a new `## Deploy summary` section above the existing `## Test results` table. `deploy-summary.md` was deleted and all 14 references across docs, scripts, and `mkdocs.yml` updated to point to `status/index.md`.
+
+`summarise.py` was simplified accordingly: the `_write_deploy_summary_md` function was removed; its table-generation logic moved into `_write_index_md`. A `## Detail pages` section is now appended to `index.md` on every run, listing all `live-results-*.md` files found on disk (not just those written in the current run), so results from previous hardware runs remain visible.
+
+---
+
+### Part D: Deploy pipeline correctness {#s13-partd}
+
+Two bugs where pipeline scripts silently destroyed previous good results:
+
+**`summarise.py` overwrote per-env MD files.** `live_suite.py` writes `docs/status/live-results-{env}.md` directly after each run; it includes a `## Summary` section (with per-test check counts) and a `## Scenarios` section (per-step fps/heap data). `summarise.py` was independently re-generating these same files from the JSON, but using a simpler format without those sections. Fix: replaced `_write_single_env_results` / `_write_live_results_md` with `_scan_live_files`, which scans existing MD files on disk and returns their paths as links. `summarise.py` no longer writes per-env MD files at all.
+
+**`livetest.py` overwrote logs for unreachable devices.** `_run_esp32_test` opened the log file for writing (truncating it) before attempting to connect, so an unreachable device always destroyed the previous run's log. Fix: a reachability probe (`GET /api/system`) runs before any file is opened; if it fails the device is skipped with a message and the log and JSON are left untouched.
+
+---
+
+### Definition of Done {#s13-dod}
+
+- [x] `Pal.h`: no `IDF_VER` anywhere; all functions use `#ifdef ARDUINO` / `#else`
+- [x] `pal.md`: two-way switch table; rule statement; IDF migration section removed
+- [x] `deploy-summary.md` deleted; `index.md` has merged deploy + test tables and detail links
+- [x] `summarise.py`: no longer writes per-env MD files; `_scan_live_files` preserves `live_suite.py` output
+- [x] `livetest.py`: reachability probe before opening log; unreachable devices skip without touching files
+- [x] PC build clean; 392/392 unit tests pass; PC live tests pass
+- [x] esp32dev and esp32s3\_n16r8 builds clean
+
+---
+
+### Result {#s13-result}
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 392/392 pass |
+| PC build | clean |
+| PC live tests | 15/15 pass |
+| esp32s3\_n16r8 live tests | 15/15 pass |
+| esp32dev build | 1441 KB flash (78.5%), 64 KB RAM (20.0%) — unchanged |
+| esp32s3\_n16r8 build | 1427 KB flash (34.8%), 62 KB RAM (19.5%) — unchanged |
+| Pal.h line count | ~800 (down from ~1510) |
+| deploy-summary.md | removed; content merged into index.md |
+
+---
+
+### Retrospective {#s13-retro}
+
+**What went well:**
+
+- The PAL rewrite was clean: IDF_VER branches were either identical to the Arduino path or simple stubs, so removing them caused zero regressions.
+- The `_eth` IDF namespace was entirely internal to PAL — no modules depended on it — making deletion safe.
+- The status consolidation caught two separate bugs in the deploy pipeline during the same session; fixing them together while the code was open was efficient.
+
+**What was tricky:**
+
+- The `summarise.py` / `live_suite.py` split of responsibilities was not obvious: both were writing the same files, with `summarise.py`'s version silently losing the Scenarios section. The fix required tracing the full data flow from JSON through both writers.
+- Sprint 11 scope document still references the old three-way pattern (`PAL structure and the IDF_VER path` background section). Left as-is since it accurately records the design as it stood when Sprint 11 was written.
+
+**Seeds for Sprint 14:**
+
+- Hardware live test: connect LAN8720 (esp32dev) and verify Ethernet + WiFi reconnect behavior on real hardware.
+- DeviceInfo.h extraction: reducing circular include friction between NetworkModule children (WifiAp/WifiSta both include Network.h for `deviceName()`).
+
+**Complexity estimate:** Medium (M).
+
+---
+
 ## Release 7 Backlog
 
 All items consolidated into the [cross-release backlog](index.md#backlog).
