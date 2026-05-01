@@ -2162,34 +2162,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../status/deploy-summary/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Deploy Summary
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../status/test-results/" class="md-nav__link">
         
   
@@ -2521,10 +2493,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#three-way-platform-switch" class="md-nav__link">
+  <a href="#two-way-platform-switch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Three-way platform switch
+        Two-way platform switch
       
     </span>
   </a>
@@ -2727,17 +2699,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#idf-migration-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        IDF migration path
-      
-    </span>
-  </a>
   
 </li>
       
@@ -3772,10 +3733,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#three-way-platform-switch" class="md-nav__link">
+  <a href="#two-way-platform-switch" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Three-way platform switch
+        Two-way platform switch
       
     </span>
   </a>
@@ -3982,17 +3943,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#idf-migration-path" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        IDF migration path
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#source" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4032,7 +3982,7 @@
 <h2 id="why-it-exists">Why it exists<a class="headerlink" href="#why-it-exists" title="Permanent link">&para;</a></h2>
 <p>Before PAL, platform guards were scattered through module files. Every new module author had to know which ESP32 API to call and remember to wrap it. PAL moves that knowledge to one place: modules call <code>pal::millis()</code>, <code>pal::log()</code>, <code>pal::udp_bind()</code>, and so on — the right implementation is selected at compile time inside <code>Pal.h</code>.</p>
 <hr />
-<h2 id="three-way-platform-switch">Three-way platform switch<a class="headerlink" href="#three-way-platform-switch" title="Permanent link">&para;</a></h2>
+<h2 id="two-way-platform-switch">Two-way platform switch<a class="headerlink" href="#two-way-platform-switch" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -4048,11 +3998,6 @@
 <td>PlatformIO / arduino-esp32</td>
 </tr>
 <tr>
-<td><code>IDF_VER</code></td>
-<td>ESP32 bare ESP-IDF 5.x / 6.x</td>
-<td>ESP-IDF CMake</td>
-</tr>
-<tr>
 <td><em>(neither)</em></td>
 <td>PC / Raspberry Pi</td>
 <td>CMake, standard C++17</td>
@@ -4061,15 +4006,14 @@
 </table>
 <p>The pattern inside every PAL function:</p>
 <div class="highlight"><pre><span></span><code><span class="kr">inline</span><span class="w"> </span><span class="n">T</span><span class="w"> </span><span class="nf">pal::foo</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
-<span class="cp">#if defined(ARDUINO)</span>
+<span class="cp">#ifdef ARDUINO</span>
 <span class="w">    </span><span class="c1">// Arduino ESP32 implementation</span>
-<span class="cp">#elif defined(IDF_VER)</span>
-<span class="w">    </span><span class="c1">// Bare ESP-IDF implementation (or stub returning 0 / false)</span>
 <span class="cp">#else</span>
 <span class="w">    </span><span class="c1">// PC / Raspberry Pi — POSIX / std::chrono / no-op</span>
 <span class="cp">#endif</span>
 <span class="p">}</span>
 </code></pre></div>
+<p><strong>Rule:</strong> use Arduino wrappers by default. Fall back to direct IDF calls only when no Arduino wrapper exists for the specific feature (e.g. ESP32-P4 GMAC, power management APIs). When that is necessary, the direct IDF call goes <em>inside</em> the <code>ARDUINO</code> block, not in a separate <code>IDF_VER</code> branch.</p>
 <hr />
 <h2 id="function-reference">Function reference<a class="headerlink" href="#function-reference" title="Permanent link">&para;</a></h2>
 <h3 id="timing">Timing<a class="headerlink" href="#timing" title="Permanent link">&para;</a></h3>
@@ -4470,35 +4414,6 @@
 </code></pre></div>
 <p>This would eliminate the dead <code>IDF_VER</code> branch and mean the same Pal.h code covers P4 GMAC and other features that have no Arduino wrapper. It is not done yet because the current Arduino wrappers are simpler for functions they cover well (WiFi, basic ETH). The refactor makes sense incrementally: use <code>ESP_PLATFORM</code> for new functions where no Arduino wrapper exists (P4 Ethernet, power management), and leave existing Arduino-wrapper functions as-is.</p>
 <p>One caveat when mixing: Arduino's <code>WiFi.h</code> calls <code>esp_netif_init()</code> and <code>esp_event_loop_create_default()</code> before <code>setup()</code> runs. Any Pal.h IDF code that also needs the netif or event loop must not call these again — they are not idempotent. The safe pattern is to skip those init calls in Pal.h and rely on Arduino having run them first.</p>
-<hr />
-<h2 id="idf-migration-path">IDF migration path<a class="headerlink" href="#idf-migration-path" title="Permanent link">&para;</a></h2>
-<p>Most <code>#elif defined(IDF_VER)</code> branches call the same underlying ESP-IDF API that Arduino wraps. The only functions that still return <code>0</code> on IDF and need follow-up work are:</p>
-<table>
-<thead>
-<tr>
-<th>Function</th>
-<th>Reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>core_temp()</code></td>
-<td>IDF 5.x temperature sensor requires stateful init/enable/read/disable</td>
-</tr>
-<tr>
-<td><code>flash_speed_mhz()</code></td>
-<td>Not exposed via public IDF API</td>
-</tr>
-<tr>
-<td><code>sketch_kb()</code> / <code>free_sketch_kb()</code></td>
-<td>Arduino OTA-partition concept; no direct IDF equivalent</td>
-</tr>
-<tr>
-<td>UDP functions</td>
-<td>Stubs — POSIX sockets need wiring under IDF VFS</td>
-</tr>
-</tbody>
-</table>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>

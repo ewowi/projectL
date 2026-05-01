@@ -2162,34 +2162,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../status/deploy-summary/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Deploy Summary
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../status/test-results/" class="md-nav__link">
         
   
@@ -4373,7 +4345,7 @@ Architecture and design rationale is in <a href="../architecture/">architecture.
   run.py           — verify devices are responding (/api/system or serial)
   livetest.py      — run live REST tests against all matched devices
   live_suite.py    — REST test library and standalone test runner
-  summarise.py     — parse all logs → docs/status/deploy-summary.md
+  summarise.py     — parse all logs → docs/status/index.md
   devicelist.py    — scan USB ports and update devicelist.json
   wifi.py          — manage WiFi credentials in data/state/sta1.json
 
@@ -4537,7 +4509,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/run.py<span class="w
 <tr>
 <td><code>uv run deploy/summarise.py</code></td>
 <td>Parse all logs → markdown table</td>
-<td><code>docs/status/deploy-summary.md</code></td>
+<td><code>docs/status/index.md</code></td>
 </tr>
 <tr>
 <td><code>uv run deploy/all.py</code></td>
@@ -4650,7 +4622,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/livetest.py<span cla
 <li>(waits for ESP32 devices to respond on HTTP)</li>
 <li><code>run.py</code> (HTTP <code>/api/system</code> confirmation)</li>
 <li><code>livetest.py</code></li>
-<li><code>summarise.py</code> → writes <code>docs/status/deploy-summary.md</code></li>
+<li><code>summarise.py</code> → writes <code>docs/status/index.md</code></li>
 </ol>
 <p>Each step runs regardless of prior failures so the full summary is always produced.</p>
 <hr />
@@ -4829,7 +4801,7 @@ uv<span class="w"> </span>run<span class="w"> </span>deploy/live_suite.py<span c
 <td>Human-readable test summary (served by mkdocs)</td>
 </tr>
 <tr>
-<td><code>docs/status/deploy-summary.md</code></td>
+<td><code>docs/status/index.md</code></td>
 <td>Markdown table: all devices × all steps (served by mkdocs)</td>
 </tr>
 </tbody>

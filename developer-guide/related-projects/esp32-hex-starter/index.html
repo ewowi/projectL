@@ -2162,34 +2162,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../status/deploy-summary/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Deploy Summary
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../../../status/test-results/" class="md-nav__link">
         
   
@@ -4111,7 +4083,7 @@
 <p><strong>Runtime module system.</strong> The <code>setup()</code> / <code>loop()</code> / <code>teardown()</code> lifecycle, hot-reload, and runtime wiring via REST are unique to projectMM. Hexagonal-lite has no equivalent: adapters are injected at compile time and cannot be swapped without a rebuild. For products where the user can reconfigure the pipeline (add/remove effects, change layout) without reflashing, projectMM's model is significantly more capable.</p>
 <p><strong>Scenario-based integration testing.</strong> projectMM's JSON scenario files (recorded once, replayed against any device via REST) are a practical alternative to HIL instrument automation. They capture real user workflows and assert on observable outputs (pixel checksums, fps, heap) without requiring physical lab equipment.</p>
 <p><strong>Multi-target peer builds.</strong> projectMM targets ESP32, Raspberry Pi, and PC from the same source tree from day one. esp32-hex-starter targets ESP32-S3 and ESP32-C6 but does not address Linux SBCs. The PAL approach scales across a wider hardware range.</p>
-<p><strong>Live metrics in status pages.</strong> The deploy pipeline generates <code>docs/status/live-results.md</code> and <code>docs/status/deploy-summary.md</code> automatically after each run. This gives a persistent, human-readable record of what passed on which device without opening CI logs.</p>
+<p><strong>Live metrics in status pages.</strong> The deploy pipeline generates <code>docs/status/index.md</code> and per-platform <code>docs/status/live-results-{env}.md</code> files automatically after each run. This gives a persistent, human-readable record of what passed on which device without opening CI logs.</p>
 <p><strong>Generic frontend.</strong> The JSON schema interpreter in the frontend renders any module's controls without per-module HTML. New modules get a UI for free. This is hard to replicate without a runtime, but the idea of schema-driven UI generation is applicable to any project that exposes configuration.</p>
 <hr />
 <h2 id="what-projectmm-can-learn-from-esp32-hex-starter">What projectMM Can Learn from esp32-hex-starter<a class="headerlink" href="#what-projectmm-can-learn-from-esp32-hex-starter" title="Permanent link">&para;</a></h2>
