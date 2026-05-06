@@ -3148,7 +3148,7 @@
   <a href="#what-was-delivered-in-release-7-build-on-this" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What was delivered in Release 7 — build on this
+        What was delivered in Release 7 (build on this)
       
     </span>
   </a>
@@ -3186,12 +3186,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — Dynamic Controls
+        Sprint 1: Dynamic Controls
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — Dynamic Controls">
+    <nav class="md-nav" aria-label="Sprint 1: Dynamic Controls">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3217,10 +3217,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#definition-of-done" class="md-nav__link">
+  <a href="#sprint-1-scope-definition-of-done" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition of Done
+        Sprint 1 Scope Definition of Done
       
     </span>
   </a>
@@ -3239,7 +3239,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#definition-of-done_1" class="md-nav__link">
+  <a href="#definition-of-done" class="md-nav__link">
     <span class="md-ellipsis">
       
         Definition of Done
@@ -3677,7 +3677,7 @@
   <a href="#what-was-delivered-in-release-7-build-on-this" class="md-nav__link">
     <span class="md-ellipsis">
       
-        What was delivered in Release 7 — build on this
+        What was delivered in Release 7 (build on this)
       
     </span>
   </a>
@@ -3715,12 +3715,12 @@
   <a href="#sprint-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 1 — Dynamic Controls
+        Sprint 1: Dynamic Controls
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 1 — Dynamic Controls">
+    <nav class="md-nav" aria-label="Sprint 1: Dynamic Controls">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -3746,10 +3746,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#definition-of-done" class="md-nav__link">
+  <a href="#sprint-1-scope-definition-of-done" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Definition of Done
+        Sprint 1 Scope Definition of Done
       
     </span>
   </a>
@@ -3768,7 +3768,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#definition-of-done_1" class="md-nav__link">
+  <a href="#definition-of-done" class="md-nav__link">
     <span class="md-ellipsis">
       
         Definition of Done
@@ -3825,13 +3825,13 @@
   
 
 
-<h1 id="release-8-dynamic-controls-and-ui-adaptability">Release 8 — Dynamic Controls and UI Adaptability<a class="headerlink" href="#release-8-dynamic-controls-and-ui-adaptability" title="Permanent link">&para;</a></h1>
+<h1 id="release-8-dynamic-controls-and-ui-adaptability">Release 8: Dynamic Controls and UI Adaptability<a class="headerlink" href="#release-8-dynamic-controls-and-ui-adaptability" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p><strong>Theme:</strong> Release 8 adds dynamic control schemas — the ability to rebuild a module's control set at runtime based on the current value of other controls — so the UI can show only the parameters that are relevant for the active configuration.</p>
+<p><strong>Theme:</strong> Release 8 adds dynamic control schemas (the ability to rebuild a module's control set at runtime based on the current value of other controls) so the UI can show only the parameters that are relevant for the active configuration.</p>
 </blockquote>
 <hr />
 <h2 id="release-overview">Release Overview<a class="headerlink" href="#release-overview" title="Permanent link">&para;</a></h2>
-<h3 id="what-was-delivered-in-release-7-build-on-this">What was delivered in Release 7 — build on this<a class="headerlink" href="#what-was-delivered-in-release-7-build-on-this" title="Permanent link">&para;</a></h3>
+<h3 id="what-was-delivered-in-release-7-build-on-this">What was delivered in Release 7 (build on this)<a class="headerlink" href="#what-was-delivered-in-release-7-build-on-this" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -3877,7 +3877,7 @@
 <tbody>
 <tr>
 <td>Control schema is fixed at <code>setup()</code> time; irrelevant parameters always visible regardless of selected type</td>
-<td>Sprint 1 (Dynamic controls: <code>clearControls()</code>, <code>rebuildControls()</code>, early WS flush) — complete</td>
+<td>Sprint 1 (Dynamic controls: <code>clearControls()</code>, <code>rebuildControls()</code>, early WS flush), complete</td>
 </tr>
 </tbody>
 </table>
@@ -3898,7 +3898,7 @@
 </tbody>
 </table>
 <hr />
-<h2 id="sprint-1">Sprint 1 — Dynamic Controls<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-1">Sprint 1: Dynamic Controls<a class="headerlink" href="#sprint-1" title="Permanent link">&para;</a></h2>
 <blockquote>
 <p><strong>Scope:</strong> Allow a module to rebuild its control schema at runtime in response to a control value change. The primary use case: a <code>type</code> selector control switches between effect variants, and only the parameters relevant to the active type are shown. The control set is rebuilt without a full module restart.</p>
 </blockquote>
@@ -3936,7 +3936,7 @@
 <p>A dedicated <code>{"t":"schema"}</code> message type is required because <code>getStateJson()</code> sends only flat <code>{key:value}</code> pairs; <code>handleStateUpdate()</code> in the frontend updates existing DOM elements but cannot add or remove controls. When <code>rebuildControls()</code> changes the control set, the frontend must call <code>render()</code> to rebuild the card from scratch.</p>
 <p><strong>State persistence interaction</strong></p>
 <p><code>saveState()</code> and <code>loadState()</code> iterate the registered descriptors. After a rebuild, only the currently registered controls are persisted — parameters for inactive types are not written to the state file. On the next load, <code>pendingProps_</code> carries any previously saved values; <code>addControl()</code> applies them if the key matches a registered control after <code>rebuildControls()</code> runs. A <code>type</code> control persisted in state is applied before <code>rebuildControls()</code> is called (via the existing <code>addControl</code> stash mechanism), so the correct variant's parameters are registered and restored on first boot.</p>
-<h3 id="definition-of-done">Definition of Done<a class="headerlink" href="#definition-of-done" title="Permanent link">&para;</a></h3>
+<h3 id="sprint-1-scope-definition-of-done">Sprint 1 Scope Definition of Done<a class="headerlink" href="#sprint-1-scope-definition-of-done" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>ControlDescriptor</code> gains <code>bool system</code> field; <code>StatefulModule::runSetup()</code> sets it when registering <code>enabled</code></li>
 <li><code>clearControls()</code> removes non-system descriptors; saves current values to <code>pendingProps_</code> stash before removal</li>
@@ -3988,7 +3988,7 @@
 </tr>
 </tbody>
 </table>
-<h3 id="definition-of-done_1">Definition of Done<a class="headerlink" href="#definition-of-done_1" title="Permanent link">&para;</a></h3>
+<h3 id="definition-of-done">Definition of Done<a class="headerlink" href="#definition-of-done" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>ControlDescriptor</code> gains <code>bool system = false</code> field; <code>runSetup()</code> sets it after registering <code>enabled</code> — <strong>done</strong></li>
 <li><code>clearControls()</code> preserves system controls, saves non-system values to <code>pendingProps_</code> stash, sets <code>schemaDirty_</code> when controls are actually removed — <strong>done</strong></li>
