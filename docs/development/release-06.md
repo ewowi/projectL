@@ -1,4 +1,4 @@
-# Release 6 — Agentic Deploy Pipeline and Module Health Guard
+# Release 6: Agentic Deploy Pipeline and Module Health Guard
 
 > **Status:** Complete | **Sprints:** 8 | **GitHub Release tag:** v1.6.0
 
@@ -21,7 +21,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 1 — Foundation Tooling {#sprint-1}
+## Sprint 1: Foundation Tooling {#sprint-1}
 
 **Goal:** reproducible Python environment and compile-enforced PAL boundary so every subsequent sprint inherits clean tooling.
 
@@ -40,7 +40,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 2 — Serial Output Discipline {#sprint-2}
+## Sprint 2: Serial Output Discipline {#sprint-2}
 
 **Goal:** remove periodic serial noise; log state changes, not heartbeats.
 
@@ -57,7 +57,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 3 — Fast Inner Loop {#sprint-3}
+## Sprint 3: Fast Inner Loop {#sprint-3}
 
 **Goal:** split `all.py` so the PC development loop completes without touching hardware.
 
@@ -75,7 +75,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 4 — Compact Log Files {#sprint-4}
+## Sprint 4: Compact Log Files {#sprint-4}
 
 **Goal:** reduce artifact footprint so `deploy/test/` stays readable as device count grows.
 
@@ -90,7 +90,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 5 — Consolidated Status Docs {#sprint-5}
+## Sprint 5: Consolidated Status Docs {#sprint-5}
 
 **Goal:** single cross-device test matrix that stays readable at 16 devices.
 
@@ -108,7 +108,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 6 — USB Hub Scaling {#sprint-6}
+## Sprint 6: USB Hub Scaling {#sprint-6}
 
 **Goal:** parallel flash and test across N devices; `group` filter for targeting a subset.
 
@@ -126,7 +126,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 7 — MCP Server {#sprint-7}
+## Sprint 7: MCP Server {#sprint-7}
 
 **Goal:** wrap the stable script set as MCP tools so an AI agent can trigger builds, flash firmware, and read test results without leaving the conversation.
 
@@ -145,7 +145,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 ---
 
-## Sprint 8 — Memory Guard {#sprint-8}
+## Sprint 8: Memory Guard {#sprint-8}
 
 **Goal:** prevent a large module allocation from silently exhausting the heap and leaving the HTTP server unreachable.
 
@@ -175,7 +175,7 @@ Release 6 builds the development infrastructure that makes AI-collaborative deve
 
 Live floor of ~109 KB sits only ~19 KB above the 90 KB reserve — enough to run but no room for additional module allocations. Dual `check_alloc` guard (total free + largest block) and WiFi buffer tuning tracked in [Backlog](index.md#backlog).
 
-### Retrospective — Release 6 complete
+### Retrospective: Release 6 complete
 
 **What was proven:**
 

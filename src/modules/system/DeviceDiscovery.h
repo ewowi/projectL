@@ -53,7 +53,7 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
 
     sock_ = pal::udp_bind(DISCOVERY_PORT);
     if (sock_ < 0)
-      LOG_SETUP("[DeviceDiscovery] UDP bind failed on port %d — will retry in loop\n", DISCOVERY_PORT);
+      LOG_SETUP("[DeviceDiscovery] UDP bind failed on port %d, will retry in loop\n", DISCOVERY_PORT);
     else {
       LOG_SETUP("[DeviceDiscovery] setup port=%d interval=%.0fms\n", DISCOVERY_PORT, broadcast_interval_);
       broadcastPresence_();  // announce immediately; skip if bind failed
@@ -65,8 +65,11 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
   void loop() override {
     uint32_t now = pal::millis();
 
-    // Retry bind if setup() couldn't open the socket (network stack not ready yet).
-    if (sock_ < 0) sock_ = pal::udp_bind(DISCOVERY_PORT);
+    // Retry bind at broadcast cadence (not every loop) to avoid heavy syscall overhead.
+    if (sock_ < 0 && (now - lastBindAttempt_) >= (uint32_t)broadcast_interval_) {
+      lastBindAttempt_ = now;
+      sock_ = pal::udp_bind(DISCOVERY_PORT);
+    }
 
     if (now - lastBroadcast_ >= (uint32_t)broadcast_interval_) {
       lastBroadcast_ = now;
@@ -94,6 +97,7 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
   int sock_ = -1;
   float broadcast_interval_ = 5000.f;
   uint32_t lastBroadcast_ = 0;
+  uint32_t lastBindAttempt_ = 0;
   char status_[32] = {};
 
   Device devices_[MAX_DEVICES] = {};

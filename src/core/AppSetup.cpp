@@ -50,8 +50,9 @@ static void driverTask(void*) {
     if (s_ws->hasClients()) {
       bool schemaDirty = s_mm->hasSchemaDirty();
       if (schemaDirty) {
-        s_mm->clearSchemaDirty();
         // Schema changed: push full module list so the frontend re-renders the card.
+        // Only clear the dirty flag after a successful push so a transient allocation
+        // failure retries next tick rather than silently dropping the schema update.
         if (pal::free_heap_kb() > 16.0f) {
           JsonDocument doc;
           JsonObject root = doc.to<JsonObject>();
@@ -63,6 +64,7 @@ static void driverTask(void*) {
             serializeJson(doc, buf, n + 1);
             s_ws->broadcastText(buf, n);
             heap_caps_free(buf);
+            s_mm->clearSchemaDirty();
           }
         }
         lastWsMs = now;

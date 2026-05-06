@@ -872,6 +872,8 @@ inline void wifi_ap_default_ssid(char* buf, size_t len) {
 inline void net_early_init() {
 #ifdef ARDUINO
   Network.begin();
+#else
+  // PC: no TCP/IP stack init needed; sockets are always available.
 #endif
 }
 

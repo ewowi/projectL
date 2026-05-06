@@ -932,9 +932,9 @@ def generate_status_md(results: list, device_info: dict, path: str) -> None:
     lines = [
         "# Live Test Results",
         "",
-        f"**{total} tests | {passed} passed | {failed} failed** — *{now}*",
+        f"**{total} tests | {passed} passed | {failed} failed**, *{now}*",
         "",
-        f"Platform: {platform} ({host}) — version {version}",
+        f"Platform: {platform} ({host}), version {version}",
         "",
         "## Summary",
         "",

@@ -9,7 +9,7 @@
 // Sprint 10: dynamic network management.
 //   - setInput("sta"/"ap"/"eth") wires child module pointers for the management tick.
 //   - loop() runs a 10-second ticker that manages AP enable/disable based on
-//     STA and Ethernet connectivity, with a 60-second grace period on STA loss.
+//     STA and Ethernet connectivity, with a 30-second grace period on STA loss.
 //   - ap_ and sta_ are stored as StatefulModuleBase* to avoid circular includes
 //     (WifiAp.h and WifiSta.h both include this header).
 //   - eth_ is stored as EthernetModule* to call isConnected().

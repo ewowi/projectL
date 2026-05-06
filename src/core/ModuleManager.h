@@ -80,7 +80,7 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   // calls setup(), and registers it with the scheduler immediately.
   // Returns false if the id already exists, the type is unknown, or parentId
   // is non-empty and does not match an existing module.
-  // core=255 (default) means "use the module's preferredCore()" — matches instantiateFromArray().
+  // core=255 (default) means "use the module's preferredCore()", matches instantiateFromArray().
   // Pass 0 or 1 explicitly to override the module's preference.
   bool addModule(const char* type, const char* id, JsonObjectConst props = JsonObjectConst{}, JsonObjectConst inputs = JsonObjectConst{}, uint8_t core = 255, const char* parentId = "");
 

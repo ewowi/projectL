@@ -63,7 +63,7 @@ TEST_CASE("StatefulModuleBase - addControl registers controls correctly") {
   CHECK(m.controlCount() == 4);
 }
 
-TEST_CASE("StatefulModuleBase - clearControls resets non-system controls to zero") {
+TEST_CASE("StatefulModuleBase - clearControls removes non-system control descriptors") {
   CtrlTestModule m;
   m.setup();
   REQUIRE(m.controlCount() == 4);

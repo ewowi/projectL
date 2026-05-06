@@ -8,13 +8,13 @@
 #include "core/StatefulModule.h"
 #include "modules/layers/EffectsLayer.h"
 
-// SineEffectModule — waveform pattern or ripples effect in an EffectsLayer.
+// SineEffectModule: waveform pattern or ripples effect in an EffectsLayer.
 // A "type" selector switches between two effect variants; only the parameters
 // relevant to the active type are shown (dynamic controls via rebuildControls()).
 //
-// Type 0 — Sine: 3D waveform, one colour channel per axis.
+// Type 0 (Sine): 3D waveform, one colour channel per axis.
 //   frequency: uint8_t 1-20, amplitude: uint8_t 0-255, waveform: select.
-// Type 1 — Ripples: radial sine-wave ripples from centre, HSV colour wheel.
+// Type 1 (Ripples): radial sine-wave ripples from centre, HSV colour wheel.
 //   speed: uint8_t 0-99, interval: uint8_t 1-254.
 //
 // See docs/modules/sine-effect-module.md.
@@ -22,6 +22,7 @@ class SineEffectModule : public StatefulModule<SineEffectModule> {
  public:
   SineEffectModule() : layer_(nullptr), type_(0), frequency_(1), amplitude_(255), waveform_(0), rippleSpeed_(50), rippleInterval_(128) {}
 
+  // Convenience constructor for tests — not used by the module registry (which requires default-constructible).
   SineEffectModule(EffectsLayer* layer, uint8_t frequency = 1, uint8_t amplitude = 255) : layer_(layer), type_(0), frequency_(frequency), amplitude_(amplitude), waveform_(0), rippleSpeed_(50), rippleInterval_(128) {}
 
   void setInput(const char* key, Module* source) override {
@@ -117,7 +118,8 @@ class SineEffectModule : public StatefulModule<SineEffectModule> {
     memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
     const float ripple_interval = 1.3f * ((255.0f - (float)rippleInterval_) / 128.0f) * sqrtf((float)h);
     if (ripple_interval < 0.01f) return;
-    const float time_interval = (float)pal::micros() / 1e3f / (100.0f - (float)rippleSpeed_) / 6.4f;
+    const uint32_t frameUs = pal::micros();
+    const float time_interval = (float)frameUs / 1e3f / (100.0f - (float)rippleSpeed_) / 6.4f;
     const float cx = (float)(w - 1) / 2.0f;
     const float cz = (float)(d - 1) / 2.0f;
     for (uint16_t z = 0; z < d; ++z) {
@@ -128,7 +130,7 @@ class SineEffectModule : public StatefulModule<SineEffectModule> {
         const float phase = dist / ripple_interval + time_interval;
         const uint16_t y = (uint16_t)floorf((float)h / 2.0f * (1.0f + sinf(phase)));
         if (y < h) {
-          const uint8_t hue = (uint8_t)(pal::micros() / 50000u + x * 3u + z * 7u);
+          const uint8_t hue = (uint8_t)(frameUs / 50000u + x * 3u + z * 7u);
           buf->pixels[(uint32_t)z * w * h + y * w + x] = hsvToRgb_(hue, 255, 255);
         }
       }

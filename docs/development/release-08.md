@@ -1,12 +1,12 @@
-# Release 8 — Dynamic Controls and UI Adaptability
+# Release 8: Dynamic Controls and UI Adaptability
 
-> **Theme:** Release 8 adds dynamic control schemas — the ability to rebuild a module's control set at runtime based on the current value of other controls — so the UI can show only the parameters that are relevant for the active configuration.
+> **Theme:** Release 8 adds dynamic control schemas (the ability to rebuild a module's control set at runtime based on the current value of other controls) so the UI can show only the parameters that are relevant for the active configuration.
 
 ---
 
 ## Release Overview
 
-### What was delivered in Release 7 — build on this
+### What was delivered in Release 7 (build on this)
 
 | Strength | Notes |
 |----------|-------|
@@ -21,7 +21,7 @@
 
 | Problem | Sprint |
 |---------|--------|
-| Control schema is fixed at `setup()` time; irrelevant parameters always visible regardless of selected type | Sprint 1 (Dynamic controls: `clearControls()`, `rebuildControls()`, early WS flush) — complete |
+| Control schema is fixed at `setup()` time; irrelevant parameters always visible regardless of selected type | Sprint 1 (Dynamic controls: `clearControls()`, `rebuildControls()`, early WS flush), complete |
 
 ---
 
@@ -33,7 +33,7 @@
 
 ---
 
-## Sprint 1 — Dynamic Controls {#sprint-1}
+## Sprint 1: Dynamic Controls {#sprint-1}
 
 > **Scope:** Allow a module to rebuild its control schema at runtime in response to a control value change. The primary use case: a `type` selector control switches between effect variants, and only the parameters relevant to the active type are shown. The control set is rebuilt without a full module restart.
 
@@ -87,7 +87,7 @@ A dedicated `{"t":"schema"}` message type is required because `getStateJson()` s
 
 `saveState()` and `loadState()` iterate the registered descriptors. After a rebuild, only the currently registered controls are persisted — parameters for inactive types are not written to the state file. On the next load, `pendingProps_` carries any previously saved values; `addControl()` applies them if the key matches a registered control after `rebuildControls()` runs. A `type` control persisted in state is applied before `rebuildControls()` is called (via the existing `addControl` stash mechanism), so the correct variant's parameters are registered and restored on first boot.
 
-### Definition of Done
+### Sprint 1 Scope Definition of Done
 
 - `ControlDescriptor` gains `bool system` field; `StatefulModule::runSetup()` sets it when registering `enabled`
 - `clearControls()` removes non-system descriptors; saves current values to `pendingProps_` stash before removal

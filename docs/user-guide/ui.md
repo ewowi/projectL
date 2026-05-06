@@ -167,7 +167,7 @@ If **any** non-network top-level module already exists when the device boots, no
 |-----------|--------|
 | Ethernet connected | disable AP and STA (wired connection is sufficient) |
 | STA connected to router | disable AP (no longer needed for access) |
-| STA was connected but dropped | wait 60 seconds before re-enabling AP (handles brief hiccups) |
-| No connectivity (or 60 s grace expired) | enable AP so you can reconnect via the hotspot |
+| STA was connected but dropped | wait 30 seconds before re-enabling AP (handles brief hiccups) |
+| No connectivity (or 30 s grace expired) | enable AP so you can reconnect via the hotspot |
 
 You can override this at any time by toggling the `enabled` control on `ap1` or `sta1` in the UI. The automatic management will resume on the next 10-second tick.

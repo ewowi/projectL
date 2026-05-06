@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**399 total | 399 passed | 0 failed** — *2026-05-06 23:06*
+**399 total | 399 passed | 0 failed** — *2026-05-06 23:53*
 
 ## By complexity
 
@@ -30,7 +30,7 @@
 ✅ **33/33 passed** — `test_controls_and_kv.cpp`
 
 - ✅ `behavioral` StatefulModuleBase - addControl registers controls correctly
-- ✅ `behavioral` StatefulModuleBase - clearControls resets non-system controls to zero
+- ✅ `behavioral` StatefulModuleBase - clearControls removes non-system control descriptors
 - ✅ `behavioral` StatefulModuleBase - setControl float writes through to field
 - ✅ `behavioral` StatefulModuleBase - setControl uint8 writes through to field
 - ✅ `behavioral` StatefulModuleBase - setControl uint32 writes through to field
@@ -551,23 +551,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 220,153 |
-| base-pipeline-32x32 | resize-32h | 184,573 |
-| base-pipeline-64x64 | add-ripples | 233,993 |
-| base-pipeline-64x64 | resize-32h | 187,151 |
-| base-pipeline-64x64 | resize-64h | 57,200 |
-| base-pipeline-speed | add-ripples | 227,891 |
-| base-pipeline-speed | speed-slow | 237,589 |
-| base-pipeline-speed | speed-default | 240,143 |
-| base-pipeline-speed | speed-fast | 236,471 |
-| base-pipeline | add-status | 5,742,857 |
-| base-pipeline | add-driver | 889,381 |
-| base-pipeline | add-ripples | 227,633 |
-| base-pipeline | set-speed | 239,286 |
-| four-layers | add-ripples | 239,286 |
-| four-layers | add-lines | 197,446 |
-| four-layers | add-gameoflife | 156,909 |
-| four-layers | add-noise | 129,260 |
-| two-layers | add-ripples | 221,122 |
-| two-layers | add-lines | 179,625 |
-| xmas-tree-3d | add-ripples | 173,725 |
+| base-pipeline-32x32 | add-ripples | 234,813 |
+| base-pipeline-32x32 | resize-32h | 183,227 |
+| base-pipeline-64x64 | add-ripples | 243,047 |
+| base-pipeline-64x64 | resize-32h | 196,866 |
+| base-pipeline-64x64 | resize-64h | 56,145 |
+| base-pipeline-speed | add-ripples | 240,719 |
+| base-pipeline-speed | speed-slow | 239,857 |
+| base-pipeline-speed | speed-default | 244,823 |
+| base-pipeline-speed | speed-fast | 237,870 |
+| base-pipeline | add-status | 5,432,432 |
+| base-pipeline | add-driver | 971,014 |
+| base-pipeline | add-ripples | 245,421 |
+| base-pipeline | set-speed | 239,001 |
+| four-layers | add-ripples | 243,636 |
+| four-layers | add-lines | 195,716 |
+| four-layers | add-gameoflife | 158,768 |
+| four-layers | add-noise | 132,411 |
+| two-layers | add-ripples | 233,449 |
+| two-layers | add-lines | 205,312 |
+| xmas-tree-3d | add-ripples | 168,624 |

@@ -11,7 +11,7 @@
     {"name": "ArtNetInModule - healthReport format", "suite": "", "status": "passed"},
     {"name": "ArtNetOut loopback to ArtNetIn on 127.0.0.1", "suite": "", "status": "passed"},
     {"name": "StatefulModuleBase - addControl registers controls correctly", "suite": "", "status": "passed"},
-    {"name": "StatefulModuleBase - clearControls resets non-system controls to zero", "suite": "", "status": "passed"},
+    {"name": "StatefulModuleBase - clearControls removes non-system control descriptors", "suite": "", "status": "passed"},
     {"name": "StatefulModuleBase - setControl float writes through to field", "suite": "", "status": "passed"},
     {"name": "StatefulModuleBase - setControl uint8 writes through to field", "suite": "", "status": "passed"},
     {"name": "StatefulModuleBase - setControl uint32 writes through to field", "suite": "", "status": "passed"},
