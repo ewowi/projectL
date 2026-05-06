@@ -1,0 +1,23 @@
+projectMM hello [PC]
+[MemBoot] RAM: 12288KB total  12203KB free at start
+[MemBoot]   EffectsLayer             setup -6.0KB = 16284.0KB (frag=0%, largest=16284.0KB)
+[MemLive]   EffectsLayer             setup -6.2KB = 16283.8KB (frag=0%, largest=16283.8KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 16283.8KB (frag=0%, largest=16283.8KB)
+[MemLive]   PreviewModule            setup +3.9KB = 16287.7KB (frag=0%, largest=16287.7KB)
+[MemBoot]   Network                  setup -0.2KB = 16287.5KB (frag=0%, largest=16287.5KB)
+[MemBoot]     DeviceDiscovery          setup -0.6KB = 16286.8KB (frag=0%, largest=16286.8KB)
+[MemLive]   Network                  setup -0.8KB = 16286.8KB (frag=0%, largest=16286.8KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 16285.3KB (frag=0%, largest=16285.3KB)
+[MemLive]   SystemStatus             setup -1.5KB = 16285.3KB (frag=0%, largest=16285.3KB)
+[MemBoot] ws.begin                         +0.0KB = 16274.9KB (frag=0%, largest=16274.9KB)
+[WsServer] listening on ws://0.0.0.0:81
+[MemBoot] server.begin                     -0.1KB = 16274.8KB (frag=0%, largest=16274.8KB)
+[HttpServer] listening on http://0.0.0.0:80
+[MemBoot] --------------------------------------------------
+[MemBoot] consumed: -4062.5KB  free now: 16265.5KB
+[MemBoot] PSRAM: not present
+[main] HTTP on http://localhost:80  WS on ws://localhost:81
+
+--- /api/system ---
+{"system_fps":1284076,"uptime_s":0,"heap_free_kb":16264.36,"heap_used_kb":119.6406,"core_temp":0,"mac_address":"00:00:00:00:00:00","firmware_version":"1.6.0","env":"PC","build_date":"2026-04-28","build_time":"19:26:15","platform_version":"PC (PC)","reset_reason":"n/a","is_crash":false,"modules":[{"id":"effects1","type":"EffectsLayer","ms_per_tick":0.000055,"self_ms_per_tick":0,"health":""},{"id":"preview1","type":"PreviewModule","ms_per_tick":0.000056,"self_ms_per_tick":0.00002,"health":"tick=0 0x0x0 valid=0 checksum=0"},{"id":"network1","type":"NetworkModule","ms_per_tick":0.000466,"self_ms_per_tick":0.000019,"health":"device=MM-0000 mac=00:00:00:00:00:00"},{"id":"systemstatus1","type":"SystemStatusModule","ms_per_tick":0.000055,"self_ms_per_tick":0.000018,"health":"fps=1284076.4 heap_free_kb=16264.4 max_alloc_kb=16264.4 frag_pct=-0 uptime_s=0 temp=0.0"},{"id":"discovery1","type":"DeviceDiscoveryModule","ms_per_tick":0.00039,"self_ms_per_tick":0.00039,"health":"devices=0 port=23452"}]}
+PASS: run

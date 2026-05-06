@@ -68,16 +68,19 @@ void ModuleManager::setup() {
 
   moduleCount_ = (uint32_t)owned_.size();
 
-  // Auto-create default pipeline if no DriverLayer+EffectsLayer pair found.
+  // Auto-create default modules on PC when no top-level modules were loaded.
+  // On embedded the equivalent logic runs in pal::ensureDefaultModules (AppSetup.h).
   // Skipped in tests (inhibitState_ == true) since tests manage their own modules.
   if (!inhibitState_) {
-    bool hasDriver = false, hasEffects = false;
+    bool hasTopLevel = false;
     for (const auto& e : owned_) {
-      if (e.type == "DriverLayer") hasDriver = true;
-      if (e.type == "EffectsLayer") hasEffects = true;
+      if (e.parentId.empty()) {
+        hasTopLevel = true;
+        break;
+      }
     }
-    if (!hasDriver && !hasEffects) {
-      LOG_SETUP("[ModuleManager] no pipeline found — creating default\n");
+    if (!hasTopLevel) {
+      LOG_SETUP("[ModuleManager] no top-level modules — creating default set\n");
       instantiateDefaultPipeline_();
     }
   }
@@ -342,15 +345,19 @@ void ModuleManager::instantiateDefaultPipeline_() {
     return;
   }
 
-  // Minimal first-boot pipeline: DriverLayer + GridLayout (10×10×1) + EffectsLayer
-  // + RipplesEffectModule + PreviewModule. Pass 2b auto-wiring handles the
-  // DriverLayer↔EffectsLayer cross-links; PreviewModule needs an explicit input.
+  // Full first-boot default set: infra modules + pixel pipeline.
+  // Pass 2b auto-wiring handles DriverLayer↔EffectsLayer cross-links.
+  // SystemStatusModule/FirmwareUpdateModule/DeviceDiscoveryModule are only created
+  // if registered (they are in standalone projectMM; may be absent in library builds).
   const char* json = R"([
-        {"id":"driver1","type":"DriverLayer"},
-        {"id":"grid1","type":"GridLayout","parent_id":"driver1"},
-        {"id":"effects1","type":"EffectsLayer"},
-        {"id":"ripples1","type":"RipplesEffectModule","parent_id":"effects1"},
-        {"id":"preview1","type":"PreviewModule","props":{"width":10,"height":10},"inputs":{"source":"driver1"}}
+        {"id":"sysinfo1",   "type":"SystemStatusModule"},
+        {"id":"firmware1",  "type":"FirmwareUpdateModule"},
+        {"id":"discovery1", "type":"DeviceDiscoveryModule"},
+        {"id":"driver1",    "type":"DriverLayer"},
+        {"id":"grid1",      "type":"GridLayout","parent_id":"driver1"},
+        {"id":"effects1",   "type":"EffectsLayer"},
+        {"id":"ripples1",   "type":"RipplesEffectModule","parent_id":"effects1"},
+        {"id":"preview1",   "type":"PreviewModule","props":{"width":10,"height":10},"inputs":{"source":"driver1"}}
     ])";
   JsonDocument doc;
   DeserializationError err = deserializeJson(doc, json);
@@ -529,11 +536,6 @@ RemoveResult ModuleManager::removeModule(const char* id) {
   for (size_t i = 0; i < owned_.size(); ++i) {
     if (owned_[i].id != id) continue;
 
-    if (owned_[i].module->isPermanent()) {
-      LOG_SETUP("[ModuleManager] removeModule: '%s' is permanent\n", id);
-      return RemoveResult::Permanent;
-    }
-
     // Reject if any module has this one as its parent.
     for (const auto& e : owned_) {
       if (e.parentId == id) {
@@ -548,6 +550,14 @@ RemoveResult ModuleManager::removeModule(const char* id) {
     // runTeardown() instead of teardown(): recursively tears down children
     // (deepest-first) before the module itself releases its resources.
     m->runTeardown();
+
+    // Notify all remaining modules so they can clear any raw pointer to m.
+    // Called before erase() (m is still alive) and while schedulerMutex_ is held
+    // (scheduler cannot run between this call and the erase).
+    for (auto& e : owned_) {
+      // cppcheck-suppress mismatchingContainers -- e and owned_[i] are the same vector; m is a captured raw pointer
+      if (e.module.get() != m) e.module->onInputRemoved(m);
+    }
 
     if (!pid.empty()) {
       // Child module: detach from parent's children_ list.
@@ -584,8 +594,6 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
   }
   if (idx == owned_.size()) return false;
   auto& entry = owned_[idx];
-  if (entry.module->isPermanent()) return false;
-
   StatefulModuleBase* oldModule = entry.module.get();
   const std::string parentId = entry.parentId;
   const uint8_t core = entry.core;
@@ -776,7 +784,6 @@ void ModuleManager::getModulesJson(JsonArray out) const {
     JsonObject obj = out.add<JsonObject>();
     obj["id"] = entry.id;
     obj["type"] = entry.type;
-    obj["permanent"] = entry.module->isPermanent();
     obj["core"] = entry.core;
     if (!entry.parentId.empty()) obj["parent_id"] = entry.parentId;
     obj["class_size_bytes"] = (unsigned)entry.module->classSize();
@@ -794,7 +801,7 @@ void ModuleManager::getModulesJson(JsonArray out) const {
     }
     char healthBuf[256];
     entry.module->healthReport(healthBuf, sizeof(healthBuf));
-    obj["health"]   = healthBuf;
+    obj["health"] = healthBuf;
     obj["setup_ok"] = entry.module->setupOk();
     entry.module->getSchema(obj);
   }

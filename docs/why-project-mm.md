@@ -102,7 +102,7 @@ Current numbers: **219 test cases / 1 035 assertions**, all green.
     - Resize GridLayout depth then width; confirm the pipeline resizes without crashing
     - Verify infrastructure modules (WiFi, SystemInfo) are present; add any that are missing
 
-    → Full status: [Deploy Summary](status/deploy-summary.md)
+    → Full status: [Status](status/index.md)
 
 <figure style="margin:1rem 0; text-align:center">
   <img src="../assets/deploy-summary.png" alt="Test run output showing 219/219 passed" style="max-width:300px; width:100%">
@@ -208,7 +208,7 @@ The test infrastructure makes multi-device scenarios easy to validate automatica
 | ESP32-P4 support | 🔜 Release 4 Sprint 8 |
 | Windows support | 🔜 Release 4 Sprint 9 |
 
-→ Live status: [Deploy Summary](status/deploy-summary.md)  
+→ Live status: [Status](status/index.md)  
 → Full roadmap: [Development History](development/index.md)
 
 ---

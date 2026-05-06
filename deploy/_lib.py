@@ -24,6 +24,17 @@ from pathlib import Path
 DEVICELIST = "deploy/devicelist.json"
 
 
+def pc_platform() -> str:
+    """Return 'windows', 'macos', or 'linux' for the current host."""
+    import platform as _pf
+    s = _pf.system()
+    if s == "Windows":
+        return "windows"
+    if s == "Darwin":
+        return "macos"
+    return "linux"
+
+
 def pio_paths():
     """Return platform-correct paths for PlatformIO binaries and an augmented PATH string."""
     home = Path.home()

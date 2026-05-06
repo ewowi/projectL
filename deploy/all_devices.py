@@ -102,7 +102,7 @@ def main():
     print("══════════════════════════════════════════════", file=sys.stderr)
 
     try:
-        print(open("docs/status/deploy-summary.md").read(), file=sys.stderr)
+        print(open("docs/status/index.md").read(), file=sys.stderr)
     except Exception:
         pass
 

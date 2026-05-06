@@ -56,6 +56,22 @@ inline MemoryStats getMemoryStats() {
   }
   return stats;
 }
+#elif defined(_WIN32)
+  #ifndef WIN32_LEAN_AND_MEAN
+    #define WIN32_LEAN_AND_MEAN
+  #endif
+  #include <windows.h>
+
+inline MemoryStats getMemoryStats() {
+  MemoryStats stats;
+  ULARGE_INTEGER freeToCaller, total, totalFree;
+  if (GetDiskFreeSpaceExA(".", &freeToCaller, &total, &totalFree)) {
+    stats.fs_total = total.QuadPart;
+    stats.fs_free = freeToCaller.QuadPart;
+    stats.fs_used = stats.fs_total > stats.fs_free ? stats.fs_total - stats.fs_free : 0;
+  }
+  return stats;
+}
 #else
   #include <sys/statvfs.h>
 

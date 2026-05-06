@@ -1,0 +1,12 @@
+[MemBoot] RAM: 12288KB total  12203KB free at start
+[MemBoot]   EffectsLayer             setup -6.0KB = 16284.0KB (frag=0%, largest=16284.0KB)
+[MemBoot]   PreviewModule            setup +0.0KB = 16283.8KB (frag=0%, largest=16283.8KB)
+[MemBoot]   Network                  setup -0.2KB = 16287.5KB (frag=0%, largest=16287.5KB)
+[MemBoot]     DeviceDiscovery          setup -0.6KB = 16286.8KB (frag=0%, largest=16286.8KB)
+[MemBoot]   SystemStatus             setup -1.5KB = 16285.3KB (frag=0%, largest=16285.3KB)
+[MemBoot] ws.begin                         +0.0KB = 16274.9KB (frag=0%, largest=16274.9KB)
+[MemBoot] server.begin                     -0.1KB = 16274.8KB (frag=0%, largest=16274.8KB)
+[MemBoot] --------------------------------------------------
+[MemBoot] consumed: -4062.5KB  free now: 16265.5KB
+[MemBoot] PSRAM: not present
+[MemLive] periodic = 16264.1KB (frag=0%, largest=16264.1KB)

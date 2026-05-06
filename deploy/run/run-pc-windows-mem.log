@@ -1,0 +1,20 @@
+[MemBoot] RAM: 524288KB total  523988KB free at start
+[MemBoot]   DriverLayer              setup +0.0KB = 523948.0KB (frag=97%, largest=523948.0KB)
+[MemBoot]     PreviewModule            setup +0.0KB = 523948.0KB (frag=97%, largest=523948.0KB)
+[MemBoot]     GridLayout               setup -1636.0KB = 522312.0KB (frag=97%, largest=522312.0KB)
+[MemBoot]   SystemStatus             setup +0.0KB = 517812.0KB (frag=98%, largest=517812.0KB)
+[MemBoot]   FirmwareUpdate           setup +0.0KB = 517812.0KB (frag=98%, largest=517812.0KB)
+[MemBoot]   SystemStatus             setup +0.0KB = 517812.0KB (frag=98%, largest=517812.0KB)
+[MemBoot]   EffectsLayer             setup -2456.0KB = 515356.0KB (frag=98%, largest=515356.0KB)
+[MemBoot]     DistortionWaves2DEffect  setup +0.0KB = 515356.0KB (frag=98%, largest=515356.0KB)
+[MemBoot] ws.begin                         +0.0KB = 515356.0KB (frag=0%, largest=515356.0KB)
+[MemBoot] server.begin                     -24.0KB = 515332.0KB (frag=0%, largest=515332.0KB)
+[MemBoot] --------------------------------------------------
+[MemBoot] consumed: +8680.0KB  free now: 515308.0KB
+[MemBoot] PSRAM: not present
+[MemLive] periodic = 513768.0KB (frag=98%, largest=513768.0KB)
+[MemLive] WARNING = 513768.0KB (frag=98%, largest=513768.0KB) last=SystemStatus
+[MemLive] delta -1232.0KB = 512536.0KB (frag=99%, largest=512536.0KB)
+[MemLive] periodic = 512532.0KB (frag=99%, largest=512532.0KB)
+[MemLive] delta -8.0KB = 512524.0KB (frag=99%, largest=512524.0KB)
+[MemLive] periodic = 512524.0KB (frag=99%, largest=512524.0KB)

@@ -133,14 +133,7 @@ TEST_CASE("ModuleManager - wires modules correctly (pipeline runs without crash)
   std::remove(kTmpConfig);
 }
 
-// ---- Sprint 5: isPermanent, addModule, removeModule -------------------------
-
-TEST_CASE("ModuleManager - isPermanent returns true") {
-  Scheduler sched;
-  ModuleManager mm(sched);
-  // ModuleManager is a StatefulModuleBase — cast it and verify permanence.
-  CHECK(static_cast<StatefulModuleBase&>(mm).isPermanent());
-}
+// ---- Sprint 5: addModule, removeModule --------------------------------------
 
 TEST_CASE("ModuleManager - addModule happy path") {
   writeTmpConfig();
@@ -213,7 +206,6 @@ TEST_CASE("ModuleManager - removeModule happy path") {
 
   size_t before = sched.moduleCount();
 
-  // "pv1" (PreviewModule) is not permanent — should be removable.
   REQUIRE(mm.removeModule("pv1") == RemoveResult::Ok);
   CHECK(sched.moduleCount() == before - 1);
   CHECK(mm.findById("pv1") == nullptr);
@@ -236,7 +228,7 @@ TEST_CASE("ModuleManager - removeModule not found returns NotFound") {
   mm.teardown();
 }
 
-TEST_CASE("ModuleManager - removeModule permanent module rejected") {
+TEST_CASE("ModuleManager - removeModule add then remove ok") {
   writeTmpConfig();
 
   Scheduler sched;
@@ -480,31 +472,39 @@ TEST_CASE("ModuleManager - removeModule child: detached from parent, not Schedul
   std::remove(kParentConfig);
 }
 
-// ---- Sprint 4: auto-setup default pipeline -----------------------------------
+// ---- Sprint 4 / Sprint 10: auto-setup default module set ---------------------
 
-TEST_CASE("ModuleManager - auto-creates default pipeline when no modules exist") {
+TEST_CASE("ModuleManager - auto-creates full default set when no top-level modules exist") {
   // Both config paths point to /dev/null → no modules loaded.
-  // inhibitState_ is false so the auto-pipeline fires.
-  // State writes go to /dev/null (writeFile returns false, harmlessly logged).
+  // inhibitState_ is false so instantiateDefaultPipeline_() fires.
   Scheduler sched;
   ModuleManager mm(sched);
   mm.setConfigPaths("/dev/null", "/dev/null");
   mm.setup();
   sched.setup();
 
+  // Pixel pipeline
   CHECK(mm.findById("driver1") != nullptr);
   CHECK(mm.findById("effects1") != nullptr);
   CHECK(mm.findById("grid1") != nullptr);
   CHECK(mm.findById("ripples1") != nullptr);
   CHECK(mm.findById("preview1") != nullptr);
-  CHECK(mm.ownedCount() >= 5);
+  // Infra modules added in Sprint 10
+  CHECK(mm.findById("sysinfo1") != nullptr);
+  CHECK(mm.findById("firmware1") != nullptr);
+  CHECK(mm.findById("discovery1") != nullptr);
+  CHECK(mm.ownedCount() >= 8);
 
+  // Disable state persistence: verified above; no need to write state/ files.
+  mm.disableStatePersistence();
   sched.teardown();
   mm.teardown();
 }
 
-TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist") {
-  static const char* kCfg = "/tmp/mm_test_has_pipeline.json";
+TEST_CASE("ModuleManager - does NOT auto-create default set when any top-level module exists") {
+  // Sprint 10: trigger condition changed from "no DriverLayer+EffectsLayer" to
+  // "no top-level modules at all". Any top-level module suppresses auto-creation.
+  static const char* kCfg = "mm_test_has_pipeline.json";
   {
     std::ofstream f(kCfg);
     f << R"([{"id":"d1","type":"DriverLayer"},{"id":"e1","type":"EffectsLayer"}])";
@@ -517,7 +517,8 @@ TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+Effect
 
   CHECK(mm.findById("d1") != nullptr);
   CHECK(mm.findById("e1") != nullptr);
-  CHECK(mm.findById("driver1") == nullptr);  // auto-pipeline was NOT triggered
+  CHECK(mm.findById("driver1") == nullptr);   // auto-set was NOT triggered
+  CHECK(mm.findById("sysinfo1") == nullptr);  // infra modules also not created
 
   sched.teardown();
   mm.teardown();
@@ -529,7 +530,7 @@ TEST_CASE("ModuleManager - does NOT auto-create pipeline when DriverLayer+Effect
 TEST_CASE("replaceModule - leaf effect child changes type, preserves id") {
   // Config: EffectsLayer "p1" with SineEffectModule child "s1".
   // parent_id makes s1 a hierarchical child so replaceModule re-wires it correctly.
-  static const char* kCfg = "/tmp/mm_test_replace1.json";
+  static const char* kCfg = "mm_test_replace1.json";
   {
     std::ofstream f(kCfg);
     f << R"([
@@ -566,7 +567,7 @@ TEST_CASE("replaceModule - layout child triggers DriverLayer remap") {
   // GridLayout must be a child of DriverLayer (not EffectsLayer) so that
   // replacing it calls DriverLayer::onChildrenReady() and rebuilds the PhysMap.
   // heapSize = physMap_.physCount() * sizeof(RGB) — changes from 16*3=48 to 60*3=180.
-  static const char* kCfg = "/tmp/mm_test_replace2.json";
+  static const char* kCfg = "mm_test_replace2.json";
   {
     std::ofstream f(kCfg);
     f << R"([
@@ -607,7 +608,7 @@ TEST_CASE("replaceModule - parent with children re-wires children to new instanc
   // Replace EffectsLayer "p1" with a fresh EffectsLayer. s1 has parent_id:"p1"
   // so it is a hierarchical child; replaceModule must re-wire it to the new instance
   // before deleting the old one. A dangling layer_ pointer would crash loop().
-  static const char* kCfg = "/tmp/mm_test_replace3.json";
+  static const char* kCfg = "mm_test_replace3.json";
   {
     std::ofstream f(kCfg);
     f << R"([

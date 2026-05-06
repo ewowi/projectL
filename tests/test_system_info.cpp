@@ -1,4 +1,4 @@
-// test_system_info.cpp — Release 2, Sprint 1 + Sprint 8: Runtime Observability
+// test_system_info.cpp — Release 2, Sprint 1 + Sprint 8 + Release 7, Sprint 1
 //
 // Covers:
 //   - Logger log level enum and logLevelFromString()
@@ -6,18 +6,24 @@
 //   - healthReport() writes into a caller-provided buffer (no per-module alloc)
 //   - SystemStatusModule lifecycle and health report
 //   - ModuleManager::fillMemoryJson() structure and tree correctness
+//   - pal::ota_* PC stubs
+//   - FirmwareUpdateModule lifecycle and controls
 
 #include <ArduinoJson.h>
 #include <doctest/doctest.h>
 
+#include <cstring>
 #include <string>
 
 #include "core/Logger.h"
 #include "core/ModuleManager.h"
+#include "core/OtaState.h"
 #include "core/Scheduler.h"
 #include "modules/layers/DriverLayer.h"
 #include "modules/layers/EffectsLayer.h"
+#include "modules/system/FirmwareUpdateModule.h"
 #include "modules/system/SystemStatus.h"
+#include "pal/Pal.h"
 
 // ---- Logger -----------------------------------------------------------------
 
@@ -132,7 +138,6 @@ TEST_CASE("SystemStatusModule has no heap allocation") {
   si.teardown();
 }
 
-
 TEST_CASE("SystemStatusModule classSize is sizeof(SystemStatusModule)") {
   SystemStatusModule si;
   CHECK(si.classSize() == sizeof(SystemStatusModule));
@@ -233,4 +238,93 @@ TEST_CASE("fillMemoryJson numeric values are non-negative on all platforms") {
   CHECK(root["frag_pct"].as<int>() >= 0);
 
   mm.teardown();
+}
+
+// ---- pal::ota_* PC stubs (Release 7 Sprint 1) --------------------------------
+
+TEST_CASE("pal::ota_begin PC stub returns true and sets handle to 0") {
+  pal::OtaHandle h = 99;
+  CHECK(pal::ota_begin(0, h));
+  CHECK(h == 0);
+}
+
+TEST_CASE("pal::ota_write PC stub returns true for non-empty data") {
+  pal::OtaHandle h = 0;
+  pal::ota_begin(16, h);
+  const uint8_t data[] = {0x01, 0x02, 0x03, 0x04};
+  CHECK(pal::ota_write(h, data, sizeof(data)));
+}
+
+TEST_CASE("pal::ota_end PC stub returns true") {
+  pal::OtaHandle h = 0;
+  pal::ota_begin(16, h);
+  CHECK(pal::ota_end(h));
+}
+
+TEST_CASE("pal::ota_abort PC stub does not crash") {
+  pal::OtaHandle h = 0;
+  pal::ota_begin(16, h);
+  pal::ota_abort(h);
+  // No crash = pass.
+}
+
+// ---- OtaState globals --------------------------------------------------------
+
+TEST_CASE("g_otaStatus initial value is 'idle'") {
+  // Reset to default so this test is self-contained.
+  strncpy(g_otaStatus, "idle", sizeof(g_otaStatus) - 1);
+  CHECK(std::string(g_otaStatus) == "idle");
+}
+
+TEST_CASE("g_otaStatus and g_otaPct can be written and read back") {
+  snprintf(g_otaStatus, sizeof(g_otaStatus), "flashing");
+  g_otaPct = 42;
+  CHECK(std::string(g_otaStatus) == "flashing");
+  CHECK(g_otaPct == 42);
+  // Restore.
+  strncpy(g_otaStatus, "idle", sizeof(g_otaStatus) - 1);
+  g_otaPct = 0;
+}
+
+// ---- FirmwareUpdateModule (Release 7 Sprint 1) --------------------------------
+
+TEST_CASE("FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown") {
+  FirmwareUpdateModule fw;
+  fw.setup();
+  fw.loop();
+  fw.loop1s();
+  fw.teardown();
+  // No crash = pass.
+}
+
+TEST_CASE("FirmwareUpdateModule exposes update_status and update_pct controls") {
+  FirmwareUpdateModule fw;
+  fw.setup();
+  CHECK(fw.hasControl("update_status"));
+  CHECK(fw.hasControl("update_pct"));
+  fw.teardown();
+}
+
+TEST_CASE("FirmwareUpdateModule loop reflects g_otaStatus changes") {
+  snprintf(g_otaStatus, sizeof(g_otaStatus), "done - rebooting");
+  g_otaPct = 100;
+  FirmwareUpdateModule fw;
+  fw.setup();
+  fw.loop();
+  char buf[64] = {};
+  fw.healthReport(buf, sizeof(buf));
+  std::string report(buf);
+  CHECK(report.find("status=done - rebooting") != std::string::npos);
+  CHECK(report.find("pct=100") != std::string::npos);
+  fw.teardown();
+  // Restore globals.
+  strncpy(g_otaStatus, "idle", sizeof(g_otaStatus) - 1);
+  g_otaPct = 0;
+}
+
+TEST_CASE("FirmwareUpdateModule has no heap allocation") {
+  FirmwareUpdateModule fw;
+  fw.setup();
+  CHECK(fw.heapSize() == 0u);
+  fw.teardown();
 }

@@ -134,11 +134,11 @@ class WsServer {
 
 #else
 
-  #include <netinet/in.h>
-  #include <sys/socket.h>
-  #include <unistd.h>
+  #include "pal/PcSocketShims.h"
+  #ifndef _WIN32
+    #include <csignal>
+  #endif
 
-  #include <csignal>
   #include <cstdio>
   #include <cstring>
   #include <mutex>
@@ -266,6 +266,11 @@ static std::vector<uint8_t> _wsFrame(int op, const uint8_t* data, size_t len) {
 }
 // ---- end SHA1/frame helpers ---------------------------------------------------
 
+// ---- Platform socket shims (Windows / POSIX) ----------------------------------
+// Socket shims (_wsOpen, _wsClose, _wsAcceptFd, _wsConnect, _wsRecv, _wsSend, _wsWait)
+// are defined in pal/PcSocketShims.h (included above).
+// ---- end platform socket shims ------------------------------------------------
+
   #ifndef MSG_NOSIGNAL
     #define MSG_NOSIGNAL 0  // macOS: SIGPIPE suppressed via signal() in begin()
   #endif
@@ -275,16 +280,21 @@ class WsServer {
   explicit WsServer(uint16_t port = kWsPort) : port_(port) {}
 
   void begin() {
+  #ifdef _WIN32
+    WSADATA wsa;
+    WSAStartup(MAKEWORD(2, 2), &wsa);
+  #else
     ::signal(SIGPIPE, SIG_IGN);  // prevent crash on broken pipe (macOS + Linux)
+  #endif
 
-    listenFd_ = ::socket(AF_INET, SOCK_STREAM, 0);
+    listenFd_ = _wsOpen();
     if (listenFd_ < 0) {
       perror("[WsServer] socket");
       return;
     }
 
     int opt = 1;
-    setsockopt(listenFd_, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+    setsockopt(listenFd_, SOL_SOCKET, SO_REUSEADDR, reinterpret_cast<const char*>(&opt), sizeof(opt));
 
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
@@ -335,14 +345,17 @@ class WsServer {
     // Close the listen socket; this causes acceptLoop's ::accept() to return
     // with an error and the thread to exit so we can join it cleanly.
     if (listenFd_ >= 0) {
-      ::close(listenFd_);
+      _wsClose(listenFd_);
       listenFd_ = -1;
     }
     if (acceptThread_.joinable()) acceptThread_.join();
     // Close all open client fds so any in-flight handshake threads finish fast.
     std::lock_guard<std::mutex> lk(mx_);
-    for (int fd : clients_) ::close(fd);
+    for (int fd : clients_) _wsClose(fd);
     clients_.clear();
+  #ifdef _WIN32
+    WSACleanup();
+  #endif
   }
 
  private:
@@ -354,7 +367,7 @@ class WsServer {
 
   void acceptLoop() {
     while (true) {
-      int fd = ::accept(listenFd_, nullptr, nullptr);
+      int fd = _wsAcceptFd(listenFd_);
       if (fd < 0) break;
       std::thread([this, fd] { handshake(fd); }).detach();
     }
@@ -363,15 +376,15 @@ class WsServer {
   void handshake(int fd) {
   #ifdef SO_NOSIGPIPE
     int ns = 1;
-    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &ns, sizeof(ns));
+    setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, reinterpret_cast<const char*>(&ns), sizeof(ns));
   #endif
     // Read HTTP headers until blank line.
     std::string req;
     req.reserve(512);
     char c;
     while (req.size() < 8192) {
-      if (recv(fd, &c, 1, 0) <= 0) {
-        ::close(fd);
+      if (_wsRecv(fd, &c, 1, 0) <= 0) {
+        _wsClose(fd);
         return;
       }
       req += c;
@@ -381,7 +394,7 @@ class WsServer {
     const std::string marker = "Sec-WebSocket-Key: ";
     auto p = req.find(marker);
     if (p == std::string::npos) {
-      ::close(fd);
+      _wsClose(fd);
       return;
     }
     p += marker.size();
@@ -394,8 +407,8 @@ class WsServer {
         "Upgrade: websocket\r\nConnection: Upgrade\r\n"
         "Sec-WebSocket-Accept: " +
         _wsAccept(key) + "\r\n\r\n";
-    if (send(fd, resp.data(), resp.size(), MSG_NOSIGNAL) <= 0) {
-      ::close(fd);
+    if (_wsSend(fd, resp.data(), (int)resp.size(), MSG_NOSIGNAL) <= 0) {
+      _wsClose(fd);
       return;
     }
     {
@@ -409,10 +422,10 @@ class WsServer {
     std::lock_guard<std::mutex> lk(mx_);
     std::vector<int> alive;
     for (int fd : clients_) {
-      if (send(fd, frame.data(), frame.size(), MSG_NOSIGNAL) > 0)
+      if (_wsSend(fd, frame.data(), (int)frame.size(), MSG_NOSIGNAL) > 0)
         alive.push_back(fd);
       else {
-        ::close(fd);
+        _wsClose(fd);
         printf("[WsServer] client disconnected\n");
       }
     }

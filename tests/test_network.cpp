@@ -1,5 +1,5 @@
-// test_network.cpp — Sprint 8 + Sprint 1B: Network, WifiSta, WifiAp, Ethernet,
-//                    DeviceDiscovery.
+// test_network.cpp — Sprint 8 + Sprint 1B + Sprint 10: Network, WifiSta, WifiAp,
+//                    Ethernet, DeviceDiscovery.
 //
 // Covers:
 //   - Network: default device_name is "MM" + 4 chars on PC (MM0000)
@@ -14,10 +14,13 @@
 //   - WifiSta: password and ssid present in getControlValues
 //   - WifiSta: password in getSchema has value field
 //   - WifiSta: saveState/loadState round-trip for ssid and enabled
+//   - WifiSta: onUpdate("enabled") false sets status to "disabled" (Sprint 10)
 //   - WifiAp: lifecycle on PC does not crash
 //   - WifiAp: setInput("network") accepted without crash
+//   - WifiAp: onUpdate("enabled") false sets status to "disabled" (Sprint 10)
 //   - Ethernet: lifecycle does not crash
 //   - Ethernet: status is "unsupported" after setup
+//   - Ethernet: isConnected() returns false on PC (Sprint 10)
 //   - Ethernet: category is "network"
 //   - DeviceDiscovery: lifecycle on PC does not crash
 //   - DeviceDiscovery: category is "network"
@@ -319,7 +322,8 @@ TEST_CASE("EthernetModule - lifecycle does not crash") {
   eth.teardown();
 }
 
-TEST_CASE("EthernetModule - status is unsupported after setup") {
+// On PC has_ethernet() is false; setup() returns early with status = "unsupported".
+TEST_CASE("EthernetModule - status is unsupported on PC (no Ethernet hardware)") {
   EthernetModule eth;
   eth.setup();
   JsonDocument doc;
@@ -333,12 +337,56 @@ TEST_CASE("EthernetModule - category is network") {
   CHECK(strcmp(eth.category(), "network") == 0);
 }
 
-TEST_CASE("EthernetModule - healthReport contains eth=unsupported") {
+TEST_CASE("EthernetModule - healthReport is eth=unsupported on PC") {
   EthernetModule eth;
   eth.setup();
   char buf[64] = {};
   eth.healthReport(buf, sizeof(buf));
   CHECK(strcmp(buf, "eth=unsupported") == 0);
+  eth.teardown();
+}
+
+TEST_CASE("EthernetModule - isConnected returns false on PC") {
+  EthernetModule eth;
+  eth.setup();
+  CHECK(eth.isConnected() == false);
+  eth.teardown();
+}
+
+TEST_CASE("EthernetModule - loadState/saveState round-trip for mode and static_ip") {
+  // Works on PC: loadState/saveState operate on internal members independent
+  // of whether Ethernet hardware is present (has_ethernet() is false on PC).
+  EthernetModule eth1;
+  JsonDocument props;
+  props["mode"] = "static";
+  props["static_ip"] = "192.168.5.1";
+  props["static_gateway"] = "192.168.5.1";
+  props["static_subnet"] = "255.255.255.0";
+  eth1.loadState(props.as<JsonObjectConst>());
+  eth1.setup();
+
+  JsonDocument saved;
+  eth1.saveState(saved.to<JsonObject>());
+  eth1.teardown();
+
+  EthernetModule eth2;
+  eth2.loadState(saved.as<JsonObjectConst>());
+  eth2.setup();
+
+  // Verify saved values round-trip correctly.
+  CHECK(strcmp(saved["mode"] | "", "static") == 0);
+  CHECK(strcmp(saved["static_ip"] | "", "192.168.5.1") == 0);
+  CHECK(strcmp(saved["static_subnet"] | "", "255.255.255.0") == 0);
+  eth2.teardown();
+}
+
+TEST_CASE("EthernetModule - default static_subnet is 255.255.255.0") {
+  // Verify the default subnet value survives a save/load cycle.
+  EthernetModule eth;
+  eth.setup();
+  JsonDocument saved;
+  eth.saveState(saved.to<JsonObject>());
+  CHECK(strcmp(saved["static_subnet"] | "", "255.255.255.0") == 0);
   eth.teardown();
 }
 
@@ -415,4 +463,44 @@ TEST_CASE("DeviceDiscoveryModule - getControlValues includes status field") {
   dd.getControlValues(vals.to<JsonObject>());
   CHECK(vals["status"].is<const char*>());
   dd.teardown();
+}
+
+// ---- Sprint 10: onUpdate("enabled") and isConnected() ----------------------
+
+TEST_CASE("WifiApModule - onUpdate enabled false sets status to disabled") {
+  // runSetup() registers the enabled_ control (setup() alone does not).
+  WifiApModule ap;
+  ap.runSetup();
+  ap.setControl("enabled", false);
+  JsonDocument vals;
+  ap.getControlValues(vals.to<JsonObject>());
+  CHECK(strcmp(vals["status"] | "", "disabled") == 0);
+  ap.teardown();
+}
+
+TEST_CASE("WifiApModule - onUpdate enabled true after false restores AP (no WiFi on PC)") {
+  WifiApModule ap;
+  ap.runSetup();
+  ap.setControl("enabled", false);
+  ap.setControl("enabled", true);
+  // On PC wifi_ap_start returns false (no WiFi hardware), so status is "no WiFi".
+  // The key check is that startAp() was called without crash.
+  JsonDocument vals;
+  ap.getControlValues(vals.to<JsonObject>());
+  const char* status = vals["status"] | "";
+  CHECK((strcmp(status, "active") == 0 || strcmp(status, "failed") == 0 || strcmp(status, "no WiFi") == 0));
+  ap.teardown();
+}
+
+TEST_CASE("WifiStaModule - onUpdate enabled false sets status to disabled") {
+  WifiStaModule sta;
+  JsonDocument props;
+  props["ssid"] = "testnet";
+  sta.loadState(props.as<JsonObjectConst>());
+  sta.runSetup();
+  sta.setControl("enabled", false);
+  JsonDocument vals;
+  sta.getControlValues(vals.to<JsonObject>());
+  CHECK(strcmp(vals["status"] | "", "disabled") == 0);
+  sta.teardown();
 }

@@ -283,3 +283,47 @@ TEST_CASE("Multi-layout: physMap covers entire union canvas without gaps") {
   a.teardown();
   b.teardown();
 }
+
+// ---- GridLayout: onUpdate dimension validation ----
+
+TEST_CASE("GridLayout - growing dimensions updates mappingCount") {
+  GridLayout g;
+  g.setup();  // defaults: 10x10x1 = 100 pixels
+  CHECK(g.mappingCount() == 100u);
+
+  g.setControl("width", 16.0f);
+  CHECK(g.mappingCount() == 160u);  // 16x10x1
+
+  g.setControl("height", 16.0f);
+  CHECK(g.mappingCount() == 256u);  // 16x16x1
+
+  g.teardown();
+}
+
+TEST_CASE("GridLayout - shrinking dimensions updates mappingCount") {
+  GridLayout g(32, 32, 1);
+  g.setup();
+  CHECK(g.mappingCount() == 1024u);
+
+  g.setControl("width", 8.0f);
+  CHECK(g.mappingCount() == 256u);  // 8x32x1
+
+  g.setControl("height", 8.0f);
+  CHECK(g.mappingCount() == 64u);  // 8x8x1
+
+  g.teardown();
+}
+
+TEST_CASE("GridLayout - healthReport reflects current dimensions after resize") {
+  GridLayout g;
+  g.setup();  // 10x10x1
+  g.setControl("width", 20.0f);
+  g.setControl("height", 15.0f);
+
+  char buf[128];
+  g.healthReport(buf, sizeof(buf));
+  CHECK(std::string(buf).find("width=20") != std::string::npos);
+  CHECK(std::string(buf).find("height=15") != std::string::npos);
+
+  g.teardown();
+}

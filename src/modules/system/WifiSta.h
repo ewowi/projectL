@@ -5,7 +5,11 @@
 //   - Connects automatically whenever credentials (ssid) are non-empty.
 //   - Non-blocking connect: pal::wifi_sta_connect() is called from startConnect(),
 //     then loop() polls pal::wifi_sta_is_connected() each tick.
+//   - Retries connection automatically every RETRY_INTERVAL_MS while enabled and
+//     disconnected — covers router reboots and brief signal loss.
 //   - onUpdate("ssid"|"password") sets status to "connecting..." immediately.
+//   - onUpdate("enabled") disconnects when disabled, reconnects when re-enabled so
+//     NetworkModule can gate STA alongside Ethernet management.
 //
 // Parent: Network.
 // PC build: no-op connect, status_ = "no WiFi".
@@ -28,7 +32,7 @@ class WifiStaModule : public StatefulModule<WifiStaModule> {
     addControl(password_, sizeof(password_), "password", "password");
     addControl(status_, "status", "display");
     addControl(ip_address_, "ip_address", "display");
-    startConnect();
+    if (isEnabled()) startConnect();
   }
 
   void loop() override {
@@ -48,12 +52,31 @@ class WifiStaModule : public StatefulModule<WifiStaModule> {
         connecting_ = false;
         LOG_SETUP("[WifiSta] connect failed ssid=%s (timeout)\n", ssid_);
       }
+    } else if (isEnabled() && ssid_[0] != '\0' && pal::has_wifi()) {
+      if (!pal::wifi_sta_is_connected()) {
+        uint32_t now = pal::millis();
+        if (now - lastRetryMs_ >= RETRY_INTERVAL_MS) {
+          LOG_SETUP("[WifiSta] retrying connect ssid=%s\n", ssid_);
+          startConnect();
+        }
+      }
     }
   }
 
   void teardown() override {}
 
   void onUpdate(const char* key) override {
+    if (strcmp(key, "enabled") == 0) {
+      if (isEnabled()) {
+        startConnect();
+      } else {
+        pal::wifi_sta_disconnect();
+        connecting_ = false;
+        ip_address_[0] = '\0';
+        strncpy(status_, "disabled", sizeof(status_) - 1);
+      }
+      return;
+    }
     if (strcmp(key, "ssid") == 0 || strcmp(key, "password") == 0) {
       if (ssid_[0] != '\0') strncpy(status_, "connecting...", sizeof(status_) - 1);
       pendingConnect_ = true;
@@ -75,8 +98,10 @@ class WifiStaModule : public StatefulModule<WifiStaModule> {
   bool pendingConnect_ = false;
   bool connecting_ = false;
   uint32_t connectStart_ = 0;
+  uint32_t lastRetryMs_ = 0;
 
   static constexpr uint32_t CONNECT_TIMEOUT_MS = 10000;
+  static constexpr uint32_t RETRY_INTERVAL_MS = 30000;
 
   void startConnect() {
     if (ssid_[0] == '\0') {
@@ -92,6 +117,7 @@ class WifiStaModule : public StatefulModule<WifiStaModule> {
     LOG_SETUP("[WifiSta] starting connect ssid=%s\n", ssid_);
     pal::wifi_sta_connect(ssid_, password_);
     pal::wifi_set_tx_power();
+    lastRetryMs_ = pal::millis();
     connecting_ = true;
     connectStart_ = pal::millis();
     strncpy(status_, "connecting...", sizeof(status_) - 1);

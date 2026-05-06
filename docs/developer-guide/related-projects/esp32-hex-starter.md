@@ -166,7 +166,7 @@ Both could benefit from the other's approach: projectMM would benefit from a GPI
 
 **Multi-target peer builds.** projectMM targets ESP32, Raspberry Pi, and PC from the same source tree from day one. esp32-hex-starter targets ESP32-S3 and ESP32-C6 but does not address Linux SBCs. The PAL approach scales across a wider hardware range.
 
-**Live metrics in status pages.** The deploy pipeline generates `docs/status/live-results.md` and `docs/status/deploy-summary.md` automatically after each run. This gives a persistent, human-readable record of what passed on which device without opening CI logs.
+**Live metrics in status pages.** The deploy pipeline generates `docs/status/index.md` and per-platform `docs/status/live-results-{env}.md` files automatically after each run. This gives a persistent, human-readable record of what passed on which device without opening CI logs.
 
 **Generic frontend.** The JSON schema interpreter in the frontend renders any module's controls without per-module HTML. New modules get a UI for free. This is hard to replicate without a runtime, but the idea of schema-driven UI generation is applicable to any project that exposes configuration.
 

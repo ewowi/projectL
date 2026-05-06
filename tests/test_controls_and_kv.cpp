@@ -209,22 +209,28 @@ TEST_CASE("SineEffectModule - getSchema exposes frequency and amplitude") {
   CHECK(strcmp(doc["schema"] | "", "0.1") == 0);
 
   JsonArray controls = doc["controls"].as<JsonArray>();
-  REQUIRE(controls.size() == 2);
+  REQUIRE(controls.size() == 3);  // frequency, amplitude, waveform (R7S9)
 
-  bool foundFreq = false, foundAmp = false;
+  bool foundFreq = false, foundAmp = false, foundWave = false;
   for (JsonObject c : controls) {
     const char* key = c["key"] | "";
     if (strcmp(key, "frequency") == 0) {
       foundFreq = true;
       CHECK(strcmp(c["type"] | "", "slider") == 0);
-      CHECK(c["min"].as<int>() == 1);  // uint8_t range [1, 20] since Sprint 9
+      CHECK(c["min"].as<int>() == 1);
       CHECK(c["max"].as<int>() == 20);
       CHECK(c["integer"].as<bool>() == true);
     }
     if (strcmp(key, "amplitude") == 0) foundAmp = true;
+    if (strcmp(key, "waveform") == 0) {
+      foundWave = true;
+      CHECK(strcmp(c["type"] | "", "select") == 0);
+      CHECK(c["options"].as<JsonArray>().size() == 4);
+    }
   }
   CHECK(foundFreq);
   CHECK(foundAmp);
+  CHECK(foundWave);
 
   m.teardown();
   layer.teardown();

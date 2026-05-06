@@ -213,6 +213,9 @@ let wsRetryTimer = null;
 let wsPaused     = false;
 let wsHeartbeat  = null;
 
+let otaInProgress = false;
+let otaActiveMsgEl = null;
+
 function connectWs() {
     if (wsRetryTimer) { clearTimeout(wsRetryTimer); wsRetryTimer = null; }
     if (wsConn) {
@@ -227,15 +230,28 @@ function connectWs() {
     wsConn.onopen = () => {
         setWsDot(true);
         wsRetryDelay = 500;
+        if (otaInProgress && otaActiveMsgEl) {
+            otaActiveMsgEl.textContent = 'Reconnected! Update complete — device rebooted.';
+            otaInProgress = false;
+            otaActiveMsgEl = null;
+        }
         // Heartbeat: send a ping every 25 s so Safari doesn't kill idle connections.
         clearInterval(wsHeartbeat);
         wsHeartbeat = setInterval(() => {
             if (wsConn && wsConn.readyState === WebSocket.OPEN) wsConn.send('ping');
         }, 25000);
+        // Backfill log history from the ring buffer for late-connecting clients.
+        fetch('/api/log').then(r => r.json()).then(data => {
+            if (data && Array.isArray(data.entries))
+                data.entries.forEach(e => appendLogLine(e));
+        }).catch(() => {});
     };
     wsConn.onclose = () => {
         clearInterval(wsHeartbeat);
         setWsDot(false);
+        if (otaInProgress && otaActiveMsgEl) {
+            otaActiveMsgEl.textContent = 'Flash complete — device rebooting. Reconnecting...';
+        }
         const delay = wsRetryDelay;
         wsRetryDelay = Math.min(wsRetryDelay * 2, 5000);
         wsRetryTimer = setTimeout(connectWs, delay);
@@ -259,18 +275,27 @@ function connectWs() {
 }
 
 let logLineCount = 0;
+let logAtBottom = true;
 const LOG_MAX_LINES = 100;
+
+function _logClass(text) {
+    const t = text.toLowerCase();
+    if (t.includes('error') || t.includes('fail')) return 'log-error';
+    if (t.includes('warn'))                          return 'log-warn';
+    return '';
+}
 
 function appendLogLine(text) {
     const out = document.getElementById('log-output');
     if (!out) return;
     const div = document.createElement('div');
-    div.className = 'log-line';
+    const extra = _logClass(text);
+    div.className = extra ? `log-line ${extra}` : 'log-line';
     div.textContent = text;
     out.appendChild(div);
     // Trim oldest lines when over limit.
     while (out.childElementCount > LOG_MAX_LINES) out.removeChild(out.firstChild);
-    out.scrollTop = out.scrollHeight;
+    if (logAtBottom) out.scrollTop = out.scrollHeight;
     logLineCount = out.childElementCount;
     const cnt = document.getElementById('log-count');
     if (cnt) cnt.textContent = String(logLineCount);
@@ -327,6 +352,13 @@ function handleStateUpdate(state) {
                     prog.value = Number(value);
                     const ptxt = prog.nextElementSibling;
                     if (ptxt) ptxt.textContent = fmtProgress(Number(value), Number(prog.max));
+                }
+
+                const sel = document.querySelector(
+                    'select.select-input[data-mid="' + mid + '"][data-key="' + k + '"]');
+                if (sel) {
+                    const lastDrag = dragTs[entry.id + ':' + key] || 0;
+                    if (Date.now() - lastDrag > 1000) sel.value = value;
                 }
 
                 const resetBtn = document.querySelector(
@@ -577,8 +609,7 @@ function buildCard(mod, parentId = null) {
     const CATEGORY_EMOJI = { system: '⚙️', network: '🌐', effect: '✨', driver: '💡', layout: '📐' };
     const catEmoji = CATEGORY_EMOJI[mod.category] || '';
     const catBadge = catEmoji ? '<span class="cat-badge" title="' + esc(mod.category) + '">' + catEmoji + '</span>' : '';
-    const replaceBtn = mod.permanent ? '' :
-        '<button class="replace-btn" title="replace module type">✎</button>';
+    const replaceBtn = '<button class="replace-btn" title="replace module type">✎</button>';
     const setupDot = '<span class="setup-dot ' + (mod.setup_ok === false ? 'fail' : 'ok') +
         '" title="' + esc(mod.health || '') + '">&#9679;</span>';
     hdrText.innerHTML =
@@ -668,6 +699,9 @@ function buildCard(mod, parentId = null) {
         card.appendChild(childrenDiv);
     }
 
+    // Firmware update UI injected for FirmwareUpdateModule cards.
+    if (mod.type === 'FirmwareUpdateModule') card.appendChild(buildOtaPanel());
+
     const actions = document.createElement('div');
     actions.className = 'card-actions';
 
@@ -677,16 +711,14 @@ function buildCard(mod, parentId = null) {
     addBtn.onclick = () => showTypePicker(mod.id, card, addBtn, mod.type);
     actions.appendChild(addBtn);
 
-    if (!mod.permanent) {
-        const hasKids = mod._children && mod._children.length > 0;
-        const delBtn = document.createElement('button');
-        delBtn.className = 'del-btn';
-        delBtn.textContent = '✕ delete';
-        delBtn.disabled = hasKids;
-        delBtn.title = hasKids ? 'remove children first' : 'delete ' + mod.id;
-        delBtn.onclick = () => deleteModule(mod.id);
-        actions.appendChild(delBtn);
-    }
+    const hasKids = mod._children && mod._children.length > 0;
+    const delBtn = document.createElement('button');
+    delBtn.className = 'del-btn';
+    delBtn.textContent = '✕ delete';
+    delBtn.disabled = hasKids;
+    delBtn.title = hasKids ? 'remove children first' : 'delete ' + mod.id;
+    delBtn.onclick = () => deleteModule(mod.id);
+    actions.appendChild(delBtn);
 
     card.appendChild(actions);
     return card;
@@ -1092,6 +1124,26 @@ function buildControl(moduleId, ctrl) {
         row.appendChild(cb);
         if (ctrl.default !== undefined)
             row.appendChild(makeResetBtn(moduleId, ctrl.key, ctrl.value ? 1 : 0, ctrl.default));
+
+    } else if (ctrl.type === 'select' && Array.isArray(ctrl.options)) {
+        const sel = document.createElement('select');
+        sel.className = 'select-input';
+        sel.dataset.mid = moduleId;
+        sel.dataset.key = ctrl.key;
+        ctrl.options.forEach((label, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = label;
+            if (i === ctrl.value) opt.selected = true;
+            sel.appendChild(opt);
+        });
+        sel.addEventListener('change', () => {
+            dragTs[moduleId + ':' + ctrl.key] = Date.now();
+            postControl(moduleId, ctrl.key, parseInt(sel.value));
+        });
+        row.appendChild(sel);
+        if (ctrl.default !== undefined)
+            row.appendChild(makeResetBtn(moduleId, ctrl.key, ctrl.value, ctrl.default));
     }
     return row;
 }
@@ -1168,6 +1220,265 @@ function applyTheme(t) {
 }
 
 /* ============================================================
+   Firmware update — OTA upload helpers and GitHub release check
+   ============================================================ */
+let currentEnv = null;
+let currentFirmwareVersion = null;
+
+const GH_CACHE_KEY = 'pmm_gh_releases';
+const GH_CACHE_TTL = 3600000;  // 1 hour
+
+async function fetchGithubReleases(useCache = true) {
+    try {
+        if (useCache) {
+            const cached = sessionStorage.getItem(GH_CACHE_KEY);
+            if (cached) {
+                const obj = JSON.parse(cached);
+                if (Date.now() - obj.ts < GH_CACHE_TTL) return obj.data;
+            }
+        }
+        const res = await fetch('https://api.github.com/repos/ewowi/projectMM/releases?per_page=5');
+        if (!res.ok) return null;
+        const data = await res.json();
+        sessionStorage.setItem(GH_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+        return data;
+    } catch (_) {
+        return null;
+    }
+}
+
+function isNewerVersion(current, candidate) {
+    const strip = v => v.replace(/^v/, '').split('-')[0].split('.').map(Number);
+    const a = strip(String(current)), b = strip(String(candidate));
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+        const x = a[i] || 0, y = b[i] || 0;
+        if (y > x) return true;
+        if (y < x) return false;
+    }
+    return false;
+}
+
+async function checkForUpdate(version, env) {
+    currentFirmwareVersion = version;
+    currentEnv = env;
+    const badge = document.getElementById('update-badge');
+    if (!badge || !env || env === 'PC') { if (badge) badge.style.display = 'none'; return; }
+    const releases = await fetchGithubReleases();
+    if (!releases) { badge.style.display = 'none'; return; }
+    for (const r of releases) {
+        if (r.prerelease) continue;
+        if (!isNewerVersion(version, r.tag_name)) continue;
+        const assetName = 'projectMM-' + env + '.bin';
+        const asset = (r.assets || []).find(a => a.name === assetName);
+        if (!asset) continue;
+        badge.textContent = r.tag_name + ' available';
+        badge.style.display = '';
+        badge.title = 'New firmware — open FirmwareUpdate module to install';
+        badge.dataset.assetUrl = asset.browser_download_url;
+        badge.dataset.tag = r.tag_name;
+        return;
+    }
+    badge.style.display = 'none';
+}
+
+function doUpload(buf, label, msgEl, progEl) {
+    return new Promise(resolve => {
+        otaInProgress = true;
+        otaActiveMsgEl = msgEl;
+        msgEl.textContent = 'Uploading ' + label + '...';
+        progEl.style.display = '';
+        progEl.value = 0;
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/firmware');
+        xhr.setRequestHeader('Content-Type', 'application/octet-stream');
+        xhr.upload.onprogress = e => {
+            if (e.lengthComputable) {
+                progEl.value = Math.round(e.loaded * 100 / e.total);
+                msgEl.textContent = 'Flashing: ' + progEl.value + '%';
+            }
+        };
+        xhr.onload = () => {
+            if (xhr.status === 200) {
+                progEl.value = 100;
+                msgEl.textContent = 'Flash complete — device rebooting automatically...';
+            } else {
+                otaInProgress = false;
+                otaActiveMsgEl = null;
+                msgEl.textContent = 'Upload failed: HTTP ' + xhr.status;
+                progEl.style.display = 'none';
+            }
+            resolve();
+        };
+        xhr.onerror = () => {
+            // Connection drop during OTA usually means the device rebooted successfully
+            // before sending the response. Treat the same as success via WS disconnect.
+            if (!otaInProgress) {
+                msgEl.textContent = 'Upload error (connection lost)';
+                progEl.style.display = 'none';
+            }
+            resolve();
+        };
+        xhr.send(buf);
+    });
+}
+
+async function installFromUrl(url, label, msgEl, progEl) {
+    msgEl.textContent = 'Downloading ' + label + '...';
+    progEl.style.display = '';
+    progEl.value = 0;
+    try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Download failed: HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        await doUpload(buf, label, msgEl, progEl);
+    } catch (e) {
+        msgEl.textContent = 'Error: ' + e.message;
+        progEl.style.display = 'none';
+    }
+}
+
+async function installFromDeviceUrl(url, label, msgEl, progEl) {
+    msgEl.textContent = 'Sending URL to device...';
+    progEl.style.display = 'none';
+    try {
+        const res = await fetch('/api/firmware/url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+        });
+        const j = await res.json();
+        if (!j.ok) throw new Error(j.error || 'failed');
+        otaInProgress = true;
+        otaActiveMsgEl = msgEl;
+        msgEl.textContent = 'Device is downloading and flashing ' + label + '... (watch update_status for progress)';
+    } catch (e) {
+        msgEl.textContent = 'Error: ' + e.message;
+    }
+}
+
+async function populateGhList(listEl, msgEl, progEl) {
+    listEl.innerHTML = '';
+    const env = currentEnv;
+    if (!env) {
+        listEl.innerHTML = '<div class="ota-msg">Waiting for device status...</div>';
+        return;
+    }
+    listEl.innerHTML = '<div class="ota-msg">Loading...</div>';
+    const releases = await fetchGithubReleases(false);
+    if (!releases) {
+        listEl.innerHTML = '<div class="ota-msg">GitHub unreachable — use file upload.</div>';
+        return;
+    }
+    listEl.innerHTML = '';
+    const assetName = env === 'PC' ? null : 'projectMM-' + env + '.bin';
+    for (const r of releases) {
+        const item = document.createElement('div');
+        item.className = 'release-item';
+        const info = document.createElement('span');
+        const date = r.published_at ? r.published_at.substring(0, 10) : '';
+        info.innerHTML =
+            '<a class="release-tag" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' + esc(r.tag_name) + '</a>' +
+            (r.prerelease ? '<span class="release-pre">pre</span>' : '') +
+            '<span class="release-date">' + esc(date) + '</span>';
+        item.appendChild(info);
+        const asset = assetName ? (r.assets || []).find(a => a.name === assetName) : null;
+        const btn = document.createElement('button');
+        btn.className = 'install-btn';
+        btn.textContent = 'Install';
+        if (!asset) {
+            btn.disabled = true;
+            btn.title = assetName ? 'No ' + assetName + ' in this release' : 'Install not supported on PC';
+        } else {
+            btn.onclick = async () => {
+                btn.disabled = true;
+                await installFromDeviceUrl(asset.browser_download_url, r.tag_name, msgEl, progEl);
+            };
+        }
+        item.appendChild(btn);
+        listEl.appendChild(item);
+    }
+    if (!listEl.children.length) {
+        listEl.innerHTML = '<div class="ota-msg">No releases found.</div>';
+    }
+}
+
+function buildOtaPanel() {
+    const section = document.createElement('div');
+    section.className = 'ota-section';
+
+    const tabs = document.createElement('div');
+    tabs.className = 'ota-tabs';
+    const tabFile = document.createElement('button');
+    tabFile.className = 'ota-tab active';
+    tabFile.textContent = 'File Upload';
+    const tabGh = document.createElement('button');
+    tabGh.className = 'ota-tab';
+    tabGh.textContent = 'GitHub';
+    tabs.appendChild(tabFile);
+    tabs.appendChild(tabGh);
+    section.appendChild(tabs);
+
+    const msgEl = document.createElement('div');
+    msgEl.className = 'ota-msg';
+    section.appendChild(msgEl);
+
+    const progEl = document.createElement('progress');
+    progEl.className = 'ota-progress';
+    progEl.max = 100;
+    progEl.value = 0;
+    progEl.style.display = 'none';
+    section.appendChild(progEl);
+
+    // File upload panel
+    const filePanel = document.createElement('div');
+    filePanel.className = 'ota-panel active';
+    const fileRow = document.createElement('div');
+    fileRow.className = 'ota-file-row';
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.bin';
+    fileInput.className = 'ota-file-input';
+    const uploadBtn = document.createElement('button');
+    uploadBtn.className = 'install-btn';
+    uploadBtn.textContent = 'Upload';
+    uploadBtn.disabled = true;
+    fileInput.onchange = () => { uploadBtn.disabled = !fileInput.files || !fileInput.files.length; };
+    uploadBtn.onclick = async () => {
+        if (!fileInput.files || !fileInput.files.length) return;
+        uploadBtn.disabled = true;
+        fileInput.disabled = true;
+        const buf = await fileInput.files[0].arrayBuffer();
+        await doUpload(buf, fileInput.files[0].name, msgEl, progEl);
+        uploadBtn.disabled = false;
+        fileInput.disabled = false;
+    };
+    fileRow.appendChild(fileInput);
+    fileRow.appendChild(uploadBtn);
+    filePanel.appendChild(fileRow);
+    section.appendChild(filePanel);
+
+    // GitHub releases panel
+    const ghPanel = document.createElement('div');
+    ghPanel.className = 'ota-panel';
+    const ghList = document.createElement('div');
+    ghPanel.appendChild(ghList);
+    section.appendChild(ghPanel);
+
+    // Tab switching
+    tabFile.onclick = () => {
+        tabFile.classList.add('active'); tabGh.classList.remove('active');
+        filePanel.classList.add('active'); ghPanel.classList.remove('active');
+    };
+    tabGh.onclick = async () => {
+        tabGh.classList.add('active'); tabFile.classList.remove('active');
+        ghPanel.classList.add('active'); filePanel.classList.remove('active');
+        await populateGhList(ghList, msgEl, progEl);
+    };
+
+    return section;
+}
+
+/* ============================================================
    System status panel — polls GET /api/system every 2 s
    ============================================================ */
 async function loadSystemStatus() {
@@ -1179,15 +1490,12 @@ async function loadSystemStatus() {
         if (!el) return;
         const parts = [];
         if (d.uptime_s != null) parts.push(fmtTime(d.uptime_s));
-        if (d.free_heap > 0) {
-            const kb = d.free_heap / 1024;
-            parts.push(kb >= 1024 ? (kb / 1024).toFixed(1) + 'M heap'
-                                  : kb.toFixed(0) + 'K heap');
-        }
-        if (d.temp_c != null) parts.push(d.temp_c.toFixed(1) + '°C');
+        if (d.heap_free_kb > 0) parts.push(d.heap_free_kb.toFixed(0) + 'K heap');
+        if (d.core_temp != null && d.core_temp > 0) parts.push(d.core_temp.toFixed(1) + '°C');
         el.textContent = parts.join(' · ');
         document.getElementById('reboot-btn')
             .classList.toggle('crashed', !!d.is_crash);
+        if (d.firmware_version && d.env) checkForUpdate(d.firmware_version, d.env);
     } catch (_) {}
 }
 
@@ -1222,6 +1530,15 @@ async function loadHealth() {
    Init
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
+    // Set favicon from brand image so the base64 is declared only once.
+    const brandImg = document.querySelector('#app-brand img');
+    if (brandImg) {
+        const favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        favicon.type = 'image/png';
+        favicon.href = brandImg.src;
+        document.head.appendChild(favicon);
+    }
     initGL();
     loadTypes();
     loadModules();
@@ -1230,8 +1547,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('log-clear').onclick = () => {
         document.getElementById('log-output').innerHTML = '';
         logLineCount = 0;
+        logAtBottom = true;
         document.getElementById('log-count').textContent = '0';
     };
+    const logOut = document.getElementById('log-output');
+    if (logOut) logOut.addEventListener('scroll', () => {
+        logAtBottom = logOut.scrollTop + logOut.clientHeight >= logOut.scrollHeight - 5;
+    }, { passive: true });
     setInterval(loadHealth, 30000);
 
     // Theme

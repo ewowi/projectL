@@ -14,6 +14,7 @@
 #include <ArduinoJson.h>
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
@@ -38,6 +39,37 @@ static std::string read_file(const std::string& path) {
   std::ostringstream ss;
   ss << f.rdbuf();
   return ss.str();
+}
+
+// Resolve single-level "extends": load parent steps and prepend them.
+static std::string resolve_extends(const std::string& path) {
+  std::string src = read_file(path);
+  if (src.empty()) return src;
+  JsonDocument child;
+  if (deserializeJson(child, src) != DeserializationError::Ok) return src;
+  const char* parent_name = child["extends"] | "";
+  if (!parent_name[0]) return src;
+  // Find parent file by stem.
+  const std::string dir = "deploy/test/scenarios";
+  std::string parent_path = dir + "/" + parent_name;
+  if (!fs::exists(parent_path)) parent_path += ".json";
+  std::string parent_src = read_file(parent_path);
+  if (parent_src.empty()) return src;
+  JsonDocument parent;
+  if (deserializeJson(parent, parent_src) != DeserializationError::Ok) return src;
+  // Merge: parent steps first, then child steps; child keys override parent metadata.
+  JsonDocument merged;
+  JsonObject mo = merged.to<JsonObject>();
+  for (auto kv : parent.as<JsonObject>()) mo[kv.key()] = kv.value();
+  for (auto kv : child.as<JsonObject>()) {
+    if (std::string(kv.key().c_str()) != "steps") mo[kv.key()] = kv.value();
+  }
+  JsonArray ms = mo["steps"].to<JsonArray>();
+  for (JsonVariant v : parent["steps"].as<JsonArray>()) ms.add(v);
+  for (JsonVariant v : child["steps"].as<JsonArray>()) ms.add(v);
+  std::string out;
+  serializeJson(merged, out);
+  return out;
 }
 
 static std::vector<std::string> find_scenario_files() {
@@ -146,7 +178,7 @@ static void check_bounds(const StepMetrics& m, const JsonObject& step) {
 // ---------------------------------------------------------------------------
 
 static void run_scenario_file(const std::string& path) {
-  std::string json_str = read_file(path);
+  std::string json_str = resolve_extends(path);
   REQUIRE_MESSAGE(!json_str.empty(), "could not read scenario file: " << path);
 
   JsonDocument doc;

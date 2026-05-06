@@ -1,24 +1,24 @@
 {
   "host": "http://192.168.1.156:80",
-  "timestamp": "2026-04-27T20:02:25",
+  "timestamp": "2026-04-30T21:57:31",
   "device": {
     "host": "http://192.168.1.156:80",
     "ip": "192.168.1.156",
     "mac": "24:58:7C:DE:70:BC",
-    "firmware_version": "1.4.0",
-    "build_date": "2026-04-26",
-    "build_time": "21:56:02",
+    "firmware_version": "1.6.0",
+    "build_date": "2026-04-30",
+    "build_time": "19:40:25",
     "platform_version": "arduino-esp32 3.3.7 (esp32s3_n16r8)",
     "chip_model": "ESP32-S3 Rev 2",
-    "heap_free_kb": 191.0,
-    "fps": 1053
+    "heap_free_kb": 185.4,
+    "fps": 68
   },
   "results": [
     {
       "name": "test0",
       "description": "Verify infrastructure modules (network, system status) are present; add any that are missing.",
       "level": "format",
-      "passed": 6,
+      "passed": 5,
       "failed": 0,
       "ok": true
     },
@@ -26,7 +26,7 @@
       "name": "test1",
       "description": "Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.",
       "level": "integration",
-      "passed": 17,
+      "passed": 18,
       "failed": 0,
       "ok": true
     },
@@ -74,7 +74,7 @@
       "name": "test7",
       "description": "Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0.",
       "level": "behavioral",
-      "passed": 22,
+      "passed": 23,
       "failed": 0,
       "ok": true
     },
@@ -83,6 +83,14 @@
       "description": "Scenario replay: base-pipeline-32x32",
       "level": "behavioral",
       "passed": 11,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_base_pipeline_64x64",
+      "description": "Scenario replay: base-pipeline-64x64",
+      "level": "behavioral",
+      "passed": 13,
       "failed": 0,
       "ok": true
     },
@@ -99,6 +107,14 @@
       "description": "Scenario replay: base-pipeline",
       "level": "behavioral",
       "passed": 11,
+      "failed": 0,
+      "ok": true
+    },
+    {
+      "name": "scenario_four_layers",
+      "description": "Scenario replay: four-layers",
+      "level": "behavioral",
+      "passed": 15,
       "failed": 0,
       "ok": true
     },

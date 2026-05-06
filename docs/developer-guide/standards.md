@@ -119,7 +119,7 @@ The goal is **non-trivial tests.** A test that only verifies "the code compiles 
 
 ### Test complexity {#test-complexity}
 
-Every test case carries a **complexity badge** that signals how much real behavior it verifies. The badge appears in [test-results.md](../status/test-results.md) and [deploy-summary.md](../status/deploy-summary.md).
+Every test case carries a **complexity badge** that signals how much real behavior it verifies. The badge appears in [test-results.md](../status/test-results.md) and [status/index.md](../status/index.md).
 
 | Badge | Meaning | Example |
 |-------|---------|---------|

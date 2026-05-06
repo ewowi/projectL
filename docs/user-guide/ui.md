@@ -122,3 +122,52 @@ The SystemStatusModule card includes a **Reboot** button. On ESP32 this triggers
 - A 25-second heartbeat ping prevents NAT/carrier idle timeouts.
 - When the tab becomes visible again (or is restored from the browser's back-forward cache on Safari), the connection resumes immediately without a reconnect.
 - If the connection drops (network error or server restart), the frontend reconnects with exponential backoff starting at 500 ms.
+
+---
+
+## Boot module creation
+
+On every boot the firmware checks the saved module list and creates missing groups if needed.
+
+### Network group (always created once)
+
+On first boot, four network modules are created automatically:
+
+| id | type | role |
+|----|------|------|
+| network1 | NetworkModule | parent; holds device name and MAC |
+| sta1 | WifiStaModule | WiFi client (STA); connects to your router |
+| ap1 | WifiApModule | WiFi access point (AP); open hotspot for initial config |
+| eth1 | EthernetModule | wired Ethernet (stub until Sprint 11) |
+
+Once created, these modules are **not recreated** if deleted. Deleting the NetworkModule (parent) removes the whole group. To get the group back, reboot with no saved state.
+
+### Default pipeline (created on first boot only)
+
+If no non-network top-level modules exist, the full default set is created atomically:
+
+| id | type | parent |
+|----|------|--------|
+| sysinfo1 | SystemStatusModule | — |
+| firmware1 | FirmwareUpdateModule | — |
+| discovery1 | DeviceDiscoveryModule | — |
+| driver1 | DriverLayer | — |
+| grid1 | GridLayout | driver1 |
+| effects1 | EffectsLayer | — |
+| ripples1 | RipplesEffectModule | effects1 |
+| preview1 | PreviewModule | driver1 |
+
+If **any** non-network top-level module already exists when the device boots, none of these are added. This is intentional: it means you can safely delete any default module and it will not come back.
+
+### Dynamic WiFi management
+
+`NetworkModule` checks connectivity every 10 seconds and adjusts the AP automatically:
+
+| Condition | Action |
+|-----------|--------|
+| Ethernet connected | disable AP and STA (wired connection is sufficient) |
+| STA connected to router | disable AP (no longer needed for access) |
+| STA was connected but dropped | wait 60 seconds before re-enabling AP (handles brief hiccups) |
+| No connectivity (or 60 s grace expired) | enable AP so you can reconnect via the hotspot |
+
+You can override this at any time by toggling the `enabled` control on `ap1` or `sta1` in the UI. The automatic management will resume on the next 10-second tick.

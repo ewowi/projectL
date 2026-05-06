@@ -1,15 +1,15 @@
 # Unit Test Results
 
-**364 total | 364 passed | 0 failed** — *2026-04-28 00:00*
+**392 total | 392 passed | 0 failed** — *2026-05-01 12:45*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
-| `smoke` | 13 | no-crash / lifecycle only |
-| `format` | 36 | string or schema format checks |
-| `behavioral` | 286 | actual module behavior: output, state, counts |
-| `integration` | 30 | multi-module pipeline or cross-device |
+| `smoke` | 15 | no-crash / lifecycle only |
+| `format` | 39 | string or schema format checks |
+| `behavioral` | 311 | actual module behavior: output, state, counts |
+| `integration` | 28 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -169,7 +169,7 @@
 
 ## test_layouts.cpp
 
-✅ **18/18 passed** — `test_layouts.cpp`
+✅ **21/21 passed** — `test_layouts.cpp`
 
 - ✅ `behavioral` RingLayout - extent is (2*radius+1) squared by 1
 - ✅ `behavioral` RingLayout - physCount matches ledCount
@@ -189,6 +189,9 @@
 - ✅ `behavioral` Multi-layout: two offset GridLayouts produce union bounding box
 - ✅ `behavioral` Multi-layout: composed PhysMap routes each sub-layout to its virtual sub-region
 - ✅ `behavioral` Multi-layout: physMap covers entire union canvas without gaps
+- ✅ `behavioral` GridLayout - growing dimensions updates mappingCount
+- ✅ `behavioral` GridLayout - shrinking dimensions updates mappingCount
+- ✅ `format` GridLayout - healthReport reflects current dimensions after resize
 
 ## Logger
 
@@ -256,7 +259,7 @@
 
 ## Module Manager
 
-✅ **30/30 passed** — `test_module_manager.cpp`
+✅ **29/29 passed** — `test_module_manager.cpp`
 
 - ✅ `behavioral` TypeRegistry - registered types are findable
 - ✅ `behavioral` TypeRegistry - create returns correct type
@@ -265,13 +268,12 @@
 - ✅ `behavioral` SineEffect - setProps and saveState/loadState round-trip
 - ✅ `behavioral` ModuleManager - loads config and registers all modules
 - ✅ `integration` ModuleManager - wires modules correctly (pipeline runs without crash)
-- ✅ `behavioral` ModuleManager - isPermanent returns true
 - ✅ `behavioral` ModuleManager - addModule happy path
 - ✅ `behavioral` ModuleManager - addModule duplicate id rejected
 - ✅ `behavioral` ModuleManager - addModule unknown type rejected
 - ✅ `behavioral` ModuleManager - removeModule happy path
 - ✅ `behavioral` ModuleManager - removeModule not found returns NotFound
-- ✅ `behavioral` ModuleManager - removeModule permanent module rejected
+- ✅ `behavioral` ModuleManager - removeModule add then remove ok
 - ✅ `behavioral` TypeRegistry - getTypes returns all registered type names
 - ✅ `behavioral` ModuleManager - addModule with valid parent_id succeeds
 - ✅ `behavioral` ModuleManager - addModule with invalid parent_id rejected
@@ -281,8 +283,8 @@
 - ✅ `behavioral` ModuleManager - child wired into parent's children_ list
 - ✅ `behavioral` ModuleManager - addModule child: added to parent, not Scheduler
 - ✅ `behavioral` ModuleManager - removeModule child: detached from parent, not Scheduler
-- ✅ `integration` ModuleManager - auto-creates default pipeline when no modules exist
-- ✅ `integration` ModuleManager - does NOT auto-create pipeline when DriverLayer+EffectsLayer exist
+- ✅ `behavioral` ModuleManager - auto-creates full default set when no top-level modules exist
+- ✅ `behavioral` ModuleManager - does NOT auto-create default set when any top-level module exists
 - ✅ `behavioral` replaceModule - leaf effect child changes type, preserves id
 - ✅ `behavioral` replaceModule - layout child triggers DriverLayer remap
 - ✅ `behavioral` replaceModule - parent with children re-wires children to new instance
@@ -291,7 +293,7 @@
 
 ## Network and WiFi
 
-✅ **31/31 passed** — `test_network.cpp`
+✅ **37/37 passed** — `test_network.cpp`
 
 - ✅ `behavioral` NetworkModule - default device_name on PC starts with MM- and has length 7
 - ✅ `behavioral` NetworkModule - setProps overrides device_name
@@ -314,9 +316,12 @@
 - ✅ `behavioral` WifiApModule - setInput network accepted without crash
 - ✅ `format` WifiApModule - category is network
 - ✅ `smoke` EthernetModule - lifecycle does not crash
-- ✅ `behavioral` EthernetModule - status is unsupported after setup
+- ✅ `behavioral` EthernetModule - status is unsupported on PC (no Ethernet hardware)
 - ✅ `format` EthernetModule - category is network
-- ✅ `format` EthernetModule - healthReport contains eth=unsupported
+- ✅ `format` EthernetModule - healthReport is eth=unsupported on PC
+- ✅ `behavioral` EthernetModule - isConnected returns false on PC
+- ✅ `behavioral` EthernetModule - loadState/saveState round-trip for mode and static_ip
+- ✅ `behavioral` EthernetModule - default static_subnet is 255.255.255.0
 - ✅ `smoke` DeviceDiscoveryModule - lifecycle on PC does not crash
 - ✅ `format` DeviceDiscoveryModule - category is network
 - ✅ `behavioral` DeviceDiscoveryModule - setup registers broadcast_interval, status, and 8 device controls
@@ -324,6 +329,9 @@
 - ✅ `behavioral` DeviceDiscoveryModule - setInput network accepted without crash
 - ✅ `behavioral` DeviceDiscoveryModule - broadcast_interval saveState/loadState round-trip
 - ✅ `behavioral` DeviceDiscoveryModule - getControlValues includes status field
+- ✅ `behavioral` WifiApModule - onUpdate enabled false sets status to disabled
+- ✅ `behavioral` WifiApModule - onUpdate enabled true after false restores AP (no WiFi on PC)
+- ✅ `behavioral` WifiStaModule - onUpdate enabled false sets status to disabled
 
 ## test_observability.cpp
 
@@ -432,7 +440,7 @@
 
 ## Stateful Module
 
-✅ **13/14 passed** — `test_stateful_module.cpp`
+✅ **23/24 passed** — `test_stateful_module.cpp`
 
 - ✅ `behavioral` sprint9/B: SystemStatusModule has 'progress' type controls
 - ✅ `behavioral` sprint9/B: SystemStatusModule progress controls have min=0 and max>0
@@ -448,10 +456,20 @@
 - ✅ `behavioral` sprint7/D: meta() store survives teardown/runSetup cycle
 - ✅ `behavioral` R4S9/A: defVal captured from field initializer, not overwritten by setControl
 - ✅ `behavioral` R4S9/A: defVal is unchanged after saveState/loadState round-trip
+- ✅ `format` R7S9: select control - getSchema emits options array and value
+- ✅ `behavioral` R7S9: select control - setControl updates value
+- ✅ `behavioral` R7S9: select control - setControl rejects out-of-range via clamp
+- ✅ `behavioral` R7S9: select control - saveState and loadState round-trip
+- ✅ `behavioral` R7S9: select control - addControlValue dynamic form
+- ✅ `behavioral` R7S9: select control - hot-reload frees owned options without leak
+- ✅ `behavioral` R7S9: SineEffect - waveform select registered with 4 options
+- ✅ `behavioral` R7S9: SineEffect - square waveform produces different checksum than sine
+- ✅ `behavioral` R7S9: LinesEffect - axis select registered with 4 options
+- ✅ `behavioral` R7S9: LinesEffect - axis=x produces different output than axis=all
 
 ## System Status
 
-✅ **17/17 passed** — `test_system_info.cpp`
+✅ **27/27 passed** — `test_system_info.cpp`
 
 - ✅ `behavioral` LogLevel enum ordering is cumulative
 - ✅ `behavioral` logLevelFromString parses all valid names
@@ -470,6 +488,16 @@
 - ✅ `behavioral` fillMemoryJson returns all expected top-level keys
 - ✅ `behavioral` fillMemoryJson modules array is non-empty and has id + setup_delta_kb fields
 - ✅ `behavioral` fillMemoryJson numeric values are non-negative on all platforms
+- ✅ `behavioral` pal::ota_begin PC stub returns true and sets handle to 0
+- ✅ `behavioral` pal::ota_write PC stub returns true for non-empty data
+- ✅ `behavioral` pal::ota_end PC stub returns true
+- ✅ `smoke` pal::ota_abort PC stub does not crash
+- ✅ `behavioral` g_otaStatus initial value is 'idle'
+- ✅ `behavioral` g_otaStatus and g_otaPct can be written and read back
+- ✅ `smoke` FirmwareUpdateModule lifecycle: setup / loop / loop1s / teardown
+- ✅ `behavioral` FirmwareUpdateModule exposes update_status and update_pct controls
+- ✅ `behavioral` FirmwareUpdateModule loop reflects g_otaStatus changes
+- ✅ `format` FirmwareUpdateModule has no heap allocation
 
 ## System Utility Modules
 
@@ -516,16 +544,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 227,376 |
-| base-pipeline-32x32 | resize-32h | 184,573 |
-| base-pipeline-speed | add-ripples | 235,363 |
-| base-pipeline-speed | speed-slow | 234,539 |
-| base-pipeline-speed | speed-default | 226,607 |
-| base-pipeline-speed | speed-fast | 225,843 |
-| base-pipeline | add-status | 5,025,000 |
-| base-pipeline | add-driver | 770,115 |
-| base-pipeline | add-ripples | 194,203 |
-| base-pipeline | set-speed | 209,812 |
-| two-layers | add-ripples | 181,244 |
-| two-layers | add-lines | 194,015 |
-| xmas-tree-3d | add-ripples | 162,490 |
+| base-pipeline-32x32 | add-ripples | 229,452 |
+| base-pipeline-32x32 | resize-32h | 192,344 |
+| base-pipeline-64x64 | add-ripples | 233,721 |
+| base-pipeline-64x64 | resize-32h | 194,391 |
+| base-pipeline-64x64 | resize-64h | 55,973 |
+| base-pipeline-speed | add-ripples | 233,449 |
+| base-pipeline-speed | speed-slow | 235,639 |
+| base-pipeline-speed | speed-default | 235,088 |
+| base-pipeline-speed | speed-fast | 233,179 |
+| base-pipeline | add-status | 5,583,334 |
+| base-pipeline | add-driver | 975,728 |
+| base-pipeline | add-ripples | 227,376 |
+| base-pipeline | set-speed | 231,034 |
+| four-layers | add-ripples | 235,363 |
+| four-layers | add-lines | 203,854 |
+| four-layers | add-gameoflife | 150,112 |
+| four-layers | add-noise | 127,781 |
+| two-layers | add-ripples | 228,669 |
+| two-layers | add-lines | 197,835 |
+| xmas-tree-3d | add-ripples | 163,948 |

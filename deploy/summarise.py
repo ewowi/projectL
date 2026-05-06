@@ -4,11 +4,11 @@
 Usage: python3 deploy/summarise.py [--help]
 
 Reads logs under deploy/{build,test,flash,live,run}/ and produces:
-  docs/status/index.md          — cross-device status hub (unit tests, live tests, mem, fps)
-  docs/status/deploy-summary.md — build/flash/run/live pipeline table
-  docs/status/live-results.md   — multi-device live test matrix
+  docs/status/index.md                  — deploy table + test results + detail links
+  docs/status/live-results-{env}.md     — per-env live test matrix (one file per env)
 
-Output: docs/status/index.md, docs/status/deploy-summary.md, docs/status/live-results.md
+Output: docs/status/index.md,
+        docs/status/live-results-{env}.md (one per env: pc-windows, pc-macos, esp32dev, ...)
 """
 import sys
 
@@ -18,11 +18,17 @@ import argparse
 import datetime
 import json
 import os
+import platform
 import re
 from pathlib import Path
 
 sys.path.insert(0, ".")
 from deploy._lib import load_devices
+
+KNOWN_PC_PLATFORMS = ("windows", "macos", "linux")
+
+_PLAT_MAP = {"darwin": "macos", "windows": "windows", "linux": "linux"}
+CURRENT_PC_PLATFORM = _PLAT_MAP.get(platform.system().lower(), platform.system().lower())
 
 
 def log_status(path):
@@ -49,24 +55,99 @@ def icon(status):
     return "—"
 
 
-def _load_live_data(live_dir: Path) -> tuple[list, str]:
-    """Return (device_entries, timestamp) from live-results-all.json or last-good."""
-    all_path = live_dir / "live-results-all.json"
-    all_last = live_dir / "live-results-all-last-good.json"
-    for p in [all_path, all_last]:
-        if p.exists():
-            try:
-                d = json.load(open(p))
-                return d.get("devices", []), d.get("timestamp", "")
-            except Exception:
-                pass
-    return [], ""
+def _load_live_data(live_dir: Path, devices: list) -> list:
+    """Return device_entries by scanning per-device JSON files directly.
+
+    PC: scans for live-results-pc-{platform}.json per KNOWN_PC_PLATFORMS.
+    ESP32: scans live_dir for live-results-{env}-{mac_id}.json files, using
+    devicelist.json for human-readable labels where available.
+    """
+    entries = []
+
+    # PC: one entry per detected platform
+    for plat in KNOWN_PC_PLATFORMS:
+        cur  = live_dir / f"live-results-pc-{plat}.json"
+        last = live_dir / f"live-results-pc-{plat}-last-good.json"
+        label = f"PC ({plat})"
+        for path, current in [(cur, True), (last, False)]:
+            if path.exists():
+                try:
+                    r = json.load(open(path))
+                    entries.append({"label": label, "current": current,
+                                    "type": "pc", "env": f"pc-{plat}", **r})
+                    break
+                except Exception:
+                    pass
+
+    # ESP32: build label lookup from devicelist.json, then scan filesystem
+    dev_label: dict = {}
+    for d in devices:
+        if d.get("type", "esp32") == "pc":
+            continue
+        env     = d.get("env", "")
+        mac_raw = d.get("mac", "").replace(":", "")
+        mac_id  = "MM-" + mac_raw[-4:].upper() if mac_raw else ""
+        if env and mac_id:
+            dev_label[(env, mac_id)] = d.get("device_name", env)
+
+    def _parse_esp32_key(name: str):
+        """Return (env, mac_id) from a live-results-{env}-MM-{id}[...].json stem."""
+        stem = name[len("live-results-"):]
+        mm_idx = stem.rfind("-MM-")
+        if mm_idx < 0:
+            return None, None
+        env    = stem[:mm_idx]
+        mac_id = "MM-" + stem[mm_idx + 4:].split("-")[0]
+        return env, mac_id
+
+    seen: set = set()
+    # Primary scan: current JSON files
+    for cur in sorted(live_dir.glob("live-results-*-MM-*.json")):
+        if "last-good" in cur.name:
+            continue
+        env, mac_id = _parse_esp32_key(cur.stem)
+        if not env:
+            continue
+        key = (env, mac_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        label = dev_label.get(key, f"{env}-{mac_id}")
+        last  = cur.with_name(f"live-results-{env}-{mac_id}-last-good.json")
+        for path, current in [(cur, True), (last, False)]:
+            if path.exists():
+                try:
+                    r = json.load(open(path))
+                    entries.append({"label": label, "current": current,
+                                    "type": "esp32", "env": env, **r})
+                    break
+                except Exception:
+                    pass
+
+    # Fallback scan: last-good files whose primary was deleted (failed test)
+    for lg in sorted(live_dir.glob("live-results-*-MM-*-last-good.json")):
+        env, mac_id = _parse_esp32_key(lg.stem.replace("-last-good", ""))
+        if not env:
+            continue
+        key = (env, mac_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        label = dev_label.get(key, f"{env}-{mac_id}")
+        try:
+            r = json.load(open(lg))
+            entries.append({"label": label, "current": False,
+                            "type": "esp32", "env": env, **r})
+        except Exception:
+            pass
+
+    return entries
 
 
-def _write_index_md(out: Path, now: str, devices: list, test_json: str,
-                    device_entries: list) -> None:
-    """Write docs/status/index.md — one row per device."""
-    # Unit test summary (global — same binary for all targets)
+def _write_index_md(out: Path, now: str, test_json: str,
+                    device_entries: list, live_files: dict,
+                    devices: list = None) -> None:
+    """Write docs/status/index.md — deploy table, test results, and detail links."""
     ut_total = ut_passed = ut_failed = 0
     if os.path.exists(test_json):
         d = json.load(open(test_json))
@@ -76,219 +157,155 @@ def _write_index_md(out: Path, now: str, devices: list, test_json: str,
     ut_cell = (f"{'✅' if ut_failed == 0 else '❌'} {ut_passed}/{ut_total}"
                if ut_total else "—")
 
-    # Build per-device live result lookup: label -> (n_pass, n_total, current)
-    live_by_label: dict = {}
+    lines = [f"# Status — {now}", ""]
+
+    # -- Deploy summary section --
+    lines += ["## Deploy summary", "",
+              "| Device | Type | Build | Flash | Run | Live | Last tested |",
+              "|--------|------|-------|-------|-----|------|-------------|"]
+
+    for plat in KNOWN_PC_PLATFORMS:
+        log_paths = [
+            f"deploy/build/pc/{plat}/build.log",
+            f"deploy/run/run-pc-{plat}.log",
+            f"deploy/live/live-pc-{plat}.log",
+        ]
+        if not any(os.path.exists(p) for p in log_paths):
+            continue
+        build = log_status(log_paths[0])
+        run   = log_status(log_paths[1])
+        live  = log_status(log_paths[2])
+        date  = _last_tested(*log_paths)
+        lines.append(
+            f"| PC ({plat}) | pc | {icon(build)} | {icon(None)} | {icon(run)} | {icon(live)} | {date} |"
+        )
+
+    if devices:
+        for d in [d for d in devices if d.get("test") and d.get("type", "esp32") != "pc"]:
+            dtype       = d.get("type", "esp32")
+            env         = d.get("env", "")
+            mac_raw     = d.get("mac", "").replace(":", "")
+            mac_id      = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
+            device_name = d.get("device_name", env)
+            log_paths = [
+                f"deploy/build/esp32/{env}/build.log",
+                f"deploy/flash/flash-{env}-{mac_id}.log",
+                f"deploy/run/run-{env}-{mac_id}.log",
+                f"deploy/live/live-{env}-{mac_id}.log",
+            ]
+            if not any(os.path.exists(p) for p in log_paths):
+                continue
+            build = log_status(log_paths[0])
+            flash = log_status(log_paths[1])
+            run   = log_status(log_paths[2])
+            live  = log_status(log_paths[3])
+            date  = _last_tested(*log_paths)
+            lines.append(
+                f"| {device_name} | {dtype} | {icon(build)} | {icon(flash)} | {icon(run)} | {icon(live)} | {date} |"
+            )
+
+    lines += [""]
+
+    # -- Test results section --
+    lines += ["## Test results", "",
+              "| Device | Type | Unit Tests | Live Tests | Mem Free (KB) | FPS |",
+              "|--------|------|-----------|-----------|---------------|-----|"]
+
+    seen_envs: set = set()
     for entry in device_entries:
         label   = entry["label"]
+        dtype   = entry["type"]
+        env     = entry["env"]
         results = entry.get("results", [])
         n_pass  = sum(1 for r in results if r.get("ok"))
         n_total = len(results)
         current = entry.get("current", True)
         dev     = entry.get("device", {})
-        live_by_label[label] = {
-            "n_pass":  n_pass,
-            "n_total": n_total,
-            "current": current,
-            "heap":    dev.get("heap_free_kb"),
-            "fps":     dev.get("fps"),
-        }
 
-    lines = [f"# Status — {now}", "",
-             "| Device | Type | Unit Tests | Live Tests | Mem Free (KB) | FPS |",
-             "|--------|------|-----------|-----------|---------------|-----|"]
-
-    for d in [d for d in devices if d.get("test")]:
-        dtype       = d.get("type", "esp32")
-        device_name = d.get("device_name", d.get("env", "pc"))
-        live        = live_by_label.get(device_name, {})
-
-        if live:
-            n_pass  = live["n_pass"]
-            n_total = live["n_total"]
-            current = live["current"]
+        if n_total > 0:
             lt_icon = "✅" if (current and n_pass == n_total) else "❌"
-            lt_cell = f"{lt_icon} {n_pass}/{n_total}" + ("" if current else " \\*")
-            heap    = live["heap"]
-            fps     = live["fps"]
+            lt_text = f"{lt_icon} {n_pass}/{n_total}"
+            if not current:
+                lt_text += " \\*"
+            live_path = live_files.get(env)
+            lt_cell = (f"[{lt_text}]({live_path.name})" if live_path else lt_text)
         else:
             lt_cell = "—"
-            heap    = fps = None
 
+        heap = dev.get("heap_free_kb")
+        fps  = dev.get("fps")
         heap_cell = f"{heap:.0f}" if heap is not None else "—"
         fps_cell  = f"{fps:,}"   if fps  is not None else "—"
 
         lines.append(
-            f"| {device_name} | {dtype} | {ut_cell} | {lt_cell} | {heap_cell} | {fps_cell} |"
+            f"| {label} | {dtype} | {ut_cell} | {lt_cell} | {heap_cell} | {fps_cell} |"
         )
+        seen_envs.add(env)
 
-    lines += ["",
-              "> \\* stale — result from last-good run", "",
-              "[Deploy pipeline](deploy-summary.md) —"
-              " [Unit tests](test-results.md) —"
-              " [Live tests](live-results.md)"]
-
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n")
-    print(f"    wrote {out}")
-
-
-def _write_deploy_summary_md(out: Path, now: str, devices: list) -> None:
-    """Write docs/status/deploy-summary.md — pipeline table only."""
-    lines = [f"# Deploy Summary — {now}", "",
-             "| Device | Type | Build | Flash | Run | Live |",
-             "|--------|------|-------|-------|-----|------|"]
-
-    for d in [d for d in devices if d.get("test")]:
-        dtype       = d.get("type", "esp32")
-        env         = d.get("env", "pc")
-        mac_raw     = d.get("mac", "").replace(":", "")
-        mac_id      = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
-        device_name = d.get("device_name", env)
-
-        if dtype == "pc":
-            build = log_status("deploy/build/pc/build.log")
-            flash = None
-            run   = log_status("deploy/run/run-pc.log")
-            live  = log_status("deploy/live/live-pc.log")
-        else:
-            build = log_status(f"deploy/build/esp32/{env}/build.log")
-            flash = log_status(f"deploy/flash/flash-{env}-{mac_id}.log")
-            run   = log_status(f"deploy/run/run-{env}-{mac_id}.log")
-            live  = log_status(f"deploy/live/live-{env}-{mac_id}.log")
-
-        lines.append(
-            f"| {device_name} | {dtype} | {icon(build)} | {icon(flash)} | {icon(run)} | {icon(live)} |"
-        )
-
-    lines += ["",
-              "See [Status index](index.md) for unit tests, live tests, and performance.",
-              "See [Live tests](live-results.md) for test-by-test breakdown."]
-
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n")
-    print(f"    wrote {out}")
-
-
-def _short_chip(model: str) -> str:
-    """Shorten chip model string: 'ESP32-S3 Rev 2' -> 'ESP32-S3'."""
-    return re.split(r'\s+[Rr]ev', model.strip())[0].strip()
-
-
-def _write_live_results_md(out: Path, now: str, device_entries: list) -> None:
-    """Write docs/status/live-results.md — multi-device test matrix by device type."""
-    if not device_entries:
-        return
-
-    # Group by type; PC first, then ESP32
-    groups: dict = {}
-    for entry in device_entries:
-        t = entry.get("type", "esp32")
-        groups.setdefault(t, []).append(entry)
-    type_order = ["pc"] + [t for t in groups if t != "pc"]
-
-    # Collect ordered test names (global across all devices)
-    test_order: list = []
-    test_descs: dict = {}
-    test_levels: dict = {}
-    for entry in device_entries:
-        for t in entry.get("results", []):
-            name = t.get("name", "?")
-            if name not in test_descs:
-                test_order.append(name)
-                test_descs[name] = t.get("description", "")
-            if name not in test_levels and t.get("level"):
-                test_levels[name] = t["level"]
-
-    # Build result lookup: test_name -> {label -> (current, ok)}
-    results_map: dict = {name: {} for name in test_order}
-    stale_labels: set = set()
-    stale_ts: dict = {}
-    for entry in device_entries:
-        label   = entry["label"]
-        current = entry.get("current", True)
-        ts      = entry.get("timestamp", "")
-        if not current:
-            stale_labels.add(label)
-            stale_ts[label] = ts
-        for t in entry.get("results", []):
-            name = t.get("name", "?")
-            if name in results_map:
-                results_map[name][label] = (current, bool(t.get("ok")))
-
-    all_labels  = [e["label"] for e in device_entries]
-    total_tests = len(test_order)
-    n_all_pass  = sum(
-        1 for name in test_order
-        if all(results_map[name].get(lbl, (False, False))[1] for lbl in all_labels)
-    )
-    overall_icon = "✅" if n_all_pass == total_tests else "❌"
-
-    lines = [f"# Live Test Results — {now}", "",
-             f"{overall_icon} **{n_all_pass}/{total_tests} tests pass on all devices**", ""]
-
-    for label in sorted(stale_labels):
-        lines.append(f"> \\* {label} — result from last-good run ({stale_ts.get(label, '')})")
-    if stale_labels:
-        lines.append("")
-
-    # One section per device type
-    for dtype in type_order:
-        if dtype not in groups:
-            continue
-        group_entries = groups[dtype]
-        group_labels  = [e["label"] for e in group_entries]
-        section_title = "PC" if dtype == "pc" else "ESP32"
-        lines += [f"## {section_title}", ""]
-
-        col_headers = []
-        for e in group_entries:
-            lbl  = e["label"]
-            chip = _short_chip(e.get("device", {}).get("chip_model", "")) if dtype != "pc" else ""
-            col  = f"{lbl} ({chip})" if chip else lbl
-            if lbl in stale_labels:
-                col += " \\*"
-            col_headers.append(col)
-
-        header_cols = " | ".join(col_headers)
-        sep_cols    = " | ".join("---" for _ in group_labels)
-        lines += [f"| Test | Description | Level | {header_cols} |",
-                  f"|------|-------------|-------|{sep_cols}|"]
-
-        for name in test_order:
-            level = test_levels.get(name, "integration")
-            desc  = test_descs.get(name, "")
-            cells = []
-            for lbl in group_labels:
-                _, ok = results_map[name].get(lbl, (False, False))
-                cells.append("✅" if ok else "❌")
-            lines.append(f"| {name} | {desc} | `{level}` | {' | '.join(cells)} |")
-        lines.append("")
-
-    # Failures detail
-    failures_found = False
-    for label in all_labels:
-        for entry in device_entries:
-            if entry["label"] != label:
+    # Stub rows for devices with no live data.
+    if devices:
+        for plat in KNOWN_PC_PLATFORMS:
+            env = f"pc-{plat}"
+            if env in seen_envs:
                 continue
-            failed = [t for t in entry.get("results", []) if not t.get("ok")]
-            if not failed:
+            if any(os.path.exists(p) for p in [
+                f"deploy/build/pc/{plat}/build.log",
+                f"deploy/run/run-pc-{plat}.log",
+                f"deploy/live/live-pc-{plat}.log",
+            ]):
+                lines.append(f"| PC ({plat}) | pc | {ut_cell} | — | — | — |")
+        for d in [d for d in devices if d.get("test") and d.get("type", "esp32") != "pc"]:
+            env = d.get("env", "")
+            if env in seen_envs:
                 continue
-            if not failures_found:
-                lines += ["## Failures", ""]
-                failures_found = True
-            stale_note = f" (last-good {stale_ts.get(label, '')})" if label in stale_labels else ""
-            lines += [f"### {label}{stale_note}", ""]
-            for t in failed:
-                lines.append(f"- ❌ **{t['name']}**: {t.get('description', '')}")
-                for a in t.get("assertions", []):
-                    if a.get("status") != "PASS":
-                        detail = f" — {a['detail']}" if a.get("detail") else ""
-                        lines.append(f"  - {a.get('description', '')}{detail}")
-            lines.append("")
+            label = d.get("device_name", env)
+            dtype = d.get("type", "esp32")
+            lines.append(f"| {label} | {dtype} | {ut_cell} | — | — | — |")
+
+    lines += ["", "> \\* stale — result from last-good run", ""]
+
+    # -- Detail pages section --
+    lines += ["## Detail pages", ""]
+    lines += ["- [test-results.md](test-results.md) — full unit test breakdown by test file and complexity level"]
+    lines += ["- [live-results.md](live-results.md) — live test index: links to per-platform results"]
+    # Build a label lookup from device_entries for nicer display names.
+    env_label: dict = {e["env"]: e["label"] for e in device_entries}
+    for env, path in sorted(live_files.items()):
+        label = env_label.get(env) or env
+        lines += [f"- [{path.name}]({path.name}) — live test run against {label}"]
 
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n")
+    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"    wrote {out}")
+
+
+def _last_tested(*paths: str) -> str:
+    """Return the most recent mtime of existing log files as YYYY-MM-DD, or '—'."""
+    mtimes = []
+    for p in paths:
+        try:
+            mtimes.append(os.path.getmtime(p))
+        except OSError:
+            pass
+    if not mtimes:
+        return "—"
+    return datetime.datetime.fromtimestamp(max(mtimes)).strftime("%Y-%m-%d %H:%M")
+
+
+
+
+def _scan_live_files(status_dir: Path) -> dict:
+    """Return {env: Path} for all existing live-results-{env}.md files on disk.
+
+    Per-env MD files are written by live_suite.py (which includes the ## Scenarios
+    section with per-step fps/heap). summarise.py reads them for links only and
+    must not overwrite them.
+    """
+    result: dict = {}
+    for p in sorted(status_dir.glob("live-results-*.md")):
+        env = p.stem[len("live-results-"):]
+        result[env] = p
+    return result
 
 
 def main():
@@ -296,48 +313,20 @@ def main():
 
     print("==> generating docs/status/*.md", file=sys.stderr)
 
-    devices = load_devices()
-    now     = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    devices  = load_devices()
+    now      = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     live_dir = Path("deploy/live")
     test_json = "deploy/test/test-results.json"
+    status_dir = Path("docs/status")
 
-    device_entries, _ts = _load_live_data(live_dir)
+    device_entries = _load_live_data(live_dir, devices)
 
-    # Fallback: reconstruct from per-device files (pre-Sprint-4 layout).
-    if not device_entries:
-        all_test_devices = [d for d in devices if d.get("test")]
-        for d in all_test_devices:
-            dtype   = d.get("type", "esp32")
-            env     = d.get("env", "pc")
-            mac_raw = d.get("mac", "").replace(":", "")
-            mac_id  = "MM-" + mac_raw[-4:].upper() if mac_raw else "unknown"
-            label   = d.get("device_name", env)
-            if dtype == "pc":
-                cur  = live_dir / "live-results-pc.json"
-                last = live_dir / "live-results-pc-last-good.json"
-            else:
-                cur  = live_dir / f"live-results-{env}-{mac_id}.json"
-                last = live_dir / f"live-results-{env}-{mac_id}-last-good.json"
-            for path, current in [(cur, True), (last, False)]:
-                if path.exists():
-                    try:
-                        r = json.load(open(path))
-                        device_entries.append({"label": label, "current": current,
-                                               "type": dtype, "env": env, **r})
-                        break
-                    except Exception:
-                        pass
+    status_dir.mkdir(parents=True, exist_ok=True)
 
-    Path("docs/status").mkdir(parents=True, exist_ok=True)
+    live_files = _scan_live_files(status_dir)
 
     _write_index_md(
-        Path("docs/status/index.md"), now, devices, test_json, device_entries
-    )
-    _write_deploy_summary_md(
-        Path("docs/status/deploy-summary.md"), now, devices
-    )
-    _write_live_results_md(
-        Path("docs/status/live-results.md"), now, device_entries
+        status_dir / "index.md", now, test_json, device_entries, live_files, devices
     )
 
     print("    PASS: summarise.py", file=sys.stderr)

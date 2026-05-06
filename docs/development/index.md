@@ -73,13 +73,7 @@ When the AI requests permission for a tool call (shell command, file write, etc.
 Before committing, verify the sprint is complete:
 If complete, ask an AI agent to do the commit with a descriptive commit message.
 
-> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message"
-
----
-
-## Style
-
-This section uses **we** throughout (not "I"). projectMM is intended as a community project from day one, and the voice should reflect that. Personal anecdotes and single-maintainer history belong in the Background section of the home page, framed as *learnings*, not as authorship.
+> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message, leave out Co-Authored-By: Claude ... as last sentence"
 
 ---
 
@@ -100,6 +94,7 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 5](release-05.md) | Virtual/Physical Layer Architecture | Complete | [v1.5.0](https://github.com/ewowi/projectMM/releases/tag/v1.5.0) |
 | [Release 6](release-06.md) | Deploy Pipeline Hardening and Agentic Harness | Planned | — |
 | [Release 7](release-07.md) | Firmware Delivery, New Platforms, and Developer Tooling | Planned | — |
+| [Release 8](release-08.md) | ESP32-P4 and New Platform Targets | Planned | — |
 
 The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 
@@ -112,6 +107,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 ---
 
 ### Runtime and infrastructure {#deferred-features}
+
+- **Effects animate slowly in preview/WebGL on PC-Windows (fine on PC-macOS).** The server FPS is high but the WebGL preview window shows the effect moving slowly. Observed on Windows only; macOS is unaffected. Possible causes to investigate: (a) `PreviewModule` WS push rate is throttled independently of server FPS — browser only receives frames at the push cadence; (b) effect uses frame-count rather than elapsed time, so visual speed is coupled to loop rate which differs between platforms; (c) browser `requestAnimationFrame` at 60 Hz cap causes a growing WS message queue that lags behind the server push rate; (d) `pal::millis()` / `pal::micros()` unit mismatch on Windows — effect passes microseconds where milliseconds are expected (or vice versa), running the animation 1000x too slow. Art-NET output not yet tested; issue may be preview-specific.
+  *When:* Windows is used as a primary development or demo platform. (From R7S3.)
 
 - **PhysMap index-width optimisation.** `PhysMap` uses `uint32_t` always (R5S2 Q1:A). On boards without PSRAM, `uint16_t` would halve the map's memory footprint (20 KB to 10 KB at 5000 LEDs). Requires a PAL-gated allocation or a template parameter.
   *When:* large installations on non-PSRAM boards make the 4-byte-per-LED cost visible in RAM budget.
@@ -152,8 +150,14 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **KvStore hash table.** Linear scan is fine for ≤16 entries.
   *When:* entry count exceeds 16 and profiling shows KvStore in the hot path.
 
-- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** The 8 KB `LOG_RING_SIZE` ring (Sprint 2, R6) and ~104 B of new `Scheduler` fields live in `.bss` on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. The ring cannot be moved to PSRAM without a PAL extension. Options: make ring size a per-device-class compile constant, move to a PSRAM-backed allocation in `setup()`, or reduce the default on classic ESP32.
+- **Static RAM cost of log ring buffer and Scheduler fields on non-PSRAM devices.** `LOG_RING_SIZE` set to 2 KB (32 entries x 64 bytes) on all devices (R7S6); ~104 B of `Scheduler` fields still live in `.bss` on all platforms. On esp32dev (no PSRAM, ~320 KB total RAM) these are permanent costs that compete with heap. Moving the ring to a PSRAM-backed allocation in `setup()` would free 2 KB of `.bss` on PSRAM boards but requires a PAL extension. Increase ring size when longer history is needed (edit `LOG_RING_CAP`/`LOG_RING_ENTRY` in `Logger.cpp`).
   *When:* R7/R8 device-class memory budget review, or if esp32dev free heap becomes a reliability concern.
+
+- **WiFi RX buffer tuning on esp32dev.** `CONFIG_ESP32_WIFI_DYNAMIC_RX_BUFFER_NUM` is baked into the pre-compiled Arduino framework `sdkconfig.h` and cannot be overridden via `-D` in `build_flags` (causes redefinition warning; no runtime effect). Reducing from 32 to 16 would save ~16 KB heap on classic ESP32 but requires either a custom framework build or `sdkconfig.defaults` with the pioarduino custom-framework build path. (R7S6)
+  *When:* esp32dev heap margin is tight enough to justify a custom framework build.
+
+- **Scenario baseline `system_fps` threshold too tight for hardware.** The 20% regression threshold causes false positives for `system_fps` on ESP32: WiFi scheduling and background tasks can swing fps 50%+ between runs even on a warm device. Options: (a) exclude `system_fps` from baseline checks and only check `heap_free`/`max_alloc`; (b) widen the fps threshold to 50%; (c) add a `"volatile": true` flag per metric to skip baseline comparison. (From R7S5.)
+  *When:* scenario baseline is actively used to catch regressions.
 
 - ~~**Minimize floats in the hot path.**~~ *Picked up in [Release 2 Sprint 9](release-02.md#sprint-9) Part G.* Integer `ControlDescriptor` variant with `min`/`max`/`step`; float controls remain available for sub-integer precision. Full DMX/Art-Net 0–255 / 0–65535 alignment is a Release 3 driver concern.
 
@@ -315,6 +319,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **Extract `StatefulModule` inline PAL calls to a `.cpp` file.** `runSetup()` and `runLoop()` are defined inline in `StatefulModule.h` and call `pal::micros()` and `pal::free_heap_bytes()`. Moving them to `StatefulModule.cpp` would remove the direct `pal/Pal.h` include from the header, making `StatefulModule.h`, `TypeRegistry.h`, `ProducerModule.h`, `ConsumerModule.h`, and `ModuleManager.h` all PAL-free. The `core_only` boundary check target would then verify all five. Identified and documented in [Release 6 Sprint 1](release-06.md#sprint-1).
   *When:* a sprint focuses on PAL boundary hardening or module system refactoring.
+
+- **Windows MemBoot/MemLive frag percentage accuracy.** On Windows, `free_heap_bytes()` and `max_alloc_bytes()` each do a separate `VirtualQueryEx` scan; background OS activity between the two scans causes `largNow != now`, so `frag` shows ~97% instead of 0%. Additionally, `largNow * 100u` overflows `uint32_t` at ~500 MB values in `StatefulModule.h` (module setup lines) and `Scheduler.cpp` (MemLive periodic/warning lines), producing a wrong frag% via the same overflow already fixed in `pal::memEvent()`. Fix: (a) apply the `(uint64_t)` cast to all remaining `largNow * 100u` sites, and (b) use the `s_freeHeapCache_()` pattern so `max_alloc_bytes()` returns the cached value from the most recent `free_heap_bytes()` call (no second scan). On embedded targets both functions hit the same `heap_caps` call so neither issue arises there.
+  *When:* Windows is used as a primary development platform and frag noise in MemBoot output becomes misleading. (From R7S3.)
 
 - **`GET /api/log` WebSocket streaming.** The ring buffer (R6S2, 256 entries) is accessible via REST but not pushed to the frontend. Streaming new entries over the existing WebSocket connection and rendering them in a frontend log panel would make runtime diagnostics visible without a serial monitor.
   *When:* serial-only diagnostics become friction for field debugging or demos. (From R6 backlog.)

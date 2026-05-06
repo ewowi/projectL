@@ -40,6 +40,12 @@ using HttpDeleteHandler = std::function<HttpResponse(const std::string& path)>;
 // and the request body.
 using HttpPatchHandler = std::function<HttpResponse(const std::string& path, const std::string& body)>;
 
+// Handlers for binary POST (e.g. firmware upload).
+// onChunk is called for each incoming chunk; returning false aborts and sets ok=false for onEnd.
+// onEnd is called once after all chunks (or on error); ok=false means at least one chunk failed.
+using BinaryChunkFn = std::function<bool(const uint8_t* data, size_t len, size_t offset, size_t total)>;
+using BinaryEndFn = std::function<HttpResponse(bool ok)>;
+
 // ---- Platform implementations ------------------------------------------------
 
 #ifdef ARDUINO
@@ -47,6 +53,7 @@ using HttpPatchHandler = std::function<HttpResponse(const std::string& path, con
   #include <ESPAsyncWebServer.h>
 
   #include <map>
+  #include <set>
   #include <vector>
 
 class HttpServer {
@@ -55,8 +62,12 @@ class HttpServer {
 
   void onGet(const char* path, HttpHandler handler) {
     server_.on(path, HTTP_GET, [handler](AsyncWebServerRequest* req) {
-      auto resp = handler("");
-      req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      try {
+        auto resp = handler("");
+        req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      } catch (const std::bad_alloc&) {
+        req->send(503, "application/json", R"({"error":"low heap"})");
+      }
     });
   }
 
@@ -89,8 +100,12 @@ class HttpServer {
           }
           for (auto& ph : postHandlers_) {
             if (ph.path == p) {
-              auto resp = ph.handler(body);
-              req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              try {
+                auto resp = ph.handler(body);
+                req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              } catch (const std::bad_alloc&) {
+                req->send(503, "application/json", R"({"error":"low heap"})");
+              }
               return;
             }
           }
@@ -108,8 +123,12 @@ class HttpServer {
     std::string pattern(path);
     if (pattern.size() >= 3 && pattern.substr(pattern.size() - 3) == "/.+") pattern.replace(pattern.size() - 3, 3, "/*");
     server_.on(pattern.c_str(), HTTP_DELETE, [handler](AsyncWebServerRequest* req) {
-      auto resp = handler(req->url().c_str());
-      req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      try {
+        auto resp = handler(req->url().c_str());
+        req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+      } catch (const std::bad_alloc&) {
+        req->send(503, "application/json", R"({"error":"low heap"})");
+      }
     });
   }
 
@@ -133,14 +152,54 @@ class HttpServer {
           }
           for (auto& ph : patchHandlers_) {
             if (p.rfind(ph.prefix, 0) == 0) {
-              auto resp = ph.handler(p, body);
-              req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              try {
+                auto resp = ph.handler(p, body);
+                req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              } catch (const std::bad_alloc&) {
+                req->send(503, "application/json", R"({"error":"low heap"})");
+              }
               return;
             }
           }
           req->send(404);
         },
         nullptr, [this](AsyncWebServerRequest* req, uint8_t* data, size_t len, size_t, size_t) { bodyBuf_[req] += std::string((char*)data, len); });
+  }
+
+  // Binary POST: streams incoming body chunks directly to onChunk without buffering.
+  // Designed for large uploads (e.g. firmware binaries) where buffering in RAM is not viable.
+  void onPostBinary(const char* path, BinaryChunkFn onChunk, BinaryEndFn onEnd) {
+    binaryHandlers_.push_back({std::string(path), onChunk, onEnd});
+    server_.on(
+        path, HTTP_POST,
+        // Request-complete callback: fires after all body chunks have been received.
+        [this](AsyncWebServerRequest* req) {
+          const std::string p = req->url().c_str();
+          bool ok = true;
+          if (binaryFailed_.count(req)) {
+            ok = false;
+            binaryFailed_.erase(req);
+          }
+          for (auto& bh : binaryHandlers_) {
+            if (bh.path == p) {
+              auto resp = bh.onEnd(ok);
+              req->send(resp.status, resp.contentType.c_str(), resp.body.c_str());
+              return;
+            }
+          }
+          req->send(404);
+        },
+        nullptr,  // upload handler (not used for application/octet-stream)
+        // Body callback: called for each incoming chunk; index=offset, total=content-length.
+        [this](AsyncWebServerRequest* req, uint8_t* data, size_t len, size_t index, size_t total) {
+          const std::string p = req->url().c_str();
+          for (auto& bh : binaryHandlers_) {
+            if (bh.path == p) {
+              if (!bh.onChunk(data, len, index, total)) binaryFailed_.insert(req);
+              return;
+            }
+          }
+        });
   }
 
   void begin() { server_.begin(); }
@@ -155,9 +214,16 @@ class HttpServer {
     std::string prefix;
     HttpPatchHandler handler;
   };
+  struct BinaryEntry {
+    std::string path;
+    BinaryChunkFn onChunk;
+    BinaryEndFn onEnd;
+  };
   std::vector<PostEntry> postHandlers_;
   std::vector<PatchEntry> patchHandlers_;
+  std::vector<BinaryEntry> binaryHandlers_;
   std::map<AsyncWebServerRequest*, std::string> bodyBuf_;
+  std::set<AsyncWebServerRequest*> binaryFailed_;
 };
 
 #else  // PC / rPi
@@ -212,6 +278,17 @@ class HttpServer {
   void onPatch(const char* pathPattern, HttpPatchHandler handler) {
     server_.Patch(pathPattern, [handler](const httplib::Request& req, httplib::Response& res) {
       auto resp = handler(req.path, req.body);
+      res.status = resp.status;
+      res.set_content(resp.body, resp.contentType.c_str());
+    });
+  }
+
+  // Binary POST: on PC the body is buffered by httplib; onChunk is called once then onEnd.
+  void onPostBinary(const char* path, BinaryChunkFn onChunk, BinaryEndFn onEnd) {
+    server_.Post(path, [onChunk, onEnd](const httplib::Request& req, httplib::Response& res) {
+      const auto& body = req.body;
+      bool ok = onChunk(reinterpret_cast<const uint8_t*>(body.data()), body.size(), 0, body.size());
+      auto resp = onEnd(ok);
       res.status = resp.status;
       res.set_content(resp.body, resp.contentType.c_str());
     });

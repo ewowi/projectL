@@ -292,7 +292,9 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
     if (!pal::check_alloc(npix * sizeof(RGB) * 2)) {
       if (buffers_[0].pixels) {
         // Still functional at the old size — DriverLayer marks the offending layout.
-        width_ = buffers_[0].width; height_ = buffers_[0].height; depth_ = buffers_[0].depth;
+        width_ = buffers_[0].width;
+        height_ = buffers_[0].height;
+        depth_ = buffers_[0].depth;
         LOG_SETUP("[EffectsLayer] refused: %u pixels would exhaust heap, keeping previous\n", npix);
       } else {
         LOG_SETUP("[EffectsLayer] refused: %u pixels would exhaust heap, no buffer\n", npix);
@@ -307,7 +309,9 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
       pal::psram_free(n0);
       pal::psram_free(n1);
       if (buffers_[0].pixels) {
-        width_ = buffers_[0].width; height_ = buffers_[0].height; depth_ = buffers_[0].depth;
+        width_ = buffers_[0].width;
+        height_ = buffers_[0].height;
+        depth_ = buffers_[0].depth;
         LOG_SETUP("[EffectsLayer] OOM: alloc %u pixels failed, keeping previous\n", npix);
       } else {
         LOG_SETUP("[EffectsLayer] OOM: alloc %u pixels failed, no buffer\n", npix);

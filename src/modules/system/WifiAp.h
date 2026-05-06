@@ -1,10 +1,11 @@
 // WifiAp.h — WiFi AP (access point) mode.
 //
 // Responsibilities:
-//   - Always starts an open WiFi AP in setup() — no enable toggle.
-//     The AP is the unconditional recovery path.
+//   - Starts an open WiFi AP in setup() when enabled (default).
 //   - SSID is taken from the parent Network module's deviceName() via setInput("network").
 //   - AP IP is fixed at 4.3.2.1 (configured in pal::wifi_ap_start).
+//   - onUpdate("enabled") starts or stops the AP at runtime so NetworkModule can
+//     disable the AP when STA or Ethernet is connected.
 //   - teardown() cleanly disconnects the AP.
 //
 // AP password support: define WIFIAP_PASSWORD to enable the ap_password control.
@@ -37,18 +38,27 @@ class WifiApModule : public StatefulModule<WifiApModule> {
 #ifdef WIFIAP_PASSWORD
     addControl(apPassword_, sizeof(apPassword_), "ap_password", "password");
 #endif
-    startAp();
+    if (isEnabled()) startAp();
   }
 
   void loop() override {}
 
   void teardown() override { pal::wifi_ap_stop(); }
 
-#ifdef WIFIAP_PASSWORD
   void onUpdate(const char* key) override {
+    if (strcmp(key, "enabled") == 0) {
+      if (isEnabled()) {
+        startAp();
+      } else {
+        pal::wifi_ap_stop();
+        strncpy(status_, "disabled", sizeof(status_) - 1);
+      }
+      return;
+    }
+#ifdef WIFIAP_PASSWORD
     if (strcmp(key, "ap_password") == 0) startAp();
-  }
 #endif
+  }
 
   void healthReport(char* buf, size_t len) const override {
     const char* ssid = meta()["ssid"] | "";

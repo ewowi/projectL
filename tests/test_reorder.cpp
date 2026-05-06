@@ -114,7 +114,7 @@ TEST_CASE("Scheduler::reorderModules - unknown pointer returns false") {
 // ModuleManager::reorderChildren — root modules
 // ============================================================
 
-static const char* kReorderCfg = "/tmp/test_reorder.json";
+static const char* kReorderCfg = "test_reorder.json";
 
 static void writeReorderConfig(const char* content) {
   std::ofstream f(kReorderCfg);

@@ -8,7 +8,7 @@
 
 | Target | Requirements |
 |---|---|
-| **ESP32** | ESP32 classic (D0), USB cable, a computer with a browser |
+| **ESP32** | ESP32 classic (D0) or S3 (P4 soon), USB cable, a computer with a browser |
 | **PC** | macOS / Linux / Windows, CMake ≥ 3.16, a C++17 compiler, Git |
 
 ---
@@ -57,21 +57,51 @@ Network module docs: [NetworkModule](../modules/network/network-module.md) · [W
 
 ## Option B — Run on PC
 
-### Step 1 — Build
+### Step 1 — Download or build
+
+**From a nightly release (easiest):** download the latest archive from the [GitHub nightly release](https://github.com/ewowi/projectMM/releases/tag/nightly) and extract it.
+
+| Platform | File |
+|---|---|
+| macOS | `projectMM-pc-macos.tar.gz` |
+| Windows | `projectMM-pc-windows.zip` |
+
+**From source:**
 
 ```sh
 git clone https://github.com/ewowi/projectMM.git
 cd projectMM
-python3 deploy/build.py -target pc
+uv run deploy/build.py -target pc
 ```
 
-### Step 2 — Run
+The binary is placed at `deploy/build/pc/macos/projectMM` (macOS/Linux) or `deploy/build/pc/windows/projectMM.exe` (Windows).
+
+### Step 2 — First launch: security warning
+
+Downloaded binaries are unsigned, so the OS will warn you on first run.
+
+**macOS:** open System Settings, go to **Privacy & Security**, scroll to the bottom and click **Allow Anyway** next to the projectMM entry. Alternatively, run in Terminal:
 
 ```sh
-deploy/build/pc/projectMM
+xattr -d com.apple.quarantine projectMM-pc-macos
 ```
 
-### Step 3 — Open the UI
+**Windows:** when SmartScreen blocks the exe, click **More info** then **Run anyway**.
+
+### Step 3 — Run
+
+```sh
+# macOS / Linux (extracted nightly)
+./projectMM-pc-macos
+
+# macOS / Linux (built from source)
+deploy/build/pc/macos/projectMM
+
+# Windows (extracted nightly)
+projectMM-pc-windows.exe
+```
+
+### Step 4 — Open the UI
 
 Navigate to **`http://localhost`** (port 80) in your browser.
 

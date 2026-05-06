@@ -73,6 +73,7 @@ nav:
         - ArtNetOutModule: modules/drivers/artnet-out-module.md
       - System:
         - SystemInfoModule: modules/system/system-info-module.md
+        - FirmwareUpdateModule: modules/system/firmware-update-module.md
         - TasksModule: modules/system/tasks-module.md
         - FileManagerModule: modules/system/file-manager-module.md
       - Network:
@@ -83,9 +84,13 @@ nav:
         - DeviceDiscoveryModule: modules/network/device-discovery-module.md
   - Status:
     - Status: status/index.md
-    - Deploy Summary: status/deploy-summary.md
+
     - Unit Test Results: status/test-results.md
     - Live Test Results: status/live-results.md
+    - Live Results (esp32dev): status/live-results-esp32dev.md
+    - Live Results (esp32s3): status/live-results-esp32s3_n16r8.md
+    - Live Results (macos): status/live-results-pc-macos.md
+    - Live Results (windows): status/live-results-pc-windows.md
   - Developer Guide:
     - Architecture: developer-guide/architecture.md
     - Platform Abstraction Layer: developer-guide/pal.md
@@ -109,6 +114,7 @@ nav:
     - Release 5 — Virtual/Physical Layer Architecture: development/release-05.md
     - Release 6 — Deploy Pipeline Hardening and Agentic Harness: development/release-06.md
     - Release 7 — Firmware Delivery, New Platforms, and Developer Tooling: development/release-07.md
+    - Release 8 — ESP32-P4 and New Platform Targets: development/release-08.md
     - MoonLight Scope (original R3–R10):
       - Overview: development/moonlight-scope/index.md
       - Release 3 (original) — Pixel Pipeline Foundations: development/moonlight-scope/release-03.md

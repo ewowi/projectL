@@ -34,11 +34,11 @@ class Scheduler;
 // See docs/design.md#module-hierarchy-and-master-detail.
 // Result codes for removeModule() — distinguishes the four failure modes so
 // REST callers can return appropriate HTTP status codes.
-enum class RemoveResult { Ok, NotFound, Permanent, HasChildren };
+enum class RemoveResult { Ok, NotFound, HasChildren };
 
 class ModuleManager : public StatefulModule<ModuleManager> {
  public:
-  // Permanent module instance id (used in REST API and state file name).
+  // Fixed module instance id (used in REST API and state file name).
   static constexpr const char* kId = "modulemanager";
 
   explicit ModuleManager(Scheduler& scheduler);
@@ -46,7 +46,6 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   // --- StatefulModuleBase / Module interface ------------------------------------
 
   const char* name() const override { return "ModuleManager"; }
-  bool isPermanent() const override { return true; }
   // ModuleManager hides itself from REST API listings — its controls are
   // internal bookkeeping, not user-facing module configuration.
   bool isVisible() const override { return false; }
@@ -86,7 +85,7 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   // Remove a module by id. Calls teardown(), unregisters from the scheduler,
   // and persists the updated module list.
   // Returns RemoveResult::HasChildren if the module has child modules (remove
-  // children first). Returns RemoveResult::Permanent if isPermanent().
+  // children first).
   RemoveResult removeModule(const char* id);
 
   // Reorder the children of parentId (or root modules when parentId is "")
@@ -100,7 +99,6 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   // newType, re-wires children to the new parent, re-runs setup on the whole
   // subtree, and calls parent->onChildrenReady() so layouts trigger PhysMap
   // rebuilds. Returns false if id is not found, newType is unknown, or the
-  // module is permanent.
   bool replaceModule(const char* id, const char* newType);
 
   // Update an existing module's input wiring at runtime. Calls setInput() for
@@ -115,7 +113,7 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   StatefulModuleBase* findById(const std::string& id) const;
 
   // Serialise all module schemas into a JSON array (each entry includes "id",
-  // "type", "parent_id", "permanent"). Prepends ModuleManager's own schema.
+  // "type", "parent_id"). Prepends ModuleManager's own schema.
   void getModulesJson(JsonArray out) const;
 
   // Serialise live state (control values + scheduler timings) for all modules.

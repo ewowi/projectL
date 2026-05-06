@@ -1,0 +1,63 @@
+-  git command to run nightly.yml against release-07 branch?: gh workflow run nightly.yml -f ref=release-07
+
+we have setup the deploy folder having one type of pc (macos), now we add windows, we have to extend the naming to also support windows. examples:
+- build/pc should be build/pc/macos and build/pc/windows
+- live-pc.log should be live-pc-windows/macos.log
+- same for run-pc.log and run-pc-mem.log
+
+remarks on output files:
+- rename deploy/live/live-results-pc-last-good.json to deploy/live/live-results-pc-windows-last-good.json
+- rename deploy/live/live-results-pc.json to deploy/live/live-results-pc-windows.json
+- run-tests.log: remove blank lines
+- deploy-summary.md and status/index.md: PC | pc line should be split in PC | macos and PC | windows
+- status/live-results.md should be split for each platform we have: live-esp32-dev-results / live-esp32-s3-results / live-pc-windows-results / live-pc-macos-results.md
+- what is livetest_out,txt ?can it be deleted?
+- status/live-results-all.json should be split for each platform we have, like live-results.md
+- is live-results-all(-last-good).json needed as we have live-results-platforms allready?
+- ws_test_client contaains a lot of code also found in WsServer.h, can't ws_test_client include wsserver.h?
+
+effects running really slow, although fps shown is  high enough
+
+Got the following warning when compiling on windows esp32 dev and s3 (not sure if also on macos):
+
+[ComponentManager] Processed 2 ignored libraries
+[ComponentManager] Session completed with 1 changes
+*** WARNING: Windows Long Path Support is disabled ***
+*** Enable it for better performance: ***
+*** 1. Run as Administrator: gpedit.msc ***
+*** 2. Navigate to: Computer Configuration > Administrative Templates > System > Filesystem ***
+*** 3. Enable 'Enable Win32 long paths' ***
+*** OR run PowerShell as Admin: ***
+*** New-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -Name 'LongPathsEnabled' -Value 1 -PropertyType DWORD -Force ***
+*** Restart required after enabling ***
+*** Applied include path shortening for 296 framework paths ***
+*** Path length reduced from 34183 to ~12074 characters ***
+*** Estimated savings: 21608 characters ***
+
+End the following error: esp32-dev only, not on s3, not on macos:
+
+Linking .pio\build\esp32dev\firmware.elf
+Firmware metrics can not be shown. Set the terminal codepage to "utf-8" or "cp65001" on Windows.
+Retrieving maximum program size .pio\build\esp32dev\firmware.elf
+*** [checkprogsize] UnicodeDecodeError : 'charmap' codec can't decode byte 0x90 in position 465: character maps to <undefined>
+Traceback (most recent call last):
+  File "C:\Users\ewoud\.platformio\packages\tool-scons\scons-local-4.8.1\SCons\Action.py", line 1441, in execute
+    result = self.execfunction(target=target, source=rsources, env=env)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ewoud\.platformio\platforms\espressif32\builder\main.py", line 1638, in <lambda>
+    lambda source, target, env: _update_max_upload_size(env),
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ewoud\.platformio\platforms\espressif32\builder\main.py", line 342, in _update_max_upload_size
+    for p in _parse_partitions(env)
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\ewoud\.platformio\platforms\espressif32\builder\main.py", line 297, in _parse_partitions
+    for line in fp.readlines():
+                ^^^^^^^^^^^^^^
+  File "C:\Users\ewoud\.platformio\python3\Lib\encodings\cp1252.py", line 23, in decode
+    return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x90 in position 465: character maps to <undefined>
+
+
+
+Can you fix?

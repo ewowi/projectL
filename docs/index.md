@@ -2,7 +2,7 @@
 
 > **Working name:** projectMM (MM = MoonModules). Temporary name — may change before first release.
 
-A cross-platform, open-source runtime for **modular, loop-driven processes**. Small units of work (`Modules`) with a `setup()`/`loop()`/`teardown()` lifecycle, scheduled as fast as possible across ESP32, Raspberry Pi, and PC.
+A cross-platform, open-source runtime for **modular, loop-driven processes**. Small units of work (`Modules`) with a `setup()`/`loop()`/`teardown()` lifecycle, scheduled as fast as possible across ESP32 (D0, S3, P4 soon), Raspberry Pi (3/4/5), and PC (Windows and MacOS).
 
 The entry domain is light control — LEDs and other light sources, driven directly via GPIO or over a network (Art-NET, DDP, E1.31). The runtime is shaped to fit audio processing, sensor pipelines, and other repeating-process domains without modification.
 
@@ -13,13 +13,19 @@ The entry domain is light control — LEDs and other light sources, driven direc
   <figcaption>MoonLight running on a browser</figcaption>
 </figure>
 
+## Get started
+
+Download the latest nightly build from [GitHub Releases](https://github.com/ewowi/projectMM/releases/tag/nightly) and run it, or flash an ESP32 directly from the same page. On first launch, macOS and Windows will show a security warning for the unsigned binary — see the [Getting Started guide](user-guide/getting-started.md) for how to bypass it and what to do next.
+
+Prefer to build from source? The same guide covers that too.
+
 ## Documentation
 
 | Section | What it covers |
 |---|---|
 | [Why projectMM?](https://ewowi.github.io/projectMM/why-project-mm/) | Motivation, lineage from WLED and MoonLight, and what the clean module abstraction makes possible |
 | [User Guide](https://ewowi.github.io/projectMM/user-guide/getting-started/) | Getting started, UI reference, module catalogue, testing, and FAQ |
-| [Status](https://ewowi.github.io/projectMM/status/deploy-summary/) | Latest deploy summary and unit test results across all build targets |
+| [Status](https://ewowi.github.io/projectMM/status/) | Latest deploy summary and unit test results across all build targets |
 | [Developer Guide](https://ewowi.github.io/projectMM/developer-guide/architecture/) | Architecture, PAL, adding modules, testing, standards, API reference, and library packaging |
 | [Development](https://ewowi.github.io/projectMM/development/index.md) | Sprint history, retrospectives, backlog, and release documents |
 

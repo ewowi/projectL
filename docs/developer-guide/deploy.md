@@ -20,7 +20,7 @@ deploy/
   run.py           — verify devices are responding (/api/system or serial)
   livetest.py      — run live REST tests against all matched devices
   live_suite.py    — REST test library and standalone test runner
-  summarise.py     — parse all logs → docs/status/deploy-summary.md
+  summarise.py     — parse all logs → docs/status/index.md
   devicelist.py    — scan USB ports and update devicelist.json
   wifi.py          — manage WiFi credentials in data/state/sta1.json
 
@@ -37,12 +37,34 @@ deploy/
 
 ## Requirements
 
-### PC (macOS / Linux / Windows)
+### PC (macOS / Linux)
 
 - CMake ≥ 3.16
-- A C++17-capable compiler (Clang, GCC, or MSVC)
-- Python 3.10+ (for `deploy/` scripts)
+- A C++17-capable compiler (Clang or GCC)
+- [uv](https://github.com/astral-sh/uv) (Python package manager, replaces bare `python3` for all deploy scripts)
 - Git (used by CMake to download [doctest](https://github.com/doctest/doctest) at configure time)
+
+### PC (Windows)
+
+- CMake ≥ 3.16
+- **[llvm-mingw](https://github.com/mstorsjo/llvm-mingw)** (UCRT variant, Clang 18+) — provides `clang++` and the UCRT runtime. MSVC is not supported.
+- **[Ninja](https://ninja-build.org/)** — required as the CMake generator on Windows (single-config; binary lands at a predictable path).
+- [uv](https://github.com/astral-sh/uv) (Python package manager)
+- Git
+
+Add `llvm-mingw/bin` and `ninja` to `PATH` before building. With [scoop](https://scoop.sh/):
+
+```sh
+scoop install llvm-mingw ninja
+```
+
+**Windows Long Path support (recommended, one-time):** PlatformIO's ESP32 framework generates very long include paths. Without Long Path support enabled, PlatformIO prints a warning and shortens paths automatically — the build still succeeds, but with a performance penalty. Enable it once to suppress the warning:
+
+```powershell
+# Run PowerShell as Administrator, then restart Windows
+New-ItemProperty -Path 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' `
+  -Name 'LongPathsEnabled' -Value 1 -PropertyType DWORD -Force
+```
 
 ### ESP32
 
@@ -90,9 +112,9 @@ Key fields per entry:
 Scan USB serial ports and update the registry automatically:
 
 ```sh
-python3 deploy/devicelist.py             # probe all ports, update last_seen
-python3 deploy/devicelist.py --reset     # DTR-reset each device to capture hello line
-python3 deploy/devicelist.py --timeout 10
+uv run deploy/devicelist.py             # probe all ports, update last_seen
+uv run deploy/devicelist.py --reset     # DTR-reset each device to capture hello line
+uv run deploy/devicelist.py --timeout 10
 ```
 
 Boards running projectMM are identified by the `projectMM hello device=MM-XXXX` serial line and promoted to `firmware: "projectmm"`. Unknown boards are recorded as inventory.
@@ -104,10 +126,10 @@ Boards running projectMM are identified by the `projectMM hello device=MM-XXXX` 
 All deploy scripts accept `-<field> <value>` filters to select a subset of devices from `devicelist.json`:
 
 ```sh
-python3 deploy/flash.py -type esp32              # all test:true ESP32 devices
-python3 deploy/livetest.py -ip 192.168.1.234     # single device by IP
-python3 deploy/livetest.py -env esp32s3_n16r8    # all test:true devices of this env
-python3 deploy/run.py -device_name MM-70BC       # single device by name
+uv run deploy/flash.py -type esp32              # all test:true ESP32 devices
+uv run deploy/livetest.py -ip 192.168.1.234     # single device by IP
+uv run deploy/livetest.py -env esp32s3_n16r8    # all test:true devices of this env
+uv run deploy/run.py -device_name MM-70BC       # single device by name
 ```
 
 Multiple flags AND together. No flags = all `test:true` devices.
@@ -118,15 +140,15 @@ Multiple flags AND together. No flags = all `test:true` devices.
 
 | Script | What it does | Output |
 |---|---|---|
-| `deploy/build.py -target pc` | CMake configure + build | `deploy/build/pc/` |
-| `deploy/build.py -target <env>` | PlatformIO build | `deploy/build/esp32/<env>/` |
-| `deploy/unittest.py` | Run doctest suite | `deploy/test/` |
-| `deploy/flash.py [-<field> <value>]` | Flash firmware to ESP32(s) | `deploy/flash/` |
-| `deploy/flashfs.py [--wifi]` | Build + flash LittleFS FS | `deploy/flash/` |
-| `deploy/run.py [-<field> <value>]` | Verify devices responding | `deploy/run/` |
-| `deploy/livetest.py [-<field> <value>]` | Live REST tests (starts PC server automatically) | `deploy/live/` |
-| `deploy/summarise.py` | Parse all logs → markdown table | `docs/status/deploy-summary.md` |
-| `deploy/all.py` | Full pipeline in one command | all of the above |
+| `uv run deploy/build.py -target pc` | CMake configure + build (auto-detects platform) | `deploy/build/pc/{platform}/` |
+| `uv run deploy/build.py -target <env>` | PlatformIO build | `deploy/build/esp32/<env>/` |
+| `uv run deploy/unittest.py` | Run doctest suite | `deploy/test/` |
+| `uv run deploy/flash.py [-<field> <value>]` | Flash firmware to ESP32(s) | `deploy/flash/` |
+| `uv run deploy/flashfs.py [--wifi]` | Build + flash LittleFS FS | `deploy/flash/` |
+| `uv run deploy/run.py [-<field> <value>]` | Verify devices responding | `deploy/run/` |
+| `uv run deploy/livetest.py [-<field> <value>]` | Live REST tests (starts PC server automatically) | `deploy/live/` |
+| `uv run deploy/summarise.py` | Parse all logs → markdown table | `docs/status/index.md` |
+| `uv run deploy/all.py` | Full pipeline in one command | all of the above |
 
 ---
 
@@ -135,25 +157,29 @@ Multiple flags AND together. No flags = all `test:true` devices.
 ### Build
 
 ```sh
-python3 deploy/build.py -target pc
+uv run deploy/build.py -target pc
 ```
 
-Runs CMake configure + build. Output: `deploy/build/pc/projectMM` (or `.exe` on Windows). Log: `deploy/build/pc/build.log`.
+Runs CMake configure + build. On Windows, `build.py` selects Ninja automatically (`-G Ninja`). Output: `deploy/build/pc/{platform}/projectMM` (macOS/Linux) or `deploy/build/pc/windows/projectMM.exe` (Windows). Log: `deploy/build/pc/{platform}/build.log`.
 
 ### Run unit tests
 
 ```sh
-python3 deploy/unittest.py
+uv run deploy/unittest.py
 ```
 
-Runs `deploy/build/pc/tests/tests`, streams output to stdout and `deploy/test/run-tests.log`, and generates `docs/status/test-results.md` from the JSON results.
+Runs `deploy/build/pc/{platform}/tests/tests[.exe]`, streams output to stdout and `deploy/test/run-tests.log`, and generates `docs/status/test-results.md` from the JSON results.
 
 ### Run the PC server manually
 
 ```sh
-deploy/build/pc/projectMM --count 999999999   # run until Ctrl-C
-deploy/build/pc/projectMM --count 2000        # run ~2 s then exit cleanly
-deploy/build/pc/projectMM --verbose           # lifecycle + health logging
+# macOS / Linux
+deploy/build/pc/macos/projectMM --count 999999999   # run until Ctrl-C
+deploy/build/pc/macos/projectMM --count 2000        # run ~2 s then exit cleanly
+deploy/build/pc/macos/projectMM --verbose           # lifecycle + health logging
+
+# Windows
+deploy\build\pc\windows\projectMM.exe --count 999999999
 ```
 
 Always run from repo root so the server finds its state files in `state/`.
@@ -161,23 +187,23 @@ Always run from repo root so the server finds its state files in `state/`.
 ### Verify the PC server
 
 ```sh
-python3 deploy/run.py -type pc
+uv run deploy/run.py -type pc
 ```
 
-Starts the binary, hits `/api/system`, stops it. Log: `deploy/run/run-pc.log`.
+Starts the binary, hits `/api/system`, stops it. Log: `deploy/run/run-pc-{platform}.log` (e.g. `run-pc-macos.log`, `run-pc-windows.log`).
 
 ### Run live tests against PC
 
 ```sh
-python3 deploy/livetest.py -type pc
+uv run deploy/livetest.py -type pc
 ```
 
-Starts the binary, waits for it to be ready, runs `deploy/live_suite.py`, stops the binary. Log: `deploy/live/live-pc.log`.
+Starts the binary, waits for it to be ready, runs `deploy/live_suite.py`, stops the binary. Log: `deploy/live/live-pc-{platform}.log`.
 
 ### Full PC pipeline
 
 ```sh
-python3 deploy/all.py
+uv run deploy/all.py
 ```
 
 ---
@@ -187,8 +213,8 @@ python3 deploy/all.py
 ### Build
 
 ```sh
-python3 deploy/build.py -target esp32dev
-python3 deploy/build.py -target esp32s3_n16r8
+uv run deploy/build.py -target esp32dev
+uv run deploy/build.py -target esp32s3_n16r8
 ```
 
 Calls PlatformIO, copies artifacts to `deploy/build/esp32/<env>/`, and writes `flash_args.json` (chip, offsets, baud). Log: `deploy/build/esp32/<env>/build.log`.
@@ -196,10 +222,10 @@ Calls PlatformIO, copies artifacts to `deploy/build/esp32/<env>/`, and writes `f
 ### Flash firmware
 
 ```sh
-python3 deploy/flash.py                          # all test:true ESP32 devices
-python3 deploy/flash.py -env esp32s3_n16r8       # all devices of this env
-python3 deploy/flash.py -ip 192.168.1.234        # single device by IP
-python3 deploy/flash.py -device_name MM-70BC     # single device by name
+uv run deploy/flash.py                          # all test:true ESP32 devices
+uv run deploy/flash.py -env esp32s3_n16r8       # all devices of this env
+uv run deploy/flash.py -ip 192.168.1.234        # single device by IP
+uv run deploy/flash.py -device_name MM-70BC     # single device by name
 ```
 
 Reads `flash_args.json` produced by `build.py`, calls esptool directly with `flash-mode keep` and `flash-freq keep` (safe for qio_opi boards). Log: `deploy/flash/flash-<env>-MM-<last4>.log`.
@@ -207,8 +233,8 @@ Reads `flash_args.json` produced by `build.py`, calls esptool directly with `fla
 ### Flash LittleFS filesystem
 
 ```sh
-python3 deploy/flashfs.py                        # all test:true ESP32 devices
-python3 deploy/flashfs.py --wifi                 # verify WiFi creds in data/state/sta1.json first
+uv run deploy/flashfs.py                        # all test:true ESP32 devices
+uv run deploy/flashfs.py --wifi                 # verify WiFi creds in data/state/sta1.json first
 ```
 
 Builds the LittleFS image via PlatformIO (once per env), then flashes it alongside firmware in a single esptool pass. Log: `deploy/flash/flashfs-<env>-MM-<last4>.log`.
@@ -218,8 +244,8 @@ Builds the LittleFS image via PlatformIO (once per env), then flashes it alongsi
 **WiFi credentials:**
 
 ```sh
-python3 deploy/wifi.py --ssid <ssid> --password <pw>   # writes data/state/sta1.json
-python3 deploy/flashfs.py --wifi                        # verifies creds, then flashes
+uv run deploy/wifi.py --ssid <ssid> --password <pw>   # writes data/state/sta1.json
+uv run deploy/flashfs.py --wifi                        # verifies creds, then flashes
 ```
 
 `data/state/sta1.json` is gitignored — credentials stay local. Without it, credentials can be entered at runtime via the web UI (connect to the AP `MM-XXXX`, open `http://4.3.2.1`).
@@ -227,8 +253,8 @@ python3 deploy/flashfs.py --wifi                        # verifies creds, then f
 ### Verify ESP32 devices
 
 ```sh
-python3 deploy/run.py                            # all test:true devices
-python3 deploy/run.py -env esp32dev              # single env
+uv run deploy/run.py                            # all test:true devices
+uv run deploy/run.py -env esp32dev              # single env
 ```
 
 Prefers HTTP `/api/system` if `ip` is set in devicelist; falls back to serial (pyserial). Log: `deploy/run/run-<env>-MM-<last4>.log`.
@@ -237,10 +263,10 @@ Prefers HTTP `/api/system` if `ip` is set in devicelist; falls back to serial (p
 
 ```sh
 # Capture boot balance sheet from first byte: reset device, record 30 s
-python3 deploy/run.py -device_name MM-70BC --monitor 30 --reset
+uv run deploy/run.py -device_name MM-70BC --monitor 30 --reset
 
 # Watch for fragmentation warnings on a running device (no reset)
-python3 deploy/run.py -device_name MM-70BC --monitor 60
+uv run deploy/run.py -device_name MM-70BC --monitor 60
 ```
 
 `--monitor <seconds>` switches to time-based serial capture; each line is timestamped. `[MemBoot]` and `[MemLive]` lines are echoed live to the console and also written to a filtered `run-<env>-MM-<last4>-mem.log` alongside the full log.
@@ -250,8 +276,8 @@ python3 deploy/run.py -device_name MM-70BC --monitor 60
 ### Run live tests against ESP32
 
 ```sh
-python3 deploy/livetest.py -type esp32           # all test:true ESP32 devices
-python3 deploy/livetest.py -ip 192.168.1.234     # single device
+uv run deploy/livetest.py -type esp32           # all test:true ESP32 devices
+uv run deploy/livetest.py -ip 192.168.1.234     # single device
 ```
 
 Requires the device to be running (no flash step). Log: `deploy/live/live-<env>-MM-<last4>.log`.
@@ -261,7 +287,7 @@ Requires the device to be running (no flash step). Log: `deploy/live/live-<env>-
 Flashing new firmware does **not** clear the LittleFS partition. If the running binary loads stale state from a previous firmware version, use `flashfs.py` to wipe and re-flash:
 
 ```sh
-python3 deploy/flashfs.py
+uv run deploy/flashfs.py
 ```
 
 Then re-add modules via the UI or REST API.
@@ -283,7 +309,7 @@ Running `build.py` for multiple environments back-to-back triggers the PlatformI
 ## Full pipeline
 
 ```sh
-python3 deploy/all.py
+uv run deploy/all.py
 ```
 
 Runs every step against all `test:true` devices in `devicelist.json`:
@@ -296,7 +322,7 @@ Runs every step against all `test:true` devices in `devicelist.json`:
 6. (waits for ESP32 devices to respond on HTTP)
 7. `run.py` (HTTP `/api/system` confirmation)
 8. `livetest.py`
-9. `summarise.py` → writes `docs/status/deploy-summary.md`
+9. `summarise.py` → writes `docs/status/index.md`
 
 Each step runs regardless of prior failures so the full summary is always produced.
 
@@ -310,19 +336,19 @@ Each step runs regardless of prior failures so the full summary is always produc
 
 ```sh
 # Against the local PC server (must already be running)
-python3 deploy/live_suite.py
+uv run deploy/live_suite.py
 
 # Against an ESP32 over WiFi
-python3 deploy/live_suite.py --host 192.168.1.234
+uv run deploy/live_suite.py --host 192.168.1.234
 
 # Run specific tests
-python3 deploy/live_suite.py --tests test0,test1
+uv run deploy/live_suite.py --tests test0,test1
 
 # Custom settle time (seconds to wait after each module add)
-python3 deploy/live_suite.py --settle 1.5
+uv run deploy/live_suite.py --settle 1.5
 
 # Custom output file
-python3 deploy/live_suite.py --out deploy/live/live-results-esp32dev.json
+uv run deploy/live_suite.py --out deploy/live/live-results-esp32dev.json
 ```
 
 ### Options
@@ -386,21 +412,21 @@ All logs live under `deploy/` (gitignored by default, staged by pre-commit hook 
 
 | Path | Contents |
 |---|---|
-| `deploy/build/pc/build.log` | CMake configure + build output |
+| `deploy/build/pc/{platform}/build.log` | CMake configure + build output (`platform` = `macos` / `windows` / `linux`) |
 | `deploy/build/esp32/<env>/build.log` | PlatformIO compile output per environment |
 | `deploy/test/run-tests.log` | doctest output |
 | `deploy/test/test-results.json` | Machine-readable doctest results (CI) |
-| `deploy/run/run-pc.log` | PC `/api/system` response |
+| `deploy/run/run-pc-{platform}.log` | PC `/api/system` response (`platform` = `macos` / `windows` / `linux`) |
 | `deploy/run/run-<env>-MM-<last4>.log` | ESP32 `/api/system` response or serial snapshot |
 | `deploy/run/run-<env>-MM-<last4>-mem.log` | Filtered `[MemBoot]`/`[MemLive]` lines only (created by `--monitor`) |
 | `deploy/flash/flash-<env>-MM-<last4>.log` | esptool flash output per device |
 | `deploy/flash/flashfs-<env>-MM-<last4>.log` | esptool LittleFS flash output per device |
-| `deploy/live/live-pc.log` | PC server output + live test log |
+| `deploy/live/live-pc-{platform}.log` | PC server output + live test log |
 | `deploy/live/live-<env>-MM-<last4>.log` | Live test log per ESP32 device |
-| `deploy/live/live-results-pc.json` | Live test JSON results (PC) |
+| `deploy/live/live-results-pc-{platform}.json` | Live test JSON results (PC) |
 | `deploy/live/live-results-<env>-MM-<last4>.json` | Live test JSON results per ESP32 device |
 | `docs/status/test-results.md` | Human-readable test summary (served by mkdocs) |
-| `docs/status/deploy-summary.md` | Markdown table: all devices × all steps (served by mkdocs) |
+| `docs/status/index.md` | Markdown table: all devices × all steps (served by mkdocs) |
 
 ---
 
@@ -410,7 +436,8 @@ GitHub Actions runs on every push to `main` and every pull request (`.github/wor
 
 | Job | Runner | What it does |
 |---|---|---|
-| PC (macOS) | `macos-latest` | CMake build + doctest suite + run verification |
+| PC (macOS) | `macos-latest` | CMake + Clang build, doctest suite, run verification |
+| PC (Windows) | `windows-latest` | CMake + llvm-mingw/Clang build, doctest suite (Ninja generator) |
 | ESP32 (`esp32dev`) | `ubuntu-latest` | PlatformIO compile + footprint report |
 | ESP32 (`esp32s3_n16r8`) | `ubuntu-latest` | PlatformIO compile + footprint report |
 
@@ -423,7 +450,7 @@ CI artifacts (uploaded on every run): `deploy/` directory containing build logs,
 Every CI run appends an ESP32 flash/RAM report to the job summary. To run locally:
 
 ```sh
-python3 scripts/esp32_footprint.py --log deploy/build/esp32/esp32dev/build.log
+uv run scripts/esp32_footprint.py --log deploy/build/esp32/esp32dev/build.log
 ```
 
 Budget caps and thresholds are in [standards.md — Footprint Budgeting](standards.md#footprint-budgeting).

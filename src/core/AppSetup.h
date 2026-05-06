@@ -34,67 +34,74 @@ inline std::string firstModuleIdOfType(ModuleManager& mm, const char* type) {
   return "";
 }
 
-// Ensures NetworkModule + WifiStaModule + WifiApModule are in the module list.
-// Must be called before server.begin() so the lwIP TCP/IP stack is initialised.
-// Safe to call on every boot — exits immediately if a NetworkModule already exists.
+// Returns the number of top-level modules (parent_id == "") whose type is not NetworkModule.
+// Used by ensureDefaultModules to decide whether to create the full default set.
+inline int countTopLevelNonNetwork(ModuleManager& mm) {
+  JsonDocument doc;
+  mm.getModulesJson(doc.to<JsonArray>());
+  int count = 0;
+  for (JsonObjectConst m : doc.as<JsonArray>()) {
+    const char* type = m["type"] | "";
+    const char* parentId = m["parent_id"] | "";
+    if (parentId[0] != '\0') continue;                 // not top-level
+    if (strcmp(type, "NetworkModule") == 0) continue;  // network group excluded
+    count++;
+  }
+  return count;
+}
+
+// Ensures NetworkModule + WifiStaModule + WifiApModule + EthernetModule are in the
+// module list. Must be called before server.begin() so the lwIP TCP/IP stack is
+// initialised. Safe to call on every boot — exits immediately if a NetworkModule
+// already exists. After creating all children, wires sta1/ap1/eth1 as inputs to
+// network1 so NetworkModule::loop() can manage WiFi dynamically.
 inline void ensureNetworkModules(ModuleManager& mm) {
   if (hasModuleType(mm, "NetworkModule")) return;
-  printf("[AppSetup] no Network found — adding network + AP + STA modules\n");
-  JsonDocument apInputs;
-  apInputs["network"] = "network1";
+  printf("[AppSetup] no Network found — adding network + STA + AP + ETH modules\n");
+
   mm.addModule("NetworkModule", "network1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
   mm.addModule("WifiStaModule", "sta1", JsonObjectConst{}, JsonObjectConst{}, 1, "network1");
+
+  // WifiApModule needs to know its parent NetworkModule for the SSID.
+  JsonDocument apInputs;
+  apInputs["network"] = "network1";
   mm.addModule("WifiApModule", "ap1", JsonObjectConst{}, apInputs.as<JsonObjectConst>(), 1, "network1");
+
+  mm.addModule("EthernetModule", "eth1", JsonObjectConst{}, JsonObjectConst{}, 1, "network1");
+
+  // Wire child pointers into NetworkModule for dynamic WiFi management.
+  JsonDocument netInputs;
+  netInputs["sta"] = "sta1";
+  netInputs["ap"] = "ap1";
+  netInputs["eth"] = "eth1";
+  mm.rewireModule("network1", netInputs.as<JsonObjectConst>());
+
   mm.saveAllState();
 }
 
-// Ensures a complete default pixel pipeline exists on every boot.
-// If no DriverLayer is present the full default pipeline is created:
-//   driver1 (DriverLayer) + grid1 (GridLayout, child of driver1)
-//   + effects1 (EffectsLayer, standalone — auto-wires to driver1)
-//   + ripples1 (RipplesEffectModule, child of effects1)
-//   + preview1 (PreviewModule, child of driver1)
-// If a DriverLayer exists but EffectsLayer or PreviewModule are missing,
-// only the absent pieces are added.
-// SystemStatus is always created top-level if not present.
-// Safe to call on every boot — each type is skipped when already present.
-inline void ensureDefaultPipeline(ModuleManager& mm) {
-  bool hasDriver = hasModuleType(mm, "DriverLayer");
-  bool hasEffects = hasModuleType(mm, "EffectsLayer");
-  bool hasPreview = hasModuleType(mm, "PreviewModule");
+// Ensures the full default module set exists on first boot. The rule:
+//   top-level non-network modules == 0  →  create full default set
+//   top-level non-network modules  > 0  →  do nothing (user has a custom pipeline)
+//
+// This replaces ensureDefaultPipeline + ensureInfraModules. It is atomic: either
+// everything is created or nothing is (guard fires at the top). Modules that are
+// deleted by the user will not be recreated on subsequent boots.
+inline void ensureDefaultModules(ModuleManager& mm) {
+  if (countTopLevelNonNetwork(mm) > 0) return;
 
-  if (!hasDriver) {
-    printf("[AppSetup] no DriverLayer found — creating default pipeline\n");
-    mm.addModule("DriverLayer", "driver1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
-    mm.addModule("GridLayout", "grid1", JsonObjectConst{}, JsonObjectConst{}, 1, "driver1");
-    // EffectsLayer added standalone: auto-wires to driver1 as pixel source.
-    mm.addModule("EffectsLayer", "effects1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
-    mm.addModule("RipplesEffectModule", "ripples1", JsonObjectConst{}, JsonObjectConst{}, 1, "effects1");
-    mm.addModule("PreviewModule", "preview1", JsonObjectConst{}, JsonObjectConst{}, 1, "driver1");
-    return;  // everything created; no need for the partial checks below
-  }
+  printf("[AppSetup] first boot — creating full default module set\n");
 
-  // DriverLayer already exists — add only what is missing.
-  std::string driverId = firstModuleIdOfType(mm, "DriverLayer");
+  mm.addModule("SystemStatusModule", "sysinfo1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
+  mm.addModule("FirmwareUpdateModule", "firmware1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
+  mm.addModule("DeviceDiscoveryModule", "discovery1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
+  mm.addModule("DriverLayer", "driver1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
+  mm.addModule("GridLayout", "grid1", JsonObjectConst{}, JsonObjectConst{}, 1, "driver1");
+  // EffectsLayer added standalone: auto-wires to driver1 as pixel source.
+  mm.addModule("EffectsLayer", "effects1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
+  mm.addModule("RipplesEffectModule", "ripples1", JsonObjectConst{}, JsonObjectConst{}, 1, "effects1");
+  mm.addModule("PreviewModule", "preview1", JsonObjectConst{}, JsonObjectConst{}, 1, "driver1");
 
-  if (!hasEffects) {
-    printf("[AppSetup] no EffectsLayer found — adding effects1 + ripples1\n");
-    mm.addModule("EffectsLayer", "effects1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
-    mm.addModule("RipplesEffectModule", "ripples1", JsonObjectConst{}, JsonObjectConst{}, 1, "effects1");
-  }
-
-  if (!hasPreview) {
-    printf("[AppSetup] no PreviewModule found — adding preview1 (parent=%s)\n", driverId.c_str());
-    mm.addModule("PreviewModule", "preview1", JsonObjectConst{}, JsonObjectConst{}, 1, driverId.c_str());
-  }
-}
-
-inline void ensureInfraModules(ModuleManager& mm) {
-  ensureDefaultPipeline(mm);
-  if (!hasModuleType(mm, "SystemStatus")) {
-    printf("[AppSetup] no SystemStatus found — adding sysinfo1\n");
-    mm.addModule("SystemStatus", "sysinfo1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
-  }
+  mm.saveAllState();
 }
 
 // Wire routes, start servers, create FreeRTOS tasks.
