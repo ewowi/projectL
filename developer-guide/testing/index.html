@@ -3312,7 +3312,35 @@
   <span class="md-ellipsis">
     
   
-    Release 8 — ESP32-P4 and New Platform Targets
+    Release 8 — Dynamic Controls and UI Adaptability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 9 — ESP32-P4 and New Platform Targets
   
 
     
@@ -3346,10 +3374,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_11" >
         
           
-          <label class="md-nav__link" for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_11" id="__nav_6_11_label" tabindex="0">
             
   
   
@@ -3367,8 +3395,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4124,7 +4152,7 @@ python3<span class="w"> </span>deploy/run.py<span class="w"> </span>-target<span
 <hr />
 <h2 id="electrical-validation-with-a-logic-analyzer">Electrical validation with a logic analyzer<a class="headerlink" href="#electrical-validation-with-a-logic-analyzer" title="Permanent link">&para;</a></h2>
 <p>Live tests assert on REST responses, which proves the application logic is correct but does not verify that the GPIO output actually carries the expected bits. A USB logic analyzer closes that gap by capturing the signal at the pin.</p>
-<p>This is currently a <strong>manual / exploratory tier</strong>. Automating it is tracked in the <a href="../../development/release-06/#release-6-backlog">Release 6 backlog</a> ("HIL instrument integration").</p>
+<p>This is currently a <strong>manual / exploratory tier</strong>. Automating it is tracked in the <a href="../../development/#hardware-and-ci">backlog</a> ("HIL instrument integration").</p>
 <h3 id="reference-device-dla-mini-24-mhz-8-channels">Reference device: DLA Mini (24 MHz, 8 channels)<a class="headerlink" href="#reference-device-dla-mini-24-mhz-8-channels" title="Permanent link">&para;</a></h3>
 <p>A cheap Saleae Logic 8 clone using the Cypress FX2LP chip. Driver: <code>fx2lafw</code> (open source, ships with sigrok). Voltage: 5V tolerant, reads 3.3V ESP32 GPIO as logic high without a level shifter.</p>
 <h3 id="what-it-can-capture">What it can capture<a class="headerlink" href="#what-it-can-capture" title="Permanent link">&para;</a></h3>

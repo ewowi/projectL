@@ -3435,7 +3435,35 @@
   <span class="md-ellipsis">
     
   
-    Release 8 — ESP32-P4 and New Platform Targets
+    Release 8 — Dynamic Controls and UI Adaptability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 9 — ESP32-P4 and New Platform Targets
   
 
     
@@ -3469,10 +3497,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_11" >
         
           
-          <label class="md-nav__link" for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_11" id="__nav_6_11_label" tabindex="0">
             
   
   
@@ -3490,8 +3518,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4123,7 +4151,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>392 total | 392 passed | 0 failed</strong> — <em>2026-05-01 12:45</em></p>
+<p><strong>399 total | 399 passed | 0 failed</strong> — <em>2026-05-06 23:06</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4141,12 +4169,12 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>39</td>
+<td>41</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>311</td>
+<td>316</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
@@ -4171,10 +4199,10 @@
 <li>✅ <code>integration</code> ArtNetOut loopback to ArtNetIn on 127.0.0.1</li>
 </ul>
 <h2 id="controls-and-kv-store">Controls and KV Store<a class="headerlink" href="#controls-and-kv-store" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>26/26 passed</strong> — <code>test_controls_and_kv.cpp</code></p>
+<p>✅ <strong>33/33 passed</strong> — <code>test_controls_and_kv.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> StatefulModuleBase - addControl registers controls correctly</li>
-<li>✅ <code>behavioral</code> StatefulModuleBase - clearControls resets count</li>
+<li>✅ <code>behavioral</code> StatefulModuleBase - clearControls resets non-system controls to zero</li>
 <li>✅ <code>behavioral</code> StatefulModuleBase - setControl float writes through to field</li>
 <li>✅ <code>behavioral</code> StatefulModuleBase - setControl uint8 writes through to field</li>
 <li>✅ <code>behavioral</code> StatefulModuleBase - setControl uint32 writes through to field</li>
@@ -4199,6 +4227,13 @@
 <li>✅ <code>behavioral</code> KvStore - setFloat updates an existing entry</li>
 <li>✅ <code>behavioral</code> KvStore - setFloat returns false when table is full</li>
 <li>✅ <code>behavioral</code> KvStore - clear removes all entries</li>
+<li>✅ <code>behavioral</code> clearControls - rebuild preserves value of re-registered control</li>
+<li>✅ <code>behavioral</code> clearControls - values of removed controls are not applied to unrelated fields</li>
+<li>✅ <code>behavioral</code> clearControls - system control enabled survives rebuild</li>
+<li>✅ <code>format</code> clearControls - schemaDirty_ is set and can be cleared</li>
+<li>✅ <code>format</code> clearControls - burst of rebuilds produces exactly one schemaDirty flag</li>
+<li>✅ <code>behavioral</code> SineEffectModule - rebuildControls switches to Ripples parameters</li>
+<li>✅ <code>behavioral</code> SineEffectModule - frequency preserved across type switch and back</li>
 </ul>
 <h2 id="coord3d-and-pixel-addressing">Coord3D and Pixel Addressing<a class="headerlink" href="#coord3d-and-pixel-addressing" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>7/7 passed</strong> — <code>test_coord3d.cpp</code></p>
@@ -4673,102 +4708,102 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>229,452</td>
+<td>220,153</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>192,344</td>
+<td>184,573</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>add-ripples</td>
-<td>233,721</td>
+<td>233,993</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-32h</td>
-<td>194,391</td>
+<td>187,151</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-64h</td>
-<td>55,973</td>
+<td>57,200</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>233,449</td>
+<td>227,891</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>235,639</td>
+<td>237,589</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>235,088</td>
+<td>240,143</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>233,179</td>
+<td>236,471</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>5,583,334</td>
+<td>5,742,857</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>975,728</td>
+<td>889,381</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>227,376</td>
+<td>227,633</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>231,034</td>
+<td>239,286</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-ripples</td>
-<td>235,363</td>
+<td>239,286</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-lines</td>
-<td>203,854</td>
+<td>197,446</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-gameoflife</td>
-<td>150,112</td>
+<td>156,909</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-noise</td>
-<td>127,781</td>
+<td>129,260</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>228,669</td>
+<td>221,122</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>197,835</td>
+<td>179,625</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>163,948</td>
+<td>173,725</td>
 </tr>
 </tbody>
 </table>

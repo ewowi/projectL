@@ -2918,17 +2918,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#ai-attribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AI attribution
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#coderabbit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3380,7 +3369,35 @@
   <span class="md-ellipsis">
     
   
-    Release 8 — ESP32-P4 and New Platform Targets
+    Release 8 — Dynamic Controls and UI Adaptability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/release-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 9 — ESP32-P4 and New Platform Targets
   
 
     
@@ -3414,10 +3431,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_11" >
         
           
-          <label class="md-nav__link" for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_6_11" id="__nav_6_11_label" tabindex="0">
             
   
   
@@ -3435,8 +3452,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3952,17 +3969,6 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#ai-attribution" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        AI attribution
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#coderabbit" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4217,38 +4223,19 @@ cppcheck<span class="w"> </span>--std<span class="o">=</span>c++17<span class="w
 <li><strong>No trailing summaries.</strong> Do not end a response or section with "In summary, …" or "To recap, …" — the reader can see what was written.</li>
 <li><strong>No filler openers.</strong> Do not start a sentence with "Certainly!", "Absolutely!", "Great question!", or similar.</li>
 <li><strong>Concrete over vague.</strong> "212/212 unit tests pass" beats "the tests are all passing successfully".</li>
+<li><strong>Never remove comments unless they are obsolete.</strong> A comment that still describes a valid why must stay. Only remove it if the code it refers to is gone or the reason no longer applies.</li>
+<li><strong>No agent references.</strong> Commit messages, code comments, and documentation do not mention which AI tool was used. The work speaks for itself.</li>
+<li><strong>Stay compact.</strong> A reader should finish a page and know what it said. If a section needs to be skimmed to find the point, it is too long. Cut it down until the point is the first thing they see, not something buried three paragraphs in.</li>
 </ul>
-<p>These rules are checked during PR review. If a doc page reads like it was written by a language model, it needs a rewrite pass.</p>
+<p>These rules are checked during sprint implementation. If a doc page reads like it was written by a language model, it needs a rewrite pass.</p>
 <hr />
 <h2 id="ai-in-the-workflow">AI in the Workflow<a class="headerlink" href="#ai-in-the-workflow" title="Permanent link">&para;</a></h2>
 <p>projectMM uses AI agents as first-class contributors. We stay tool-agnostic: currently <strong>Claude Code</strong> for generation and <strong>CodeRabbit</strong> for PR review.</p>
 <p><strong>Rules:</strong></p>
 <ul>
 <li>AI-generated code is held to the same review bar as human code.</li>
-<li>AI-generated commits are labeled as such (commit trailer or PR description).</li>
 <li>An AI agent must be able to run the test suite locally or in CI before the PR is considered ready.</li>
 </ul>
-<h3 id="ai-attribution">AI attribution<a class="headerlink" href="#ai-attribution" title="Permanent link">&para;</a></h3>
-<p>Commits and PRs generated with AI assistance carry a <code>Co-Authored-By</code> trailer:</p>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Trailer</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Claude Code (Sonnet 4)</td>
-<td><code>Co-Authored-By: Claude Sonnet 4 &lt;noreply@anthropic.com&gt;</code></td>
-</tr>
-<tr>
-<td>Claude Code (Opus 4)</td>
-<td><code>Co-Authored-By: Claude Opus 4 &lt;noreply@anthropic.com&gt;</code></td>
-</tr>
-</tbody>
-</table>
-<p>The PR description should note the agent and sprint context (e.g. "Generated with Claude Code, Sprint 8").</p>
 <h3 id="coderabbit">CodeRabbit<a class="headerlink" href="#coderabbit" title="Permanent link">&para;</a></h3>
 <p>CodeRabbit performs automated PR review. Configuration lives in <a href="https://github.com/ewowi/projectMM/blob/main/.coderabbit.yaml"><code>.coderabbit.yaml</code></a> at the repo root.</p>
 <p>Key review rules encoded in <code>.coderabbit.yaml</code>:</p>

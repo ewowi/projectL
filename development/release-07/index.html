@@ -3944,12 +3944,12 @@
   <a href="#sprint-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management
+        Sprint 10 — Boot Module Creation Redesign and Dynamic Network Management
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management">
+    <nav class="md-nav" aria-label="Sprint 10 — Boot Module Creation Redesign and Dynamic Network Management">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -4000,7 +4000,7 @@
   <a href="#s10-partc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part C: Dynamic WiFi management in NetworkModule
+        Part C: Dynamic network management in NetworkModule
       
     </span>
   </a>
@@ -4449,7 +4449,35 @@
   <span class="md-ellipsis">
     
   
-    Release 8 — ESP32-P4 and New Platform Targets
+    Release 8 — Dynamic Controls and UI Adaptability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release 9 — ESP32-P4 and New Platform Targets
   
 
     
@@ -4486,10 +4514,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_11" >
         
           
-          <label class="md-nav__link" for="__nav_6_10" id="__nav_6_10_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_11" id="__nav_6_11_label" tabindex="">
             
   
   
@@ -4507,8 +4535,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_10">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -5651,12 +5679,12 @@
   <a href="#sprint-10" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management
+        Sprint 10 — Boot Module Creation Redesign and Dynamic Network Management
       
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management">
+    <nav class="md-nav" aria-label="Sprint 10 — Boot Module Creation Redesign and Dynamic Network Management">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -5707,7 +5735,7 @@
   <a href="#s10-partc" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Part C: Dynamic WiFi management in NetworkModule
+        Part C: Dynamic network management in NetworkModule
       
     </span>
   </a>
@@ -7661,9 +7689,9 @@
 - <code>addControlValue()</code> 8-slot pre-allocation: measure whether realloc churn during <code>setup()</code> causes fragmentation on ESP32 dev before adding the optimization.
 - Other modules with natural discrete parameters: <code>NoiseEffect2D</code> blend mode, <code>RipplesEffect</code> shape, <code>MirrorModifier</code> axis. Each is a one-liner <code>addControl</code> + static array addition.</p>
 <hr />
-<h2 id="sprint-10">Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
+<h2 id="sprint-10">Sprint 10 — Boot Module Creation Redesign and Dynamic Network Management<a class="headerlink" href="#sprint-10" title="Permanent link">&para;</a></h2>
 <blockquote>
-<p><strong>Scope:</strong> Replace the ad-hoc <code>ensureNetworkModules</code> / <code>ensureInfraModules</code> / <code>instantiateDefaultPipeline_</code> boot logic with a single coherent rule: on first boot (no non-network top-level modules), create the full default set; otherwise leave the pipeline alone. Add <code>EthernetModule</code> to the initial network group. Add dynamic WiFi management to <code>NetworkModule</code> so the AP is automatically disabled when STA or Ethernet is connected, and re-enabled when connectivity is lost. Investigate and fix the root causes of apparent duplicate modules (type name bug in <code>AppSetup.h</code>, scenario script behavior, ambiguous 409 error response).</p>
+<p><strong>Scope:</strong> Replace the ad-hoc <code>ensureNetworkModules</code> / <code>ensureInfraModules</code> / <code>instantiateDefaultPipeline_</code> boot logic with a single coherent rule: on first boot (no non-network top-level modules), create the full default set; otherwise leave the pipeline alone. Add <code>EthernetModule</code> to the initial network group. Add dynamic network management to <code>NetworkModule</code> so the AP is automatically disabled when STA or Ethernet is connected, and re-enabled when connectivity is lost. Investigate and fix the root causes of apparent duplicate modules (type name bug in <code>AppSetup.h</code>, scenario script behavior, ambiguous 409 error response).</p>
 </blockquote>
 <p><strong>Identified from:</strong> Sprint 9 retrospective seeds; user request after Sprint 10 scope discussion.</p>
 <h3 id="summary_8">Summary<a class="headerlink" href="#summary_8" title="Permanent link">&para;</a></h3>
@@ -7687,7 +7715,7 @@
 <td>M</td>
 </tr>
 <tr>
-<td>C: Dynamic WiFi management</td>
+<td>C: Dynamic network management</td>
 <td><code>NetworkModule</code> 10 s ticker + 60 s grace-period debounce; <code>onUpdate("enabled")</code> on WifiAp/WifiSta; <code>setInput</code> wiring</td>
 <td>L</td>
 </tr>
@@ -7720,7 +7748,7 @@
 - <code>ensureDefaultPipeline</code> patchwork adds EffectsLayer / PreviewModule even when the user deliberately built a custom pipeline without them.
 - SystemStatus and FirmwareUpdateModule are added unconditionally, even on partially customised setups.
 - EthernetModule is never auto-created.
-- No dynamic WiFi management: AP runs permanently even when STA is connected.</p>
+- No dynamic network management: AP runs permanently even when STA is connected.</p>
 <hr />
 <h3 id="s10-parta">Part A: Extend <code>ensureNetworkModules</code> — add EthernetModule<a class="headerlink" href="#s10-parta" title="Permanent link">&para;</a></h3>
 <p><code>ensureNetworkModules()</code> currently creates network1 + sta1 + ap1 on first boot (guarded by <code>hasModuleType("NetworkModule")</code>). Add eth1 to this initial creation:</p>
@@ -7823,7 +7851,7 @@ The existing function runs on PC where <code>AppSetup.h</code> is not compiled. 
 <p><strong><code>ModuleManager::setup()</code> (both platforms):</strong>
 Remove the <code>!hasDriver &amp;&amp; !hasEffects</code> auto-pipeline check. On embedded, <code>ensureDefaultModules</code> handles first-boot creation. On PC, <code>instantiateDefaultPipeline_</code> (updated) handles it. The condition that triggers it changes from "no DriverLayer+EffectsLayer" to "no top-level modules at all".</p>
 <hr />
-<h3 id="s10-partc">Part C: Dynamic WiFi management in <code>NetworkModule</code><a class="headerlink" href="#s10-partc" title="Permanent link">&para;</a></h3>
+<h3 id="s10-partc">Part C: Dynamic network management in <code>NetworkModule</code><a class="headerlink" href="#s10-partc" title="Permanent link">&para;</a></h3>
 <p><code>NetworkModule::loop()</code> currently does nothing. Add a 10-second periodic check that manages the AP based on current connectivity:</p>
 <p><strong>Priority (highest wins):</strong>
 1. Ethernet connected → disable both WiFi AP and WiFi STA.
