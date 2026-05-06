@@ -93,7 +93,14 @@
       "Read(//Users/ewoud/.platformio/packages/framework-arduinoespressif32/**)",
       "Bash(find .pio/build/esp32s3_n16r8/lib* -maxdepth 1 -type d)",
       "Bash(find .pio/build/esp32dev/lib* -maxdepth 1 -type d)",
-      "mcp__projectmm-deploy__run_livetest"
+      "mcp__projectmm-deploy__run_livetest",
+      "Bash(deploy/build/pc/tests/tests --no-intro)",
+      "Bash(deploy/build/pc/tests/tests)",
+      "Bash(grep -v \"^$\")",
+      "Bash(deploy/build/pc/tests/projectMM_tests)",
+      "Bash(deploy/build/pc/tests/tests.exe)",
+      "Bash(deploy/build/pc/macos/tests/tests --success)",
+      "Bash(git add *)"
     ],
     "additionalDirectories": [
       "/private/tmp",

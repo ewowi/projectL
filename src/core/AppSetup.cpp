@@ -48,16 +48,36 @@ static void driverTask(void*) {
 
     uint32_t now = pal::millis();
     if (s_ws->hasClients()) {
-      if (now - lastWsMs >= 200) {
-        lastWsMs = now;
-        // Serialize into a static buffer so the output never touches the heap.
-        // JsonDocument still allocates its pool once; guard ensures that fits.
+      bool schemaDirty = s_mm->hasSchemaDirty();
+      if (schemaDirty) {
+        s_mm->clearSchemaDirty();
+        // Schema changed: push full module list so the frontend re-renders the card.
         if (pal::free_heap_kb() > 16.0f) {
-          static char stateBuf[12288];
+          JsonDocument doc;
+          JsonObject root = doc.to<JsonObject>();
+          root["t"] = "schema";
+          s_mm->getModulesJson(root["modules"].to<JsonArray>());
+          size_t n = measureJson(doc);
+          char* buf = (char*)heap_caps_malloc(n + 1, MALLOC_CAP_INTERNAL);
+          if (buf) {
+            serializeJson(doc, buf, n + 1);
+            s_ws->broadcastText(buf, n);
+            heap_caps_free(buf);
+          }
+        }
+        lastWsMs = now;
+      } else if (now - lastWsMs >= 200) {
+        lastWsMs = now;
+        if (pal::free_heap_kb() > 16.0f) {
           JsonDocument doc;
           s_mm->getStateJson(doc.to<JsonArray>());
-          size_t n = serializeJson(doc, stateBuf, sizeof(stateBuf));
-          s_ws->broadcastText(stateBuf, n);
+          size_t n = measureJson(doc);
+          char* buf = (char*)heap_caps_malloc(n + 1, MALLOC_CAP_INTERNAL);
+          if (buf) {
+            serializeJson(doc, buf, n + 1);
+            s_ws->broadcastText(buf, n);
+            heap_caps_free(buf);
+          }
         }
       }
       if (now - lastPixMs >= 100) {
@@ -90,6 +110,7 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler, HttpServer& ser
   printf("LittleFS: %s\n", fsOk ? "mounted" : "mount+format failed");
 
   mm.setup();
+  pal::net_early_init();  // ensure TCP/IP stack ready before module setup() calls open sockets
   scheduler.setup();
   printf("Scheduler setup complete\n");
 

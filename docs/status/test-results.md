@@ -1,14 +1,14 @@
 # Unit Test Results
 
-**392 total | 392 passed | 0 failed** — *2026-05-01 12:45*
+**399 total | 399 passed | 0 failed** — *2026-05-06 23:06*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
-| `format` | 39 | string or schema format checks |
-| `behavioral` | 311 | actual module behavior: output, state, counts |
+| `format` | 41 | string or schema format checks |
+| `behavioral` | 316 | actual module behavior: output, state, counts |
 | `integration` | 28 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
@@ -27,10 +27,10 @@
 
 ## Controls and KV Store
 
-✅ **26/26 passed** — `test_controls_and_kv.cpp`
+✅ **33/33 passed** — `test_controls_and_kv.cpp`
 
 - ✅ `behavioral` StatefulModuleBase - addControl registers controls correctly
-- ✅ `behavioral` StatefulModuleBase - clearControls resets count
+- ✅ `behavioral` StatefulModuleBase - clearControls resets non-system controls to zero
 - ✅ `behavioral` StatefulModuleBase - setControl float writes through to field
 - ✅ `behavioral` StatefulModuleBase - setControl uint8 writes through to field
 - ✅ `behavioral` StatefulModuleBase - setControl uint32 writes through to field
@@ -55,6 +55,13 @@
 - ✅ `behavioral` KvStore - setFloat updates an existing entry
 - ✅ `behavioral` KvStore - setFloat returns false when table is full
 - ✅ `behavioral` KvStore - clear removes all entries
+- ✅ `behavioral` clearControls - rebuild preserves value of re-registered control
+- ✅ `behavioral` clearControls - values of removed controls are not applied to unrelated fields
+- ✅ `behavioral` clearControls - system control enabled survives rebuild
+- ✅ `format` clearControls - schemaDirty_ is set and can be cleared
+- ✅ `format` clearControls - burst of rebuilds produces exactly one schemaDirty flag
+- ✅ `behavioral` SineEffectModule - rebuildControls switches to Ripples parameters
+- ✅ `behavioral` SineEffectModule - frequency preserved across type switch and back
 
 ## Coord3D and Pixel Addressing
 
@@ -544,23 +551,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 229,452 |
-| base-pipeline-32x32 | resize-32h | 192,344 |
-| base-pipeline-64x64 | add-ripples | 233,721 |
-| base-pipeline-64x64 | resize-32h | 194,391 |
-| base-pipeline-64x64 | resize-64h | 55,973 |
-| base-pipeline-speed | add-ripples | 233,449 |
-| base-pipeline-speed | speed-slow | 235,639 |
-| base-pipeline-speed | speed-default | 235,088 |
-| base-pipeline-speed | speed-fast | 233,179 |
-| base-pipeline | add-status | 5,583,334 |
-| base-pipeline | add-driver | 975,728 |
-| base-pipeline | add-ripples | 227,376 |
-| base-pipeline | set-speed | 231,034 |
-| four-layers | add-ripples | 235,363 |
-| four-layers | add-lines | 203,854 |
-| four-layers | add-gameoflife | 150,112 |
-| four-layers | add-noise | 127,781 |
-| two-layers | add-ripples | 228,669 |
-| two-layers | add-lines | 197,835 |
-| xmas-tree-3d | add-ripples | 163,948 |
+| base-pipeline-32x32 | add-ripples | 220,153 |
+| base-pipeline-32x32 | resize-32h | 184,573 |
+| base-pipeline-64x64 | add-ripples | 233,993 |
+| base-pipeline-64x64 | resize-32h | 187,151 |
+| base-pipeline-64x64 | resize-64h | 57,200 |
+| base-pipeline-speed | add-ripples | 227,891 |
+| base-pipeline-speed | speed-slow | 237,589 |
+| base-pipeline-speed | speed-default | 240,143 |
+| base-pipeline-speed | speed-fast | 236,471 |
+| base-pipeline | add-status | 5,742,857 |
+| base-pipeline | add-driver | 889,381 |
+| base-pipeline | add-ripples | 227,633 |
+| base-pipeline | set-speed | 239,286 |
+| four-layers | add-ripples | 239,286 |
+| four-layers | add-lines | 197,446 |
+| four-layers | add-gameoflife | 156,909 |
+| four-layers | add-noise | 129,260 |
+| two-layers | add-ripples | 221,122 |
+| two-layers | add-lines | 179,625 |
+| xmas-tree-3d | add-ripples | 173,725 |

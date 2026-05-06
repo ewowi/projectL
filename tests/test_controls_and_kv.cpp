@@ -63,11 +63,12 @@ TEST_CASE("StatefulModuleBase - addControl registers controls correctly") {
   CHECK(m.controlCount() == 4);
 }
 
-TEST_CASE("StatefulModuleBase - clearControls resets count") {
+TEST_CASE("StatefulModuleBase - clearControls resets non-system controls to zero") {
   CtrlTestModule m;
   m.setup();
   REQUIRE(m.controlCount() == 4);
   m.clearControls();
+  // No system controls in this module (enabled not added — direct setup(), not runSetup()).
   CHECK(m.controlCount() == 0);
 }
 
@@ -209,11 +210,17 @@ TEST_CASE("SineEffectModule - getSchema exposes frequency and amplitude") {
   CHECK(strcmp(doc["schema"] | "", "0.1") == 0);
 
   JsonArray controls = doc["controls"].as<JsonArray>();
-  REQUIRE(controls.size() == 3);  // frequency, amplitude, waveform (R7S9)
+  // Default type=0 (Sine): type + frequency + amplitude + waveform (R8S1 dynamic controls).
+  REQUIRE(controls.size() == 4);
 
-  bool foundFreq = false, foundAmp = false, foundWave = false;
+  bool foundType = false, foundFreq = false, foundAmp = false, foundWave = false;
   for (JsonObject c : controls) {
     const char* key = c["key"] | "";
+    if (strcmp(key, "type") == 0) {
+      foundType = true;
+      CHECK(strcmp(c["type"] | "", "select") == 0);
+      CHECK(c["options"].as<JsonArray>().size() == 2);
+    }
     if (strcmp(key, "frequency") == 0) {
       foundFreq = true;
       CHECK(strcmp(c["type"] | "", "slider") == 0);
@@ -228,6 +235,7 @@ TEST_CASE("SineEffectModule - getSchema exposes frequency and amplitude") {
       CHECK(c["options"].as<JsonArray>().size() == 4);
     }
   }
+  CHECK(foundType);
   CHECK(foundFreq);
   CHECK(foundAmp);
   CHECK(foundWave);
@@ -402,4 +410,149 @@ TEST_CASE("KvStore - clear removes all entries") {
   CHECK_FALSE(kv.exists("a"));
   CHECK_FALSE(kv.exists("b"));
   CHECK_FALSE(kv.exists("c"));
+}
+
+// ---- Dynamic controls (R8S1) -------------------------------------------------
+
+// Minimal module with two modes; mode switch triggers rebuildControls().
+class DynTestModule : public StatefulModuleBase {
+ public:
+  uint8_t type_ = 0;
+  float speed_ = 3.0f;
+  float radius_ = 10.0f;
+
+  const char* name() const override { return "DynTestModule"; }
+  void setup() override { rebuildControls(); }
+  void loop() override {}
+  void teardown() override {}
+  size_t classSize() const override { return sizeof(*this); }
+
+  void rebuildControls() override {
+    clearControls();
+    addControl(type_, "type", kTypes, 2);
+    if (type_ == 0)
+      addControl(speed_, "speed", "slider", 0.0f, 10.0f);
+    else
+      addControl(radius_, "radius", "slider", 1.0f, 50.0f);
+  }
+
+  void onUpdate(const char* key) override {
+    if (strcmp(key, "type") == 0) rebuildControls();
+  }
+
+ private:
+  static constexpr const char* kTypes[] = {"a", "b"};
+};
+
+TEST_CASE("clearControls - rebuild preserves value of re-registered control") {
+  DynTestModule m;
+  m.setup();
+
+  m.setControl("speed", 7.5f);
+  CHECK(m.speed_ == doctest::Approx(7.5f));
+
+  // Switch to mode 1 (drops speed, adds radius), then back to mode 0.
+  m.setControl("type", 1.0f);
+  CHECK_FALSE(m.hasControl("speed"));
+
+  m.setControl("type", 0.0f);
+  REQUIRE(m.hasControl("speed"));
+  // speed must be restored to the value set before the switch.
+  CHECK(m.speed_ == doctest::Approx(7.5f));
+}
+
+TEST_CASE("clearControls - values of removed controls are not applied to unrelated fields") {
+  DynTestModule m;
+  m.setup();
+
+  m.setControl("speed", 9.0f);
+  m.setControl("type", 1.0f);  // mode 1: speed gone, radius appears
+
+  // radius_ was never changed — default value must be preserved.
+  CHECK(m.radius_ == doctest::Approx(10.0f));
+  CHECK(m.hasControl("radius"));
+  CHECK_FALSE(m.hasControl("speed"));
+}
+
+TEST_CASE("clearControls - system control enabled survives rebuild") {
+  DynTestModule m;
+  m.runSetup();  // registers enabled as system at index 0
+
+  // enabled is always present and is a system control.
+  REQUIRE(m.hasControl("enabled"));
+  uint8_t countBefore = m.controlCount();
+
+  m.setControl("type", 1.0f);  // triggers rebuildControls() via onUpdate()
+
+  // enabled must still be present after the rebuild.
+  CHECK(m.hasControl("enabled"));
+  // mode 1 replaces speed with radius: same total count (enabled + type + radius).
+  CHECK(m.controlCount() == countBefore);
+}
+
+TEST_CASE("clearControls - schemaDirty_ is set and can be cleared") {
+  DynTestModule m;
+  m.setup();
+
+  CHECK_FALSE(m.schemaDirty());
+  m.setControl("type", 1.0f);
+  CHECK(m.schemaDirty());
+  m.clearSchemaDirty();
+  CHECK_FALSE(m.schemaDirty());
+}
+
+TEST_CASE("clearControls - burst of rebuilds produces exactly one schemaDirty flag") {
+  DynTestModule m;
+  m.setup();
+
+  // Multiple switches within one tick.
+  m.setControl("type", 1.0f);
+  m.setControl("type", 0.0f);
+  m.setControl("type", 1.0f);
+
+  CHECK(m.schemaDirty());
+  m.clearSchemaDirty();
+  CHECK_FALSE(m.schemaDirty());
+}
+
+TEST_CASE("SineEffectModule - rebuildControls switches to Ripples parameters") {
+  EffectsLayer layer(4, 4);
+  layer.setup();
+
+  SineEffectModule m;
+  m.setInput("layer", &layer);
+  m.setup();
+
+  REQUIRE(m.hasControl("frequency"));
+  CHECK_FALSE(m.hasControl("speed"));
+
+  m.setControl("type", 1.0f);  // switch to Ripples
+
+  CHECK_FALSE(m.hasControl("frequency"));
+  CHECK(m.hasControl("speed"));
+  CHECK(m.hasControl("interval"));
+
+  m.teardown();
+  layer.teardown();
+}
+
+TEST_CASE("SineEffectModule - frequency preserved across type switch and back") {
+  EffectsLayer layer(4, 4);
+  layer.setup();
+
+  SineEffectModule m;
+  m.setInput("layer", &layer);
+  m.setup();
+
+  m.setControl("frequency", 15.0f);
+  CHECK(m.frequency() == 15);
+
+  m.setControl("type", 1.0f);  // Ripples — frequency deregistered
+  m.setControl("type", 0.0f);  // back to Sine — frequency re-registered
+
+  CHECK(m.hasControl("frequency"));
+  CHECK(m.frequency() == 15);  // value must survive the round-trip
+
+  m.teardown();
+  layer.teardown();
 }

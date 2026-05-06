@@ -190,7 +190,7 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ---
 
-### Hardware and CI
+### Hardware and CI {#hardware-and-ci}
 
 - **WS2812Driver** — GPIO LED driver module using FastLED (or ESP-IDF RMT directly). Reads `DriverLayer` output and `GridLayout` mapping to write physical pixel data. Stub on PC. Art-NET out is the higher-priority output path; this is deferred until the Art-NET driver story is clearer.
   *When:* Art-NET out is shipping and a GPIO hardware test rig is available.

@@ -69,7 +69,7 @@ inline void ensureNetworkModules(ModuleManager& mm) {
 
   mm.addModule("EthernetModule", "eth1", JsonObjectConst{}, JsonObjectConst{}, 1, "network1");
 
-  // Wire child pointers into NetworkModule for dynamic WiFi management.
+  // Wire child pointers into NetworkModule for dynamic network management.
   JsonDocument netInputs;
   netInputs["sta"] = "sta1";
   netInputs["ap"] = "ap1";

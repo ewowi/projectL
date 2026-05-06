@@ -1,8 +1,8 @@
 # Live Test Results
 
-**15 tests | 15 passed | 0 failed** — *2026-04-30 21:57*
+**15 tests | 15 passed | 0 failed** — *2026-05-06 23:00*
 
-Platform: arduino-esp32 3.3.7 (esp32s3_n16r8) (http://192.168.1.156:80) — version 1.6.0
+Platform: arduino-esp32 3.3.7 (esp32s3_n16r8) (http://192.168.1.156:80) — version 1.7.0
 
 ## Summary
 
@@ -32,23 +32,23 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 306 | 182 |
-| base-pipeline-32x32 | resize-32h | 449 | 178 |
-| base-pipeline-64x64 | add-ripples | 1080 | 187 |
-| base-pipeline-64x64 | resize-32h | 711 | 183 |
-| base-pipeline-64x64 | resize-64h | 160 | 187 |
-| base-pipeline-speed | add-ripples | 1166 | 187 |
-| base-pipeline-speed | speed-slow | 1035 | 186 |
-| base-pipeline-speed | speed-default | 1039 | 185 |
-| base-pipeline-speed | speed-fast | 975 | 185 |
-| base-pipeline | add-status | 22831 | 192 |
-| base-pipeline | add-driver | 5842 | 191 |
-| base-pipeline | add-ripples | 1117 | 187 |
-| base-pipeline | set-speed | 1069 | 187 |
-| four-layers | add-ripples | 1025 | 186 |
-| four-layers | add-lines | 944 | 184 |
-| four-layers | add-gameoflife | 673 | 183 |
-| four-layers | add-noise | 435 | 182 |
-| two-layers | add-ripples | 1010 | 185 |
-| two-layers | add-lines | 937 | 184 |
-| xmas-tree-3d | add-ripples | 68 | 185 |
+| base-pipeline-32x32 | add-ripples | 1060 | 201 |
+| base-pipeline-32x32 | resize-32h | 639 | 195 |
+| base-pipeline-64x64 | add-ripples | 1012 | 201 |
+| base-pipeline-64x64 | resize-32h | 676 | 196 |
+| base-pipeline-64x64 | resize-64h | 136 | 201 |
+| base-pipeline-speed | add-ripples | 910 | 199 |
+| base-pipeline-speed | speed-slow | 931 | 199 |
+| base-pipeline-speed | speed-default | 937 | 198 |
+| base-pipeline-speed | speed-fast | 296 | 198 |
+| base-pipeline | add-status | 21390 | 205 |
+| base-pipeline | add-driver | 5511 | 204 |
+| base-pipeline | add-ripples | 1032 | 200 |
+| base-pipeline | set-speed | 1001 | 200 |
+| four-layers | add-ripples | 2811 | 199 |
+| four-layers | add-lines | 2196 | 197 |
+| four-layers | add-gameoflife | 1080 | 196 |
+| four-layers | add-noise | 622 | 195 |
+| two-layers | add-ripples | 955 | 198 |
+| two-layers | add-lines | 841 | 197 |
+| xmas-tree-3d | add-ripples | 380 | 199 |

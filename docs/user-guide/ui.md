@@ -159,7 +159,7 @@ If no non-network top-level modules exist, the full default set is created atomi
 
 If **any** non-network top-level module already exists when the device boots, none of these are added. This is intentional: it means you can safely delete any default module and it will not come back.
 
-### Dynamic WiFi management
+### Dynamic network management
 
 `NetworkModule` checks connectivity every 10 seconds and adjusts the AP automatically:
 

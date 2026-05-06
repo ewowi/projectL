@@ -1,24 +1,24 @@
 {
   "host": "http://192.168.1.234:80",
-  "timestamp": "2026-04-28T21:32:19",
+  "timestamp": "2026-05-06T23:01:45",
   "device": {
     "host": "http://192.168.1.234:80",
     "ip": "192.168.1.234",
     "mac": "24:DC:C3:A0:C1:BC",
-    "firmware_version": "1.6.0",
-    "build_date": "2026-04-28",
-    "build_time": "19:28:10",
+    "firmware_version": "1.7.0",
+    "build_date": "2026-05-06",
+    "build_time": "20:57:23",
     "platform_version": "arduino-esp32 3.3.7 (esp32dev)",
     "chip_model": "ESP32-D0WD-V3 Rev 301",
-    "heap_free_kb": 109.3,
-    "fps": 980
+    "heap_free_kb": 109.6,
+    "fps": 254
   },
   "results": [
     {
       "name": "test0",
       "description": "Verify infrastructure modules (network, system status) are present; add any that are missing.",
       "level": "format",
-      "passed": 6,
+      "passed": 5,
       "failed": 0,
       "ok": true
     },
@@ -26,7 +26,7 @@
       "name": "test1",
       "description": "Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.",
       "level": "integration",
-      "passed": 17,
+      "passed": 18,
       "failed": 0,
       "ok": true
     },
@@ -74,7 +74,7 @@
       "name": "test7",
       "description": "Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0.",
       "level": "behavioral",
-      "passed": 22,
+      "passed": 23,
       "failed": 0,
       "ok": true
     },
@@ -85,6 +85,21 @@
       "passed": 11,
       "failed": 0,
       "ok": true
+    },
+    {
+      "name": "scenario_base_pipeline_64x64",
+      "description": "Scenario replay: base-pipeline-64x64",
+      "level": "behavioral",
+      "passed": 12,
+      "failed": 1,
+      "ok": false,
+      "assertions": [
+        {
+          "status": "FAIL",
+          "description": "resize-64h: setControl grid1.height=64",
+          "detail": "not found"
+        }
+      ]
     },
     {
       "name": "scenario_base_pipeline_speed",
@@ -98,9 +113,36 @@
       "name": "scenario_base_pipeline",
       "description": "Scenario replay: base-pipeline",
       "level": "behavioral",
-      "passed": 11,
-      "failed": 0,
-      "ok": true
+      "passed": 10,
+      "failed": 1,
+      "ok": false,
+      "assertions": [
+        {
+          "status": "FAIL",
+          "description": "add-ripples: fps 291 >= min 1000",
+          "detail": "fps=291 below threshold 1000"
+        }
+      ]
+    },
+    {
+      "name": "scenario_four_layers",
+      "description": "Scenario replay: four-layers",
+      "level": "behavioral",
+      "passed": 13,
+      "failed": 2,
+      "ok": false,
+      "assertions": [
+        {
+          "status": "FAIL",
+          "description": "add-effects4: addModule EffectsLayer/effects4",
+          "detail": "low heap"
+        },
+        {
+          "status": "FAIL",
+          "description": "add-noise: addModule NoiseEffect2D/noise1",
+          "detail": "[Errno 54] Connection reset by peer"
+        }
+      ]
     },
     {
       "name": "scenario_two_layers",

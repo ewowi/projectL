@@ -1,17 +1,17 @@
 {
   "host": "http://localhost:80",
-  "timestamp": "2026-05-01T12:46:57",
+  "timestamp": "2026-05-06T23:05:57",
   "device": {
     "host": "http://localhost:80",
     "ip": "localhost",
     "mac": "00:00:00:00:00:00",
-    "firmware_version": "1.6.0",
-    "build_date": "2026-04-30",
-    "build_time": "16:10:39",
+    "firmware_version": "1.7.0",
+    "build_date": "2026-05-06",
+    "build_time": "21:04:06",
     "platform_version": "PC (PC)",
     "chip_model": "",
-    "heap_free_kb": 53058.3,
-    "fps": 116618
+    "heap_free_kb": 32611.5,
+    "fps": 116673
   },
   "results": [
     {

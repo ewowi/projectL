@@ -866,6 +866,15 @@ inline void wifi_ap_default_ssid(char* buf, size_t len) {
 #endif
 }
 
+// Initialize the TCP/IP stack (esp_netif_init) without starting WiFi.
+// Call before scheduler.setup() so every module's setup() can safely open sockets.
+// Network.begin() is idempotent: a no-op if already initialized.
+inline void net_early_init() {
+#ifdef ARDUINO
+  Network.begin();
+#endif
+}
+
 inline void wifi_sta_connect(const char* ssid, const char* password) {
 #ifdef ARDUINO
   WiFi.enableSTA(true);

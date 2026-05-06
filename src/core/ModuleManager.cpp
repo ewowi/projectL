@@ -434,6 +434,9 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
   StatefulModuleBase* m = TypeRegistry::instance().create(type);
   if (!m) return false;  // TypeRegistry already logged the error
 
+  // Resolve core: 255 means "use the module's preferred core" (same as instantiateFromArray).
+  if (core == 255) core = m->preferredCore();
+
   if (props) m->setProps(props);
 
   // Resolve input wiring against the current module set.
@@ -840,6 +843,19 @@ bool ModuleManager::pixelSnapshot(std::vector<uint8_t>& buf) const {
   for (const auto& entry : owned_)
     if (strcmp(entry.module->name(), "PreviewModule") == 0) return entry.module->snapshot(buf);
   return false;
+}
+
+bool ModuleManager::hasSchemaDirty() const {
+  std::lock_guard<std::mutex> lk(controlMutex_);
+  for (const auto& entry : owned_)
+    if (entry.module->schemaDirty()) return true;
+  return false;
+}
+
+// cppcheck-suppress duplInheritedMember
+void ModuleManager::clearSchemaDirty() {
+  std::lock_guard<std::mutex> lk(controlMutex_);
+  for (const auto& entry : owned_) entry.module->clearSchemaDirty();
 }
 
 bool ModuleManager::pixelSnapshotRaw(const uint8_t*& data, size_t& len) const {

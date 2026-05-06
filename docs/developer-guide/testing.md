@@ -301,7 +301,7 @@ Live tests run on every push as part of `deploy/all.py` if hardware is reachable
 
 Live tests assert on REST responses, which proves the application logic is correct but does not verify that the GPIO output actually carries the expected bits. A USB logic analyzer closes that gap by capturing the signal at the pin.
 
-This is currently a **manual / exploratory tier**. Automating it is tracked in the [Release 6 backlog](../development/release-06.md#release-6-backlog) ("HIL instrument integration").
+This is currently a **manual / exploratory tier**. Automating it is tracked in the [backlog](../development/index.md#hardware-and-ci) ("HIL instrument integration").
 
 ### Reference device: DLA Mini (24 MHz, 8 channels)
 

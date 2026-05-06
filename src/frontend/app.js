@@ -266,6 +266,8 @@ function connectWs() {
                 const msg = JSON.parse(evt.data);
                 if (msg && msg.t === 'log') {
                     appendLogLine(msg.m || '');
+                } else if (msg && msg.t === 'schema') {
+                    render(msg.modules || []);
                 } else {
                     handleStateUpdate(msg);
                 }

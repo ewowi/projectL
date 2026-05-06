@@ -114,7 +114,8 @@ nav:
     - Release 5 — Virtual/Physical Layer Architecture: development/release-05.md
     - Release 6 — Deploy Pipeline Hardening and Agentic Harness: development/release-06.md
     - Release 7 — Firmware Delivery, New Platforms, and Developer Tooling: development/release-07.md
-    - Release 8 — ESP32-P4 and New Platform Targets: development/release-08.md
+    - Release 8 — Dynamic Controls and UI Adaptability: development/release-08.md
+    - Release 9 — ESP32-P4 and New Platform Targets: development/release-09.md
     - MoonLight Scope (original R3–R10):
       - Overview: development/moonlight-scope/index.md
       - Release 3 (original) — Pixel Pipeline Foundations: development/moonlight-scope/release-03.md

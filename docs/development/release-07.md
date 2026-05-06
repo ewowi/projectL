@@ -1043,9 +1043,9 @@ See [test results](../status/test-results.md) for full pass/fail breakdown.
 
 ---
 
-## Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management {#sprint-10}
+## Sprint 10 — Boot Module Creation Redesign and Dynamic Network Management {#sprint-10}
 
-> **Scope:** Replace the ad-hoc `ensureNetworkModules` / `ensureInfraModules` / `instantiateDefaultPipeline_` boot logic with a single coherent rule: on first boot (no non-network top-level modules), create the full default set; otherwise leave the pipeline alone. Add `EthernetModule` to the initial network group. Add dynamic WiFi management to `NetworkModule` so the AP is automatically disabled when STA or Ethernet is connected, and re-enabled when connectivity is lost. Investigate and fix the root causes of apparent duplicate modules (type name bug in `AppSetup.h`, scenario script behavior, ambiguous 409 error response).
+> **Scope:** Replace the ad-hoc `ensureNetworkModules` / `ensureInfraModules` / `instantiateDefaultPipeline_` boot logic with a single coherent rule: on first boot (no non-network top-level modules), create the full default set; otherwise leave the pipeline alone. Add `EthernetModule` to the initial network group. Add dynamic network management to `NetworkModule` so the AP is automatically disabled when STA or Ethernet is connected, and re-enabled when connectivity is lost. Investigate and fix the root causes of apparent duplicate modules (type name bug in `AppSetup.h`, scenario script behavior, ambiguous 409 error response).
 
 **Identified from:** Sprint 9 retrospective seeds; user request after Sprint 10 scope discussion.
 
@@ -1055,7 +1055,7 @@ See [test results](../status/test-results.md) for full pass/fail breakdown.
 |------|-------------|-----|
 | A: EthernetModule in boot | Add `eth1` (child of network1) to first-boot network group in `ensureNetworkModules` | XS |
 | B: `ensureDefaultModules` | Replace `ensureDefaultPipeline`+`ensureInfraModules`; "no non-network top-level modules" rule; update PC `instantiateDefaultPipeline_` | M |
-| C: Dynamic WiFi management | `NetworkModule` 10 s ticker + 60 s grace-period debounce; `onUpdate("enabled")` on WifiAp/WifiSta; `setInput` wiring | L |
+| C: Dynamic network management | `NetworkModule` 10 s ticker + 60 s grace-period debounce; `onUpdate("enabled")` on WifiAp/WifiSta; `setInput` wiring | L |
 | D: ui.md boot section | Document boot module creation, dynamic WiFi, delete-to-prevent-recreation | S |
 | E: Duplicate investigation + 409 | AppSetup type name bug fixed via B; 409 `reason` field in `AppRoutes` | S |
 | **Total** | | **L** |
@@ -1076,7 +1076,7 @@ On **PC** (`main.cpp`):
 - `ensureDefaultPipeline` patchwork adds EffectsLayer / PreviewModule even when the user deliberately built a custom pipeline without them.
 - SystemStatus and FirmwareUpdateModule are added unconditionally, even on partially customised setups.
 - EthernetModule is never auto-created.
-- No dynamic WiFi management: AP runs permanently even when STA is connected.
+- No dynamic network management: AP runs permanently even when STA is connected.
 
 ---
 
@@ -1133,7 +1133,7 @@ Remove the `!hasDriver && !hasEffects` auto-pipeline check. On embedded, `ensure
 
 ---
 
-### Part C: Dynamic WiFi management in `NetworkModule` {#s10-partc}
+### Part C: Dynamic network management in `NetworkModule` {#s10-partc}
 
 `NetworkModule::loop()` currently does nothing. Add a 10-second periodic check that manages the AP based on current connectivity:
 

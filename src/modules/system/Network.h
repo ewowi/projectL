@@ -6,7 +6,7 @@
 //   - Default device_name is "MM" + last 4 hex digits of the MAC address.
 //   - Child modules (WifiSta, WifiAp, Ethernet) read deviceName() for their SSID.
 //
-// Sprint 10: dynamic WiFi management.
+// Sprint 10: dynamic network management.
 //   - setInput("sta"/"ap"/"eth") wires child module pointers for the management tick.
 //   - loop() runs a 10-second ticker that manages AP enable/disable based on
 //     STA and Ethernet connectivity, with a 60-second grace period on STA loss.
