@@ -100,7 +100,10 @@
       "Bash(deploy/build/pc/tests/projectMM_tests)",
       "Bash(deploy/build/pc/tests/tests.exe)",
       "Bash(deploy/build/pc/macos/tests/tests --success)",
-      "Bash(git add *)"
+      "Bash(./deploy/build/pc/macos/tests/tests --help)",
+      "Bash(./deploy/build/pc/macos/tests/tests -tc=\"techdebt*\")",
+      "Bash(echo \"Exit: $?\")",
+      "Bash(./deploy/build/pc/macos/tests/tests -tc=\"HTTP*\")"
     ],
     "additionalDirectories": [
       "/private/tmp",

@@ -155,6 +155,7 @@ def main():
         "test_system_utils.cpp":      "System Utility Modules",
         "test_logger.cpp":            "Logger",
         "test_scenarios.cpp":         "Scenario Replay",
+        "test_techdebt.cpp":          "Technical Debt (classSize)",
         "test_websocket.cpp":         "WebSocket",
     }
 

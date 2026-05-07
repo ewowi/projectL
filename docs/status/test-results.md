@@ -1,13 +1,13 @@
 # Unit Test Results
 
-**399 total | 399 passed | 0 failed** — *2026-05-06 23:53*
+**401 total | 401 passed | 0 failed** — *2026-05-07 10:32*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
-| `format` | 41 | string or schema format checks |
+| `format` | 43 | string or schema format checks |
 | `behavioral` | 316 | actual module behavior: output, state, counts |
 | `integration` | 28 | multi-module pipeline or cross-device |
 
@@ -521,6 +521,13 @@
 - ✅ `behavioral` FileManagerModule - delete nonexistent file sets not-found result
 - ✅ `behavioral` FileManagerModule - delete existing file succeeds
 
+## Technical Debt (classSize)
+
+✅ **2/2 passed** — `test_techdebt.cpp`
+
+- ✅ `format` techdebt - classSize per registered type
+- ✅ `format` techdebt - classSize for core infrastructure classes
+
 ## WebSocket
 
 ✅ **17/17 passed** — `test_websocket.cpp`
@@ -551,23 +558,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 234,813 |
-| base-pipeline-32x32 | resize-32h | 183,227 |
-| base-pipeline-64x64 | add-ripples | 243,047 |
-| base-pipeline-64x64 | resize-32h | 196,866 |
-| base-pipeline-64x64 | resize-64h | 56,145 |
-| base-pipeline-speed | add-ripples | 240,719 |
-| base-pipeline-speed | speed-slow | 239,857 |
-| base-pipeline-speed | speed-default | 244,823 |
-| base-pipeline-speed | speed-fast | 237,870 |
-| base-pipeline | add-status | 5,432,432 |
-| base-pipeline | add-driver | 971,014 |
-| base-pipeline | add-ripples | 245,421 |
-| base-pipeline | set-speed | 239,001 |
-| four-layers | add-ripples | 243,636 |
-| four-layers | add-lines | 195,716 |
-| four-layers | add-gameoflife | 158,768 |
-| four-layers | add-noise | 132,411 |
-| two-layers | add-ripples | 233,449 |
-| two-layers | add-lines | 205,312 |
-| xmas-tree-3d | add-ripples | 168,624 |
+| base-pipeline-32x32 | add-ripples | 242,169 |
+| base-pipeline-32x32 | resize-32h | 186,803 |
+| base-pipeline-64x64 | add-ripples | 238,434 |
+| base-pipeline-64x64 | resize-32h | 177,249 |
+| base-pipeline-64x64 | resize-64h | 55,571 |
+| base-pipeline-speed | add-ripples | 236,471 |
+| base-pipeline-speed | speed-slow | 243,341 |
+| base-pipeline-speed | speed-default | 235,916 |
+| base-pipeline-speed | speed-fast | 244,823 |
+| base-pipeline | add-status | 6,090,909 |
+| base-pipeline | add-driver | 926,267 |
+| base-pipeline | add-ripples | 247,842 |
+| base-pipeline | set-speed | 247,842 |
+| four-layers | add-ripples | 227,633 |
+| four-layers | add-lines | 197,835 |
+| four-layers | add-gameoflife | 150,112 |
+| four-layers | add-noise | 137,201 |
+| two-layers | add-ripples | 246,929 |
+| two-layers | add-lines | 203,647 |
+| xmas-tree-3d | add-ripples | 167,920 |

@@ -84,7 +84,7 @@ nav:
         - DeviceDiscoveryModule: modules/network/device-discovery-module.md
   - Status:
     - Status: status/index.md
-
+    - Technical Debt: status/techdebt.md
     - Unit Test Results: status/test-results.md
     - Live Test Results: status/live-results.md
     - Live Results (esp32dev): status/live-results-esp32dev.md

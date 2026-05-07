@@ -48,8 +48,14 @@ jobs:
 
       - uses: astral-sh/setup-uv@v5
 
+      - name: Install dev dependencies
+        run: uv sync --extra dev
+
       - name: Run PC pipeline (build + unit tests + live tests)
         run: uv run deploy/all_pc.py
+
+      - name: Technical debt report
+        run: uv run deploy/techdebt.py
 
       - name: Log summary
         if: always()

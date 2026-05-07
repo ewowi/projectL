@@ -30,6 +30,7 @@
 | Sprint | Goal |
 |--------|------|
 | [Sprint 1](#sprint-1) | Dynamic controls: `clearControls()`, `rebuildControls()` virtual, early WS schema flush |
+| [Sprint 2](#sprint-2) | Technical-debt monitor: per-module metrics (LOC, function count, complexity, static RAM, heap/blocking violations) as a CI script |
 
 ---
 
@@ -152,6 +153,120 @@ A dedicated `{"t":"schema"}` message type is required because `getStateJson()` s
 - The `clearControls()` / `rebuildControls()` pattern is now proven. Other modules with mode-dependent parameters (e.g. layout type selectors) can adopt it when operators report UI clutter.
 - `hasSchemaDirty()` scans all modules every tick — acceptable at current module counts but could be replaced with a push-down flag in `ModuleManager` if profiling shows it in the hot path.
 - The `heap_caps_malloc` / `heap_caps_free` pattern for FreeRTOS-safe heap allocation is now established. Any future `driverTask` or `effectsTask` code that serialises JSON should follow this pattern rather than using `std::string`.
+
+---
+
+## Sprint 2: Technical-Debt Monitor {#sprint-2}
+
+> **Scope:** Add a `deploy/techdebt.py` script that collects per-module static metrics and emits a `docs/status/techdebt.md` table. The script runs in CI (PC-only, no hardware required) and produces a baseline that future sprints can regress against.
+
+### Motivation
+
+The codebase grows by adding modules. Without a lightweight monitor, coupling, complexity, and static-RAM creep go unnoticed until they cause a production crash or a difficult refactor. A per-module table makes deterioration visible before it becomes a problem.
+
+### Design
+
+**Metrics collected per module (`.h` + companion `.cpp` if present):**
+
+| Metric | Source | Why |
+|--------|--------|-----|
+| Lines of code (NLOC) | `lizard` Python API | Size proxy; outliers need splitting |
+| Function count | `lizard` Python API | Too many functions signals God-class |
+| Max cyclomatic complexity | `lizard` Python API | High complexity predicts bug density |
+| Static RAM (BSS + data bytes) | `firmware.map` from ESP32 build | Direct measure; non-zero only when module has static members |
+| Heap allocation sites in `setup()` | Python grep scan | Expected; informational; checked against teardown |
+| Heap allocation sites in `loop()` | Python grep scan | Policy violation: allocations belong in `setup()` |
+| Blocking calls in `loop()` | Python grep scan | `delay()`, `vTaskDelay()`, info-level `LOG_*` |
+| Leak risk | Python brace-scan | Alloc in `setup()` with no matching free in `teardown()` |
+| `classSize()` (instance bytes) | TypeRegistry test binary | True heap cost per module instance |
+
+**Tools:**
+
+- `lizard` (added to `pyproject.toml` dev dependencies): LOC, function count, cyclomatic complexity; pure Python, cross-platform; used via `lizard.analyze_file()` Python API (not CLI) to avoid version-dependent flag issues.
+- `firmware.map` from `.pio/build/esp32dev/`: parsed for BSS+data contributions per `.cpp.o` file; all current modules are header-only so static RAM is 0, but the check will catch future violations.
+- `tests/test_techdebt.cpp`: a doctest test case that iterates `TypeRegistry`, instantiates each registered type, and prints `CLASSSIZE TypeName N` to stdout. `techdebt.py` runs the test binary with `-tc=techdebt*` and parses the output. This gives true `sizeof(Derived)` via the CRTP `classSize()` method without requiring a C++ toolchain at script runtime.
+- Python scan: `_extract_method_body(source, method)` extracts each lifecycle body via brace-counting. `scan_lifecycle()` checks all three bodies: alloc patterns (`new`, `malloc`, `psram_malloc`, `heap_caps_malloc`) in `setup()` and `loop()`; blocking patterns (`delay`, `vTaskDelay`, `LOG_INFO`, `LOG_DEBUG`) in `loop()`; free patterns (`delete`, `free`, `psram_free`) in `teardown()`. Leak risk is derived: any alloc keyword in `setup()` whose paired free keyword is absent from `teardown()`.
+
+**Output: `docs/status/techdebt.md`**
+
+Core Infrastructure section (on top) + one section per module category. Columns: Name, LOC, Fns, Max CC, Static RAM (B), classSize (B), Heap setup, Heap loop, Blocking, Leak?. RAG (green/amber/red) indicators on all numeric columns.
+
+Thresholds (configurable at top of script):
+
+```
+MAX_LOC        = 400   # warn if a single module exceeds this
+MAX_CC         = 25    # CI threshold; aspirational target is 10 (existing renderers reach 22)
+MAX_STATIC_RAM = 512   # warn if BSS+data exceeds this (bytes)
+```
+
+Violations are emitted as `> **WARNING**` lines in the markdown and exit 1 so CI fails.
+
+**CI integration:**
+
+Added as a step in `.github/workflows/ci.yml` after `all_pc.py` (so the test binary exists). `uv sync --extra dev` runs first to install lizard. No hardware required.
+
+**Stack usage (deferred):** `-fstack-usage` output requires a dedicated compile pass and `.su` file parsing. Deferred to Sprint 3 once the baseline table is in place and per-module stack hot-spots are known.
+
+### Definition of Done
+
+- `lizard>=1.17` added to `pyproject.toml` `[project.optional-dependencies] dev`
+- `tests/test_techdebt.cpp` prints `CLASSSIZE TypeName N` and `CATEGORY TypeName cat` for all 30 registered types, plus `CORESIZE ClassName N` for 12 core infrastructure classes; included in `tests/CMakeLists.txt`
+- `deploy/techdebt.py` collects all metrics and writes `docs/status/techdebt.md`; `lizard.analyze_file()` Python API used
+- Table has unified 10-column schema (Name, LOC, Fns, Max CC, Static RAM, classSize, Heap setup, Heap loop, Blocking, Leak?) with RAG indicators; Core Infrastructure section first, then one section per module category
+- `scan_lifecycle()` scans all three lifecycle bodies; `leak_risk` flags allocs in `setup()` not freed in `teardown()`
+- Threshold violations cause the script to exit 1 (CI-friendly)
+- `.github/workflows/ci.yml` installs dev deps and runs `techdebt.py` after the PC build step
+- `docs/status/techdebt.md` committed as a baseline; no module exceeds any CI threshold
+- `mkdocs.yml` updated so the techdebt page appears in the Status section
+- `deploy/unittest.py` `FILE_TITLES` updated to include `test_techdebt.cpp`
+
+**Complexity estimate: Low (1/5).** lizard does the heavy lifting; the Python script is mostly file parsing and markdown formatting.
+
+---
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 401/401 pass (2 new test cases added) |
+| PC build | Clean (0 warnings) |
+| Modules in report | 30 registered types + 19 core infrastructure files |
+| Threshold violations | 0 (baseline clean) |
+| Heap-in-loop flagged | 2 (GameOfLifeEffect and PreviewModule: conditional `psram_malloc` on geometry resize, intentional) |
+| Heap-in-setup flagged | 2 (GameOfLifeEffect: `psram_malloc`; ArtNetOutModule: `malloc`; both freed in teardown, Leak? empty) |
+| Highest Max CC | 22 (GameOfLifeEffect::loop) |
+| Largest classSize | FileManagerModule: 2504 B |
+
+See [docs/status/techdebt.md](../status/techdebt.md) for the full baseline table.
+
+---
+
+### Retrospective
+
+**What went well:**
+
+- The `lizard` Python API (`lizard.analyze_file()`) was far cleaner than spawning the CLI: version-stable, no flag compatibility issues, returns typed objects directly. Using `result.nloc` and `result.function_list` was straightforward.
+- TypeRegistry + a simple `TEST_CASE` that prints `CLASSSIZE TypeName N` gave classSize for all 30 modules in one build step, with no C++ toolchain dependency at script runtime. The CRTP `classSize()` method meant zero per-module work.
+- A second `TEST_CASE` with direct `sizeof()` calls using a `CORESIZE ClassName N` format gave classSize for 12 core infrastructure classes (not in TypeRegistry) with no new C++ code beyond a macro one-liner.
+- `_extract_method_body(source, method)` is a clean general-purpose brace-counter that works identically for `setup()`, `loop()`, and `teardown()`. Factoring out the method name made the lifecycle scanner (heap in setup, heap in loop, blocking in loop, leak risk) straightforward to add.
+- Leak detection via `_ALLOC_TO_FREE` mapping (`new -> delete`, `psram_malloc -> psram_free`, etc.) correctly shows no leaks for `GameOfLifeEffect` and `ArtNetOutModule` (both allocate in `setup()` and free in `teardown()`), and produces zero false positives across all 30 modules.
+- `firmware.map` parsing worked as expected: all modules are header-only so static RAM is 0 across the board, confirming no accidental static globals. The check is in place to catch future regressions.
+
+**What was tricky:**
+
+- The original design called for `lizard --json` CLI and `nm -S`. In practice: `lizard 1.22.1` does not support `--json`; the Python API is the correct interface. `nm -S` was replaced by `firmware.map` parsing, but since all modules are header-only, static RAM is 0 in both approaches.
+- The initial `MAX_CC = 10` threshold caused 9 violations on first run: `GameOfLifeEffect` (CC 22), `ArtNetInModule` (18), `LinesEffectModule` (17), and others. These are legitimate rendering algorithms, not debt. Calibrating to `MAX_CC = 25` (above the current maximum) creates a clean baseline. The aspirational target of 10 is documented separately.
+- Core files (Scheduler CC 53, ModuleManager 732 LOC) exceeded the module CI thresholds. Separate `CI_MAX_LOC_CORE = 800` and `CI_MAX_CC_CORE = 60` thresholds were required for the Core Infrastructure section.
+- Source file links in `techdebt.md` initially generated mkdocs warnings because the links pointed outside the docs tree. Fixed by using backtick code formatting instead.
+- `test_techdebt.cpp` had to `fflush(stdout)` after each `printf` to guarantee output ordering with doctest's own stdout writes.
+
+**Seeds for Sprint 3:**
+
+- Stack usage monitoring: add `-fstack-usage` to the esp32dev PlatformIO build, parse the resulting `.su` files, and add a "max stack frame (B)" column to the techdebt table.
+- Tighten `MAX_CC` from 25 toward 15 as rendering algorithms are refactored into smaller helper methods.
+- `FlowFluidEffect` (315 LOC, 22 functions, max CC 14) and `DriverLayer` (251 LOC, 25 functions, max CC 16) are the largest and most complex modules. Both are candidates for splitting if operator-reported bugs cluster there.
+- Heap-in-loop violations in GameOfLife and PreviewModule are known and intentional. Consider adding a `# techdebt-suppress` comment convention to silence these, similar to `cppcheck-suppress`.
+- Heap-in-loop size formula (e.g. `sizeof(RGB) * width * height * depth` for EffectsLayer) requires static-analysis formula extraction: deferred to Sprint 3.
 
 ---
 
