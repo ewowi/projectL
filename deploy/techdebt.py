@@ -47,6 +47,8 @@ AMBER_CC = 10
 AMBER_STATIC_RAM = 1   # any static RAM in a module is worth noting
 AMBER_CLASS_SIZE = 300
 RED_CLASS_SIZE = 800
+AMBER_RUNTIME = 1024   # classSize + controls[] + pendingProps_
+RED_RUNTIME = 4096
 
 ROOT = Path(__file__).parent.parent
 SRC_ROOTS = [ROOT / "src" / "modules", ROOT / "src" / "core"]
@@ -89,12 +91,12 @@ _CATEGORY_TITLES = {
     "":         "Other",
 }
 
-# Unified table header used by every section.
+# Unified table header used by every section (11 columns).
 _TABLE_HDR = (
-    "| Name | LOC | Fns | Max CC | Static RAM (B) | classSize (B) | Heap setup | Heap loop | Blocking | Leak? |"
+    "| Name | LOC | Fns | Max CC | Static RAM (B) | classSize (B) | Runtime (B) | Heap setup | Heap loop | Blocking | Leak? |"
 )
 _TABLE_SEP = (
-    "|------|----:|----:|-------:|---------------:|--------------:|:-----------|:----------|:---------|:------|"
+    "|------|----:|----:|-------:|---------------:|--------------:|------------:|:-----------|:----------|:---------|:------|"
 )
 
 
@@ -132,6 +134,14 @@ def _cell_size(v: int | None) -> str:
     if v == 0:
         return ""
     return _rag(v, AMBER_CLASS_SIZE, RED_CLASS_SIZE)
+
+
+def _cell_runtime(v: int | None) -> str:
+    if v is None:
+        return "-"
+    if v == 0:
+        return ""
+    return _rag(v, AMBER_RUNTIME, RED_RUNTIME)
 
 
 def _cell_violation(text: str) -> str:
@@ -346,6 +356,13 @@ def scan_lifecycle(source: str) -> dict:
     loop_body     = _extract_method_body(source, "loop")
     teardown_body = _extract_method_body(source, "teardown")
 
+    # Include body of allocate_() if setup() delegates to it.
+    # Covers EffectsLayer/DriverLayer which call allocate_() from setup().
+    if re.search(r'\ballocate_\s*\(\s*\)', setup_body):
+        helper_body = _extract_method_body(source, "allocate_")
+        if helper_body:
+            setup_body = setup_body + "\n" + helper_body
+
     heap_setup    = _scan_patterns(setup_body,    _ALLOC_PATTERNS)
     heap_loop     = _scan_patterns(loop_body,     _ALLOC_PATTERNS)
     blocking_loop = _scan_patterns(loop_body,     _BLOCKING_PATTERNS)
@@ -383,12 +400,13 @@ def scan_lifecycle_merged(h_path: Path, cpp_path: Path) -> dict:
 # classSize and category via test binary
 # ---------------------------------------------------------------------------
 
-def get_module_data() -> tuple[dict[str, int], dict[str, str], dict[str, int]]:
+def get_module_data() -> tuple[dict[str, int], dict[str, str], dict[str, int], dict[str, int]]:
     """
-    Run the test binary and return (module_sizes, categories, core_sizes).
-    module_sizes: TypeName  -> classSize bytes  (from CLASSSIZE lines)
-    categories:   TypeName  -> category string  (from CATEGORY lines)
-    core_sizes:   ClassName -> sizeof bytes     (from CORESIZE lines)
+    Run the test binary and return (module_sizes, categories, core_sizes, runtime_sizes).
+    module_sizes:  TypeName  -> classSize bytes     (from CLASSSIZE lines)
+    categories:    TypeName  -> category string     (from CATEGORY lines)
+    core_sizes:    ClassName -> sizeof bytes        (from CORESIZE lines)
+    runtime_sizes: TypeName  -> baseHeapUsage bytes (from RUNTIMESIZE lines)
     """
     for bin_path in _TESTS_BINS:
         if bin_path.exists():
@@ -400,10 +418,14 @@ def get_module_data() -> tuple[dict[str, int], dict[str, str], dict[str, int]]:
                 module_sizes: dict[str, int] = {}
                 categories: dict[str, str] = {}
                 core_sizes: dict[str, int] = {}
+                runtime_sizes: dict[str, int] = {}
                 for line in (result.stdout + result.stderr).splitlines():
                     m = re.match(r"CLASSSIZE\s+(\S+)\s+(\d+)", line)
                     if m:
                         module_sizes[m.group(1)] = int(m.group(2))
+                    m = re.match(r"RUNTIMESIZE\s+(\S+)\s+(\d+)", line)
+                    if m:
+                        runtime_sizes[m.group(1)] = int(m.group(2))
                     m = re.match(r"CATEGORY\s+(\S+)\s+(.*)", line)
                     if m:
                         categories[m.group(1)] = m.group(2).strip()
@@ -411,10 +433,10 @@ def get_module_data() -> tuple[dict[str, int], dict[str, str], dict[str, int]]:
                     if m:
                         core_sizes[m.group(1)] = int(m.group(2))
                 if module_sizes:
-                    return module_sizes, categories, core_sizes
+                    return module_sizes, categories, core_sizes, runtime_sizes
             except Exception:
                 pass
-    return {}, {}, {}
+    return {}, {}, {}, {}
 
 
 # ---------------------------------------------------------------------------
@@ -509,10 +531,10 @@ def generate_findings(module_rows: list[dict], core_rows: list[dict]) -> list[st
             f"Large core files (candidates for future splitting): {names}."
         )
 
-    # Heap-size formula note (backlog item).
+    # Layer buffer note.
     findings.append(
-        "Heap-in-loop size formula (e.g. `sizeof(RGB) * width * height * depth` for EffectsLayer) "
-        "is not yet shown — deferred to Sprint 3 (requires static-analysis formula extraction)."
+        "Layer buffer PSRAM allocations (`EffectsLayer`, `DriverLayer`) are runtime-sized: "
+        "byte count is not shown statically. See Heap setup column for allocation presence."
     )
 
     return findings
@@ -523,7 +545,7 @@ def generate_findings(module_rows: list[dict], core_rows: list[dict]) -> list[st
 # ---------------------------------------------------------------------------
 
 def main() -> int:
-    sizes, categories, core_sizes = get_module_data()
+    sizes, categories, core_sizes, runtime_sizes = get_module_data()
 
     if not sizes:
         print(
@@ -552,6 +574,7 @@ def main() -> int:
         liz = run_lizard(src_file) if src_file else {"loc": 0, "functions": 0, "max_cc": 0}
         static_ram = parse_static_ram(src_file)
         class_size = sizes.get(type_name, 0)
+        runtime_size = runtime_sizes.get(type_name, 0)
         category = categories.get(type_name, "")
         lc = scan_lifecycle_file(src_file)
 
@@ -571,6 +594,7 @@ def main() -> int:
             "max_cc": liz["max_cc"],
             "static_ram": static_ram,
             "class_size": class_size,
+            "runtime_size": runtime_size,
             **lc,
         })
 
@@ -634,13 +658,14 @@ def _write_markdown(
         f"| **Max CC** | Highest cyclomatic complexity across all functions | > {AMBER_CC} | > {CI_MAX_CC} (modules), > {CI_MAX_CC_CORE} (core) |",
         f"| **Static RAM** | BSS + data bytes from `firmware.map`; non-zero means a static/global member exists | > 0 | > {CI_MAX_STATIC_RAM} B (modules), > {CI_MAX_STATIC_RAM_CORE} B (core) |",
         f"| **classSize** | `sizeof(Derived)` via CRTP: true heap cost per module instance | > {AMBER_CLASS_SIZE} B | > {RED_CLASS_SIZE} B |",
-        "| **Heap setup** | Allocation patterns (`new`, `malloc`, `psram_malloc`, etc.) detected in `setup()` body | | any |",
+        f"| **Runtime** | `baseHeapUsage()`: classSize + controls[] heap array + pendingProps_ doc. Test binary measures fresh instances (no setup called), so this equals classSize at zero controls; each registered control adds ~64 B at runtime. | > {AMBER_RUNTIME} B | > {RED_RUNTIME} B |",
+        "| **Heap setup** | Allocation patterns (`new`, `malloc`, `psram_malloc`, etc.) detected in `setup()` and private helpers (`allocate_()`) | | any |",
         "| **Heap loop** | Allocation patterns detected in `loop()` body (must not allocate per tick) | | any |",
         "| **Blocking** | Blocking calls (`delay`, `vTaskDelay`, `LOG_INFO`, `LOG_DEBUG`) in `loop()` body | | any |",
         "| **Leak?** | Alloc keyword found in `setup()` with no matching free in `teardown()` | | any |",
         "",
-        "> **Heap-in-loop size formula** (e.g. `sizeof(RGB) * width * height * depth` for EffectsLayer):",
-        "> not yet shown in the table. Deferred to Sprint 3 (requires static-analysis formula extraction).",
+        "> **Layer buffer allocations** (e.g. `EffectsLayer`, `DriverLayer`) appear in Heap setup as",
+        "> `psram_malloc (via allocate_())` — byte count is runtime-determined and not shown statically.",
         "",
     ]
 
@@ -713,7 +738,7 @@ def _write_markdown(
             lines.append(
                 f"| {name} | {_cell_loc(r['loc'], core=True)} | {r['functions']}"
                 f" | {_cell_cc(r['max_cc'], core=True)} | {_cell_ram(r['static_ram'], core=True)}"
-                f" | {_cell_size(r['class_size'])}"
+                f" | {_cell_size(r['class_size'])} | {_cell_runtime(r.get('runtime_size'))}"
                 f" | {_cell_violation(r['heap_setup'])} | {_cell_violation(r['heap_loop'])}"
                 f" | {_cell_violation(r['blocking_loop'])} | {_cell_violation(r['leak_risk'])} |"
             )
@@ -739,7 +764,7 @@ def _write_markdown(
             lines.append(
                 f"| {r['type']} | {_cell_loc(r['loc'])} | {r['functions']}"
                 f" | {_cell_cc(r['max_cc'])} | {_cell_ram(r['static_ram'])}"
-                f" | {_cell_size(r['class_size'])}"
+                f" | {_cell_size(r['class_size'])} | {_cell_runtime(r.get('runtime_size'))}"
                 f" | {_cell_violation(r['heap_setup'])} | {_cell_violation(r['heap_loop'])}"
                 f" | {_cell_violation(r['blocking_loop'])} | {_cell_violation(r['leak_risk'])} |"
             )

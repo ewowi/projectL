@@ -3,9 +3,10 @@
 // toolchain at script runtime.
 //
 // Output formats:
-//   CLASSSIZE TypeName N    -- registered module types (via TypeRegistry)
-//   CATEGORY  TypeName cat  -- module category string
-//   CORESIZE  ClassName N   -- core infrastructure class sizeof
+//   CLASSSIZE    TypeName N    -- registered module types (via TypeRegistry)
+//   RUNTIMESIZE  TypeName N    -- classSize + controls[] heap + pendingProps_ (post-setup estimate)
+//   CATEGORY     TypeName cat  -- module category string
+//   CORESIZE     ClassName N   -- core infrastructure class sizeof
 
 #include <doctest/doctest.h>
 
@@ -33,6 +34,7 @@ TEST_CASE("techdebt - classSize per registered type") {
     StatefulModuleBase* m = TypeRegistry::instance().create(name.c_str());
     if (m) {
       printf("CLASSSIZE %s %zu\n", name.c_str(), m->classSize());
+      printf("RUNTIMESIZE %s %zu\n", name.c_str(), m->baseHeapUsage());
       printf("CATEGORY %s %s\n", name.c_str(), m->category());
       fflush(stdout);
       delete m;

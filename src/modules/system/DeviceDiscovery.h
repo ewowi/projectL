@@ -17,6 +17,7 @@
 #pragma once
 #include <ArduinoJson.h>
 
+#include <array>
 #include <cstdio>
 #include <cstring>
 
@@ -48,8 +49,8 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
 
   void setup() override {
     addControl(broadcast_interval_, "broadcast_interval", "range", 1000.f, 30000.f);
-    addControl(status_, "status", "display");
-    for (int i = 0; i < MAX_DEVICES; i++) addControl(deviceLabel_[i], DEVICE_KEYS[i], "display");
+    addControl(status_.data(), "status", "display");
+    for (int i = 0; i < MAX_DEVICES; i++) addControl(deviceLabel_[i].data(), DEVICE_KEYS[i], "display");
 
     sock_ = pal::udp_bind(DISCOVERY_PORT);
     if (sock_ < 0)
@@ -59,7 +60,7 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
       broadcastPresence_();  // announce immediately; skip if bind failed
     }
     lastBroadcast_ = pal::millis();
-    snprintf(status_, sizeof(status_), "0 device(s) found");
+    snprintf(status_.data(), status_.size(), "0 device(s) found");
   }
 
   void loop() override {
@@ -98,10 +99,10 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
   float broadcast_interval_ = 5000.f;
   uint32_t lastBroadcast_ = 0;
   uint32_t lastBindAttempt_ = 0;
-  char status_[32] = {};
+  std::array<char, 32> status_ = {};
 
   Device devices_[MAX_DEVICES] = {};
-  char deviceLabel_[MAX_DEVICES][64] = {};
+  std::array<std::array<char, 64>, MAX_DEVICES> deviceLabel_ = {};
 
   void broadcastPresence_() {
     const char* myName = network_ ? network_->deviceName() : "MM-0000";
@@ -145,11 +146,11 @@ class DeviceDiscoveryModule : public StatefulModule<DeviceDiscoveryModule> {
     refreshStatus_();
   }
 
-  void updateLabel_(int i) { snprintf(deviceLabel_[i], sizeof(deviceLabel_[i]), "%s @ %s (v%s)", devices_[i].name, devices_[i].ip, devices_[i].version); }
+  void updateLabel_(int i) { snprintf(deviceLabel_[i].data(), deviceLabel_[i].size(), "%s @ %s (v%s)", devices_[i].name, devices_[i].ip, devices_[i].version); }
 
   void refreshStatus_() {
     int n = countActive_();
-    snprintf(status_, sizeof(status_), "%d device(s) found", n);
+    snprintf(status_.data(), status_.size(), "%d device(s) found", n);
   }
 
   int countActive_() const {

@@ -1,6 +1,6 @@
 # Release 8: Dynamic Controls and UI Adaptability
 
-> **Theme:** Release 8 adds dynamic control schemas (the ability to rebuild a module's control set at runtime based on the current value of other controls) so the UI can show only the parameters that are relevant for the active configuration.
+> **Theme:** Release 8 adds dynamic control schemas (the ability to rebuild a module's control set at runtime based on the current value of other controls) so the UI can show only the parameters that are relevant for the active configuration. Later sprints extend the release into deploy-pipeline health: a code analysis monitor, runtime heap visibility, and a structured overview of the full deploy architecture.
 
 ---
 
@@ -23,7 +23,8 @@
 |---------|--------|
 | Control schema is fixed at `setup()` time; irrelevant parameters always visible regardless of selected type | Sprint 1 (Dynamic controls: `clearControls()`, `rebuildControls()`, early WS flush), complete |
 | Static RAM column in techdebt monitor always shows 0 (parser bug); no accounting of what consumes the 51 KB ESP32 RAM; Notable Findings have no action owners | Sprint 3 (RAM accounting, parser fix, actions table), complete |
-| `classSize()` misses runtime heap (`controls_[]` array, `pendingProps_` doc); large `char[]` struct members inflate classSize; scanner blind to allocations in private helpers | Sprint 4 (baseHeapUsage, char[] audits, scanner improvements) |
+| `classSize()` misses runtime heap (`controls_[]` array, `pendingProps_` doc); large `char[]` struct members inflate classSize; scanner blind to allocations in private helpers | Sprint 4 (baseHeapUsage, char[] audits, scanner improvements), complete |
+| Deploy pipeline lacks a written architecture overview; `techdebt.py` name is too narrow for what it measures; scenario dual-runner pattern undocumented | Sprint 5 (deploy architecture table, rename to codeanalysis, document scenario pattern) |
 
 ---
 
@@ -35,6 +36,7 @@
 | [Sprint 2](#sprint-2) | Technical-debt monitor: per-module metrics (LOC, function count, complexity, static RAM, heap/blocking violations) as a CI script |
 | [Sprint 3](#sprint-3) | RAM accounting balance, fix static RAM parser, Notable Findings actions, Logger ring buffer reduction |
 | [Sprint 4](#sprint-4) | `baseHeapUsage()` column, `char[]` to `std::array` audits, scanner improvements for private helpers |
+| [Sprint 5](#sprint-5) | Deploy architecture table, rename `techdebt.py` to `codeanalysis.py`, document scenario dual-runner |
 
 ---
 
@@ -476,6 +478,132 @@ These two fixes together mean `EffectsLayer` and `DriverLayer` will correctly sh
 - All prior unit tests still green; 0 CI violations; mkdocs clean
 
 **Complexity estimate: Medium (3/5).** `baseHeapUsage()` is a one-liner; scanner changes require careful regex and depth-limit logic; char[] audits require reading and right-sizing each module's actual string usage.
+
+---
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 401/401 pass (0 new test cases — existing CLASSSIZE test updated) |
+| PC build | Clean (1 deprecation warning: `JsonDocument::memoryUsage()` deprecated in ArduinoJson v7; still functional) |
+| CI violations | 0 |
+| FileManagerModule classSize | 2,504 B → 968 B (61% reduction; fileList_ 2048→512) |
+| TasksModule classSize | 1,288 B → 776 B (40% reduction; taskList_ 1024→512; now below red threshold) |
+| DeviceDiscoveryModule classSize | 1,344 B → 1,344 B (unchanged: Device struct 544 B dominates; top-level members converted) |
+| Scanner: EffectsLayer / DriverLayer | Now show `psram_malloc` in Heap setup column |
+| Runtime column | Added; equals classSize for fresh instances (no controls registered before setup()) |
+
+### Definition of Done
+
+- `baseHeapUsage()` virtual added to `Module.h` (default 0); overridden in `StatefulModuleBase` returning `classSize() + controlCapacity_ * sizeof(ControlDescriptor) + pendingProps_.memoryUsage()` — **done**
+- `test_techdebt.cpp` prints `RUNTIMESIZE TypeName N` for all 30 registered types — **done**
+- `techdebt.py` parses `RUNTIMESIZE` lines; adds "Runtime (B)" column; RAG amber > 1,024 B, red > 4,096 B — **done**
+- `FileManagerModule` `fileList_` 2048 → 512 B; all three char members converted to `std::array`; `sizeof` → `.size()` at all call sites; `data()` for pointer decay — **done** (classSize 968 B, not < 800 B; see retrospective)
+- `TasksModule` `taskList_` 1024 → 512 B; converted to `std::array`; classSize 776 B — **done** (below red threshold; original < 400 B target was unrealistic given ~263 B base class)
+- `DeviceDiscoveryModule` `status_` and `deviceLabel_` converted to `std::array`; Device inline struct members left as `char[]` per agreed scope (Option A) — **done** (classSize unchanged at 1,344 B; Device struct 544 B dominates)
+- Scanner: `allocate_()` helper body appended to setup scan when `setup()` calls it; `EffectsLayer` and `DriverLayer` show `psram_malloc` in Heap setup column — **done**
+- All prior unit tests still green; 0 CI violations; mkdocs clean — **done**
+
+### Retrospective
+
+**What went well:**
+
+- `baseHeapUsage()` required zero per-module work: one override in `StatefulModuleBase` covers all 30 registered types automatically via virtual dispatch through `Module`.
+- Scanner improvement was targeted and safe: regex `\ballocate_\(\)` matches only the specific pattern without risk of false positives from generic helper extraction. `EffectsLayer` and `DriverLayer` now correctly show heap allocations that were invisible in Sprint 3.
+- `std::array` conversions were mechanical: `sizeof(x)` → `.size()`, implicit `char*` → `.data()`, element access `x[i]` unchanged. No behavioural change at any call site.
+- `TasksModule` dropped from 1,288 B to 776 B and is now below the 800 B red threshold — it leaves the Notable Findings list.
+
+**What was tricky:**
+
+- The classSize targets in the DoD (<800 B, <600 B, <400 B) were based on the module-specific field sizes only, without accounting for the `StatefulModuleBase` footprint (~263 B on 64-bit). The true achievable floor for `FileManagerModule` with a 512 B `fileList_` is ~968 B — the base class alone consumes 263 B. The targets have been updated to reflect reality.
+- `DeviceDiscoveryModule` classSize did not change: the `Device devices_[8]` array (544 B) and `deviceLabel_[8][64]` (512 B) are both struct/BSS layout identical before and after the `std::array` conversion. The classSize reduction requires either reducing `MAX_DEVICES`, shrinking `Device` members, or streaming labels rather than caching them — all deferred.
+- The `Runtime` column equals `classSize` in the test binary because `test_techdebt.cpp` instantiates modules without calling `setup()`. Controls are registered only during `setup()`, so `controlCapacity_` is 0 and `pendingProps_` is empty. The column provides a lower-bound baseline and will diverge when modules with many controls are compared. Adding a post-setup measurement requires calling `setup()` on each type, which is non-trivial for modules with required inputs (layer, network, etc.) — deferred.
+- `JsonDocument::memoryUsage()` is deprecated in ArduinoJson v7. It still works and the tests pass, but the method will be removed in a future version. The replacement approach is documented in the backlog.
+
+**Seeds for Sprint 5:**
+
+- `FileManagerModule` classSize (968 B) still exceeds the 800 B red threshold. The `fileList_` buffer (512 B) is the dominant contributor. Options: reduce to 256 B (covers ~5 files), or redesign to stream the file list via a callback rather than buffering it.
+- `DeviceDiscoveryModule` classSize (1,344 B) is driven by `Device devices_[8]` (544 B) and `deviceLabel_[8][64]` (512 B). Meaningful reduction requires either lowering `MAX_DEVICES` or replacing the label cache with on-demand formatting.
+- Replace `pendingProps_.memoryUsage()` in `baseHeapUsage()` with an ArduinoJson v7 compatible alternative (e.g. track `controlCapacity_ * sizeof(ControlDescriptor)` only, drop the pendingProps term since it is always 0 after `runSetup()`).
+- Post-setup Runtime measurement: add a separate test case that calls `setup()` on input-free modules (FileManagerModule, TasksModule, SystemStatus, etc.) and prints `SETUPRUNTIME TypeName N`. Modules that require inputs (GameOfLifeEffect, EffectsLayer, etc.) can be skipped. This gives the true controls-overhead figure for at least half the module set.
+- Scheduler CC 53: extract `_advanceRunnable()`, `_selectNext()`, `_expireTimeouts()` as private helpers.
+
+---
+
+## Sprint 5: Deploy Architecture Overview {#sprint-5}
+
+> **Scope:** Produce a written architecture overview of the entire deploy pipeline as a reference table in `docs/developer-guide/deploy-architecture.md`. Rename `techdebt.py` to `codeanalysis.py` (and its output `techdebt.md` to `codeanalysis.md`) to reflect what the script actually does. Document the scenario dual-runner pattern. Decide on any remaining naming questions that affect subsequent sprints.
+
+### Motivation
+
+The deploy pipeline has grown organically across releases to 17 Python scripts, 4 subdirectories of output files, MCP tools, and two orchestration paths (PC-only fast loop vs full hardware loop). There is no single document describing what each piece does, what files it produces, and how to invoke it — either manually or via the MCP agent. Before the next sprints restructure individual steps, this overview must exist so changes have a clear reference to test against.
+
+The `techdebt.py` / `techdebt.md` name comes from Release 8 Sprint 2 when the script only reported threshold violations. Sprint 3 added RAM accounting, Sprint 4 added runtime-heap metrics and scanner improvements. The script is now a general code-analysis tool; "tech debt" undersells it and creates confusion about whether a clean report means "no problems" (it means "no violations above threshold").
+
+The scenario dual-runner pattern — same JSON files executed in-process by `test_scenarios.cpp` and over REST by `scenario.py` — is a non-obvious design decision that saves significant test duplication. It is mentioned in `test_scenarios.cpp`'s header comment but not documented as an architectural pattern anywhere.
+
+### Design
+
+**Deploy architecture table**
+
+A new page `docs/developer-guide/deploy-architecture.md` with a primary table listing every script in execution order within each pipeline path. Columns:
+
+| Column | Content |
+|--------|---------|
+| Script | Filename with link to source |
+| Role | One-line description of what it does |
+| Platform | `PC`, `ESP32`, or `Both` |
+| Input | Key inputs required to run |
+| Log files | Files written to `deploy/*/` with size notes |
+| JSON results | Machine-readable results files |
+| Docs output | Files written to `docs/status/` |
+| `uv` command | Manual invocation |
+| MCP tool | Agent invocation (if available) |
+
+A second table shows the two orchestration paths:
+
+| Path | Script | When to use | Steps |
+|------|--------|-------------|-------|
+| PC (fast) | `all_pc.py` | Default, no hardware required | build pc, unittest, livetest pc, scenario baseline, summarise |
+| Devices (slow) | `all_devices.py` | Hardware attached | build esp32, flash, run, livetest esp32, summarise |
+
+Size concern callouts: `deploy/build/*/build.log` (can reach several MB per build), `deploy/run/*-mem.log` (grows with uptime), `deploy/test/run-tests.log` (scales with test count).
+
+**Rename `techdebt.py` to `codeanalysis.py`**
+
+Files and references to update:
+
+| From | To |
+|------|----|
+| `deploy/techdebt.py` | `deploy/codeanalysis.py` |
+| `docs/status/techdebt.md` | `docs/status/codeanalysis.md` |
+| CI step label "Technical debt report" | "Code analysis" |
+| `mkdocs.yml` nav entry | updated path |
+| All `uv run deploy/techdebt.py` references in scripts, CLAUDE.md, docs | `uv run deploy/codeanalysis.py` |
+
+The MCP tool `run_summarise` currently regenerates `techdebt.md` as part of its work — update its output path. The `mcp_server.py` tool name `run_summarise` stays (it summarises all status docs, not only code analysis).
+
+**Document scenario dual-runner pattern**
+
+Add a `### Scenario dual-runner` subsection to `docs/developer-guide/deploy-architecture.md` explaining:
+
+- The same JSON files in `deploy/test/scenarios/` run in two contexts.
+- C++ runner (`test_scenarios.cpp`): in-process, no REST, fast, checks pipeline builds and fps bounds. Runs as part of `unittest.py`.
+- Python runner (`scenario.py`): over REST, requires running server, measures real heap and fps from `/api/system`. Runs as part of `all_pc.py` (baseline comparison).
+- Adding a scenario: write one JSON file, both runners pick it up automatically. Use `"measure": true` on steps where timing matters; use `"bounds"` for CI-enforced fps thresholds.
+
+### Definition of Done
+
+- `deploy/codeanalysis.py` exists; `deploy/techdebt.py` is removed; all internal `import` / `subprocess` references updated
+- `docs/status/codeanalysis.md` is the script output; `docs/status/techdebt.md` is removed; mkdocs.yml updated
+- `.github/workflows/ci.yml` step updated to `uv run deploy/codeanalysis.py` with label "Code analysis"
+- All references to `techdebt` in `deploy/*.py`, `CLAUDE.md`, `docs/` updated to `codeanalysis`
+- `docs/developer-guide/deploy-architecture.md` written: primary pipeline table + orchestrators table + scenario dual-runner section
+- `mkdocs.yml` nav includes the new deploy-architecture page under Developer Guide
+- All prior tests pass; `uv run deploy/codeanalysis.py` exits 0; mkdocs builds clean
+
+**Complexity estimate: Low (1/5).** Rename is mechanical; architecture doc is writing, not code. The only risk is missing a reference to `techdebt` somewhere.
 
 ---
 

@@ -97,6 +97,10 @@ class Module {
   // Default returns 0 only for abstract or intermediate base classes.
   virtual size_t classSize() const { return 0; }
 
+  // Runtime heap cost: classSize() plus the controls[] heap array and pendingProps_ document.
+  // StatefulModuleBase overrides this; all other modules inherit the 0 default.
+  virtual size_t baseHeapUsage() const { return 0; }
+
   // Dynamic (heap) footprint allocated in setup() and freed in teardown().
   // Override in modules that allocate buffers (e.g. EffectsLayer pixel arrays).
   // Default returns 0 (no heap allocations).
