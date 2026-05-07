@@ -73,7 +73,17 @@ When the AI requests permission for a tool call (shell command, file write, etc.
 Before committing, verify the sprint is complete:
 If complete, ask an AI agent to do the commit with a descriptive commit message.
 
-> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message, leave out Co-Authored-By: Claude ... as last sentence"
+> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you check the Architecture review checklist? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message, leave out Co-Authored-By: Claude ... as last sentence"
+
+**Architecture review checklist** — answer these before closing every sprint:
+
+| Question | Why it matters |
+|----------|---------------|
+| Does this change fit the existing architecture, or does it work around a limitation? | Workarounds compound; a root-cause fix is cheaper long-term |
+| Did any new heap allocation get added? Is it bounded, and is it freed in `teardown()`? | Unbounded growth or missing teardown causes OOM on long-running devices |
+| Did any new member get added to a base class or widely-shared struct? | Base-class bloat multiplies across every instance |
+| Does the solution add a new abstraction, or reuse an existing one? | New abstractions add cognitive load; reuse keeps the design learnable |
+| If something was patched rather than fixed, is the root cause recorded in the backlog? | Patches are fine short-term if the debt is visible |
 
 ---
 
@@ -172,6 +182,12 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 ### Linting and code quality {#deferred-linting}
 
 - ~~**cppcheck — C++ static analysis.**~~ *Active as of Sprint 7. Configured with `--enable=warning`, POSIX socket cast and ESP32 macro suppressions in `.cppcheck-suppressions`, inline suppression for intentional `sizeof(expr)` assertions in tests. CI blocks PR on any finding.*
+
+- **Heap delta column in techdebt monitor (ESP32 measurement).** `baseHeapUsage()` (Sprint 4) covers controls array and pendingProps, but misses module-specific `setup()` allocations (PSRAM buffers, etc.). Complete the picture by measuring `free_heap()` before and after `setup()` in the test binary and printing `HEAPDELTA TypeName N`; surface as a "Heap delta setup (B)" column in `techdebt.md`. Requires an ESP32 test harness and `setInput()` wiring for modules that need a layer before `setup()` is valid. On PC `pal::free_heap_bytes()` is a stub so this column is ESP32-only.
+  *When:* a dedicated ESP32 test harness is in place and `pal::free_heap_bytes()` returns real values on device.
+
+- **Virtual `setupHeapUsage()` override for module-specific reporting.** For modules with large PSRAM buffers (e.g. `GameOfLifeEffect`, `PreviewModule`), a `virtual size_t setupHeapUsage() const { return 0; }` override lets each module self-report its known allocation without platform-dependent heap measurement. Lower accuracy risk than the heap-delta approach but requires per-module maintenance.
+  *When:* heap-delta (above) proves impractical and the PSRAM budget becomes a CI concern.
 
 - **clang-tidy — deep C++ analysis.** Understands the full call graph and type system. Good candidates for projectMM: `modernize-*` (C++17 idioms), `readability-*` (naming), `bugprone-*` (common error patterns). Requires a `compile_commands.json` from CMake and a platform-split suppression strategy for ESP32-only headers.
   *When:* cppcheck is in place and a sprint is dedicated to code quality; not before because the setup cost is high.

@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**401 total | 401 passed | 0 failed** — *2026-05-07 10:32*
+**401 total | 401 passed | 0 failed** — *2026-05-07 11:34*
 
 ## By complexity
 
@@ -558,23 +558,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 242,169 |
-| base-pipeline-32x32 | resize-32h | 186,803 |
-| base-pipeline-64x64 | add-ripples | 238,434 |
-| base-pipeline-64x64 | resize-32h | 177,249 |
-| base-pipeline-64x64 | resize-64h | 55,571 |
-| base-pipeline-speed | add-ripples | 236,471 |
-| base-pipeline-speed | speed-slow | 243,341 |
-| base-pipeline-speed | speed-default | 235,916 |
-| base-pipeline-speed | speed-fast | 244,823 |
-| base-pipeline | add-status | 6,090,909 |
-| base-pipeline | add-driver | 926,267 |
-| base-pipeline | add-ripples | 247,842 |
-| base-pipeline | set-speed | 247,842 |
-| four-layers | add-ripples | 227,633 |
-| four-layers | add-lines | 197,835 |
-| four-layers | add-gameoflife | 150,112 |
-| four-layers | add-noise | 137,201 |
-| two-layers | add-ripples | 246,929 |
-| two-layers | add-lines | 203,647 |
-| xmas-tree-3d | add-ripples | 167,920 |
+| base-pipeline-32x32 | add-ripples | 241,007 |
+| base-pipeline-32x32 | resize-32h | 198,617 |
+| base-pipeline-64x64 | add-ripples | 237,308 |
+| base-pipeline-64x64 | resize-32h | 187,675 |
+| base-pipeline-64x64 | resize-64h | 55,433 |
+| base-pipeline-speed | add-ripples | 233,179 |
+| base-pipeline-speed | speed-slow | 229,977 |
+| base-pipeline-speed | speed-default | 244,823 |
+| base-pipeline-speed | speed-fast | 243,932 |
+| base-pipeline | add-status | 5,583,334 |
+| base-pipeline | add-driver | 934,884 |
+| base-pipeline | add-ripples | 243,932 |
+| base-pipeline | set-speed | 246,626 |
+| four-layers | add-ripples | 232,370 |
+| four-layers | add-lines | 193,828 |
+| four-layers | add-gameoflife | 154,259 |
+| four-layers | add-noise | 126,098 |
+| two-layers | add-ripples | 242,754 |
+| two-layers | add-lines | 210,251 |
+| xmas-tree-3d | add-ripples | 174,935 |

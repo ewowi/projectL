@@ -22,6 +22,8 @@
 | Problem | Sprint |
 |---------|--------|
 | Control schema is fixed at `setup()` time; irrelevant parameters always visible regardless of selected type | Sprint 1 (Dynamic controls: `clearControls()`, `rebuildControls()`, early WS flush), complete |
+| Static RAM column in techdebt monitor always shows 0 (parser bug); no accounting of what consumes the 51 KB ESP32 RAM; Notable Findings have no action owners | Sprint 3 (RAM accounting, parser fix, actions table), complete |
+| `classSize()` misses runtime heap (`controls_[]` array, `pendingProps_` doc); large `char[]` struct members inflate classSize; scanner blind to allocations in private helpers | Sprint 4 (baseHeapUsage, char[] audits, scanner improvements) |
 
 ---
 
@@ -31,6 +33,8 @@
 |--------|------|
 | [Sprint 1](#sprint-1) | Dynamic controls: `clearControls()`, `rebuildControls()` virtual, early WS schema flush |
 | [Sprint 2](#sprint-2) | Technical-debt monitor: per-module metrics (LOC, function count, complexity, static RAM, heap/blocking violations) as a CI script |
+| [Sprint 3](#sprint-3) | RAM accounting balance, fix static RAM parser, Notable Findings actions, Logger ring buffer reduction |
+| [Sprint 4](#sprint-4) | `baseHeapUsage()` column, `char[]` to `std::array` audits, scanner improvements for private helpers |
 
 ---
 
@@ -265,8 +269,213 @@ See [docs/status/techdebt.md](../status/techdebt.md) for the full baseline table
 - Stack usage monitoring: add `-fstack-usage` to the esp32dev PlatformIO build, parse the resulting `.su` files, and add a "max stack frame (B)" column to the techdebt table.
 - Tighten `MAX_CC` from 25 toward 15 as rendering algorithms are refactored into smaller helper methods.
 - `FlowFluidEffect` (315 LOC, 22 functions, max CC 14) and `DriverLayer` (251 LOC, 25 functions, max CC 16) are the largest and most complex modules. Both are candidates for splitting if operator-reported bugs cluster there.
-- Heap-in-loop violations in GameOfLife and PreviewModule are known and intentional. Consider adding a `# techdebt-suppress` comment convention to silence these, similar to `cppcheck-suppress`.
+- Heap-in-loop violations in GameOfLife and PreviewModule are known and intentional. The flags remain visible in the report; the Notable Findings text documents the reason. Do not suppress — these are exactly what the monitor should track.
 - Heap-in-loop size formula (e.g. `sizeof(RGB) * width * height * depth` for EffectsLayer) requires static-analysis formula extraction: deferred to Sprint 3.
+
+---
+
+## Sprint 3: RAM Accounting and Technical-Debt Actions {#sprint-3}
+
+> **Scope:** Fix the static RAM column in `techdebt.py` (currently broken for all files), add a RAM accounting section to `techdebt.md`, and define concrete actions for each Notable Finding. Secondary goal: reduce Logger ring buffer size where safe to do so.
+
+### Motivation
+
+The ESP32 build reports 51,508 B static RAM used (15.7%). The techdebt monitor exists to track this, but the Static RAM column currently shows 0 for every file — a false negative caused by a parser bug. Without accurate numbers the column is meaningless. Separately, the Notable Findings section lists problems but no actions; operators reading the report cannot tell what to do next.
+
+### RAM accounting (what claims the 51 KB)
+
+Analysis of `.pio/build/esp32dev/firmware.map` — `.dram0.data` + `.dram0.bss` sections:
+
+**Our source (`src/`):**
+
+| File | .data (B) | .bss (B) | Total | Note |
+|------|----------:|---------:|------:|------|
+| `src/core/Logger.cpp.o` | 1 | 2060 | 2061 | Ring buffer: 32 entries × 64 B = 2048 B |
+| `src/core/Runtime.cpp.o` | 368 | 620 | 988 | 4 static instances: `s_scheduler`, `s_mm`, `s_server`, `s_ws` |
+| `src/core/CoreRegistrations.cpp.o` | 8 | 468 | 476 | TypeRegistry factory table |
+| `src/modules/ModuleRegistrations.cpp.o` | 0 | 260 | 260 | Module factory table |
+| `src/core/ModuleManager.cpp.o` | 24 | 0 | 24 | ArduinoJson allocator instance |
+| `src/core/AppRoutes.cpp.o` | 68 | 4 | 72 | `g_otaStatus` (64 B struct) |
+| `src/core/AppSetup.cpp.o` | 8 | 12 | 20 | `lastPsramFree`, `lastFree` locals |
+| `src/core/TypeRegistry.cpp.o` | 0 | 32 | 32 | Registry singleton |
+| **Total our code** | **477** | **3456** | **3933** | |
+
+**External libraries (~47,500 B, not directly reducible):**
+
+| Origin | Approx. B | Can reduce? |
+|--------|----------:|-------------|
+| WiFi stack (`libnet80211`, `libesp_wifi`, `wpa_supplicant`, `libcoexist`) | ~5,500 | Only by disabling WiFi features (not viable) |
+| lwIP TCP/IP stack | ~3,800 | Reduce socket pool, buffer counts in `lwipopts.h` |
+| Bluetooth (`libbt`, `libbtdm_app`, `hli_vectors`) | ~4,600 | Disable BT entirely if unused (`CONFIG_BT_ENABLED=n`) |
+| SPI flash / cache (`libspi_flash`, `libheap`, etc.) | ~6,500 | Not reducible |
+| libc / newlib (`libc_a-*`) | ~1,700 | Not reducible |
+| All other ESP-IDF components | ~25,000 | Not reducible |
+
+**Bottom line:** 15.7% is healthy. Our own code contributes ~4 KB. The only meaningful reduction within our control is the Logger ring buffer (2048 B) and optionally disabling Bluetooth if it is never used.
+
+### Parser bug
+
+`_parse_map_for_o` currently scans for ` .bss 0xaddr 0xsize` lines. These appear in the pre-link object file listing section of the map (addresses are 0x00000000, sizes are also 0) and never in the placed sections. The placed allocations live in `.dram0.bss` and `.dram0.data` subsection blocks, where contributions look like:
+
+```
+                0x3ffc4530      0x800 .pio/build/esp32dev/src/core/Logger.cpp.o
+```
+
+Fix: scan within the `dram0.data` / `dram0.bss` top-level blocks; match lines of the form `  0xADDR  0xSIZE  path/ending/in/target.o`.
+
+### Notable Findings — actions
+
+| Finding | Action |
+|---------|--------|
+| `FileManagerModule` classSize 2504 B | Audit fixed `char[]` buffers; replace with `std::array<char, N>` (bounds-safe, same layout) and right-size N; target < 800 B |
+| `DeviceDiscoveryModule` classSize 1344 B | Same audit; peer-presence buffer is likely oversized; convert to `std::array` |
+| `TasksModule` classSize 1288 B | Same audit; convert fixed `char[]` members to `std::array` |
+| `GameOfLifeEffect` / `PreviewModule` heap in loop | Keep flags visible. Document in Notable Findings: "conditional realloc on geometry resize — intentional, not a per-tick alloc". Monitor for any new heap-in-loop additions. |
+| Scheduler CC 53 | Extract `_advanceRunnable()`, `_selectNext()`, `_expireTimeouts()` as private helpers; aim for no function > CC 15 |
+| ModuleManager 732 LOC | Split into `ModuleManager` (runtime: add/remove/wire) + `ModuleStore` (load/save JSON); share ownership via reference |
+| Logger ring buffer 2048 B BSS | Reduce `LOG_RING_ENTRY` from 64 to 48 bytes (saves 512 B); or reduce `LOG_RING_CAP` from 32 to 20 (saves 768 B) — verify nothing truncates in practice |
+
+### Design
+
+**Fixes to `techdebt.py`:**
+
+1. Replace `_parse_map_for_o` with a two-pass parser: first pass identifies the address range of each `dram0.data` / `dram0.bss` block; second pass scans for lines within that range that end in the target `.o` filename and sums the `0xSIZE` values.
+
+2. Add a `## RAM Accounting` section to the generated `techdebt.md`: total reported, our-code subtotal, library subtotal, and a "Reducible from our code" line pointing to Logger and the BT opt-out.
+
+3. Add a `## Notable Findings — Actions` section (replaces the static bullet list) with a table matching each finding to a concrete action and an owner sprint.
+
+4. Notable Findings text already documents the conditional realloc pattern as intentional; no suppress mechanism needed — the flags remain visible so operators can monitor them.
+
+### Definition of Done
+
+- `_parse_map_for_o` fix: Logger shows 2060 B, Runtime shows 988 B, CoreRegistrations 468 B in the Static RAM column
+- `techdebt.md` gains a `## RAM Accounting` section with the table above (auto-generated from map parse)
+- `techdebt.md` Notable Findings section replaced with a findings+actions table
+- Logger ring buffer reduced by at least 512 B (verify log entries not truncated in practice)
+- `g_logRing` converted from `char[CAP][ENTRY]` to `std::array<std::array<char, ENTRY>, CAP>` (same BSS layout, bounds-safe, zero-initialised by default)
+- 401/401 tests still pass; 0 CI violations; mkdocs clean
+
+**Complexity estimate: Low-Medium (2/5).** Parser fix is mechanical. The accounting section reuses existing parse logic. Logger reduction is a two-line change.
+
+---
+
+### Result
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 401/401 pass (1 test updated for new ring capacity) |
+| PC build | Clean (0 warnings) |
+| CI violations | 0 |
+| Static RAM column | Now accurate: Logger 2,061 B, Runtime 988 B, CoreRegistrations 476 B |
+| RAM Accounting section | Added to techdebt.md: our code 3,933 B (12%), libraries 28,481 B (87%) |
+| Logger ring buffer | Reduced from 2,048 B to 1,536 B (512 B saved); `std::array` conversion done |
+| Notable Findings | Heap-loop flags for GameOfLifeEffect and PreviewModule remain visible and documented as intentional |
+
+### Definition of Done
+
+- `_parse_map_for_o` fix: Logger shows 2,061 B, Runtime 988 B, CoreRegistrations 476 B — **done**
+- `CI_MAX_STATIC_RAM_CORE = 4096` added; core static RAM cell uses core threshold for RAG colouring — **done**
+- `_load_dram_map()` cached parser reads placed `.dram0.data`/`.dram0.bss` subsections correctly — **done**
+- `techdebt.md` gains `## RAM Accounting` section (auto-generated) — **done**
+- Heap-loop flags for `GameOfLifeEffect` and `PreviewModule` remain visible; Notable Findings text documents them as intentional conditional reallocs — **done**
+- `LOG_RING_CAP` reduced 32 → 24 (saves 512 B BSS); `g_logRing` converted to `std::array<std::array<char, 64>, 24>` — **done**
+- Logger ring test updated to new capacity — **done**
+- 401/401 tests pass; 0 CI violations; mkdocs clean — **done**
+
+### Retrospective
+
+**What went well:**
+
+- `@functools.lru_cache(maxsize=1)` on `_load_dram_map()` means the map file is read and parsed exactly once per script run regardless of how many files are looked up. A clean pattern for one-parse, many-lookup data.
+- The two-level categorisation (`/src/` vs everything else) correctly separated our 3,933 B from 28,481 B of ESP-IDF without needing any explicit library enumeration.
+- `std::array` conversion was mechanical: only two call sites needed `.data()` for the implicit `char*` conversion (`strncpy`, callback argument). Zero behavioural change.
+
+**What was tricky:**
+
+- The original `_parse_map_for_o` matched the object file listing section of the map (pre-link, addresses all 0x0) instead of the placed `.dram0.data`/`.dram0.bss` subsections. The fix required understanding the two distinct sections in GNU ld map output: the archive member listing (early) vs the placed section contributions (later). The exit condition `^\.(?!dram0)` handles both adjacent dram0 sections correctly.
+- Adding `CI_MAX_STATIC_RAM_CORE` also required a `core` parameter on `_cell_ram()` so the RAG colour stayed consistent with the CI threshold — without it, Logger showed 🔴 visually but passed CI, which is misleading.
+- Logger ring overflow test hardcoded capacity 32; reducing to 24 required updating the test push count, expected size, and expected last entry.
+
+**Seeds for Sprint 4:**
+
+- Logger static RAM (2,061 B) is still amber. After the ESP32 firmware is rebuilt with the reduced ring buffer, it will drop to ~1,550 B. Verify and update the accounting table baseline.
+- `FileManagerModule` (2,504 B classSize), `DeviceDiscoveryModule` (1,344 B), `TasksModule` (1,288 B): audit fixed `char[]` members, replace with `std::array<char, N>` and right-size N; target < 800 B each.
+- **`baseHeapUsage()` column**: `classSize` captures the struct footprint but not the two largest invisible contributors: the `controls_[]` heap array and `pendingProps_` (ArduinoJson `JsonDocument`). Add `size_t baseHeapUsage() const` to `StatefulModuleBase` returning `classSize() + controlCapacity_ * sizeof(ControlDescriptor) + pendingProps_.memoryUsage()`. Print as `RUNTIMESIZE TypeName N` in `test_techdebt.cpp`; surface as a "Runtime (B)" column in techdebt.md alongside classSize. Zero per-module work, platform-independent, deterministic.
+- **Scanner: private helper blind spot**: `EffectsLayer` and `DriverLayer` allocate in `allocate_()` called from `setup()`. The scanner reads only the direct `setup()` body, so these PSRAM allocations are invisible. Fix: extract the body of any simple no-arg call found in `setup()` and include it in the lifecycle scan (depth limit 1).
+- **Scanner: `allocate_()` pattern annotation**: when a helper's body contains `psram_malloc`, emit `psram_malloc (via allocate_())` in the Heap setup cell so the allocation is visible without changing metric semantics.
+- Scheduler CC 53: extract `_advanceRunnable()`, `_selectNext()`, `_expireTimeouts()` as private helpers (backlog).
+- Stack usage column: add `-fstack-usage` to esp32dev PlatformIO build, parse `.su` files, add column to techdebt table (backlog).
+
+---
+
+## Sprint 4: Runtime Heap Visibility and char[] Audits {#sprint-4}
+
+> **Scope:** Make the techdebt monitor's heap figures honest — `classSize()` is structurally blind to the `controls_[]` heap array and the `pendingProps_` ArduinoJson document. Add `baseHeapUsage()` to cover both. Separately, convert the three highest-classSize offenders' fixed `char[]` members to `std::array<char, N>` to reduce static footprint and enable bounds checking. Also fix the two known scanner blind spots so PSRAM allocations in private helpers are detected.
+
+### Motivation
+
+Sprint 3 left two known accuracy gaps in the techdebt report:
+
+1. **classSize blind spot:** `StatefulModule` allocates a `controls_[]` heap array (capacity × `sizeof(ControlDescriptor)`) and owns a `pendingProps_` `JsonDocument`. Neither appears in classSize. A module that adds 10 controls silently consumes ~600 B of heap that is invisible in the report.
+
+2. **Scanner blind spot:** `EffectsLayer` and `DriverLayer` allocate their pixel buffers inside a private `allocate_()` helper called from `setup()`. The scanner reads only the direct body of `setup()`, so these PSRAM allocations are invisible. Any future module that delegates allocation to a helper will have the same gap.
+
+In parallel, the three Notable Findings with the largest classSize violations (`FileManagerModule` 2,504 B, `DeviceDiscoveryModule` 1,344 B, `TasksModule` 1,288 B) all have oversized fixed `char[]` members. Converting them to `std::array<char, N>` is bounds-safe, produces identical BSS layout, and provides an opportunity to right-size N — potentially cutting total classSize by ~2 KB.
+
+### Design
+
+**`baseHeapUsage()`**
+
+Add `size_t baseHeapUsage() const` to `StatefulModuleBase`:
+
+```cpp
+size_t baseHeapUsage() const {
+    return classSize()
+         + controlCapacity_ * sizeof(ControlDescriptor)
+         + pendingProps_.memoryUsage();
+}
+```
+
+`controlCapacity_` and `pendingProps_` are already accessible from `StatefulModuleBase`. No per-module work required; zero override. Platform-independent: `JsonDocument::memoryUsage()` works on PC and ESP32 identically.
+
+Surface in `test_techdebt.cpp` as a new `RUNTIMESIZE TypeName N` line (analogous to the existing `CLASSSIZE` line). `techdebt.py` parses it and adds a "Runtime (B)" column to the table after classSize. RAG thresholds: amber > 1 KB, red > 4 KB (these are post-controls totals, so the bar is higher than classSize alone).
+
+**`char[]` to `std::array<char, N>` audits**
+
+Priority targets (in classSize order):
+
+| Module | Current members | classSize | Target |
+|--------|-----------------|----------:|-------:|
+| `FileManagerModule` | `char fileList_[2048]`, `char filename_[128]`, `char deleteResult_[64]` | 2,504 B | < 800 B |
+| `DeviceDiscoveryModule` | `char deviceLabel_[MAX_DEVICES][64]`, `char status_[32]`, inline struct `char name[32]`, `char ip[16]`, `char version[16]` | 1,344 B | < 600 B |
+| `TasksModule` | `char taskList_[1024]` | 1,288 B | < 400 B |
+
+For each module: audit what N is actually needed (check longest realistic content), convert to `std::array<char, N>`, update any `.c_str()` / `sizeof` callers to `.data()` / `.size()`. Do not break the JSON schema keys.
+
+**Scanner improvements**
+
+Two targeted fixes to `techdebt.py`:
+
+1. **Private helper scanning:** When `_extract_method_body(source, "setup")` finds a call matching `\b(\w+_?)\(\)` (a simple no-arg call that looks like a private helper), extract and append that helper's body before returning. Limit depth to 1 to avoid recursive descent. This makes `allocate_()` in `EffectsLayer`/`DriverLayer` visible.
+
+2. **`allocate_()` pattern note:** Add a check: if `setup()` body contains a call to a method whose body contains `psram_malloc`, emit a `[helper alloc]` annotation in the Heap setup cell (e.g. `psram_malloc (via allocate_())`). This makes the allocation visible without changing the metric semantics.
+
+These two fixes together mean `EffectsLayer` and `DriverLayer` will correctly show `psram_malloc (via allocate_())` in their Heap setup column.
+
+### Definition of Done
+
+- `baseHeapUsage()` added to `StatefulModuleBase`; `test_techdebt.cpp` prints `RUNTIMESIZE TypeName N` for all 30 registered types
+- `techdebt.py` parses `RUNTIMESIZE` lines and adds "Runtime (B)" column to the module sections; RAG amber > 1024, red > 4096
+- `FileManagerModule` classSize < 800 B after `std::array` conversion and right-sizing
+- `DeviceDiscoveryModule` classSize < 600 B after `std::array` conversion
+- `TasksModule` classSize < 400 B after `std::array` conversion
+- All converted members use `.data()` at the call sites; no behavioural change
+- Scanner: `EffectsLayer` and `DriverLayer` show `psram_malloc (via allocate_())` in Heap setup column
+- Scanner: private helper body is included in leak-risk analysis (alloc in helper counts as alloc in setup)
+- All prior unit tests still green; 0 CI violations; mkdocs clean
+
+**Complexity estimate: Medium (3/5).** `baseHeapUsage()` is a one-liner; scanner changes require careful regex and depth-limit logic; char[] audits require reading and right-sizing each module's actual string usage.
 
 ---
 

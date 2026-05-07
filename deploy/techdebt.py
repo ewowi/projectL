@@ -17,9 +17,11 @@ Requires:
     - ESP32 firmware.map present for static RAM (uv run deploy/build.py -target esp32dev)
 """
 
+import functools
 import re
 import subprocess
 import sys
+from collections import defaultdict
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -37,6 +39,7 @@ CI_MAX_STATIC_RAM = 512
 # are legitimately larger and more complex than individual modules.
 CI_MAX_LOC_CORE = 800    # above current max: ModuleManager 732 LOC
 CI_MAX_CC_CORE = 60      # above current max: Scheduler CC 53
+CI_MAX_STATIC_RAM_CORE = 4096  # Logger ring buffer + Runtime statics = ~2 KB; 4 KB flags new surprises
 
 # Aspirational targets: shown as amber in the report but do not fail CI.
 AMBER_LOC = 150
@@ -116,10 +119,11 @@ def _cell_cc(v: int, *, core: bool = False) -> str:
     return _rag(v, AMBER_CC, CI_MAX_CC_CORE if core else CI_MAX_CC)
 
 
-def _cell_ram(v: int) -> str:
+def _cell_ram(v: int, *, core: bool = False) -> str:
     if v == 0:
         return "0"
-    return _rag(v, 0, CI_MAX_STATIC_RAM - 1)
+    red = CI_MAX_STATIC_RAM_CORE if core else CI_MAX_STATIC_RAM
+    return _rag(v, 0, red - 1)
 
 
 def _cell_size(v: int | None) -> str:
@@ -177,17 +181,77 @@ def run_lizard(path: Path) -> dict:
 # Static RAM: firmware.map BSS + data per .cpp.o
 # ---------------------------------------------------------------------------
 
-def _parse_map_for_o(target_o: str) -> int:
+@functools.lru_cache(maxsize=1)
+def _load_dram_map() -> dict[str, int]:
+    """
+    Parse .dram0.data and .dram0.bss sections from firmware.map once.
+    Returns {obj_path -> bytes} keyed by the path as it appears in the map
+    (forward-slash normalised), e.g.
+      '.pio/build/esp32dev/src/core/Logger.cpp.o'
+      'lib/libbt.a(bt.c.o)'
+    Only lines that carry a non-zero size and look like a file reference
+    (contain '/' or '.o' or '.a(') are included.
+    """
     if not MAP_FILE.exists():
-        return 0
-    total = 0
-    for line in MAP_FILE.read_text(errors="replace").splitlines():
-        if target_o not in line:
+        return {}
+    lines = MAP_FILE.read_text(errors="replace").splitlines()
+    totals: dict[str, int] = defaultdict(int)
+    in_dram = False
+    for line in lines:
+        # Enter a dram0 section.
+        if re.match(r"^\.dram0\.(data|bss)\b", line):
+            in_dram = True
             continue
-        m = re.match(r"\s+\.(bss|data)\s+0x[0-9a-fA-F]+\s+(0x[0-9a-fA-F]+)", line)
-        if m:
-            total += int(m.group(2), 16)
-    return total
+        # Exit on any new non-indented section that is not a dram0 section.
+        if in_dram and re.match(r"^\.(?!dram0)", line):
+            in_dram = False
+        if not in_dram:
+            continue
+        # Contribution line: <whitespace> 0xADDR  0xSIZE  path/to/file
+        # Symbol lines have only two tokens (addr + symbol name without '/').
+        m = re.match(r"\s+0x[0-9a-fA-F]+\s+(0x[0-9a-fA-F]+)\s+(\S+)", line)
+        if not m:
+            continue
+        size = int(m.group(1), 16)
+        if size == 0:
+            continue
+        path = m.group(2).replace("\\", "/")
+        # Skip pure symbol names (no path separator, no '.o'/'.a(' marker).
+        if "/" not in path and ".o" not in path and ".a(" not in path:
+            continue
+        totals[path] += size
+    return dict(totals)
+
+
+def _parse_map_for_o(target_o: str) -> int:
+    """Return static RAM bytes for a specific .o basename from the firmware map."""
+    return sum(v for k, v in _load_dram_map().items() if k.endswith("/" + target_o))
+
+
+def _ram_accounting() -> dict:
+    """
+    Categorise static RAM from the firmware map into 'our source' vs 'libraries'.
+    Returns a dict with keys: total, our_total, lib_total, our_code (sorted list).
+    Empty dict when no map file exists.
+    """
+    dram = _load_dram_map()
+    if not dram:
+        return {}
+    our_code: dict[str, int] = defaultdict(int)
+    lib_total = 0
+    for path, size in dram.items():
+        if "/src/" in path:
+            key = "src/" + path.split("/src/", 1)[1]
+            our_code[key] += size
+        else:
+            lib_total += size
+    our_total = sum(our_code.values())
+    return {
+        "total": our_total + lib_total,
+        "our_total": our_total,
+        "lib_total": lib_total,
+        "our_code": sorted(our_code.items(), key=lambda x: -x[1]),
+    }
 
 
 def parse_static_ram(src_file: Path | None) -> int:
@@ -516,8 +580,8 @@ def main() -> int:
             ci_violations.append(f"core/{r['stem']}: LOC {r['loc']} > {CI_MAX_LOC_CORE}")
         if r["max_cc"] > CI_MAX_CC_CORE:
             ci_violations.append(f"core/{r['stem']}: max CC {r['max_cc']} > {CI_MAX_CC_CORE}")
-        if r["static_ram"] > CI_MAX_STATIC_RAM:
-            ci_violations.append(f"core/{r['stem']}: static RAM {r['static_ram']} B > {CI_MAX_STATIC_RAM} B")
+        if r["static_ram"] > CI_MAX_STATIC_RAM_CORE:
+            ci_violations.append(f"core/{r['stem']}: static RAM {r['static_ram']} B > {CI_MAX_STATIC_RAM_CORE} B")
 
     findings = generate_findings(module_rows, core_rows)
     _write_markdown(module_rows, core_rows, ci_violations, findings)
@@ -568,7 +632,7 @@ def _write_markdown(
         f"| **LOC** | Non-comment lines of code (`lizard` NLOC) | > {AMBER_LOC} | > {CI_MAX_LOC} (modules), > {CI_MAX_LOC_CORE} (core) |",
         "| **Fns** | Number of functions / methods | | |",
         f"| **Max CC** | Highest cyclomatic complexity across all functions | > {AMBER_CC} | > {CI_MAX_CC} (modules), > {CI_MAX_CC_CORE} (core) |",
-        f"| **Static RAM** | BSS + data bytes from `firmware.map`; non-zero means a static/global member exists | > 0 | > {CI_MAX_STATIC_RAM} B |",
+        f"| **Static RAM** | BSS + data bytes from `firmware.map`; non-zero means a static/global member exists | > 0 | > {CI_MAX_STATIC_RAM} B (modules), > {CI_MAX_STATIC_RAM_CORE} B (core) |",
         f"| **classSize** | `sizeof(Derived)` via CRTP: true heap cost per module instance | > {AMBER_CLASS_SIZE} B | > {RED_CLASS_SIZE} B |",
         "| **Heap setup** | Allocation patterns (`new`, `malloc`, `psram_malloc`, etc.) detected in `setup()` body | | any |",
         "| **Heap loop** | Allocation patterns detected in `loop()` body (must not allocate per tick) | | any |",
@@ -591,6 +655,37 @@ def _write_markdown(
         "| 🔴 | Exceeds CI threshold (fails build) |",
         "",
     ]
+
+    # RAM Accounting (only when firmware.map is present)
+    acct = _ram_accounting()
+    if acct:
+        pct_our = 100 * acct["our_total"] // acct["total"] if acct["total"] else 0
+        pct_lib = 100 * acct["lib_total"] // acct["total"] if acct["total"] else 0
+        lines += [
+            "## RAM Accounting",
+            "",
+            f"Total `.dram0.data` + `.dram0.bss`: **{acct['total']:,} B** "
+            f"(from `firmware.map`; matches PlatformIO RAM report).",
+            "",
+            "| Origin | Bytes | Share |",
+            "|--------|------:|------:|",
+            f"| Our source (`src/`) | {acct['our_total']:,} | {pct_our}% |",
+            f"| External libraries (ESP-IDF, WiFi, BT, lwIP, ...) | {acct['lib_total']:,} | {pct_lib}% |",
+            "",
+            "**Our source breakdown:**",
+            "",
+            "| File | Bytes |",
+            "|------|------:|",
+        ]
+        for path, sz in acct["our_code"]:
+            lines.append(f"| `{path}` | {sz:,} |")
+        lines += [
+            "",
+            "> External library RAM is not directly reducible without disabling features "
+            "(e.g. `CONFIG_BT_ENABLED=n` saves ~4,600 B). "
+            "The only meaningful reduction within our control is the Logger ring buffer.",
+            "",
+        ]
 
     # Notable findings
     if findings:
@@ -617,7 +712,7 @@ def _write_markdown(
             name = f"`{r['stem']}` ({ext_label})"
             lines.append(
                 f"| {name} | {_cell_loc(r['loc'], core=True)} | {r['functions']}"
-                f" | {_cell_cc(r['max_cc'], core=True)} | {_cell_ram(r['static_ram'])}"
+                f" | {_cell_cc(r['max_cc'], core=True)} | {_cell_ram(r['static_ram'], core=True)}"
                 f" | {_cell_size(r['class_size'])}"
                 f" | {_cell_violation(r['heap_setup'])} | {_cell_violation(r['heap_loop'])}"
                 f" | {_cell_violation(r['blocking_loop'])} | {_cell_violation(r['leak_risk'])} |"

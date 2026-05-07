@@ -1,8 +1,8 @@
 # Live Test Results
 
-**15 tests | 15 passed | 0 failed** — *2026-05-06 23:05*
+**15 tests | 15 passed | 0 failed**, *2026-05-07 11:35*
 
-Platform: PC (PC) (http://localhost:80) — version 1.7.0
+Platform: PC (PC) (http://localhost:80), version 1.7.0
 
 ## Summary
 
@@ -32,23 +32,23 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 127649 | 32626 |
-| base-pipeline-32x32 | resize-32h | 123411 | 32610 |
-| base-pipeline-64x64 | add-ripples | 139938 | 32626 |
-| base-pipeline-64x64 | resize-32h | 126374 | 32610 |
-| base-pipeline-64x64 | resize-64h | 40448 | 32534 |
-| base-pipeline-speed | add-ripples | 146242 | 32624 |
-| base-pipeline-speed | speed-slow | 141423 | 32624 |
-| base-pipeline-speed | speed-default | 138870 | 32624 |
-| base-pipeline-speed | speed-fast | 140017 | 32624 |
-| base-pipeline | add-status | 1555210 | 32636 |
-| base-pipeline | add-driver | 642261 | 32632 |
-| base-pipeline | add-ripples | 139295 | 32624 |
-| base-pipeline | set-speed | 140076 | 32624 |
-| four-layers | add-ripples | 140627 | 32624 |
-| four-layers | add-lines | 130242 | 32616 |
-| four-layers | add-gameoflife | 97437 | 32608 |
-| four-layers | add-noise | 81103 | 32600 |
-| two-layers | add-ripples | 138198 | 32624 |
-| two-layers | add-lines | 126839 | 32616 |
-| xmas-tree-3d | add-ripples | 116673 | 32612 |
+| base-pipeline-32x32 | add-ripples | 144571 | 28539 |
+| base-pipeline-32x32 | resize-32h | 112816 | 28522 |
+| base-pipeline-64x64 | add-ripples | 146649 | 28538 |
+| base-pipeline-64x64 | resize-32h | 141163 | 28522 |
+| base-pipeline-64x64 | resize-64h | 47806 | 28438 |
+| base-pipeline-speed | add-ripples | 144342 | 28528 |
+| base-pipeline-speed | speed-slow | 141563 | 28528 |
+| base-pipeline-speed | speed-default | 143308 | 28528 |
+| base-pipeline-speed | speed-fast | 144155 | 28528 |
+| base-pipeline | add-status | 1574803 | 36732 |
+| base-pipeline | add-driver | 639795 | 36728 |
+| base-pipeline | add-ripples | 143968 | 36720 |
+| base-pipeline | set-speed | 130856 | 36720 |
+| four-layers | add-ripples | 142491 | 36720 |
+| four-layers | add-lines | 130976 | 36712 |
+| four-layers | add-gameoflife | 101750 | 36704 |
+| four-layers | add-noise | 85048 | 36696 |
+| two-layers | add-ripples | 134192 | 36720 |
+| two-layers | add-lines | 130565 | 36712 |
+| xmas-tree-3d | add-ripples | 120077 | 36708 |
