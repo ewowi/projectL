@@ -269,27 +269,67 @@
          <lastmod>2026-05-07</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/status/live-results-esp32dev/</loc>
+         <loc>https://ewowi.github.io/projectMM/status/build-esp32-esp32dev/</loc>
          <lastmod>2026-05-07</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/status/live-results-esp32s3_n16r8/</loc>
+         <loc>https://ewowi.github.io/projectMM/status/build-esp32-esp32s3_n16r8/</loc>
          <lastmod>2026-05-07</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/status/live-results-pc-macos/</loc>
+         <loc>https://ewowi.github.io/projectMM/status/build-pc-macos/</loc>
          <lastmod>2026-05-07</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/status/live-results-pc-windows/</loc>
+         <loc>https://ewowi.github.io/projectMM/status/build-pc-windows/</loc>
          <lastmod>2026-05-07</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/status/live-results/</loc>
+         <loc>https://ewowi.github.io/projectMM/status/codeanalysis/</loc>
          <lastmod>2026-05-07</lastmod>
     </url>
     <url>
-         <loc>https://ewowi.github.io/projectMM/status/techdebt/</loc>
+         <loc>https://ewowi.github.io/projectMM/status/flash-esp32dev-MM-C1BC/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/flash-esp32s3_n16r8-MM-3C24/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/flash-esp32s3_n16r8-MM-70BC/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/live-esp32dev/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/live-esp32s3_n16r8/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/live-pc-macos/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/live-pc-windows/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/run-esp32dev-MM-C1BC/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/run-esp32s3_n16r8-MM-3C24/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/run-esp32s3_n16r8-MM-70BC/</loc>
+         <lastmod>2026-05-07</lastmod>
+    </url>
+    <url>
+         <loc>https://ewowi.github.io/projectMM/status/run-pc-macos/</loc>
          <lastmod>2026-05-07</lastmod>
     </url>
     <url>
