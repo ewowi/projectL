@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/status/test-results/">
       
       
-        <link rel="prev" href="../">
+        <link rel="prev" href="../techdebt/">
       
       
         <link rel="next" href="../live-results/">
@@ -2164,6 +2164,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../techdebt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical Debt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2506,6 +2534,17 @@
     <span class="md-ellipsis">
       
         System Utility Modules
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#technical-debt-classsize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technical Debt (classSize)
       
     </span>
   </a>
@@ -4109,6 +4148,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#technical-debt-classsize" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Technical Debt (classSize)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#websocket" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4151,7 +4201,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>399 total | 399 passed | 0 failed</strong> — <em>2026-05-06 23:53</em></p>
+<p><strong>401 total | 401 passed | 0 failed</strong> — <em>2026-05-07 10:32</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4169,7 +4219,7 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>41</td>
+<td>43</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
@@ -4670,6 +4720,12 @@
 <li>✅ <code>behavioral</code> FileManagerModule - delete nonexistent file sets not-found result</li>
 <li>✅ <code>behavioral</code> FileManagerModule - delete existing file succeeds</li>
 </ul>
+<h2 id="technical-debt-classsize">Technical Debt (classSize)<a class="headerlink" href="#technical-debt-classsize" title="Permanent link">&para;</a></h2>
+<p>✅ <strong>2/2 passed</strong> — <code>test_techdebt.cpp</code></p>
+<ul>
+<li>✅ <code>format</code> techdebt - classSize per registered type</li>
+<li>✅ <code>format</code> techdebt - classSize for core infrastructure classes</li>
+</ul>
 <h2 id="websocket">WebSocket<a class="headerlink" href="#websocket" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>17/17 passed</strong> — <code>test_websocket.cpp</code></p>
 <ul>
@@ -4708,102 +4764,102 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>234,813</td>
+<td>242,169</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>183,227</td>
+<td>186,803</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>add-ripples</td>
-<td>243,047</td>
+<td>238,434</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-32h</td>
-<td>196,866</td>
+<td>177,249</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-64h</td>
-<td>56,145</td>
+<td>55,571</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>240,719</td>
+<td>236,471</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>239,857</td>
+<td>243,341</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>244,823</td>
+<td>235,916</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>237,870</td>
+<td>244,823</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>5,432,432</td>
+<td>6,090,909</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>971,014</td>
+<td>926,267</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>245,421</td>
+<td>247,842</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>239,001</td>
+<td>247,842</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-ripples</td>
-<td>243,636</td>
+<td>227,633</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-lines</td>
-<td>195,716</td>
+<td>197,835</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-gameoflife</td>
-<td>158,768</td>
+<td>150,112</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-noise</td>
-<td>132,411</td>
+<td>137,201</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>233,449</td>
+<td>246,929</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>205,312</td>
+<td>203,647</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>168,624</td>
+<td>167,920</td>
 </tr>
 </tbody>
 </table>

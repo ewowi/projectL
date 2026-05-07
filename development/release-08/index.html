@@ -2162,6 +2162,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../status/techdebt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical Debt
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../status/test-results/" class="md-nav__link">
         
   
@@ -3266,6 +3294,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2: Technical-Debt Monitor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2: Technical-Debt Monitor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#motivation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#design_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-8-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3795,6 +3895,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 2: Technical-Debt Monitor
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 2: Technical-Debt Monitor">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#motivation_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#design_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-8-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3894,6 +4066,10 @@
 <tr>
 <td><a href="#sprint-1">Sprint 1</a></td>
 <td>Dynamic controls: <code>clearControls()</code>, <code>rebuildControls()</code> virtual, early WS schema flush</td>
+</tr>
+<tr>
+<td><a href="#sprint-2">Sprint 2</a></td>
+<td>Technical-debt monitor: per-module metrics (LOC, function count, complexity, static RAM, heap/blocking violations) as a CI script</td>
 </tr>
 </tbody>
 </table>
@@ -4025,6 +4201,175 @@
 <li>The <code>clearControls()</code> / <code>rebuildControls()</code> pattern is now proven. Other modules with mode-dependent parameters (e.g. layout type selectors) can adopt it when operators report UI clutter.</li>
 <li><code>hasSchemaDirty()</code> scans all modules every tick — acceptable at current module counts but could be replaced with a push-down flag in <code>ModuleManager</code> if profiling shows it in the hot path.</li>
 <li>The <code>heap_caps_malloc</code> / <code>heap_caps_free</code> pattern for FreeRTOS-safe heap allocation is now established. Any future <code>driverTask</code> or <code>effectsTask</code> code that serialises JSON should follow this pattern rather than using <code>std::string</code>.</li>
+</ul>
+<hr />
+<h2 id="sprint-2">Sprint 2: Technical-Debt Monitor<a class="headerlink" href="#sprint-2" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Scope:</strong> Add a <code>deploy/techdebt.py</code> script that collects per-module static metrics and emits a <code>docs/status/techdebt.md</code> table. The script runs in CI (PC-only, no hardware required) and produces a baseline that future sprints can regress against.</p>
+</blockquote>
+<h3 id="motivation_1">Motivation<a class="headerlink" href="#motivation_1" title="Permanent link">&para;</a></h3>
+<p>The codebase grows by adding modules. Without a lightweight monitor, coupling, complexity, and static-RAM creep go unnoticed until they cause a production crash or a difficult refactor. A per-module table makes deterioration visible before it becomes a problem.</p>
+<h3 id="design_1">Design<a class="headerlink" href="#design_1" title="Permanent link">&para;</a></h3>
+<p><strong>Metrics collected per module (<code>.h</code> + companion <code>.cpp</code> if present):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Source</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lines of code (NLOC)</td>
+<td><code>lizard</code> Python API</td>
+<td>Size proxy; outliers need splitting</td>
+</tr>
+<tr>
+<td>Function count</td>
+<td><code>lizard</code> Python API</td>
+<td>Too many functions signals God-class</td>
+</tr>
+<tr>
+<td>Max cyclomatic complexity</td>
+<td><code>lizard</code> Python API</td>
+<td>High complexity predicts bug density</td>
+</tr>
+<tr>
+<td>Static RAM (BSS + data bytes)</td>
+<td><code>firmware.map</code> from ESP32 build</td>
+<td>Direct measure; non-zero only when module has static members</td>
+</tr>
+<tr>
+<td>Heap allocation sites in <code>setup()</code></td>
+<td>Python grep scan</td>
+<td>Expected; informational; checked against teardown</td>
+</tr>
+<tr>
+<td>Heap allocation sites in <code>loop()</code></td>
+<td>Python grep scan</td>
+<td>Policy violation: allocations belong in <code>setup()</code></td>
+</tr>
+<tr>
+<td>Blocking calls in <code>loop()</code></td>
+<td>Python grep scan</td>
+<td><code>delay()</code>, <code>vTaskDelay()</code>, info-level <code>LOG_*</code></td>
+</tr>
+<tr>
+<td>Leak risk</td>
+<td>Python brace-scan</td>
+<td>Alloc in <code>setup()</code> with no matching free in <code>teardown()</code></td>
+</tr>
+<tr>
+<td><code>classSize()</code> (instance bytes)</td>
+<td>TypeRegistry test binary</td>
+<td>True heap cost per module instance</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tools:</strong></p>
+<ul>
+<li><code>lizard</code> (added to <code>pyproject.toml</code> dev dependencies): LOC, function count, cyclomatic complexity; pure Python, cross-platform; used via <code>lizard.analyze_file()</code> Python API (not CLI) to avoid version-dependent flag issues.</li>
+<li><code>firmware.map</code> from <code>.pio/build/esp32dev/</code>: parsed for BSS+data contributions per <code>.cpp.o</code> file; all current modules are header-only so static RAM is 0, but the check will catch future violations.</li>
+<li><code>tests/test_techdebt.cpp</code>: a doctest test case that iterates <code>TypeRegistry</code>, instantiates each registered type, and prints <code>CLASSSIZE TypeName N</code> to stdout. <code>techdebt.py</code> runs the test binary with <code>-tc=techdebt*</code> and parses the output. This gives true <code>sizeof(Derived)</code> via the CRTP <code>classSize()</code> method without requiring a C++ toolchain at script runtime.</li>
+<li>Python scan: <code>_extract_method_body(source, method)</code> extracts each lifecycle body via brace-counting. <code>scan_lifecycle()</code> checks all three bodies: alloc patterns (<code>new</code>, <code>malloc</code>, <code>psram_malloc</code>, <code>heap_caps_malloc</code>) in <code>setup()</code> and <code>loop()</code>; blocking patterns (<code>delay</code>, <code>vTaskDelay</code>, <code>LOG_INFO</code>, <code>LOG_DEBUG</code>) in <code>loop()</code>; free patterns (<code>delete</code>, <code>free</code>, <code>psram_free</code>) in <code>teardown()</code>. Leak risk is derived: any alloc keyword in <code>setup()</code> whose paired free keyword is absent from <code>teardown()</code>.</li>
+</ul>
+<p><strong>Output: <code>docs/status/techdebt.md</code></strong></p>
+<p>Core Infrastructure section (on top) + one section per module category. Columns: Name, LOC, Fns, Max CC, Static RAM (B), classSize (B), Heap setup, Heap loop, Blocking, Leak?. RAG (green/amber/red) indicators on all numeric columns.</p>
+<p>Thresholds (configurable at top of script):</p>
+<div class="highlight"><pre><span></span><code>MAX_LOC        = 400   # warn if a single module exceeds this
+MAX_CC         = 25    # CI threshold; aspirational target is 10 (existing renderers reach 22)
+MAX_STATIC_RAM = 512   # warn if BSS+data exceeds this (bytes)
+</code></pre></div>
+<p>Violations are emitted as <code>&gt; **WARNING**</code> lines in the markdown and exit 1 so CI fails.</p>
+<p><strong>CI integration:</strong></p>
+<p>Added as a step in <code>.github/workflows/ci.yml</code> after <code>all_pc.py</code> (so the test binary exists). <code>uv sync --extra dev</code> runs first to install lizard. No hardware required.</p>
+<p><strong>Stack usage (deferred):</strong> <code>-fstack-usage</code> output requires a dedicated compile pass and <code>.su</code> file parsing. Deferred to Sprint 3 once the baseline table is in place and per-module stack hot-spots are known.</p>
+<h3 id="definition-of-done_1">Definition of Done<a class="headerlink" href="#definition-of-done_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>lizard&gt;=1.17</code> added to <code>pyproject.toml</code> <code>[project.optional-dependencies] dev</code></li>
+<li><code>tests/test_techdebt.cpp</code> prints <code>CLASSSIZE TypeName N</code> and <code>CATEGORY TypeName cat</code> for all 30 registered types, plus <code>CORESIZE ClassName N</code> for 12 core infrastructure classes; included in <code>tests/CMakeLists.txt</code></li>
+<li><code>deploy/techdebt.py</code> collects all metrics and writes <code>docs/status/techdebt.md</code>; <code>lizard.analyze_file()</code> Python API used</li>
+<li>Table has unified 10-column schema (Name, LOC, Fns, Max CC, Static RAM, classSize, Heap setup, Heap loop, Blocking, Leak?) with RAG indicators; Core Infrastructure section first, then one section per module category</li>
+<li><code>scan_lifecycle()</code> scans all three lifecycle bodies; <code>leak_risk</code> flags allocs in <code>setup()</code> not freed in <code>teardown()</code></li>
+<li>Threshold violations cause the script to exit 1 (CI-friendly)</li>
+<li><code>.github/workflows/ci.yml</code> installs dev deps and runs <code>techdebt.py</code> after the PC build step</li>
+<li><code>docs/status/techdebt.md</code> committed as a baseline; no module exceeds any CI threshold</li>
+<li><code>mkdocs.yml</code> updated so the techdebt page appears in the Status section</li>
+<li><code>deploy/unittest.py</code> <code>FILE_TITLES</code> updated to include <code>test_techdebt.cpp</code></li>
+</ul>
+<p><strong>Complexity estimate: Low (1/5).</strong> lizard does the heavy lifting; the Python script is mostly file parsing and markdown formatting.</p>
+<hr />
+<h3 id="result_1">Result<a class="headerlink" href="#result_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests</td>
+<td>401/401 pass (2 new test cases added)</td>
+</tr>
+<tr>
+<td>PC build</td>
+<td>Clean (0 warnings)</td>
+</tr>
+<tr>
+<td>Modules in report</td>
+<td>30 registered types + 19 core infrastructure files</td>
+</tr>
+<tr>
+<td>Threshold violations</td>
+<td>0 (baseline clean)</td>
+</tr>
+<tr>
+<td>Heap-in-loop flagged</td>
+<td>2 (GameOfLifeEffect and PreviewModule: conditional <code>psram_malloc</code> on geometry resize, intentional)</td>
+</tr>
+<tr>
+<td>Heap-in-setup flagged</td>
+<td>2 (GameOfLifeEffect: <code>psram_malloc</code>; ArtNetOutModule: <code>malloc</code>; both freed in teardown, Leak? empty)</td>
+</tr>
+<tr>
+<td>Highest Max CC</td>
+<td>22 (GameOfLifeEffect::loop)</td>
+</tr>
+<tr>
+<td>Largest classSize</td>
+<td>FileManagerModule: 2504 B</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="../../status/techdebt/">docs/status/techdebt.md</a> for the full baseline table.</p>
+<hr />
+<h3 id="retrospective_1">Retrospective<a class="headerlink" href="#retrospective_1" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The <code>lizard</code> Python API (<code>lizard.analyze_file()</code>) was far cleaner than spawning the CLI: version-stable, no flag compatibility issues, returns typed objects directly. Using <code>result.nloc</code> and <code>result.function_list</code> was straightforward.</li>
+<li>TypeRegistry + a simple <code>TEST_CASE</code> that prints <code>CLASSSIZE TypeName N</code> gave classSize for all 30 modules in one build step, with no C++ toolchain dependency at script runtime. The CRTP <code>classSize()</code> method meant zero per-module work.</li>
+<li>A second <code>TEST_CASE</code> with direct <code>sizeof()</code> calls using a <code>CORESIZE ClassName N</code> format gave classSize for 12 core infrastructure classes (not in TypeRegistry) with no new C++ code beyond a macro one-liner.</li>
+<li><code>_extract_method_body(source, method)</code> is a clean general-purpose brace-counter that works identically for <code>setup()</code>, <code>loop()</code>, and <code>teardown()</code>. Factoring out the method name made the lifecycle scanner (heap in setup, heap in loop, blocking in loop, leak risk) straightforward to add.</li>
+<li>Leak detection via <code>_ALLOC_TO_FREE</code> mapping (<code>new -&gt; delete</code>, <code>psram_malloc -&gt; psram_free</code>, etc.) correctly shows no leaks for <code>GameOfLifeEffect</code> and <code>ArtNetOutModule</code> (both allocate in <code>setup()</code> and free in <code>teardown()</code>), and produces zero false positives across all 30 modules.</li>
+<li><code>firmware.map</code> parsing worked as expected: all modules are header-only so static RAM is 0 across the board, confirming no accidental static globals. The check is in place to catch future regressions.</li>
+</ul>
+<p><strong>What was tricky:</strong></p>
+<ul>
+<li>The original design called for <code>lizard --json</code> CLI and <code>nm -S</code>. In practice: <code>lizard 1.22.1</code> does not support <code>--json</code>; the Python API is the correct interface. <code>nm -S</code> was replaced by <code>firmware.map</code> parsing, but since all modules are header-only, static RAM is 0 in both approaches.</li>
+<li>The initial <code>MAX_CC = 10</code> threshold caused 9 violations on first run: <code>GameOfLifeEffect</code> (CC 22), <code>ArtNetInModule</code> (18), <code>LinesEffectModule</code> (17), and others. These are legitimate rendering algorithms, not debt. Calibrating to <code>MAX_CC = 25</code> (above the current maximum) creates a clean baseline. The aspirational target of 10 is documented separately.</li>
+<li>Core files (Scheduler CC 53, ModuleManager 732 LOC) exceeded the module CI thresholds. Separate <code>CI_MAX_LOC_CORE = 800</code> and <code>CI_MAX_CC_CORE = 60</code> thresholds were required for the Core Infrastructure section.</li>
+<li>Source file links in <code>techdebt.md</code> initially generated mkdocs warnings because the links pointed outside the docs tree. Fixed by using backtick code formatting instead.</li>
+<li><code>test_techdebt.cpp</code> had to <code>fflush(stdout)</code> after each <code>printf</code> to guarantee output ordering with doctest's own stdout writes.</li>
+</ul>
+<p><strong>Seeds for Sprint 3:</strong></p>
+<ul>
+<li>Stack usage monitoring: add <code>-fstack-usage</code> to the esp32dev PlatformIO build, parse the resulting <code>.su</code> files, and add a "max stack frame (B)" column to the techdebt table.</li>
+<li>Tighten <code>MAX_CC</code> from 25 toward 15 as rendering algorithms are refactored into smaller helper methods.</li>
+<li><code>FlowFluidEffect</code> (315 LOC, 22 functions, max CC 14) and <code>DriverLayer</code> (251 LOC, 25 functions, max CC 16) are the largest and most complex modules. Both are candidates for splitting if operator-reported bugs cluster there.</li>
+<li>Heap-in-loop violations in GameOfLife and PreviewModule are known and intentional. Consider adding a <code># techdebt-suppress</code> comment convention to silence these, similar to <code>cppcheck-suppress</code>.</li>
+<li>Heap-in-loop size formula (e.g. <code>sizeof(RGB) * width * height * depth</code> for EffectsLayer) requires static-analysis formula extraction: deferred to Sprint 3.</li>
 </ul>
 <hr />
 <h2 id="release-8-backlog">Release 8 Backlog<a class="headerlink" href="#release-8-backlog" title="Permanent link">&para;</a></h2>
