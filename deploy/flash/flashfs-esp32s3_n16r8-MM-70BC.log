@@ -1,12 +1,12 @@
 esptool v5.1.2
-Serial port /dev/cu.usbmodem2021401:
+Serial port /dev/cu.usbmodem1301:
 Connecting...
-Connected to ESP32-S3 on /dev/cu.usbmodem2021401:
+Connected to ESP32-S3 on /dev/cu.usbmodem1301:
 Chip type:          ESP32-S3 (QFN56) (revision v0.2)
 Features:           Wi-Fi, BT 5 (LE), Dual Core + LP Core, 240MHz, Embedded PSRAM 8MB (AP_3v3)
 Crystal frequency:  40MHz
 USB mode:           USB-Serial/JTAG
-MAC:                24:58:7c:de:70:bc
+MAC:                80:b5:4e:c6:3c:24
 
 Changing baud rate to 460800...
 Changed.
@@ -18,32 +18,32 @@ Flash will be erased from 0x00810000 to 0x00ffffff...
 Flash will be erased from 0x00000000 to 0x00004fff...
 Flash will be erased from 0x00008000 to 0x00008fff...
 Flash will be erased from 0x0000e000 to 0x0000ffff...
-Flash will be erased from 0x00010000 to 0x00135fff...
+Flash will be erased from 0x00010000 to 0x00175fff...
 Erasing flash...
-Took 7.15s to erase flash block.
+Took 7.65s to erase flash block.
 
-Wrote 8323072 bytes at 0x00810000 in 104.8 seconds (635.1 kbit/s).
+Wrote 8323072 bytes at 0x00810000 in 112.2 seconds (593.7 kbit/s).
 Hash of data verified.
 Erasing flash...
 SHA digest in image updated.
 Took 0.20s to erase flash block.
 
-Wrote 20480 bytes at 0x00000000 in 0.3 seconds (559.1 kbit/s).
+Wrote 20480 bytes at 0x00000000 in 0.3 seconds (498.3 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 0.04s to erase flash block.
+Took 0.05s to erase flash block.
 
-Wrote 3072 bytes at 0x00008000 in 0.0 seconds (593.4 kbit/s).
+Wrote 3072 bytes at 0x00008000 in 0.0 seconds (556.0 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 0.08s to erase flash block.
+Took 0.09s to erase flash block.
 
-Wrote 8192 bytes at 0x0000e000 in 0.1 seconds (644.3 kbit/s).
+Wrote 8192 bytes at 0x0000e000 in 0.1 seconds (592.2 kbit/s).
 Hash of data verified.
 Erasing flash...
-Took 3.65s to erase flash block.
+Took 4.66s to erase flash block.
 
-Wrote 1201152 bytes at 0x00010000 in 17.5 seconds (549.3 kbit/s).
+Wrote 1466368 bytes at 0x00010000 in 23.9 seconds (491.3 kbit/s).
 Hash of data verified.
 
 Hard resetting via RTS pin...

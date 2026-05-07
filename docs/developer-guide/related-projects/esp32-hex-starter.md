@@ -94,7 +94,7 @@ HIL testing connects real instruments to a real device under test and runs autom
 
 The template generates the `tools/hil/` directory and `pytest -m hil` configuration if you select instruments during scaffolding. Tests are written in Python using the instrument's API.
 
-**projectMM equivalent:** The live suite (`deploy/livetest.py`) is behavioral HIL: it drives a real ESP32 via REST and asserts on JSON responses, fps, heap free, and pixel checksums. It does not yet attach to bench instruments. The scenario replay (`deploy/scenario.py`) goes one step further by recording and replaying structured workflows. Adding oscilloscope assertions (e.g. verify a PWM pin toggles at the expected frequency) would close the remaining gap.
+**projectMM equivalent:** The live suite (`deploy/live.py`) is behavioral HIL: it drives a real ESP32 via REST and asserts on JSON responses, fps, heap free, and pixel checksums. It does not yet attach to bench instruments. The scenario replay (`deploy/scenario.py`) goes one step further by recording and replaying structured workflows. Adding oscilloscope assertions (e.g. verify a PWM pin toggles at the expected frequency) would close the remaining gap.
 
 ### Inner-loop iteration time
 
@@ -130,7 +130,7 @@ esp32-hex-starter configures two MCP servers (stored in committed `.mcp.json`):
 - **esp-idf-mcp**: lets the agent set Kconfig options and trigger builds ("tweak `CONFIG_SPIRAM_MODE_OCT` and rebuild") without reading the full Kconfig documentation tree.
 - **serial-mcp-server**: enumerates serial ports, connects to the dev board, sends commands, and captures responses. This closes the hardware feedback loop entirely inside the agent session.
 
-**projectMM equivalent:** None currently. The closest analogue would be an MCP server wrapping `deploy/livetest.py` so an agent could trigger builds, flash, and read live test results without leaving the conversation. This would be a meaningful addition.
+**projectMM equivalent:** None currently. The closest analogue would be an MCP server wrapping `deploy/live.py` so an agent could trigger builds, flash, and read live test results without leaving the conversation. This would be a meaningful addition.
 
 ### Scaffold / Copier template
 
@@ -182,7 +182,7 @@ Both could benefit from the other's approach: projectMM would benefit from a GPI
 
 **Copier template for multi-device projects.** If projectMM's module runtime is used as a base for multiple independent device products, a Copier template would let each product project be scaffolded and kept in sync without forking. The `copier update` workflow (diff3 rebase) handles upstream changes cleanly.
 
-**MCP server for the deploy pipeline.** An MCP server wrapping `deploy/build.py`, `deploy/flash.py`, and `deploy/livetest.py` would let an AI agent trigger builds, flash firmware, and read test results without leaving the conversation. This is the direct equivalent of esp32-hex-starter's `serial-mcp-server`.
+**MCP server for the deploy pipeline.** An MCP server wrapping `deploy/build.py`, `deploy/flash.py`, and `deploy/live.py` would let an AI agent trigger builds, flash firmware, and read test results without leaving the conversation. This is the direct equivalent of esp32-hex-starter's `serial-mcp-server`.
 
 **HIL instrument integration.** The live suite asserts on REST responses. Adding a `pytest -m hil` tier that reads from a logic analyzer or power profiler would close the electrical validation gap. Useful for verifying Art-Net signal quality, LED driver timing, and power budgets under load. The manual capture workflow using a DLA Mini (24 MHz, `fx2lafw` driver) is documented in [testing.md — Electrical validation with a logic analyzer](../testing.md#electrical-validation-with-a-logic-analyzer).
 

@@ -274,7 +274,7 @@ python3 deploy/run.py              # all devices in devicelist.json
 python3 deploy/run.py -target pc   # PC only
 ```
 
-Live tests are registered in `deploy/livetest.py`:
+Live tests are registered in `deploy/live_pc.py / live_esp32.py`:
 
 ```python
 runner.register("test6_brightness", test6_brightness_pipeline, level="behavioral")

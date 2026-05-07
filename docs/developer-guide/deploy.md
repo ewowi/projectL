@@ -1,7 +1,7 @@
 # Developer Guide — Deploy
 
 > How to build, run, flash, and test projectMM on PC and ESP32.
-> Architecture and design rationale is in [architecture.md](architecture.md); the development history is in [../development/](../development/index.md).
+> Module runtime architecture is in [architecture.md](architecture.md); development history is in [../development/](../development/index.md).
 
 ---
 
@@ -12,14 +12,14 @@ All build, flash, test, and summary steps live in `deploy/` as cross-platform Py
 ```
 deploy/
   _lib.py          — shared helpers: device selection, pio_paths(), load/save devicelist
-  all.py           — full pipeline: build + unittest + flash + run + livetest + summarise
+  all.py           — full pipeline: build + unittest + flash + run + live tests + summarise
   build.py         — CMake (PC) or PlatformIO (ESP32) build
   unittest.py      — run doctest suite (PC only)
   flash.py         — flash firmware to ESP32 devices
   flashfs.py       — build and flash LittleFS filesystem
   run.py           — verify devices are responding (/api/system or serial)
-  livetest.py      — run live REST tests against all matched devices
-  live_suite.py    — REST test library and standalone test runner
+  live_pc.py / live_esp32.py      — run live REST tests against all matched devices
+  live.py    — REST test library and standalone test runner
   summarise.py     — parse all logs → docs/status/index.md
   devicelist.py    — scan USB ports and update devicelist.json
   wifi.py          — manage WiFi credentials in data/state/sta1.json
@@ -32,6 +32,88 @@ deploy/
   live/            — per-device live test logs and JSON results
   test/            — unit test log and results JSON
 ```
+
+---
+
+## Architecture
+
+### Data Flow
+
+Each step owns its full output chain:
+
+```
+log file(s)  →  docs/status/<step>.md
+```
+
+Steps write their own `docs/status/*.md` directly after they run. No JSON intermediate between log and markdown. `summarise.py` reads all step md files from `docs/status/` and produces `docs/status/index.md` as a summary of summaries.
+
+```
+docs/status/build-pc-{plat}.md
+docs/status/build-esp32-{env}.md
+docs/status/codeanalysis.md
+docs/status/test-results.md          ──┐
+docs/status/run-pc-{plat}.md           │
+docs/status/run-{env}-{mac_id}.md      ├──  summarise.py  →  docs/status/index.md
+docs/status/flash-{env}-{mac_id}.md    │
+docs/status/live-pc-{plat}.md          │
+docs/status/live-{env}.md            ──┘
+```
+
+Each step's page is independently readable after that step runs, regardless of whether the full pipeline completed.
+
+### Orchestrators
+
+| Script | When to use | Steps |
+|--------|-------------|-------|
+| `buildToRun_pc.py` | Build + verify PC; no live tests (~30 s warm) | build pc, codeanalysis, unittest, run pc, summarise |
+| `live_pc.py` | PC live tests only (requires prior build) | livetest pc, scenario baseline, summarise |
+| `buildToRun_esp32.py` | Flash + verify connected devices; no live tests | build esp32, flash, run (mem), run (HTTP), summarise |
+| `live_esp32.py` | ESP32 live tests only (requires prior flash) | livetest esp32, summarise |
+| `all.py` | Full pipeline in sequence | buildToRun_pc, live_pc, buildToRun_esp32, live_esp32 |
+
+MCP: `run_all_pc()`, `run_all_devices()`.
+
+### Scenario Dual-Runner
+
+Scenario files in `deploy/test/scenarios/*.json` are executed by two independent runners:
+
+| Runner | File | Stack | Purpose |
+|--------|------|-------|---------|
+| C++ (in-process) | `tests/test_scenarios.cpp` | Direct `ModuleManager` calls, no HTTP | Verifies pipeline correctness and fps bounds |
+| Python (REST) | `deploy/scenario.py` | Full HTTP REST API | Measures real heap; verifies API contract |
+
+The same JSON files drive both runners. The C++ runner tests that the internal pipeline produces correct pixel output within frame-time bounds; the Python runner tests that the HTTP layer correctly wires and tears down modules and that heap usage matches expectations.
+
+`scenario.py --compare-baseline` (step 2 of `live_pc.py`) stores fps measurements and warns on regression. Baseline lives in `deploy/test/scenarios/baseline.json` (gitignored).
+
+Adding a scenario: write one JSON file; both runners pick it up automatically. Use `"measure": true` on steps where timing matters; use `"bounds"` for CI-enforced fps thresholds.
+
+### Script Dependency Map
+
+```
+all.py
+  buildToRun_pc.py
+    build.py -target pc
+    codeanalysis.py
+    unittest.py
+    run.py -type pc
+    summarise.py
+  live_pc.py
+    live.py --host localhost          (server started/stopped by live_pc.py)
+    scenario.py --compare-baseline   (warning-only, non-fatal)
+    summarise.py
+  buildToRun_esp32.py                (connected devices only)
+    build.py -target <env>           (once per unique connected env)
+    flash.py --connected
+    run.py --connected --monitor --reset   (serial mem capture)
+    run.py --connected               (HTTP verify)
+    summarise.py
+  live_esp32.py
+    live.py --host <ip>              (once per test:true ESP32, in parallel)
+    summarise.py
+```
+
+Shared library: `deploy/_lib.py` provides `pc_platform()`, `run_step()`, `select()`, `wait_for_esp32s()`, and device-list helpers used by all scripts above.
 
 ---
 
@@ -107,7 +189,7 @@ Key fields per entry:
 | `mac` | MAC address (ESP32 only) |
 | `env` | PlatformIO environment name (ESP32 only) |
 | `test` | `true` = include in default `all.py` runs |
-| `firmware`, `last_seen` | Updated automatically by `devicelist.py` |
+| `group` | Optional group name for `--group` filtering |
 
 Scan USB serial ports and update the registry automatically:
 
@@ -127,8 +209,8 @@ All deploy scripts accept `-<field> <value>` filters to select a subset of devic
 
 ```sh
 uv run deploy/flash.py -type esp32              # all test:true ESP32 devices
-uv run deploy/livetest.py -ip 192.168.1.234     # single device by IP
-uv run deploy/livetest.py -env esp32s3_n16r8    # all test:true devices of this env
+uv run deploy/live_esp32.py -ip 192.168.1.234   # single device by IP
+uv run deploy/live_esp32.py -env esp32s3_n16r8  # all test:true devices of this env
 uv run deploy/run.py -device_name MM-70BC       # single device by name
 ```
 
@@ -146,7 +228,8 @@ Multiple flags AND together. No flags = all `test:true` devices.
 | `uv run deploy/flash.py [-<field> <value>]` | Flash firmware to ESP32(s) | `deploy/flash/` |
 | `uv run deploy/flashfs.py [--wifi]` | Build + flash LittleFS FS | `deploy/flash/` |
 | `uv run deploy/run.py [-<field> <value>]` | Verify devices responding | `deploy/run/` |
-| `uv run deploy/livetest.py [-<field> <value>]` | Live REST tests (starts PC server automatically) | `deploy/live/` |
+| `uv run deploy/live_pc.py` | PC live REST tests (starts/stops server automatically) | `deploy/live/` |
+| `uv run deploy/live_esp32.py [-<field> <value>]` | ESP32 live REST tests (devices must be running) | `deploy/live/` |
 | `uv run deploy/summarise.py` | Parse all logs → markdown table | `docs/status/index.md` |
 | `uv run deploy/all.py` | Full pipeline in one command | all of the above |
 
@@ -195,10 +278,10 @@ Starts the binary, hits `/api/system`, stops it. Log: `deploy/run/run-pc-{platfo
 ### Run live tests against PC
 
 ```sh
-uv run deploy/livetest.py -type pc
+uv run deploy/live_pc.py
 ```
 
-Starts the binary, waits for it to be ready, runs `deploy/live_suite.py`, stops the binary. Log: `deploy/live/live-pc-{platform}.log`.
+Starts the binary, waits for it to be ready, runs `deploy/live.py --host localhost`, stops the binary. Log: `deploy/live/live-pc-{platform}.log`.
 
 ### Full PC pipeline
 
@@ -276,11 +359,11 @@ uv run deploy/run.py -device_name MM-70BC --monitor 60
 ### Run live tests against ESP32
 
 ```sh
-uv run deploy/livetest.py -type esp32           # all test:true ESP32 devices
-uv run deploy/livetest.py -ip 192.168.1.234     # single device
+uv run deploy/live_esp32.py                     # all test:true ESP32 devices
+uv run deploy/live_esp32.py -ip 192.168.1.234   # single device
 ```
 
-Requires the device to be running (no flash step). Log: `deploy/live/live-<env>-MM-<last4>.log`.
+Requires devices to be running (flash first with `buildToRun_esp32.py` if needed). Log: `deploy/live/live-<env>-MM-<last4>.log`.
 
 ### Resetting stale LittleFS state
 
@@ -312,43 +395,38 @@ Running `build.py` for multiple environments back-to-back triggers the PlatformI
 uv run deploy/all.py
 ```
 
-Runs every step against all `test:true` devices in `devicelist.json`:
+Chains four orchestrators in sequence:
 
-1. `build.py -target pc`
-2. `unittest.py`
-3. `build.py -target <env>` (once per unique ESP32 env)
-4. `flash.py` (all test:true ESP32 devices)
-5. `run.py --monitor 20 -type esp32` — serial capture immediately after flash; records `[MemBoot]` boot balance sheet while devices are still coming up, and `[MemLive]` fragmentation warnings. No `--reset` needed: flash already reboots the device. Timing is best-effort — devices flashed last may have finished booting before capture starts.
-6. (waits for ESP32 devices to respond on HTTP)
-7. `run.py` (HTTP `/api/system` confirmation)
-8. `livetest.py`
-9. `summarise.py` → writes `docs/status/index.md`
+1. `buildToRun_pc.py` — build pc, codeanalysis, unittest, run pc, summarise
+2. `live_pc.py` — livetest pc (server lifecycle managed), scenario baseline, summarise
+3. `buildToRun_esp32.py` — build esp32, flash (connected only), run mem+HTTP, summarise
+4. `live_esp32.py` — livetest all test:true ESP32 devices in parallel, summarise
 
-Each step runs regardless of prior failures so the full summary is always produced.
+Each orchestrator writes its own `docs/status/*.md` pages and runs summarise. `all.py` produces a complete `docs/status/index.md` at each orchestrator boundary, so the table is always current even if a later step fails.
 
 ---
 
 ## Live system tests
 
-`deploy/live_suite.py` runs REST API integration tests against a running projectMM server — PC or ESP32 — with no USB cable required. Tests set up a known module pipeline, exercise it, and verify observable state via `GET /api/system`.
+`deploy/live.py` runs REST API integration tests against a running projectMM server — PC or ESP32 — with no USB cable required. Tests set up a known module pipeline, exercise it, and verify observable state via `GET /api/system`.
 
 ### Basic usage
 
 ```sh
 # Against the local PC server (must already be running)
-uv run deploy/live_suite.py
+uv run deploy/live.py
 
 # Against an ESP32 over WiFi
-uv run deploy/live_suite.py --host 192.168.1.234
+uv run deploy/live.py --host 192.168.1.234
 
 # Run specific tests
-uv run deploy/live_suite.py --tests test0,test1
+uv run deploy/live.py --tests test0,test1
 
 # Custom settle time (seconds to wait after each module add)
-uv run deploy/live_suite.py --settle 1.5
+uv run deploy/live.py --settle 1.5
 
 # Custom output file
-uv run deploy/live_suite.py --out deploy/live/live-results-esp32dev.json
+uv run deploy/live.py --out deploy/live/live-results-esp32dev.json
 ```
 
 ### Options
@@ -384,7 +462,7 @@ These modules are never deleted by the test suite — deleting them would leave 
 
 ### Adding a new test
 
-1. Define a function in `deploy/live_suite.py`:
+1. Define a function in `deploy/live.py`:
 
 ```python
 def test4_my_test(client: Client, r: R, settle_s: float):
@@ -415,7 +493,7 @@ All logs live under `deploy/` (gitignored by default, staged by pre-commit hook 
 | `deploy/build/pc/{platform}/build.log` | CMake configure + build output (`platform` = `macos` / `windows` / `linux`) |
 | `deploy/build/esp32/<env>/build.log` | PlatformIO compile output per environment |
 | `deploy/test/run-tests.log` | doctest output |
-| `deploy/test/test-results.json` | Machine-readable doctest results (CI) |
+| `deploy/test/test-results.json` | Internal doctest results (C++ runner artifact; gitignored) |
 | `deploy/run/run-pc-{platform}.log` | PC `/api/system` response (`platform` = `macos` / `windows` / `linux`) |
 | `deploy/run/run-<env>-MM-<last4>.log` | ESP32 `/api/system` response or serial snapshot |
 | `deploy/run/run-<env>-MM-<last4>-mem.log` | Filtered `[MemBoot]`/`[MemLive]` lines only (created by `--monitor`) |
@@ -423,9 +501,8 @@ All logs live under `deploy/` (gitignored by default, staged by pre-commit hook 
 | `deploy/flash/flashfs-<env>-MM-<last4>.log` | esptool LittleFS flash output per device |
 | `deploy/live/live-pc-{platform}.log` | PC server output + live test log |
 | `deploy/live/live-<env>-MM-<last4>.log` | Live test log per ESP32 device |
-| `deploy/live/live-results-pc-{platform}.json` | Live test JSON results (PC) |
-| `deploy/live/live-results-<env>-MM-<last4>.json` | Live test JSON results per ESP32 device |
-| `docs/status/test-results.md` | Human-readable test summary (served by mkdocs) |
+| `deploy/live/live-results-*.json` | Live test JSON results (internal artifact; gitignored) |
+| `docs/status/*.md` | Per-step status pages written directly by each deploy script |
 | `docs/status/index.md` | Markdown table: all devices × all steps (served by mkdocs) |
 
 ---

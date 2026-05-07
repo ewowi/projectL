@@ -54,8 +54,8 @@ jobs:
       - name: Run PC pipeline (build + unit tests + live tests)
         run: uv run deploy/all_pc.py
 
-      - name: Technical debt report
-        run: uv run deploy/techdebt.py
+      - name: Code analysis
+        run: uv run deploy/codeanalysis.py
 
       - name: Log summary
         if: always()

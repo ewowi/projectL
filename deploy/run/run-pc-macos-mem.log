@@ -1,12 +1,17 @@
-[MemBoot] RAM: 12288KB total  12203KB free at start
-[MemBoot]   EffectsLayer             setup -6.0KB = 16284.0KB (frag=0%, largest=16284.0KB)
-[MemBoot]   PreviewModule            setup +0.0KB = 16283.8KB (frag=0%, largest=16283.8KB)
-[MemBoot]   Network                  setup -0.2KB = 16287.5KB (frag=0%, largest=16287.5KB)
-[MemBoot]     DeviceDiscovery          setup -0.6KB = 16286.8KB (frag=0%, largest=16286.8KB)
-[MemBoot]   SystemStatus             setup -1.5KB = 16285.3KB (frag=0%, largest=16285.3KB)
-[MemBoot] ws.begin                         +0.0KB = 16274.9KB (frag=0%, largest=16274.9KB)
-[MemBoot] server.begin                     -0.1KB = 16274.8KB (frag=0%, largest=16274.8KB)
+[MemBoot] RAM: 12288KB total  12204KB free at start
+[MemBoot]   SystemStatus             setup -1.8KB = 20356.3KB (frag=0%, largest=20356.3KB)
+[MemBoot]   DeviceDiscovery          setup -0.8KB = 20359.8KB (frag=0%, largest=20359.8KB)
+[MemBoot]   Network                  setup -0.2KB = 20363.6KB (frag=0%, largest=20363.6KB)
+[MemBoot]     WifiSta                  setup -0.2KB = 20363.3KB (frag=0%, largest=20363.3KB)
+[MemBoot]     WifiAp                   setup -0.2KB = 20366.9KB (frag=0%, largest=20366.9KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 20368.0KB (frag=0%, largest=20368.0KB)
+[MemBoot]     XmasTreeLayout           setup -0.5KB = 20367.2KB (frag=0%, largest=20367.2KB)
+[MemBoot]     PreviewModule            setup +0.0KB = 20371.5KB (frag=0%, largest=20371.5KB)
+[MemBoot]   EffectsLayer             setup +4071.5KB = 24443.4KB (frag=0%, largest=24443.4KB)
+[MemBoot]     RipplesEffect            setup -0.2KB = 24443.1KB (frag=0%, largest=24443.1KB)
+[MemBoot] ws.begin                         +0.0KB = 24441.0KB (frag=0%, largest=24441.0KB)
+[MemBoot] server.begin                     -0.1KB = 24440.9KB (frag=0%, largest=24440.9KB)
 [MemBoot] --------------------------------------------------
-[MemBoot] consumed: -4062.5KB  free now: 16265.5KB
+[MemBoot] consumed: -12228.1KB  free now: 24431.8KB
 [MemBoot] PSRAM: not present
-[MemLive] periodic = 16264.1KB (frag=0%, largest=16264.1KB)
+[MemLive] periodic = 24418.3KB (frag=0%, largest=24418.3KB)

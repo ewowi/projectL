@@ -5,8 +5,8 @@ Usage: python3 deploy/unittest.py [--help]
 
 Outputs:
   deploy/test/run-tests.log       raw doctest output
-  deploy/test/test-results.json   machine-readable results (written by JsonReporter)
   docs/status/test-results.md     human-readable; one section per test source file
+  deploy/test/test-results.json   internal; written by C++ JsonReporter, not consumed externally
 """
 import sys
 
@@ -155,7 +155,7 @@ def main():
         "test_system_utils.cpp":      "System Utility Modules",
         "test_logger.cpp":            "Logger",
         "test_scenarios.cpp":         "Scenario Replay",
-        "test_techdebt.cpp":          "Technical Debt (classSize)",
+        "test_techdebt.cpp":          "Code Analysis (classSize)",
         "test_websocket.cpp":         "WebSocket",
     }
 

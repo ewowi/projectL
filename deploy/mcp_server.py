@@ -55,9 +55,12 @@ def run_all_pc() -> str:
     """Run the full PC pipeline: CMake build + unit tests + PC live tests + status docs.
 
     No hardware required. Completes in under 90 s on a warm build.
+    Runs buildToRun_pc.py then live_pc.py.
     Returns the combined stdout/stderr of the pipeline run.
     """
-    return _run(["uv", "run", "deploy/all_pc.py"])
+    out = _run(["uv", "run", "deploy/buildToRun_pc.py"])
+    out += "\n" + _run(["uv", "run", "deploy/live_pc.py"])
+    return out
 
 
 @mcp.tool()
@@ -74,19 +77,23 @@ def run_build(target: str) -> str:
 def run_all_devices(flashfs: bool = False, group: str = "", workers: int = 4) -> str:
     """Run the full hardware pipeline: build + flash + live tests + status docs.
 
-    Requires ESP32 devices connected via USB. Equivalent to running all_devices.py.
+    Requires ESP32 devices connected via USB.
+    Runs buildToRun_esp32.py (build + flash + verify) then live_esp32.py (live tests).
 
     Args:
         flashfs: Also flash the LittleFS filesystem image after firmware (default False).
         group: Limit to devices in this group (e.g. 'default'). Empty = all test:true.
         workers: Parallel flash/test workers (default 4).
     """
-    cmd = ["uv", "run", "deploy/all_devices.py", "--workers", str(workers)]
+    build_cmd = ["uv", "run", "deploy/buildToRun_esp32.py", "--workers", str(workers)]
     if flashfs:
-        cmd += ["--flashfs"]
+        build_cmd += ["--flashfs"]
     if group:
-        cmd += ["--group", group]
-    return _run(cmd)
+        build_cmd += ["--group", group]
+    live_cmd = ["uv", "run", "deploy/live_esp32.py", "--workers", str(workers)]
+    if group:
+        live_cmd += ["--group", group]
+    return _run(build_cmd) + "\n" + _run(live_cmd)
 
 
 @mcp.tool()
@@ -109,22 +116,23 @@ def run_flash(group: str = "", env: str = "", workers: int = 4) -> str:
 
 
 @mcp.tool()
-def run_livetest(device_type: str = "", group: str = "", workers: int = 4) -> str:
+def run_livetest(device_type: str = "pc", group: str = "", workers: int = 4) -> str:
     """Run live REST tests against devices.
 
     PC: starts the server automatically, runs tests, then stops the server.
     ESP32: devices must already be running (flash first with run_flash).
 
     Args:
-        device_type: 'pc', 'esp32', or empty string for all test:true devices.
+        device_type: 'pc' (default) or 'esp32'.
         group: Limit to devices in this group (e.g. 'default'). Empty = all test:true.
         workers: Parallel ESP32 test workers (default 4).
     """
-    cmd = ["uv", "run", "deploy/livetest.py", "--workers", str(workers)]
-    if device_type:
-        cmd += ["-type", device_type]
-    if group:
-        cmd += ["-group", group]
+    if device_type == "esp32":
+        cmd = ["uv", "run", "deploy/live_esp32.py", "--workers", str(workers)]
+        if group:
+            cmd += ["--group", group]
+    else:
+        cmd = ["uv", "run", "deploy/live_pc.py"]
     return _run(cmd)
 
 
@@ -132,7 +140,7 @@ def run_livetest(device_type: str = "", group: str = "", workers: int = 4) -> st
 def run_summarise() -> str:
     """Regenerate docs/status/*.md from the latest log and result files.
 
-    Reads deploy/live/live-results-all.json and deploy/test/test-results.json.
+    Reads deploy/live/live-results-*.json and docs/status/test-results.md.
     Returns the contents of docs/status/index.md after generation.
     """
     _run(["uv", "run", "deploy/summarise.py"])

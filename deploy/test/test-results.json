@@ -1,9 +1,0 @@
-{
-  "total": 2,
-  "passed": 2,
-  "failed": 0,
-  "cases": [
-    {"name": "techdebt - classSize per registered type", "suite": "", "status": "passed"},
-    {"name": "techdebt - classSize for core infrastructure classes", "suite": "", "status": "passed"}
-  ]
-}

@@ -64,7 +64,7 @@ Unit tests in `tests/test_artnet.cpp`:
 | Packet header bytes correct | `behavioral` | Art-Net OpDmx header present after one send |
 | ArtNetOut loopback to ArtNetIn | `integration` | Full send/receive on 127.0.0.1; `packets_tx > 0` confirmed |
 
-Live tests (`deploy/live_suite.py`, `deploy/livetest.py`):
+Live tests (`deploy/live.py`, `deploy/live_pc.py / live_esp32.py`):
 
 | Test | Level | What is verified |
 |------|-------|-----------------|

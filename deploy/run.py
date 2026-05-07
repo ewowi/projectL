@@ -43,19 +43,51 @@ sys.path.insert(0, ".")
 from deploy._lib import parse_filters, pc_platform, select
 
 
+def _write_run_md(md_path: Path, title: str, ok: bool,
+                  sys_info: dict = None, log_path: str = "") -> None:
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    status_icon = "✅" if ok else "❌"
+    status = "PASS" if ok else "FAIL"
+    lines = [
+        f"# Run — {title}",
+        "",
+        f"{status_icon} **{status}** — {now}",
+        "",
+        "| Field | Value |",
+        "|-------|-------|",
+    ]
+    if sys_info:
+        fw   = sys_info.get("firmware_version", "")
+        heap = sys_info.get("heap_free_kb")
+        fps  = sys_info.get("system_fps")
+        if fw:
+            lines.append(f"| Firmware | {fw} |")
+        if heap is not None:
+            lines.append(f"| Heap free | {heap:.1f} KB |")
+        if fps is not None:
+            lines.append(f"| FPS | {fps:.0f} |")
+    if log_path:
+        lines.append(f"| Log | `{log_path}` |")
+    lines.append("")
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.write_text("\n".join(lines), encoding="utf-8")
+
+
 def main():
     p = argparse.ArgumentParser(description="Verify devices are running", add_help=False)
     p.add_argument("--help", "-h", action="store_true")
     p.add_argument("--lines", type=int, default=50)
     p.add_argument("--monitor", type=int, default=0, metavar="SECONDS")
     p.add_argument("--reset", action="store_true")
+    p.add_argument("--connected", action="store_true",
+                   help="Only check devices whose serial port exists on disk.")
     args, rest = p.parse_known_args()
     if args.help:
         print(__doc__)
         return 0
 
     filters = parse_filters(rest)
-    devices = select(filters, default_test_true=not filters)
+    devices = select(filters, default_test_true=not filters, connected_only=args.connected)
 
     if not devices:
         print("==> no matching devices in devicelist.json", file=sys.stderr)
@@ -135,11 +167,19 @@ def main():
                     mem_path.write_text("# no [MemBoot] or [MemLive] lines captured\n")
 
                 print("  PASS: run [PC]", flush=True)
+                try:
+                    sys_info = json.loads(body)
+                except Exception:
+                    sys_info = {}
+                _write_run_md(Path(f"docs/status/run-pc-{plat}.md"),
+                              f"PC ({plat})", True, sys_info, str(log_path))
                 pass_count += 1
             except Exception as e:
                 with open(log_path, "a") as logf:
                     logf.write(f"\nFAIL: run ({e})\n")
                 print(f"  FAIL PC: /api/system error: {e}", flush=True)
+                _write_run_md(Path(f"docs/status/run-pc-{plat}.md"),
+                              f"PC ({plat})", False, log_path=str(log_path))
                 fail_count += 1
             finally:
                 srv.terminate()
@@ -161,10 +201,18 @@ def main():
                     body = resp.read().decode()
                     log_path.write_text(f"--- /api/system [{name}] ---\n{body}\nPASS: run\n")
                     print(f"  PASS: run [{name}]", flush=True)
+                    try:
+                        sys_info = json.loads(body)
+                    except Exception:
+                        sys_info = {}
+                    _write_run_md(Path(f"docs/status/run-{env}-{mac_id}.md"),
+                                  f"{name} ({env})", True, sys_info, str(log_path))
                     pass_count += 1
                 except Exception as e:
                     log_path.write_text(f"FAIL: /api/system error: {e}\n")
                     print(f"  FAIL [{name}]: /api/system error: {e}", flush=True)
+                    _write_run_md(Path(f"docs/status/run-{env}-{mac_id}.md"),
+                                  f"{name} ({env})", False, log_path=str(log_path))
                     fail_count += 1
 
             elif port:
@@ -222,6 +270,8 @@ def main():
                     s.close()
                 except Exception as e:
                     print(f"  ERROR reading {port}: {e}", flush=True)
+                    _write_run_md(Path(f"docs/status/run-{env}-{mac_id}.md"),
+                                  f"{name} ({env})", False)
                     fail_count += 1
                     continue
 
@@ -267,6 +317,8 @@ def main():
 
                 warn_note = f", {mem_warn_count} [MemLive] warning(s)" if mem_warn_count else ""
                 print(f"  PASS: run [{name}] ({len(collected)} lines{warn_note})", flush=True)
+                _write_run_md(Path(f"docs/status/run-{env}-{mac_id}.md"),
+                              f"{name} ({env})", True, log_path=str(log_path))
                 pass_count += 1
             else:
                 print(f"  SKIP {name}: no ip or port in devicelist.json", flush=True)

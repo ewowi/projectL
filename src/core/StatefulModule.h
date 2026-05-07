@@ -288,7 +288,7 @@ class StatefulModuleBase : public Module {
   // with the returned value and auto-reverts the control if the check fails.
   virtual size_t controlAllocBytes(const char* /*key*/) const { return 0; }
 
-  size_t baseHeapUsage() const override { return classSize() + (size_t)controlCapacity_ * sizeof(ControlDescriptor) + pendingProps_.memoryUsage(); }
+  size_t baseHeapUsage() const override { return classSize() + (size_t)controlCapacity_ * sizeof(ControlDescriptor); }
 
   bool isEnabled() const override { return enabled_; }
 

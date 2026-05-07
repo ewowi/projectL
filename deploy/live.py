@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-live_suite.py — automated live-system integration tests for projectMM.
+live.py — automated live-system integration tests for projectMM.
 
 Each test exercises the REST API against a running device (PC or ESP32).
 Tests run sequentially; later tests may build on state left by earlier ones.
@@ -16,11 +16,11 @@ The function's docstring (first non-empty line) becomes the test description
 in the JSON results file.
 
 Usage:
-    python3 deploy/live_suite.py                           # PC (localhost:80)
-    python3 deploy/live_suite.py --host 192.168.1.156     # ESP32-S3
-    python3 deploy/live_suite.py --tests test0,test1      # specific tests only
-    python3 deploy/live_suite.py --settle 1.5             # slower devices
-    python3 deploy/live_suite.py --out deploy/live/live-results.json
+    python3 deploy/live.py                           # PC (localhost:80)
+    python3 deploy/live.py --host 192.168.1.156     # ESP32-S3
+    python3 deploy/live.py --tests test0,test1      # specific tests only
+    python3 deploy/live.py --settle 1.5             # slower devices
+    python3 deploy/live.py --out deploy/live/live-results.json
 """
 
 import argparse
@@ -582,7 +582,7 @@ def test5_artnet_loopback(client: Client, r: R, settle_s: float):
     is_pc = "PC" in client.system().get("platform_version", "PC")
 
     # Running ArtNetOut + ArtNetIn on the same ESP32 at frame rate destabilises
-    # the Arduino WiFi stack. The two-device test in livetest.py covers the ESP32
+    # the Arduino WiFi stack. The two-device test in live.py covers the ESP32
     # receive path. Skip this test on non-PC.
     if not is_pc:
         for label in ("add tx_eff", "add tx_sine", "add tx_drv",
@@ -1062,9 +1062,10 @@ def main():
         stem = os.path.splitext(os.path.basename(args.out))[0]  # e.g. live-results-pc-macos
         if "-MM-" in stem:
             stem = stem.rsplit("-MM-", 1)[0]  # strip mac suffix: live-results-esp32dev
+        stem = stem.replace("live-results-", "live-", 1)   # live-pc-macos, live-esp32dev, …
         md_path = os.path.join(_REPO, "docs", "status", stem + ".md")
     else:
-        md_path = os.path.join(_REPO, "docs", "status", "live-results.md")
+        md_path = os.path.join(_REPO, "docs", "status", "live.md")
 
     generate_status_md(results, device_info, md_path)
 

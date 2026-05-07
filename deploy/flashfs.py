@@ -137,7 +137,7 @@ def main():
             built_envs.add(env)
 
         fs_bin  = Path(f".pio/build/{env}/littlefs.bin")
-        fw_bin  = build_dir / "firmware.bin"
+        fw_bin  = build_dir / f"projectMM-{env}.bin"
         bl_bin  = build_dir / "bootloader.bin"
         pt_bin  = build_dir / "partitions.bin"
         offset  = fs_offset(env)

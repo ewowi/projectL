@@ -7,7 +7,7 @@ REST; after each step marked "measure": true the runner waits for the scheduler'
 1-second timing window to elapse, then collects heap and per-module timing from
 GET /api/system.
 
-Results are appended to deploy/test/scenario-results.json (one entry per run).
+Results are written to deploy/test/scenario-results.json (overwritten each run).
 A separate baseline file (deploy/test/scenario-baseline.json) stores the last
 accepted measurement per scenario/step/device and is committed to the repo.
 
@@ -38,10 +38,9 @@ _REPO = os.path.dirname(_HERE)
 SCENARIOS_DIR   = os.path.join(_HERE, "test", "scenarios")
 RESULTS_FILE    = os.path.join(_HERE, "test", "scenario-results.json")
 BASELINE_FILE   = os.path.join(_HERE, "test", "scenario-baseline.json")
-MAX_STORED_RUNS = 20   # trim oldest entries beyond this count per scenario/device
 
 # ---------------------------------------------------------------------------
-# Minimal REST client (mirrors live_suite.Client; no external deps)
+# Minimal REST client (mirrors live.Client; no external deps)
 # ---------------------------------------------------------------------------
 
 class Client:
@@ -357,28 +356,16 @@ def run_scenario(client: Client, scenario: dict, settle_s: float,
 # Results persistence
 # ---------------------------------------------------------------------------
 
-def append_results(scenario_name: str, device: str, firmware: str,
-                   step_results: list) -> None:
-    data = _load_json_file(RESULTS_FILE, [])
+def make_result_entry(scenario_name: str, device: str, firmware: str,
+                      step_results: list) -> dict:
     run_id = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-    data.append({
+    return {
         "run_id":   run_id,
         "scenario": scenario_name,
         "device":   device,
         "firmware": firmware,
         "steps":    step_results,
-    })
-    # Keep only the most recent MAX_STORED_RUNS entries per scenario/device.
-    key = (scenario_name, device)
-    kept, trimmed = [], []
-    for entry in data:
-        if (entry.get("scenario"), entry.get("device")) == key:
-            kept.append(entry)
-        else:
-            trimmed.append(entry)
-    if len(kept) > MAX_STORED_RUNS:
-        kept = kept[-MAX_STORED_RUNS:]
-    _save_json_file(RESULTS_FILE, trimmed + kept)
+    }
 
 
 def update_baseline(scenario_name: str, device: str, step_results: list) -> None:
@@ -437,6 +424,7 @@ def main() -> int:
 
     baseline = _load_json_file(BASELINE_FILE, {})
     all_regressions = []
+    all_results = []
     exit_code = 0
 
     for path in paths:
@@ -453,7 +441,7 @@ def main() -> int:
         step_results, device, firmware = run_scenario(
             client, scenario, args.settle, verbose=True)
 
-        append_results(name, device, firmware, step_results)
+        all_results.append(make_result_entry(name, device, firmware, step_results))
 
         if args.update_baseline:
             update_baseline(name, device, step_results)
@@ -468,6 +456,8 @@ def main() -> int:
                 all_regressions.extend(regressions)
             else:
                 print("  no regressions vs baseline")
+
+    _save_json_file(RESULTS_FILE, all_results)
 
     if all_regressions:
         print(f"\nFAIL: {len(all_regressions)} regression(s) detected")

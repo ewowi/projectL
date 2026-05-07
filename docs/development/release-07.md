@@ -1531,7 +1531,7 @@ Running a DHCP server on the Ethernet netif requires `esp_netif_dhcps_start()` a
 
 Flash footprint increased by ~67 KB on both boards versus Sprint 10 (SPI and Ethernet library sources now compiled in for W5500 path; LAN8720 path increased by similar amount as ETH.cpp was always compiled).
 
-See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](../status/live-results-pc-macos.md).
+See [test-results.md](../status/test-results.md) and [live-pc-macos.md](../status/live-pc-macos.md).
 
 ---
 
@@ -1631,7 +1631,7 @@ A new "Arduino, IDF, and mixing both" section added to `docs/developer-guide/pal
 | esp32s3\_n16r8 build | 1427 KB flash (34.8%), 62 KB RAM (19.5%) — unchanged from Sprint 11 |
 | esp32dev live test | skipped (device unreachable — stale IP, not a sprint regression) |
 
-See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](../status/live-results-pc-macos.md).
+See [test-results.md](../status/test-results.md) and [live-pc-macos.md](../status/live-pc-macos.md).
 
 ---
 

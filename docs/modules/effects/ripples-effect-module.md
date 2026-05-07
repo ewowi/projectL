@@ -41,7 +41,7 @@ Uses `sqrtf`, `sinf`, `fmodf`. The module owns no pixel memory — allocation is
 
 ## Test coverage
 
-Live pipeline: [test1 — Ripples pipeline](../../status/live-results.md) — full DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule pipeline verified on PC and ESP32; non-zero checksums asserted each run.
+Live pipeline: [test1 — Ripples pipeline](../../status/index.md) — full DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule pipeline verified on PC and ESP32; non-zero checksums asserted each run.
 
 ## Source
 

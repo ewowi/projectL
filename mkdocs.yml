@@ -84,13 +84,23 @@ nav:
         - DeviceDiscoveryModule: modules/network/device-discovery-module.md
   - Status:
     - Status: status/index.md
-    - Technical Debt: status/techdebt.md
+    - Build (macOS): status/build-pc-macos.md
+    - Build (Windows): status/build-pc-windows.md
+    - Build (esp32dev): status/build-esp32-esp32dev.md
+    - Build (esp32s3): status/build-esp32-esp32s3_n16r8.md
+    - Run (macOS): status/run-pc-macos.md
+    - Run (esp32dev MM-C1BC): status/run-esp32dev-MM-C1BC.md
+    - Run (esp32s3 MM-3C24): status/run-esp32s3_n16r8-MM-3C24.md
+    - Run (esp32s3 MM-70BC): status/run-esp32s3_n16r8-MM-70BC.md
+    - Flash (esp32dev MM-C1BC): status/flash-esp32dev-MM-C1BC.md
+    - Flash (esp32s3 MM-3C24): status/flash-esp32s3_n16r8-MM-3C24.md
+    - Flash (esp32s3 MM-70BC): status/flash-esp32s3_n16r8-MM-70BC.md
+    - Code Analysis: status/codeanalysis.md
     - Unit Test Results: status/test-results.md
-    - Live Test Results: status/live-results.md
-    - Live Results (esp32dev): status/live-results-esp32dev.md
-    - Live Results (esp32s3): status/live-results-esp32s3_n16r8.md
-    - Live Results (macos): status/live-results-pc-macos.md
-    - Live Results (windows): status/live-results-pc-windows.md
+    - Live (esp32dev): status/live-esp32dev.md
+    - Live (esp32s3): status/live-esp32s3_n16r8.md
+    - Live (macos): status/live-pc-macos.md
+    - Live (windows): status/live-pc-windows.md
   - Developer Guide:
     - Architecture: developer-guide/architecture.md
     - Platform Abstraction Layer: developer-guide/pal.md

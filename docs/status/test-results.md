@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**401 total | 401 passed | 0 failed** — *2026-05-07 12:54*
+**401 total | 401 passed | 0 failed** — *2026-05-07 23:29*
 
 ## By complexity
 
@@ -521,7 +521,7 @@
 - ✅ `behavioral` FileManagerModule - delete nonexistent file sets not-found result
 - ✅ `behavioral` FileManagerModule - delete existing file succeeds
 
-## Technical Debt (classSize)
+## Code Analysis (classSize)
 
 ✅ **2/2 passed** — `test_techdebt.cpp`
 
@@ -558,23 +558,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 252,196 |
-| base-pipeline-32x32 | resize-32h | 201,807 |
-| base-pipeline-64x64 | add-ripples | 235,088 |
-| base-pipeline-64x64 | resize-32h | 198,030 |
-| base-pipeline-64x64 | resize-64h | 58,979 |
-| base-pipeline-speed | add-ripples | 235,363 |
-| base-pipeline-speed | speed-slow | 251,564 |
-| base-pipeline-speed | speed-default | 252,513 |
-| base-pipeline-speed | speed-fast | 254,109 |
-| base-pipeline | add-status | 5,289,474 |
-| base-pipeline | add-driver | 1,046,875 |
-| base-pipeline | add-ripples | 252,830 |
-| base-pipeline | set-speed | 253,468 |
-| four-layers | add-ripples | 254,109 |
-| four-layers | add-lines | 205,312 |
-| four-layers | add-gameoflife | 160,415 |
-| four-layers | add-noise | 134,718 |
-| two-layers | add-ripples | 246,022 |
-| two-layers | add-lines | 208,290 |
-| xmas-tree-3d | add-ripples | 176,161 |
+| base-pipeline-32x32 | add-ripples | 222,838 |
+| base-pipeline-32x32 | resize-32h | 185,253 |
+| base-pipeline-64x64 | add-ripples | 220,395 |
+| base-pipeline-64x64 | resize-32h | 177,249 |
+| base-pipeline-64x64 | resize-64h | 54,664 |
+| base-pipeline-speed | add-ripples | 232,102 |
+| base-pipeline-speed | speed-slow | 226,097 |
+| base-pipeline-speed | speed-default | 206,790 |
+| base-pipeline-speed | speed-fast | 226,351 |
+| base-pipeline | add-status | 5,742,857 |
+| base-pipeline | add-driver | 901,345 |
+| base-pipeline | add-ripples | 235,639 |
+| base-pipeline | set-speed | 236,193 |
+| four-layers | add-ripples | 225,336 |
+| four-layers | add-lines | 194,579 |
+| four-layers | add-gameoflife | 148,339 |
+| four-layers | add-noise | 126,415 |
+| two-layers | add-ripples | 209,375 |
+| two-layers | add-lines | 196,481 |
+| xmas-tree-3d | add-ripples | 163,282 |

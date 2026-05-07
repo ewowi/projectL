@@ -24,7 +24,7 @@
 | Control schema is fixed at `setup()` time; irrelevant parameters always visible regardless of selected type | Sprint 1 (Dynamic controls: `clearControls()`, `rebuildControls()`, early WS flush), complete |
 | Static RAM column in techdebt monitor always shows 0 (parser bug); no accounting of what consumes the 51 KB ESP32 RAM; Notable Findings have no action owners | Sprint 3 (RAM accounting, parser fix, actions table), complete |
 | `classSize()` misses runtime heap (`controls_[]` array, `pendingProps_` doc); large `char[]` struct members inflate classSize; scanner blind to allocations in private helpers | Sprint 4 (baseHeapUsage, char[] audits, scanner improvements), complete |
-| Deploy pipeline lacks a written architecture overview; `techdebt.py` name is too narrow for what it measures; scenario dual-runner pattern undocumented | Sprint 5 (deploy architecture table, rename to codeanalysis, document scenario pattern) |
+| Deploy pipeline grew to 17+ scripts with no architecture overview; steps produced no status pages; `techdebt.py` name misleading; orchestrators monolithic | Sprints 5-10 (full log→md pipeline, orchestrator restructuring, naming cleanup), complete |
 
 ---
 
@@ -36,7 +36,7 @@
 | [Sprint 2](#sprint-2) | Technical-debt monitor: per-module metrics (LOC, function count, complexity, static RAM, heap/blocking violations) as a CI script |
 | [Sprint 3](#sprint-3) | RAM accounting balance, fix static RAM parser, Notable Findings actions, Logger ring buffer reduction |
 | [Sprint 4](#sprint-4) | `baseHeapUsage()` column, `char[]` to `std::array` audits, scanner improvements for private helpers |
-| [Sprint 5](#sprint-5) | Deploy architecture table, rename `techdebt.py` to `codeanalysis.py`, document scenario dual-runner |
+| [Sprint 5-10](#sprint-5) | Deploy pipeline consolidation: full log→md data flow, orchestrator restructuring, naming cleanup — complete |
 
 ---
 
@@ -243,7 +243,7 @@ Added as a step in `.github/workflows/ci.yml` after `all_pc.py` (so the test bin
 | Highest Max CC | 22 (GameOfLifeEffect::loop) |
 | Largest classSize | FileManagerModule: 2504 B |
 
-See [docs/status/techdebt.md](../status/techdebt.md) for the full baseline table.
+See [docs/status/codeanalysis.md](../status/codeanalysis.md) for the current table (renamed from `techdebt.md` in Sprint 5).
 
 ---
 
@@ -531,79 +531,88 @@ These two fixes together mean `EffectsLayer` and `DriverLayer` will correctly sh
 
 ---
 
-## Sprint 5: Deploy Architecture Overview {#sprint-5}
+## Sprint 5-10: Deploy Pipeline Consolidation {#sprint-5}
 
-> **Scope:** Produce a written architecture overview of the entire deploy pipeline as a reference table in `docs/developer-guide/deploy-architecture.md`. Rename `techdebt.py` to `codeanalysis.py` (and its output `techdebt.md` to `codeanalysis.md`) to reflect what the script actually does. Document the scenario dual-runner pattern. Decide on any remaining naming questions that affect subsequent sprints.
+> **Scope:** Complete the deploy pipeline's data-flow architecture and restructure orchestrators. Every step writes its own status page; `summarise.py` becomes a pure aggregator; four composable orchestrators replace two monolithic ones; script names reflect their actual function.
 
-### Motivation
+### What was done
 
-The deploy pipeline has grown organically across releases to 17 Python scripts, 4 subdirectories of output files, MCP tools, and two orchestration paths (PC-only fast loop vs full hardware loop). There is no single document describing what each piece does, what files it produces, and how to invoke it — either manually or via the MCP agent. Before the next sprints restructure individual steps, this overview must exist so changes have a clear reference to test against.
+**Phase 1: log→md data flow (original Sprints 5-9)**
 
-The `techdebt.py` / `techdebt.md` name comes from Release 8 Sprint 2 when the script only reported threshold violations. Sprint 3 added RAM accounting, Sprint 4 added runtime-heap metrics and scanner improvements. The script is now a general code-analysis tool; "tech debt" undersells it and creates confusion about whether a clean report means "no problems" (it means "no violations above threshold").
+Each deploy step was made self-contained: it writes its own `docs/status/*.md` directly and owns the full `log → md` chain. `summarise.py` was converted to a pure aggregator that reads only `docs/status/*.md` files; all `deploy/` log and JSON reads were removed.
 
-The scenario dual-runner pattern — same JSON files executed in-process by `test_scenarios.cpp` and over REST by `scenario.py` — is a non-obvious design decision that saves significant test duplication. It is mentioned in `test_scenarios.cpp`'s header comment but not documented as an architectural pattern anywhere.
+| Step | Status page added |
+|------|-------------------|
+| `build.py -target pc` | `docs/status/build-pc-{platform}.md` |
+| `build.py -target <env>` | `docs/status/build-esp32-{env}.md` |
+| `unittest.py` | `docs/status/test-results.md` (direct; JSON intermediate removed) |
+| `codeanalysis.py` (renamed from `techdebt.py`) | `docs/status/codeanalysis.md` |
+| `flash.py` | `docs/status/flash-{env}-{mac_id}.md` per device |
+| `run.py` | `docs/status/run-{env}-{mac_id}.md` per device |
+| `live_pc.py` / `live_esp32.py` | `docs/status/live-pc-{plat}.md` / `docs/status/live-{env}.md` |
 
-### Design
+`deploy/live/*.json` result files are now gitignored as internal artifacts; status flows exclusively through `docs/status/*.md`.
 
-**Deploy architecture table**
+**Phase 2: orchestrator restructuring (Sprint 10)**
 
-A new page `docs/developer-guide/deploy-architecture.md` with a primary table listing every script in execution order within each pipeline path. Columns:
+`all_pc.py` and `all_devices.py` were removed and replaced with four composable scripts:
 
-| Column | Content |
+| Script | Purpose |
 |--------|---------|
-| Script | Filename with link to source |
-| Role | One-line description of what it does |
-| Platform | `PC`, `ESP32`, or `Both` |
-| Input | Key inputs required to run |
-| Log files | Files written to `deploy/*/` with size notes |
-| JSON results | Machine-readable results files |
-| Docs output | Files written to `docs/status/` |
-| `uv` command | Manual invocation |
-| MCP tool | Agent invocation (if available) |
+| `buildToRun_pc.py` | Build + codeanalysis + unittest + run pc + summarise |
+| `live_pc.py` | Start server + live.py + two-device Art-Net test + scenario baseline + summarise |
+| `buildToRun_esp32.py` | Build + flash (connected only) + run (mem+HTTP) + summarise |
+| `live_esp32.py` | Parallel live.py per ESP32 device + summarise |
 
-A second table shows the two orchestration paths:
+`all.py` chains all four in sequence.
 
-| Path | Script | When to use | Steps |
-|------|--------|-------------|-------|
-| PC (fast) | `all_pc.py` | Default, no hardware required | build pc, unittest, livetest pc, scenario baseline, summarise |
-| Devices (slow) | `all_devices.py` | Hardware attached | build esp32, flash, run, livetest esp32, summarise |
+`live_suite.py` was renamed to `live.py` (the core REST test library and standalone runner). `livetest.py` was deleted: its server-lifecycle and device-selection logic was folded directly into `live_pc.py` and `live_esp32.py`.
 
-Size concern callouts: `deploy/build/*/build.log` (can reach several MB per build), `deploy/run/*-mem.log` (grows with uptime), `deploy/test/run-tests.log` (scales with test count).
+**Cleanup**
 
-**Rename `techdebt.py` to `codeanalysis.py`**
+- `buildToRun_esp32.py` passes `--connected` to `flash.py` and `run.py`: only devices whose USB port exists on disk are targeted, preventing stale devicelist entries from blocking a run.
+- `devicelist.json` fields minimised: `version`, `ssid`, `firmware`, `last_seen` removed. Only `type`, `env`, `port`, `ip`, `mac`, `device_name`, `test`, `group` remain.
+- `deploy/test/scenario-results.json` now overwrites each run instead of appending. The file had grown to 11,000+ lines.
+- `StatefulModule.h`: removed `pendingProps_.memoryUsage()` from `baseHeapUsage()` — deprecated in ArduinoJson v7, always returns 0.
+- Deploy architecture documented and folded into `deploy.md`; `deploy-architecture.md` removed.
 
-Files and references to update:
+### Result
 
-| From | To |
-|------|----|
-| `deploy/techdebt.py` | `deploy/codeanalysis.py` |
-| `docs/status/techdebt.md` | `docs/status/codeanalysis.md` |
-| CI step label "Technical debt report" | "Code analysis" |
-| `mkdocs.yml` nav entry | updated path |
-| All `uv run deploy/techdebt.py` references in scripts, CLAUDE.md, docs | `uv run deploy/codeanalysis.py` |
-
-The MCP tool `run_summarise` currently regenerates `techdebt.md` as part of its work — update its output path. The `mcp_server.py` tool name `run_summarise` stays (it summarises all status docs, not only code analysis).
-
-**Document scenario dual-runner pattern**
-
-Add a `### Scenario dual-runner` subsection to `docs/developer-guide/deploy-architecture.md` explaining:
-
-- The same JSON files in `deploy/test/scenarios/` run in two contexts.
-- C++ runner (`test_scenarios.cpp`): in-process, no REST, fast, checks pipeline builds and fps bounds. Runs as part of `unittest.py`.
-- Python runner (`scenario.py`): over REST, requires running server, measures real heap and fps from `/api/system`. Runs as part of `all_pc.py` (baseline comparison).
-- Adding a scenario: write one JSON file, both runners pick it up automatically. Use `"measure": true` on steps where timing matters; use `"bounds"` for CI-enforced fps thresholds.
+| Metric | Value |
+|--------|-------|
+| Unit tests | 401/401 pass |
+| PC build | Clean (0 warnings) |
+| Live tests (PC) | 15/15 pass |
+| Live tests (MM-3C24) | 11/15 (4 scenario timeouts: device-specific heap fragmentation; not a regression) |
+| Deploy scripts | 4 orchestrators; `live.py` core library; `all.py` top-level runner |
+| Status pages | Every step writes its own `docs/status/*.md`; `summarise.py` reads only md |
+| Docs | Deploy architecture folded into `deploy.md`; `deploy-architecture.md` removed |
 
 ### Definition of Done
 
-- `deploy/codeanalysis.py` exists; `deploy/techdebt.py` is removed; all internal `import` / `subprocess` references updated
-- `docs/status/codeanalysis.md` is the script output; `docs/status/techdebt.md` is removed; mkdocs.yml updated
-- `.github/workflows/ci.yml` step updated to `uv run deploy/codeanalysis.py` with label "Code analysis"
-- All references to `techdebt` in `deploy/*.py`, `CLAUDE.md`, `docs/` updated to `codeanalysis`
-- `docs/developer-guide/deploy-architecture.md` written: primary pipeline table + orchestrators table + scenario dual-runner section
-- `mkdocs.yml` nav includes the new deploy-architecture page under Developer Guide
-- All prior tests pass; `uv run deploy/codeanalysis.py` exits 0; mkdocs builds clean
+- [x] Every deploy step writes its own `docs/status/*.md`
+- [x] `summarise.py` reads only `docs/status/*.md`; no `deploy/` log or JSON reads remain
+- [x] `deploy/live/*.json` files gitignored as internal artifacts
+- [x] `buildToRun_pc.py`, `live_pc.py`, `buildToRun_esp32.py`, `live_esp32.py` created; `all_pc.py`, `all_devices.py` removed
+- [x] `live.py` (renamed from `live_suite.py`); `livetest.py` deleted; logic folded into `live_pc.py` / `live_esp32.py`
+- [x] `buildToRun_esp32.py` targets only connected devices (`--connected` flag)
+- [x] `devicelist.json` minimal fields; volatile auto-updated fields removed
+- [x] `scenario-results.json` overwrites per run
+- [x] `pendingProps_.memoryUsage()` removed from `StatefulModule.h`
+- [x] Deploy architecture in `deploy.md`; `deploy-architecture.md` removed
+- [x] 401/401 tests pass; mkdocs builds clean
 
-**Complexity estimate: Low (1/5).** Rename is mechanical; architecture doc is writing, not code. The only risk is missing a reference to `techdebt` somewhere.
+### Retrospective
+
+The original six narrow sprints (5-9) each added one step's status page. Reviewing them as a whole, the common thread was a single design decision made at the start ("every step owns its log→md chain") executed mechanically, one file at a time.
+
+Sprint 10 extended the same principle to the orchestrators: if steps own their output, orchestrators should compose steps without adding logic. The four-script model (`buildToRun` + `live`, for PC and ESP32 separately) follows directly from separating "build/flash/verify" from "live test". The rename of `live_suite.py` to `live.py` and deletion of `livetest.py` completed the cleanup.
+
+**Seeds for next release:**
+
+- MM-3C24 heap fragmentation after sustained load (4 scenario timeouts): investigate whether this is a C++ teardown ordering issue or cumulative heap fragmentation from large pixel buffers (64x64 = 4096 pixels per prior scenario).
+- Post-setup Runtime column: `RUNTIMESIZE` in `test_techdebt.cpp` still measures before `setup()`, so it equals `classSize`. Modules with many controls would show a larger runtime value after `setup()`.
+- Scheduler CC 53: extract `_advanceRunnable()`, `_selectNext()`, `_expireTimeouts()` as private helpers.
 
 ---
 

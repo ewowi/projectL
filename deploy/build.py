@@ -9,7 +9,9 @@ Usage: python3 deploy/build.py -target <target> [--help]
 
 Outputs:
   deploy/build/pc/{platform}/build.log
+  docs/status/build-pc-{platform}.md       (pass/fail, binary size, warning count)
   deploy/build/esp32/<target>/build.log
+  docs/status/build-esp32-{target}.md      (pass/fail, firmware size, warning count)
 
 ESP32: uses PlatformIO's bundled Python — no system Python / fatfs conflicts.
 """
@@ -19,9 +21,11 @@ sys.dont_write_bytecode = True
 
 import argparse
 import configparser
+import datetime
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -43,6 +47,51 @@ def run_tee(cmd, log_path, append=False, env=None):
     return proc.returncode
 
 
+def _write_build_md(log_path: str, rc: int, plat: str) -> None:
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    icon = "✅" if rc == 0 else "❌"
+    status = "PASS" if rc == 0 else "FAIL"
+
+    warning_lines = []
+    try:
+        text = Path(log_path).read_text(encoding="utf-8", errors="replace")
+        warning_lines = [ln.rstrip() for ln in text.splitlines() if re.search(r'\bwarning:', ln, re.IGNORECASE)]
+    except OSError:
+        pass
+    warnings = len(warning_lines)
+
+    exe = "projectMM.exe" if plat == "windows" else "projectMM"
+    binary = Path(f"deploy/build/pc/{plat}/{exe}")
+    size_str = "—"
+    if binary.exists():
+        b = binary.stat().st_size
+        size_str = f"{b:,} B ({b // 1024:,} KB)"
+
+    out = Path("docs/status")
+    out.mkdir(parents=True, exist_ok=True)
+    lines = [
+        f"# Build — PC ({plat})",
+        "",
+        f"{icon} **{status}** — {now}",
+        "",
+        "| Field | Value |",
+        "|-------|-------|",
+        f"| Platform | `{plat}` |",
+        f"| Binary | `deploy/build/pc/{plat}/{exe}` |",
+        f"| Binary size | {size_str} |",
+        f"| Warnings | {warnings} |",
+        f"| Log | `{log_path}` |",
+        "",
+    ]
+    if warning_lines:
+        lines += ["## Warnings", "", "```"]
+        lines += warning_lines
+        lines += ["```", ""]
+    md = out / f"build-pc-{plat}.md"
+    md.write_text("\n".join(lines), encoding="utf-8")
+    print(f"    wrote {md}", file=sys.stderr)
+
+
 def build_pc(log):
     plat = pc_platform()
     build_dir = f"deploy/build/pc/{plat}"
@@ -62,7 +111,52 @@ def build_pc(log):
         with open(log, "a") as f:
             f.write("    PASS: build pc\n")
         print("    PASS: build pc", file=sys.stderr)
+    _write_build_md(log, rc, plat)
     return rc
+
+
+def _write_build_esp32_md(log_path: str, rc: int, target: str) -> None:
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    status_icon = "✅" if rc == 0 else "❌"
+    status = "PASS" if rc == 0 else "FAIL"
+
+    warning_lines = []
+    try:
+        text = Path(log_path).read_text(encoding="utf-8", errors="replace")
+        warning_lines = [ln.rstrip() for ln in text.splitlines() if re.search(r'\bwarning:', ln, re.IGNORECASE)]
+    except OSError:
+        pass
+    warnings = len(warning_lines)
+
+    fw_bin = Path(f"deploy/build/esp32/{target}/projectMM-{target}.bin")
+    size_str = "—"
+    if fw_bin.exists():
+        b = fw_bin.stat().st_size
+        size_str = f"{b:,} B ({b // 1024:,} KB)"
+
+    out = Path("docs/status")
+    out.mkdir(parents=True, exist_ok=True)
+    lines = [
+        f"# Build — ESP32 ({target})",
+        "",
+        f"{status_icon} **{status}** — {now}",
+        "",
+        "| Field | Value |",
+        "|-------|-------|",
+        f"| Environment | `{target}` |",
+        f"| Firmware | `{fw_bin}` |",
+        f"| Firmware size | {size_str} |",
+        f"| Warnings | {warnings} |",
+        f"| Log | `{log_path}` |",
+        "",
+    ]
+    if warning_lines:
+        lines += ["## Warnings", "", "```"]
+        lines += warning_lines
+        lines += ["```", ""]
+    md = out / f"build-esp32-{target}.md"
+    md.write_text("\n".join(lines), encoding="utf-8")
+    print(f"    wrote {md}", file=sys.stderr)
 
 
 def build_esp32(target, log, pio, env_path):
@@ -71,6 +165,7 @@ def build_esp32(target, log, pio, env_path):
     proc_env = {**os.environ, "PATH": env_path}
     rc = run_tee([str(pio), "run", "--environment", target], log, env=proc_env)
     if rc != 0:
+        _write_build_esp32_md(log, rc, target)
         return rc
 
     out_dir = Path(f"deploy/build/esp32/{target}")
@@ -132,6 +227,7 @@ def build_esp32(target, log, pio, env_path):
     with open(log, "a") as f:
         f.write(f"    PASS: build esp32 [{target}]\n")
     print(f"    PASS: build esp32 [{target}]", file=sys.stderr)
+    _write_build_esp32_md(log, 0, target)
     return 0
 
 

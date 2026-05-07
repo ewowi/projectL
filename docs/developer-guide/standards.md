@@ -128,7 +128,7 @@ Every test case carries a **complexity badge** that signals how much real behavi
 | `behavioral` | Verifies actual module behavior: output values, state transitions, field round-trips, boundary conditions, counts. The majority of tests should be here. | `ArtNetOutModule - multi-universe: 170 pixels use 1 universe, 171 use 2` |
 | `integration` | Wires multiple modules together or exercises a cross-module path: pipelines, protocol correctness, HTTP/WebSocket end-to-end, loopback. | `ArtNetOut loopback to ArtNetIn on 127.0.0.1` |
 
-The same four levels apply to live system tests (`deploy/live_suite.py`). Classification is assigned when the test is registered:
+The same four levels apply to live system tests (`deploy/live.py`). Classification is assigned when the test is registered:
 
 ```python
 runner.register("test1", test1_ripples_pipeline,  level="integration")
