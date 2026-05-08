@@ -25,6 +25,7 @@
 | Static RAM column in techdebt monitor always shows 0 (parser bug); no accounting of what consumes the 51 KB ESP32 RAM; Notable Findings have no action owners | Sprint 3 (RAM accounting, parser fix, actions table), complete |
 | `classSize()` misses runtime heap (`controls_[]` array, `pendingProps_` doc); large `char[]` struct members inflate classSize; scanner blind to allocations in private helpers | Sprint 4 (baseHeapUsage, char[] audits, scanner improvements), complete |
 | Deploy pipeline grew to 17+ scripts with no architecture overview; steps produced no status pages; `techdebt.py` name misleading; orchestrators monolithic | Sprints 5-10 (full log→md pipeline, orchestrator restructuring, naming cleanup), complete |
+| No interactive way to trigger individual deploy scripts; MCP tools covered only orchestrators; no AI-assisted log analysis; deploy.md was CLI-first with no visual overview | Sprint 11 (browser deploy UI, `run_script`/`read_log` MCP tools, deploy.md overhaul), complete |
 
 ---
 
@@ -37,6 +38,7 @@
 | [Sprint 3](#sprint-3) | RAM accounting balance, fix static RAM parser, Notable Findings actions, Logger ring buffer reduction |
 | [Sprint 4](#sprint-4) | `baseHeapUsage()` column, `char[]` to `std::array` audits, scanner improvements for private helpers |
 | [Sprint 5-10](#sprint-5) | Deploy pipeline consolidation: full log→md data flow, orchestrator restructuring, naming cleanup — complete |
+| [Sprint 11](#sprint-11) | Browser deploy UI, `run_script`/`read_log` MCP tools, `erase_flash.py`, deploy.md overhaul — complete |
 
 ---
 
@@ -615,6 +617,147 @@ Sprint 10 extended the same principle to the orchestrators: if steps own their o
 - Scheduler CC 53: extract `_advanceRunnable()`, `_selectNext()`, `_expireTimeouts()` as private helpers.
 
 ---
+
+---
+
+## Sprint 11: Browser Deploy UI and Agentic Diagnostics {#sprint-11}
+
+> **Scope:** Replace the CLI-first deploy workflow with a browser-based UI that exposes every pipeline script as a card with configurable arguments and live-streaming output. Extend the MCP server with general-purpose `run_script` and `read_log` tools so an AI agent can trigger any script and analyse its output directly. Add `erase_flash.py`. Overhaul `deploy.md` to reflect the new tooling.
+
+### Motivation
+
+After the Sprint 5-10 pipeline consolidation, the deploy pipeline was structurally clean but awkward to use: developers had to remember script names, argument syntax, and device selection flags. Running a single device required looking up the correct `-ip` flag. The MCP tools covered the four orchestrators only — individual scripts like `codeanalysis.py`, `pre-commit`, and the footprint report were not reachable from a Claude Code conversation. When a build failed, the diagnostic loop was: run script in terminal, read log file, fix code, repeat — with no way to hand the log directly to Claude.
+
+The goal was a single browser page that mirrors the pipeline structure, pre-fills per-device arguments from a device dropdown, streams output live, and gives Claude the tools to close the red-dot → fix → green loop without leaving the conversation.
+
+### Design
+
+**`deploy/ui.py` — stdlib HTTP server**
+
+Python `ThreadingHTTPServer` (no extra dependencies). Serves one HTML page with inline CSS and JS; all script metadata is embedded as a JSON constant at serve time. Three API endpoints:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/` | GET | Serve HTML page |
+| `/devices` | GET | Return `devicelist.json` as JSON array |
+| `/run` | POST | Start a script subprocess; return `{run_id}` |
+| `/stream/{run_id}` | GET | SSE stream: `data: "line"\n\n` per line; `event: done\ndata: {"exit": N}\n\n` on completion |
+| `/stop/{run_id}` | POST | Terminate the subprocess |
+| `/favicon.ico` | GET | Serve `moonlight-logo.png` directly (browsers ignore `<link rel="icon">` when `/favicon.ico` returns 404) |
+
+Run state is an in-memory dict (`run_id → {lines, done, exit, proc}`) protected by a threading lock. A reader thread feeds each stdout line into the list; the SSE handler polls at 100 ms intervals.
+
+**SCRIPTS catalogue**
+
+A Python list of dicts drives both the UI cards and the `/run` endpoint. Each entry has `id`, `group`, `label`, `script`, optional `fixed_args`, and `args`. Arg types:
+
+| Type | Rendered as |
+|---|---|
+| `bool` | Checkbox |
+| `int` / `float` | Number input |
+| `str` | Text input |
+| `select` | Fixed dropdown |
+| `env_select` / `group_select` / `device_ip` | Dynamic dropdown populated from `devicelist.json` |
+
+Groups and cards:
+
+| Group | Cards |
+|---|---|
+| Utilities | Update Device List, Summarise Status, Live Tests (single host), WiFi Credentials, Scenarios, Code Analysis, MkDocs Serve |
+| PC | Build, Unit Tests, Run / Verify, Build + Run (full PC), Live Tests |
+| ESP32 | Build, Flash, Flash LittleFS, Run / Verify, Erase Flash, Build + Flash (full ESP32), Live Tests |
+| Pipeline | Full Pipeline |
+| CI | Pre-commit (clang-format + ruff), Footprint (esp32dev), Footprint (esp32s3) |
+
+**Device dropdown**
+
+Populated from `/devices` on page load and automatically refreshed after **Update Device List** completes. Selecting a device pre-fills all `device_ip`, `env_select`, and `group_select` fields across every card simultaneously.
+
+**Draggable output panel**
+
+A 5 px drag handle at the top of the output panel. `mousedown` captures start position and panel height; `mousemove` computes new height clamped to `[60px, viewport − 80px]`; `mouseup` releases.
+
+**Logo and favicon**
+
+`docs/assets/moonlight-logo.png` is read at startup, base64-encoded, and embedded as a data URL in the HTML (favicon `<link>` tag and header `<img>`). A `/favicon.ico` route also serves the raw PNG bytes so browsers that ignore the `<link>` tag still pick it up.
+
+**`deploy/erase_flash.py`**
+
+New script following the `flash.py` pattern: `parse_filters(rest)` for device selection, `pio_paths()["esptool"]` for the tool path, parallel `esptool erase_flash` per device via `ThreadPoolExecutor`. Exits 1 if any device fails.
+
+**MCP: `run_script` and `read_log`**
+
+Two new tools added to `mcp_server.py`:
+
+`run_script(script, args)` — runs `["uv", "run", script] + args` from project root and returns combined stdout+stderr. Covers the full SCRIPTS catalogue including `pre-commit` and `scripts/esp32_footprint.py`, which were previously unreachable from MCP.
+
+`read_log(pattern)` — glob-expands the pattern relative to project root, selects the most recently modified match, returns its content capped at 50,000 characters. Covers all log locations: `deploy/build/*/build.log`, `deploy/flash/*.log`, `deploy/live/*.log`, `deploy/test/run-tests.log`, `docs/status/*.md`.
+
+Together these enable an AI-assisted fix loop: a red dot in the UI → `read_log` → diagnose → edit source → `run_script` → confirm green — without leaving the conversation.
+
+**`deploy.md` overhaul**
+
+Reorganised from CLI-first to UI-first:
+
+1. Quick Start (one command)
+2. Deploy UI (screenshot, area/purpose table)
+3. UI, MCP, and CI (three-row table; MCP tools table including `run_script` / `read_log`)
+4. Deploy Flow (five numbered phases matching UI groups; each phase lists the card sequence, what each card does, and the CLI equivalent)
+5. Architecture and reference sections (unchanged content, repositioned after the workflow)
+
+### Result
+
+| Metric | Value |
+|---|---|
+| New files | `deploy/ui.py` (~750 lines), `deploy/erase_flash.py` (89 lines) |
+| New MCP tools | `run_script`, `read_log` |
+| UI script cards | 22 cards across 5 groups (Utilities, PC, ESP32, Pipeline, CI) |
+| Unit tests | 401/401 pass (no new C++ tests; sprint is Python tooling only) |
+| PC build | Clean (0 warnings) |
+| Live tests (PC) | 15/15 pass |
+| Live tests (ESP32s3 MM-3C24) | 14/15 (1 scenario timeout: device-specific heap fragmentation; not a regression) |
+| mkdocs build | Clean (0 warnings; fixed one broken anchor in getting-started.md) |
+| Docs | `deploy.md` fully reorganised; screenshot embedded; `getting-started.md` anchor fixed |
+
+### Definition of Done
+
+- [x] `deploy/ui.py` serves a browser page with all pipeline scripts as cards
+- [x] SSE streaming delivers live subprocess output to the browser
+- [x] Device dropdown populates from `devicelist.json`; selecting a device pre-fills `device_ip`/`env_select`/`group_select` fields across all cards
+- [x] Device dropdown auto-refreshes after Update Device List completes
+- [x] Draggable output panel resize handle
+- [x] `moonlight-logo.png` as favicon (via `<link>` tag + `/favicon.ico` route) and header image
+- [x] Help button links to deploy docs
+- [x] CI group: Pre-commit, Footprint (esp32dev), Footprint (esp32s3)
+- [x] `deploy/erase_flash.py` created; Erase Flash card in ESP32 group
+- [x] MkDocs Serve card in Utilities group (long-running; Stop button terminates)
+- [x] Run / Verify card added to PC group
+- [x] Device selection args on ESP32 Run / Verify card
+- [x] `mcp_server.py`: `run_script(script, args)` and `read_log(pattern)` tools added
+- [x] `deploy.md` reorganised: UI-first, deploy flow by group, MCP tools table, CI group documented
+- [x] 401/401 tests pass; mkdocs builds clean
+
+### Retrospective
+
+**What went well:**
+
+- The SCRIPTS catalogue pattern (one Python list driving both UI cards and the `/run` handler) kept the two perfectly in sync with no duplication. Adding a new script means one dict entry; the card, form controls, and run behaviour all follow automatically.
+- SSE (Server-Sent Events) was the right choice for live output: native browser API, no library, works over plain HTTP, and the `event: done` message cleanly signals completion.
+- Embedding the logo as a base64 data URL at startup meant no extra server route was needed for the `<img>` tag — only the `/favicon.ico` workaround was required because browsers bypass the `<link rel="icon">` hint when the default path returns 404.
+- The `GROUP_ORDER` list in both Python (for the SCRIPTS catalogue) and JavaScript (for card rendering) is the canonical order. The only bug in the sprint (CI group not appearing) was caused by updating Python's `GROUP_ORDER` but forgetting the JS constant in the HTML template — caught immediately on first restart.
+
+**What was tricky:**
+
+- The HTML template started as a regular Python triple-quoted string. Python interpreted `\n` inside JavaScript string literals as actual newlines, breaking every JS string that used `\n` and crashing the entire script block before `renderAll()` ran. The page showed only the static header HTML with no cards. Fix: prefix the template with `r"""` (raw string). In a raw string `\n` passes through as two characters, which JavaScript then interprets correctly as the newline escape.
+- Browsers send a `GET /favicon.ico` request regardless of the `<link rel="icon">` tag in the HTML. When this route returned 404, most browsers ignored the embedded data URL favicon entirely. Adding an explicit `/favicon.ico` handler that serves the PNG bytes fixed it.
+- The `run_script` MCP tool needed to handle both `deploy/*.py` scripts (run as `uv run deploy/script.py`) and bare tool names like `pre-commit` (run as `uv run pre-commit`). The `["uv", "run", script] + args` pattern handles both uniformly since `uv run` works with both file paths and tool names.
+
+**Seeds for next sprint / release:**
+
+- `read_log` returns raw log text; a follow-up could add a `summarise_log(pattern)` MCP tool that calls Claude to produce a structured diagnosis rather than returning raw text.
+- The UI has no persistence: argument values reset on every page load. Browser `localStorage` could save the last values per card.
+- MkDocs Serve card starts the server but does not print the URL to the output panel in a clickable form — the URL `http://127.0.0.1:8000` appears in the log stream as plain text.
+- Scenario card has no way to list available scenarios before picking one; a `--list` checkbox exists but the output is in the bottom panel rather than populating a dropdown.
 
 ## Release 8 Backlog
 

@@ -1,22 +1,22 @@
-# Overview — 2026-05-08 00:07
+# Overview — 2026-05-08 10:53
 
 ## Deploy summary
 
 | Device | Type | Build | Flash | Run | Live | Last tested |
 |--------|------|-------|-------|-----|------|-------------|
 | PC (windows) | pc | — | — | — | — | 2026-05-07 22:01 |
-| PC (macos) | pc | ✅ | — | ✅ | ✅ | 2026-05-07 23:59 |
-| MM-70BC | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-08 00:07 |
-| MM-3C24 | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-08 00:07 |
-| MM-ESP32 | esp32 | ✅ | ❌ | ❌ | ❌ | 2026-05-07 22:19 |
+| PC (macos) | pc | ✅ | — | ✅ | ✅ | 2026-05-08 10:52 |
+| MM-70BC | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-08 10:45 |
+| MM-3C24 | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-08 10:45 |
+| MM-ESP32 | esp32 | ✅ | ❌ | ❌ | ❌ | 2026-05-08 10:42 |
 
 ## Test results
 
 | Device | Type | Unit Tests | Live Tests | Mem Free (KB) | FPS |
 |--------|------|-----------|-----------|---------------|-----|
-| PC (macos) | pc | ✅ 401/401 | [✅ 15/15](live-pc-macos.md) | 32612 | 121,433 |
+| PC (macos) | pc | ✅ 401/401 | [✅ 15/15](live-pc-macos.md) | 28516 | 114,943 |
 | MM-ESP32 | esp32 | ✅ 401/401 | [❌ 12/15](live-esp32dev.md) | 68 | 254 |
-| MM-3C24 | esp32 | ✅ 401/401 | [❌ 11/15](live-esp32s3_n16r8.md) | 199 | 101 |
+| MM-3C24 | esp32 | ✅ 401/401 | [❌ 14/15](live-esp32s3_n16r8.md) | 198 | 49 |
 | PC (windows) | pc | ✅ 401/401 | — | — | — |
 
 > \* stale — result from last-good run

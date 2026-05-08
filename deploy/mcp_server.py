@@ -173,5 +173,64 @@ def list_devices() -> str:
     return json.dumps(json.loads(dl.read_text()), indent=2)
 
 
+@mcp.tool()
+def run_script(script: str, args: list[str] = []) -> str:
+    """Run any deploy or CI script with the given arguments.
+
+    Equivalent to clicking a card in the Deploy UI. Use this to run individual
+    scripts that are not covered by the higher-level orchestrator tools, or to
+    run with specific arguments before analysing the output.
+
+    Args:
+        script: Path relative to project root, or a bare tool name.
+                Examples: 'deploy/build.py', 'deploy/codeanalysis.py',
+                          'pre-commit', 'scripts/esp32_footprint.py'
+        args:   Argument list passed after 'uv run <script>'.
+                Examples: ['-target', 'pc'], ['run', '--all-files'],
+                          ['--log', 'deploy/build/esp32/esp32dev/build.log']
+
+    Returns combined stdout+stderr of the run.
+    """
+    return _run(["uv", "run", script] + args)
+
+
+@mcp.tool()
+def read_log(pattern: str) -> str:
+    """Read a deploy log file, returning its contents for analysis.
+
+    Accepts an exact path or a glob pattern relative to the project root.
+    When a pattern matches multiple files the most recently modified file is returned.
+    Output is capped at 50 000 characters (tail) to stay within context limits.
+
+    Common patterns:
+      deploy/build/pc/macos/build.log
+      deploy/build/esp32/esp32dev/build.log
+      deploy/build/esp32/esp32s3_n16r8/build.log
+      deploy/test/run-tests.log
+      deploy/flash/flash-*.log
+      deploy/flash/flashfs-*.log
+      deploy/run/run-*.log
+      deploy/live/live-pc-*.log
+      deploy/live/live-esp32*.log
+      docs/status/codeanalysis.md
+
+    Args:
+        pattern: Path or glob pattern relative to project root.
+    """
+    matches = sorted(
+        PROJECT_ROOT.glob(pattern),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    if not matches:
+        return f"No file found matching: {pattern}"
+    path = matches[0]
+    content = path.read_text(errors="replace")
+    cap = 50_000
+    if len(content) > cap:
+        content = f"[truncated — showing last {cap} chars]\n" + content[-cap:]
+    return f"# {path.relative_to(PROJECT_ROOT)}\n\n{content}"
+
+
 if __name__ == "__main__":
     mcp.run()

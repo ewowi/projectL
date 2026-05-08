@@ -1,8 +1,8 @@
 # Live Test Results
 
-**15 tests | 11 passed | 4 failed**, *2026-05-08 00:07*
+**15 tests | 14 passed | 1 failed**, *2026-05-08 10:45*
 
-Platform: ? (http://192.168.8.107:80), version 
+Platform: arduino-esp32 3.3.7 (esp32s3_n16r8) (http://192.168.8.107:80), version 1.7.0
 
 ## Summary
 
@@ -19,10 +19,10 @@ Platform: ? (http://192.168.8.107:80), version
 | scenario_base_pipeline_32x32 | Scenario replay: base-pipeline-32x32 | `behavioral` | ✅ PASS | 11/11 |
 | scenario_base_pipeline_64x64 | Scenario replay: base-pipeline-64x64 | `behavioral` | ✅ PASS | 13/13 |
 | scenario_base_pipeline_speed | Scenario replay: base-pipeline-speed | `behavioral` | ✅ PASS | 12/12 |
-| scenario_base_pipeline | Scenario replay: base-pipeline | `behavioral` | ❌ FAIL | 4/10 |
-| scenario_four_layers | Scenario replay: four-layers | `behavioral` | ❌ FAIL | 0/15 |
-| scenario_two_layers | Scenario replay: two-layers | `behavioral` | ❌ FAIL | 0/11 |
-| scenario_xmas_tree_3d | Scenario replay: xmas-tree-3d | `behavioral` | ❌ FAIL | 0/9 |
+| scenario_base_pipeline | Scenario replay: base-pipeline | `behavioral` | ❌ FAIL | 10/11 |
+| scenario_four_layers | Scenario replay: four-layers | `behavioral` | ✅ PASS | 15/15 |
+| scenario_two_layers | Scenario replay: two-layers | `behavioral` | ✅ PASS | 11/11 |
+| scenario_xmas_tree_3d | Scenario replay: xmas-tree-3d | `behavioral` | ✅ PASS | 9/9 |
 
 ## Scenarios
 
@@ -32,79 +32,30 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 298 | 185 |
-| base-pipeline-32x32 | resize-32h | 466 | 191 |
-| base-pipeline-64x64 | add-ripples | 313 | 196 |
-| base-pipeline-64x64 | resize-32h | 436 | 192 |
-| base-pipeline-64x64 | resize-64h | 100 | 196 |
-| base-pipeline-speed | add-ripples | 150 | 200 |
-| base-pipeline-speed | speed-slow | 139 | 199 |
-| base-pipeline-speed | speed-default | 138 | 199 |
-| base-pipeline-speed | speed-fast | 101 | 199 |
-| base-pipeline | add-status | n/a | n/a |
-| base-pipeline | add-driver | n/a | n/a |
-| base-pipeline | add-ripples | n/a | n/a |
-| base-pipeline | set-speed | n/a | n/a |
-| four-layers | add-ripples | n/a | n/a |
-| four-layers | add-lines | n/a | n/a |
-| four-layers | add-gameoflife | n/a | n/a |
-| four-layers | add-noise | n/a | n/a |
-| two-layers | add-ripples | n/a | n/a |
-| two-layers | add-lines | n/a | n/a |
-| xmas-tree-3d | add-ripples | n/a | n/a |
+| base-pipeline-32x32 | add-ripples | 286 | 198 |
+| base-pipeline-32x32 | resize-32h | 495 | 195 |
+| base-pipeline-64x64 | add-ripples | 321 | 198 |
+| base-pipeline-64x64 | resize-32h | 436 | 195 |
+| base-pipeline-64x64 | resize-64h | 103 | 191 |
+| base-pipeline-speed | add-ripples | 100 | 199 |
+| base-pipeline-speed | speed-slow | 101 | 199 |
+| base-pipeline-speed | speed-default | 99 | 199 |
+| base-pipeline-speed | speed-fast | 100 | 199 |
+| base-pipeline | add-status | 23424 | 200 |
+| base-pipeline | add-driver | 5759 | 199 |
+| base-pipeline | add-ripples | 98 | 199 |
+| base-pipeline | set-speed | 101 | 194 |
+| four-layers | add-ripples | 104 | 194 |
+| four-layers | add-lines | 88 | 198 |
+| four-layers | add-gameoflife | 76 | 197 |
+| four-layers | add-noise | 70 | 196 |
+| two-layers | add-ripples | 110 | 176 |
+| two-layers | add-lines | 88 | 198 |
+| xmas-tree-3d | add-ripples | 49 | 198 |
 
 ## Failures
 
 ### scenario_base_pipeline
 
-- ❌ add-driver: addModule DriverLayer/driver1 — <urlopen error timed out>
-- ❌ add-grid: addModule GridLayout/grid1 — <urlopen error timed out>
-- ❌ add-preview: addModule PreviewModule/preview1 — <urlopen error timed out>
-- ❌ add-effects: addModule EffectsLayer/effects1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-ripples: addModule RipplesEffectModule/ripples1 — <urlopen error [Errno 64] Host is down>
-- ❌ set-speed: setControl ripples1.speed=75 — <urlopen error [Errno 64] Host is down>
-
-### scenario_four_layers
-
-- ❌ add-network: addModule NetworkModule/network1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-sta: addModule WifiStaModule/sta1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-ap: addModule WifiApModule/ap1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-status: addModule SystemStatusModule/sysinfo1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-driver: addModule DriverLayer/driver1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-grid: addModule GridLayout/grid1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-preview: addModule PreviewModule/preview1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-effects1: addModule EffectsLayer/effects1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-ripples: addModule RipplesEffectModule/ripples1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-effects2: addModule EffectsLayer/effects2 — <urlopen error [Errno 64] Host is down>
-- ❌ add-lines: addModule LinesEffectModule/lines1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-effects3: addModule EffectsLayer/effects3 — <urlopen error [Errno 64] Host is down>
-- ❌ add-gameoflife: addModule GameOfLifeEffect/gol1 — <urlopen error timed out>
-- ❌ add-effects4: addModule EffectsLayer/effects4 — <urlopen error [Errno 64] Host is down>
-- ❌ add-noise: addModule NoiseEffect2D/noise1 — <urlopen error [Errno 64] Host is down>
-
-### scenario_two_layers
-
-- ❌ add-network: addModule NetworkModule/network1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-sta: addModule WifiStaModule/sta1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-ap: addModule WifiApModule/ap1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-status: addModule SystemStatusModule/sysinfo1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-driver: addModule DriverLayer/driver1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-grid: addModule GridLayout/grid1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-preview: addModule PreviewModule/preview1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-effects1: addModule EffectsLayer/effects1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-ripples: addModule RipplesEffectModule/ripples1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-effects2: addModule EffectsLayer/effects2 — <urlopen error [Errno 64] Host is down>
-- ❌ add-lines: addModule LinesEffectModule/lines1 — <urlopen error [Errno 64] Host is down>
-
-### scenario_xmas_tree_3d
-
-- ❌ add-network: addModule NetworkModule/network1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-sta: addModule WifiStaModule/sta1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-ap: addModule WifiApModule/ap1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-status: addModule SystemStatusModule/sysinfo1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-driver: addModule DriverLayer/driver1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-tree: addModule XmasTreeLayout/tree1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-preview: addModule PreviewModule/preview1 — <urlopen error timed out>
-- ❌ add-effects: addModule EffectsLayer/effects1 — <urlopen error [Errno 64] Host is down>
-- ❌ add-ripples: addModule RipplesEffectModule/ripples1 — <urlopen error [Errno 64] Host is down>
+- ❌ add-ripples: fps 98 >= min 1000 — fps=98 below threshold 1000
 

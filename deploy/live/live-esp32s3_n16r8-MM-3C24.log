@@ -23,11 +23,11 @@ Connected to http://192.168.8.107:80
     ✓  effects1 present
     ✓  ripples1 present
     ✓  driver1 ms_per_tick > 0  [ms_per_tick=0.092]
-    ✓  effects1 ms_per_tick > 0  [ms_per_tick=1.604]
+    ✓  effects1 ms_per_tick > 0  [ms_per_tick=1.590]
     ✓  grid1 width=10  [got 10]
     ✓  grid1 height=10  [got 10]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=36680]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=39247]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -35,22 +35,22 @@ Connected to http://192.168.8.107:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 ms_per_tick > 0  [ms_per_tick=0.052]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'axis': 'all', 'beat': 31981}]
-    ✓  ripples1 still running after lines added  [checksum=39743]
-    ✓  driver1 blending two sources, ms_per_tick > 0  [ms_per_tick=0.114]
+    ✓  effects2 ms_per_tick > 0  [ms_per_tick=0.068]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'axis': 'all', 'beat': 44039}]
+    ✓  ripples1 still running after lines added  [checksum=39190]
+    ✓  driver1 blending two sources, ms_per_tick > 0  [ms_per_tick=0.107]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
     ✓  set grid1 depth=5
     ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=20747]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=39563 after=20747]
+    ✓  ripples1 running after depth resize  [checksum=21704]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=39071 after=21704]
     ✓  driver1 running after depth resize
     ✓  set grid1 width=20
     ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=40186]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=20747 after=40186]
+    ✓  ripples1 running after width resize  [checksum=35823]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=21704 after=35823]
     ✓  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────
@@ -101,9 +101,9 @@ Connected to http://192.168.8.107:80
     ✓  eff7 present
     ✓  ripples7 present
     ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 1, 'sources': 1}]
-    ✓  driver7 ms_per_tick > 0 (pipeline running)  [ms_per_tick=0.064]
-    ✓  eff7 ms_per_tick > 0  [ms_per_tick=1.460]
-    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=39011]
+    ✓  driver7 ms_per_tick > 0 (pipeline running)  [ms_per_tick=0.034]
+    ✓  eff7 ms_per_tick > 0  [ms_per_tick=1.564]
+    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=39770]
 
 ── scenario_base_pipeline_32x32 ──────────────────────────────
    Scenario replay: base-pipeline-32x32
@@ -117,10 +117,10 @@ Connected to http://192.168.8.107:80
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=298  heap=185 KB free
+    measure add-ripples  fps=286  heap=198 KB free
     ✓  resize-32: setControl grid1.width=32
     ✓  resize-32h: setControl grid1.height=32
-    measure resize-32h  fps=466  heap=191 KB free
+    measure resize-32h  fps=495  heap=195 KB free
 
 ── scenario_base_pipeline_64x64 ──────────────────────────────
    Scenario replay: base-pipeline-64x64
@@ -134,13 +134,13 @@ Connected to http://192.168.8.107:80
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=313  heap=196 KB free
+    measure add-ripples  fps=321  heap=198 KB free
     ✓  resize-32: setControl grid1.width=32
     ✓  resize-32h: setControl grid1.height=32
-    measure resize-32h  fps=436  heap=192 KB free
+    measure resize-32h  fps=436  heap=195 KB free
     ✓  resize-64: setControl grid1.width=64
     ✓  resize-64h: setControl grid1.height=64
-    measure resize-64h  fps=100  heap=196 KB free
+    measure resize-64h  fps=103  heap=191 KB free
 
 ── scenario_base_pipeline_speed ──────────────────────────────
    Scenario replay: base-pipeline-speed
@@ -154,13 +154,13 @@ Connected to http://192.168.8.107:80
     ✓  add-preview: addModule PreviewModule/preview1
     ✓  add-effects: addModule EffectsLayer/effects1
     ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=150  heap=200 KB free
+    measure add-ripples  fps=100  heap=199 KB free
     ✓  speed-slow: setControl ripples1.speed=10
-    measure speed-slow  fps=139  heap=199 KB free
+    measure speed-slow  fps=101  heap=199 KB free
     ✓  speed-default: setControl ripples1.speed=50
-    measure speed-default  fps=138  heap=199 KB free
+    measure speed-default  fps=99  heap=199 KB free
     ✓  speed-fast: setControl ripples1.speed=90
-    measure speed-fast  fps=101  heap=199 KB free
+    measure speed-fast  fps=100  heap=199 KB free
 
 ── scenario_base_pipeline ────────────────────────────────────
    Scenario replay: base-pipeline
@@ -169,70 +169,71 @@ Connected to http://192.168.8.107:80
     ✓  add-sta: WifiStaModule already present (skipped)
     ✓  add-ap: WifiApModule already present (skipped)
     ✓  add-status: SystemStatusModule already present (skipped)
-    measure add-status  fps=n/a  heap=n/a KB free
-    ✗  add-driver: addModule DriverLayer/driver1  [<urlopen error timed out>]
-    measure add-driver  fps=n/a  heap=n/a KB free
-    ✗  add-grid: addModule GridLayout/grid1  [<urlopen error timed out>]
-    ✗  add-preview: addModule PreviewModule/preview1  [<urlopen error timed out>]
-    ✗  add-effects: addModule EffectsLayer/effects1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-ripples: addModule RipplesEffectModule/ripples1  [<urlopen error [Errno 64] Host is down>]
-    measure add-ripples  fps=n/a  heap=n/a KB free
-    ✗  set-speed: setControl ripples1.speed=75  [<urlopen error [Errno 64] Host is down>]
-    measure set-speed  fps=n/a  heap=n/a KB free
+    measure add-status  fps=23424  heap=200 KB free
+    ✓  add-driver: addModule DriverLayer/driver1
+    measure add-driver  fps=5759  heap=199 KB free
+    ✓  add-grid: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=98  heap=199 KB free
+    ✗  add-ripples: fps 98 >= min 1000  [fps=98 below threshold 1000]
+    ✓  set-speed: setControl ripples1.speed=75
+    measure set-speed  fps=101  heap=194 KB free
 
 ── scenario_four_layers ──────────────────────────────────────
    Scenario replay: four-layers
   [scenario] four-layers
-    ✗  add-network: addModule NetworkModule/network1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-sta: addModule WifiStaModule/sta1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-ap: addModule WifiApModule/ap1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-status: addModule SystemStatusModule/sysinfo1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-driver: addModule DriverLayer/driver1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-grid: addModule GridLayout/grid1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-preview: addModule PreviewModule/preview1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-effects1: addModule EffectsLayer/effects1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-ripples: addModule RipplesEffectModule/ripples1  [<urlopen error [Errno 64] Host is down>]
-    measure add-ripples  fps=n/a  heap=n/a KB free
-    ✗  add-effects2: addModule EffectsLayer/effects2  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-lines: addModule LinesEffectModule/lines1  [<urlopen error [Errno 64] Host is down>]
-    measure add-lines  fps=n/a  heap=n/a KB free
-    ✗  add-effects3: addModule EffectsLayer/effects3  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-gameoflife: addModule GameOfLifeEffect/gol1  [<urlopen error timed out>]
-    measure add-gameoflife  fps=n/a  heap=n/a KB free
-    ✗  add-effects4: addModule EffectsLayer/effects4  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-noise: addModule NoiseEffect2D/noise1  [<urlopen error [Errno 64] Host is down>]
-    measure add-noise  fps=n/a  heap=n/a KB free
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-grid: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects1: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=104  heap=194 KB free
+    ✓  add-effects2: addModule EffectsLayer/effects2
+    ✓  add-lines: addModule LinesEffectModule/lines1
+    measure add-lines  fps=88  heap=198 KB free
+    ✓  add-effects3: addModule EffectsLayer/effects3
+    ✓  add-gameoflife: addModule GameOfLifeEffect/gol1
+    measure add-gameoflife  fps=76  heap=197 KB free
+    ✓  add-effects4: addModule EffectsLayer/effects4
+    ✓  add-noise: addModule NoiseEffect2D/noise1
+    measure add-noise  fps=70  heap=196 KB free
 
 ── scenario_two_layers ───────────────────────────────────────
    Scenario replay: two-layers
   [scenario] two-layers
-    ✗  add-network: addModule NetworkModule/network1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-sta: addModule WifiStaModule/sta1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-ap: addModule WifiApModule/ap1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-status: addModule SystemStatusModule/sysinfo1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-driver: addModule DriverLayer/driver1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-grid: addModule GridLayout/grid1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-preview: addModule PreviewModule/preview1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-effects1: addModule EffectsLayer/effects1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-ripples: addModule RipplesEffectModule/ripples1  [<urlopen error [Errno 64] Host is down>]
-    measure add-ripples  fps=n/a  heap=n/a KB free
-    ✗  add-effects2: addModule EffectsLayer/effects2  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-lines: addModule LinesEffectModule/lines1  [<urlopen error [Errno 64] Host is down>]
-    measure add-lines  fps=n/a  heap=n/a KB free
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-grid: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects1: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=110  heap=176 KB free
+    ✓  add-effects2: addModule EffectsLayer/effects2
+    ✓  add-lines: addModule LinesEffectModule/lines1
+    measure add-lines  fps=88  heap=198 KB free
 
 ── scenario_xmas_tree_3d ─────────────────────────────────────
    Scenario replay: xmas-tree-3d
   [scenario] xmas-tree-3d
-    ✗  add-network: addModule NetworkModule/network1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-sta: addModule WifiStaModule/sta1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-ap: addModule WifiApModule/ap1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-status: addModule SystemStatusModule/sysinfo1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-driver: addModule DriverLayer/driver1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-tree: addModule XmasTreeLayout/tree1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-preview: addModule PreviewModule/preview1  [<urlopen error timed out>]
-    ✗  add-effects: addModule EffectsLayer/effects1  [<urlopen error [Errno 64] Host is down>]
-    ✗  add-ripples: addModule RipplesEffectModule/ripples1  [<urlopen error [Errno 64] Host is down>]
-    measure add-ripples  fps=n/a  heap=n/a KB free
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-tree: addModule XmasTreeLayout/tree1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=49  heap=198 KB free
 
 ──────────────────────────────────────────────────────────────
   Summary
@@ -248,16 +249,17 @@ Connected to http://192.168.8.107:80
   PASS  scenario_base_pipeline_32x32  ●●●●●●●●●●●  11/11
   PASS  scenario_base_pipeline_64x64  ●●●●●●●●●●●●●  13/13
   PASS  scenario_base_pipeline_speed  ●●●●●●●●●●●●  12/12
-  FAIL  scenario_base_pipeline    ●●●●○○○○○○  4/10
-  FAIL  scenario_four_layers      ○○○○○○○○○○○○○○○  0/15
-  FAIL  scenario_two_layers       ○○○○○○○○○○○  0/11
-  FAIL  scenario_xmas_tree_3d     ○○○○○○○○○  0/9
+  FAIL  scenario_base_pipeline    ●●●●●●●●●●○  10/11
+  PASS  scenario_four_layers      ●●●●●●●●●●●●●●●  15/15
+  PASS  scenario_two_layers       ●●●●●●●●●●●  11/11
+  PASS  scenario_xmas_tree_3d     ●●●●●●●●●  9/9
 ──────────────────────────────────────────────────────────────
 
   ip:       192.168.8.107
-  mac:      —
-  version:  —
-  built:
-  platform: —
+  mac:      80:B5:4E:C6:3C:24
+  version:  1.7.0
+  built:    2026-05-08 08:36:16
+  platform: arduino-esp32 3.3.7 (esp32s3_n16r8)
+  chip:     ESP32-S3 Rev 2
   Results saved to deploy/live/live-results-esp32s3_n16r8-MM-3C24.json
   wrote /Users/ewoud/Developer/GitHub/ewowi/projectMM/docs/status/live-esp32s3_n16r8.md
