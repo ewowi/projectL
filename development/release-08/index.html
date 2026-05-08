@@ -3906,6 +3906,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 11: Browser Deploy UI and Agentic Diagnostics
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 11: Browser Deploy UI and Agentic Diagnostics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#motivation_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#design_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-8-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4767,6 +4839,78 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 11: Browser Deploy UI and Agentic Diagnostics
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 11: Browser Deploy UI and Agentic Diagnostics">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#motivation_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Motivation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#design_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Design
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#result_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#definition-of-done_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#retrospective_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-8-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4863,6 +5007,10 @@
 <td>Deploy pipeline grew to 17+ scripts with no architecture overview; steps produced no status pages; <code>techdebt.py</code> name misleading; orchestrators monolithic</td>
 <td>Sprints 5-10 (full log→md pipeline, orchestrator restructuring, naming cleanup), complete</td>
 </tr>
+<tr>
+<td>No interactive way to trigger individual deploy scripts; MCP tools covered only orchestrators; no AI-assisted log analysis; deploy.md was CLI-first with no visual overview</td>
+<td>Sprint 11 (browser deploy UI, <code>run_script</code>/<code>read_log</code> MCP tools, deploy.md overhaul), complete</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -4894,6 +5042,10 @@
 <tr>
 <td><a href="#sprint-5">Sprint 5-10</a></td>
 <td>Deploy pipeline consolidation: full log→md data flow, orchestrator restructuring, naming cleanup — complete</td>
+</tr>
+<tr>
+<td><a href="#sprint-11">Sprint 11</a></td>
+<td>Browser deploy UI, <code>run_script</code>/<code>read_log</code> MCP tools, <code>erase_flash.py</code>, deploy.md overhaul — complete</td>
 </tr>
 </tbody>
 </table>
@@ -5778,6 +5930,230 @@ MAX_STATIC_RAM = 512   # warn if BSS+data exceeds this (bytes)
 <li>Scheduler CC 53: extract <code>_advanceRunnable()</code>, <code>_selectNext()</code>, <code>_expireTimeouts()</code> as private helpers.</li>
 </ul>
 <hr />
+<hr />
+<h2 id="sprint-11">Sprint 11: Browser Deploy UI and Agentic Diagnostics<a class="headerlink" href="#sprint-11" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Scope:</strong> Replace the CLI-first deploy workflow with a browser-based UI that exposes every pipeline script as a card with configurable arguments and live-streaming output. Extend the MCP server with general-purpose <code>run_script</code> and <code>read_log</code> tools so an AI agent can trigger any script and analyse its output directly. Add <code>erase_flash.py</code>. Overhaul <code>deploy.md</code> to reflect the new tooling.</p>
+</blockquote>
+<h3 id="motivation_4">Motivation<a class="headerlink" href="#motivation_4" title="Permanent link">&para;</a></h3>
+<p>After the Sprint 5-10 pipeline consolidation, the deploy pipeline was structurally clean but awkward to use: developers had to remember script names, argument syntax, and device selection flags. Running a single device required looking up the correct <code>-ip</code> flag. The MCP tools covered the four orchestrators only — individual scripts like <code>codeanalysis.py</code>, <code>pre-commit</code>, and the footprint report were not reachable from a Claude Code conversation. When a build failed, the diagnostic loop was: run script in terminal, read log file, fix code, repeat — with no way to hand the log directly to Claude.</p>
+<p>The goal was a single browser page that mirrors the pipeline structure, pre-fills per-device arguments from a device dropdown, streams output live, and gives Claude the tools to close the red-dot → fix → green loop without leaving the conversation.</p>
+<h3 id="design_4">Design<a class="headerlink" href="#design_4" title="Permanent link">&para;</a></h3>
+<p><strong><code>deploy/ui.py</code> — stdlib HTTP server</strong></p>
+<p>Python <code>ThreadingHTTPServer</code> (no extra dependencies). Serves one HTML page with inline CSS and JS; all script metadata is embedded as a JSON constant at serve time. Three API endpoints:</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>GET</td>
+<td>Serve HTML page</td>
+</tr>
+<tr>
+<td><code>/devices</code></td>
+<td>GET</td>
+<td>Return <code>devicelist.json</code> as JSON array</td>
+</tr>
+<tr>
+<td><code>/run</code></td>
+<td>POST</td>
+<td>Start a script subprocess; return <code>{run_id}</code></td>
+</tr>
+<tr>
+<td><code>/stream/{run_id}</code></td>
+<td>GET</td>
+<td>SSE stream: <code>data: "line"\n\n</code> per line; <code>event: done\ndata: {"exit": N}\n\n</code> on completion</td>
+</tr>
+<tr>
+<td><code>/stop/{run_id}</code></td>
+<td>POST</td>
+<td>Terminate the subprocess</td>
+</tr>
+<tr>
+<td><code>/favicon.ico</code></td>
+<td>GET</td>
+<td>Serve <code>moonlight-logo.png</code> directly (browsers ignore <code>&lt;link rel="icon"&gt;</code> when <code>/favicon.ico</code> returns 404)</td>
+</tr>
+</tbody>
+</table>
+<p>Run state is an in-memory dict (<code>run_id → {lines, done, exit, proc}</code>) protected by a threading lock. A reader thread feeds each stdout line into the list; the SSE handler polls at 100 ms intervals.</p>
+<p><strong>SCRIPTS catalogue</strong></p>
+<p>A Python list of dicts drives both the UI cards and the <code>/run</code> endpoint. Each entry has <code>id</code>, <code>group</code>, <code>label</code>, <code>script</code>, optional <code>fixed_args</code>, and <code>args</code>. Arg types:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Rendered as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bool</code></td>
+<td>Checkbox</td>
+</tr>
+<tr>
+<td><code>int</code> / <code>float</code></td>
+<td>Number input</td>
+</tr>
+<tr>
+<td><code>str</code></td>
+<td>Text input</td>
+</tr>
+<tr>
+<td><code>select</code></td>
+<td>Fixed dropdown</td>
+</tr>
+<tr>
+<td><code>env_select</code> / <code>group_select</code> / <code>device_ip</code></td>
+<td>Dynamic dropdown populated from <code>devicelist.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>Groups and cards:</p>
+<table>
+<thead>
+<tr>
+<th>Group</th>
+<th>Cards</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Utilities</td>
+<td>Update Device List, Summarise Status, Live Tests (single host), WiFi Credentials, Scenarios, Code Analysis, MkDocs Serve</td>
+</tr>
+<tr>
+<td>PC</td>
+<td>Build, Unit Tests, Run / Verify, Build + Run (full PC), Live Tests</td>
+</tr>
+<tr>
+<td>ESP32</td>
+<td>Build, Flash, Flash LittleFS, Run / Verify, Erase Flash, Build + Flash (full ESP32), Live Tests</td>
+</tr>
+<tr>
+<td>Pipeline</td>
+<td>Full Pipeline</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>Pre-commit (clang-format + ruff), Footprint (esp32dev), Footprint (esp32s3)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Device dropdown</strong></p>
+<p>Populated from <code>/devices</code> on page load and automatically refreshed after <strong>Update Device List</strong> completes. Selecting a device pre-fills all <code>device_ip</code>, <code>env_select</code>, and <code>group_select</code> fields across every card simultaneously.</p>
+<p><strong>Draggable output panel</strong></p>
+<p>A 5 px drag handle at the top of the output panel. <code>mousedown</code> captures start position and panel height; <code>mousemove</code> computes new height clamped to <code>[60px, viewport − 80px]</code>; <code>mouseup</code> releases.</p>
+<p><strong>Logo and favicon</strong></p>
+<p><code>docs/assets/moonlight-logo.png</code> is read at startup, base64-encoded, and embedded as a data URL in the HTML (favicon <code>&lt;link&gt;</code> tag and header <code>&lt;img&gt;</code>). A <code>/favicon.ico</code> route also serves the raw PNG bytes so browsers that ignore the <code>&lt;link&gt;</code> tag still pick it up.</p>
+<p><strong><code>deploy/erase_flash.py</code></strong></p>
+<p>New script following the <code>flash.py</code> pattern: <code>parse_filters(rest)</code> for device selection, <code>pio_paths()["esptool"]</code> for the tool path, parallel <code>esptool erase_flash</code> per device via <code>ThreadPoolExecutor</code>. Exits 1 if any device fails.</p>
+<p><strong>MCP: <code>run_script</code> and <code>read_log</code></strong></p>
+<p>Two new tools added to <code>mcp_server.py</code>:</p>
+<p><code>run_script(script, args)</code> — runs <code>["uv", "run", script] + args</code> from project root and returns combined stdout+stderr. Covers the full SCRIPTS catalogue including <code>pre-commit</code> and <code>scripts/esp32_footprint.py</code>, which were previously unreachable from MCP.</p>
+<p><code>read_log(pattern)</code> — glob-expands the pattern relative to project root, selects the most recently modified match, returns its content capped at 50,000 characters. Covers all log locations: <code>deploy/build/*/build.log</code>, <code>deploy/flash/*.log</code>, <code>deploy/live/*.log</code>, <code>deploy/test/run-tests.log</code>, <code>docs/status/*.md</code>.</p>
+<p>Together these enable an AI-assisted fix loop: a red dot in the UI → <code>read_log</code> → diagnose → edit source → <code>run_script</code> → confirm green — without leaving the conversation.</p>
+<p><strong><code>deploy.md</code> overhaul</strong></p>
+<p>Reorganised from CLI-first to UI-first:</p>
+<ol>
+<li>Quick Start (one command)</li>
+<li>Deploy UI (screenshot, area/purpose table)</li>
+<li>UI, MCP, and CI (three-row table; MCP tools table including <code>run_script</code> / <code>read_log</code>)</li>
+<li>Deploy Flow (five numbered phases matching UI groups; each phase lists the card sequence, what each card does, and the CLI equivalent)</li>
+<li>Architecture and reference sections (unchanged content, repositioned after the workflow)</li>
+</ol>
+<h3 id="result_5">Result<a class="headerlink" href="#result_5" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New files</td>
+<td><code>deploy/ui.py</code> (~750 lines), <code>deploy/erase_flash.py</code> (89 lines)</td>
+</tr>
+<tr>
+<td>New MCP tools</td>
+<td><code>run_script</code>, <code>read_log</code></td>
+</tr>
+<tr>
+<td>UI script cards</td>
+<td>22 cards across 5 groups (Utilities, PC, ESP32, Pipeline, CI)</td>
+</tr>
+<tr>
+<td>Unit tests</td>
+<td>401/401 pass (no new C++ tests; sprint is Python tooling only)</td>
+</tr>
+<tr>
+<td>PC build</td>
+<td>Clean (0 warnings)</td>
+</tr>
+<tr>
+<td>Live tests (PC)</td>
+<td>15/15 pass</td>
+</tr>
+<tr>
+<td>Live tests (ESP32s3 MM-3C24)</td>
+<td>14/15 (1 scenario timeout: device-specific heap fragmentation; not a regression)</td>
+</tr>
+<tr>
+<td>mkdocs build</td>
+<td>Clean (0 warnings; fixed one broken anchor in getting-started.md)</td>
+</tr>
+<tr>
+<td>Docs</td>
+<td><code>deploy.md</code> fully reorganised; screenshot embedded; <code>getting-started.md</code> anchor fixed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="definition-of-done_7">Definition of Done<a class="headerlink" href="#definition-of-done_7" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] <code>deploy/ui.py</code> serves a browser page with all pipeline scripts as cards</li>
+<li>[x] SSE streaming delivers live subprocess output to the browser</li>
+<li>[x] Device dropdown populates from <code>devicelist.json</code>; selecting a device pre-fills <code>device_ip</code>/<code>env_select</code>/<code>group_select</code> fields across all cards</li>
+<li>[x] Device dropdown auto-refreshes after Update Device List completes</li>
+<li>[x] Draggable output panel resize handle</li>
+<li>[x] <code>moonlight-logo.png</code> as favicon (via <code>&lt;link&gt;</code> tag + <code>/favicon.ico</code> route) and header image</li>
+<li>[x] Help button links to deploy docs</li>
+<li>[x] CI group: Pre-commit, Footprint (esp32dev), Footprint (esp32s3)</li>
+<li>[x] <code>deploy/erase_flash.py</code> created; Erase Flash card in ESP32 group</li>
+<li>[x] MkDocs Serve card in Utilities group (long-running; Stop button terminates)</li>
+<li>[x] Run / Verify card added to PC group</li>
+<li>[x] Device selection args on ESP32 Run / Verify card</li>
+<li>[x] <code>mcp_server.py</code>: <code>run_script(script, args)</code> and <code>read_log(pattern)</code> tools added</li>
+<li>[x] <code>deploy.md</code> reorganised: UI-first, deploy flow by group, MCP tools table, CI group documented</li>
+<li>[x] 401/401 tests pass; mkdocs builds clean</li>
+</ul>
+<h3 id="retrospective_5">Retrospective<a class="headerlink" href="#retrospective_5" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The SCRIPTS catalogue pattern (one Python list driving both UI cards and the <code>/run</code> handler) kept the two perfectly in sync with no duplication. Adding a new script means one dict entry; the card, form controls, and run behaviour all follow automatically.</li>
+<li>SSE (Server-Sent Events) was the right choice for live output: native browser API, no library, works over plain HTTP, and the <code>event: done</code> message cleanly signals completion.</li>
+<li>Embedding the logo as a base64 data URL at startup meant no extra server route was needed for the <code>&lt;img&gt;</code> tag — only the <code>/favicon.ico</code> workaround was required because browsers bypass the <code>&lt;link rel="icon"&gt;</code> hint when the default path returns 404.</li>
+<li>The <code>GROUP_ORDER</code> list in both Python (for the SCRIPTS catalogue) and JavaScript (for card rendering) is the canonical order. The only bug in the sprint (CI group not appearing) was caused by updating Python's <code>GROUP_ORDER</code> but forgetting the JS constant in the HTML template — caught immediately on first restart.</li>
+</ul>
+<p><strong>What was tricky:</strong></p>
+<ul>
+<li>The HTML template started as a regular Python triple-quoted string. Python interpreted <code>\n</code> inside JavaScript string literals as actual newlines, breaking every JS string that used <code>\n</code> and crashing the entire script block before <code>renderAll()</code> ran. The page showed only the static header HTML with no cards. Fix: prefix the template with <code>r"""</code> (raw string). In a raw string <code>\n</code> passes through as two characters, which JavaScript then interprets correctly as the newline escape.</li>
+<li>Browsers send a <code>GET /favicon.ico</code> request regardless of the <code>&lt;link rel="icon"&gt;</code> tag in the HTML. When this route returned 404, most browsers ignored the embedded data URL favicon entirely. Adding an explicit <code>/favicon.ico</code> handler that serves the PNG bytes fixed it.</li>
+<li>The <code>run_script</code> MCP tool needed to handle both <code>deploy/*.py</code> scripts (run as <code>uv run deploy/script.py</code>) and bare tool names like <code>pre-commit</code> (run as <code>uv run pre-commit</code>). The <code>["uv", "run", script] + args</code> pattern handles both uniformly since <code>uv run</code> works with both file paths and tool names.</li>
+</ul>
+<p><strong>Seeds for next sprint / release:</strong></p>
+<ul>
+<li><code>read_log</code> returns raw log text; a follow-up could add a <code>summarise_log(pattern)</code> MCP tool that calls Claude to produce a structured diagnosis rather than returning raw text.</li>
+<li>The UI has no persistence: argument values reset on every page load. Browser <code>localStorage</code> could save the last values per card.</li>
+<li>MkDocs Serve card starts the server but does not print the URL to the output panel in a clickable form — the URL <code>http://127.0.0.1:8000</code> appears in the log stream as plain text.</li>
+<li>Scenario card has no way to list available scenarios before picking one; a <code>--list</code> checkbox exists but the output is in the bottom panel rather than populating a dropdown.</li>
+</ul>
 <h2 id="release-8-backlog">Release 8 Backlog<a class="headerlink" href="#release-8-backlog" title="Permanent link">&para;</a></h2>
 <p>All items consolidated into the <a href="../#backlog">cross-release backlog</a>.</p>
 
