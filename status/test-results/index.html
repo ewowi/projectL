@@ -3096,6 +3096,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../developer-guide/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developer-guide/pal/" class="md-nav__link">
         
   
@@ -3389,10 +3417,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -3410,8 +3438,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4481,7 +4509,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>401 total | 401 passed | 0 failed</strong> — <em>2026-05-08 10:51</em></p>
+<p><strong>401 total | 401 passed | 0 failed</strong> — <em>2026-05-09 23:41</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4961,10 +4989,10 @@
 <li>✅ <code>behavioral</code> LogLevel enum ordering is cumulative</li>
 <li>✅ <code>behavioral</code> logLevelFromString parses all valid names</li>
 <li>✅ <code>behavioral</code> logLevelFromString rejects unknown names and nullptr</li>
-<li>✅ <code>behavioral</code> EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)</li>
-<li>✅ <code>behavioral</code> DriverLayer heapSize equals width * height * sizeof(RGB) (single physical buffer)</li>
+<li>✅ <code>behavioral</code> EffectsLayer heapSize equals 2 * width * height * sizeof(projectMM::RGB)</li>
+<li>✅ <code>behavioral</code> DriverLayer heapSize equals width * height * sizeof(projectMM::RGB) (single physical buffer)</li>
 <li>✅ <code>behavioral</code> EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance</li>
-<li>✅ <code>format</code> healthReport default writes empty string into buffer</li>
+<li>✅ <code>format</code> EffectsLayer healthReport contains geometry and counters</li>
 <li>✅ <code>format</code> healthReport respects buffer length limit</li>
 <li>✅ <code>smoke</code> SystemStatusModule lifecycle: setup / loop / teardown</li>
 <li>✅ <code>behavioral</code> SystemStatusModule exposes key controls by name</li>
@@ -5044,82 +5072,82 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>240,431</td>
+<td>228,150</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>191,977</td>
+<td>194,579</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>add-ripples</td>
-<td>240,719</td>
+<td>223,582</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-32h</td>
-<td>184,235</td>
+<td>182,230</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-64h</td>
-<td>56,366</td>
+<td>56,067</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>233,721</td>
+<td>235,363</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>232,639</td>
+<td>240,143</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>234,539</td>
+<td>237,308</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>233,449</td>
+<td>234,813</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>5,153,846</td>
+<td>5,289,474</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>943,662</td>
+<td>926,267</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>241,007</td>
+<td>236,471</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>234,266</td>
+<td>240,719</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-ripples</td>
-<td>235,916</td>
+<td>227,891</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-lines</td>
-<td>205,312</td>
+<td>206,366</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-gameoflife</td>
-<td>156,909</td>
+<td>158,268</td>
 </tr>
 <tr>
 <td>four-layers</td>
@@ -5129,17 +5157,17 @@
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>248,455</td>
+<td>240,143</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>205,521</td>
+<td>203,030</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>169,050</td>
+<td>173,725</td>
 </tr>
 </tbody>
 </table>

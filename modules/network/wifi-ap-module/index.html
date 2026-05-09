@@ -2069,6 +2069,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fixed-network-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed network parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-flow-input" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2861,6 +2872,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../developer-guide/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../developer-guide/pal/" class="md-nav__link">
         
   
@@ -3154,10 +3193,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -3175,8 +3214,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3929,6 +3968,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#fixed-network-parameters" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed network parameters
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#data-flow-input" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4005,19 +4055,19 @@
 
 <h1 id="wifiapmodule">WifiApModule<a class="headerlink" href="#wifiapmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>WiFi access point (AP) mode. Always starts an open AP on boot — the unconditional recovery path for connecting to the device. Introduced in Sprint 8.</p>
+<p>WiFi access point (AP) mode. Provides a recovery access point when no other connectivity is available. Introduced in Sprint 8; automatic management by NetworkModule added Sprint 10.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p><code>WifiApModule</code> starts a Wi-Fi soft access point in <code>setup()</code>. The AP:</p>
+<p><code>WifiApModule</code> manages a Wi-Fi soft access point. The AP:</p>
 <ul>
 <li>Uses the parent <code>NetworkModule</code>'s <code>deviceName()</code> as its SSID (e.g. <code>MM-A3F2</code>).</li>
 <li>Is bound to the fixed IP <code>4.3.2.1</code> via <code>softAPConfig()</code>.</li>
 <li>Is open by default (no password). Define <code>WIFIAP_PASSWORD</code> at compile time to add a <code>ap_password</code> sensitive control.</li>
-<li>Stays up even when <code>WifiStaModule</code> connects to a home network — both run simultaneously via <code>WIFI_AP_STA</code> mode set by <code>NetworkModule</code>.</li>
 </ul>
-<p>The AP is the recovery path: even if STA credentials are wrong, the device is always reachable at <code>http://4.3.2.1</code>.</p>
-<p>On PC, <code>startAp()</code> is a no-op; <code>status</code> is set to <code>"PC (no WiFi)"</code>.</p>
+<p>On first boot the AP starts automatically and is the only way to reach the device. Once <code>WifiStaModule</code> connects to a home network, <code>NetworkModule</code>'s management tick disables the AP within 10 seconds. If STA later drops for more than 30 seconds, the AP is re-enabled as a recovery path.</p>
+<p>On PC, <code>startAp()</code> is a no-op; <code>status</code> is set to <code>"no WiFi"</code>.</p>
+<p>For the full enable/disable policy (grace period, Ethernet interaction, saved-state behaviour), see <a href="../../../developer-guide/network/#management-policy">Developer Guide: Network — Management policy</a>.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
@@ -4031,16 +4081,54 @@
 </thead>
 <tbody>
 <tr>
+<td><code>enabled</code></td>
+<td>(inherited)</td>
+<td><code>true</code> on first boot</td>
+<td>Whether the AP should be running. Managed at runtime by NetworkModule.</td>
+</tr>
+<tr>
 <td><code>status</code></td>
 <td><code>display</code></td>
-<td><code>"starting"</code> → <code>"active"</code> or <code>"failed"</code></td>
-<td>AP state, updated after <code>softAP()</code> call</td>
+<td><code>"starting"</code></td>
+<td>AP state: <code>starting</code>, <code>active</code>, <code>failed</code>, <code>disabled</code>, or <code>no WiFi</code></td>
 </tr>
 <tr>
 <td><code>ap_password</code></td>
 <td><code>password</code> (sensitive)</td>
 <td><code>""</code></td>
 <td>Only present when <code>WIFIAP_PASSWORD</code> is defined</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="fixed-network-parameters">Fixed network parameters<a class="headerlink" href="#fixed-network-parameters" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IP address</td>
+<td><code>4.3.2.1</code></td>
+</tr>
+<tr>
+<td>Gateway</td>
+<td><code>4.3.2.1</code></td>
+</tr>
+<tr>
+<td>Subnet</td>
+<td><code>255.255.255.0</code></td>
+</tr>
+<tr>
+<td>SSID</td>
+<td><code>device_name</code> from NetworkModule</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Open (no password) unless <code>WIFIAP_PASSWORD</code> is defined</td>
 </tr>
 </tbody>
 </table>
@@ -4055,13 +4143,13 @@
 <p>Wire it in <code>state/modulemanager.json</code> via <code>"inputs": {"network": "network1"}</code>.</p>
 <hr />
 <h2 id="parent">Parent<a class="headerlink" href="#parent" title="Permanent link">&para;</a></h2>
-<p><code>WifiApModule</code> is a child of <code>NetworkModule</code>. Its lifecycle is managed by the ModuleManager parent-child mechanism. <code>teardown()</code> calls <code>WiFi.softAPdisconnect()</code> cleanly.</p>
+<p><code>WifiApModule</code> is a child of <code>NetworkModule</code>. Its lifecycle is managed by the ModuleManager parent-child mechanism. <code>teardown()</code> calls <code>wifi_ap_stop()</code> to cleanly disconnect any connected stations.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p><strong>PC:</strong> no-op; <code>status</code> is always <code>"PC (no WiFi)"</code>.</p>
+<p><strong>PC:</strong> no-op; <code>status</code> is always <code>"no WiFi"</code>.</p>
 <hr />
 <h2 id="test-coverage">Test coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h2>
-<p>→ <a href="../../../status/test-results/#network-and-wifi">Network and WiFi</a> — lifecycle on PC does not crash; <code>setInput("network")</code> accepted without crash.</p>
+<p><a href="../../../status/test-results/#network-and-wifi">Network and WiFi</a> — lifecycle on PC does not crash; <code>setInput("network")</code> accepted without crash.</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>

@@ -2038,6 +2038,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Controls">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#status-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#timers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timers
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2850,6 +2878,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../developer-guide/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../developer-guide/pal/" class="md-nav__link">
         
   
@@ -3143,10 +3199,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -3164,8 +3220,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3915,6 +3971,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Controls">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#status-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status values
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#timers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timers
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3983,19 +4067,21 @@
 
 <h1 id="wifistamodule">WifiStaModule<a class="headerlink" href="#wifistamodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>WiFi station (client) mode connection. Connects the ESP32 to an existing Wi-Fi network. Introduced in Sprint 8.</p>
+<p>WiFi station (client) mode connection. Connects the ESP32 to an existing Wi-Fi network. Introduced in Sprint 8; reconnect retry and NetworkModule management added Sprint 10/12.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
 <p><code>WifiStaModule</code> stores SSID and password and initiates a non-blocking connection to a Wi-Fi access point. The connect sequence is:</p>
 <ol>
-<li><code>setup()</code> registers controls and calls <code>startConnect()</code>.</li>
-<li><code>startConnect()</code> calls <code>WiFi.begin(ssid, password)</code> and sets <code>status</code> to <code>"connecting..."</code>.</li>
-<li>Each <code>loop()</code> tick polls <code>WiFi.status()</code>. On success it writes the assigned IP to <code>ip_address</code>. On timeout (10 s) it sets <code>status</code> to <code>"failed"</code>.</li>
-<li><code>onUpdate("ssid")</code> or <code>onUpdate("password")</code> restarts the connect cycle when credentials change from the UI.</li>
+<li><code>setup()</code> registers controls and calls <code>startConnect()</code> if enabled and <code>ssid</code> is non-empty.</li>
+<li><code>startConnect()</code> calls <code>wifi_sta_connect(ssid, password)</code> and sets <code>status</code> to <code>"connecting..."</code>.</li>
+<li>Each <code>loop()</code> tick polls <code>wifi_sta_is_connected()</code>. On success it writes the assigned IP to <code>ip_address</code>. On timeout (10 s) it sets <code>status</code> to <code>"failed"</code>.</li>
+<li>While enabled, not connecting, and not connected: retries <code>startConnect()</code> every 30 seconds. This covers router reboots and brief signal loss without any external intervention.</li>
+<li><code>onUpdate("ssid")</code> or <code>onUpdate("password")</code> schedules a reconnect on the next <code>loop()</code> tick when credentials change from the UI.</li>
 </ol>
 <p>The password control has <code>sensitive: true</code> — its value is never broadcast over WebSocket or returned in <code>GET /api/modules</code>. See <a href="../../../developer-guide/api/#notes-on-sensitive-controls">Notes on Sensitive Controls</a>.</p>
-<p>On PC, <code>startConnect()</code> is a no-op; <code>status</code> is set to <code>"PC (no WiFi)"</code>.</p>
+<p>On PC, <code>startConnect()</code> is a no-op; <code>status</code> is set to <code>"no WiFi"</code>.</p>
+<p>For how <code>NetworkModule</code> gates STA alongside Ethernet (disabling STA when Ethernet connects, re-enabling when it drops), see <a href="../../../developer-guide/network/#management-policy">Developer Guide: Network — Management policy</a>.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
@@ -4028,7 +4114,7 @@
 <td><code>display</code></td>
 <td>—</td>
 <td><code>"no credentials"</code></td>
-<td>Live connection status</td>
+<td>Live connection status (see table below)</td>
 </tr>
 <tr>
 <td><code>ip_address</code></td>
@@ -4039,16 +4125,74 @@
 </tr>
 </tbody>
 </table>
+<h3 id="status-values">Status values<a class="headerlink" href="#status-values" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no credentials</code></td>
+<td><code>ssid</code> is empty</td>
+</tr>
+<tr>
+<td><code>no WiFi</code></td>
+<td>platform has no WiFi hardware</td>
+</tr>
+<tr>
+<td><code>connecting...</code></td>
+<td>association in progress</td>
+</tr>
+<tr>
+<td><code>connected</code></td>
+<td>link up, IP assigned</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td>connection attempt timed out</td>
+</tr>
+<tr>
+<td><code>disabled</code></td>
+<td><code>enabled</code> set to false by NetworkModule</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="timers">Timers<a class="headerlink" href="#timers" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Constant</th>
+<th>Value</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONNECT_TIMEOUT_MS</code></td>
+<td>10 000 ms</td>
+<td>Per-attempt association timeout</td>
+</tr>
+<tr>
+<td><code>RETRY_INTERVAL_MS</code></td>
+<td>30 000 ms</td>
+<td>How often to retry while disconnected</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="parent">Parent<a class="headerlink" href="#parent" title="Permanent link">&para;</a></h2>
 <p><code>WifiStaModule</code> is a child of <code>NetworkModule</code>. Its lifecycle is managed by the ModuleManager parent-child mechanism.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p><strong>ESP32 (Lolin S3):</strong> define <code>WIFI_LOLIN_FIX</code> to disconnect before reconnecting and reduce TX power to 8.5 dBm — stabilises connection on this board.</p>
-<p><strong>PC:</strong> no WiFi driver; <code>status</code> is always <code>"PC (no WiFi)"</code>.</p>
+<p><strong>ESP32 (Lolin S3):</strong> define <code>WIFI_LOLIN_FIX</code> to reduce TX power to 8.5 dBm — stabilises connection on this board.</p>
+<p><strong>PC:</strong> no WiFi driver; <code>status</code> is always <code>"no WiFi"</code>.</p>
 <hr />
 <h2 id="test-coverage">Test coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h2>
-<p>→ <a href="../../../status/test-results/#network-and-wifi">Network and WiFi</a> — lifecycle on PC does not crash; password control is sensitive (absent from <code>getControlValues</code>); SSID present in <code>getControlValues</code>; <code>saveState</code>/<code>loadState</code> round-trip for SSID and enabled.</p>
+<p><a href="../../../status/test-results/#network-and-wifi">Network and WiFi</a> — lifecycle on PC does not crash; password control is sensitive (absent from <code>getControlValues</code>); SSID present in <code>getControlValues</code>; <code>saveState</code>/<code>loadState</code> round-trip for SSID and enabled.</p>
 <hr />
 <h2 id="source">Source<a class="headerlink" href="#source" title="Permanent link">&para;</a></h2>
 <ul>

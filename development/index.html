@@ -2725,6 +2725,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../developer-guide/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../developer-guide/pal/" class="md-nav__link">
         
   
@@ -3018,10 +3046,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -3039,8 +3067,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4569,6 +4597,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>Module footprint optimization — non-hot-path metadata to JSON only.</strong> <code>isPermanent()</code>, platform constraints, display label, category — strip from compiled class, store in JSON manifest. Hot path stays in C++.
   <em>When:</em> Release 3 module count and footprint budgets make this worthwhile.</p>
+</li>
+<li>
+<p><strong><code>tickPeriodic()</code> monitoring work blocks the PC render pipeline.</strong> <code>tickPeriodic()</code> fires 1-second callbacks (health reports, MemLive checks) synchronously inside <code>scheduler.loop()</code>. On macOS, <code>pal::free_heap_bytes()</code> calls <code>malloc_zone_statistics()</code> which does an O(n-allocations) heap scan (~25 ms); four calls per second produced a ~100 ms pause in the render loop, visible as a "heartbeat" stutter in ArtNet output to a remote receiver. The immediate fix (Sprint 13) was a 5 ms TTL cache in <code>free_heap_bytes()</code>. The root cause remains: monitoring work couples with the render pipeline on PC. On ESP32, FreeRTOS two-core scheduling separates these concerns naturally; on PC it does not. Proper fix: run <code>tickPeriodic()</code> callbacks on a background thread on PC, keeping the render loop free of any blocking work.
+  <em>When:</em> PC is used as a primary output platform and monitoring or observability work grows beyond what a 5 ms cache can absorb.</p>
 </li>
 </ul>
 <hr />

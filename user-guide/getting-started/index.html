@@ -2957,6 +2957,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../developer-guide/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../developer-guide/pal/" class="md-nav__link">
         
   
@@ -3250,10 +3278,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -3271,8 +3299,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4244,8 +4272,8 @@ python3<span class="w"> </span>deploy/flashfs.py<span class="w"> </span>--wifi<s
 <p>Navigate to <strong><code>http://4.3.2.1</code></strong> in your browser. You should see the projectMM control panel.</p>
 <h3 id="step-5-optional-connect-to-your-home-wi-fi">Step 5 — (Optional) Connect to your home Wi-Fi<a class="headerlink" href="#step-5-optional-connect-to-your-home-wi-fi" title="Permanent link">&para;</a></h3>
 <p>In the module list, find the <strong>WifiStaModule</strong> card. Enter your home Wi-Fi SSID and password and press Enter. The device will connect and its IP address will appear in the <strong>WifiStaModule</strong> status field. You can then connect your browser to that IP instead of the AP.</p>
-<p>Credentials are saved to the device and survive reflashing.</p>
-<p>Network module docs: <a href="../../modules/network/network-module/">NetworkModule</a> · <a href="../../modules/network/wifi-sta-module/">WifiStaModule</a> · <a href="../../modules/network/wifi-ap-module/">WifiApModule</a> · <a href="../../modules/network/ethernet-module/">EthernetModule</a></p>
+<p>Once STA is connected, the AP (<code>MM-XXXX</code>) is automatically disabled within 10 seconds. If STA drops for more than 30 seconds, the AP re-opens as a recovery path. Credentials are saved to the device and survive reflashing.</p>
+<p>Network module docs: <a href="../../modules/network/network-module/">NetworkModule</a> · <a href="../../modules/network/wifi-sta-module/">WifiStaModule</a> · <a href="../../modules/network/wifi-ap-module/">WifiApModule</a> · <a href="../../modules/network/ethernet-module/">EthernetModule</a> · <a href="../../developer-guide/network/">Network developer guide</a></p>
 <p>→ <a href="../../status/test-results/#network-and-wifi">Network and WiFi test coverage</a></p>
 <hr />
 <h2 id="option-b-run-on-pc">Option B — Run on PC<a class="headerlink" href="#option-b-run-on-pc" title="Permanent link">&para;</a></h2>

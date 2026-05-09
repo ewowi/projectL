@@ -15,7 +15,7 @@
         <link rel="canonical" href="https://ewowi.github.io/projectMM/developer-guide/pal/">
       
       
-        <link rel="prev" href="../architecture/">
+        <link rel="prev" href="../network/">
       
       
         <link rel="next" href="../add-a-module/">
@@ -2727,6 +2727,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -2905,6 +2933,17 @@
     <span class="md-ellipsis">
       
         FreeRTOS binary semaphore
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wifi-and-ethernet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WiFi and Ethernet
       
     </span>
   </a>
@@ -3305,10 +3344,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="">
             
   
   
@@ -3326,8 +3365,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4180,6 +4219,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#wifi-and-ethernet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WiFi and Ethernet
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#udp" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4642,6 +4692,8 @@
 </tbody>
 </table>
 <p>Pass <code>100</code> (ms) rather than <code>portMAX_DELAY</code> so the task watchdog fires if Core 0 stalls.</p>
+<h3 id="wifi-and-ethernet">WiFi and Ethernet<a class="headerlink" href="#wifi-and-ethernet" title="Permanent link">&para;</a></h3>
+<p>WiFi AP, WiFi STA, and Ethernet PAL functions are documented alongside the modules that use them. See <a href="../network/#pal-functions">Developer Guide: Network — PAL functions</a>.</p>
 <h3 id="udp">UDP<a class="headerlink" href="#udp" title="Permanent link">&para;</a></h3>
 <p>Used by <code>DeviceDiscoveryModule</code> and (upcoming) Art-Net. The handle returned by <code>udp_bind</code> is an integer on all platforms — a pool-slot index on Arduino (where <code>WiFiUDP</code> is a stateful object), a raw file descriptor on PC.</p>
 <table>

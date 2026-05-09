@@ -2900,6 +2900,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../developer-guide/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../developer-guide/pal/" class="md-nav__link">
         
   
@@ -3193,10 +3221,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -3214,8 +3242,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4181,7 +4209,7 @@
 </ol>
 <p>This is the Ethernet equivalent of the WiFi AP: a known fixed address that does not require a router.</p>
 <p><strong>Link-local (169.254.x.x):</strong> If <code>mode == "dhcp"</code> and no DHCP server is present, lwIP may auto-assign a 169.254 address after a timeout. Modern OSes do the same. This provides a zero-config direct-connect path, but the address is non-deterministic. Static mode is preferred for direct connect.</p>
-<p><strong>NetworkModule interaction:</strong> <code>NetworkModule::manageWifi_()</code> disables the WiFi AP when Ethernet is connected. For direct-connect static IP, the WiFi AP is also disabled once the Ethernet link comes up, which is usually the desired behaviour. If you need WiFi and Ethernet simultaneously, disable NetworkModule's automatic WiFi management by setting <code>network1.enabled = false</code>.</p>
+<p><strong>NetworkModule interaction:</strong> when Ethernet connects, <code>NetworkModule</code>'s management tick disables both the WiFi AP and STA. When Ethernet drops, STA is re-enabled so it can reconnect automatically. For the full policy (timers, grace period, state diagram), see <a href="../../../developer-guide/network/#management-policy">Developer Guide: Network — Management policy</a>.</p>
 <hr />
 <h2 id="pin-configuration-platformioini">Pin configuration (platformio.ini)<a class="headerlink" href="#pin-configuration-platformioini" title="Permanent link">&para;</a></h2>
 <p>Pin assignments are compile-time constants defined in <code>platformio.ini</code>. Adjust for your specific board:</p>

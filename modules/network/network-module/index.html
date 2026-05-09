@@ -1999,6 +1999,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What it does">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#management-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Management policy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2850,6 +2867,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../developer-guide/network/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Network
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../developer-guide/pal/" class="md-nav__link">
         
   
@@ -3143,10 +3188,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_13" >
         
           
-          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_5_13" id="__nav_5_13_label" tabindex="0">
             
   
   
@@ -3164,8 +3209,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_5_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_13_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_13">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -3904,6 +3949,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="What it does">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#management-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Management policy
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -3983,18 +4045,27 @@
 
 <h1 id="networkmodule">NetworkModule<a class="headerlink" href="#networkmodule" title="Permanent link">&para;</a></h1>
 <blockquote>
-<p>Top-level network identity module. Holds the device name and MAC address, and puts the ESP32 radio into simultaneous AP+STA mode. Introduced in Sprint 8.</p>
+<p>Top-level network identity module. Holds the device name and MAC address, manages WiFi mode, and runs the network management policy. Introduced in Sprint 8; management policy added Sprint 10.</p>
 </blockquote>
 <hr />
 <h2 id="what-it-does">What it does<a class="headerlink" href="#what-it-does" title="Permanent link">&para;</a></h2>
-<p><code>NetworkModule</code> is the parent of all network child modules (<code>WifiStaModule</code>, <code>WifiApModule</code>). On <code>setup()</code> it:</p>
+<p><code>NetworkModule</code> is the parent of all network child modules (<code>WifiStaModule</code>, <code>WifiApModule</code>, <code>EthernetModule</code>). On <code>setup()</code> it:</p>
 <ul>
 <li>Reads the hardware MAC address and derives a default device name <code>MM-XXXX</code> (last 4 hex digits).</li>
-<li>Calls <code>WiFi.mode(WIFI_AP_STA)</code> so AP and STA can run simultaneously.</li>
+<li>Calls <code>WiFi.mode(WIFI_STA)</code> to start in station-only mode. The AP netif is not allocated until <code>WifiApModule</code> actually starts the AP, which avoids a heap fragmentation event when STA connects.</li>
 <li>Exposes <code>device_name</code> as an editable text control and <code>mac_address</code> as a read-only display.</li>
 </ul>
 <p>Child modules call <code>deviceName()</code> to inherit the device name as their AP SSID, so changing <code>device_name</code> once propagates to all children.</p>
 <p>On PC, the MAC address is <code>00:00:00:00:00:00</code> and <code>device_name</code> defaults to <code>MM-0000</code>.</p>
+<h3 id="management-policy">Management policy<a class="headerlink" href="#management-policy" title="Permanent link">&para;</a></h3>
+<p><code>loop()</code> runs a management tick every 10 seconds that enables and disables the AP and STA based on Ethernet and WiFi connectivity:</p>
+<ul>
+<li>Ethernet connected: disable AP and STA.</li>
+<li>STA connected (no Ethernet): disable AP.</li>
+<li>STA just dropped: start a 30-second grace period before re-enabling the AP.</li>
+<li>Ethernet just dropped: re-enable STA.</li>
+</ul>
+<p>For full details including the state diagram, timers, and wiring example, see <a href="../../../developer-guide/network/">Developer Guide: Network</a>.</p>
 <hr />
 <h2 id="controls">Controls<a class="headerlink" href="#controls" title="Permanent link">&para;</a></h2>
 <table>
@@ -4023,12 +4094,12 @@
 </table>
 <hr />
 <h2 id="parent-child-lifecycle">Parent-child lifecycle<a class="headerlink" href="#parent-child-lifecycle" title="Permanent link">&para;</a></h2>
-<p><code>NetworkModule</code> is a parent module. Its children (<code>WifiStaModule</code>, <code>WifiApModule</code>) are added under it in <code>state/modulemanager.json</code> via <code>"parent_id"</code>. The ModuleManager sets up children after the parent, ensuring <code>WiFi.mode(WIFI_AP_STA)</code> runs first.</p>
-<p><code>WifiApModule</code> reads <code>deviceName()</code> via <code>setInput("network", networkModule)</code>.</p>
+<p><code>NetworkModule</code> is a parent module. Its children (<code>WifiStaModule</code>, <code>WifiApModule</code>, <code>EthernetModule</code>) are added under it in <code>state/modulemanager.json</code> via <code>"parent_id"</code>. The ModuleManager sets up children after the parent.</p>
+<p><code>WifiApModule</code> reads <code>deviceName()</code> via <code>setInput("network", networkModule)</code>. NetworkModule receives pointers to all three child modules via <code>setInput("sta"/"ap"/"eth")</code> so the management tick can gate them.</p>
 <hr />
 <h2 id="platform-notes">Platform notes<a class="headerlink" href="#platform-notes" title="Permanent link">&para;</a></h2>
-<p><strong>ESP32:</strong> reads the eFuse MAC via <code>esp_efuse_mac_get_default()</code>. WiFi mode is set via <code>WiFi.mode(WIFI_AP_STA)</code>.</p>
-<p><strong>PC:</strong> no-op; MAC is zeroed and device name defaults to <code>MM-0000</code>.</p>
+<p><strong>ESP32:</strong> reads the eFuse MAC via <code>esp_efuse_mac_get_default()</code>. WiFi starts in <code>WIFI_STA</code> mode; <code>wifi_ap_start()</code> switches to <code>WIFI_AP_STA</code> only when the AP actually starts.</p>
+<p><strong>PC:</strong> no-op; MAC is zeroed and device name defaults to <code>MM-0000</code>. The management tick is compiled out.</p>
 <hr />
 <h2 id="test-coverage">Test coverage<a class="headerlink" href="#test-coverage" title="Permanent link">&para;</a></h2>
 <p>→ <a href="../../../status/test-results/#network-and-wifi">Network and WiFi</a> — default device_name format, <code>setProps</code> override, <code>loadState</code>/<code>saveState</code> round-trip, schema includes both controls, category is <code>"network"</code>, <code>healthReport</code> contains <code>device=</code> and <code>mac=</code>.</p>
