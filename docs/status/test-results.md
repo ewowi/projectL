@@ -1,6 +1,6 @@
 # Unit Test Results
 
-**401 total | 401 passed | 0 failed** — *2026-05-08 10:51*
+**401 total | 401 passed | 0 failed** — *2026-05-09 23:41*
 
 ## By complexity
 
@@ -481,10 +481,10 @@
 - ✅ `behavioral` LogLevel enum ordering is cumulative
 - ✅ `behavioral` logLevelFromString parses all valid names
 - ✅ `behavioral` logLevelFromString rejects unknown names and nullptr
-- ✅ `behavioral` EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)
-- ✅ `behavioral` DriverLayer heapSize equals width * height * sizeof(RGB) (single physical buffer)
+- ✅ `behavioral` EffectsLayer heapSize equals 2 * width * height * sizeof(projectMM::RGB)
+- ✅ `behavioral` DriverLayer heapSize equals width * height * sizeof(projectMM::RGB) (single physical buffer)
 - ✅ `behavioral` EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance
-- ✅ `format` healthReport default writes empty string into buffer
+- ✅ `format` EffectsLayer healthReport contains geometry and counters
 - ✅ `format` healthReport respects buffer length limit
 - ✅ `smoke` SystemStatusModule lifecycle: setup / loop / teardown
 - ✅ `behavioral` SystemStatusModule exposes key controls by name
@@ -558,23 +558,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 240,431 |
-| base-pipeline-32x32 | resize-32h | 191,977 |
-| base-pipeline-64x64 | add-ripples | 240,719 |
-| base-pipeline-64x64 | resize-32h | 184,235 |
-| base-pipeline-64x64 | resize-64h | 56,366 |
-| base-pipeline-speed | add-ripples | 233,721 |
-| base-pipeline-speed | speed-slow | 232,639 |
-| base-pipeline-speed | speed-default | 234,539 |
-| base-pipeline-speed | speed-fast | 233,449 |
-| base-pipeline | add-status | 5,153,846 |
-| base-pipeline | add-driver | 943,662 |
-| base-pipeline | add-ripples | 241,007 |
-| base-pipeline | set-speed | 234,266 |
-| four-layers | add-ripples | 235,916 |
-| four-layers | add-lines | 205,312 |
-| four-layers | add-gameoflife | 156,909 |
+| base-pipeline-32x32 | add-ripples | 228,150 |
+| base-pipeline-32x32 | resize-32h | 194,579 |
+| base-pipeline-64x64 | add-ripples | 223,582 |
+| base-pipeline-64x64 | resize-32h | 182,230 |
+| base-pipeline-64x64 | resize-64h | 56,067 |
+| base-pipeline-speed | add-ripples | 235,363 |
+| base-pipeline-speed | speed-slow | 240,143 |
+| base-pipeline-speed | speed-default | 237,308 |
+| base-pipeline-speed | speed-fast | 234,813 |
+| base-pipeline | add-status | 5,289,474 |
+| base-pipeline | add-driver | 926,267 |
+| base-pipeline | add-ripples | 236,471 |
+| base-pipeline | set-speed | 240,719 |
+| four-layers | add-ripples | 227,891 |
+| four-layers | add-lines | 206,366 |
+| four-layers | add-gameoflife | 158,268 |
 | four-layers | add-noise | 132,849 |
-| two-layers | add-ripples | 248,455 |
-| two-layers | add-lines | 205,521 |
-| xmas-tree-3d | add-ripples | 169,050 |
+| two-layers | add-ripples | 240,143 |
+| two-layers | add-lines | 203,030 |
+| xmas-tree-3d | add-ripples | 173,725 |

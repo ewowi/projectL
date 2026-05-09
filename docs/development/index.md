@@ -177,6 +177,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Module footprint optimization — non-hot-path metadata to JSON only.** `isPermanent()`, platform constraints, display label, category — strip from compiled class, store in JSON manifest. Hot path stays in C++.
   *When:* Release 3 module count and footprint budgets make this worthwhile.
 
+- **`tickPeriodic()` monitoring work blocks the PC render pipeline.** `tickPeriodic()` fires 1-second callbacks (health reports, MemLive checks) synchronously inside `scheduler.loop()`. On macOS, `pal::free_heap_bytes()` calls `malloc_zone_statistics()` which does an O(n-allocations) heap scan (~25 ms); four calls per second produced a ~100 ms pause in the render loop, visible as a "heartbeat" stutter in ArtNet output to a remote receiver. The immediate fix (Sprint 13) was a 5 ms TTL cache in `free_heap_bytes()`. The root cause remains: monitoring work couples with the render pipeline on PC. On ESP32, FreeRTOS two-core scheduling separates these concerns naturally; on PC it does not. Proper fix: run `tickPeriodic()` callbacks on a background thread on PC, keeping the render loop free of any blocking work.
+  *When:* PC is used as a primary output platform and monitoring or observability work grows beyond what a 5 ms cache can absorb.
+
 ---
 
 ### Linting and code quality {#deferred-linting}

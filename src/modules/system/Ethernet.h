@@ -39,28 +39,34 @@ class EthernetModule : public StatefulModule<EthernetModule> {
     state["static_subnet"] = static_subnet_;
   }
 
-  void setup() override {
+  void rebuildControls() override {
     clearControls();
+    if (!pal::has_ethernet()) {
+      addControl(status_, "status", "display");
+      return;
+    }
+    addControl(status_, "status", "display");
+    addControl(ip_address_, "ip_address", "display");
+    addControl(modeIdx_, "mode", kModes_, 2);
+    if (modeIdx_ == 1) {
+      addControl(static_ip_, sizeof(static_ip_), "static_ip", "text");
+      addControl(static_gateway_, sizeof(static_gateway_), "static_gateway", "text");
+      addControl(static_subnet_, sizeof(static_subnet_), "static_subnet", "text");
+    }
+  }
+
+  void setup() override {
+    modeIdx_ = (strcmp(mode_, "static") == 0) ? 1 : 0;
+    rebuildControls();
 
     if (!pal::has_ethernet()) {
       strncpy(status_, "unsupported", sizeof(status_) - 1);
-      addControl(status_, "status", "display");
       return;
     }
 
     strncpy(status_, "initialising", sizeof(status_) - 1);
     ethUp_ = false;
     initialised_ = pal::eth_init();
-
-    // Register all controls regardless of init result so the UI shows mode/IP fields.
-    static const char* kModes[] = {"dhcp", "static"};
-    modeIdx_ = (strcmp(mode_, "static") == 0) ? 1 : 0;
-    addControl(status_, "status", "display");
-    addControl(ip_address_, "ip_address", "display");
-    addControl(modeIdx_, "mode", kModes, 2);
-    addControl(static_ip_, sizeof(static_ip_), "static_ip", "text");
-    addControl(static_gateway_, sizeof(static_gateway_), "static_gateway", "text");
-    addControl(static_subnet_, sizeof(static_subnet_), "static_subnet", "text");
 
     if (!initialised_) {
       strncpy(status_, "init_failed", sizeof(status_) - 1);
@@ -98,6 +104,7 @@ class EthernetModule : public StatefulModule<EthernetModule> {
     if (!initialised_) return;
     if (strcmp(key, "mode") == 0) {
       strncpy(mode_, modeIdx_ == 1 ? "static" : "dhcp", sizeof(mode_) - 1);
+      rebuildControls();
       applyIpConfig_();
     } else if (strcmp(key, "static_ip") == 0 || strcmp(key, "static_gateway") == 0 || strcmp(key, "static_subnet") == 0) {
       if (modeIdx_ == 1) applyIpConfig_();
@@ -115,6 +122,8 @@ class EthernetModule : public StatefulModule<EthernetModule> {
   }
 
  private:
+  static constexpr const char* kModes_[] = {"dhcp", "static"};
+
   char status_[32] = "unsupported";
   char ip_address_[16] = {};
   char mode_[8] = "dhcp";

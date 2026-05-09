@@ -53,17 +53,17 @@ static void driverTask(void*) {
         // Schema changed: push full module list so the frontend re-renders the card.
         // Only clear the dirty flag after a successful push so a transient allocation
         // failure retries next tick rather than silently dropping the schema update.
+        // Use the pre-allocated textBuf_ to avoid heap_caps_malloc after WiFi connects
+        // (fragmented heap free list corrupted by WiFi SDK can return IRAM pointers).
         if (pal::free_heap_kb() > 16.0f) {
           JsonDocument doc;
           JsonObject root = doc.to<JsonObject>();
           root["t"] = "schema";
           s_mm->getModulesJson(root["modules"].to<JsonArray>());
           size_t n = measureJson(doc);
-          char* buf = (char*)heap_caps_malloc(n + 1, MALLOC_CAP_INTERNAL);
-          if (buf) {
-            serializeJson(doc, buf, n + 1);
-            s_ws->broadcastText(buf, n);
-            heap_caps_free(buf);
+          if (n < s_ws->textBufSize()) {
+            serializeJson(doc, s_ws->textBufData(), s_ws->textBufSize());
+            s_ws->broadcastTextBuf(n);
             s_mm->clearSchemaDirty();
           }
         }
@@ -74,11 +74,9 @@ static void driverTask(void*) {
           JsonDocument doc;
           s_mm->getStateJson(doc.to<JsonArray>());
           size_t n = measureJson(doc);
-          char* buf = (char*)heap_caps_malloc(n + 1, MALLOC_CAP_INTERNAL);
-          if (buf) {
-            serializeJson(doc, buf, n + 1);
-            s_ws->broadcastText(buf, n);
-            heap_caps_free(buf);
+          if (n < s_ws->textBufSize()) {
+            serializeJson(doc, s_ws->textBufData(), s_ws->textBufSize());
+            s_ws->broadcastTextBuf(n);
           }
         }
       }

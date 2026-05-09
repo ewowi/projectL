@@ -51,10 +51,11 @@ class WsServer {
     });
     wsServer_.addHandler(&ws_);
     wsServer_.begin();
-    // Pre-allocate the pixel frame buffer before the heap fragments.
-    // Held as a shared_ptr member so refcount never drops to zero between
-    // frames — no per-broadcast heap allocation.
+    // Pre-allocate both frame buffers before the heap fragments.
+    // Held as shared_ptr members so refcount never drops to zero between
+    // frames — no per-broadcast heap copy or allocation.
     pixBuf_ = std::make_shared<std::vector<uint8_t>>(kMaxPixFrame, 0u);
+    textBuf_ = std::make_shared<std::vector<uint8_t>>(kMaxTextFrame, 0u);
     printf("[WsServer] listening on ws://0.0.0.0:%u\n", (unsigned)kWsPort);
   }
 
@@ -98,6 +99,21 @@ class WsServer {
       if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.binary(data, len);
   }
 
+  // Serialize JSON directly into the pre-allocated text buffer (no malloc),
+  // then broadcast using the shared-buffer API (c.text(textBuf_) adds only a
+  // small message-wrapper alloc per client, not a full n-byte data copy).
+  char* textBufData() { return reinterpret_cast<char*>(textBuf_->data()); }
+  size_t textBufSize() const { return kMaxTextFrame; }
+
+  void broadcastTextBuf(size_t len) {
+    if (!textBuf_ || len == 0 || len > kMaxTextFrame) return;
+    // resize() only changes the logical size — no realloc since capacity
+    // was reserved at kMaxTextFrame in begin().
+    textBuf_->resize(len);
+    for (auto& c : ws_.getClients())
+      if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.text(textBuf_);
+  }
+
   bool hasClients() const { return ws_.count() > 0; }
 
   // Format msg as a JSON log frame and broadcast to all connected clients.
@@ -121,10 +137,13 @@ class WsServer {
   void tick() { ws_.cleanupClients(); }
 
  private:
-  // Pixel frame buffer pre-allocated at begin() before the heap fragments.
-  // 4096 LEDs * 3 bytes + framing overhead; covers all expected pipeline sizes.
+  // Both buffers pre-allocated in begin() before the heap fragments.
+  // Pixel: 4096 LEDs * 3 bytes + framing overhead.
+  // Text: covers state JSON (~2KB) and schema JSON (~6KB) for typical configs.
   static constexpr size_t kMaxPixFrame = 12320u;
+  static constexpr size_t kMaxTextFrame = 8192u;
   AsyncWebSocketSharedBuffer pixBuf_;
+  AsyncWebSocketSharedBuffer textBuf_;
 
   AsyncWebServer wsServer_;
   AsyncWebSocket ws_;

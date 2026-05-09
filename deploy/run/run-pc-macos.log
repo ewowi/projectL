@@ -1,29 +1,29 @@
 projectMM hello [PC]
-[MemBoot] RAM: 16384KB total  16300KB free at start
-[MemBoot]   SystemStatus             setup -1.8KB = 24452.3KB (frag=0%, largest=24452.3KB)
-[MemLive]   SystemStatus             setup +2.5KB = 24456.5KB (frag=0%, largest=24456.5KB)
-[MemBoot]   DeviceDiscovery          setup -0.8KB = 24455.8KB (frag=0%, largest=24455.8KB)
-[MemLive]   DeviceDiscovery          setup +3.3KB = 24459.8KB (frag=0%, largest=24459.8KB)
-[MemBoot]   Network                  setup -0.2KB = 24459.6KB (frag=0%, largest=24459.6KB)
-[MemBoot]     WifiSta                  setup -0.2KB = 24459.3KB (frag=0%, largest=24459.3KB)
-[MemBoot]     WifiAp                   setup -0.2KB = 24462.9KB (frag=0%, largest=24462.9KB)
-[MemLive]   Network                  setup +7.1KB = 24467.0KB (frag=0%, largest=24467.0KB)
-[MemBoot]   DriverLayer              setup -3.0KB = 24464.0KB (frag=0%, largest=24464.0KB)
-[MemBoot]     XmasTreeLayout           setup -0.5KB = 24463.2KB (frag=0%, largest=24463.2KB)
-[MemBoot]     PreviewModule            setup +0.0KB = 24467.5KB (frag=0%, largest=24467.5KB)
-[MemLive]   DriverLayer              setup +0.9KB = 24467.9KB (frag=0%, largest=24467.9KB)
-[MemBoot]   EffectsLayer             setup -24.5KB = 24443.4KB (frag=0%, largest=24443.4KB)
-[MemBoot]     RipplesEffect            setup -0.2KB = 24443.1KB (frag=0%, largest=24443.1KB)
-[MemLive]   EffectsLayer             setup -16.5KB = 24451.4KB (frag=0%, largest=24451.4KB)
-[MemBoot] ws.begin                         +0.0KB = 24441.0KB (frag=0%, largest=24441.0KB)
+[MemBoot] RAM: 12288KB total  12203KB free at start
+[MemBoot]   SystemStatus             setup -1.8KB = 16259.9KB (frag=0%, largest=16259.9KB)
+[MemLive]   SystemStatus             setup +2.5KB = 16264.2KB (frag=0%, largest=16264.2KB)
+[MemBoot]   DeviceDiscovery          setup -0.8KB = 16263.4KB (frag=0%, largest=16263.4KB)
+[MemLive]   DeviceDiscovery          setup +3.3KB = 16267.5KB (frag=0%, largest=16267.5KB)
+[MemBoot]   Network                  setup -0.2KB = 16267.2KB (frag=0%, largest=16267.2KB)
+[MemBoot]     WifiSta                  setup -0.2KB = 16267.0KB (frag=0%, largest=16267.0KB)
+[MemBoot]     WifiAp                   setup -0.2KB = 16270.5KB (frag=0%, largest=16270.5KB)
+[MemLive]   Network                  setup +7.1KB = 16274.6KB (frag=0%, largest=16274.6KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 16271.6KB (frag=0%, largest=16271.6KB)
+[MemBoot]     XmasTreeLayout           setup -0.5KB = 16270.9KB (frag=0%, largest=16270.9KB)
+[MemBoot]     PreviewModule            setup +0.0KB = 16275.1KB (frag=0%, largest=16275.1KB)
+[MemLive]   DriverLayer              setup +0.9KB = 16275.5KB (frag=0%, largest=16275.5KB)
+[MemBoot]   EffectsLayer             setup -24.5KB = 16251.0KB (frag=0%, largest=16251.0KB)
+[MemBoot]     RipplesEffect            setup -0.2KB = 16250.8KB (frag=0%, largest=16250.8KB)
+[MemLive]   EffectsLayer             setup -16.5KB = 16259.0KB (frag=0%, largest=16259.0KB)
+[MemBoot] ws.begin                         +0.0KB = 16248.6KB (frag=0%, largest=16248.6KB)
 [WsServer] listening on ws://0.0.0.0:81
-[MemBoot] server.begin                     -0.1KB = 24440.9KB (frag=0%, largest=24440.9KB)
+[MemBoot] server.begin                     -0.1KB = 16248.5KB (frag=0%, largest=16248.5KB)
 [HttpServer] listening on http://0.0.0.0:80
 [MemBoot] --------------------------------------------------
-[MemBoot] consumed: -8131.9KB  free now: 24431.6KB
+[MemBoot] consumed: -4035.9KB  free now: 16239.2KB
 [MemBoot] PSRAM: not present
 [main] HTTP on http://localhost:80  WS on ws://localhost:81
 
 --- /api/system ---
-{"system_fps":82730.16,"uptime_s":0,"heap_free_kb":24418.41,"heap_used_kb":157.5938,"core_temp":0,"mac_address":"00:00:00:00:00:00","firmware_version":"1.7.0","env":"PC","build_date":"2026-05-08","build_time":"08:51:11","platform_version":"PC (PC)","reset_reason":"n/a","is_crash":false,"modules":[{"id":"sysinfo1","type":"SystemStatusModule","ms_per_tick":0.000055,"self_ms_per_tick":0.000019,"health":"fps=82730.2 heap_free_kb=24418.4 max_alloc_kb=24418.4 frag_pct=0 uptime_s=0 temp=0.0"},{"id":"discovery1","type":"DeviceDiscoveryModule","ms_per_tick":0.0005,"self_ms_per_tick":0.000464,"health":"devices=1 port=23452"},{"id":"network1","type":"NetworkModule","ms_per_tick":0.000131,"self_ms_per_tick":0.000018,"health":"device=MM-0000 mac=00:00:00:00:00:00"},{"id":"sta1","type":"WifiStaModule","ms_per_tick":0.00002,"self_ms_per_tick":0.00002,"health":"sta=no credentials ssid= pwr=0.0"},{"id":"ap1","type":"WifiApModule","ms_per_tick":0.000019,"self_ms_per_tick":0.000019,"health":"ap=no WiFi pwr=0.0"},{"id":"driver1","type":"DriverLayer","ms_per_tick":0.001264,"self_ms_per_tick":0.000497,"health":"phys_kb=0 psram=0 sources=1 19x10x19"},{"id":"tree1","type":"XmasTreeLayout","ms_per_tick":0.000019,"self_ms_per_tick":0.000019,"health":"height=10 strings=4 ledsPerString=50 total=200"},{"id":"preview1","type":"PreviewModule","ms_per_tick":0.000673,"self_ms_per_tick":0.000673,"health":"tick=129923 19x10x19 valid=1 checksum=3504"},{"id":"effects1","type":"EffectsLayer","ms_per_tick":0.009941,"self_ms_per_tick":0,"health":""},{"id":"ripples1","type":"RipplesEffectModule","ms_per_tick":0.00986,"self_ms_per_tick":0.00986,"health":"speed=50 interval=128 checksum=136038"}]}
+{"system_fps":80679.66,"uptime_s":0,"heap_free_kb":24417.41,"heap_used_kb":-8033.406,"core_temp":0,"mac_address":"00:00:00:00:00:00","firmware_version":"1.7.0","env":"PC","build_date":"2026-05-08","build_time":"08:51:11","platform_version":"PC (PC)","reset_reason":"n/a","is_crash":false,"modules":[{"id":"sysinfo1","type":"SystemStatusModule","ms_per_tick":0.000057,"self_ms_per_tick":0.00002,"health":"fps=80679.7 heap_free_kb=24417.4 max_alloc_kb=24417.4 frag_pct=0 uptime_s=0 temp=0.0"},{"id":"discovery1","type":"DeviceDiscoveryModule","ms_per_tick":0.000472,"self_ms_per_tick":0.000435,"health":"devices=1 port=23452"},{"id":"network1","type":"NetworkModule","ms_per_tick":0.000135,"self_ms_per_tick":0.000019,"health":"device=MM-0000 mac=00:00:00:00:00:00"},{"id":"sta1","type":"WifiStaModule","ms_per_tick":0.00002,"self_ms_per_tick":0.00002,"health":"sta=no credentials ssid= pwr=0.0"},{"id":"ap1","type":"WifiApModule","ms_per_tick":0.000019,"self_ms_per_tick":0.000019,"health":"ap=no WiFi pwr=0.0"},{"id":"driver1","type":"DriverLayer","ms_per_tick":0.001298,"self_ms_per_tick":0.000513,"health":"phys_kb=0 psram=0 sources=1 19x10x19"},{"id":"tree1","type":"XmasTreeLayout","ms_per_tick":0.000019,"self_ms_per_tick":0.000019,"health":"height=10 strings=4 ledsPerString=50 total=200"},{"id":"preview1","type":"PreviewModule","ms_per_tick":0.000691,"self_ms_per_tick":0.000691,"health":"tick=156879 19x10x19 valid=1 checksum=7664"},{"id":"effects1","type":"EffectsLayer","ms_per_tick":0.010204,"self_ms_per_tick":0,"health":""},{"id":"ripples1","type":"RipplesEffectModule","ms_per_tick":0.010123,"self_ms_per_tick":0.010123,"health":"speed=50 interval=128 checksum=138254"}]}
 PASS: run

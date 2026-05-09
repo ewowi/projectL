@@ -103,8 +103,7 @@ SCRIPTS = [
         "id": "mkdocs",
         "group": "Utilities",
         "label": "MkDocs Serve",
-        "script": "mkdocs",
-        "fixed_args": ["serve"],
+        "script": "deploy/start_mkdocs.py",
         "args": [
             {"flag": "--dev-addr", "label": "Address", "type": "str", "default": "127.0.0.1:8000"},
         ],
@@ -115,6 +114,13 @@ SCRIPTS = [
         "label": "Build",
         "script": "deploy/build.py",
         "fixed_args": ["-target", "pc"],
+        "args": [],
+    },
+    {
+        "id": "start_pc_server",
+        "group": "PC",
+        "label": "Start Server",
+        "script": "deploy/start_pc.py",
         "args": [],
     },
     {

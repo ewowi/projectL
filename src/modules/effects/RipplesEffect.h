@@ -43,7 +43,7 @@ class RipplesEffectModule : public StatefulModule<RipplesEffectModule> {
     const uint16_t h = layer_->height();
     const uint16_t d = layer_->depth();
 
-    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
+    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(projectMM::RGB));
 
     const float ripple_interval = 1.3f * ((255.0f - (float)interval_) / 128.0f) * sqrtf((float)h);
     if (ripple_interval < 0.01f) {
@@ -88,7 +88,7 @@ class RipplesEffectModule : public StatefulModule<RipplesEffectModule> {
   uint8_t speed_;
   uint8_t interval_;
 
-  static RGB hsvToRgb(uint8_t h, uint8_t s, uint8_t v) {
+  static projectMM::RGB hsvToRgb(uint8_t h, uint8_t s, uint8_t v) {
     if (s == 0) return {v, v, v};
     uint8_t region = h / 43u;
     uint8_t remainder = (uint8_t)((h - region * 43u) * 6u);

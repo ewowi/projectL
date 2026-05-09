@@ -47,7 +47,7 @@ class GridLayout : public StatefulModule<GridLayout, Layout> {
   size_t controlAllocBytes(const char* /*key*/) const override {
     const uint32_t newNPix = (uint32_t)width_ * height_ * depth_;
     const uint32_t safeNPix = (uint32_t)safeWidth_ * safeHeight_ * safeDepth_;
-    return newNPix > safeNPix ? (newNPix - safeNPix) * sizeof(RGB) * 2 : 0;
+    return newNPix > safeNPix ? (newNPix - safeNPix) * sizeof(projectMM::RGB) * 2 : 0;
   }
 
   // Called only when controlAllocBytes() passed (or returned 0). Updates the

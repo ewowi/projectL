@@ -103,6 +103,7 @@ nav:
     - Live (windows): status/live-pc-windows.md
   - Developer Guide:
     - Architecture: developer-guide/architecture.md
+    - Network: developer-guide/network.md
     - Platform Abstraction Layer: developer-guide/pal.md
     - Add a Module: developer-guide/add-a-module.md
     - Testing: developer-guide/testing.md

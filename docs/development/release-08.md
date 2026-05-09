@@ -26,6 +26,7 @@
 | `classSize()` misses runtime heap (`controls_[]` array, `pendingProps_` doc); large `char[]` struct members inflate classSize; scanner blind to allocations in private helpers | Sprint 4 (baseHeapUsage, char[] audits, scanner improvements), complete |
 | Deploy pipeline grew to 17+ scripts with no architecture overview; steps produced no status pages; `techdebt.py` name misleading; orchestrators monolithic | Sprints 5-10 (full log→md pipeline, orchestrator restructuring, naming cleanup), complete |
 | No interactive way to trigger individual deploy scripts; MCP tools covered only orchestrators; no AI-assisted log analysis; deploy.md was CLI-first with no visual overview | Sprint 11 (browser deploy UI, `run_script`/`read_log` MCP tools, deploy.md overhaul), complete |
+| `struct RGB` in global namespace collides with FastLED's `enum EOrder { RGB=0012 }`; ArtNetOutModule hardwired to `DriverLayer`; unicast destination not configurable; static IP fields always visible regardless of DHCP/static mode; ArtNet frames stutter on PC (per-packet socket lifecycle, macOS heap scan in hot path) | Sprint 13 (namespace projectMM, ArtNet generic source + unicast + fps_limit_ + persistent socket, Ethernet rebuildControls, mkdocs kill-on-stop, macOS heap cache), complete |
 
 ---
 
@@ -39,6 +40,8 @@
 | [Sprint 4](#sprint-4) | `baseHeapUsage()` column, `char[]` to `std::array` audits, scanner improvements for private helpers |
 | [Sprint 5-10](#sprint-5) | Deploy pipeline consolidation: full log→md data flow, orchestrator restructuring, naming cleanup — complete |
 | [Sprint 11](#sprint-11) | Browser deploy UI, `run_script`/`read_log` MCP tools, `erase_flash.py`, deploy.md overhaul — complete |
+| [Sprint 12](#sprint-12) | ESP32 WiFi heap stability: pre-allocated WS text buffer, WIFI_STA boot mode, AP management guards; network.md — complete |
+| [Sprint 13](#sprint-13) | `namespace projectMM` RGB wrap, ArtNetOutModule generic source + unicast + `fps_limit_` + persistent socket, EthernetModule rebuildControls, mkdocs kill-on-stop, macOS heap cache — complete |
 
 ---
 
@@ -758,6 +761,391 @@ Reorganised from CLI-first to UI-first:
 - The UI has no persistence: argument values reset on every page load. Browser `localStorage` could save the last values per card.
 - MkDocs Serve card starts the server but does not print the URL to the output panel in a clickable form — the URL `http://127.0.0.1:8000` appears in the log stream as plain text.
 - Scenario card has no way to list available scenarios before picking one; a `--list` checkbox exists but the output is in the bottom panel rather than populating a dropdown.
+
+## Sprint 12: ESP32 WiFi Heap Stability and Network Documentation {#sprint-12}
+
+> **Scope:** Diagnose and fix a reproducible `Guru Meditation Error: Core 1 panic'ed (LoadStoreError)` on esp32dev that occurred whenever the STA interface connected to a router. Restore safe AP auto-disable behaviour. Add a Start Server card to the deploy UI. Write comprehensive network documentation.
+
+### Motivation
+
+After Sprint 11 removed the static `wsBuf[16384]` from `AppSetup.cpp` and replaced it with `heap_caps_malloc(n+1)` / `heap_caps_free(buf)` per broadcast, a crash began reproducing on esp32dev every time the STA connected. EXCVADDR pointed to IRAM (~0x4009769d), and the panic site was `poison_allocated_region` in FreeRTOS `multi_heap_poisoning.c` — a function that writes a canary pattern into a newly allocated block. The crash meant `heap_caps_malloc` had returned an IRAM address, which fails immediately on the first store to it.
+
+### Root cause
+
+The ESP32 WiFi SDK's STA-connect sequence internally frees and reallocates internal buffers containing IRAM function pointers. When the freed block headers at the `next_free` offset contain IRAM addresses, the lwIP heap free list becomes corrupted. The first large `heap_caps_malloc` call in `driverTask` traversed deep enough into the free list to hit the corrupted entry and either crashed in `poison_allocated_region` (attempting to write to IRAM) or returned the IRAM address as a valid allocation, causing the subsequent `serializeJson` write to crash.
+
+The Sprint 1 retrospective already documented the `heap_caps_malloc` pattern as the correct FreeRTOS-safe approach. The error was timing: the allocation happened after WiFi had connected and corrupted the heap, not before.
+
+### Changes
+
+**`deploy/start_pc.py` (new) and `deploy/ui.py`**
+
+Added `deploy/start_pc.py`: a thin wrapper that kills any existing `projectMM` process, resolves the platform binary path, starts a fresh server subprocess with `stdout/stderr` piped, and streams every output line. Handles `SIGTERM` cleanly so the deploy UI's Stop button terminates the process.
+
+Added a **Start Server** card to the PC group in `deploy/ui.py`, wired to `start_pc.py`. Long-running; the Stop button terminates the process via `/stop/{run_id}`.
+
+**`src/pal/Pal.h` — `wifi_ap_start()` and `wifi_ap_stop()`**
+
+`NetworkModule::setup()` was changed to call `WiFi.mode(WIFI_STA)` (see below), which means the AP netif is not allocated at boot. `wifi_ap_start()` must switch to `WIFI_AP_STA` before calling `softAP()`:
+
+```cpp
+inline bool wifi_ap_start(const char* ssid, const char* password = nullptr) {
+#ifdef ARDUINO
+  WiFi.mode(WIFI_AP_STA);   // allocate AP netif only when AP is actually needed
+  WiFi.softAPConfig(...);
+  return WiFi.softAP(ssid, ...);
+```
+
+`wifi_ap_stop()` gained a guard that returns immediately when the AP is not running (detected via `WiFi.softAPIP() == IPAddress(0, 0, 0, 0)`). Without this guard, calling `softAPdisconnect()` on a device that booted in WIFI_STA mode (AP netif never allocated) could fragment the heap.
+
+**`src/modules/system/Network.h` — `setup()` and `manageWifi_()`**
+
+`setup()` changed from `WiFi.mode(WIFI_AP_STA)` to `WiFi.mode(WIFI_STA)`. The AP netif (~29 KB) is now only allocated when `wifi_ap_start()` is called by `WifiApModule`. Allocating it at boot and then freeing it when STA connects was the primary source of heap fragmentation that corrupted the lwIP free list.
+
+`manageWifi_()` gained an `ap_->isEnabled()` guard on the AP disable path:
+
+```cpp
+if (ap_ && ap_->isEnabled()) ap_->setControl("enabled", false);
+```
+
+Without this guard, the management tick called `wifi_ap_stop()` unconditionally on every STA-connected tick. On devices where the AP was already disabled (saved in `state/ap1.json`), this was a no-op at the PAL level but still unnecessary. With the `isEnabled()` check and the `softAPIP()` guard in `wifi_ap_stop()`, no WiFi driver call is made for devices that booted in STA-only mode.
+
+**`src/core/WsServer.h` — pre-allocated text buffer (the definitive fix)**
+
+Added a pre-allocated `AsyncWebSocketSharedBuffer textBuf_` (8 192 B) alongside the existing `pixBuf_`. Allocated in `begin()` before `server.begin()` and before WiFi connects — at a point when the heap is unfragmented. Three new public methods:
+
+```cpp
+char* textBufData();                  // pointer into the shared buffer
+size_t textBufSize() const;           // always kMaxTextFrame = 8192
+void broadcastTextBuf(size_t len);    // resize to len, then c.text(textBuf_) per client
+```
+
+`broadcastTextBuf` uses `c.text(AsyncWebSocketSharedBuffer)` — the shared-pointer API. Per broadcast, this allocates only a small `AsyncWebSocketMessage` wrapper per connected client rather than an n-byte data copy. The text data itself is never reallocated.
+
+**`src/core/AppSetup.cpp` — remove `heap_caps_malloc` from `driverTask`**
+
+Both the schema push path and the state push path replaced the `heap_caps_malloc(n+1)` / `serializeJson` / `heap_caps_free` pattern with the pre-allocated buffer:
+
+```cpp
+// Before:
+char* buf = (char*)heap_caps_malloc(n + 1, MALLOC_CAP_INTERNAL);
+if (buf) { serializeJson(doc, buf, n + 1); s_ws->broadcastText(buf, n); heap_caps_free(buf); }
+
+// After:
+if (n < s_ws->textBufSize()) {
+  serializeJson(doc, s_ws->textBufData(), s_ws->textBufSize());
+  s_ws->broadcastTextBuf(n);
+}
+```
+
+This eliminates the traversal of the (potentially corrupted) heap free list entirely. The ArduinoJson internal pool allocation (small, a few hundred bytes) and the per-client `AsyncWebSocketMessage` wrapper (small, per client) are the only remaining dynamic allocations in the broadcast path; both are too small to reach the corrupted free-list region.
+
+**`src/modules/layers/EffectsLayer.h` — `healthReport()`**
+
+Added a `healthReport()` override that includes geometry, modifier generation counter, and allocate-call count: `"16x16x1 gen=0 allocs=1"`. Enables automated test assertions on EffectsLayer state without inspecting individual controls.
+
+**`docs/developer-guide/network.md` (new)**
+
+Comprehensive reference for all four network modules (NetworkModule, WifiStaModule, WifiApModule, EthernetModule): controls tables, status values, connection lifecycle, management policy state diagram, all timer constants, PAL function reference tables, `modulemanager.json` wiring example, and PC build notes.
+
+**Module doc updates**
+
+All four `docs/modules/network/*.md` files updated to match the current implementation:
+
+- `network-module.md`: corrected `WIFI_AP_STA` → `WIFI_STA`; added management policy summary with link to `network.md`.
+- `wifi-ap-module.md`: removed "always starts on boot / stays up when STA connects" (both wrong after Sprint 10); added accurate auto-management description and status value table; link to management policy.
+- `wifi-sta-module.md`: fixed PC status string (`"PC (no WiFi)"` → `"no WiFi"`); added status value table and timer constants; link to management policy.
+- `ethernet-module.md`: replaced stale note about disabling NetworkModule management with accurate description (STA re-enabled when Ethernet drops); link to `network.md`.
+
+`docs/developer-guide/pal.md`: added a "WiFi and Ethernet" subsection pointing to `network.md#pal-functions` (previously undocumented in pal.md).
+
+`docs/user-guide/getting-started.md`: Step 5 now notes that the AP closes within 10 seconds of STA connecting, and re-opens after 30 seconds of STA loss. Link to `network.md` added.
+
+### Result
+
+| Metric | Value |
+|---|---|
+| Unit tests | 401/401 pass (no new tests — all changes are runtime/hardware-path only) |
+| PC build | Clean (0 warnings) |
+| ESP32dev build | Clean (0 warnings) |
+| ESP32 crash | Resolved — no LoadStoreError after STA connects under sustained WebSocket load |
+| WS text broadcast | Zero `heap_caps_malloc` calls in `driverTask`; 8 KB buffer pre-allocated before WiFi |
+| AP management | Auto-disables within 10 s of STA connect; re-enables after 30 s of STA loss; no spurious `wifi_ap_stop()` calls on STA-only-boot devices |
+| New docs | `docs/developer-guide/network.md` (315 lines); 6 existing docs updated |
+
+### Definition of Done
+
+- [x] `deploy/start_pc.py` created; kills existing process, starts fresh server, streams output, handles SIGTERM
+- [x] Start Server card added to PC group in `deploy/ui.py`
+- [x] `wifi_ap_start()` switches to `WIFI_AP_STA` before `softAP()`
+- [x] `wifi_ap_stop()` returns immediately when `softAPIP() == 0.0.0.0`
+- [x] `NetworkModule::setup()` calls `WiFi.mode(WIFI_STA)`; header comment explains the heap-safety rationale
+- [x] `manageWifi_()` guards AP disable with `ap_->isEnabled()` to avoid no-op driver calls
+- [x] `WsServer` pre-allocates `textBuf_` (8 192 B) in `begin()`; `textBufData()`, `textBufSize()`, `broadcastTextBuf()` public
+- [x] `AppSetup.cpp` both broadcast paths use `textBufData()`/`broadcastTextBuf()` — no `heap_caps_malloc` in `driverTask`
+- [x] `EffectsLayer::healthReport()` override added
+- [x] `docs/developer-guide/network.md` written with full module reference, management policy diagram, PAL function tables, wiring example
+- [x] All four `docs/modules/network/*.md` files accurate and cross-linked to `network.md`
+- [x] `docs/developer-guide/pal.md` has WiFi/Ethernet PAL pointer
+- [x] `docs/user-guide/getting-started.md` accurate AP behaviour description
+- [x] 401/401 tests pass; mkdocs builds clean
+
+### Retrospective
+
+**What went well:**
+
+- The pre-allocated buffer approach was the cleanest fix: it moved the allocation to a deterministic point in time (before WiFi, before `server.begin()`), eliminated the large heap traversal from the hot path entirely, and as a side effect also improved the broadcast pattern (shared-pointer API avoids the per-client data copy that `broadcastText(buf, n)` did).
+- The `softAPIP() == 0.0.0.0` guard in `wifi_ap_stop()` is an idiomatic ESP32 check (used by the Arduino WiFi library itself). It makes all AP stop calls safe regardless of whether the AP was ever started, which simplifies every call site.
+- The `isEnabled()` guard on the management tick's AP disable path made the intent explicit: "only stop the AP if it was running." The two guards together (`isEnabled()` at the call site + `softAPIP()` at the PAL level) are defence in depth.
+- Changing `WiFi.mode(WIFI_STA)` and moving the mode switch into `wifi_ap_start()` correctly modelled the real invariant: the AP netif should be allocated if and only if the AP is running.
+
+**What was tricky:**
+
+- Three fix attempts were needed before finding the root cause. Fix 1 (WIFI_AP_STA → WIFI_STA at boot) reduced heap churn but the crash moved to a different site (EXCVADDR 0x40096db0, inside `StaticStringWriter` in ArduinoJson) rather than disappearing. Fix 2 (adding the `wifi_ap_stop()` guard) was a correctness fix but did not touch the allocation path. The crash became worse — it started firing before any manual UI refresh because the browser auto-reconnected and triggered a schema push. The third fix (pre-allocated buffer) eliminated the corrupted heap traversal entirely.
+- The crash was intermittent in that it depended on when the schema push fired relative to the WiFi SDK's internal free/realloc sequence. Once the browser reconnected automatically after the first crash, the heap state was different enough that the crash reproduced on the very next connection, making it look worse even though it was the same underlying bug.
+- The `WiFi.softAPIP() == IPAddress(0, 0, 0, 0)` comparison requires an `IPAddress` object on the right side; comparing to `0` or `nullptr` does not compile — the Arduino `IPAddress` class does not have those implicit conversions.
+
+**Seeds for next sprint / release:**
+
+- The 8 192 B `textBuf_` covers state JSON for typical configs (~2 KB) and schema JSON (~6 KB). If the module count grows significantly, `measureJson()` could exceed `textBufSize()` and the broadcast would be silently dropped. A future improvement: increase `kMaxTextFrame` or split large schema pushes into per-module incremental updates.
+- The WiFi SDK heap corruption is a known lwIP issue on ESP32 classic. An eventual migration to ESP32-S3 for all devices removes the vulnerability (S3 has a larger and more robust heap implementation). Until then, the pre-allocated buffer approach holds.
+- The `EffectsLayer::healthReport()` format (`16x16x1 gen=0 allocs=1`) is not yet covered by a test. A test case that verifies the format survives a geometry change would prevent regression if the method is refactored.
+
+---
+
+## Sprint 13: FastLED Compatibility, ArtNet Unicast, Dynamic Control Coverage, and ArtNet Stutter Fixes {#sprint-13}
+
+> **Scope:** Wrap `struct RGB` in `namespace projectMM` to eliminate a compile collision with FastLED. Refactor `ArtNetOutModule` to accept any pixel source via `pixelBuf()` and add broadcast/unicast mode selection with a conditionally visible IP field. Extend `EthernetModule` with `rebuildControls()` so static IP fields are hidden in DHCP mode. Fix MkDocs Serve in the deploy UI to kill stale processes on stop. Investigate and fix ArtNet frame stutters on PC: add a persistent UDP send socket to the PAL, add a per-module `fps_limit_` control to `ArtNetOutModule`, and cache the macOS `malloc_zone_statistics()` result to eliminate a ~100 ms hot-path pause that fired every second.
+
+### Motivation
+
+Two separate problems surfaced when integrating projectMM as a library into a FastLED-based project (FastLED_MM):
+
+1. FastLED declares `enum EOrder { RGB = 0012, ... }` in the global namespace. projectMM's `struct RGB` in the same global namespace caused an immediate compile error (`redefinition of 'RGB' as different kind of symbol`). The fix required qualifying every `RGB` reference in the codebase.
+
+2. `ArtNetOutModule` held a raw `DriverLayer*` and called `readyChannel()` on it directly. This made ArtNetOutModule impossible to use from a project that has its own pixel buffer type (e.g. FastLED's `CRGB[]`), because `DriverLayer` is an internal implementation detail. The right abstraction was `pixelBuf()` on `StatefulModuleBase` — a virtual method that returns a `const uint8_t*` directly into the caller's existing buffer with no copy.
+
+Separately, `EthernetModule` registered all three static IP controls (`static_ip`, `static_gateway`, `static_subnet`) unconditionally, cluttering the UI for devices using DHCP. The pattern from Sprint 1 (`rebuildControls()` + `clearControls()`) was the direct fix.
+
+### Changes
+
+**`src/modules/layers/RGB.h` — `namespace projectMM`**
+
+`struct RGB` wrapped in `namespace projectMM`:
+
+```cpp
+namespace projectMM {
+struct RGB {
+  uint8_t r;
+  uint8_t g;
+  uint8_t b;
+};
+}  // namespace projectMM
+```
+
+No `using namespace projectMM` or `using projectMM::RGB` in any header — all callers use the qualified name so `RGB` never re-enters the global namespace.
+
+**All pixel-type usages updated**
+
+Every `RGB` reference replaced with `projectMM::RGB` across:
+
+- `src/modules/layers/Channel.h` — `RGB* pixels` field
+- `src/modules/layers/EffectsLayer.h` — `sizeof`, alloc casts (`projectMM::RGB* n0/n1`), `heapSize()`
+- `src/modules/layers/DriverLayer.h` — `sizeof`, alloc cast
+- `src/modules/layouts/GridLayout.h` — `sizeof`
+- `src/modules/effects/SineEffect.h`, `RipplesEffect.h`, `LinesEffect.h`, `GameOfLifeEffect.h`, `NoiseEffect2D.h`, `DistortionWaves2DEffect.h`, `FlowFluidEffect.h` — `sizeof`, `hsvToRgb_` return type, `RGB{...}` literals
+- `src/modules/effects/ArtNetInModule.h` — `sizeof`, literal
+- `tests/test_effects_2d.cpp`, `tests/test_system_info.cpp` — `sizeof` and pointer casts
+
+**`src/modules/drivers/ArtNetOutModule.h` — generic pixel source**
+
+`DriverLayer*` replaced with `StatefulModuleBase*`. The `setInput` key changed from `"layer"` to `"source"`; the legacy key `"layer"` is still accepted for backwards-compatible state files. The pixel data is retrieved via the virtual `pixelBuf()` method:
+
+```cpp
+const uint8_t* rgb = nullptr;
+size_t total = 0;
+uint16_t w = 0, h = 0, d = 0;
+if (!source_->pixelBuf(rgb, total, w, h, d) || !rgb || total == 0) return;
+```
+
+`pixelBuf()` returns a pointer directly into the source module's existing buffer (no copy, no new allocation). The per-universe copy is a single `memcpy` call rather than the previous per-pixel three-byte store loop — faster at any pixel count.
+
+`#include "modules/layers/DriverLayer.h"` removed; ArtNetOutModule now only includes `core/StatefulModule.h` and `pal/Pal.h`, making it usable as a library header without dragging in DriverLayer's dependencies.
+
+**`src/modules/drivers/ArtNetOutModule.h` — broadcast/unicast mode**
+
+Added a `mode` select control (`"broadcast"` / `"unicast"`) with an `ip_` field that is only visible in unicast mode, using the `rebuildControls()` pattern from Sprint 1:
+
+```cpp
+void rebuildControls() override {
+  clearControls();
+  addControl(universe_start_, "universe_start", "slider", 0, 255);
+  addControl(fps_limit_, "fps_limit", "slider", 0, 200);
+  addControl(mode_, "mode", kArtNetModes, 2);
+  if (mode_ == kArtNetModeUnicast)
+    addControl(ip_, sizeof(ip_), "ip", "text");
+}
+
+void onUpdate(const char* key) override {
+  if (strcmp(key, "mode") == 0) rebuildControls();
+}
+```
+
+In broadcast mode the destination is `"255.255.255.255"`; in unicast mode it is the `ip_` field value. Default mode is broadcast; default IP is `"192.168.1.1"`. `fps_limit_` defaults to 50; set to 0 to disable the limiter.
+
+**`src/modules/drivers/ArtNetOutModule.h` — `fps_limit_` rate limiter**
+
+ArtNet stutters on PC were traced to two root causes. The first was the loop running at 10,000+ FPS and creating one UDP socket per universe per frame (`socket()` + `sendto()` + `close()` per call). The second was `malloc_zone_statistics()` on macOS blocking the render path for ~25 ms per call, called four times per second.
+
+A per-module `fps_limit_` control (default 50, range 0–200; 0 = unlimited) was added to `ArtNetOutModule`. The rate gate uses `pal::micros()` and a `lastSendUs_` timestamp, evaluated at the top of `loop()` before any socket work:
+
+```cpp
+if (fps_limit_ > 0) {
+  int64_t now = pal::micros();
+  int64_t minIntervalUs = 1000000LL / fps_limit_;
+  if (now - lastSendUs_ < minIntervalUs) return;
+  lastSendUs_ = now;
+}
+```
+
+This keeps effects running at full scheduler FPS while throttling the network output independently.
+
+**`src/pal/Pal.h` — persistent UDP send socket (`udp_tx_open` / `udp_tx_send` / `udp_tx_close`)**
+
+The second stutter cause was per-packet socket lifecycle overhead. The original `pal::udp_send()` called `socket()` + `sendto()` + `close()` for every universe every frame. At full loop rate this created thousands of syscalls per second and flooded the LAN with rapid-fire UDP bursts.
+
+Three new PAL functions replace it with a persistent socket pattern:
+
+```cpp
+inline int  udp_tx_open();                                                         // open once in setup()
+inline bool udp_tx_send(int h, const char* ip, uint16_t port,
+                        const char* buf, size_t len);                              // called per universe per frame
+inline void udp_tx_close(int h);                                                   // called in teardown()
+```
+
+On PC the handle is a POSIX `int` file descriptor. On Arduino/ESP32 it is an index into a small `WiFiUDP` slot pool (`UDP_TX_SLOTS = 2`). `ArtNetOutModule::setup()` calls `udp_tx_open()` and stores the handle in `udpFd_`; `teardown()` calls `udp_tx_close(udpFd_)`. If the open fails at setup (network not yet ready), `loop()` retries once per frame.
+
+**`src/pal/Pal.h` — macOS `free_heap_bytes()` cache**
+
+`malloc_zone_statistics()` on macOS performs an O(n-allocations) heap scan and takes 20–30 ms. It was called four times per second from two call sites: `SystemStatusModule::loop1s()` (two calls for `free_heap_kb()` and `max_alloc_kb()`) and the `MemLive` periodic check in `tickPeriodic()` (two more calls). Combined, this caused a ~100 ms pause in the render pipeline every second — the observed "heartbeat" stutter.
+
+Fixed with a 5 ms TTL cache in `pal::free_heap_bytes()` on macOS:
+
+```cpp
+#elif defined(__APPLE__)
+  static uint32_t s_cached = 0;
+  static int64_t  s_cachedUs = 0;
+  int64_t now = micros();
+  if (now - s_cachedUs > 5000) {
+    malloc_statistics_t s{};
+    malloc_zone_statistics(nullptr, &s);
+    s_cached = s.size_allocated > s.size_in_use
+                 ? (uint32_t)(s.size_allocated - s.size_in_use) : 0u;
+    s_cachedUs = now;
+  }
+  return s_cached;
+```
+
+All four callers within the same scheduler tick now share one scan. The stutter dropped to unmeasurable.
+
+**`src/modules/system/Ethernet.h` — `rebuildControls()`**
+
+All control registration extracted into `rebuildControls()`. The three static IP fields (`static_ip`, `static_gateway`, `static_subnet`) are only registered when `modeIdx_ == 1` (static mode):
+
+```cpp
+void rebuildControls() override {
+  clearControls();
+  if (!pal::has_ethernet()) { addControl(status_, "status", "display"); return; }
+  addControl(status_, "status", "display");
+  addControl(ip_address_, "ip_address", "display");
+  addControl(modeIdx_, "mode", kModes_, 2);
+  if (modeIdx_ == 1) {
+    addControl(static_ip_, sizeof(static_ip_), "static_ip", "text");
+    addControl(static_gateway_, sizeof(static_gateway_), "static_gateway", "text");
+    addControl(static_subnet_, sizeof(static_subnet_), "static_subnet", "text");
+  }
+}
+```
+
+`setup()` sets `modeIdx_` from the loaded `mode_` string, then calls `rebuildControls()`. `onUpdate("mode")` calls `rebuildControls()` before `applyIpConfig_()` so the UI updates immediately when the user switches modes.
+
+`kModes_` promoted to a `static constexpr const char*[]` class member so it is accessible from `rebuildControls()` (previously it was a local static inside `setup()`).
+
+**`deploy/start_mkdocs.py` (new) and `deploy/ui.py`**
+
+Added `deploy/start_mkdocs.py`: kills any existing `mkdocs serve` process (`pkill -f "mkdocs serve"` on macOS/Linux; `taskkill` on Windows), then starts a fresh `uv run mkdocs serve` subprocess with output streamed to stdout. Handles `SIGTERM` cleanly so the deploy UI's Stop button terminates the process.
+
+MkDocs Serve card in `deploy/ui.py` updated to use `start_mkdocs.py` instead of launching `mkdocs serve` directly. This prevents stale MkDocs processes from accumulating when the card is stopped and restarted repeatedly.
+
+### Result
+
+| Metric | Value |
+|---|---|
+| Unit tests | 401/401 pass |
+| PC build | Clean (0 warnings) |
+| ESP32 build | Clean (0 warnings) |
+| Files modified | 16 source files (namespace), 2 driver files (ArtNet), 1 system file (Ethernet), 2 deploy files, PAL (UDP + heap cache) |
+| New allocations in loop() | 0 — `pixelBuf()` returns pointer into existing buffer |
+| ArtNet input key | `"source"` (new); `"layer"` still accepted for backwards compat |
+| ArtNet FPS control | `fps_limit_` slider (0–200); default 50; 0 = unlimited |
+| ArtNet socket lifecycle | Persistent (`udp_tx_open` at setup, `udp_tx_close` at teardown); eliminates per-frame `socket()`/`close()` syscalls |
+| macOS heap scan cost | Reduced from ~100 ms/s (4 scans x 25 ms) to ~5 ms/s (1 scan every 5 ms TTL) |
+| ArtNet stutter | "Heartbeat" stutter resolved; frames reach FPP smoothly at 50 FPS |
+
+### Definition of Done
+
+- [x] `struct RGB` wrapped in `namespace projectMM`; no `using` alias in any header
+- [x] All `RGB` references qualified as `projectMM::RGB` across layers, effects, layouts, and tests
+- [x] `ArtNetOutModule` holds `StatefulModuleBase*`; `DriverLayer.h` include removed
+- [x] `setInput("source", ...)` wires the pixel source; `"layer"` alias preserved
+- [x] `pixelBuf()` used in `loop()` — zero-copy, no new allocation
+- [x] `ArtNetOutModule::rebuildControls()` hides `ip_` field in broadcast mode
+- [x] `fps_limit_` slider control (0–200, default 50) added to `ArtNetOutModule`; 0 disables the limiter
+- [x] `loop()` rate gate uses `pal::micros()` and `lastSendUs_`; effects run at full scheduler FPS
+- [x] `pal::udp_tx_open()` / `udp_tx_send()` / `udp_tx_close()` added to PAL (PC: POSIX fd; Arduino: WiFiUDP slot)
+- [x] `ArtNetOutModule::setup()` calls `udp_tx_open()`; `teardown()` calls `udp_tx_close()`
+- [x] `pal::free_heap_bytes()` on macOS caches `malloc_zone_statistics()` result with 5 ms TTL
+- [x] `onUpdate("mode")` calls `rebuildControls()` to update UI live
+- [x] `EthernetModule::rebuildControls()` hides static IP fields in DHCP mode
+- [x] `EthernetModule::onUpdate("mode")` calls `rebuildControls()` before `applyIpConfig_()`
+- [x] `kModes_` is a static class member (not a local static in `setup()`)
+- [x] `deploy/start_mkdocs.py` kills stale processes before starting; handles SIGTERM
+- [x] MkDocs Serve card in `deploy/ui.py` uses `start_mkdocs.py`
+- [x] 401/401 tests pass; PC and ESP32 builds clean
+
+### Retrospective
+
+**What went well:**
+
+- The `namespace projectMM` fix was mechanical and complete: a global replace of `RGB` with `projectMM::RGB` across all headers and tests. No `using` aliases were introduced anywhere, so the fix is stable against future includes that might bring FastLED into scope.
+- `pixelBuf()` as the abstraction boundary was the right choice: it made ArtNetOutModule a pure consumer with no dependency on how pixels are produced. The zero-copy property follows directly from the interface contract (returns a pointer into the source's buffer) rather than requiring explicit implementation care.
+- The `memcpy`-per-universe pattern is both simpler and faster than the previous per-pixel three-byte store loop. Replacing the loop with a single `memcpy` removed ~170 iterations (one per pixel in a full universe) without changing correctness.
+- The `rebuildControls()` extension to EthernetModule and the unicast IP field in ArtNetOutModule reused the Sprint 1 infrastructure without any changes to the framework.
+
+**What was tricky:**
+
+- `EffectsLayer.h` had two separate `RGB* n` lines (one for `n0`, one for `n1`); the `replace_all` on `RGB*` matched only the first pattern. The second line required a targeted edit after noticing the build still failed.
+- The `addControl` overload for the `mode` select in ArtNetOutModule initially had an extra `"select"` string argument: `addControl(mode_, "mode", "select", kArtNetModes, 2)`. The correct overload from StatefulModule.h is `addControl(uint8_t& variable, const char* key, const char* const* options, uint8_t count)` — no type string. The build error identified it; removing `"select"` fixed it.
+
+**What went well:**
+
+- The persistent UDP socket (`udp_tx_open/send/close`) was a clean PAL abstraction: the callers (ArtNetOutModule) became simpler and the platform difference (POSIX fd vs WiFiUDP slot) is fully hidden.
+- The 5 ms TTL cache for `malloc_zone_statistics()` resolved the heartbeat stutter completely with a minimal, local change. No architectural changes were needed on the monitoring side.
+- Adding `fps_limit_` as a per-module control (rather than a global loop cap) kept the design correct: effects run at maximum rate; only network output is throttled.
+
+**What was tricky:**
+
+- The stutter had two independent root causes (socket lifecycle overhead and macOS heap scan) that appeared as a single symptom. Fixing the persistent socket first revealed the second cause. Diagnosing both required profiling `pal::free_heap_bytes()` call frequency and duration.
+- The global FPS cap in `main.cpp` was initially proposed as a fix for the socket flood but was correctly rejected: a global cap would throttle effects regardless of whether ArtNet was running, violating the "effects at maximum rate" principle.
+
+**Seeds for next sprint / release:**
+
+- Unicast mode currently supports a single destination IP. The user has flagged that multiple-IP unicast (sending the same universe to several receivers) will be needed. The `mode` control would expand to `"broadcast"` / `"unicast"` / `"multicast"` or a repeating IP list; the `rebuildControls()` pattern extends naturally.
+- The `projectMM::RGB` struct is intentionally minimal (3 x `uint8_t`). A planned rework will align it with MoonLight's channel model (more than 3 channels per light, e.g. RGBW or RGBWW). When that happens, `pixelBuf()` will need a companion `channelsPerPixel()` method so consumers like ArtNetOutModule can adapt their packing without hardcoding `* 3`.
+- `ArtNetInModule` still uses `sizeof(RGB)` qualified as `projectMM::RGB` but was not refactored further in this sprint. If it is used as a library header alongside FastLED the same include-order sensitivity applies; a follow-up should verify its pixelBuf() / source wiring matches the new pattern.
+- The root cause of the heartbeat stutter revealed an architectural issue: `tickPeriodic()` monitoring callbacks run synchronously inside `scheduler.loop()` on PC, blocking the entire render pipeline. On ESP32 this is mitigated by FreeRTOS two-core scheduling; on PC there is no such separation. The proper fix is running monitoring work on a background thread on PC. Added to backlog.
+
+---
 
 ## Release 8 Backlog
 

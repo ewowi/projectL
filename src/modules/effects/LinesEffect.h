@@ -45,7 +45,7 @@ class LinesEffectModule : public StatefulModule<LinesEffectModule> {
     const uint16_t h = layer_->height();
     const uint16_t d = layer_->depth();
 
-    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
+    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(projectMM::RGB));
 
     const uint16_t beat = beat16(bpm_);
 

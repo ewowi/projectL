@@ -71,7 +71,7 @@ class SineEffectModule : public StatefulModule<SineEffectModule> {
     for (uint16_t z = 0; z < d; ++z) {
       for (uint16_t y = 0; y < h; ++y) {
         for (uint16_t x = 0; x < w; ++x) {
-          buf->pixels[(uint32_t)z * w * h + y * w + x] = RGB{(uint8_t)(ampF * (wave_(fx * (x + tick_)) + 1.0f) * 127.5f), (uint8_t)(ampF * (wave_(fx * (y + tick_) + 2.094f) + 1.0f) * 127.5f), (uint8_t)(ampF * (wave_(fx * (z + tick_) + 4.189f) + 1.0f) * 127.5f)};
+          buf->pixels[(uint32_t)z * w * h + y * w + x] = projectMM::RGB{(uint8_t)(ampF * (wave_(fx * (x + tick_)) + 1.0f) * 127.5f), (uint8_t)(ampF * (wave_(fx * (y + tick_) + 2.094f) + 1.0f) * 127.5f), (uint8_t)(ampF * (wave_(fx * (z + tick_) + 4.189f) + 1.0f) * 127.5f)};
         }
       }
     }
@@ -115,7 +115,7 @@ class SineEffectModule : public StatefulModule<SineEffectModule> {
     const uint16_t w = layer_->width();
     const uint16_t h = layer_->height();
     const uint16_t d = layer_->depth();
-    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
+    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(projectMM::RGB));
     const float ripple_interval = 1.3f * ((255.0f - (float)rippleInterval_) / 128.0f) * sqrtf((float)h);
     if (ripple_interval < 0.01f) return;
     const uint32_t frameUs = pal::micros();
@@ -150,7 +150,7 @@ class SineEffectModule : public StatefulModule<SineEffectModule> {
     }
   }
 
-  static RGB hsvToRgb_(uint8_t h, uint8_t s, uint8_t v) {
+  static projectMM::RGB hsvToRgb_(uint8_t h, uint8_t s, uint8_t v) {
     if (s == 0) return {v, v, v};
     uint8_t region = h / 43u;
     uint8_t remainder = (uint8_t)((h - region * 43u) * 6u);
