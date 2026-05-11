@@ -4509,7 +4509,7 @@
 
 
 <h1 id="unit-test-results">Unit Test Results<a class="headerlink" href="#unit-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>401 total | 401 passed | 0 failed</strong> — <em>2026-05-09 23:41</em></p>
+<p><strong>406 total | 406 passed | 0 failed</strong> — <em>2026-05-11 10:26</em></p>
 <h2 id="by-complexity">By complexity<a class="headerlink" href="#by-complexity" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4527,17 +4527,17 @@
 </tr>
 <tr>
 <td><code>format</code></td>
-<td>43</td>
+<td>46</td>
 <td>string or schema format checks</td>
 </tr>
 <tr>
 <td><code>behavioral</code></td>
-<td>316</td>
+<td>317</td>
 <td>actual module behavior: output, state, counts</td>
 </tr>
 <tr>
 <td><code>integration</code></td>
-<td>28</td>
+<td>29</td>
 <td>multi-module pipeline or cross-device</td>
 </tr>
 </tbody>
@@ -4649,7 +4649,7 @@
 <li>✅ <code>behavioral</code> ModuleManager - validateControls: all slider controls have valid min &lt; max</li>
 </ul>
 <h2 id="rest-and-websocket-integration">REST and WebSocket Integration<a class="headerlink" href="#rest-and-websocket-integration" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>13/13 passed</strong> — <code>test_integration.cpp</code></p>
+<p>✅ <strong>14/14 passed</strong> — <code>test_integration.cpp</code></p>
 <ul>
 <li>✅ <code>integration</code> integration/A: GET /api/modules returns 200 with a JSON array</li>
 <li>✅ <code>integration</code> integration/A: POST /api/control with valid id+key returns 200 ok:true</li>
@@ -4664,6 +4664,7 @@
 <li>✅ <code>integration</code> integration/E: first WS connection receives a valid state frame within 3 s</li>
 <li>✅ <code>integration</code> integration/E: WS state frame contains expected module ids</li>
 <li>✅ <code>integration</code> integration/D4: binary WS frame header byte and size match pixelSnapshot</li>
+<li>✅ <code>integration</code> integration/schema: WS receives schema frame after first and second rebuildControls</li>
 </ul>
 <h2 id="effect-and-driver-layers">Effect and Driver Layers<a class="headerlink" href="#effect-and-driver-layers" title="Permanent link">&para;</a></h2>
 <p>✅ <strong>29/29 passed</strong> — <code>test_layers.cpp</code></p>
@@ -5035,7 +5036,7 @@
 <li>✅ <code>format</code> techdebt - classSize for core infrastructure classes</li>
 </ul>
 <h2 id="websocket">WebSocket<a class="headerlink" href="#websocket" title="Permanent link">&para;</a></h2>
-<p>✅ <strong>17/17 passed</strong> — <code>test_websocket.cpp</code></p>
+<p>✅ <strong>21/21 passed</strong> — <code>test_websocket.cpp</code></p>
 <ul>
 <li>✅ <code>behavioral</code> getControlValues returns empty object for module with no controls</li>
 <li>✅ <code>behavioral</code> getControlValues reflects live field values</li>
@@ -5054,6 +5055,10 @@
 <li>✅ <code>behavioral</code> pixelSnapshot returns false for unknown module id</li>
 <li>✅ <code>behavioral</code> getStateJson valid before and after runtime addModule (root)</li>
 <li>✅ <code>behavioral</code> getStateJson valid before and after runtime removeModule (child)</li>
+<li>✅ <code>format</code> rebuildControls: schemaDirty set on first type change</li>
+<li>✅ <code>format</code> rebuildControls: schemaDirty re-set after clear and second type change</li>
+<li>✅ <code>format</code> rebuildControls: ModuleManager hasSchemaDirty tracks consecutive rebuilds</li>
+<li>✅ <code>behavioral</code> rebuildControls: getModulesJson control set changes after type switch</li>
 </ul>
 <h2 id="scenarios">Scenarios<a class="headerlink" href="#scenarios" title="Permanent link">&para;</a></h2>
 <p>Unit tests replay each scenario file in-process via <code>ModuleManager</code> (no HTTP server). The 2 test cases above exercise all scenario files; the table below shows measured fps per step.</p>
@@ -5072,102 +5077,102 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>228,150</td>
+<td>239,001</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>194,579</td>
+<td>186,456</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>add-ripples</td>
-<td>223,582</td>
+<td>245,122</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-32h</td>
-<td>182,230</td>
+<td>195,146</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-64h</td>
-<td>56,067</td>
+<td>55,525</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>235,363</td>
+<td>244,526</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>240,143</td>
+<td>242,461</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>237,308</td>
+<td>244,228</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>234,813</td>
+<td>243,636</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>5,289,474</td>
+<td>5,432,432</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>926,267</td>
+<td>939,252</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>236,471</td>
+<td>231,567</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>240,719</td>
+<td>244,526</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-ripples</td>
-<td>227,891</td>
+<td>246,022</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-lines</td>
-<td>206,366</td>
+<td>210,692</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-gameoflife</td>
-<td>158,268</td>
+<td>158,893</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-noise</td>
-<td>132,849</td>
+<td>133,822</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>240,143</td>
+<td>246,022</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>203,030</td>
+<td>212,698</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>173,725</td>
+<td>169,334</td>
 </tr>
 </tbody>
 </table>

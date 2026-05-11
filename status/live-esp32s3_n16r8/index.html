@@ -2653,10 +2653,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#scenario_base_pipeline" class="md-nav__link">
+  <a href="#test8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        scenario_base_pipeline
+        test8
       
     </span>
   </a>
@@ -3935,10 +3935,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#scenario_base_pipeline" class="md-nav__link">
+  <a href="#test8" class="md-nav__link">
     <span class="md-ellipsis">
       
-        scenario_base_pipeline
+        test8
       
     </span>
   </a>
@@ -3971,8 +3971,8 @@
 
 
 <h1 id="live-test-results">Live Test Results<a class="headerlink" href="#live-test-results" title="Permanent link">&para;</a></h1>
-<p><strong>15 tests | 14 passed | 1 failed</strong>, <em>2026-05-08 10:45</em></p>
-<p>Platform: arduino-esp32 3.3.7 (esp32s3_n16r8) (http://192.168.8.107:80), version 1.7.0</p>
+<p><strong>16 tests | 15 passed | 1 failed</strong>, <em>2026-05-11 10:30</em></p>
+<p>Platform: arduino-esp32 3.3.7 (esp32s3_n16r8) (http://192.168.1.156:80), version 1.7.0</p>
 <h2 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -4042,6 +4042,13 @@
 <td>23/23</td>
 </tr>
 <tr>
+<td>test8</td>
+<td>Change SineEffect type twice via REST and verify schema (control set) updates each time; confirm no crash.</td>
+<td><code>behavioral</code></td>
+<td>❌ FAIL</td>
+<td>12/13</td>
+</tr>
+<tr>
 <td>scenario_base_pipeline_32x32</td>
 <td>Scenario replay: base-pipeline-32x32</td>
 <td><code>behavioral</code></td>
@@ -4066,8 +4073,8 @@
 <td>scenario_base_pipeline</td>
 <td>Scenario replay: base-pipeline</td>
 <td><code>behavioral</code></td>
-<td>❌ FAIL</td>
-<td>10/11</td>
+<td>✅ PASS</td>
+<td>11/11</td>
 </tr>
 <tr>
 <td>scenario_four_layers</td>
@@ -4110,129 +4117,129 @@
 <tr>
 <td>base-pipeline-32x32</td>
 <td>add-ripples</td>
-<td>286</td>
-<td>198</td>
+<td>1021</td>
+<td>203</td>
 </tr>
 <tr>
 <td>base-pipeline-32x32</td>
 <td>resize-32h</td>
-<td>495</td>
-<td>195</td>
+<td>762</td>
+<td>199</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>add-ripples</td>
-<td>321</td>
-<td>198</td>
+<td>1025</td>
+<td>203</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-32h</td>
-<td>436</td>
-<td>195</td>
+<td>736</td>
+<td>199</td>
 </tr>
 <tr>
 <td>base-pipeline-64x64</td>
 <td>resize-64h</td>
-<td>103</td>
-<td>191</td>
+<td>137</td>
+<td>203</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>add-ripples</td>
-<td>100</td>
-<td>199</td>
+<td>1029</td>
+<td>203</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-slow</td>
-<td>101</td>
-<td>199</td>
+<td>1046</td>
+<td>202</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-default</td>
-<td>99</td>
-<td>199</td>
+<td>1037</td>
+<td>202</td>
 </tr>
 <tr>
 <td>base-pipeline-speed</td>
 <td>speed-fast</td>
-<td>100</td>
-<td>199</td>
+<td>305</td>
+<td>202</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-status</td>
-<td>23424</td>
-<td>200</td>
+<td>21373</td>
+<td>207</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-driver</td>
-<td>5759</td>
-<td>199</td>
+<td>5623</td>
+<td>205</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>add-ripples</td>
-<td>98</td>
-<td>199</td>
+<td>1008</td>
+<td>201</td>
 </tr>
 <tr>
 <td>base-pipeline</td>
 <td>set-speed</td>
-<td>101</td>
-<td>194</td>
+<td>971</td>
+<td>201</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-ripples</td>
-<td>104</td>
-<td>194</td>
+<td>986</td>
+<td>200</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-lines</td>
-<td>88</td>
-<td>198</td>
+<td>876</td>
+<td>199</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-gameoflife</td>
-<td>76</td>
-<td>197</td>
+<td>631</td>
+<td>198</td>
 </tr>
 <tr>
 <td>four-layers</td>
 <td>add-noise</td>
-<td>70</td>
-<td>196</td>
+<td>431</td>
+<td>197</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-ripples</td>
-<td>110</td>
-<td>176</td>
+<td>954</td>
+<td>200</td>
 </tr>
 <tr>
 <td>two-layers</td>
 <td>add-lines</td>
-<td>88</td>
-<td>198</td>
+<td>873</td>
+<td>199</td>
 </tr>
 <tr>
 <td>xmas-tree-3d</td>
 <td>add-ripples</td>
-<td>49</td>
-<td>198</td>
+<td>375</td>
+<td>200</td>
 </tr>
 </tbody>
 </table>
 <h2 id="failures">Failures<a class="headerlink" href="#failures" title="Permanent link">&para;</a></h2>
-<h3 id="scenario_base_pipeline">scenario_base_pipeline<a class="headerlink" href="#scenario_base_pipeline" title="Permanent link">&para;</a></h3>
+<h3 id="test8">test8<a class="headerlink" href="#test8" title="Permanent link">&para;</a></h3>
 <ul>
-<li>❌ add-ripples: fps 98 &gt;= min 1000 — fps=98 below threshold 1000</li>
+<li>❌ no crash reset during rebuildControls test</li>
 </ul>
 
 

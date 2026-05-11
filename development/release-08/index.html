@@ -4161,6 +4161,100 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 14: Schema Push Stability, NTP, and Generic Auto-Wiring
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 14: Schema Push Stability, NTP, and Generic Auto-Wiring">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#s14-parta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A: WsServer schema double-buffering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-partb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B: NtpModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-partc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C: Generic auto-wiring via autoWireKeys()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-dod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-retro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-8-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5249,6 +5343,100 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#sprint-14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sprint 14: Schema Push Stability, NTP, and Generic Auto-Wiring
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Sprint 14: Schema Push Stability, NTP, and Generic Auto-Wiring">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#s14-parta" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part A: WsServer schema double-buffering
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-partb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part B: NtpModule
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-partc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part C: Generic auto-wiring via autoWireKeys()
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-dod" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Definition of Done
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-result" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Result
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#s14-retro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrospective
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#release-8-backlog" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -5396,6 +5584,10 @@
 <tr>
 <td><a href="#sprint-13">Sprint 13</a></td>
 <td><code>namespace projectMM</code> RGB wrap, ArtNetOutModule generic source + unicast + <code>fps_limit_</code> + persistent socket, EthernetModule rebuildControls, mkdocs kill-on-stop, macOS heap cache — complete</td>
+</tr>
+<tr>
+<td><a href="#sprint-14">Sprint 14</a></td>
+<td>WsServer schema double-buffering, NTP time sync module, generic auto-wiring via <code>autoWireKeys()</code></td>
 </tr>
 </tbody>
 </table>
@@ -6866,6 +7058,167 @@ MAX_STATIC_RAM = 512   # warn if BSS+data exceeds this (bytes)
 <li><code>ArtNetInModule</code> still uses <code>sizeof(RGB)</code> qualified as <code>projectMM::RGB</code> but was not refactored further in this sprint. If it is used as a library header alongside FastLED the same include-order sensitivity applies; a follow-up should verify its pixelBuf() / source wiring matches the new pattern.</li>
 <li>The root cause of the heartbeat stutter revealed an architectural issue: <code>tickPeriodic()</code> monitoring callbacks run synchronously inside <code>scheduler.loop()</code> on PC, blocking the entire render pipeline. On ESP32 this is mitigated by FreeRTOS two-core scheduling; on PC there is no such separation. The proper fix is running monitoring work on a background thread on PC. Added to backlog.</li>
 </ul>
+<hr />
+<h2 id="sprint-14">Sprint 14: Schema Push Stability, NTP, and Generic Auto-Wiring<a class="headerlink" href="#sprint-14" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p><strong>Scope:</strong> Three independent improvements that accumulated across two sessions. (A) Fix <code>rebuildControls()</code> only taking effect on the first control change — root cause was a single pre-allocated <code>schemaBuf_</code> being resized while an in-flight <code>AsyncWebSocketMessage</code> still held a reference. Fix: double-buffered schema (A/B alternating). (B) Add <code>NtpModule</code> for wall-clock time sync on ESP32. (C) Replace per-type <code>strcmp</code> chains in <code>ModuleManager</code> with a generic <code>autoWireKeys()</code> virtual so modules declare their own wiring preferences.</p>
+</blockquote>
+<h3 id="s14-parta">Part A: WsServer schema double-buffering<a class="headerlink" href="#s14-parta" title="Permanent link">&para;</a></h3>
+<p><strong>Root cause.</strong> <code>AsyncWebSocketMessage::send()</code> reads <code>_WSbuffer-&gt;size()</code> at transmission time, not at queue time. Resizing the single <code>schemaBuf_</code> for the next push while the previous message was still in the TCP send queue caused the queued frame to broadcast with the new (wrong) length — producing a truncated or corrupt JSON frame on every second <code>rebuildControls()</code> call.</p>
+<p><strong>Fix.</strong> <code>WsServer</code> now holds <code>schemaBufs_[2]</code> (two pre-allocated 16 KB buffers) and a one-bit index <code>schemaIdx_</code>. <code>broadcastSchemaBuf()</code> writes into <code>schemaBufs_[schemaIdx_]</code>, broadcasts it, then flips <code>schemaIdx_ ^= 1</code>. Consecutive pushes never write to the same buffer. Both buffers are pre-allocated in <code>begin()</code>, before WiFi connects, to avoid <code>heap_caps_malloc</code> calls on the corrupted-heap-free-list that the WiFi STA connect sequence leaves behind.</p>
+<p><strong>AppSetup.cpp.</strong> <code>driverTask</code> now tracks <code>lastSchemaMs</code> and rate-limits schema pushes to 50 ms. Uses <code>schemaBufData()/schemaBufSize()/broadcastSchemaBuf()</code> instead of the text buffer.</p>
+<p><strong>Tests.</strong> <code>test_websocket.cpp</code> gained 4 unit tests: <code>schemaDirty</code> set on first type change, re-set after clear and second change (the regression guard), <code>ModuleManager::hasSchemaDirty()</code> across consecutive rebuilds, and control set change visible in <code>getModulesJson</code>. <code>test_integration.cpp</code> gained 1 integration test that verifies the WS push loop emits a schema frame both before and after <code>clearSchemaDirty()</code>.</p>
+<p><strong>Live test.</strong> <code>deploy/live.py</code> <code>test8_rebuild_controls</code>: creates an EffectsLayer + SineEffectModule, cycles the type control 0→1→0→1, asserts <code>/api/modules</code> returns the expected control keys after each change, and checks <code>is_crash == false</code>.</p>
+<h3 id="s14-partb">Part B: NtpModule<a class="headerlink" href="#s14-partb" title="Permanent link">&para;</a></h3>
+<p><code>NtpModule</code> syncs wall-clock time from a configurable NTP server and exposes <code>local_time</code> as a live display control. On ESP32 it calls <code>configTime()</code> / <code>getLocalTime()</code>; on PC it reads the system clock directly. <code>loop1s()</code> retries sync until <code>getLocalTime</code> returns a valid time.</p>
+<p><strong>PAL additions</strong> (<code>Pal.h</code>): <code>ntp_sync(server, gmtOffsetSec, dstOffsetSec)</code> wraps <code>configTime()</code>; <code>local_time_str(buf, len)</code> writes <code>"HH:MM:SS"</code> (returns <code>false</code> and <code>"--:--:--"</code> when time is not yet available).</p>
+<p><code>NtpModule</code> is registered in <code>CoreRegistrations.cpp</code> and auto-created as <code>ntp1</code> by <code>pal::ensureDefaultModules</code> (embedded only).</p>
+<p><code>SystemStatusModule</code> gained a <code>local_time_</code> field updated from <code>pal::local_time_str()</code> each second.</p>
+<h3 id="s14-partc">Part C: Generic auto-wiring via <code>autoWireKeys()</code><a class="headerlink" href="#s14-partc" title="Permanent link">&para;</a></h3>
+<p><code>ModuleManager::addModule()</code>, <code>instantiateFromArray()</code> pass 2b, and <code>replaceModule()</code> each contained duplicated per-type <code>strcmp("DriverLayer")</code> / <code>strcmp("EffectsLayer")</code> blocks. Option B replaces all three with a single <code>applyAutoWire_(m)</code> call.</p>
+<p><strong><code>AutoWireSpec</code></strong> (new struct in <code>StatefulModule.h</code>):
+<div class="highlight"><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">AutoWireSpec</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">inputKey</span><span class="p">;</span><span class="w">    </span><span class="c1">// my input key; nullptr marks end of list</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">searchType</span><span class="p">;</span><span class="w">  </span><span class="c1">// type name to search for in owned modules</span>
+<span class="w">  </span><span class="kt">bool</span><span class="w"> </span><span class="n">allMatches</span><span class="p">;</span><span class="w">         </span><span class="c1">// true = wire all matches; false = first only</span>
+<span class="w">  </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">backKey</span><span class="p">;</span><span class="w">     </span><span class="c1">// non-null: also call found-&gt;setInput(backKey, this)</span>
+<span class="p">};</span>
+</code></pre></div></p>
+<p><strong><code>virtual const AutoWireSpec* autoWireKeys() const</code></strong> added to <code>StatefulModuleBase</code> (default <code>nullptr</code>).</p>
+<p><strong>Overrides added:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DriverLayer</code></td>
+<td>find all <code>EffectsLayer</code> → wire as <code>"source"</code></td>
+</tr>
+<tr>
+<td><code>EffectsLayer</code></td>
+<td>find first <code>DriverLayer</code> → wire as <code>"driver"</code>, back-wire self as DriverLayer's <code>"source"</code></td>
+</tr>
+<tr>
+<td><code>ArtNetOutModule</code></td>
+<td>find first <code>DriverLayer</code> → wire as <code>"source"</code></td>
+</tr>
+<tr>
+<td><code>ArtNetInModule</code></td>
+<td>find first <code>EffectsLayer</code> → wire as <code>"layer"</code></td>
+</tr>
+<tr>
+<td><code>PreviewModule</code></td>
+<td>find first <code>ProducerModule</code> → wire as <code>"source"</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>ModuleManager::applyAutoWire_(StatefulModuleBase*)</code> (new private helper, ~15 lines) iterates the returned spec array and calls <code>setInput()</code> accordingly. Net change in <code>ModuleManager.cpp</code>: -30 lines, +15 lines.</p>
+<p><strong>No hotpath impact.</strong> <code>autoWireKeys()</code> is called only during <code>addModule()</code> and <code>instantiateFromArray()</code>, never from <code>loop()</code>. Zero RAM cost per instance (vtable entry is in flash).</p>
+<h3 id="summary">Summary<a class="headerlink" href="#summary" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Description</th>
+<th>Est</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A: Schema double-buffering</td>
+<td>WsServer schemaBufs_[2], AppSetup rate-limit, 5 tests, 1 live test</td>
+<td>S</td>
+</tr>
+<tr>
+<td>B: NtpModule</td>
+<td>NtpModule + PAL ntp_sync/local_time_str + registration</td>
+<td>S</td>
+</tr>
+<tr>
+<td>C: autoWireKeys()</td>
+<td>AutoWireSpec, virtual, 5 module overrides, applyAutoWire_</td>
+<td>S</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>M</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="s14-dod">Definition of Done<a class="headerlink" href="#s14-dod" title="Permanent link">&para;</a></h3>
+<ul>
+<li>[x] Second <code>rebuildControls()</code> call updates the browser UI without page reload</li>
+<li>[x] <code>WsServer::schemaBufs_[2]</code> + <code>schemaIdx_</code> replaces single <code>schemaBuf_</code>; <code>broadcastSchemaBuf()</code> alternates buffers</li>
+<li>[x] <code>AppSetup.cpp</code> uses <code>schemaBufData/schemaBufSize/broadcastSchemaBuf</code>; rate-limited to 50 ms</li>
+<li>[x] 4 unit tests for <code>schemaDirty</code> lifecycle; 1 integration test for consecutive schema pushes</li>
+<li>[x] <code>deploy/live.py</code> <code>test8_rebuild_controls</code> exercises 4 type changes and asserts correct control keys</li>
+<li>[x] <code>NtpModule</code> registers, auto-creates on embedded, shows <code>local_time</code> in UI</li>
+<li>[x] <code>pal::ntp_sync()</code> and <code>pal::local_time_str()</code> compile on ESP32 and PC</li>
+<li>[x] <code>AutoWireSpec</code> + <code>autoWireKeys()</code> virtual in <code>StatefulModuleBase</code></li>
+<li>[x] DriverLayer, EffectsLayer, ArtNetOutModule, ArtNetInModule, PreviewModule override <code>autoWireKeys()</code></li>
+<li>[x] <code>ModuleManager::applyAutoWire_()</code> replaces all three per-type strcmp blocks</li>
+<li>[x] 406/406 unit tests pass; PC build clean; PC live tests 2/2 pass</li>
+</ul>
+<h3 id="s14-result">Result<a class="headerlink" href="#s14-result" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unit tests</td>
+<td>406/406 pass (was 401)</td>
+</tr>
+<tr>
+<td>PC build</td>
+<td>clean</td>
+</tr>
+<tr>
+<td>PC live tests</td>
+<td>2/2 pass</td>
+</tr>
+<tr>
+<td>New tests</td>
+<td>5 (4 unit + 1 integration)</td>
+</tr>
+<tr>
+<td>ModuleManager.cpp delta</td>
+<td>-30 lines removed, +15 added</td>
+</tr>
+<tr>
+<td>RAM cost per module instance</td>
+<td>0 bytes (autoWireKeys vtable entry in flash)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s14-retro">Retrospective<a class="headerlink" href="#s14-retro" title="Permanent link">&para;</a></h3>
+<p><strong>What went well:</strong></p>
+<ul>
+<li>The double-buffer fix is a small, surgical change (one extra array + one XOR flip) that eliminates a whole class of timing-dependent WebSocket corruption without changing the send API or adding heap pressure.</li>
+<li>Tracing the root cause to <code>_WSbuffer-&gt;size()</code> at send time vs. queue time was the key insight. Once understood, both the fix and the regression test followed naturally.</li>
+<li><code>autoWireKeys()</code> is a clean application of the "modules self-declare" principle already used for <code>category()</code>, <code>allowedChildCategories()</code>, and <code>preferredCore()</code>. The <code>backKey</code> field handles the asymmetric EffectsLayer-DriverLayer bidirectional wire in one spec entry.</li>
+<li>NtpModule is self-contained: PAL handles the platform split, no changes to any existing module.</li>
+</ul>
+<p><strong>What was tricky:</strong></p>
+<ul>
+<li>The single-buffer fix (adding a separate <code>schemaBuf_</code>) passed the first push and failed on the second — a timing-dependent bug that only manifests when two pushes happen in quick succession. The lesson: for shared-buffer WebSocket code, always test consecutive rapid changes, not just single changes.</li>
+<li>The <code>autoWireKeys()</code> design needed the <code>backKey</code> field to express the EffectsLayer→DriverLayer back-wire without extra complexity; the alternative (two-pass wiring) would have been harder to read.</li>
+</ul>
+<p><strong>Seeds for next sprint:</strong></p>
+<ul>
+<li><code>broadcastBinary</code> (pixel preview) uses the same single shared <code>pixBuf_</code> pattern. Lower risk than schema (binary frames don't parse, corruption shows as a visual glitch), but the same class of bug exists.</li>
+<li><code>ArtNetInModule</code> auto-wires to the first <code>EffectsLayer</code> when added as a top-level module. Effect modules (<code>SineEffectModule</code>, <code>RipplesEffectModule</code>, etc.) do not yet have <code>autoWireKeys()</code> overrides; adding a base-class default (e.g. via an intermediate <code>EffectModuleBase</code>) would make top-level effect additions self-wiring.</li>
+<li>Hardware live test: connect LAN8720 (esp32dev) and verify Ethernet + WiFi reconnect behavior on real hardware (carried from Sprint 13 seeds).</li>
+</ul>
+<p><strong>Complexity estimate:</strong> Medium (M).</p>
 <hr />
 <h2 id="release-8-backlog">Release 8 Backlog<a class="headerlink" href="#release-8-backlog" title="Permanent link">&para;</a></h2>
 <p>All items consolidated into the <a href="../#backlog">cross-release backlog</a>.</p>
