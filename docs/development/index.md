@@ -104,7 +104,7 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 5](release-05.md) | Virtual/Physical Layer Architecture | Complete | [v1.5.0](https://github.com/ewowi/projectMM/releases/tag/v1.5.0) |
 | [Release 6](release-06.md) | Deploy Pipeline Hardening and Agentic Harness | Planned | — |
 | [Release 7](release-07.md) | Firmware Delivery, New Platforms, and Developer Tooling | Planned | — |
-| [Release 8](release-08.md) | ESP32-P4 and New Platform Targets | Planned | — |
+| [Release 8](release-08.md) | Dynamic Controls, Deploy Pipeline, and Runtime Hardening | Complete | [v1.8.0](https://github.com/ewowi/projectMM/releases/tag/v1.8.0) |
 
 The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 

@@ -1,6 +1,6 @@
-# Release 8: Dynamic Controls and UI Adaptability
+# Release 8: Dynamic Controls, Deploy Pipeline, and Runtime Hardening
 
-> **Theme:** Release 8 adds dynamic control schemas (the ability to rebuild a module's control set at runtime based on the current value of other controls) so the UI can show only the parameters that are relevant for the active configuration. Later sprints extend the release into deploy-pipeline health: a code analysis monitor, runtime heap visibility, and a structured overview of the full deploy architecture.
+> **Theme:** Release 8 adds dynamic control schemas (rebuild a module's control set at runtime so the UI shows only relevant parameters), a complete deploy pipeline overhaul (log-to-docs data flow, browser deploy UI, MCP tools), and a series of runtime hardening improvements: ArtNet unicast and persistent sockets, WiFi/WS heap stability, `namespace projectMM` for FastLED compatibility, NTP time sync, and generic module auto-wiring via `autoWireKeys()`.
 
 ---
 
@@ -27,6 +27,7 @@
 | Deploy pipeline grew to 17+ scripts with no architecture overview; steps produced no status pages; `techdebt.py` name misleading; orchestrators monolithic | Sprints 5-10 (full log→md pipeline, orchestrator restructuring, naming cleanup), complete |
 | No interactive way to trigger individual deploy scripts; MCP tools covered only orchestrators; no AI-assisted log analysis; deploy.md was CLI-first with no visual overview | Sprint 11 (browser deploy UI, `run_script`/`read_log` MCP tools, deploy.md overhaul), complete |
 | `struct RGB` in global namespace collides with FastLED's `enum EOrder { RGB=0012 }`; ArtNetOutModule hardwired to `DriverLayer`; unicast destination not configurable; static IP fields always visible regardless of DHCP/static mode; ArtNet frames stutter on PC (per-packet socket lifecycle, macOS heap scan in hot path) | Sprint 13 (namespace projectMM, ArtNet generic source + unicast + fps_limit_ + persistent socket, Ethernet rebuildControls, mkdocs kill-on-stop, macOS heap cache), complete |
+| Consecutive `rebuildControls()` calls only show in the browser once (WS shared-buffer in-flight corruption); no wall-clock time on device; per-type strcmp chains in ModuleManager not extensible | Sprint 14 (schema double-buffering, NtpModule, autoWireKeys()), complete |
 
 ---
 
