@@ -3723,35 +3723,7 @@
   <span class="md-ellipsis">
     
   
-    Release 9 — Evaluation; Continue, Refactor, or Restart?
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="release-10/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Release 10 — ESP32-P4 and New Platform Targets
+    Release 9 — Evaluation; Restart Accepted
   
 
     
@@ -3788,10 +3760,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_12" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_11" >
         
           
-          <label class="md-nav__link" for="__nav_6_12" id="__nav_6_12_label" tabindex="">
+          <label class="md-nav__link" for="__nav_6_11" id="__nav_6_11_label" tabindex="">
             
   
   
@@ -3809,8 +3781,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_12_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_6_12">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_11">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4540,18 +4512,15 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 </tr>
 <tr>
 <td><a href="release-09/">Release 9</a></td>
-<td>Evaluation: continue, refactor, or restart?</td>
-<td>In progress</td>
-<td>—</td>
-</tr>
-<tr>
-<td><a href="release-10/">Release 10</a></td>
-<td>ESP32-P4 and New Platform Targets</td>
-<td>Planned</td>
+<td>Evaluation: restart accepted</td>
+<td>Complete</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>Release 9 is v1's final release. The restart begins as Release 1 of a new sibling repo <code>projectMM-v2/</code>; see <a href="release-09/#decision">Release 9 § v2 plan to parity</a>.</p>
+</blockquote>
 <p>The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the <a href="moonlight-scope/">MoonLight Scope</a> subfolder for reference.</p>
 <hr />
 <h2 id="backlog">Backlog<a class="headerlink" href="#backlog" title="Permanent link">&para;</a></h2>
@@ -4724,6 +4693,10 @@ If complete, ask an AI agent to do the commit with a descriptive commit message.
 <li>
 <p><strong>ESP32-S3 N16R8 board support.</strong> New <code>[env:esp32s3_n16r8]</code> PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
   <em>When:</em> physical N16R8 board available.</p>
+</li>
+<li>
+<p><strong>ESP32-P4 target and Pixel Processing Accelerator (PPA) evaluation.</strong> Add <code>[env:esp32p4]</code> to <code>platformio.ini</code> with the correct board, flash, and PSRAM flags. Add an ESP32-P4 compile check to CI (no flash); pair with <code>scripts/list_pio_envs.py</code> + <code>deploy/build.py --all-envs</code> so the ESP32 CI block stays single-sourced. Benchmark <code>DriverLayer</code> blend with and without PPA hardware acceleration. If the speedup is significant, add a <code>pal::ppa_blend()</code> abstraction that falls back to software blend on non-P4 targets. Deferred from R5 original scope, R7S4, R8S1, and the pre-restart R10 plan; the v2 restart leapfrogs this work and v2 will pick it up after parity.
+  <em>When:</em> v2 reaches v1 parity (see <a href="release-09/#decision">Release 9 § v2 plan to parity</a>) and an ESP32-P4 board is available. Carries the prior "PhysMap projection telemetry" baseline above as its before/after measurement.</p>
 </li>
 <li>
 <p><strong>Board farm port management.</strong> <code>deploy/devicelist.py</code> enumerates boards by USB serial port → <code>deploy/devicelist.json</code>; all deploy scripts select by any field (<code>-env</code>, <code>-ip</code>, <code>-device_name</code>, etc.).
