@@ -1,45 +1,34 @@
-# Release 9 — ESP32-P4 and New Platform Targets
+# Release 9 — Should We Restart?
 
-> **Theme:** Release 9 adds ESP32-P4 as a supported target, evaluates the Pixel Processing Accelerator (PPA) for hardware-accelerated blending in `DriverLayer`, and lays the groundwork for additional platform targets.
-
----
-
-## Release Overview
-
-### What was delivered in Release 8 — build on this
-
-| Strength | Notes |
-|----------|-------|
-| Dynamic controls | `clearControls()`, `rebuildControls()` virtual, `schemaDirty_` early WS flush; type-selector pattern proven |
-
-### What Release 9 addresses
-
-| Problem | Sprint |
-|---------|--------|
-| ESP32-P4 not yet targeted | Sprint 1 (ESP32-P4 target: `[env:esp32p4]`, CI job, PSRAM and PPA evaluation) |
+> **Theme:** No code ships in Release 9. After eight releases the codebase has grown to ~3 100 LOC of core, 70 source files, 27 test files, 23 deploy scripts, and ~15 400 lines of documentation across 90 markdown pages. The maintainer is considering throwing it away and starting again from a frugal core that fits in one head. This release produces one document: a recommendation with the reasoning behind it.
 
 ---
 
-## Sprints
+## The concern
 
-| Sprint | Goal |
-|--------|------|
-| [Sprint 1](#sprint-1) | ESP32-P4 target: `[env:esp32p4]`, P4 CI job, PSRAM and PPA evaluation |
+Eight releases of feature work added value, but they also added drift. The light-control domain (the original purpose) now shares `StatefulModule` and `ModuleManager` with WiFi, Ethernet, OTA, NTP, and a deploy pipeline that has become a second project. `StatefulModule.h` is 875 lines, `Pal.h` is 1 397, and a new contributor reading `architecture.md` cannot say in five minutes what makes the runtime different from any other module system. The documentation reads as a history of decisions rather than a description of the thing. The test suite has four parallel surfaces (unit, live, scenario, code-analysis) that were each added to solve a real problem but were never designed together. Most fixes from recent sprints look like patches rather than alignment with an architecture, because the architecture itself is no longer the load-bearing decision: it is one of many.
 
----
+The question is whether all of that is recoverable from where we are, or whether the cheapest path is to open a sibling repo, write a core small enough to hold in one head — `Module` (with `setup` / `loop` / `loop20ms` / `loop1s` / `loop10s` / `teardown`), a `ModuleManager`, a `Scheduler`, and a `Pal` — then port modules back one at a time and let the deploy pipeline and tests grow back deliberately. The v2 would treat lights as the first user of the core, not as part of the core. WiFi, Ethernet, NTP, OTA would be modules, not core concerns. Documentation would target one page per audience (architecture, light domain, deploy), and the sprint history of v1 would be archived as reference rather than read during normal contribution.
 
-## Sprint 1 — ESP32-P4 Target {#sprint-1}
+The risk of restarting is that the architectural mistakes repeat, just with cleaner code. The risk of not restarting is another eight releases of patches on a base that no one can hold in their head.
 
-> **Scope:** Add `[env:esp32p4]` PlatformIO environment; verify PSRAM init and PPA availability; evaluate PPA-accelerated blending in `DriverLayer`.
+## Sprint 1 — Produce the recommendation {#sprint-1}
 
-**Deferred from:** Release 5 original scope (listed as "rough ideas" sprint); moved from Release 7 Sprint 4; moved from Release 8 Sprint 1.
+> **Scope:** One person-sprint of code-and-docs reading plus a side-by-side against [esp32-hex-starter](../developer-guide/related-projects/esp32-hex-starter.md), recommending one of **continue**, **refactor in place**, or **restart from a v2 repo**, with reasoning. No source files change.
 
-### Planned scope
+The main driver, in one word, is **frugality** — frugal in code, in CPU cycles, and in resources. This is not a new pattern: it is essential complexity only (Brooks), Gall's Law (a complex system that works is invariably found to have evolved from a simple system that worked), and the Saint-Exupéry rule that perfection is reached not when nothing more can be added but when nothing more can be taken away. The three dimensions are tested differently: code frugality by whether a reader can hold the core in their head, CPU frugality by `loop()` time under realistic load on every active core, and resource frugality by static and runtime footprint per module across RAM, flash, and any other constrained resource — most acute on esp32dev without PSRAM, where RAM is the bottleneck, but flash, network bandwidth, and persistent storage all matter on different targets. Frugality applies equally to source, tests, deploy scripts, and documentation — anywhere lines accumulate without paying for themselves. v2 treats lights as one consumer of the runtime, not as a privileged citizen of the core: `RGB`, `pixelBuf`, and the layer model live in a `lights` module that depends on core, not the other way around.
 
-- New `[env:esp32p4]` in `platformio.ini` with correct board, flash, and PSRAM flags.
-- CI job: ESP32-P4 compile check (no flash in CI). Add `scripts/list_pio_envs.py` + `deploy/build.py --all-envs` to avoid duplicate ESP32 CI job blocks.
-- PPA evaluation: benchmark `DriverLayer` blend with and without Pixel Processing Accelerator; document results.
-- If PPA benefit is significant: `pal::ppa_blend()` abstraction; fall back to software blend on other targets.
+**Guardrails** are what keep frugality from eroding once AI agents do most of the writing. They have to exist before the first module ships and stay ahead of the codebase, not trail it: an agent producing more lines per sprint than a human can read will otherwise drift the same way v1 did, where focus shifted from adding features to repairing guardrails in arrears. The framework enforces correctness (no allocations or blocking calls in the hot-path `loop()`, every `setup()` allocation paired with a `teardown()` free, GPIO pins drawn from typed board configuration rather than hardcoded literals) and frugality (any diff that adds a new test surface, doc file, or deploy script must justify itself against the existing structure). Enforcement lives at the git layer (pre-commit hooks) and in CI, because that is where an agent's work is checked before it lands. The fact that v1 now contains enough test and deploy scripts to make asking whether the testing system itself needs testing a sensible question is exactly the symptom guardrails-from-day-one prevent — at minimum the growth of the verifier has to be visible and controlled, even when meta-tests are not warranted.
+
+The work has three stages. First, walk `StatefulModule.h`, `ModuleManager.cpp`, and `Pal.h` line by line and tag each section as core / light-domain / infra / debt; walk `docs/` and decide page by page what survives in a five-page tree; walk the four testing surfaces (unit, live, scenario, code-analysis) and decide whether they collapse into one pyramid or stay parallel. Second, compare row-by-row against esp32-hex-starter — typed ports vs `#ifdef`, pre-commit guardrails, board-yaml codegen — and either adopt, reject with a stated reason, or note an existing match. Third, weigh the options against five criteria: time to a v2 that fits in one head, risk of regression, contributor onboarding cost after the work, maintenance load during the transition, and the probability that the same drift recurs unless the constraints that produced it change.
+
+The hot path is the load-bearing decision in the runtime. `loop()` must do as little as possible at the maximum frequency the platform allows; `loop20ms`, `loop1s`, and `loop10s` exist to drain less urgent work out of the hot path at progressively lower rates so `loop()` stays short. Equally important, there is not a single `loop()` on a single core: the runtime is built to exploit every core the platform offers, with several `loop()` instances running in parallel and connected as a DAG (a graph of stages where data flows one way and never loops back). Two questions follow from this and are answered independently. First, what is the topology — a single linear pipeline (effect → blend → driver), a fan-out (one effect feeding several drivers), or an arbitrary DAG. Second, how does data cross a core boundary — shared buffer with double-buffering, single-producer-single-consumer lock-free queue, FreeRTOS message queue, actor-style mailbox, or hardware-mediated paths like the ESP32 RMT / PPA that need no software buffer at all. Today's `EffectsLayer` / `DriverLayer` is one combination (linear pipeline + double-buffered shared state); Sprint 1 surveys the alternatives along both axes and picks the pair that lets every core's `loop()` stay shortest under realistic load. The chosen model replaces, not coexists with, the current one.
+
+If the recommendation is restart, restart means everything: code, tests, docs, and deploy together. The deploy pipeline reaches into module structure (status generators read schemas, MCP tools call REST), so reusing it without restructuring v2 around it would re-import the coupling that produced today's drift. The general rule is that anything known to be needed is built in week one rather than deferred — the test pyramid, the guardrails framework, and the doc structure are decided before the first module is written.
+
+### Definition of Done
+
+This file gains a Decision section containing the recommendation (continue / refactor / restart), the reasoning against the five criteria, a one-page core definition (`Module` lifecycle, `Pal`, `Scheduler`, `ModuleManager`) if restart is the recommendation, the chosen concurrency model with a one-paragraph justification, a guardrails framework outline (what is blocked, where each rule is enforced, and how new test/doc/script additions are gated), and a Release-10 plan that follows from the choice. Release 9 closes when the maintainer signs off on that section.
 
 ---
 
