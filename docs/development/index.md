@@ -105,8 +105,9 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 6](release-06.md) | Deploy Pipeline Hardening and Agentic Harness | Planned | — |
 | [Release 7](release-07.md) | Firmware Delivery, New Platforms, and Developer Tooling | Planned | — |
 | [Release 8](release-08.md) | Dynamic Controls, Deploy Pipeline, and Runtime Hardening | Complete | [v1.8.0](https://github.com/ewowi/projectMM/releases/tag/v1.8.0) |
-| [Release 9](release-09.md) | Evaluation: continue, refactor, or restart? | In progress | — |
-| [Release 10](release-10.md) | ESP32-P4 and New Platform Targets | Planned | — |
+| [Release 9](release-09.md) | Evaluation: restart accepted | Complete | — |
+
+> Release 9 is v1's final release. The restart begins as Release 1 of a new sibling repo `projectMM-v2/`; see [Release 9 § v2 plan to parity](release-09.md#decision).
 
 The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 
@@ -245,6 +246,9 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 - **ESP32-S3 N16R8 board support.** New `[env:esp32s3_n16r8]` PlatformIO environment; verify PSRAM init, adjust flash/RAM budgets.
   *When:* physical N16R8 board available.
+
+- **ESP32-P4 target and Pixel Processing Accelerator (PPA) evaluation.** Add `[env:esp32p4]` to `platformio.ini` with the correct board, flash, and PSRAM flags. Add an ESP32-P4 compile check to CI (no flash); pair with `scripts/list_pio_envs.py` + `deploy/build.py --all-envs` so the ESP32 CI block stays single-sourced. Benchmark `DriverLayer` blend with and without PPA hardware acceleration. If the speedup is significant, add a `pal::ppa_blend()` abstraction that falls back to software blend on non-P4 targets. Deferred from R5 original scope, R7S4, R8S1, and the pre-restart R10 plan; the v2 restart leapfrogs this work and v2 will pick it up after parity.
+  *When:* v2 reaches v1 parity (see [Release 9 § v2 plan to parity](release-09.md#decision)) and an ESP32-P4 board is available. Carries the prior "PhysMap projection telemetry" baseline above as its before/after measurement.
 
 - **Board farm port management.** `deploy/devicelist.py` enumerates boards by USB serial port → `deploy/devicelist.json`; all deploy scripts select by any field (`-env`, `-ip`, `-device_name`, etc.).
   *When:* second board added to the farm.
