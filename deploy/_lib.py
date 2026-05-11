@@ -99,12 +99,13 @@ def match_device(device, filters):
     return True
 
 
-def select(filters=None, default_test_true=True):
+def select(filters=None, default_test_true=True, connected_only=False):
     """Return devices matching filters.
 
     default_test_true and filters are independent: both conditions must pass.
     When default_test_true is True only test:true devices are included.
     When filters is non-empty every filter key must match.
+    When connected_only is True only devices whose port exists on disk are included.
 
     This means select({"group": "prod"}, default_test_true=True) returns
     test:true devices in group prod — the expected farm-run behaviour.
@@ -116,6 +117,8 @@ def select(filters=None, default_test_true=True):
         if default_test_true and not d.get("test", False):
             continue
         if filters and not match_device(d, filters):
+            continue
+        if connected_only and not os.path.exists(d.get("port", "")):
             continue
         result.append(d)
     return result
@@ -129,8 +132,7 @@ def upsert_device(new_entry, key_fields=("port", "mac")):
             if kf in new_entry and kf in d and new_entry[kf] == d[kf]:
                 # Merge: preserve manual fields, update discovered fields.
                 merged = {**new_entry, **{k: v for k, v in d.items()
-                                          if k in ("test", "device_name", "description",
-                                                   "ip", "env", "ssid", "version")}}
+                                          if k in ("test", "device_name", "ip", "env")}}
                 devices[i] = merged
                 save_devices(devices)
                 return
@@ -153,12 +155,13 @@ def run_step(desc, cmd):
     return False
 
 
-def wait_for_esp32s(timeout=60, interval=3):
+def wait_for_esp32s(timeout=60, interval=3, connected_only=False):
     """Poll /api/system on all test:true ESP32 devices until they respond."""
     import time
     from urllib.request import urlopen
 
-    devs = [d for d in select({}, default_test_true=True) if d.get("type") == "esp32" and d.get("ip")]
+    devs = [d for d in select({}, default_test_true=True, connected_only=connected_only)
+            if d.get("type") == "esp32" and d.get("ip")]
     if not devs:
         return
     print("==> waiting for ESP32 devices to boot...", file=sys.stderr)

@@ -30,6 +30,17 @@ struct ControlDescriptor {
   const char** options;  // pointer array of option labels; flash-resident or heap-owned
   uint8_t optionCount;   // number of valid entries in options
   bool ownsOptions;      // true: heap-allocated by addControlValue(); free on clear
+  bool system = false;   // true: control survives clearControls() (e.g. enabled)
+};
+
+// AutoWireSpec — one rule in a module's automatic input-wiring declaration.
+// Returned by autoWireKeys() so ModuleManager can wire inputs without
+// type-specific strcmp chains. nullptr inputKey marks end of list.
+struct AutoWireSpec {
+  const char* inputKey;    // my input key; nullptr marks end of list
+  const char* searchType;  // type name to search for in owned modules
+  bool allMatches;         // true = wire all matches; false = first only
+  const char* backKey;     // non-null: also call found->setInput(backKey, this)
 };
 
 // StatefulModule — extends Module with JSON-driven configuration, persistence,
@@ -287,6 +298,8 @@ class StatefulModuleBase : public Module {
   // with the returned value and auto-reverts the control if the check fails.
   virtual size_t controlAllocBytes(const char* /*key*/) const { return 0; }
 
+  size_t baseHeapUsage() const override { return classSize() + (size_t)controlCapacity_ * sizeof(ControlDescriptor); }
+
   bool isEnabled() const override { return enabled_; }
 
   // Module category — used by the frontend for grouping and labelling.
@@ -411,6 +424,14 @@ class StatefulModuleBase : public Module {
     }
   }
 
+  // Declare automatic wiring preferences for ModuleManager's no-explicit-inputs path.
+  // Return a null-terminated AutoWireSpec array, or nullptr for no auto-wiring.
+  virtual const AutoWireSpec* autoWireKeys() const { return nullptr; }
+
+  // Base-class identity for auto-wiring by hierarchy rather than concrete type name.
+  // applyAutoWire_() checks both Entry::type and moduleBaseType() against searchType.
+  virtual const char* moduleBaseType() const { return "StatefulModule"; }
+
   // Returns raw RGB pixel bytes and frame geometry. Called only by PreviewModule::loop().
   // Default: returns false (module has no pixel data).
   // Override in DriverLayer (blended output) and ProducerModule (declared buffer).
@@ -431,12 +452,62 @@ class StatefulModuleBase : public Module {
   // Caller must not free the pointer; it is valid until the next loop() tick.
   virtual bool snapshotRaw(const uint8_t*& /*data*/, size_t& /*len*/) const { return false; }
 
-  // Clear all registered controls. Frees heap-owned options arrays first.
-  // Called at the start of runSetup() so hot-reload starts clean.
+  // Mid-lifecycle control rebuild: save non-system control values to pendingProps_
+  // so addControl() restores them, preserve system controls (enabled) in place,
+  // and set schemaDirty_ so the WS push fires early.
+  // Call this from rebuildControls() when changing the control set at runtime.
+  // Not used for hot-reload (runSetup() does its own full wipe).
   void clearControls() {
-    freeOwnedOptions_();
-    controlCount_ = 0;
+    uint8_t kept = 0;
+    for (uint8_t i = 0; i < controlCount_; ++i) {
+      ControlDescriptor& d = controls_[i];
+      if (d.system) {
+        controls_[kept++] = d;
+        continue;
+      }
+      // Stash current value so addControl() can restore it on the next rebuild pass.
+      switch (d.type) {
+      case CtrlType::Float:
+        pendingProps_[d.key] = *reinterpret_cast<float*>(d.ptr);
+        break;
+      case CtrlType::Uint8:
+        pendingProps_[d.key] = *reinterpret_cast<uint8_t*>(d.ptr);
+        break;
+      case CtrlType::Select:
+        pendingProps_[d.key] = *reinterpret_cast<uint8_t*>(d.ptr);
+        break;
+      case CtrlType::Uint32:
+        pendingProps_[d.key] = *reinterpret_cast<uint32_t*>(d.ptr);
+        break;
+      case CtrlType::Bool:
+        pendingProps_[d.key] = *reinterpret_cast<bool*>(d.ptr);
+        break;
+      case CtrlType::EditStr:
+        pendingProps_[d.key] = reinterpret_cast<const char*>(d.ptr);
+        break;
+      case CtrlType::String:
+        break;  // display-only, not restored
+      case CtrlType::FloatConst:
+        break;  // static display, not restored
+      }
+      if (d.ownsOptions && d.options) {
+        free(d.options);
+        d.options = nullptr;
+      }
+    }
+    // Only signal a schema change when controls were actually removed.
+    // First-call-from-setup with controlCount_==0 is not a mid-lifecycle change.
+    if (controlCount_ > kept) schemaDirty_ = true;
+    controlCount_ = kept;
   }
+
+  // Override to rebuild the control schema at runtime (e.g. after a type selector changes).
+  // Default is a no-op so existing modules need no changes.
+  // Pattern: call clearControls(), then addControl() for the new set.
+  virtual void rebuildControls() {}
+
+  bool schemaDirty() const { return schemaDirty_; }
+  void clearSchemaDirty() { schemaDirty_ = false; }
 
   uint8_t controlCount() const { return controlCount_; }
 
@@ -506,7 +577,10 @@ class StatefulModuleBase : public Module {
     windowedSelf_.reset();
     selfMsPerTick_ = 0.0f;
     msPerTick_ = 0.0f;
-    clearControls();  // clean slate — safe for hot-reload; modules no longer call this themselves
+    // Full wipe before hot-reload: bypass clearControls() to avoid touching pendingProps_
+    // (which already holds values from loadState()) and avoid setting schemaDirty_.
+    freeOwnedOptions_();
+    controlCount_ = 0;
 
     int myDepth = s_memBootDepth_;
     uint32_t heapBefore = pal::free_heap_bytes();
@@ -529,6 +603,7 @@ class StatefulModuleBase : public Module {
 
     // Register enabled_ AFTER setup() so it picks up any pending "enabled" value.
     addControl(enabled_, "enabled", "toggle");
+    controls_[controlCount_ - 1].system = true;  // survives clearControls() during rebuildControls()
     // Move enabled_ to index 0 so it is always the first control in the UI card.
     if (controlCount_ > 1) {
       ControlDescriptor enabledDesc = controls_[controlCount_ - 1];
@@ -648,7 +723,8 @@ class StatefulModuleBase : public Module {
   float selfMsPerTick_ = 0.0f;  // written at each 1s reset from windowedSelf_
   float msPerTick_ = 0.0f;      // wall-clock ms/tick; set by Scheduler for roots
   bool enabled_ = true;
-  bool setupOk_ = true;  // false after disableSelf(); skips loop() and surfaces as red dot in UI
+  bool setupOk_ = true;       // false after disableSelf(); skips loop() and surfaces as red dot in UI
+  bool schemaDirty_ = false;  // set by clearControls(); triggers early WS schema push
   int32_t setupHeapDelta_ = 0;
 
   ControlDescriptor* controls_ = nullptr;

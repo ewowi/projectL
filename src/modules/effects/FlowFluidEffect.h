@@ -131,7 +131,7 @@ class FlowFluidEffect : public StatefulModule<FlowFluidEffect> {
     // Write dye to pixel buffer (2D only: z=0 slice)
     Channel* buf = layer_->acquireWriteBuffer();
     const uint16_t d = layer_->depth();
-    memset(buf->pixels, 0, (size_t)w_ * h_ * d * sizeof(RGB));
+    memset(buf->pixels, 0, (size_t)w_ * h_ * d * sizeof(projectMM::RGB));
     for (uint32_t i = 0; i < (uint32_t)w_ * h_; ++i) buf->pixels[i] = {to8(gR_[i]), to8(gG_[i]), to8(gB_[i])};
   }
 

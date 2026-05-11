@@ -121,6 +121,10 @@ Used for core-to-core synchronisation (e.g. effects task signals driver task aft
 
 Pass `100` (ms) rather than `portMAX_DELAY` so the task watchdog fires if Core 0 stalls.
 
+### WiFi and Ethernet
+
+WiFi AP, WiFi STA, and Ethernet PAL functions are documented alongside the modules that use them. See [Developer Guide: Network — PAL functions](network.md#pal-functions).
+
 ### UDP
 
 Used by `DeviceDiscoveryModule` and (upcoming) Art-Net. The handle returned by `udp_bind` is an integer on all platforms — a pool-slot index on Arduino (where `WiFiUDP` is a stateful object), a raw file descriptor on PC.

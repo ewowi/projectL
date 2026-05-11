@@ -174,9 +174,20 @@ inline uint32_t free_heap_bytes() {
 #ifdef ARDUINO
   return heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
 #elif defined(__APPLE__)
-  malloc_statistics_t s{};
-  malloc_zone_statistics(nullptr, &s);
-  return s.size_allocated > s.size_in_use ? (uint32_t)(s.size_allocated - s.size_in_use) : 0u;
+  // malloc_zone_statistics() is O(n allocations) and can take 20-30 ms on a
+  // loaded process. Cache the result for 5 ms so multiple callers within the
+  // same scheduler tick (SystemStatus::loop1s + MemLive check = 4 calls/s)
+  // collapse into one scan per second.
+  static uint32_t s_cached = 0;
+  static int64_t s_cachedUs = 0;
+  int64_t now = micros();
+  if (now - s_cachedUs > 5000) {
+    malloc_statistics_t s{};
+    malloc_zone_statistics(nullptr, &s);
+    s_cached = s.size_allocated > s.size_in_use ? (uint32_t)(s.size_allocated - s.size_in_use) : 0u;
+    s_cachedUs = now;
+  }
+  return s_cached;
 #elif defined(__linux__)
   struct mallinfo2 mi = mallinfo2();
   return (uint32_t)mi.fordblks;
@@ -709,6 +720,44 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
   return tx.endPacket() != 0;
 }
 
+// Persistent sending socket — open once in setup(), reuse every frame, close in teardown().
+// Avoids per-packet lwIP PCB alloc/free on ESP32.
+namespace _detail {
+static constexpr int UDP_TX_SLOTS = 2;
+struct UdpTxSlot {
+  WiFiUDP udp;
+  bool used = false;
+};
+inline UdpTxSlot& udp_tx_slot(int i) {
+  static UdpTxSlot s[UDP_TX_SLOTS];
+  return s[i];
+}
+}  // namespace _detail
+
+inline int udp_tx_open() {
+  for (int i = 0; i < _detail::UDP_TX_SLOTS; ++i) {
+    auto& s = _detail::udp_tx_slot(i);
+    if (!s.used) {
+      s.udp.begin(0);  // bind to any local port for sending
+      s.used = true;
+      return i;
+    }
+  }
+  return -1;
+}
+inline bool udp_tx_send(int h, const char* ip, uint16_t port, const char* buf, size_t len) {
+  if (h < 0 || h >= _detail::UDP_TX_SLOTS) return false;
+  WiFiUDP& udp = _detail::udp_tx_slot(h).udp;
+  if (!udp.beginPacket(ip, port)) return false;
+  udp.write((const uint8_t*)buf, len);
+  return udp.endPacket() != 0;
+}
+inline void udp_tx_close(int h) {
+  if (h < 0 || h >= _detail::UDP_TX_SLOTS) return;
+  _detail::udp_tx_slot(h).udp.stop();
+  _detail::udp_tx_slot(h).used = false;
+}
+
 #else  // PC / Raspberry Pi — POSIX sockets
 
 inline int udp_bind(uint16_t port) {
@@ -827,6 +876,42 @@ inline bool udp_send(const char* ip, uint16_t port, const char* buf, size_t len)
   #endif
 }
 
+// Persistent sending socket — open once in setup(), reuse every frame, close in teardown().
+// Avoids per-packet socket()/close() syscalls on PC.
+inline int udp_tx_open() {
+  #ifdef _WIN32
+  SOCKET raw = ::socket(AF_INET, SOCK_DGRAM, 0);
+  if (raw == INVALID_SOCKET) return -1;
+  int fd = (int)raw;
+  #else
+  int fd = socket(AF_INET, SOCK_DGRAM, 0);
+  if (fd < 0) return -1;
+  #endif
+  int yes = 1;
+  setsockopt(fd, SOL_SOCKET, SO_BROADCAST, reinterpret_cast<const char*>(&yes), sizeof(yes));
+  return fd;
+}
+inline bool udp_tx_send(int h, const char* ip, uint16_t port, const char* buf, size_t len) {
+  if (h < 0) return false;
+  struct sockaddr_in addr = {};
+  addr.sin_family = AF_INET;
+  addr.sin_port = htons(port);
+  addr.sin_addr.s_addr = inet_addr(ip);
+  #ifdef _WIN32
+  int sent = ::sendto((SOCKET)h, buf, (int)len, 0, (struct sockaddr*)&addr, sizeof(addr));
+  #else
+  int sent = (int)sendto(h, buf, len, 0, (struct sockaddr*)&addr, sizeof(addr));
+  #endif
+  return sent == (int)len;
+}
+inline void udp_tx_close(int h) {
+  #ifdef _WIN32
+  if (h >= 0) closesocket((SOCKET)h);
+  #else
+  if (h >= 0) close(h);
+  #endif
+}
+
 #endif  // UDP platform switch
 
 // --- WiFi --------------------------------------------------------------------
@@ -841,6 +926,10 @@ inline constexpr bool has_wifi() {
 
 inline bool wifi_ap_start(const char* ssid, const char* password = nullptr) {
 #ifdef ARDUINO
+  // Must be in AP_STA mode before calling softAP(). Network::setup() starts in
+  // WIFI_STA to avoid allocating the AP netif unnecessarily; we switch here only
+  // when the AP is actually needed.
+  WiFi.mode(WIFI_AP_STA);
   WiFi.softAPConfig(IPAddress(4, 3, 2, 1), IPAddress(4, 3, 2, 1), IPAddress(255, 255, 255, 0));
   return WiFi.softAP(ssid, (password && password[0]) ? password : nullptr);
 #else
@@ -852,6 +941,10 @@ inline bool wifi_ap_start(const char* ssid, const char* password = nullptr) {
 
 inline void wifi_ap_stop() {
 #ifdef ARDUINO
+  // Guard: softAPdisconnect() is a no-op when the AP is not running.
+  // This avoids touching the WiFi driver when we boot in WIFI_STA mode
+  // (AP netif was never allocated) — an unnecessary call can fragment the heap.
+  if (WiFi.softAPIP() == IPAddress(0, 0, 0, 0)) return;
   WiFi.softAPdisconnect(/*wifioff=*/false);
 #endif
 }
@@ -863,6 +956,17 @@ inline void wifi_ap_default_ssid(char* buf, size_t len) {
   snprintf(buf, len, "MM-%02X%02X", mac[4], mac[5]);
 #else
   snprintf(buf, len, "MM-0000");
+#endif
+}
+
+// Initialize the TCP/IP stack (esp_netif_init) without starting WiFi.
+// Call before scheduler.setup() so every module's setup() can safely open sockets.
+// Network.begin() is idempotent: a no-op if already initialized.
+inline void net_early_init() {
+#ifdef ARDUINO
+  Network.begin();
+#else
+  // PC: no TCP/IP stack init needed; sockets are always available.
 #endif
 }
 
@@ -1243,6 +1347,50 @@ inline bool http_fetch_to_ota(const char* url, char* statusBuf, size_t statusLen
   (void)statusLen;
   (void)pctPtr;
   return false;
+#endif
+}
+
+// --- NTP / wall-clock time ---------------------------------------------------
+
+// ntp_sync: configure SNTP with the given server and UTC/DST offsets (seconds).
+// On ESP32 calls configTime(); on PC the system clock is already correct, no-op.
+// Returns true if the call succeeded (always true on PC; always true on ESP32
+// — the actual sync is asynchronous, check local_time_str for sync status).
+inline bool ntp_sync(const char* server, int gmtOffsetSec, int dstOffsetSec) {
+#ifdef ARDUINO
+  configTime(gmtOffsetSec, dstOffsetSec, server);
+  return true;
+#else
+  (void)server;
+  (void)gmtOffsetSec;
+  (void)dstOffsetSec;
+  return true;
+#endif
+}
+
+// local_time_str: write the current wall-clock time as "HH:MM:SS" into buf.
+// Returns true when a valid time is available (NTP synced on ESP32, always on PC).
+// Writes "--:--:--" and returns false when time is not yet available.
+inline bool local_time_str(char* buf, size_t len) {
+#ifdef ARDUINO
+  struct tm ti;
+  if (!getLocalTime(&ti, /*timeoutMs=*/0)) {
+    strncpy(buf, "--:--:--", len - 1);
+    buf[len - 1] = '\0';
+    return false;
+  }
+  snprintf(buf, len, "%02d:%02d:%02d", ti.tm_hour, ti.tm_min, ti.tm_sec);
+  return true;
+#else
+  time_t now = time(nullptr);
+  if (now < 0) {
+    strncpy(buf, "--:--:--", len - 1);
+    buf[len - 1] = '\0';
+    return false;
+  }
+  struct tm* ti = localtime(&now);
+  snprintf(buf, len, "%02d:%02d:%02d", ti->tm_hour, ti->tm_min, ti->tm_sec);
+  return true;
 #endif
 }
 

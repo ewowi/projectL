@@ -278,19 +278,7 @@ void ModuleManager::instantiateFromArray(JsonArrayConst arr) {
         entry.module->setInput("source", parent);
       }
     }
-    if (entry.type == "DriverLayer") {
-      for (auto& other : owned_) {
-        if (other.type == "EffectsLayer") entry.module->setInput("source", other.module.get());
-      }
-    }
-    if (entry.type == "EffectsLayer") {
-      for (auto& other : owned_) {
-        if (other.type == "DriverLayer") {
-          entry.module->setInput("driver", other.module.get());
-          break;  // wire to first DriverLayer only
-        }
-      }
-    }
+    applyAutoWire_(entry.module.get());
   }
 
   // Pass 3: load persisted state for newly added modules only.
@@ -411,6 +399,23 @@ void ModuleManager::saveManagerState() {
 }
 
 // ---------------------------------------------------------------------------
+// Auto-wire helper
+// ---------------------------------------------------------------------------
+
+void ModuleManager::applyAutoWire_(StatefulModuleBase* m) {
+  const AutoWireSpec* specs = m->autoWireKeys();
+  if (!specs) return;
+  for (int s = 0; specs[s].inputKey; ++s) {
+    for (auto& other : owned_) {
+      if (other.type != specs[s].searchType && strcmp(other.module->moduleBaseType(), specs[s].searchType) != 0) continue;
+      m->setInput(specs[s].inputKey, other.module.get());
+      if (specs[s].backKey) other.module->setInput(specs[s].backKey, m);
+      if (!specs[s].allMatches) break;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Runtime add / remove
 // ---------------------------------------------------------------------------
 
@@ -434,6 +439,9 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
   StatefulModuleBase* m = TypeRegistry::instance().create(type);
   if (!m) return false;  // TypeRegistry already logged the error
 
+  // Resolve core: 255 means "use the module's preferred core" (same as instantiateFromArray).
+  if (core == 255) core = m->preferredCore();
+
   if (props) m->setProps(props);
 
   // Resolve input wiring against the current module set.
@@ -452,34 +460,16 @@ bool ModuleManager::addModule(const char* type, const char* id, JsonObjectConst 
     // No explicit inputs: apply automatic wiring conventions.
     // Wire parent as "layer" (effects) and "source" (consumers/preview).
     // Each module ignores keys it doesn't handle, so calling both is safe.
+    // applyAutoWire_() then handles all type-specific rules via autoWireKeys().
+    std::lock_guard<std::mutex> lk(controlMutex_);
     if (parentId && parentId[0]) {
-      std::lock_guard<std::mutex> lk(controlMutex_);
       StatefulModuleBase* parent = findById(parentId);
       if (parent) {
         m->setInput("layer", parent);
         m->setInput("source", parent);
       }
     }
-    // DriverLayer: wire any existing EffectsLayers as sources.
-    if (strcmp(type, "DriverLayer") == 0) {
-      std::lock_guard<std::mutex> lk(controlMutex_);
-      for (const auto& e : owned_) {
-        if (e.type == "EffectsLayer") m->setInput("source", e.module.get());
-      }
-    }
-    // EffectsLayer: wire to first existing DriverLayer — both directions.
-    // "driver" on the EffectsLayer enables driver-sized buffer allocation.
-    // "source" on the DriverLayer registers this layer as a pixel data source.
-    if (strcmp(type, "EffectsLayer") == 0) {
-      std::lock_guard<std::mutex> lk(controlMutex_);
-      for (const auto& e : owned_) {
-        if (e.type == "DriverLayer") {
-          m->setInput("driver", e.module.get());
-          e.module->setInput("source", m);
-          break;
-        }
-      }
-    }
+    applyAutoWire_(m);
   }
 
   // Load any pre-existing saved state (e.g. a module that was removed earlier).
@@ -621,19 +611,7 @@ bool ModuleManager::replaceModule(const char* id, const char* newType) {
       newModule->setInput("source", parent);
     }
   }
-  if (strcmp(newType, "DriverLayer") == 0) {
-    for (const auto& e : owned_)
-      if (e.type == "EffectsLayer") newModule->setInput("source", e.module.get());
-  }
-  if (strcmp(newType, "EffectsLayer") == 0) {
-    for (const auto& e : owned_) {
-      if (e.type == "DriverLayer") {
-        newModule->setInput("driver", e.module.get());
-        e.module->setInput("source", newModule);
-        break;
-      }
-    }
-  }
+  applyAutoWire_(newModule);
 
   // Re-wire and re-attach children to the new module, then run the full subtree setup.
   for (const auto& e : owned_) {
@@ -840,6 +818,19 @@ bool ModuleManager::pixelSnapshot(std::vector<uint8_t>& buf) const {
   for (const auto& entry : owned_)
     if (strcmp(entry.module->name(), "PreviewModule") == 0) return entry.module->snapshot(buf);
   return false;
+}
+
+bool ModuleManager::hasSchemaDirty() const {
+  std::lock_guard<std::mutex> lk(controlMutex_);
+  for (const auto& entry : owned_)
+    if (entry.module->schemaDirty()) return true;
+  return false;
+}
+
+// cppcheck-suppress duplInheritedMember
+void ModuleManager::clearSchemaDirty() {
+  std::lock_guard<std::mutex> lk(controlMutex_);
+  for (const auto& entry : owned_) entry.module->clearSchemaDirty();
 }
 
 bool ModuleManager::pixelSnapshotRaw(const uint8_t*& data, size_t& len) const {

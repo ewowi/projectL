@@ -58,7 +58,7 @@ This is the Ethernet equivalent of the WiFi AP: a known fixed address that does 
 
 **Link-local (169.254.x.x):** If `mode == "dhcp"` and no DHCP server is present, lwIP may auto-assign a 169.254 address after a timeout. Modern OSes do the same. This provides a zero-config direct-connect path, but the address is non-deterministic. Static mode is preferred for direct connect.
 
-**NetworkModule interaction:** `NetworkModule::manageWifi_()` disables the WiFi AP when Ethernet is connected. For direct-connect static IP, the WiFi AP is also disabled once the Ethernet link comes up, which is usually the desired behaviour. If you need WiFi and Ethernet simultaneously, disable NetworkModule's automatic WiFi management by setting `network1.enabled = false`.
+**NetworkModule interaction:** when Ethernet connects, `NetworkModule`'s management tick disables both the WiFi AP and STA. When Ethernet drops, STA is re-enabled so it can reconnect automatically. For the full policy (timers, grace period, state diagram), see [Developer Guide: Network — Management policy](../../developer-guide/network.md#management-policy).
 
 ---
 

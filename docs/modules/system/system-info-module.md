@@ -110,4 +110,4 @@ See [Release 2 — Observable, Hierarchical, and Network-Ready](../../developmen
 
 → [Stateful Module](../../status/test-results.md#stateful-module) — progress/button control types, sensitive reboot button, string controls.
 
-Live: [test0 — Infrastructure Modules](../../status/live-results.md) — SystemStatusModule present on every device before each live test run.
+Live: [test0 — Infrastructure Modules](../../status/index.md) — SystemStatusModule present on every device before each live test run.

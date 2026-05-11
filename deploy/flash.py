@@ -23,6 +23,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
+import datetime
 import json
 import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -30,6 +31,29 @@ from pathlib import Path
 
 sys.path.insert(0, ".")
 from deploy._lib import parse_filters, pio_paths, select
+
+
+def _write_flash_md(env: str, mac_id: str, name: str, log_path: str, ok: bool) -> None:
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    status_icon = "✅" if ok else "❌"
+    status = "PASS" if ok else "FAIL"
+    lines = [
+        f"# Flash — {name} ({env})",
+        "",
+        f"{status_icon} **{status}** — {now}",
+        "",
+        "| Field | Value |",
+        "|-------|-------|",
+        f"| Device | `{name}` |",
+        f"| Environment | `{env}` |",
+        f"| MAC | `{mac_id}` |",
+        f"| Firmware | `deploy/build/esp32/{env}/projectMM-{env}.bin` |",
+        f"| Log | `{log_path}` |",
+        "",
+    ]
+    md = Path("docs/status") / f"flash-{env}-{mac_id}.md"
+    md.parent.mkdir(parents=True, exist_ok=True)
+    md.write_text("\n".join(lines), encoding="utf-8")
 
 
 def filter_lines(output):
@@ -92,10 +116,12 @@ def _flash_one(d: dict, esptool: str) -> bool:
     if result.returncode == 0:
         log_path.write_text(filtered + "\nPASS: flash\n")
         print(f"  PASS: flash [{name}]", flush=True)
+        _write_flash_md(env, mac_id, name, str(log_path), True)
         return True
     else:
         log_path.write_text(filtered + "\nFAIL: flash\n")
         print(f"  FAIL: flash [{name}] (see {log_path})", flush=True)
+        _write_flash_md(env, mac_id, name, str(log_path), False)
         return False
 
 
@@ -104,6 +130,8 @@ def main():
     p.add_argument("--help", "-h", action="store_true")
     p.add_argument("--workers", "-w", type=int, default=4,
                    help="Parallel flash workers (default: 4)")
+    p.add_argument("--connected", action="store_true",
+                   help="Only flash devices whose serial port exists on disk.")
     args, rest = p.parse_known_args()
     if args.help:
         print(__doc__)
@@ -112,7 +140,8 @@ def main():
     filters = parse_filters(rest)
     if "type" not in filters:
         filters["type"] = "esp32"
-    devices = select(filters, default_test_true=not (set(filters) - {"type", "group"}))
+    devices = select(filters, default_test_true=not (set(filters) - {"type", "group"}),
+                     connected_only=args.connected)
 
     if not devices:
         print("==> no matching ESP32 devices in devicelist.json", file=sys.stderr)

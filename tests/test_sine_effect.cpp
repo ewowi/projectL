@@ -11,7 +11,7 @@
 
 TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude") {
   EffectsLayer layer(4, 4);
-  SineEffectModule m(&layer, 1.0f, 1.0f);
+  SineEffectModule m(&layer, 1, 1);
 
   layer.setup();
   m.setup();
@@ -40,7 +40,7 @@ TEST_CASE("SineEffectModule - deterministic output for fixed frequency/amplitude
 
 TEST_CASE("SineEffectModule - zero residue after teardown") {
   EffectsLayer layer(8, 8);
-  SineEffectModule m(&layer, 1.0f, 1.0f);
+  SineEffectModule m(&layer, 1, 1);
 
   layer.setup();
   m.setup();
@@ -53,7 +53,7 @@ TEST_CASE("SineEffectModule - zero residue after teardown") {
 TEST_CASE("PreviewModule - consumer sees producer frame checksum via layers") {
   EffectsLayer producer(8, 8);
   DriverLayer consumer(8, 8);
-  SineEffectModule effect(&producer, 1.0f, 1.0f);
+  SineEffectModule effect(&producer, 1, 1);
   PreviewModule preview(&consumer);
 
   consumer.addSource(&producer);

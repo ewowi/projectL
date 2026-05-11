@@ -128,7 +128,7 @@ Every test case carries a **complexity badge** that signals how much real behavi
 | `behavioral` | Verifies actual module behavior: output values, state transitions, field round-trips, boundary conditions, counts. The majority of tests should be here. | `ArtNetOutModule - multi-universe: 170 pixels use 1 universe, 171 use 2` |
 | `integration` | Wires multiple modules together or exercises a cross-module path: pipelines, protocol correctness, HTTP/WebSocket end-to-end, loopback. | `ArtNetOut loopback to ArtNetIn on 127.0.0.1` |
 
-The same four levels apply to live system tests (`deploy/live_suite.py`). Classification is assigned when the test is registered:
+The same four levels apply to live system tests (`deploy/live.py`). Classification is assigned when the test is registered:
 
 ```python
 runner.register("test1", test1_ripples_pipeline,  level="integration")
@@ -177,8 +177,12 @@ AI agents tend to produce recognisable writing patterns that make text feel mach
 - **No trailing summaries.** Do not end a response or section with "In summary, …" or "To recap, …" — the reader can see what was written.
 - **No filler openers.** Do not start a sentence with "Certainly!", "Absolutely!", "Great question!", or similar.
 - **Concrete over vague.** "212/212 unit tests pass" beats "the tests are all passing successfully".
+- **Never remove comments unless they are obsolete.** A comment that still describes a valid why must stay. Only remove it if the code it refers to is gone or the reason no longer applies.
+- **No agent references.** Commit messages, code comments, and documentation do not mention which AI tool was used. The work speaks for itself.
+- **Stay compact.** A reader should finish a page and know what it said. If a section needs to be skimmed to find the point, it is too long. Cut it down until the point is the first thing they see, not something buried three paragraphs in.
+- **Sprint docs are decisions, not tutorials.** Each section (root cause, changes, retrospective) should fit in a short paragraph or a table — enough for a future reader to understand what was decided and why, not a step-by-step account of discovery. If explaining the fix takes more lines than the fix itself, cut it. A release document should stay well under 600 lines regardless of sprint count.
 
-These rules are checked during PR review. If a doc page reads like it was written by a language model, it needs a rewrite pass.
+These rules are checked during sprint implementation. If a doc page reads like it was written by a language model, it needs a rewrite pass.
 
 ---
 
@@ -189,19 +193,7 @@ projectMM uses AI agents as first-class contributors. We stay tool-agnostic: cur
 **Rules:**
 
 - AI-generated code is held to the same review bar as human code.
-- AI-generated commits are labeled as such (commit trailer or PR description).
 - An AI agent must be able to run the test suite locally or in CI before the PR is considered ready.
-
-### AI attribution
-
-Commits and PRs generated with AI assistance carry a `Co-Authored-By` trailer:
-
-| Tool | Trailer |
-|------|---------|
-| Claude Code (Sonnet 4) | `Co-Authored-By: Claude Sonnet 4 <noreply@anthropic.com>` |
-| Claude Code (Opus 4)   | `Co-Authored-By: Claude Opus 4 <noreply@anthropic.com>` |
-
-The PR description should note the agent and sprint context (e.g. "Generated with Claude Code, Sprint 8").
 
 ### CodeRabbit
 

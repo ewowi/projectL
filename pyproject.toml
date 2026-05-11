@@ -9,7 +9,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # Install with: uv sync --extra dev
-dev = ["ruff>=0.4", "pre-commit>=3.7", "cmake>=3.28", "ninja>=1.11"]
+dev = ["ruff>=0.4", "pre-commit>=3.7", "cmake>=3.28", "ninja>=1.11", "lizard>=1.17"]
 # Install with: uv sync --extra docs
 docs = ["mkdocs-material>=9"]
 # Install with: uv sync --extra mcp  (required to run deploy/mcp_server.py)

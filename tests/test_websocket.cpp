@@ -1,6 +1,7 @@
 // Phase 11 tests: WebSocket live state push and WebGL pixel previewer.
 // Covers: getControlValues, PreviewModule::snapshot, ModuleManager::getStateJson,
-//         ModuleManager::pixelSnapshot, pixel frame header format.
+//         ModuleManager::pixelSnapshot, pixel frame header format, rebuildControls
+//         schemaDirty_ lifecycle (Sprint 14/15 regression guard).
 
 #include <ArduinoJson.h>
 #include <doctest/doctest.h>
@@ -443,6 +444,118 @@ TEST_CASE("getStateJson valid before and after runtime removeModule (child)") {
       CHECK_FALSE(strcmp(obj["id"] | "", "sine1") == 0);
     }
   }
+
+  sched.teardown();
+  mm.teardown();
+}
+
+// ---- rebuildControls schemaDirty lifecycle (Sprint 15 regression guard) -------
+// These tests guard against the "works once, not twice" regression: if schemaDirty_
+// stops being set on the 2nd+ clearControls() call, driverTask never pushes the
+// updated schema to WS clients. Root cause: 200ms rate-limit + single pre-allocated
+// schemaBuf_ caused in-flight buffer corruption on the 2nd push, so the fix
+// (double-buffered schemaBufs_[2]) must not regress schemaDirty_ setting.
+
+TEST_CASE("rebuildControls: schemaDirty set on first type change") {
+  SineEffectModule m;
+  m.runSetup();
+
+  CHECK_FALSE(m.schemaDirty());
+
+  m.setControl("type", 1.0f);
+  CHECK(m.schemaDirty());
+
+  m.runTeardown();
+}
+
+TEST_CASE("rebuildControls: schemaDirty re-set after clear and second type change") {
+  SineEffectModule m;
+  m.runSetup();
+
+  m.setControl("type", 1.0f);
+  REQUIRE(m.schemaDirty());
+  m.clearSchemaDirty();
+  CHECK_FALSE(m.schemaDirty());
+
+  m.setControl("type", 0.0f);
+  CHECK(m.schemaDirty());  // must be set again after second rebuildControls
+
+  m.clearSchemaDirty();
+  m.setControl("type", 1.0f);
+  CHECK(m.schemaDirty());  // and after a third
+
+  m.runTeardown();
+}
+
+TEST_CASE("rebuildControls: ModuleManager hasSchemaDirty tracks consecutive rebuilds") {
+  Scheduler sched;
+  ModuleManager mm(sched);
+  mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+  mm.disableStatePersistence();
+  mm.setup();
+  sched.setup();
+  sched.loop();
+
+  CHECK_FALSE(mm.hasSchemaDirty());
+
+  JsonDocument v;
+  v.set(1.0f);
+  mm.setModuleControl("sine1", "type", v.as<JsonVariantConst>());
+  CHECK(mm.hasSchemaDirty());
+
+  mm.clearSchemaDirty();
+  CHECK_FALSE(mm.hasSchemaDirty());
+
+  v.set(0.0f);
+  mm.setModuleControl("sine1", "type", v.as<JsonVariantConst>());
+  CHECK(mm.hasSchemaDirty());  // regression guard
+
+  mm.clearSchemaDirty();
+  v.set(1.0f);
+  mm.setModuleControl("sine1", "type", v.as<JsonVariantConst>());
+  CHECK(mm.hasSchemaDirty());  // regression guard (third time)
+
+  sched.teardown();
+  mm.teardown();
+}
+
+TEST_CASE("rebuildControls: getModulesJson control set changes after type switch") {
+  Scheduler sched;
+  ModuleManager mm(sched);
+  mm.setConfigPaths("/dev/null", "tests/test_modules.json");
+  mm.disableStatePersistence();
+  mm.setup();
+  sched.setup();
+
+  auto hasControl = [&](const char* id, const char* key) {
+    JsonDocument doc;
+    mm.getModulesJson(doc.to<JsonArray>());
+    for (JsonObject mod : doc.as<JsonArray>()) {
+      if (strcmp(mod["id"] | "", id) != 0) continue;
+      for (JsonObject ctrl : mod["controls"].as<JsonArray>())
+        if (strcmp(ctrl["key"] | "", key) == 0) return true;
+    }
+    return false;
+  };
+
+  // type=0 (sine): frequency present, speed absent.
+  CHECK(hasControl("sine1", "frequency"));
+  CHECK_FALSE(hasControl("sine1", "speed"));
+
+  JsonDocument v;
+  v.set(1.0f);
+  mm.setModuleControl("sine1", "type", v.as<JsonVariantConst>());
+
+  // type=1 (ripples): speed present, frequency absent.
+  CHECK(hasControl("sine1", "speed"));
+  CHECK_FALSE(hasControl("sine1", "frequency"));
+
+  // Second switch back — regression guard: schema must update again.
+  v.set(0.0f);
+  mm.setModuleControl("sine1", "type", v.as<JsonVariantConst>());
+
+  CHECK(hasControl("sine1", "frequency"));
+  CHECK_FALSE(hasControl("sine1", "speed"));
 
   sched.teardown();
   mm.teardown();

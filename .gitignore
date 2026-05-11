@@ -16,8 +16,14 @@ deploy/__pycache__/
 # LittleFS state files (gitignored; data/state/sta1.json holds WiFi credentials).
 data/state/
 
-# Scenario run results (volatile; baseline is committed, raw results are not).
+# Deploy test outputs (volatile; regenerated on every run).
 deploy/test/scenario-results.json
+deploy/test/run-tests.log
+deploy/test/test-results.json
+
+# Live-test JSON results (summarise.py now reads docs/status/*.md instead).
+deploy/live/live-results-pc-*.json
+deploy/live/live-results-*-MM-*.json
 
 misc/src
 misc/gifs

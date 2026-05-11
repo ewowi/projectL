@@ -70,30 +70,47 @@ struct TestServer {
   }
 
   // Start everything plus a background loop that drives the scheduler and
-  // broadcasts WS state (text) + pixel data (binary) every 20 ms.
-  // Use for WS-level tests (Parts D, E, binary frame).
+  // broadcasts WS state (text) + pixel data (binary) every 20 ms, and schema
+  // frames (t:"schema") whenever hasSchemaDirty() is true. Mirrors AppSetup.cpp
+  // driverTask. Use for WS-level tests (Parts D, E, binary frame, schema push).
   void startWithLoop() {
     start();
     loopRunning = true;
     loopThread = std::thread([this] {
       using namespace std::chrono;
       auto lastWs = steady_clock::now();
+      auto lastSchema = steady_clock::now();
       static std::vector<uint8_t> pixBuf;
       while (loopRunning) {
         sched.loop();
         mm.flushIfDirty();
 
         auto now = steady_clock::now();
-        if (duration_cast<milliseconds>(now - lastWs).count() >= 20 && ws.hasClients()) {
-          lastWs = now;
-          // Text: JSON state push.
-          JsonDocument doc;
-          mm.getStateJson(doc.to<JsonArray>());
-          std::string msg;
-          serializeJson(doc, msg);
-          ws.broadcastText(msg);
-          // Binary: pixel snapshot (mirrors production main.cpp broadcast).
-          if (mm.pixelSnapshot("preview1", pixBuf)) ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+        if (ws.hasClients()) {
+          // Schema push: mirrors AppSetup.cpp rate-limited schema path.
+          bool schemaDirty = mm.hasSchemaDirty();
+          if (schemaDirty && duration_cast<milliseconds>(now - lastSchema).count() >= 50) {
+            JsonDocument doc;
+            JsonObject root = doc.to<JsonObject>();
+            root["t"] = "schema";
+            mm.getModulesJson(root["modules"].to<JsonArray>());
+            std::string msg;
+            serializeJson(doc, msg);
+            ws.broadcastText(msg);
+            mm.clearSchemaDirty();
+            lastSchema = now;
+          }
+          // State push: every 20 ms regardless of schema state.
+          if (duration_cast<milliseconds>(now - lastWs).count() >= 20) {
+            lastWs = now;
+            JsonDocument doc;
+            mm.getStateJson(doc.to<JsonArray>());
+            std::string msg;
+            serializeJson(doc, msg);
+            ws.broadcastText(msg);
+            // Binary: pixel snapshot (mirrors production main.cpp broadcast).
+            if (mm.pixelSnapshot("preview1", pixBuf)) ws.broadcastBinary(pixBuf.data(), pixBuf.size());
+          }
         }
         std::this_thread::sleep_for(milliseconds(1));
       }
@@ -459,4 +476,49 @@ TEST_CASE("integration/D4: binary WS frame header byte and size match pixelSnaps
   CHECK(snapW == frameW);
   CHECK(snapH == frameH);
   CHECK(snapD == frameD);
+}
+
+// ===========================================================================
+// rebuildControls: WS schema push on consecutive type changes (Sprint 15 guard)
+// Verifies that the WS loop pushes a t:"schema" frame on EVERY rebuildControls()
+// call, not just the first. On ESP32 this is the double-buffered schemaBufs_[2]
+// path; on PC the test confirms the startWithLoop() schema-push branch fires.
+// ===========================================================================
+
+TEST_CASE("integration/schema: WS receives schema frame after first and second rebuildControls") {
+  TestServer srv;
+  srv.startWithLoop();
+
+  WsTestClient wsClient;
+  REQUIRE(wsClient.connect("127.0.0.1", TestServer::kWsPort));
+
+  httplib::Client cli("127.0.0.1", TestServer::kHttpPort);
+
+  // Drain any initial state frames so the baseline is clean.
+  std::this_thread::sleep_for(std::chrono::milliseconds(60));
+
+  // Read text frames until a schema frame (t:"schema") arrives or deadline passes.
+  auto waitForSchema = [&](int timeoutSec) -> bool {
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(timeoutSec);
+    while (std::chrono::steady_clock::now() < deadline) {
+      std::string msg = wsClient.readText(1);
+      if (msg.empty()) continue;
+      JsonDocument doc;
+      if (deserializeJson(doc, msg)) continue;
+      if (doc.is<JsonObject>() && strcmp(doc["t"] | "", "schema") == 0) return true;
+    }
+    return false;
+  };
+
+  // First type change (sine=0 → ripples=1): must trigger a schema WS frame.
+  auto res1 = cli.Post("/api/control", R"({"id":"sine1","key":"type","value":1})", "application/json");
+  REQUIRE(res1);
+  REQUIRE(res1->status == 200);
+  CHECK_MESSAGE(waitForSchema(2), "WS did not receive schema frame after first rebuildControls");
+
+  // Second type change (ripples=1 → sine=0): must trigger another schema WS frame.
+  auto res2 = cli.Post("/api/control", R"({"id":"sine1","key":"type","value":0})", "application/json");
+  REQUIRE(res2);
+  REQUIRE(res2->status == 200);
+  CHECK_MESSAGE(waitForSchema(2), "WS did not receive schema frame after second rebuildControls");
 }

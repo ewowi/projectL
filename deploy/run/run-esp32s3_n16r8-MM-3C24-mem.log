@@ -1,0 +1,32 @@
+[23:39:23.836] [MemBoot] RAM: 340KB total  299KB free at start
+[23:39:23.836] [MemBoot] PSRAM: 8192KB total  8190KB free at start
+[23:39:24.251] [MemBoot]   SystemStatus             setup -1.3KB = 260.5KB (frag=18%, largest=216.0KB) PR: +0.0KB = 8189.2KB
+[23:39:24.262] [MemLive]   SystemStatus             setup +0.3KB = 262.1KB (frag=18%, largest=216.0KB) PR: +0.0KB = 8189.2KB
+[23:39:24.273] [MemBoot]   FirmwareUpdate           setup -0.2KB = 261.9KB (frag=18%, largest=216.0KB) PR: +0.0KB = 8189.2KB
+[23:39:24.282] [MemLive]   FirmwareUpdate           setup +0.9KB = 263.0KB (frag=18%, largest=216.0KB) PR: +0.0KB = 8189.2KB
+[23:39:24.305] [MemBoot]   DeviceDiscovery          setup -2.2KB = 260.8KB (frag=18%, largest=216.0KB) PR: -0.2KB = 8189.0KB
+[23:39:24.313] [MemLive]   DeviceDiscovery          setup -1.1KB = 261.9KB (frag=18%, largest=216.0KB) PR: -0.2KB = 8189.0KB
+[23:39:24.328] [MemBoot]   DriverLayer              setup +0.0KB = 261.9KB (frag=18%, largest=216.0KB) PR: -3.0KB = 8186.0KB
+[23:39:24.341] [MemBoot]     GridLayout               setup -0.7KB = 261.0KB (frag=18%, largest=216.0KB) PR: +0.0KB = 8186.0KB
+[23:39:24.355] [MemLive]   DriverLayer              setup +0.4KB = 262.3KB (frag=18%, largest=216.0KB) PR: -1.1KB = 8187.9KB
+[23:39:24.369] [MemBoot]   EffectsLayer             setup -0.3KB = 262.0KB (frag=18%, largest=216.0KB) PR: -0.6KB = 8187.3KB
+[23:39:24.383] [MemBoot]     RipplesEffect            setup -0.2KB = 261.9KB (frag=18%, largest=216.0KB) PR: +0.0KB = 8187.3KB
+[23:39:24.397] [MemLive]   EffectsLayer             setup +1.9KB = 264.2KB (frag=19%, largest=216.0KB) PR: -0.6KB = 8187.3KB
+[23:39:24.408] [MemBoot]   PreviewModule            setup +0.0KB = 264.2KB (frag=19%, largest=216.0KB) PR: +0.0KB = 8187.3KB
+[23:39:24.418] [MemLive]   PreviewModule            setup +1.0KB = 265.2KB (frag=19%, largest=216.0KB) PR: +0.0KB = 8187.3KB
+[23:39:24.467] [MemBoot]   Network                  setup -27.1KB = 238.1KB (frag=18%, largest=196.0KB) PR: -11.0KB = 8176.3KB
+[23:39:24.479] [MemBoot]     WifiSta                  setup -0.4KB = 237.6KB (frag=18%, largest=196.0KB) PR: +0.0KB = 8176.1KB
+[23:39:24.745] [MemBoot]     WifiAp                   setup -3.5KB = 234.1KB (frag=19%, largest=192.0KB) PR: +0.0KB = 8176.1KB
+[23:39:24.873] [MemBoot]     Ethernet                 setup -2.1KB = 232.1KB (frag=21%, largest=184.0KB) PR: -0.6KB = 8175.5KB
+[23:39:24.881] [MemLive]   Network                  setup -32.0KB = 233.2KB (frag=22%, largest=184.0KB) PR: -11.8KB = 8175.5KB
+[23:39:25.233] [MemBoot] server.begin                     -17.2KB = 212.0KB (frag=19%, largest=172.0KB) PR: -12.3KB = 8163.2KB
+[23:39:25.242] [MemBoot] --------------------------------------------------
+[23:39:25.246] [MemBoot] consumed: +87.3KB  free now: 211.5KB
+[23:39:25.249] [MemBoot] PSRAM: present  free: 8163KB
+[23:39:25.342] [MemLive] periodic = 198.7KB (frag=24%, largest=152.0KB) PR: +0.0KB = 8162.6KB
+[23:39:26.339] [MemLive] periodic = 198.0KB (frag=24%, largest=152.0KB) PR: +0.0KB = 8162.6KB
+[23:39:47.325] [MemLive] delta -17.3KB = 180.7KB (frag=30%, largest=128.0KB) PR: -11.2KB = 8151.4KB
+[23:39:48.326] [MemLive] delta +14.5KB = 195.2KB (frag=23%, largest=152.0KB) PR: +9.4KB = 8160.8KB
+[MemLive] periodic = 198.0KB (frag=24%, largest=152.0KB) PR: +0
+[MemLive] delta -17.3KB = 180.7KB (frag=30%, largest=128.0KB) P
+[MemLive] delta +14.5KB = 195.2KB (frag=23%, largest=152.0KB) P

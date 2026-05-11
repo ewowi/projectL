@@ -120,7 +120,21 @@ int main(int argc, char* argv[]) {
 
     uint32_t now = pal::millis();
     if (ws.hasClients()) {
-      if (now - lastWsMs >= 200) {
+      bool schemaDirty = mm.hasSchemaDirty();
+      if (schemaDirty) {
+        // Schema changed (controls added/removed): push full module list so the
+        // frontend re-renders the card. Clear dirty after broadcast so a failed
+        // push retries next tick rather than silently losing the schema update.
+        JsonDocument doc;
+        JsonObject root = doc.to<JsonObject>();
+        root["t"] = "schema";
+        mm.getModulesJson(root["modules"].to<JsonArray>());
+        std::string schemaMsg;
+        serializeJson(doc, schemaMsg);
+        ws.broadcastText(schemaMsg);
+        mm.clearSchemaDirty();
+        lastWsMs = now;  // suppress the redundant state push this tick
+      } else if (now - lastWsMs >= 200) {
         lastWsMs = now;
         JsonDocument doc;
         mm.getStateJson(doc.to<JsonArray>());

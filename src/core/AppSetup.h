@@ -69,7 +69,7 @@ inline void ensureNetworkModules(ModuleManager& mm) {
 
   mm.addModule("EthernetModule", "eth1", JsonObjectConst{}, JsonObjectConst{}, 1, "network1");
 
-  // Wire child pointers into NetworkModule for dynamic WiFi management.
+  // Wire child pointers into NetworkModule for dynamic network management.
   JsonDocument netInputs;
   netInputs["sta"] = "sta1";
   netInputs["ap"] = "ap1";
@@ -92,6 +92,7 @@ inline void ensureDefaultModules(ModuleManager& mm) {
   printf("[AppSetup] first boot — creating full default module set\n");
 
   mm.addModule("SystemStatusModule", "sysinfo1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
+  mm.addModule("NtpModule", "ntp1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
   mm.addModule("FirmwareUpdateModule", "firmware1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
   mm.addModule("DeviceDiscoveryModule", "discovery1", JsonObjectConst{}, JsonObjectConst{}, 1, "");
   mm.addModule("DriverLayer", "driver1", JsonObjectConst{}, JsonObjectConst{}, 1, "");

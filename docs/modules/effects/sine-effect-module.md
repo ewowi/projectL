@@ -1,53 +1,87 @@
 # SineEffectModule
 
-> A 2D sine-wave effect producer. Writes colored RGB values into a EffectsLayer each loop(). Introduced in [Release 1, Sprint 4](../../development/release-01.md#sprint-4-pixel-pipeline); refactored in [Release 1, Sprint 5](../../development/release-01.md#sprint-5-layer-refactor) to write through a Layer instead of owning its own buffers. [Release 1, Sprint 7](../../development/release-01.md#sprint-7-modulemanager-and-persistence) adds ModuleManager wiring and state persistence. Updated to full-color RGB in [Release 2, Sprint 9](../../development/release-02.md#sprint-9).
+> A multi-type effect producer. Switches between a 3D sine-wave pattern and a 3D ripples effect via a runtime type selector. Writes colored RGB values into an EffectsLayer each loop(). Introduced in [Release 1, Sprint 4](../../development/release-01.md#sprint-4-pixel-pipeline); refactored in [Release 1, Sprint 5](../../development/release-01.md#sprint-5-layer-refactor); extended with the waveform selector in [Release 7, Sprint 9](../../development/release-07.md#sprint-9); dynamic type selector added in [Release 8, Sprint 1](../../development/release-08.md#sprint-1).
 
 ---
 
 ## What it does
 
-On each `loop()` call, `SineEffectModule` fills a 2D pixel grid with a colored sine pattern. Each color channel responds to a different spatial axis:
+A `type` dropdown selects the active effect. Only the parameters relevant to the selected type are shown in the UI; the rest are hidden until needed.
+
+### Type 0: Sine
+
+Fills a 3D pixel grid with a colored waveform. Each color channel responds to a different spatial axis:
 
 ```
-R = amplitude × sin(frequency × (x + tick))
-G = amplitude × sin(frequency × (y + tick) + 2π/3)
-B = amplitude × sin(frequency × (x+y + tick) × 0.5 + 4π/3)
+R = amplitude × wave(frequency × (x + tick))
+G = amplitude × wave(frequency × (y + tick) + 2π/3)
+B = amplitude × wave(frequency × (z + tick) + 4π/3)
 ```
 
-Three sine waves at 120° phase offsets produce vivid cycling rainbow colours. Every pixel is unique (R depends on x only, G on y only, B on diagonal). `tick` increments every loop, animating the pattern smoothly.
+`waveform` selects the wave shape: sine, square, triangle, or sawtooth.
 
-The module writes directly into the `EffectsLayer` it was wired to — it calls `acquireWriteBuffer()`, fills the pixels, then calls `publish()`. The EffectsLayer owns the double buffer and the atomic hand-off; `SineEffectModule` owns no pixel memory.
+### Type 1: Ripples
+
+Radial wave from the centre of the XZ floor. One pixel column per (x, z) position is lit at a height determined by a sine phase driven by distance and time:
+
+```
+y = h/2 × (1 + sin(dist/ripple_interval + time))
+```
+
+Colour cycles through a hue wheel over time.
 
 ---
 
 ## Controls
 
-| Parameter | Source | Default | Description |
-|---|---|---|---|
-| `layer` | `setInput("layer", ...)` | — | `EffectsLayer*` to write into; width/height come from the layer |
-| `frequency` | `setProps` / `loadState` | 1 | Spatial + temporal frequency of the sine wave (0–8) |
-| `amplitude` | `setProps` / `loadState` | 255 | Output amplitude (0–255) |
-| `enabled` | auto (StatefulModule) | true | When false, loop() is skipped |
+### Common
 
-`layer` is a data-flow input — wired by the ModuleManager before `setup()` via the `"inputs"` field in `state/modulemanager.json`. `frequency` and `amplitude` are persisted controls saved to `state/<id>.json`.
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `type` | select | 0 (sine) | Effect variant. Switches the visible control set at runtime. |
+| `enabled` | toggle | true | When false, loop() is skipped. |
+
+### Sine controls (type = 0)
+
+| Parameter | Default | Description |
+|---|---|---|
+| `frequency` | 1 | Spatial + temporal wave frequency (1-20). |
+| `amplitude` | 255 | Output amplitude (0-255, DMX-aligned). |
+| `waveform` | 0 (sine) | Wave shape: sine, square, triangle, sawtooth. |
+
+### Ripples controls (type = 1)
+
+| Parameter | Default | Description |
+|---|---|---|
+| `speed` | 50 | Animation speed (0 = stopped, 99 = fast). |
+| `interval` | 128 | Wavefront spacing (1 = tight, 254 = wide). |
+
+Parameter values are preserved when switching between types: setting `frequency` to 15, switching to Ripples and back restores `frequency` = 15.
+
+---
+
+## Dynamic controls
+
+`SineEffectModule` overrides `rebuildControls()` and `onUpdate()`. When `type` changes, `onUpdate("type")` calls `rebuildControls()`, which calls `clearControls()` (saving current non-system values to the pending stash) and re-registers only the controls for the new type. The UI receives an early WebSocket push so the control card updates without waiting for the next 200 ms cycle.
 
 ---
 
 ## Platform notes
 
-Uses `sinf()`. The module owns no pixel memory — allocation is in `EffectsLayer`. On ESP32, `sinf` uses the hardware FPU. On PC, Clang vectorises the inner loop automatically.
+Uses `sinf()` and `sqrtf()`. The module owns no pixel memory — allocation is in `EffectsLayer`. On ESP32, both functions use the hardware FPU.
 
 ---
 
 ## Test coverage
 
-→ [Sine Effect](../../status/test-results.md#sine-effect) — deterministic output, zero residue after teardown, checksum propagation through layers
+→ [Sine Effect](../../status/test-results.md#sine-effect) — deterministic output, zero residue after teardown, checksum propagation through layers.
+
+→ [Controls and KV](../../status/test-results.md#controls-and-kv-store) — type selector schema (4 controls in Sine mode), type switch to Ripples, frequency preserved across round-trip.
 
 Also covered in [Health Checks](../../status/test-results.md#health-checks) (healthReport format, checksum consistency).
 
-Live pipeline test: [test1 — Ripples pipeline](../../status/live-results.md) verifies the full EffectsLayer → DriverLayer chain on real hardware.
-
 ## Source
 
-- [src/modules/effects/SineEffectModule.h](https://github.com/ewowi/projectMM/blob/main/src/modules/effects/SineEffectModule.h)
+- [src/modules/effects/SineEffect.h](https://github.com/ewowi/projectMM/blob/main/src/modules/effects/SineEffect.h)
 - [tests/test_sine_effect.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_sine_effect.cpp)
+- [tests/test_controls_and_kv.cpp](https://github.com/ewowi/projectMM/blob/main/tests/test_controls_and_kv.cpp)

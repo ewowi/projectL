@@ -2,14 +2,17 @@
 //
 // Responsibilities:
 //   - Holds device_name (editable, persisted) and mac_address (read-only display).
-//   - On ESP32: calls WiFi.mode(WIFI_AP_STA) so STA and AP can run simultaneously.
+//   - On ESP32: calls WiFi.mode(WIFI_STA) at setup. wifi_ap_start() switches to
+//     WIFI_AP_STA only when the AP actually starts, so the AP netif is not
+//     allocated unless the AP is enabled. This avoids a ~29KB heap fragmentation
+//     event when STA connects that otherwise corrupts the lwIP free list.
 //   - Default device_name is "MM" + last 4 hex digits of the MAC address.
 //   - Child modules (WifiSta, WifiAp, Ethernet) read deviceName() for their SSID.
 //
-// Sprint 10: dynamic WiFi management.
+// Sprint 10: dynamic network management.
 //   - setInput("sta"/"ap"/"eth") wires child module pointers for the management tick.
 //   - loop() runs a 10-second ticker that manages AP enable/disable based on
-//     STA and Ethernet connectivity, with a 60-second grace period on STA loss.
+//     STA and Ethernet connectivity, with a 30-second grace period on STA loss.
 //   - ap_ and sta_ are stored as StatefulModuleBase* to avoid circular includes
 //     (WifiAp.h and WifiSta.h both include this header).
 //   - eth_ is stored as EthernetModule* to call isConnected().
@@ -47,7 +50,11 @@ class NetworkModule : public StatefulModule<NetworkModule> {
 
   void setup() override {
 #ifdef ARDUINO
-    WiFi.mode(WIFI_AP_STA);
+    // Start in STA-only mode. wifi_ap_start() switches to WIFI_AP_STA before
+    // calling softAP(), so the AP netif is only allocated when the AP actually
+    // starts. Keeping WIFI_STA here prevents the ~29KB AP netif from being
+    // allocated at boot and then freed (corrupting the heap) when STA connects.
+    WiFi.mode(WIFI_STA);
 
     uint8_t mac[6] = {};
     esp_efuse_mac_get_default(mac);
@@ -117,9 +124,12 @@ class NetworkModule : public StatefulModule<NetworkModule> {
       }
 
       if (staConn) {
-        // STA healthy: disable AP, clear any pending grace timer.
+        // STA healthy: disable AP (if it is actually running) and clear grace timer.
+        // Guard with isEnabled() so we never call wifi_ap_stop() on an AP that was
+        // never started — when the device boots with ap1.json {"enabled":false} and
+        // WIFI_STA mode, the AP netif is not allocated, so this is a true no-op.
         staLostMs_ = 0;
-        if (ap_) ap_->setControl("enabled", false);
+        if (ap_ && ap_->isEnabled()) ap_->setControl("enabled", false);
       } else {
         // No connectivity.
         if (staWasConnected_ && staLostMs_ == 0) {

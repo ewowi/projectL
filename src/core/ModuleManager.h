@@ -80,7 +80,9 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   // calls setup(), and registers it with the scheduler immediately.
   // Returns false if the id already exists, the type is unknown, or parentId
   // is non-empty and does not match an existing module.
-  bool addModule(const char* type, const char* id, JsonObjectConst props = JsonObjectConst{}, JsonObjectConst inputs = JsonObjectConst{}, uint8_t core = 1, const char* parentId = "");
+  // core=255 (default) means "use the module's preferredCore()", matches instantiateFromArray().
+  // Pass 0 or 1 explicitly to override the module's preference.
+  bool addModule(const char* type, const char* id, JsonObjectConst props = JsonObjectConst{}, JsonObjectConst inputs = JsonObjectConst{}, uint8_t core = 255, const char* parentId = "");
 
   // Remove a module by id. Calls teardown(), unregisters from the scheduler,
   // and persists the updated module list.
@@ -124,6 +126,12 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   // Total number of owned modules (roots + children combined).
   // Differs from Scheduler::moduleCount(), which counts only root modules.
   size_t ownedCount() const { return owned_.size(); }
+
+  // True if any module set schemaDirty_ since the last clearSchemaDirty() call.
+  // Used by the WS broadcast loop to trigger an early state push after a rebuildControls().
+  bool hasSchemaDirty() const;
+  // cppcheck-suppress duplInheritedMember
+  void clearSchemaDirty();  // overrides base: iterates all owned modules, not just self
 
   // Fill `out` with all registered module type names (for GET /api/types).
   void getTypesJson(JsonArray out) const;
@@ -233,5 +241,8 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   void instantiateFromArray(JsonArrayConst arr);  // passes 1–5 of setup()
   void instantiateDefaultPipeline_();             // called on first boot, no config
   void saveManagerState();                        // write state/modulemanager.json
+  // Apply a module's autoWireKeys() rules against the current owned_ list.
+  // Caller must hold controlMutex_ (or be in single-threaded setup context).
+  void applyAutoWire_(StatefulModuleBase* m);
   static uint32_t nowMs();
 };

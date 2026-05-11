@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-live_suite.py — automated live-system integration tests for projectMM.
+live.py — automated live-system integration tests for projectMM.
 
 Each test exercises the REST API against a running device (PC or ESP32).
 Tests run sequentially; later tests may build on state left by earlier ones.
@@ -16,11 +16,11 @@ The function's docstring (first non-empty line) becomes the test description
 in the JSON results file.
 
 Usage:
-    python3 deploy/live_suite.py                           # PC (localhost:80)
-    python3 deploy/live_suite.py --host 192.168.1.156     # ESP32-S3
-    python3 deploy/live_suite.py --tests test0,test1      # specific tests only
-    python3 deploy/live_suite.py --settle 1.5             # slower devices
-    python3 deploy/live_suite.py --out deploy/live/live-results.json
+    python3 deploy/live.py                           # PC (localhost:80)
+    python3 deploy/live.py --host 192.168.1.156     # ESP32-S3
+    python3 deploy/live.py --tests test0,test1      # specific tests only
+    python3 deploy/live.py --settle 1.5             # slower devices
+    python3 deploy/live.py --out deploy/live/live-results.json
 """
 
 import argparse
@@ -582,7 +582,7 @@ def test5_artnet_loopback(client: Client, r: R, settle_s: float):
     is_pc = "PC" in client.system().get("platform_version", "PC")
 
     # Running ArtNetOut + ArtNetIn on the same ESP32 at frame rate destabilises
-    # the Arduino WiFi stack. The two-device test in livetest.py covers the ESP32
+    # the Arduino WiFi stack. The two-device test in live.py covers the ESP32
     # receive path. Skip this test on non-PC.
     if not is_pc:
         for label in ("add tx_eff", "add tx_sine", "add tx_drv",
@@ -739,6 +739,56 @@ def test6_ui_accessible(client: Client, r: R, settle_s: float):
             )
         except Exception as exc:
             r.check(False, "gzip decompression succeeded", str(exc))
+
+
+def test8_rebuild_controls(client: Client, r: R, settle_s: float):
+    """Change SineEffect type twice via REST and verify schema (control set) updates each time; confirm no crash."""
+
+    # Build a minimal pipeline with a SineEffectModule.
+    client.delete_all_modules()
+    r.check(client.add_or_exists("EffectsLayer",     "effects_rc").get("ok"), "add effects_rc")
+    r.check(client.add_or_exists("SineEffectModule", "sine_rc",
+                                 parent_id="effects_rc",
+                                 inputs={"layer": "effects_rc"}).get("ok"), "add sine_rc")
+    time.sleep(max(0.3, settle_s))
+
+    def get_control_keys(mod_id):
+        mods = client.get("/api/modules")
+        if not isinstance(mods, list):
+            return []
+        for mod in mods:
+            if mod.get("id") == mod_id:
+                return [c.get("key", "") for c in mod.get("controls", [])]
+        return []
+
+    # Baseline: type=0 (sine) — frequency, amplitude, waveform present; speed absent.
+    keys0 = get_control_keys("sine_rc")
+    r.check("frequency" in keys0, "type=0 baseline: frequency control present")
+    r.check("speed" not in keys0,  "type=0 baseline: speed control absent")
+
+    # First change: type=0 → type=1 (ripples).
+    r.check(client.set_control("sine_rc", "type", 1).get("ok"), "set type=1 (1st change)")
+    time.sleep(max(0.2, settle_s * 0.4))
+    keys1 = get_control_keys("sine_rc")
+    r.check("speed"     in keys1,     "type=1 after 1st change: speed control present")
+    r.check("frequency" not in keys1, "type=1 after 1st change: frequency control absent")
+
+    # Second change: type=1 → type=0 (regression guard: schema must update again).
+    r.check(client.set_control("sine_rc", "type", 0).get("ok"), "set type=0 (2nd change)")
+    time.sleep(max(0.2, settle_s * 0.4))
+    keys2 = get_control_keys("sine_rc")
+    r.check("frequency" in keys2,     "type=0 after 2nd change: frequency control present")
+    r.check("speed"     not in keys2, "type=0 after 2nd change: speed control absent")
+
+    # Third change (extra guard against every-other regression).
+    r.check(client.set_control("sine_rc", "type", 1).get("ok"), "set type=1 (3rd change)")
+    time.sleep(max(0.2, settle_s * 0.4))
+    keys3 = get_control_keys("sine_rc")
+    r.check("speed" in keys3, "type=1 after 3rd change: speed control present")
+
+    # Crash check: LoadStoreError from heap corruption must not have occurred.
+    sys = client.system()
+    r.check(not sys.get("is_crash", False), "no crash reset during rebuildControls test")
 
 
 # ── Scenario runner ───────────────────────────────────────────────────────────
@@ -932,9 +982,9 @@ def generate_status_md(results: list, device_info: dict, path: str) -> None:
     lines = [
         "# Live Test Results",
         "",
-        f"**{total} tests | {passed} passed | {failed} failed** — *{now}*",
+        f"**{total} tests | {passed} passed | {failed} failed**, *{now}*",
         "",
-        f"Platform: {platform} ({host}) — version {version}",
+        f"Platform: {platform} ({host}), version {version}",
         "",
         "## Summary",
         "",
@@ -1026,7 +1076,8 @@ def main():
     runner.register("test4", test4_device_discovery,  level="integration")
     runner.register("test5", test5_artnet_loopback,   level="integration")
     runner.register("test6", test6_ui_accessible,     level="smoke")
-    runner.register("test7", test7_multi_layout,      level="behavioral")
+    runner.register("test7", test7_multi_layout,       level="behavioral")
+    runner.register("test8", test8_rebuild_controls,   level="behavioral")
 
     # Auto-register one test per scenario file (sorted for deterministic order).
     for spath in sorted(glob.glob(os.path.join(SCENARIOS_DIR, "*.json"))):
@@ -1062,9 +1113,10 @@ def main():
         stem = os.path.splitext(os.path.basename(args.out))[0]  # e.g. live-results-pc-macos
         if "-MM-" in stem:
             stem = stem.rsplit("-MM-", 1)[0]  # strip mac suffix: live-results-esp32dev
+        stem = stem.replace("live-results-", "live-", 1)   # live-pc-macos, live-esp32dev, …
         md_path = os.path.join(_REPO, "docs", "status", stem + ".md")
     else:
-        md_path = os.path.join(_REPO, "docs", "status", "live-results.md")
+        md_path = os.path.join(_REPO, "docs", "status", "live.md")
 
     generate_status_md(results, device_info, md_path)
 

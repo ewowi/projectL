@@ -73,7 +73,17 @@ When the AI requests permission for a tool call (shell command, file write, etc.
 Before committing, verify the sprint is complete:
 If complete, ask an AI agent to do the commit with a descriptive commit message.
 
-> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message, leave out Co-Authored-By: Claude ... as last sentence"
+> *Prompt (maintainer will ask AI!):* "Did we finish this sprint? Did you check the Architecture review checklist? Did you run build and run and log including live tests on PC and ESP32 devices. If not please run it. Did you update DoD, Results, Retrospective (what went well / what was tricky / seeds for next sprint) ? Is mkdocs serve running fine? Anything else before commit? if not run the commit command with a descriptive message, leave out Co-Authored-By: Claude ... as last sentence"
+
+**Architecture review checklist** — answer these before closing every sprint:
+
+| Question | Why it matters |
+|----------|---------------|
+| Does this change fit the existing architecture, or does it work around a limitation? | Workarounds compound; a root-cause fix is cheaper long-term |
+| Did any new heap allocation get added? Is it bounded, and is it freed in `teardown()`? | Unbounded growth or missing teardown causes OOM on long-running devices |
+| Did any new member get added to a base class or widely-shared struct? | Base-class bloat multiplies across every instance |
+| Does the solution add a new abstraction, or reuse an existing one? | New abstractions add cognitive load; reuse keeps the design learnable |
+| If something was patched rather than fixed, is the root cause recorded in the backlog? | Patches are fine short-term if the debt is visible |
 
 ---
 
@@ -94,7 +104,7 @@ The dedicated [Standards and Guidelines](../developer-guide/standards.md) docume
 | [Release 5](release-05.md) | Virtual/Physical Layer Architecture | Complete | [v1.5.0](https://github.com/ewowi/projectMM/releases/tag/v1.5.0) |
 | [Release 6](release-06.md) | Deploy Pipeline Hardening and Agentic Harness | Planned | — |
 | [Release 7](release-07.md) | Firmware Delivery, New Platforms, and Developer Tooling | Planned | — |
-| [Release 8](release-08.md) | ESP32-P4 and New Platform Targets | Planned | — |
+| [Release 8](release-08.md) | Dynamic Controls, Deploy Pipeline, and Runtime Hardening | Complete | [v1.8.0](https://github.com/ewowi/projectMM/releases/tag/v1.8.0) |
 
 The original Release 3–10 roadmap (pixel pipeline, 2D effects, modifiers, 3D, drivers, network protocols) is preserved in the [MoonLight Scope](moonlight-scope/index.md) subfolder for reference.
 
@@ -167,11 +177,20 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 - **Module footprint optimization — non-hot-path metadata to JSON only.** `isPermanent()`, platform constraints, display label, category — strip from compiled class, store in JSON manifest. Hot path stays in C++.
   *When:* Release 3 module count and footprint budgets make this worthwhile.
 
+- **`tickPeriodic()` monitoring work blocks the PC render pipeline.** `tickPeriodic()` fires 1-second callbacks (health reports, MemLive checks) synchronously inside `scheduler.loop()`. On macOS, `pal::free_heap_bytes()` calls `malloc_zone_statistics()` which does an O(n-allocations) heap scan (~25 ms); four calls per second produced a ~100 ms pause in the render loop, visible as a "heartbeat" stutter in ArtNet output to a remote receiver. The immediate fix (Sprint 13) was a 5 ms TTL cache in `free_heap_bytes()`. The root cause remains: monitoring work couples with the render pipeline on PC. On ESP32, FreeRTOS two-core scheduling separates these concerns naturally; on PC it does not. Proper fix: run `tickPeriodic()` callbacks on a background thread on PC, keeping the render loop free of any blocking work.
+  *When:* PC is used as a primary output platform and monitoring or observability work grows beyond what a 5 ms cache can absorb.
+
 ---
 
 ### Linting and code quality {#deferred-linting}
 
 - ~~**cppcheck — C++ static analysis.**~~ *Active as of Sprint 7. Configured with `--enable=warning`, POSIX socket cast and ESP32 macro suppressions in `.cppcheck-suppressions`, inline suppression for intentional `sizeof(expr)` assertions in tests. CI blocks PR on any finding.*
+
+- **Heap delta column in techdebt monitor (ESP32 measurement).** `baseHeapUsage()` (Sprint 4) covers controls array and pendingProps, but misses module-specific `setup()` allocations (PSRAM buffers, etc.). Complete the picture by measuring `free_heap()` before and after `setup()` in the test binary and printing `HEAPDELTA TypeName N`; surface as a "Heap delta setup (B)" column in `techdebt.md`. Requires an ESP32 test harness and `setInput()` wiring for modules that need a layer before `setup()` is valid. On PC `pal::free_heap_bytes()` is a stub so this column is ESP32-only.
+  *When:* a dedicated ESP32 test harness is in place and `pal::free_heap_bytes()` returns real values on device.
+
+- **Virtual `setupHeapUsage()` override for module-specific reporting.** For modules with large PSRAM buffers (e.g. `GameOfLifeEffect`, `PreviewModule`), a `virtual size_t setupHeapUsage() const { return 0; }` override lets each module self-report its known allocation without platform-dependent heap measurement. Lower accuracy risk than the heap-delta approach but requires per-module maintenance.
+  *When:* heap-delta (above) proves impractical and the PSRAM budget becomes a CI concern.
 
 - **clang-tidy — deep C++ analysis.** Understands the full call graph and type system. Good candidates for projectMM: `modernize-*` (C++17 idioms), `readability-*` (naming), `bugprone-*` (common error patterns). Requires a `compile_commands.json` from CMake and a platform-split suppression strategy for ESP32-only headers.
   *When:* cppcheck is in place and a sprint is dedicated to code quality; not before because the setup cost is high.
@@ -190,7 +209,7 @@ Items raised but deferred. Each entry notes **when** it should be picked up. Spr
 
 ---
 
-### Hardware and CI
+### Hardware and CI {#hardware-and-ci}
 
 - **WS2812Driver** — GPIO LED driver module using FastLED (or ESP-IDF RMT directly). Reads `DriverLayer` output and `GridLayout` mapping to write physical pixel data. Stub on PC. Art-NET out is the higher-priority output path; this is deferred until the Art-NET driver story is clearer.
   *When:* Art-NET out is shipping and a GPIO hardware test rig is available.

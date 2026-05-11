@@ -28,6 +28,10 @@ class ArtNetInModule : public StatefulModule<ArtNetInModule> {
 
   const char* name() const override { return "ArtNetInModule"; }
   const char* category() const override { return "effect"; }
+  const AutoWireSpec* autoWireKeys() const override {
+    static const AutoWireSpec spec[] = {{"layer", "EffectsLayer", false, nullptr}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
   const char* tags() const override { return "🔥🟦🐙"; }
 
   void setup() override {
@@ -72,7 +76,7 @@ class ArtNetInModule : public StatefulModule<ArtNetInModule> {
       if (!got_any) {
         // First packet this tick: clear the write buffer.
         Channel* buf = layer_->acquireWriteBuffer();
-        memset(buf->pixels, 0, total * sizeof(RGB));
+        memset(buf->pixels, 0, total * sizeof(projectMM::RGB));
         got_any = true;
       }
 
@@ -83,7 +87,7 @@ class ArtNetInModule : public StatefulModule<ArtNetInModule> {
       for (uint32_t p = 0; p < count; ++p) {
         uint32_t ch_off = p * 3u;
         if (ch_off + 2u >= (uint32_t)pkt_ch) break;
-        buf->pixels[pixel_start + p] = RGB{(uint8_t)pkt[ARTNET_HDR + ch_off], (uint8_t)pkt[ARTNET_HDR + ch_off + 1u], (uint8_t)pkt[ARTNET_HDR + ch_off + 2u]};
+        buf->pixels[pixel_start + p] = projectMM::RGB{(uint8_t)pkt[ARTNET_HDR + ch_off], (uint8_t)pkt[ARTNET_HDR + ch_off + 1u], (uint8_t)pkt[ARTNET_HDR + ch_off + 2u]};
       }
       ++packets_rx_;
     }

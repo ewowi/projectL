@@ -9,16 +9,15 @@ Usage: python3 deploy/devicelist.py [--reset] [--timeout <s>] [--help]
 Behaviour:
   - Existing entries in devicelist.json are preserved (manual fields like
     test, ip, env, device_name are never overwritten by this script).
-  - New ports are added as {type:esp32, port:..., firmware:unknown}.
+  - New ports are added as {type:esp32, port:...}.
   - Ports running projectMM (identified by "projectMM hello" serial line)
-    are promoted to firmware:projectmm with last_seen updated.
+    have ip and device_name updated.
 """
 import sys
 
 sys.dont_write_bytecode = True
 
 import argparse
-import datetime
 import glob
 import re
 import time
@@ -67,25 +66,19 @@ def main():
     except ImportError:
         print("WARNING: pyserial not installed — cannot probe ports for firmware identity",
               file=sys.stderr)
-        now_iso = datetime.datetime.now().isoformat(timespec="seconds")
         for port in ports_found:
             if port not in by_port:
-                entry = {"type": "esp32", "port": port, "firmware": "unknown",
-                         "last_seen": now_iso}
+                entry = {"type": "esp32", "port": port}
                 devices.append(entry)
                 by_port[port] = entry
-                print(f"  added {port} (firmware: unknown — no pyserial)", file=sys.stderr)
+                print(f"  added {port} (no pyserial — cannot probe)", file=sys.stderr)
         save_devices(devices)
         return 0
-
-    now_iso = datetime.datetime.now().isoformat(timespec="seconds")
 
     for port in ports_found:
         print(f"  probing {port}...", file=sys.stderr, end="", flush=True)
         hello = ""
         ip_found = None
-        ssid_found = None
-        version_found = None
         try:
             s = serial.Serial(port, 115200, timeout=1)
             if args.reset:
@@ -98,10 +91,9 @@ def main():
                 line = s.readline().decode("utf-8", errors="replace").strip()
                 if "projectMM hello" in line:
                     hello = line
-                m = re.search(r"\[WifiSta\] connected ssid=(\S+) ip=(\S+)", line)
+                m = re.search(r"\[WifiSta\] connected ssid=\S+ ip=(\S+)", line)
                 if m:
-                    ssid_found = m.group(1)
-                    ip_found   = m.group(2)
+                    ip_found = m.group(1)
                 if hello and ip_found:
                     break
             s.close()
@@ -115,9 +107,6 @@ def main():
             m = re.search(r"device=(\S+)", hello)
             if m:
                 device_name = m.group(1)
-            m = re.search(r"version=(\S+)", hello)
-            if m:
-                version_found = m.group(1)
 
         label = device_name if device_name else ("projectmm" if is_projectmm else "unknown")
         if ip_found:
@@ -125,32 +114,16 @@ def main():
         print(f" {label}", file=sys.stderr)
 
         if port in by_port:
-            by_port[port]["last_seen"] = now_iso
-            if is_projectmm:
-                by_port[port]["firmware"] = "projectmm"
             if ip_found:
                 by_port[port]["ip"] = ip_found
-            if ssid_found:
-                by_port[port]["ssid"] = ssid_found
-            if version_found:
-                by_port[port]["version"] = version_found
             if device_name:
                 by_port[port]["device_name"] = device_name
         else:
-            entry = {
-                "type": "esp32",
-                "port": port,
-                "firmware": "projectmm" if is_projectmm else "unknown",
-                "last_seen": now_iso,
-            }
+            entry = {"type": "esp32", "port": port}
             if device_name:
                 entry["device_name"] = device_name
             if ip_found:
                 entry["ip"] = ip_found
-            if ssid_found:
-                entry["ssid"] = ssid_found
-            if version_found:
-                entry["version"] = version_found
             devices.append(entry)
             by_port[port] = entry
 

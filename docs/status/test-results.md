@@ -1,15 +1,15 @@
 # Unit Test Results
 
-**392 total | 392 passed | 0 failed** — *2026-05-01 12:45*
+**406 total | 406 passed | 0 failed** — *2026-05-11 10:26*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
-| `format` | 39 | string or schema format checks |
-| `behavioral` | 311 | actual module behavior: output, state, counts |
-| `integration` | 28 | multi-module pipeline or cross-device |
+| `format` | 46 | string or schema format checks |
+| `behavioral` | 317 | actual module behavior: output, state, counts |
+| `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -27,10 +27,10 @@
 
 ## Controls and KV Store
 
-✅ **26/26 passed** — `test_controls_and_kv.cpp`
+✅ **33/33 passed** — `test_controls_and_kv.cpp`
 
 - ✅ `behavioral` StatefulModuleBase - addControl registers controls correctly
-- ✅ `behavioral` StatefulModuleBase - clearControls resets count
+- ✅ `behavioral` StatefulModuleBase - clearControls removes non-system control descriptors
 - ✅ `behavioral` StatefulModuleBase - setControl float writes through to field
 - ✅ `behavioral` StatefulModuleBase - setControl uint8 writes through to field
 - ✅ `behavioral` StatefulModuleBase - setControl uint32 writes through to field
@@ -55,6 +55,13 @@
 - ✅ `behavioral` KvStore - setFloat updates an existing entry
 - ✅ `behavioral` KvStore - setFloat returns false when table is full
 - ✅ `behavioral` KvStore - clear removes all entries
+- ✅ `behavioral` clearControls - rebuild preserves value of re-registered control
+- ✅ `behavioral` clearControls - values of removed controls are not applied to unrelated fields
+- ✅ `behavioral` clearControls - system control enabled survives rebuild
+- ✅ `format` clearControls - schemaDirty_ is set and can be cleared
+- ✅ `format` clearControls - burst of rebuilds produces exactly one schemaDirty flag
+- ✅ `behavioral` SineEffectModule - rebuildControls switches to Ripples parameters
+- ✅ `behavioral` SineEffectModule - frequency preserved across type switch and back
 
 ## Coord3D and Pixel Addressing
 
@@ -117,7 +124,7 @@
 
 ## REST and WebSocket Integration
 
-✅ **13/13 passed** — `test_integration.cpp`
+✅ **14/14 passed** — `test_integration.cpp`
 
 - ✅ `integration` integration/A: GET /api/modules returns 200 with a JSON array
 - ✅ `integration` integration/A: POST /api/control with valid id+key returns 200 ok:true
@@ -132,6 +139,7 @@
 - ✅ `integration` integration/E: first WS connection receives a valid state frame within 3 s
 - ✅ `integration` integration/E: WS state frame contains expected module ids
 - ✅ `integration` integration/D4: binary WS frame header byte and size match pixelSnapshot
+- ✅ `integration` integration/schema: WS receives schema frame after first and second rebuildControls
 
 ## Effect and Driver Layers
 
@@ -474,10 +482,10 @@
 - ✅ `behavioral` LogLevel enum ordering is cumulative
 - ✅ `behavioral` logLevelFromString parses all valid names
 - ✅ `behavioral` logLevelFromString rejects unknown names and nullptr
-- ✅ `behavioral` EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)
-- ✅ `behavioral` DriverLayer heapSize equals width * height * sizeof(RGB) (single physical buffer)
+- ✅ `behavioral` EffectsLayer heapSize equals 2 * width * height * sizeof(projectMM::RGB)
+- ✅ `behavioral` DriverLayer heapSize equals width * height * sizeof(projectMM::RGB) (single physical buffer)
 - ✅ `behavioral` EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance
-- ✅ `format` healthReport default writes empty string into buffer
+- ✅ `format` EffectsLayer healthReport contains geometry and counters
 - ✅ `format` healthReport respects buffer length limit
 - ✅ `smoke` SystemStatusModule lifecycle: setup / loop / teardown
 - ✅ `behavioral` SystemStatusModule exposes key controls by name
@@ -514,9 +522,16 @@
 - ✅ `behavioral` FileManagerModule - delete nonexistent file sets not-found result
 - ✅ `behavioral` FileManagerModule - delete existing file succeeds
 
+## Code Analysis (classSize)
+
+✅ **2/2 passed** — `test_techdebt.cpp`
+
+- ✅ `format` techdebt - classSize per registered type
+- ✅ `format` techdebt - classSize for core infrastructure classes
+
 ## WebSocket
 
-✅ **17/17 passed** — `test_websocket.cpp`
+✅ **21/21 passed** — `test_websocket.cpp`
 
 - ✅ `behavioral` getControlValues returns empty object for module with no controls
 - ✅ `behavioral` getControlValues reflects live field values
@@ -535,6 +550,10 @@
 - ✅ `behavioral` pixelSnapshot returns false for unknown module id
 - ✅ `behavioral` getStateJson valid before and after runtime addModule (root)
 - ✅ `behavioral` getStateJson valid before and after runtime removeModule (child)
+- ✅ `format` rebuildControls: schemaDirty set on first type change
+- ✅ `format` rebuildControls: schemaDirty re-set after clear and second type change
+- ✅ `format` rebuildControls: ModuleManager hasSchemaDirty tracks consecutive rebuilds
+- ✅ `behavioral` rebuildControls: getModulesJson control set changes after type switch
 
 ## Scenarios
 
@@ -544,23 +563,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 229,452 |
-| base-pipeline-32x32 | resize-32h | 192,344 |
-| base-pipeline-64x64 | add-ripples | 233,721 |
-| base-pipeline-64x64 | resize-32h | 194,391 |
-| base-pipeline-64x64 | resize-64h | 55,973 |
-| base-pipeline-speed | add-ripples | 233,449 |
-| base-pipeline-speed | speed-slow | 235,639 |
-| base-pipeline-speed | speed-default | 235,088 |
-| base-pipeline-speed | speed-fast | 233,179 |
-| base-pipeline | add-status | 5,583,334 |
-| base-pipeline | add-driver | 975,728 |
-| base-pipeline | add-ripples | 227,376 |
-| base-pipeline | set-speed | 231,034 |
-| four-layers | add-ripples | 235,363 |
-| four-layers | add-lines | 203,854 |
-| four-layers | add-gameoflife | 150,112 |
-| four-layers | add-noise | 127,781 |
-| two-layers | add-ripples | 228,669 |
-| two-layers | add-lines | 197,835 |
-| xmas-tree-3d | add-ripples | 163,948 |
+| base-pipeline-32x32 | add-ripples | 239,001 |
+| base-pipeline-32x32 | resize-32h | 186,456 |
+| base-pipeline-64x64 | add-ripples | 245,122 |
+| base-pipeline-64x64 | resize-32h | 195,146 |
+| base-pipeline-64x64 | resize-64h | 55,525 |
+| base-pipeline-speed | add-ripples | 244,526 |
+| base-pipeline-speed | speed-slow | 242,461 |
+| base-pipeline-speed | speed-default | 244,228 |
+| base-pipeline-speed | speed-fast | 243,636 |
+| base-pipeline | add-status | 5,432,432 |
+| base-pipeline | add-driver | 939,252 |
+| base-pipeline | add-ripples | 231,567 |
+| base-pipeline | set-speed | 244,526 |
+| four-layers | add-ripples | 246,022 |
+| four-layers | add-lines | 210,692 |
+| four-layers | add-gameoflife | 158,893 |
+| four-layers | add-noise | 133,822 |
+| two-layers | add-ripples | 246,022 |
+| two-layers | add-lines | 212,698 |
+| xmas-tree-3d | add-ripples | 169,334 |

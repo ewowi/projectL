@@ -106,8 +106,8 @@ TEST_CASE("Logger ring - logPush stores entries in order") {
 
 TEST_CASE("Logger ring - overflow evicts oldest entries") {
   logClearRing();
-  // Push 38 entries into a 32-slot ring; first 6 should be evicted.
-  for (int i = 0; i < 38; ++i) {
+  // Push 30 entries into a 24-slot ring; first 6 should be evicted.
+  for (int i = 0; i < 30; ++i) {
     char buf[32];
     snprintf(buf, sizeof(buf), "entry%d", i);
     logPush(buf);
@@ -116,9 +116,9 @@ TEST_CASE("Logger ring - overflow evicts oldest entries") {
   std::vector<std::string> got;
   logVisitEntries([](const char* e, void* ctx) { static_cast<std::vector<std::string>*>(ctx)->push_back(e); }, &got);
 
-  CHECK(got.size() == 32);
+  CHECK(got.size() == 24);
   CHECK(got.front() == "entry6");  // oldest surviving
-  CHECK(got.back() == "entry37");  // newest
+  CHECK(got.back() == "entry29");  // newest
 }
 
 TEST_CASE("Logger ring - empty string is not stored") {

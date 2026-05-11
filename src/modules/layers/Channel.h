@@ -11,7 +11,7 @@ struct Channel {
   uint16_t width = 0;
   uint16_t height = 0;
   uint16_t depth = 1;
-  RGB* pixels = nullptr;  // width * height * depth elements, owned by the Layer
+  projectMM::RGB* pixels = nullptr;  // width * height * depth elements, owned by the Layer
 
   uint32_t size() const { return (uint32_t)width * height * depth; }
 

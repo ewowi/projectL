@@ -76,6 +76,12 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
 
   const char* name() const override { return "EffectsLayer"; }
   const char* category() const override { return "layer"; }
+  const AutoWireSpec* autoWireKeys() const override {
+    // "driver" wires the DriverLayer to this layer for driver-sized buffer allocation.
+    // backKey "source" registers this layer as a pixel source on the DriverLayer.
+    static const AutoWireSpec spec[] = {{"driver", "DriverLayer", false, "source"}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
   const char* allowedChildCategories() const override { return "effect modifier"; }
   uint8_t preferredCore() const override { return 0; }
 
@@ -223,8 +229,10 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
     return true;
   }
 
-  size_t heapSize() const override { return 2u * width_ * height_ * depth_ * sizeof(RGB); }
+  size_t heapSize() const override { return 2u * width_ * height_ * depth_ * sizeof(projectMM::RGB); }
   size_t psramSize() const override { return pal::total_psram_kb() > 0 ? heapSize() : 0; }
+
+  void healthReport(char* buf, size_t len) const override { snprintf(buf, len, "%ux%ux%u gen=%u allocs=%u", width_, height_, depth_, modifierGen(), allocCount_); }
 
  private:
   uint16_t width_ = 10;
@@ -247,6 +255,7 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
   // changes. modifierGen() = sum of these — monotonically increasing.
   uint32_t topologyGen_ = 0;
   uint32_t lastModifierCheckGen_ = 0;
+  uint32_t allocCount_ = 0;
 
   Channel buffers_[2];
   int writeIdx_ = 0;
@@ -287,9 +296,10 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
   }
 
   void allocate_() {
+    ++allocCount_;
     const uint32_t npix = (uint32_t)width_ * height_ * depth_;
     // Guard: refuse if allocating both double-buffers would exhaust the internal heap.
-    if (!pal::check_alloc(npix * sizeof(RGB) * 2)) {
+    if (!pal::check_alloc(npix * sizeof(projectMM::RGB) * 2)) {
       if (buffers_[0].pixels) {
         // Still functional at the old size — DriverLayer marks the offending layout.
         width_ = buffers_[0].width;
@@ -303,8 +313,8 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
       return;
     }
     // Allocate before freeing: on OOM the existing buffer stays valid.
-    RGB* n0 = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
-    RGB* n1 = (RGB*)pal::psram_malloc(npix * sizeof(RGB));
+    projectMM::RGB* n0 = (projectMM::RGB*)pal::psram_malloc(npix * sizeof(projectMM::RGB));
+    projectMM::RGB* n1 = (projectMM::RGB*)pal::psram_malloc(npix * sizeof(projectMM::RGB));
     if (!n0 || !n1) {
       pal::psram_free(n0);
       pal::psram_free(n1);

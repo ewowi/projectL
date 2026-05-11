@@ -14,6 +14,7 @@
 #include "modules/system/FileManagerModule.h"
 #include "modules/system/FirmwareUpdateModule.h"
 #include "modules/system/Network.h"
+#include "modules/system/Ntp.h"
 #include "modules/system/SystemStatus.h"
 #include "modules/system/TasksModule.h"
 #include "modules/system/WifiAp.h"
@@ -28,3 +29,4 @@ REGISTER_MODULE(DeviceDiscoveryModule)
 REGISTER_MODULE(TasksModule)
 REGISTER_MODULE(FileManagerModule)
 REGISTER_MODULE(FirmwareUpdateModule)
+REGISTER_MODULE(NtpModule)

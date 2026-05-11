@@ -19,7 +19,7 @@
 
 **From a release (recommended):** download the latest `.bin` from the [GitHub Releases page](https://github.com/ewowi/projectMM/releases).
 
-**From source:** follow the [deploy guide](../developer-guide/deploy.md#esp32-workflow) then come back here.
+**From source:** follow the [deploy guide](../developer-guide/deploy.md) then come back here.
 
 ### Step 2 — Flash
 
@@ -47,9 +47,9 @@ Navigate to **`http://4.3.2.1`** in your browser. You should see the projectMM c
 
 In the module list, find the **WifiStaModule** card. Enter your home Wi-Fi SSID and password and press Enter. The device will connect and its IP address will appear in the **WifiStaModule** status field. You can then connect your browser to that IP instead of the AP.
 
-Credentials are saved to the device and survive reflashing.
+Once STA is connected, the AP (`MM-XXXX`) is automatically disabled within 10 seconds. If STA drops for more than 30 seconds, the AP re-opens as a recovery path. Credentials are saved to the device and survive reflashing.
 
-Network module docs: [NetworkModule](../modules/network/network-module.md) · [WifiStaModule](../modules/network/wifi-sta-module.md) · [WifiApModule](../modules/network/wifi-ap-module.md) · [EthernetModule](../modules/network/ethernet-module.md)
+Network module docs: [NetworkModule](../modules/network/network-module.md) · [WifiStaModule](../modules/network/wifi-sta-module.md) · [WifiApModule](../modules/network/wifi-ap-module.md) · [EthernetModule](../modules/network/ethernet-module.md) · [Network developer guide](../developer-guide/network.md)
 
 → [Network and WiFi test coverage](../status/test-results.md#network-and-wifi)
 

@@ -50,7 +50,7 @@ void registerCoreRoutes(ModuleManager& mm, HttpServer& server) {
     const char* id = doc["id"] | "";
     const char* parentId = doc["parent_id"] | "";
     if (!type[0] || !id[0]) return HttpResponse{400, "application/json", R"({"ok":false,"error":"type and id required"})"};
-    uint8_t core = doc["core"] | uint8_t(1);
+    uint8_t core = doc["core"] | uint8_t(255);  // 255 = use preferredCore()
     bool ok = mm.addModule(type, id, doc["props"].as<JsonObjectConst>(), doc["inputs"].as<JsonObjectConst>(), core, parentId);
     if (ok) return HttpResponse{201, "application/json", R"({"ok":true})"};
     // Determine which of the three failure cases occurred so callers can react.

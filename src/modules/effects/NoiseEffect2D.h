@@ -41,7 +41,7 @@ class NoiseEffect2D : public StatefulModule<NoiseEffect2D> {
     const uint16_t h = layer_->height();
     const uint16_t d = layer_->depth();
 
-    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(RGB));
+    memset(buf->pixels, 0, (size_t)w * h * d * sizeof(projectMM::RGB));
 
     const float t = (float)pal::micros() / 1e6f * ((float)speed_ / 50.0f);
     const float scaleF = (float)scale_ * 0.1f;
@@ -108,7 +108,7 @@ class NoiseEffect2D : public StatefulModule<NoiseEffect2D> {
     return (uint8_t)(y0 + ft * (y1 - y0));
   }
 
-  static RGB hsvToRgb(uint8_t h, uint8_t s, uint8_t v) {
+  static projectMM::RGB hsvToRgb(uint8_t h, uint8_t s, uint8_t v) {
     if (s == 0) return {v, v, v};
     uint8_t region = h / 43u;
     uint8_t remainder = (uint8_t)((h - region * 43u) * 6u);

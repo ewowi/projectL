@@ -86,7 +86,7 @@ class GameOfLifeEffect : public StatefulModule<GameOfLifeEffect> {
 
     Channel* buf = layer_->acquireWriteBuffer();
     const uint16_t d = layer_->depth();
-    memset(buf->pixels, 0, (size_t)w_ * h_ * d * sizeof(RGB));
+    memset(buf->pixels, 0, (size_t)w_ * h_ * d * sizeof(projectMM::RGB));
 
     for (uint16_t y = 0; y < h_; ++y) {
       for (uint16_t x = 0; x < w_; ++x) {
@@ -178,7 +178,7 @@ class GameOfLifeEffect : public StatefulModule<GameOfLifeEffect> {
     return n;
   }
 
-  static RGB hsvToRgb(uint8_t h, uint8_t s, uint8_t v) {
+  static projectMM::RGB hsvToRgb(uint8_t h, uint8_t s, uint8_t v) {
     if (s == 0) return {v, v, v};
     uint8_t region = h / 43u;
     uint8_t remainder = (uint8_t)((h - region * 43u) * 6u);

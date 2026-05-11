@@ -1,0 +1,265 @@
+Connected to http://192.168.8.107:80
+
+── test0 ─────────────────────────────────────────────────────
+   Verify infrastructure modules (network, system status) are present; add any that are missing.
+    ✓  NetworkModule already present
+    ✓  SystemStatusModule already present
+    ✓  WifiStaModule already present
+    ✓  WifiApModule already present
+    ✓  DeviceDiscoveryModule already present
+
+── test1 ─────────────────────────────────────────────────────
+   Build a Ripples pipeline from scratch: DriverLayer + GridLayout + EffectsLayer + RipplesEffectModule.
+    ✓  add driver1
+    ✓  add preview1 as child of driver1
+    ✓  add grid1 as child of driver1
+    ✓  set grid1 width=10
+    ✓  set grid1 height=10
+    ✓  set grid1 depth=1
+    ✓  add effects1
+    ✓  add ripples1 as child of effects1
+    ✓  driver1 present
+    ✓  grid1 present
+    ✓  effects1 present
+    ✓  ripples1 present
+    ✓  driver1 ms_per_tick > 0  [ms_per_tick=0.092]
+    ✓  effects1 ms_per_tick > 0  [ms_per_tick=1.590]
+    ✓  grid1 width=10  [got 10]
+    ✓  grid1 height=10  [got 10]
+    ✓  grid1 depth=1  [got 1]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=39247]
+
+── test2 ─────────────────────────────────────────────────────
+   Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
+    ✓  add effects2
+    ✓  add lines1 as child of effects2
+    ✓  effects2 present
+    ✓  lines1 present
+    ✓  effects2 ms_per_tick > 0  [ms_per_tick=0.068]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'axis': 'all', 'beat': 44039}]
+    ✓  ripples1 still running after lines added  [checksum=39190]
+    ✓  driver1 blending two sources, ms_per_tick > 0  [ms_per_tick=0.107]
+
+── test3 ─────────────────────────────────────────────────────
+   Change GridLayout depth then width and verify the pipeline resizes without crashing.
+    ✓  set grid1 depth=5
+    ✓  grid1 depth=5 applied  [got 5]
+    ✓  ripples1 running after depth resize  [checksum=21704]
+    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=39071 after=21704]
+    ✓  driver1 running after depth resize
+    ✓  set grid1 width=20
+    ✓  grid1 width=20 applied  [got 20]
+    ✓  ripples1 running after width resize  [checksum=35823]
+    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=21704 after=35823]
+    ✓  driver1 running after width resize
+
+── test4 ─────────────────────────────────────────────────────
+   Verify DeviceDiscoveryModule is running and has discovered at least one peer.
+    ✓  discovery1 present
+    ✓  healthReport format ok ('devices=1 port=23452')
+    ✓  at least 1 peer discovered (devices=1)  [devices=1 — expected ≥1 (both PC and ESP32 must be running)]
+
+── test5 ─────────────────────────────────────────────────────
+   Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
+    ✓  add tx_eff
+    ✓  add tx_sine
+    ✓  add tx_drv
+    ✓  wire tx_eff -> tx_drv (ok if auto-wired)
+    ✓  add artout
+    ✓  add rx_eff
+    ✓  add artin
+    ✓  add rx_drv
+    ✓  artout sent packets
+    ✓  artin loopback skipped on ESP32 (covered by two-device test)
+
+── test6 ─────────────────────────────────────────────────────
+   GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
+    ✓  GET / returns HTTP 200  [got 200]
+    ✓  response body non-empty (frontend bundle present in firmware)  [24359 bytes]
+    ✓  Content-Encoding: gzip  [got 'gzip']
+    ✓  decompressed body is HTML  [starts with: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8']
+
+── test7 ─────────────────────────────────────────────────────
+   Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0.
+    ✓  add driver7
+    ✓  add preview7 as child of driver7
+    ✓  add grid7a as child of driver7
+    ✓  set grid7a width=4
+    ✓  set grid7a height=2
+    ✓  set grid7a depth=1
+    ✓  set grid7a offsetX=0
+    ✓  add grid7b as child of driver7
+    ✓  set grid7b width=4
+    ✓  set grid7b height=2
+    ✓  set grid7b depth=1
+    ✓  set grid7b offsetX=4
+    ✓  add eff7
+    ✓  add ripples7
+    ✓  driver7 present
+    ✓  grid7a present
+    ✓  grid7b present
+    ✓  eff7 present
+    ✓  ripples7 present
+    ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 1, 'sources': 1}]
+    ✓  driver7 ms_per_tick > 0 (pipeline running)  [ms_per_tick=0.034]
+    ✓  eff7 ms_per_tick > 0  [ms_per_tick=1.564]
+    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=39770]
+
+── scenario_base_pipeline_32x32 ──────────────────────────────
+   Scenario replay: base-pipeline-32x32
+  [scenario] base-pipeline-32x32
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-grid-16: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=286  heap=198 KB free
+    ✓  resize-32: setControl grid1.width=32
+    ✓  resize-32h: setControl grid1.height=32
+    measure resize-32h  fps=495  heap=195 KB free
+
+── scenario_base_pipeline_64x64 ──────────────────────────────
+   Scenario replay: base-pipeline-64x64
+  [scenario] base-pipeline-64x64
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-grid-16: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=321  heap=198 KB free
+    ✓  resize-32: setControl grid1.width=32
+    ✓  resize-32h: setControl grid1.height=32
+    measure resize-32h  fps=436  heap=195 KB free
+    ✓  resize-64: setControl grid1.width=64
+    ✓  resize-64h: setControl grid1.height=64
+    measure resize-64h  fps=103  heap=191 KB free
+
+── scenario_base_pipeline_speed ──────────────────────────────
+   Scenario replay: base-pipeline-speed
+  [scenario] base-pipeline-speed
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-grid: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=100  heap=199 KB free
+    ✓  speed-slow: setControl ripples1.speed=10
+    measure speed-slow  fps=101  heap=199 KB free
+    ✓  speed-default: setControl ripples1.speed=50
+    measure speed-default  fps=99  heap=199 KB free
+    ✓  speed-fast: setControl ripples1.speed=90
+    measure speed-fast  fps=100  heap=199 KB free
+
+── scenario_base_pipeline ────────────────────────────────────
+   Scenario replay: base-pipeline
+  [scenario] base-pipeline
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    measure add-status  fps=23424  heap=200 KB free
+    ✓  add-driver: addModule DriverLayer/driver1
+    measure add-driver  fps=5759  heap=199 KB free
+    ✓  add-grid: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=98  heap=199 KB free
+    ✗  add-ripples: fps 98 >= min 1000  [fps=98 below threshold 1000]
+    ✓  set-speed: setControl ripples1.speed=75
+    measure set-speed  fps=101  heap=194 KB free
+
+── scenario_four_layers ──────────────────────────────────────
+   Scenario replay: four-layers
+  [scenario] four-layers
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-grid: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects1: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=104  heap=194 KB free
+    ✓  add-effects2: addModule EffectsLayer/effects2
+    ✓  add-lines: addModule LinesEffectModule/lines1
+    measure add-lines  fps=88  heap=198 KB free
+    ✓  add-effects3: addModule EffectsLayer/effects3
+    ✓  add-gameoflife: addModule GameOfLifeEffect/gol1
+    measure add-gameoflife  fps=76  heap=197 KB free
+    ✓  add-effects4: addModule EffectsLayer/effects4
+    ✓  add-noise: addModule NoiseEffect2D/noise1
+    measure add-noise  fps=70  heap=196 KB free
+
+── scenario_two_layers ───────────────────────────────────────
+   Scenario replay: two-layers
+  [scenario] two-layers
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-grid: addModule GridLayout/grid1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects1: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=110  heap=176 KB free
+    ✓  add-effects2: addModule EffectsLayer/effects2
+    ✓  add-lines: addModule LinesEffectModule/lines1
+    measure add-lines  fps=88  heap=198 KB free
+
+── scenario_xmas_tree_3d ─────────────────────────────────────
+   Scenario replay: xmas-tree-3d
+  [scenario] xmas-tree-3d
+    ✓  add-network: NetworkModule already present (skipped)
+    ✓  add-sta: WifiStaModule already present (skipped)
+    ✓  add-ap: WifiApModule already present (skipped)
+    ✓  add-status: SystemStatusModule already present (skipped)
+    ✓  add-driver: addModule DriverLayer/driver1
+    ✓  add-tree: addModule XmasTreeLayout/tree1
+    ✓  add-preview: addModule PreviewModule/preview1
+    ✓  add-effects: addModule EffectsLayer/effects1
+    ✓  add-ripples: addModule RipplesEffectModule/ripples1
+    measure add-ripples  fps=49  heap=198 KB free
+
+──────────────────────────────────────────────────────────────
+  Summary
+──────────────────────────────────────────────────────────────
+  PASS  test0                     ●●●●●  5/5
+  PASS  test1                     ●●●●●●●●●●●●●●●●●●  18/18
+  PASS  test2                     ●●●●●●●●  8/8
+  PASS  test3                     ●●●●●●●●●●  10/10
+  PASS  test4                     ●●●  3/3
+  PASS  test5                     ●●●●●●●●●●  10/10
+  PASS  test6                     ●●●●  4/4
+  PASS  test7                     ●●●●●●●●●●●●●●●●●●●●●●●  23/23
+  PASS  scenario_base_pipeline_32x32  ●●●●●●●●●●●  11/11
+  PASS  scenario_base_pipeline_64x64  ●●●●●●●●●●●●●  13/13
+  PASS  scenario_base_pipeline_speed  ●●●●●●●●●●●●  12/12
+  FAIL  scenario_base_pipeline    ●●●●●●●●●●○  10/11
+  PASS  scenario_four_layers      ●●●●●●●●●●●●●●●  15/15
+  PASS  scenario_two_layers       ●●●●●●●●●●●  11/11
+  PASS  scenario_xmas_tree_3d     ●●●●●●●●●  9/9
+──────────────────────────────────────────────────────────────
+
+  ip:       192.168.8.107
+  mac:      80:B5:4E:C6:3C:24
+  version:  1.7.0
+  built:    2026-05-08 08:36:16
+  platform: arduino-esp32 3.3.7 (esp32s3_n16r8)
+  chip:     ESP32-S3 Rev 2
+  Results saved to deploy/live/live-results-esp32s3_n16r8-MM-3C24.json
+  wrote /Users/ewoud/Developer/GitHub/ewowi/projectMM/docs/status/live-esp32s3_n16r8.md

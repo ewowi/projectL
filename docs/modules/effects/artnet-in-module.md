@@ -62,7 +62,7 @@ Unit tests in `tests/test_artnet.cpp`:
 | healthReport format | `format` | healthReport contains `universe_start=` and `packets_rx=` |
 | ArtNetOut loopback to ArtNetIn | `integration` | Receives packets sent by ArtNetOutModule on 127.0.0.1 |
 
-Live tests (`deploy/live_suite.py`, `deploy/livetest.py`):
+Live tests (`deploy/live.py`, `deploy/live_pc.py / live_esp32.py`):
 
 | Test | Level | What is verified |
 |------|-------|-----------------|

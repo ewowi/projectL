@@ -1,4 +1,4 @@
-# Release 7 — OTA, Ethernet, and Runtime Hardening (v1.7.0)
+# Release 7: OTA, Ethernet, and Runtime Hardening (v1.7.0)
 
 > **Theme:** Release 7 completes the field deployment story: over-the-air firmware updates with a CI release pipeline, Windows support, and a full Ethernet + WiFi management stack with automatic reconnect. Runtime hardening spans heap/OOM safety, static RAM tuning, and WebSocket log streaming. It closes out with PAL simplification (IDF_VER removal) and deploy pipeline correctness fixes.
 
@@ -60,7 +60,7 @@
 
 ---
 
-## Sprint 1 — FirmwareUpdateModule {#sprint-1}
+## Sprint 1: FirmwareUpdateModule {#sprint-1}
 
 > **Scope:** Full over-the-air firmware update: PAL plumbing, a `POST /api/firmware` endpoint, and a `FirmwareUpdateModule` that supports both a local file upload and one-click flashing from GitHub releases. The GitHub releases path fetches the public releases API in the browser, matches assets to the current device environment, and streams the binary to the device — no internet access required on the ESP32 itself.
 
@@ -167,7 +167,7 @@
 
 ---
 
-## Sprint 2 — CI Release Pipeline {#sprint-2}
+## Sprint 2: CI Release Pipeline {#sprint-2}
 
 > **Scope:** Attach firmware binaries as GitHub release assets on every tagged release, and add a nightly pre-release that rebuilds automatically each night. These assets are what `FirmwareUpdateModule`'s GitHub tab fetches.
 
@@ -249,7 +249,7 @@
 
 ---
 
-## Sprint 3 — Windows Build {#sprint-3}
+## Sprint 3: Windows Build {#sprint-3}
 
 > **Scope:** projectMM builds and runs as a native Windows binary (CMake + Clang/Ninja via llvm-mingw). CI job produces a `.zip` release artifact, and both `release.yml` and `nightly.yml` gain a `build-pc-windows` job. macOS build is unaffected.
 
@@ -347,7 +347,7 @@
 
 ---
 
-## Sprint 5 — Scenario Baseline and `extends` {#sprint-5}
+## Sprint 5: Scenario Baseline and `extends` {#sprint-5}
 
 > **Scope:** Populate `deploy/test/scenario-baseline.json` from a real ESP32 run; add `"extends"` inheritance to scenario files; wire `--compare-baseline` into `deploy/all.py`.
 
@@ -413,7 +413,7 @@
 
 ---
 
-## Sprint 6 — Static RAM Hardening for Classic ESP32 {#sprint-6}
+## Sprint 6: Static RAM Hardening for Classic ESP32 {#sprint-6}
 
 > **Scope:** Reduce the permanent `.bss` footprint on esp32dev (no PSRAM) to give module setup more headroom. The log ring buffer and WiFi buffer allocation are the two largest tunable levers.
 
@@ -478,7 +478,7 @@
 
 ---
 
-## Sprint 7 — `GET /api/log` Frontend Panel {#sprint-7}
+## Sprint 7: `GET /api/log` Frontend Panel {#sprint-7}
 
 > **Scope:** Surface the existing ring buffer (R6S2) in the frontend as a live log panel, removing the need for a serial monitor during field debugging.
 
@@ -540,7 +540,7 @@
 
 ---
 
-## Sprint 8 — Heap Safety, HTTP OOM Hardening, Live-Test Correctness, and `isPermanent()` Removal {#sprint-8}
+## Sprint 8: Heap Safety, HTTP OOM Hardening, Live-Test Correctness, and `isPermanent()` Removal {#sprint-8}
 
 > **Scope:** Four interrelated changes that close the remaining stability gaps on classic ESP32 and clean up dead runtime scaffolding: a per-module opt-in heap check before committing control changes, OOM recovery in the HTTP layer, a set of live-test correctness fixes that had been producing spurious duplicate modules, and full removal of the `isPermanent()` mechanism that turned out to be dead code.
 
@@ -729,7 +729,7 @@ Added `docs/modules/system/firmware-update-module.md` covering: what the module 
 
 ---
 
-## Sprint 9 — `select` Control Type {#sprint-9}
+## Sprint 9: `select` Control Type {#sprint-9}
 
 > **Scope:** Add `CtrlType::Select` to the control system: a `uint8_t`-backed dropdown registered via `addControl(..., "select")` followed by `addControlValue("label")` calls, or via a single `addControl()` call that takes a pre-declared static options array. Option strings are C string literals and live in flash (`.rodata`), not DRAM; only the pointer array costs heap, and with the static-array form even that is zero. The backing field stores a `uint8_t` index (1 byte), not the selected string. The schema emits an `"options"` array; the frontend renders a native `<select>` element. No changes to existing control types.
 
@@ -1043,9 +1043,9 @@ See [test results](../status/test-results.md) for full pass/fail breakdown.
 
 ---
 
-## Sprint 10 — Boot Module Creation Redesign and Dynamic WiFi Management {#sprint-10}
+## Sprint 10: Boot Module Creation Redesign and Dynamic Network Management {#sprint-10}
 
-> **Scope:** Replace the ad-hoc `ensureNetworkModules` / `ensureInfraModules` / `instantiateDefaultPipeline_` boot logic with a single coherent rule: on first boot (no non-network top-level modules), create the full default set; otherwise leave the pipeline alone. Add `EthernetModule` to the initial network group. Add dynamic WiFi management to `NetworkModule` so the AP is automatically disabled when STA or Ethernet is connected, and re-enabled when connectivity is lost. Investigate and fix the root causes of apparent duplicate modules (type name bug in `AppSetup.h`, scenario script behavior, ambiguous 409 error response).
+> **Scope:** Replace the ad-hoc `ensureNetworkModules` / `ensureInfraModules` / `instantiateDefaultPipeline_` boot logic with a single coherent rule: on first boot (no non-network top-level modules), create the full default set; otherwise leave the pipeline alone. Add `EthernetModule` to the initial network group. Add dynamic network management to `NetworkModule` so the AP is automatically disabled when STA or Ethernet is connected, and re-enabled when connectivity is lost. Investigate and fix the root causes of apparent duplicate modules (type name bug in `AppSetup.h`, scenario script behavior, ambiguous 409 error response).
 
 **Identified from:** Sprint 9 retrospective seeds; user request after Sprint 10 scope discussion.
 
@@ -1055,7 +1055,7 @@ See [test results](../status/test-results.md) for full pass/fail breakdown.
 |------|-------------|-----|
 | A: EthernetModule in boot | Add `eth1` (child of network1) to first-boot network group in `ensureNetworkModules` | XS |
 | B: `ensureDefaultModules` | Replace `ensureDefaultPipeline`+`ensureInfraModules`; "no non-network top-level modules" rule; update PC `instantiateDefaultPipeline_` | M |
-| C: Dynamic WiFi management | `NetworkModule` 10 s ticker + 60 s grace-period debounce; `onUpdate("enabled")` on WifiAp/WifiSta; `setInput` wiring | L |
+| C: Dynamic network management | `NetworkModule` 10 s ticker + 60 s grace-period debounce; `onUpdate("enabled")` on WifiAp/WifiSta; `setInput` wiring | L |
 | D: ui.md boot section | Document boot module creation, dynamic WiFi, delete-to-prevent-recreation | S |
 | E: Duplicate investigation + 409 | AppSetup type name bug fixed via B; 409 `reason` field in `AppRoutes` | S |
 | **Total** | | **L** |
@@ -1076,7 +1076,7 @@ On **PC** (`main.cpp`):
 - `ensureDefaultPipeline` patchwork adds EffectsLayer / PreviewModule even when the user deliberately built a custom pipeline without them.
 - SystemStatus and FirmwareUpdateModule are added unconditionally, even on partially customised setups.
 - EthernetModule is never auto-created.
-- No dynamic WiFi management: AP runs permanently even when STA is connected.
+- No dynamic network management: AP runs permanently even when STA is connected.
 
 ---
 
@@ -1133,7 +1133,7 @@ Remove the `!hasDriver && !hasEffects` auto-pipeline check. On embedded, `ensure
 
 ---
 
-### Part C: Dynamic WiFi management in `NetworkModule` {#s10-partc}
+### Part C: Dynamic network management in `NetworkModule` {#s10-partc}
 
 `NetworkModule::loop()` currently does nothing. Add a 10-second periodic check that manages the AP based on current connectivity:
 
@@ -1307,7 +1307,7 @@ See [test results](../status/test-results.md) for full pass/fail breakdown.
 
 ---
 
-## Sprint 11 — Ethernet Implementation {#sprint-11}
+## Sprint 11: Ethernet Implementation {#sprint-11}
 
 > **Scope:** Implement `EthernetModule` for real on ESP32 classic (LAN8720 RMII) and ESP32-S3 (W5500 SPI). Add Ethernet PAL functions to `Pal.h` covering both the Arduino `ETH.h` path and the bare `IDF_VER` path so a future Arduino-free build compiles cleanly. Add DHCP client and static IP modes; static IP mode serves as the direct-connect ("AP analog") path. Document what ESP32-P4 Ethernet will require when hardware arrives.
 
@@ -1531,7 +1531,7 @@ Running a DHCP server on the Ethernet netif requires `esp_netif_dhcps_start()` a
 
 Flash footprint increased by ~67 KB on both boards versus Sprint 10 (SPI and Ethernet library sources now compiled in for W5500 path; LAN8720 path increased by similar amount as ETH.cpp was always compiled).
 
-See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](../status/live-results-pc-macos.md).
+See [test-results.md](../status/test-results.md) and [live-pc-macos.md](../status/live-pc-macos.md).
 
 ---
 
@@ -1558,7 +1558,7 @@ See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](
 
 ---
 
-## Sprint 12 — WiFi Reconnect and PAL Documentation {#sprint-12}
+## Sprint 12: WiFi Reconnect and PAL Documentation {#sprint-12}
 
 > **Scope:** Automatic WiFi STA reconnect after signal loss or router reboot; re-enable STA when Ethernet drops; align all recovery timers at 30 s. Document the Arduino/IDF mixing strategy in `pal.md` following a design discussion about the three-way platform switch.
 
@@ -1631,7 +1631,7 @@ A new "Arduino, IDF, and mixing both" section added to `docs/developer-guide/pal
 | esp32s3\_n16r8 build | 1427 KB flash (34.8%), 62 KB RAM (19.5%) — unchanged from Sprint 11 |
 | esp32dev live test | skipped (device unreachable — stale IP, not a sprint regression) |
 
-See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](../status/live-results-pc-macos.md).
+See [test-results.md](../status/test-results.md) and [live-pc-macos.md](../status/live-pc-macos.md).
 
 ---
 
@@ -1657,7 +1657,7 @@ See [test-results.md](../status/test-results.md) and [live-results-pc-macos.md](
 
 ---
 
-## Sprint 13 — PAL Cleanup and Deploy Pipeline Fixes {#sprint-13}
+## Sprint 13: PAL Cleanup and Deploy Pipeline Fixes {#sprint-13}
 
 > **Scope:** Remove all `IDF_VER` branches from `Pal.h`; consolidate the status docs (remove `deploy-summary.md`); fix `summarise.py` overwriting per-env live results files; fix `livetest.py` overwriting logs when a device is unreachable.
 

@@ -1,12 +1,17 @@
 [MemBoot] RAM: 12288KB total  12203KB free at start
-[MemBoot]   EffectsLayer             setup -6.0KB = 16284.0KB (frag=0%, largest=16284.0KB)
-[MemBoot]   PreviewModule            setup +0.0KB = 16283.8KB (frag=0%, largest=16283.8KB)
-[MemBoot]   Network                  setup -0.2KB = 16287.5KB (frag=0%, largest=16287.5KB)
-[MemBoot]     DeviceDiscovery          setup -0.6KB = 16286.8KB (frag=0%, largest=16286.8KB)
-[MemBoot]   SystemStatus             setup -1.5KB = 16285.3KB (frag=0%, largest=16285.3KB)
-[MemBoot] ws.begin                         +0.0KB = 16274.9KB (frag=0%, largest=16274.9KB)
-[MemBoot] server.begin                     -0.1KB = 16274.8KB (frag=0%, largest=16274.8KB)
+[MemBoot]   SystemStatus             setup -1.8KB = 16259.9KB (frag=0%, largest=16259.9KB)
+[MemBoot]   DeviceDiscovery          setup -0.8KB = 16263.4KB (frag=0%, largest=16263.4KB)
+[MemBoot]   Network                  setup -0.2KB = 16267.2KB (frag=0%, largest=16267.2KB)
+[MemBoot]     WifiSta                  setup -0.2KB = 16267.0KB (frag=0%, largest=16267.0KB)
+[MemBoot]     WifiAp                   setup -0.2KB = 16270.5KB (frag=0%, largest=16270.5KB)
+[MemBoot]   DriverLayer              setup -3.0KB = 16271.6KB (frag=0%, largest=16271.6KB)
+[MemBoot]     XmasTreeLayout           setup -0.5KB = 16270.9KB (frag=0%, largest=16270.9KB)
+[MemBoot]     PreviewModule            setup +0.0KB = 16275.1KB (frag=0%, largest=16275.1KB)
+[MemBoot]   EffectsLayer             setup -24.5KB = 16251.0KB (frag=0%, largest=16251.0KB)
+[MemBoot]     RipplesEffect            setup -0.2KB = 16250.8KB (frag=0%, largest=16250.8KB)
+[MemBoot] ws.begin                         +0.0KB = 16248.6KB (frag=0%, largest=16248.6KB)
+[MemBoot] server.begin                     -0.1KB = 16248.5KB (frag=0%, largest=16248.5KB)
 [MemBoot] --------------------------------------------------
-[MemBoot] consumed: -4062.5KB  free now: 16265.5KB
+[MemBoot] consumed: -4035.9KB  free now: 16239.2KB
 [MemBoot] PSRAM: not present
-[MemLive] periodic = 16264.1KB (frag=0%, largest=16264.1KB)
+[MemLive] periodic = 24417.3KB (frag=0%, largest=24417.3KB)

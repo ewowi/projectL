@@ -74,4 +74,4 @@ Props are injected by the ModuleManager from the `"props"` field in `state/modul
 
 → [Coord3D and Pixel Addressing](../../status/test-results.md#coord3d-and-pixel-addressing) — pixel layout matches EffectsLayer coordinate convention.
 
-Live pipeline: [test1](../../status/live-results.md) — EffectsLayer + DriverLayer pipeline on real hardware.
+Live pipeline: [test1](../../status/index.md) — EffectsLayer + DriverLayer pipeline on real hardware.

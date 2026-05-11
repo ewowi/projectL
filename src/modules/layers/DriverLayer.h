@@ -44,6 +44,10 @@ class DriverLayer : public StatefulModule<DriverLayer> {
 
   const char* name() const override { return "DriverLayer"; }
   const char* category() const override { return "layer"; }
+  const AutoWireSpec* autoWireKeys() const override {
+    static const AutoWireSpec spec[] = {{"source", "EffectsLayer", true, nullptr}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
   const char* allowedChildCategories() const override { return "layout driver"; }
 
   void addSource(EffectsLayer* src) {
@@ -116,7 +120,7 @@ class DriverLayer : public StatefulModule<DriverLayer> {
 
     // Proactive heap guard: check if EffectsLayer (double-buffer) could afford the new size.
     // Catches the problem at the layout level before propagating to sources.
-    if (!pal::check_alloc((uint32_t)w * h * d * sizeof(RGB) * 2)) {
+    if (!pal::check_alloc((uint32_t)w * h * d * sizeof(projectMM::RGB) * 2)) {
       // Mark the most recently added layout child as the problem; all others stay green.
       for (int8_t i = (int8_t)childCount_ - 1; i >= 0; --i) {
         if (strcmp(children_[i]->category(), "layout") == 0) {
@@ -202,13 +206,13 @@ class DriverLayer : public StatefulModule<DriverLayer> {
   const PhysMap* physicalMap() const override { return physMap_.empty() ? nullptr : &physMap_; }
 
   void healthReport(char* buf, size_t len) const override {
-    const uint32_t physKb = physMap_.empty() ? (uint32_t)width_ * height_ * depth_ * sizeof(RGB) / 1024 : physMap_.physCount() * sizeof(RGB) / 1024;
+    const uint32_t physKb = physMap_.empty() ? (uint32_t)width_ * height_ * depth_ * sizeof(projectMM::RGB) / 1024 : physMap_.physCount() * sizeof(projectMM::RGB) / 1024;
     snprintf(buf, len, "phys_kb=%u psram=%d sources=%u %ux%ux%u", physKb, (int)(pal::total_psram_kb() > 0), sourceCount_, width_, height_, depth_);
   }
 
   size_t heapSize() const override {
     const uint32_t physN = physMap_.empty() ? (uint32_t)width_ * height_ * depth_ : physMap_.physCount();
-    return physN * sizeof(RGB);
+    return physN * sizeof(projectMM::RGB);
   }
   size_t psramSize() const override { return pal::total_psram_kb() > 0 ? heapSize() : 0; }
 
@@ -292,13 +296,13 @@ class DriverLayer : public StatefulModule<DriverLayer> {
     const uint32_t phys_npix = physMap_.empty() ? virt_npix : physMap_.physCount();
 
     // Guard: refuse if the allocation would exhaust the internal heap reserve.
-    if (!pal::check_alloc(phys_npix * sizeof(RGB))) {
+    if (!pal::check_alloc(phys_npix * sizeof(projectMM::RGB))) {
       LOG_SETUP("[DriverLayer] refused: %u pixels would exhaust heap, keeping previous\n", phys_npix);
       disableSelf();
       return;
     }
     // Allocate before freeing: on OOM the existing buffer stays valid.
-    RGB* n = (RGB*)pal::psram_malloc(phys_npix * sizeof(RGB));
+    projectMM::RGB* n = (projectMM::RGB*)pal::psram_malloc(phys_npix * sizeof(projectMM::RGB));
     if (!n) {
       LOG_SETUP("[DriverLayer] OOM: alloc %u pixels failed, keeping previous\n", phys_npix);
       disableSelf();

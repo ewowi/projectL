@@ -61,37 +61,39 @@ TEST_CASE("logLevelFromString rejects unknown names and nullptr") {
 
 // ---- heapSize() on layer modules --------------------------------------------
 
-TEST_CASE("EffectsLayer heapSize equals 2 * width * height * sizeof(RGB)") {
+TEST_CASE("EffectsLayer heapSize equals 2 * width * height * sizeof(projectMM::RGB)") {
   EffectsLayer pl(8, 4);
   pl.setup();
-  CHECK(pl.heapSize() == 2u * 8u * 4u * sizeof(RGB));
+  CHECK(pl.heapSize() == 2u * 8u * 4u * sizeof(projectMM::RGB));
   pl.teardown();
 }
 
-TEST_CASE("DriverLayer heapSize equals width * height * sizeof(RGB) (single physical buffer)") {
+TEST_CASE("DriverLayer heapSize equals width * height * sizeof(projectMM::RGB) (single physical buffer)") {
   EffectsLayer pl(8, 4);
   DriverLayer cl(8, 4);
   cl.addSource(&pl);
   pl.setup();
   cl.setup();
-  CHECK(cl.heapSize() == 8u * 4u * sizeof(RGB));
+  CHECK(cl.heapSize() == 8u * 4u * sizeof(projectMM::RGB));
   cl.teardown();
   pl.teardown();
 }
 
 TEST_CASE("EffectsLayer heapSize is non-zero for default-constructed (10x10x10) instance") {
   EffectsLayer pl;  // width=10, height=10, depth=10 by default
-  CHECK(pl.heapSize() == 2u * 10 * 10 * 10 * sizeof(RGB));
+  CHECK(pl.heapSize() == 2u * 10 * 10 * 10 * sizeof(projectMM::RGB));
 }
 
 // ---- healthReport() caller-provided buffer ----------------------------------
 
-TEST_CASE("healthReport default writes empty string into buffer") {
-  char buf[64];
-  buf[0] = 'X';           // pre-fill to detect no-write
-  EffectsLayer pl(4, 4);  // EffectsLayer has no healthReport override
+TEST_CASE("EffectsLayer healthReport contains geometry and counters") {
+  char buf[64] = {};
+  EffectsLayer pl(4, 4);
   pl.healthReport(buf, sizeof(buf));
-  CHECK(buf[0] == '\0');
+  // Format: "WxHxD gen=N allocs=N"
+  CHECK(std::string(buf).find("4x4x") != std::string::npos);
+  CHECK(std::string(buf).find("gen=") != std::string::npos);
+  CHECK(std::string(buf).find("allocs=") != std::string::npos);
 }
 
 TEST_CASE("healthReport respects buffer length limit") {

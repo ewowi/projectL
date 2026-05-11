@@ -1,30 +1,29 @@
-# Status — 2026-05-01 12:47
+# Overview — 2026-05-11 10:28
 
 ## Deploy summary
 
 | Device | Type | Build | Flash | Run | Live | Last tested |
 |--------|------|-------|-------|-----|------|-------------|
-| PC (windows) | pc | — | — | — | ✅ | 2026-04-28 23:05 |
-| PC (macos) | pc | ✅ | — | ✅ | ✅ | 2026-05-01 12:46 |
-| MM-70BC | esp32 | ✅ | ✅ | ✅ | ✅ | 2026-05-01 11:09 |
-| MM-ESP32 | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-01 10:57 |
+| PC (windows) | pc | — | — | — | — | 2026-05-07 22:01 |
+| PC (macos) | pc | ✅ | — | ✅ | ✅ | 2026-05-11 10:27 |
+| MM-70BC | esp32 | ✅ | ✅ | ✅ | ❌ | 2026-05-10 23:15 |
+| MM-C1BC | esp32 | ✅ | ✅ | ❌ | ❌ | 2026-05-10 23:35 |
 
 ## Test results
 
 | Device | Type | Unit Tests | Live Tests | Mem Free (KB) | FPS |
 |--------|------|-----------|-----------|---------------|-----|
-| PC (windows) | pc | ✅ 392/392 | [✅ 13/13](live-results-pc-windows.md) | — | 16,424 |
-| PC (macos) | pc | ✅ 392/392 | [✅ 15/15](live-results-pc-macos.md) | 53058 | 116,618 |
-| MM-ESP32 | esp32 | ✅ 392/392 | [✅ 13/13](live-results-esp32dev.md) | 109 | 980 |
-| MM-70BC | esp32 | ✅ 392/392 | [✅ 15/15](live-results-esp32s3_n16r8.md) | 185 | 68 |
+| PC (macos) | pc | ✅ 406/406 | [✅ 16/16](live-pc-macos.md) | 28452 | 141,044 |
+| MM-C1BC | esp32 | ✅ 406/406 | [❌ 12/15](live-esp32dev.md) | 68 | 254 |
+| MM-3C24 | esp32 | ✅ 406/406 | [❌ 14/15](live-esp32s3_n16r8.md) | 198 | 49 |
+| PC (windows) | pc | ✅ 406/406 | — | — | — |
 
 > \* stale — result from last-good run
 
 ## Detail pages
 
 - [test-results.md](test-results.md) — full unit test breakdown by test file and complexity level
-- [live-results.md](live-results.md) — live test index: links to per-platform results
-- [live-results-esp32dev.md](live-results-esp32dev.md) — live test run against MM-ESP32
-- [live-results-esp32s3_n16r8.md](live-results-esp32s3_n16r8.md) — live test run against MM-70BC
-- [live-results-pc-macos.md](live-results-pc-macos.md) — live test run against PC (macos)
-- [live-results-pc-windows.md](live-results-pc-windows.md) — live test run against PC (windows)
+- [live-esp32dev.md](live-esp32dev.md) — live test run against MM-C1BC
+- [live-esp32s3_n16r8.md](live-esp32s3_n16r8.md) — live test run against MM-3C24
+- [live-pc-macos.md](live-pc-macos.md) — live test run against PC (macos)
+- [live-pc-windows.md](live-pc-windows.md) — live test run against pc-windows

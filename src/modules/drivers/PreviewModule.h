@@ -34,6 +34,11 @@ class PreviewModule : public StatefulModule<PreviewModule> {
     if (strcmp(key, "source") == 0) source_ = static_cast<StatefulModuleBase*>(m);
   }
 
+  const AutoWireSpec* autoWireKeys() const override {
+    static const AutoWireSpec spec[] = {{"source", "ProducerModule", false, nullptr}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
+
   const char* name() const override { return "PreviewModule"; }
   const char* category() const override { return "driver"; }
   const char* tags() const override { return "☸️💡"; }

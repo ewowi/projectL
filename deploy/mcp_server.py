@@ -55,9 +55,12 @@ def run_all_pc() -> str:
     """Run the full PC pipeline: CMake build + unit tests + PC live tests + status docs.
 
     No hardware required. Completes in under 90 s on a warm build.
+    Runs buildToRun_pc.py then live_pc.py.
     Returns the combined stdout/stderr of the pipeline run.
     """
-    return _run(["uv", "run", "deploy/all_pc.py"])
+    out = _run(["uv", "run", "deploy/buildToRun_pc.py"])
+    out += "\n" + _run(["uv", "run", "deploy/live_pc.py"])
+    return out
 
 
 @mcp.tool()
@@ -74,19 +77,23 @@ def run_build(target: str) -> str:
 def run_all_devices(flashfs: bool = False, group: str = "", workers: int = 4) -> str:
     """Run the full hardware pipeline: build + flash + live tests + status docs.
 
-    Requires ESP32 devices connected via USB. Equivalent to running all_devices.py.
+    Requires ESP32 devices connected via USB.
+    Runs buildToRun_esp32.py (build + flash + verify) then live_esp32.py (live tests).
 
     Args:
         flashfs: Also flash the LittleFS filesystem image after firmware (default False).
         group: Limit to devices in this group (e.g. 'default'). Empty = all test:true.
         workers: Parallel flash/test workers (default 4).
     """
-    cmd = ["uv", "run", "deploy/all_devices.py", "--workers", str(workers)]
+    build_cmd = ["uv", "run", "deploy/buildToRun_esp32.py", "--workers", str(workers)]
     if flashfs:
-        cmd += ["--flashfs"]
+        build_cmd += ["--flashfs"]
     if group:
-        cmd += ["--group", group]
-    return _run(cmd)
+        build_cmd += ["--group", group]
+    live_cmd = ["uv", "run", "deploy/live_esp32.py", "--workers", str(workers)]
+    if group:
+        live_cmd += ["--group", group]
+    return _run(build_cmd) + "\n" + _run(live_cmd)
 
 
 @mcp.tool()
@@ -109,22 +116,23 @@ def run_flash(group: str = "", env: str = "", workers: int = 4) -> str:
 
 
 @mcp.tool()
-def run_livetest(device_type: str = "", group: str = "", workers: int = 4) -> str:
+def run_livetest(device_type: str = "pc", group: str = "", workers: int = 4) -> str:
     """Run live REST tests against devices.
 
     PC: starts the server automatically, runs tests, then stops the server.
     ESP32: devices must already be running (flash first with run_flash).
 
     Args:
-        device_type: 'pc', 'esp32', or empty string for all test:true devices.
+        device_type: 'pc' (default) or 'esp32'.
         group: Limit to devices in this group (e.g. 'default'). Empty = all test:true.
         workers: Parallel ESP32 test workers (default 4).
     """
-    cmd = ["uv", "run", "deploy/livetest.py", "--workers", str(workers)]
-    if device_type:
-        cmd += ["-type", device_type]
-    if group:
-        cmd += ["-group", group]
+    if device_type == "esp32":
+        cmd = ["uv", "run", "deploy/live_esp32.py", "--workers", str(workers)]
+        if group:
+            cmd += ["--group", group]
+    else:
+        cmd = ["uv", "run", "deploy/live_pc.py"]
     return _run(cmd)
 
 
@@ -132,7 +140,7 @@ def run_livetest(device_type: str = "", group: str = "", workers: int = 4) -> st
 def run_summarise() -> str:
     """Regenerate docs/status/*.md from the latest log and result files.
 
-    Reads deploy/live/live-results-all.json and deploy/test/test-results.json.
+    Reads deploy/live/live-results-*.json and docs/status/test-results.md.
     Returns the contents of docs/status/index.md after generation.
     """
     _run(["uv", "run", "deploy/summarise.py"])
@@ -163,6 +171,65 @@ def list_devices() -> str:
     if not dl.exists():
         return "deploy/devicelist.json not found."
     return json.dumps(json.loads(dl.read_text()), indent=2)
+
+
+@mcp.tool()
+def run_script(script: str, args: list[str] = []) -> str:
+    """Run any deploy or CI script with the given arguments.
+
+    Equivalent to clicking a card in the Deploy UI. Use this to run individual
+    scripts that are not covered by the higher-level orchestrator tools, or to
+    run with specific arguments before analysing the output.
+
+    Args:
+        script: Path relative to project root, or a bare tool name.
+                Examples: 'deploy/build.py', 'deploy/codeanalysis.py',
+                          'pre-commit', 'scripts/esp32_footprint.py'
+        args:   Argument list passed after 'uv run <script>'.
+                Examples: ['-target', 'pc'], ['run', '--all-files'],
+                          ['--log', 'deploy/build/esp32/esp32dev/build.log']
+
+    Returns combined stdout+stderr of the run.
+    """
+    return _run(["uv", "run", script] + args)
+
+
+@mcp.tool()
+def read_log(pattern: str) -> str:
+    """Read a deploy log file, returning its contents for analysis.
+
+    Accepts an exact path or a glob pattern relative to the project root.
+    When a pattern matches multiple files the most recently modified file is returned.
+    Output is capped at 50 000 characters (tail) to stay within context limits.
+
+    Common patterns:
+      deploy/build/pc/macos/build.log
+      deploy/build/esp32/esp32dev/build.log
+      deploy/build/esp32/esp32s3_n16r8/build.log
+      deploy/test/run-tests.log
+      deploy/flash/flash-*.log
+      deploy/flash/flashfs-*.log
+      deploy/run/run-*.log
+      deploy/live/live-pc-*.log
+      deploy/live/live-esp32*.log
+      docs/status/codeanalysis.md
+
+    Args:
+        pattern: Path or glob pattern relative to project root.
+    """
+    matches = sorted(
+        PROJECT_ROOT.glob(pattern),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    if not matches:
+        return f"No file found matching: {pattern}"
+    path = matches[0]
+    content = path.read_text(errors="replace")
+    cap = 50_000
+    if len(content) > cap:
+        content = f"[truncated — showing last {cap} chars]\n" + content[-cap:]
+    return f"# {path.relative_to(PROJECT_ROOT)}\n\n{content}"
 
 
 if __name__ == "__main__":

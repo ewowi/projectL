@@ -35,6 +35,7 @@ static void effectsTask(void*) {
 static void driverTask(void*) {
   uint32_t lastWsMs = 0;
   uint32_t lastPixMs = 0;
+  uint32_t lastSchemaMs = 0;
 
   for (;;) {
     pal::sem_take(s_frameSem, 100);
@@ -48,16 +49,39 @@ static void driverTask(void*) {
 
     uint32_t now = pal::millis();
     if (s_ws->hasClients()) {
-      if (now - lastWsMs >= 200) {
+      bool schemaDirty = s_mm->hasSchemaDirty();
+      if (schemaDirty) {
+        // Schema changed: push full module list so the frontend re-renders.
+        // Rate-limited to 50 ms to avoid flooding; correctness relies on
+        // WsServer's double-buffered schema buffers (A/B alternating), which
+        // guarantee each push writes to a buffer not held by any in-flight
+        // AsyncWebSocketMessage reference — no timing assumption needed.
+        // heap_caps_malloc is NOT used here — it can return IRAM addresses when
+        // the WiFi STA connect sequence has corrupted the lwIP heap free list.
+        if (now - lastSchemaMs >= 50 && pal::free_heap_kb() > 16.0f) {
+          JsonDocument doc;
+          JsonObject root = doc.to<JsonObject>();
+          root["t"] = "schema";
+          s_mm->getModulesJson(root["modules"].to<JsonArray>());
+          size_t n = measureJson(doc);
+          if (n < s_ws->schemaBufSize()) {
+            serializeJson(doc, s_ws->schemaBufData(), s_ws->schemaBufSize());
+            s_ws->broadcastSchemaBuf(n);
+            s_mm->clearSchemaDirty();
+            lastSchemaMs = now;
+          }
+        }
         lastWsMs = now;
-        // Serialize into a static buffer so the output never touches the heap.
-        // JsonDocument still allocates its pool once; guard ensures that fits.
+      } else if (now - lastWsMs >= 200) {
+        lastWsMs = now;
         if (pal::free_heap_kb() > 16.0f) {
-          static char stateBuf[12288];
           JsonDocument doc;
           s_mm->getStateJson(doc.to<JsonArray>());
-          size_t n = serializeJson(doc, stateBuf, sizeof(stateBuf));
-          s_ws->broadcastText(stateBuf, n);
+          size_t n = measureJson(doc);
+          if (n < s_ws->textBufSize()) {
+            serializeJson(doc, s_ws->textBufData(), s_ws->textBufSize());
+            s_ws->broadcastTextBuf(n);
+          }
         }
       }
       if (now - lastPixMs >= 100) {
@@ -90,6 +114,7 @@ void pal::embeddedSetup(ModuleManager& mm, Scheduler& scheduler, HttpServer& ser
   printf("LittleFS: %s\n", fsOk ? "mounted" : "mount+format failed");
 
   mm.setup();
+  pal::net_early_init();  // ensure TCP/IP stack ready before module setup() calls open sockets
   scheduler.setup();
   printf("Scheduler setup complete\n");
 

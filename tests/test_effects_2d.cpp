@@ -141,7 +141,7 @@ TEST_CASE("NoiseEffect2D - output varies with position (scale>0 produces spatial
   REQUIRE(ch != nullptr);
 
   // Check that not all pixels are the same colour.
-  const RGB* px = ch->pixels;
+  const projectMM::RGB* px = ch->pixels;
   bool varied = false;
   for (int i = 1; i < 64; ++i) {
     if (px[i].r != px[0].r || px[i].g != px[0].g || px[i].b != px[0].b) {
@@ -190,7 +190,7 @@ TEST_CASE("DistortionWaves2DEffect - spatial variation across pixels") {
   Channel* ch = layer.readyChannel();
   REQUIRE(ch != nullptr);
 
-  const RGB* px = ch->pixels;
+  const projectMM::RGB* px = ch->pixels;
   bool varied = false;
   for (int i = 1; i < 64; ++i) {
     if (px[i].r != px[0].r || px[i].g != px[0].g || px[i].b != px[0].b) {

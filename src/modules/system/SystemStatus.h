@@ -40,6 +40,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
     float heapMax = totalHeapKb_;
     float fsMax = totalFsKb_;
 
+    addControl(localTime_, "local_time", "display");
     addControl(uptimeSec_, "uptime_s", "time", 0.0f, 2000000.0f);
     addControl(fps_, "fps", "display", 0.0f, 2000000.0f);
 
@@ -104,6 +105,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
       lastTick_ = tickCount_;
     }
     lastSampleUs_ = nowUs;
+    pal::local_time_str(localTime_, sizeof(localTime_));
     uptimeSec_ = (float)((nowUs - startUs_) / 1000000LL);
 
     heapFreeKb_ = pal::free_heap_kb();
@@ -185,6 +187,7 @@ class SystemStatusModule : public StatefulModule<SystemStatusModule> {
   float fsUsedKb_ = 0.0f;
   float fsFreeKb_ = 0.0f;
 
+  char localTime_[12] = "--:--:--";
   char chipModel_[32] = {};
   char macAddress_[18] = {};
 
