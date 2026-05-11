@@ -33,6 +33,16 @@ struct ControlDescriptor {
   bool system = false;   // true: control survives clearControls() (e.g. enabled)
 };
 
+// AutoWireSpec — one rule in a module's automatic input-wiring declaration.
+// Returned by autoWireKeys() so ModuleManager can wire inputs without
+// type-specific strcmp chains. nullptr inputKey marks end of list.
+struct AutoWireSpec {
+  const char* inputKey;    // my input key; nullptr marks end of list
+  const char* searchType;  // type name to search for in owned modules
+  bool allMatches;         // true = wire all matches; false = first only
+  const char* backKey;     // non-null: also call found->setInput(backKey, this)
+};
+
 // StatefulModule — extends Module with JSON-driven configuration, persistence,
 // and runtime control mutation.
 //
@@ -413,6 +423,14 @@ class StatefulModuleBase : public Module {
       }
     }
   }
+
+  // Declare automatic wiring preferences for ModuleManager's no-explicit-inputs path.
+  // Return a null-terminated AutoWireSpec array, or nullptr for no auto-wiring.
+  virtual const AutoWireSpec* autoWireKeys() const { return nullptr; }
+
+  // Base-class identity for auto-wiring by hierarchy rather than concrete type name.
+  // applyAutoWire_() checks both Entry::type and moduleBaseType() against searchType.
+  virtual const char* moduleBaseType() const { return "StatefulModule"; }
 
   // Returns raw RGB pixel bytes and frame geometry. Called only by PreviewModule::loop().
   // Default: returns false (module has no pixel data).

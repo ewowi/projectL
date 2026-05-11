@@ -76,6 +76,12 @@ class EffectsLayer : public StatefulModule<EffectsLayer> {
 
   const char* name() const override { return "EffectsLayer"; }
   const char* category() const override { return "layer"; }
+  const AutoWireSpec* autoWireKeys() const override {
+    // "driver" wires the DriverLayer to this layer for driver-sized buffer allocation.
+    // backKey "source" registers this layer as a pixel source on the DriverLayer.
+    static const AutoWireSpec spec[] = {{"driver", "DriverLayer", false, "source"}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
   const char* allowedChildCategories() const override { return "effect modifier"; }
   uint8_t preferredCore() const override { return 0; }
 

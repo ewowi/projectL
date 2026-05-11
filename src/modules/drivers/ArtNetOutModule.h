@@ -53,6 +53,10 @@ class ArtNetOutModule : public StatefulModule<ArtNetOutModule> {
 
   const char* name() const override { return "ArtNetOutModule"; }
   const char* category() const override { return "driver"; }
+  const AutoWireSpec* autoWireKeys() const override {
+    static const AutoWireSpec spec[] = {{"source", "DriverLayer", false, nullptr}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
   const char* tags() const override { return "☸️🟦🐙"; }
 
   void setup() override {

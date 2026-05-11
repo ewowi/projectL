@@ -42,6 +42,7 @@
 | [Sprint 11](#sprint-11) | Browser deploy UI, `run_script`/`read_log` MCP tools, `erase_flash.py`, deploy.md overhaul — complete |
 | [Sprint 12](#sprint-12) | ESP32 WiFi heap stability: pre-allocated WS text buffer, WIFI_STA boot mode, AP management guards; network.md — complete |
 | [Sprint 13](#sprint-13) | `namespace projectMM` RGB wrap, ArtNetOutModule generic source + unicast + `fps_limit_` + persistent socket, EthernetModule rebuildControls, mkdocs kill-on-stop, macOS heap cache — complete |
+| [Sprint 14](#sprint-14) | WsServer schema double-buffering, NTP time sync module, generic auto-wiring via `autoWireKeys()` |
 
 ---
 
@@ -1144,6 +1145,120 @@ MkDocs Serve card in `deploy/ui.py` updated to use `start_mkdocs.py` instead of 
 - The `projectMM::RGB` struct is intentionally minimal (3 x `uint8_t`). A planned rework will align it with MoonLight's channel model (more than 3 channels per light, e.g. RGBW or RGBWW). When that happens, `pixelBuf()` will need a companion `channelsPerPixel()` method so consumers like ArtNetOutModule can adapt their packing without hardcoding `* 3`.
 - `ArtNetInModule` still uses `sizeof(RGB)` qualified as `projectMM::RGB` but was not refactored further in this sprint. If it is used as a library header alongside FastLED the same include-order sensitivity applies; a follow-up should verify its pixelBuf() / source wiring matches the new pattern.
 - The root cause of the heartbeat stutter revealed an architectural issue: `tickPeriodic()` monitoring callbacks run synchronously inside `scheduler.loop()` on PC, blocking the entire render pipeline. On ESP32 this is mitigated by FreeRTOS two-core scheduling; on PC there is no such separation. The proper fix is running monitoring work on a background thread on PC. Added to backlog.
+
+---
+
+## Sprint 14: Schema Push Stability, NTP, and Generic Auto-Wiring {#sprint-14}
+
+> **Scope:** Three independent improvements that accumulated across two sessions. (A) Fix `rebuildControls()` only taking effect on the first control change — root cause was a single pre-allocated `schemaBuf_` being resized while an in-flight `AsyncWebSocketMessage` still held a reference. Fix: double-buffered schema (A/B alternating). (B) Add `NtpModule` for wall-clock time sync on ESP32. (C) Replace per-type `strcmp` chains in `ModuleManager` with a generic `autoWireKeys()` virtual so modules declare their own wiring preferences.
+
+### Part A: WsServer schema double-buffering {#s14-parta}
+
+**Root cause.** `AsyncWebSocketMessage::send()` reads `_WSbuffer->size()` at transmission time, not at queue time. Resizing the single `schemaBuf_` for the next push while the previous message was still in the TCP send queue caused the queued frame to broadcast with the new (wrong) length — producing a truncated or corrupt JSON frame on every second `rebuildControls()` call.
+
+**Fix.** `WsServer` now holds `schemaBufs_[2]` (two pre-allocated 16 KB buffers) and a one-bit index `schemaIdx_`. `broadcastSchemaBuf()` writes into `schemaBufs_[schemaIdx_]`, broadcasts it, then flips `schemaIdx_ ^= 1`. Consecutive pushes never write to the same buffer. Both buffers are pre-allocated in `begin()`, before WiFi connects, to avoid `heap_caps_malloc` calls on the corrupted-heap-free-list that the WiFi STA connect sequence leaves behind.
+
+**AppSetup.cpp.** `driverTask` now tracks `lastSchemaMs` and rate-limits schema pushes to 50 ms. Uses `schemaBufData()/schemaBufSize()/broadcastSchemaBuf()` instead of the text buffer.
+
+**Tests.** `test_websocket.cpp` gained 4 unit tests: `schemaDirty` set on first type change, re-set after clear and second change (the regression guard), `ModuleManager::hasSchemaDirty()` across consecutive rebuilds, and control set change visible in `getModulesJson`. `test_integration.cpp` gained 1 integration test that verifies the WS push loop emits a schema frame both before and after `clearSchemaDirty()`.
+
+**Live test.** `deploy/live.py` `test8_rebuild_controls`: creates an EffectsLayer + SineEffectModule, cycles the type control 0→1→0→1, asserts `/api/modules` returns the expected control keys after each change, and checks `is_crash == false`.
+
+### Part B: NtpModule {#s14-partb}
+
+`NtpModule` syncs wall-clock time from a configurable NTP server and exposes `local_time` as a live display control. On ESP32 it calls `configTime()` / `getLocalTime()`; on PC it reads the system clock directly. `loop1s()` retries sync until `getLocalTime` returns a valid time.
+
+**PAL additions** (`Pal.h`): `ntp_sync(server, gmtOffsetSec, dstOffsetSec)` wraps `configTime()`; `local_time_str(buf, len)` writes `"HH:MM:SS"` (returns `false` and `"--:--:--"` when time is not yet available).
+
+`NtpModule` is registered in `CoreRegistrations.cpp` and auto-created as `ntp1` by `pal::ensureDefaultModules` (embedded only).
+
+`SystemStatusModule` gained a `local_time_` field updated from `pal::local_time_str()` each second.
+
+### Part C: Generic auto-wiring via `autoWireKeys()` {#s14-partc}
+
+`ModuleManager::addModule()`, `instantiateFromArray()` pass 2b, and `replaceModule()` each contained duplicated per-type `strcmp("DriverLayer")` / `strcmp("EffectsLayer")` blocks. Option B replaces all three with a single `applyAutoWire_(m)` call.
+
+**`AutoWireSpec`** (new struct in `StatefulModule.h`):
+```cpp
+struct AutoWireSpec {
+  const char* inputKey;    // my input key; nullptr marks end of list
+  const char* searchType;  // type name to search for in owned modules
+  bool allMatches;         // true = wire all matches; false = first only
+  const char* backKey;     // non-null: also call found->setInput(backKey, this)
+};
+```
+
+**`virtual const AutoWireSpec* autoWireKeys() const`** added to `StatefulModuleBase` (default `nullptr`).
+
+**Overrides added:**
+
+| Module | Rule |
+|--------|------|
+| `DriverLayer` | find all `EffectsLayer` → wire as `"source"` |
+| `EffectsLayer` | find first `DriverLayer` → wire as `"driver"`, back-wire self as DriverLayer's `"source"` |
+| `ArtNetOutModule` | find first `DriverLayer` → wire as `"source"` |
+| `ArtNetInModule` | find first `EffectsLayer` → wire as `"layer"` |
+| `PreviewModule` | find first `ProducerModule` → wire as `"source"` |
+
+`ModuleManager::applyAutoWire_(StatefulModuleBase*)` (new private helper, ~15 lines) iterates the returned spec array and calls `setInput()` accordingly. Net change in `ModuleManager.cpp`: -30 lines, +15 lines.
+
+**No hotpath impact.** `autoWireKeys()` is called only during `addModule()` and `instantiateFromArray()`, never from `loop()`. Zero RAM cost per instance (vtable entry is in flash).
+
+### Summary
+
+| Part | Description | Est |
+|------|-------------|-----|
+| A: Schema double-buffering | WsServer schemaBufs_[2], AppSetup rate-limit, 5 tests, 1 live test | S |
+| B: NtpModule | NtpModule + PAL ntp_sync/local_time_str + registration | S |
+| C: autoWireKeys() | AutoWireSpec, virtual, 5 module overrides, applyAutoWire_ | S |
+| **Total** | | **M** |
+
+### Definition of Done {#s14-dod}
+
+- [x] Second `rebuildControls()` call updates the browser UI without page reload
+- [x] `WsServer::schemaBufs_[2]` + `schemaIdx_` replaces single `schemaBuf_`; `broadcastSchemaBuf()` alternates buffers
+- [x] `AppSetup.cpp` uses `schemaBufData/schemaBufSize/broadcastSchemaBuf`; rate-limited to 50 ms
+- [x] 4 unit tests for `schemaDirty` lifecycle; 1 integration test for consecutive schema pushes
+- [x] `deploy/live.py` `test8_rebuild_controls` exercises 4 type changes and asserts correct control keys
+- [x] `NtpModule` registers, auto-creates on embedded, shows `local_time` in UI
+- [x] `pal::ntp_sync()` and `pal::local_time_str()` compile on ESP32 and PC
+- [x] `AutoWireSpec` + `autoWireKeys()` virtual in `StatefulModuleBase`
+- [x] DriverLayer, EffectsLayer, ArtNetOutModule, ArtNetInModule, PreviewModule override `autoWireKeys()`
+- [x] `ModuleManager::applyAutoWire_()` replaces all three per-type strcmp blocks
+- [x] 406/406 unit tests pass; PC build clean; PC live tests 2/2 pass
+
+### Result {#s14-result}
+
+| Metric | Value |
+|--------|-------|
+| Unit tests | 406/406 pass (was 401) |
+| PC build | clean |
+| PC live tests | 2/2 pass |
+| New tests | 5 (4 unit + 1 integration) |
+| ModuleManager.cpp delta | -30 lines removed, +15 added |
+| RAM cost per module instance | 0 bytes (autoWireKeys vtable entry in flash) |
+
+### Retrospective {#s14-retro}
+
+**What went well:**
+
+- The double-buffer fix is a small, surgical change (one extra array + one XOR flip) that eliminates a whole class of timing-dependent WebSocket corruption without changing the send API or adding heap pressure.
+- Tracing the root cause to `_WSbuffer->size()` at send time vs. queue time was the key insight. Once understood, both the fix and the regression test followed naturally.
+- `autoWireKeys()` is a clean application of the "modules self-declare" principle already used for `category()`, `allowedChildCategories()`, and `preferredCore()`. The `backKey` field handles the asymmetric EffectsLayer-DriverLayer bidirectional wire in one spec entry.
+- NtpModule is self-contained: PAL handles the platform split, no changes to any existing module.
+
+**What was tricky:**
+
+- The single-buffer fix (adding a separate `schemaBuf_`) passed the first push and failed on the second — a timing-dependent bug that only manifests when two pushes happen in quick succession. The lesson: for shared-buffer WebSocket code, always test consecutive rapid changes, not just single changes.
+- The `autoWireKeys()` design needed the `backKey` field to express the EffectsLayer→DriverLayer back-wire without extra complexity; the alternative (two-pass wiring) would have been harder to read.
+
+**Seeds for next sprint:**
+
+- `broadcastBinary` (pixel preview) uses the same single shared `pixBuf_` pattern. Lower risk than schema (binary frames don't parse, corruption shows as a visual glitch), but the same class of bug exists.
+- `ArtNetInModule` auto-wires to the first `EffectsLayer` when added as a top-level module. Effect modules (`SineEffectModule`, `RipplesEffectModule`, etc.) do not yet have `autoWireKeys()` overrides; adding a base-class default (e.g. via an intermediate `EffectModuleBase`) would make top-level effect additions self-wiring.
+- Hardware live test: connect LAN8720 (esp32dev) and verify Ethernet + WiFi reconnect behavior on real hardware (carried from Sprint 13 seeds).
+
+**Complexity estimate:** Medium (M).
 
 ---
 

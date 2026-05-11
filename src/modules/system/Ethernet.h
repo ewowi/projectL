@@ -101,13 +101,12 @@ class EthernetModule : public StatefulModule<EthernetModule> {
   bool isConnected() const { return ethUp_; }
 
   void onUpdate(const char* key) override {
-    if (!initialised_) return;
     if (strcmp(key, "mode") == 0) {
       strncpy(mode_, modeIdx_ == 1 ? "static" : "dhcp", sizeof(mode_) - 1);
       rebuildControls();
-      applyIpConfig_();
+      if (initialised_) applyIpConfig_();
     } else if (strcmp(key, "static_ip") == 0 || strcmp(key, "static_gateway") == 0 || strcmp(key, "static_subnet") == 0) {
-      if (modeIdx_ == 1) applyIpConfig_();
+      if (initialised_ && modeIdx_ == 1) applyIpConfig_();
     }
   }
 

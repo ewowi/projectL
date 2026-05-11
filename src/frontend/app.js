@@ -267,11 +267,12 @@ function connectWs() {
                 if (msg && msg.t === 'log') {
                     appendLogLine(msg.m || '');
                 } else if (msg && msg.t === 'schema') {
+                    console.log('[WS] schema received:', (msg.modules || []).length, 'modules, raw', evt.data.length, 'B');
                     render(msg.modules || []);
                 } else {
                     handleStateUpdate(msg);
                 }
-            } catch (_) {}
+            } catch (e) { console.error('[WS] parse error:', e, evt.data.slice(0, 120)); }
         }
     };
 }

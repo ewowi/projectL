@@ -51,11 +51,22 @@ class WsServer {
     });
     wsServer_.addHandler(&ws_);
     wsServer_.begin();
-    // Pre-allocate both frame buffers before the heap fragments.
-    // Held as shared_ptr members so refcount never drops to zero between
-    // frames — no per-broadcast heap copy or allocation.
+    // Pre-allocate ALL frame buffers here, before server.begin() and before
+    // WiFi connects. The ESP32 WiFi STA connect sequence can corrupt the lwIP
+    // heap free list; any large heap_caps_malloc call in driverTask after that
+    // point may traverse deep enough into the corrupted list to return an IRAM
+    // address, causing a LoadStoreError in serializeJson. Allocating here
+    // guarantees clean heap at allocation time.
+    //
+    // Schema uses two buffers (A/B) that alternate on each push. This prevents
+    // in-flight corruption: AsyncWebSocketMessage reads _WSbuffer->size() at
+    // transmission time, so resizing a buffer while a previous push's message
+    // still holds a reference to it corrupts that frame. By alternating, each
+    // push writes to the buffer NOT currently held by any in-flight message.
     pixBuf_ = std::make_shared<std::vector<uint8_t>>(kMaxPixFrame, 0u);
     textBuf_ = std::make_shared<std::vector<uint8_t>>(kMaxTextFrame, 0u);
+    schemaBufs_[0] = std::make_shared<std::vector<uint8_t>>(kMaxSchemaFrame, 0u);
+    schemaBufs_[1] = std::make_shared<std::vector<uint8_t>>(kMaxSchemaFrame, 0u);
     printf("[WsServer] listening on ws://0.0.0.0:%u\n", (unsigned)kWsPort);
   }
 
@@ -99,19 +110,24 @@ class WsServer {
       if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.binary(data, len);
   }
 
-  // Serialize JSON directly into the pre-allocated text buffer (no malloc),
-  // then broadcast using the shared-buffer API (c.text(textBuf_) adds only a
-  // small message-wrapper alloc per client, not a full n-byte data copy).
   char* textBufData() { return reinterpret_cast<char*>(textBuf_->data()); }
   size_t textBufSize() const { return kMaxTextFrame; }
-
   void broadcastTextBuf(size_t len) {
     if (!textBuf_ || len == 0 || len > kMaxTextFrame) return;
-    // resize() only changes the logical size — no realloc since capacity
-    // was reserved at kMaxTextFrame in begin().
     textBuf_->resize(len);
     for (auto& c : ws_.getClients())
       if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.text(textBuf_);
+  }
+
+  char* schemaBufData() { return reinterpret_cast<char*>(schemaBufs_[schemaIdx_]->data()); }
+  size_t schemaBufSize() const { return kMaxSchemaFrame; }
+  void broadcastSchemaBuf(size_t len) {
+    auto& buf = schemaBufs_[schemaIdx_];
+    if (!buf || len == 0 || len > kMaxSchemaFrame) return;
+    buf->resize(len);
+    for (auto& c : ws_.getClients())
+      if (c.status() == WS_CONNECTED && !c.queueIsFull()) c.text(buf);
+    schemaIdx_ ^= 1;  // alternate: next push writes to the other buffer
   }
 
   bool hasClients() const { return ws_.count() > 0; }
@@ -137,13 +153,25 @@ class WsServer {
   void tick() { ws_.cleanupClients(); }
 
  private:
-  // Both buffers pre-allocated in begin() before the heap fragments.
-  // Pixel: 4096 LEDs * 3 bytes + framing overhead.
-  // Text: covers state JSON (~2KB) and schema JSON (~6KB) for typical configs.
+  #ifndef PMM_MAX_PIX_FRAME
   static constexpr size_t kMaxPixFrame = 12320u;
+  #else
+  static constexpr size_t kMaxPixFrame = PMM_MAX_PIX_FRAME;
+  #endif
+  #ifndef PMM_MAX_TEXT_FRAME
   static constexpr size_t kMaxTextFrame = 8192u;
+  #else
+  static constexpr size_t kMaxTextFrame = PMM_MAX_TEXT_FRAME;
+  #endif
+  #ifndef PMM_MAX_SCHEMA_FRAME
+  static constexpr size_t kMaxSchemaFrame = 16384u;
+  #else
+  static constexpr size_t kMaxSchemaFrame = PMM_MAX_SCHEMA_FRAME;
+  #endif
   AsyncWebSocketSharedBuffer pixBuf_;
   AsyncWebSocketSharedBuffer textBuf_;
+  AsyncWebSocketSharedBuffer schemaBufs_[2];
+  uint8_t schemaIdx_ = 0;
 
   AsyncWebServer wsServer_;
   AsyncWebSocket ws_;

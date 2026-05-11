@@ -1,15 +1,15 @@
 # Unit Test Results
 
-**401 total | 401 passed | 0 failed** — *2026-05-09 23:41*
+**406 total | 406 passed | 0 failed** — *2026-05-11 10:26*
 
 ## By complexity
 
 | Level | Count | Description |
 |-------|-------|-------------|
 | `smoke` | 15 | no-crash / lifecycle only |
-| `format` | 43 | string or schema format checks |
-| `behavioral` | 316 | actual module behavior: output, state, counts |
-| `integration` | 28 | multi-module pipeline or cross-device |
+| `format` | 46 | string or schema format checks |
+| `behavioral` | 317 | actual module behavior: output, state, counts |
+| `integration` | 29 | multi-module pipeline or cross-device |
 
 > See [Testing standards](../developer-guide/standards.md#test-complexity) for the full classification guide.
 
@@ -124,7 +124,7 @@
 
 ## REST and WebSocket Integration
 
-✅ **13/13 passed** — `test_integration.cpp`
+✅ **14/14 passed** — `test_integration.cpp`
 
 - ✅ `integration` integration/A: GET /api/modules returns 200 with a JSON array
 - ✅ `integration` integration/A: POST /api/control with valid id+key returns 200 ok:true
@@ -139,6 +139,7 @@
 - ✅ `integration` integration/E: first WS connection receives a valid state frame within 3 s
 - ✅ `integration` integration/E: WS state frame contains expected module ids
 - ✅ `integration` integration/D4: binary WS frame header byte and size match pixelSnapshot
+- ✅ `integration` integration/schema: WS receives schema frame after first and second rebuildControls
 
 ## Effect and Driver Layers
 
@@ -530,7 +531,7 @@
 
 ## WebSocket
 
-✅ **17/17 passed** — `test_websocket.cpp`
+✅ **21/21 passed** — `test_websocket.cpp`
 
 - ✅ `behavioral` getControlValues returns empty object for module with no controls
 - ✅ `behavioral` getControlValues reflects live field values
@@ -549,6 +550,10 @@
 - ✅ `behavioral` pixelSnapshot returns false for unknown module id
 - ✅ `behavioral` getStateJson valid before and after runtime addModule (root)
 - ✅ `behavioral` getStateJson valid before and after runtime removeModule (child)
+- ✅ `format` rebuildControls: schemaDirty set on first type change
+- ✅ `format` rebuildControls: schemaDirty re-set after clear and second type change
+- ✅ `format` rebuildControls: ModuleManager hasSchemaDirty tracks consecutive rebuilds
+- ✅ `behavioral` rebuildControls: getModulesJson control set changes after type switch
 
 ## Scenarios
 
@@ -558,23 +563,23 @@ Unit tests replay each scenario file in-process via `ModuleManager` (no HTTP ser
 
 | Scenario | Step | fps (PC) |
 |----------|------|----------|
-| base-pipeline-32x32 | add-ripples | 228,150 |
-| base-pipeline-32x32 | resize-32h | 194,579 |
-| base-pipeline-64x64 | add-ripples | 223,582 |
-| base-pipeline-64x64 | resize-32h | 182,230 |
-| base-pipeline-64x64 | resize-64h | 56,067 |
-| base-pipeline-speed | add-ripples | 235,363 |
-| base-pipeline-speed | speed-slow | 240,143 |
-| base-pipeline-speed | speed-default | 237,308 |
-| base-pipeline-speed | speed-fast | 234,813 |
-| base-pipeline | add-status | 5,289,474 |
-| base-pipeline | add-driver | 926,267 |
-| base-pipeline | add-ripples | 236,471 |
-| base-pipeline | set-speed | 240,719 |
-| four-layers | add-ripples | 227,891 |
-| four-layers | add-lines | 206,366 |
-| four-layers | add-gameoflife | 158,268 |
-| four-layers | add-noise | 132,849 |
-| two-layers | add-ripples | 240,143 |
-| two-layers | add-lines | 203,030 |
-| xmas-tree-3d | add-ripples | 173,725 |
+| base-pipeline-32x32 | add-ripples | 239,001 |
+| base-pipeline-32x32 | resize-32h | 186,456 |
+| base-pipeline-64x64 | add-ripples | 245,122 |
+| base-pipeline-64x64 | resize-32h | 195,146 |
+| base-pipeline-64x64 | resize-64h | 55,525 |
+| base-pipeline-speed | add-ripples | 244,526 |
+| base-pipeline-speed | speed-slow | 242,461 |
+| base-pipeline-speed | speed-default | 244,228 |
+| base-pipeline-speed | speed-fast | 243,636 |
+| base-pipeline | add-status | 5,432,432 |
+| base-pipeline | add-driver | 939,252 |
+| base-pipeline | add-ripples | 231,567 |
+| base-pipeline | set-speed | 244,526 |
+| four-layers | add-ripples | 246,022 |
+| four-layers | add-lines | 210,692 |
+| four-layers | add-gameoflife | 158,893 |
+| four-layers | add-noise | 133,822 |
+| two-layers | add-ripples | 246,022 |
+| two-layers | add-lines | 212,698 |
+| xmas-tree-3d | add-ripples | 169,334 |

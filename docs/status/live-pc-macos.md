@@ -1,6 +1,6 @@
 # Live Test Results
 
-**15 tests | 15 passed | 0 failed**, *2026-05-09 20:34*
+**16 tests | 16 passed | 0 failed**, *2026-05-11 10:27*
 
 Platform: PC (PC) (http://localhost:80), version 1.7.0
 
@@ -16,6 +16,7 @@ Platform: PC (PC) (http://localhost:80), version 1.7.0
 | test5 | Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0. | `integration` | ✅ PASS | 12/12 |
 | test6 | GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware). | `smoke` | ✅ PASS | 4/4 |
 | test7 | Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0. | `behavioral` | ✅ PASS | 23/23 |
+| test8 | Change SineEffect type twice via REST and verify schema (control set) updates each time; confirm no crash. | `behavioral` | ✅ PASS | 13/13 |
 | scenario_base_pipeline_32x32 | Scenario replay: base-pipeline-32x32 | `behavioral` | ✅ PASS | 11/11 |
 | scenario_base_pipeline_64x64 | Scenario replay: base-pipeline-64x64 | `behavioral` | ✅ PASS | 13/13 |
 | scenario_base_pipeline_speed | Scenario replay: base-pipeline-speed | `behavioral` | ✅ PASS | 12/12 |
@@ -32,23 +33,23 @@ Scenarios are replayed via REST against a live server. Steps marked `measure` wa
 
 | Scenario | Step | fps | heap free (KB) |
 |----------|------|-----|----------------|
-| base-pipeline-32x32 | add-ripples | 140509 | 44902 |
-| base-pipeline-32x32 | resize-32h | 125818 | 44886 |
-| base-pipeline-64x64 | add-ripples | 137061 | 44902 |
-| base-pipeline-64x64 | resize-32h | 120178 | 44886 |
-| base-pipeline-64x64 | resize-64h | 45595 | 44810 |
-| base-pipeline-speed | add-ripples | 185494 | 44900 |
-| base-pipeline-speed | speed-slow | 139237 | 44900 |
-| base-pipeline-speed | speed-default | 139997 | 44900 |
-| base-pipeline-speed | speed-fast | 138523 | 44900 |
-| base-pipeline | add-status | 1503759 | 44912 |
-| base-pipeline | add-driver | 638162 | 44908 |
-| base-pipeline | add-ripples | 171409 | 44900 |
-| base-pipeline | set-speed | 139063 | 44900 |
-| four-layers | add-ripples | 139237 | 44900 |
-| four-layers | add-lines | 128899 | 44892 |
-| four-layers | add-gameoflife | 98097 | 44884 |
-| four-layers | add-noise | 83022 | 44876 |
-| two-layers | add-ripples | 213356 | 44900 |
-| two-layers | add-lines | 127681 | 44892 |
-| xmas-tree-3d | add-ripples | 153186 | 44888 |
+| base-pipeline-32x32 | add-ripples | 147037 | 24362 |
+| base-pipeline-32x32 | resize-32h | 127113 | 28441 |
+| base-pipeline-64x64 | add-ripples | 148236 | 28458 |
+| base-pipeline-64x64 | resize-32h | 128750 | 28441 |
+| base-pipeline-64x64 | resize-64h | 40813 | 28368 |
+| base-pipeline-speed | add-ripples | 149566 | 28458 |
+| base-pipeline-speed | speed-slow | 144030 | 28458 |
+| base-pipeline-speed | speed-default | 140607 | 28458 |
+| base-pipeline-speed | speed-fast | 142045 | 28458 |
+| base-pipeline | add-status | 1555210 | 28469 |
+| base-pipeline | add-driver | 652316 | 28466 |
+| base-pipeline | add-ripples | 147798 | 28458 |
+| base-pipeline | set-speed | 140667 | 28458 |
+| four-layers | add-ripples | 199005 | 28458 |
+| four-layers | add-lines | 136649 | 28450 |
+| four-layers | add-gameoflife | 102051 | 28442 |
+| four-layers | add-noise | 85339 | 28434 |
+| two-layers | add-ripples | 149880 | 28458 |
+| two-layers | add-lines | 136968 | 28450 |
+| xmas-tree-3d | add-ripples | 141044 | 28452 |

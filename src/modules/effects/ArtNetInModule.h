@@ -28,6 +28,10 @@ class ArtNetInModule : public StatefulModule<ArtNetInModule> {
 
   const char* name() const override { return "ArtNetInModule"; }
   const char* category() const override { return "effect"; }
+  const AutoWireSpec* autoWireKeys() const override {
+    static const AutoWireSpec spec[] = {{"layer", "EffectsLayer", false, nullptr}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
   const char* tags() const override { return "🔥🟦🐙"; }
 
   void setup() override {

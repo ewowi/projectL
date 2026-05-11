@@ -35,6 +35,8 @@ class ProducerModule : public StatefulModuleBase {
   virtual uint16_t pixelDepth() const { return 1; }
 
   // Raw pixel data access for PreviewModule. Only works when elemSize_ == 3.
+  const char* moduleBaseType() const override { return "ProducerModule"; }
+
   bool pixelBuf(const uint8_t*& rgb, size_t& len, uint16_t& w, uint16_t& h, uint16_t& d) const override {
     if (!buf_ || len_ == 0 || elemSize_ != 3) return false;
     rgb = static_cast<const uint8_t*>(buf_);

@@ -180,6 +180,7 @@ AI agents tend to produce recognisable writing patterns that make text feel mach
 - **Never remove comments unless they are obsolete.** A comment that still describes a valid why must stay. Only remove it if the code it refers to is gone or the reason no longer applies.
 - **No agent references.** Commit messages, code comments, and documentation do not mention which AI tool was used. The work speaks for itself.
 - **Stay compact.** A reader should finish a page and know what it said. If a section needs to be skimmed to find the point, it is too long. Cut it down until the point is the first thing they see, not something buried three paragraphs in.
+- **Sprint docs are decisions, not tutorials.** Each section (root cause, changes, retrospective) should fit in a short paragraph or a table — enough for a future reader to understand what was decided and why, not a step-by-step account of discovery. If explaining the fix takes more lines than the fix itself, cut it. A release document should stay well under 600 lines regardless of sprint count.
 
 These rules are checked during sprint implementation. If a doc page reads like it was written by a language model, it needs a rewrite pass.
 

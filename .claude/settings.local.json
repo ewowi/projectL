@@ -110,7 +110,15 @@
       "Read(//Users/ewoud/**)",
       "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM status --short)",
       "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM log --oneline -10)",
-      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff HEAD -- src/modules/layers/RGB.h src/modules/drivers/ArtNetOutModule.h src/modules/system/Ethernet.h deploy/start_mkdocs.py)"
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM diff HEAD -- src/modules/layers/RGB.h src/modules/drivers/ArtNetOutModule.h src/modules/system/Ethernet.h deploy/start_mkdocs.py)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM show 7a870a7f --stat)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM show 7a870a7f -- src/core/AppSetup.cpp)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM show 270533b9 -- src/core/AppSetup.cpp)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM show 08fbbf56 -- src/core/AppSetup.cpp)",
+      "Bash(git -C /Users/ewoud/Developer/GitHub/ewowi/projectMM log --oneline --follow -- src/frontend/frontend_bundle.h)",
+      "Bash(deploy/build/pc/tests/tests --list-test-cases)",
+      "Bash(/Users/ewoud/Developer/GitHub/ewowi/projectMM/deploy/build/pc/tests/tests --list-test-cases)",
+      "Bash(/Users/ewoud/Developer/GitHub/ewowi/projectMM/deploy/build/pc/macos/tests/tests --list-test-cases)"
     ],
     "additionalDirectories": [
       "/private/tmp",

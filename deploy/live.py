@@ -741,6 +741,56 @@ def test6_ui_accessible(client: Client, r: R, settle_s: float):
             r.check(False, "gzip decompression succeeded", str(exc))
 
 
+def test8_rebuild_controls(client: Client, r: R, settle_s: float):
+    """Change SineEffect type twice via REST and verify schema (control set) updates each time; confirm no crash."""
+
+    # Build a minimal pipeline with a SineEffectModule.
+    client.delete_all_modules()
+    r.check(client.add_or_exists("EffectsLayer",     "effects_rc").get("ok"), "add effects_rc")
+    r.check(client.add_or_exists("SineEffectModule", "sine_rc",
+                                 parent_id="effects_rc",
+                                 inputs={"layer": "effects_rc"}).get("ok"), "add sine_rc")
+    time.sleep(max(0.3, settle_s))
+
+    def get_control_keys(mod_id):
+        mods = client.get("/api/modules")
+        if not isinstance(mods, list):
+            return []
+        for mod in mods:
+            if mod.get("id") == mod_id:
+                return [c.get("key", "") for c in mod.get("controls", [])]
+        return []
+
+    # Baseline: type=0 (sine) — frequency, amplitude, waveform present; speed absent.
+    keys0 = get_control_keys("sine_rc")
+    r.check("frequency" in keys0, "type=0 baseline: frequency control present")
+    r.check("speed" not in keys0,  "type=0 baseline: speed control absent")
+
+    # First change: type=0 → type=1 (ripples).
+    r.check(client.set_control("sine_rc", "type", 1).get("ok"), "set type=1 (1st change)")
+    time.sleep(max(0.2, settle_s * 0.4))
+    keys1 = get_control_keys("sine_rc")
+    r.check("speed"     in keys1,     "type=1 after 1st change: speed control present")
+    r.check("frequency" not in keys1, "type=1 after 1st change: frequency control absent")
+
+    # Second change: type=1 → type=0 (regression guard: schema must update again).
+    r.check(client.set_control("sine_rc", "type", 0).get("ok"), "set type=0 (2nd change)")
+    time.sleep(max(0.2, settle_s * 0.4))
+    keys2 = get_control_keys("sine_rc")
+    r.check("frequency" in keys2,     "type=0 after 2nd change: frequency control present")
+    r.check("speed"     not in keys2, "type=0 after 2nd change: speed control absent")
+
+    # Third change (extra guard against every-other regression).
+    r.check(client.set_control("sine_rc", "type", 1).get("ok"), "set type=1 (3rd change)")
+    time.sleep(max(0.2, settle_s * 0.4))
+    keys3 = get_control_keys("sine_rc")
+    r.check("speed" in keys3, "type=1 after 3rd change: speed control present")
+
+    # Crash check: LoadStoreError from heap corruption must not have occurred.
+    sys = client.system()
+    r.check(not sys.get("is_crash", False), "no crash reset during rebuildControls test")
+
+
 # ── Scenario runner ───────────────────────────────────────────────────────────
 
 def _scenario_step(client: Client, r: R, step: dict, settle_s: float) -> bool:
@@ -1026,7 +1076,8 @@ def main():
     runner.register("test4", test4_device_discovery,  level="integration")
     runner.register("test5", test5_artnet_loopback,   level="integration")
     runner.register("test6", test6_ui_accessible,     level="smoke")
-    runner.register("test7", test7_multi_layout,      level="behavioral")
+    runner.register("test7", test7_multi_layout,       level="behavioral")
+    runner.register("test8", test8_rebuild_controls,   level="behavioral")
 
     # Auto-register one test per scenario file (sorted for deterministic order).
     for spath in sorted(glob.glob(os.path.join(SCENARIOS_DIR, "*.json"))):

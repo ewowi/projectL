@@ -1350,4 +1350,48 @@ inline bool http_fetch_to_ota(const char* url, char* statusBuf, size_t statusLen
 #endif
 }
 
+// --- NTP / wall-clock time ---------------------------------------------------
+
+// ntp_sync: configure SNTP with the given server and UTC/DST offsets (seconds).
+// On ESP32 calls configTime(); on PC the system clock is already correct, no-op.
+// Returns true if the call succeeded (always true on PC; always true on ESP32
+// — the actual sync is asynchronous, check local_time_str for sync status).
+inline bool ntp_sync(const char* server, int gmtOffsetSec, int dstOffsetSec) {
+#ifdef ARDUINO
+  configTime(gmtOffsetSec, dstOffsetSec, server);
+  return true;
+#else
+  (void)server;
+  (void)gmtOffsetSec;
+  (void)dstOffsetSec;
+  return true;
+#endif
+}
+
+// local_time_str: write the current wall-clock time as "HH:MM:SS" into buf.
+// Returns true when a valid time is available (NTP synced on ESP32, always on PC).
+// Writes "--:--:--" and returns false when time is not yet available.
+inline bool local_time_str(char* buf, size_t len) {
+#ifdef ARDUINO
+  struct tm ti;
+  if (!getLocalTime(&ti, /*timeoutMs=*/0)) {
+    strncpy(buf, "--:--:--", len - 1);
+    buf[len - 1] = '\0';
+    return false;
+  }
+  snprintf(buf, len, "%02d:%02d:%02d", ti.tm_hour, ti.tm_min, ti.tm_sec);
+  return true;
+#else
+  time_t now = time(nullptr);
+  if (now < 0) {
+    strncpy(buf, "--:--:--", len - 1);
+    buf[len - 1] = '\0';
+    return false;
+  }
+  struct tm* ti = localtime(&now);
+  snprintf(buf, len, "%02d:%02d:%02d", ti->tm_hour, ti->tm_min, ti->tm_sec);
+  return true;
+#endif
+}
+
 }  // namespace pal

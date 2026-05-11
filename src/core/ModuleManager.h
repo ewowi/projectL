@@ -241,5 +241,8 @@ class ModuleManager : public StatefulModule<ModuleManager> {
   void instantiateFromArray(JsonArrayConst arr);  // passes 1–5 of setup()
   void instantiateDefaultPipeline_();             // called on first boot, no config
   void saveManagerState();                        // write state/modulemanager.json
+  // Apply a module's autoWireKeys() rules against the current owned_ list.
+  // Caller must hold controlMutex_ (or be in single-threaded setup context).
+  void applyAutoWire_(StatefulModuleBase* m);
   static uint32_t nowMs();
 };

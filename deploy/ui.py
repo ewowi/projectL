@@ -172,6 +172,7 @@ SCRIPTS = [
             {"flag": "-env", "label": "Env", "type": "env_select"},
             {"flag": "-group", "label": "Group", "type": "group_select"},
             {"flag": "-ip", "label": "Single IP", "type": "device_ip"},
+            {"flag": "-port", "label": "Port", "type": "port_select"},
         ],
     },
     {
@@ -433,6 +434,7 @@ function argId(sid, flag) {
 function getEnvOpts()   { return [...new Set(devices.filter(d=>d.env).map(d=>d.env))].map(e=>[e,e]); }
 function getGroupOpts() { return [...new Set(devices.filter(d=>d.group).map(d=>d.group))].map(g=>[g,g]); }
 function getIpOpts()    { return devices.filter(d=>d.ip).map(d=>[d.ip, (d.device_name||d.ip)]); }
+function getPortOpts()  { return devices.filter(d=>d.port).map(d=>[d.port, d.device_name ? d.device_name+' ('+d.port+')' : d.port]); }
 
 function repopulate(sel, pairs, val) {
   const keep = val || sel.value;
@@ -449,6 +451,7 @@ function updateDynSelects(dev) {
       if (a.type==='env_select')   repopulate(el, getEnvOpts(),   dev&&dev.env);
       else if (a.type==='group_select') repopulate(el, getGroupOpts(), dev&&dev.group);
       else if (a.type==='device_ip')    repopulate(el, getIpOpts(),    dev&&dev.ip);
+      else if (a.type==='port_select')  repopulate(el, getPortOpts(),  dev&&dev.port);
     }
   }
 }
@@ -528,6 +531,9 @@ function makeArgRow(sid, a) {
   } else if (a.type==='device_ip') {
     el = document.createElement('select');
     el.innerHTML='<option value="">-- ip --</option>';
+  } else if (a.type==='port_select') {
+    el = document.createElement('select');
+    el.innerHTML='<option value="">-- port --</option>';
   } else {
     el = document.createElement('input'); el.type='text';
   }

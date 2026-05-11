@@ -22,12 +22,12 @@ Connected to http://192.168.1.234:80
     ✓  grid1 present
     ✓  effects1 present
     ✓  ripples1 present
-    ✓  driver1 ms_per_tick > 0  [ms_per_tick=0.098]
-    ✓  effects1 ms_per_tick > 0  [ms_per_tick=0.493]
-    ✓  grid1 width=10  [got 10]
-    ✓  grid1 height=10  [got 10]
+    ✓  driver1 ms_per_tick > 0  [ms_per_tick=1.770]
+    ✓  effects1 ms_per_tick > 0  [ms_per_tick=0.334]
+    ✗  grid1 width=10  [got 64]
+    ✗  grid1 height=10  [got 32]
     ✓  grid1 depth=1  [got 1]
-    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=38890]
+    ✓  ripples1 checksum non-zero (pixels generated)  [checksum=24123]
 
 ── test2 ─────────────────────────────────────────────────────
    Add a second EffectsLayer (LinesEffectModule) and verify both effects run simultaneously.
@@ -35,231 +35,117 @@ Connected to http://192.168.1.234:80
     ✓  add lines1 as child of effects2
     ✓  effects2 present
     ✓  lines1 present
-    ✓  effects2 ms_per_tick > 0  [ms_per_tick=0.075]
-    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'axis': 'all', 'beat': 40762}]
-    ✓  ripples1 still running after lines added  [checksum=39316]
-    ✓  driver1 blending two sources, ms_per_tick > 0  [ms_per_tick=0.126]
+    ✗  effects2 ms_per_tick > 0  [ms_per_tick=0.000]
+    ✓  lines1 running — 'beat' present in health  [{'bpm': 30, 'axis': 'all', 'beat': 48495}]
+    ✗  ripples1 still running after lines added  [checksum=0]
+    ✗  driver1 blending two sources, ms_per_tick > 0  [ms_per_tick=0.000]
 
 ── test3 ─────────────────────────────────────────────────────
    Change GridLayout depth then width and verify the pipeline resizes without crashing.
-    ✓  set grid1 depth=5
-    ✓  grid1 depth=5 applied  [got 5]
-    ✓  ripples1 running after depth resize  [checksum=21557]
-    ✓  ripples1 checksum changed (pixel space grew 5×)  [before=39209 after=21557]
-    ✓  driver1 running after depth resize
-    ✓  set grid1 width=20
-    ✓  grid1 width=20 applied  [got 20]
-    ✓  ripples1 running after width resize  [checksum=36158]
-    ✓  ripples1 checksum changed (pixel space grew 2×)  [before=21557 after=36158]
-    ✓  driver1 running after width resize
+    ✗  set grid1 depth=5
+    ✗  grid1 depth=5 applied  [got None]
+    ✗  ripples1 running after depth resize  [checksum=0]
+    ✗  ripples1 checksum changed (pixel space grew 5×)  [before=0 after=0]
+    ✗  driver1 running after depth resize
+    ✗  set grid1 width=20
+    ✗  grid1 width=20 applied  [got None]
+    ✗  ripples1 running after width resize  [checksum=0]
+    ✗  ripples1 checksum changed (pixel space grew 2×)  [before=0 after=0]
+    ✗  driver1 running after width resize
 
 ── test4 ─────────────────────────────────────────────────────
    Verify DeviceDiscoveryModule is running and has discovered at least one peer.
-    ✓  discovery1 present
-    ✓  healthReport format ok ('devices=1 port=23452')
-    ✓  at least 1 peer discovered (devices=1)  [devices=1 — expected ≥1 (both PC and ESP32 must be running)]
+    ✗  discovery1 present
+    ✗  healthReport format ok ('')
+    ✗  at least 1 peer discovered (devices=0)  [devices=0 — expected ≥1 (both PC and ESP32 must be running)]
 
 ── test5 ─────────────────────────────────────────────────────
    Art-Net loopback: ArtNetOut on sender DriverLayer, ArtNetIn on receiver EffectsLayer; verify packets_rx > 0.
-    ✓  add tx_eff
-    ✓  add tx_sine
-    ✓  add tx_drv
+    ✗  add tx_eff
+    ✗  add tx_sine
+    ✗  add tx_drv
+    ✗  add preview_tx as child of tx_drv
     ✓  wire tx_eff -> tx_drv (ok if auto-wired)
-    ✓  add artout
-    ✓  add rx_eff
-    ✓  add artin
-    ✓  add rx_drv
-    ✓  artout sent packets
-    ✓  artin loopback skipped on ESP32 (covered by two-device test)
+    ✗  add artout
+    ✗  add rx_eff
+    ✗  add artin
+    ✗  add rx_drv
+    ✗  add preview_rx as child of rx_drv
+    ✗  artout sent packets  [packets_tx=0]
+    ✗  artin received packets (broadcast loopback)  [packets_rx=0]
 
 ── test6 ─────────────────────────────────────────────────────
    GET / returns 200 with gzip-encoded HTML body (frontend bundle embedded in firmware).
-    ✓  GET / returns HTTP 200  [got 200]
-    ✓  response body non-empty (frontend bundle present in firmware)  [24359 bytes]
-    ✓  Content-Encoding: gzip  [got 'gzip']
-    ✓  decompressed body is HTML  [starts with: '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8']
+    ✗  GET / returns HTTP 200  [got 0]
+    ✗  response body non-empty (frontend bundle present in firmware)  [0 bytes]
+    ✗  Content-Encoding: gzip  [got '']
 
 ── test7 ─────────────────────────────────────────────────────
    Two GridLayouts side by side under one DriverLayer: combined extent 8x2, driver ms_per_tick > 0.
-    ✓  add driver7
-    ✓  add preview7 as child of driver7
-    ✓  add grid7a as child of driver7
-    ✓  set grid7a width=4
-    ✓  set grid7a height=2
-    ✓  set grid7a depth=1
-    ✓  set grid7a offsetX=0
-    ✓  add grid7b as child of driver7
-    ✓  set grid7b width=4
-    ✓  set grid7b height=2
-    ✓  set grid7b depth=1
-    ✓  set grid7b offsetX=4
-    ✓  add eff7
-    ✓  add ripples7
-    ✓  driver7 present
-    ✓  grid7a present
-    ✓  grid7b present
-    ✓  eff7 present
-    ✓  ripples7 present
-    ✓  driver7 health parseable  [{'phys_kb': 0, 'psram': 0, 'sources': 1}]
-    ✓  driver7 ms_per_tick > 0 (pipeline running)  [ms_per_tick=0.027]
-    ✓  eff7 ms_per_tick > 0  [ms_per_tick=0.433]
-    ✓  ripples7 producing pixels (checksum non-zero)  [checksum=36614]
+    ✗  add driver7
+    ✗  add preview7 as child of driver7
+    ✗  add grid7a as child of driver7
+    ✗  set grid7a width=4
+    ✗  set grid7a height=2
+    ✗  set grid7a depth=1
+    ✗  set grid7a offsetX=0
+    ✗  add grid7b as child of driver7
+    ✗  set grid7b width=4
+    ✗  set grid7b height=2
+    ✗  set grid7b depth=1
+    ✗  set grid7b offsetX=4
+    ✗  add eff7
+    ✗  add ripples7
+    ✗  driver7 present
+    ✗  grid7a present
+    ✗  grid7b present
+    ✗  eff7 present
+    ✗  ripples7 present
+    ✗  driver7 health parseable  [{}]
+    ✗  driver7 ms_per_tick > 0 (pipeline running)  [ms_per_tick=0.000]
+    ✗  eff7 ms_per_tick > 0  [ms_per_tick=0.000]
+    ✗  ripples7 producing pixels (checksum non-zero)  [checksum=0]
+
+── test8 ─────────────────────────────────────────────────────
+   Change SineEffect type twice via REST and verify schema (control set) updates each time; confirm no crash.
+    ✗  add effects_rc
+    ✗  add sine_rc
+    ✗  type=0 baseline: frequency control present
+    ✓  type=0 baseline: speed control absent
+    ✗  set type=1 (1st change)
+    ✗  type=1 after 1st change: speed control present
+    ✓  type=1 after 1st change: frequency control absent
+    ✗  set type=0 (2nd change)
+    ✗  type=0 after 2nd change: frequency control present
+    ✓  type=0 after 2nd change: speed control absent
+    ✗  set type=1 (3rd change)
+    ✗  type=1 after 3rd change: speed control present
+    ✓  no crash reset during rebuildControls test
 
 ── scenario_base_pipeline_32x32 ──────────────────────────────
    Scenario replay: base-pipeline-32x32
   [scenario] base-pipeline-32x32
-    ✓  add-network: addModule NetworkModule/network1
-    ✓  add-sta: WifiStaModule already present (skipped)
-    ✓  add-ap: WifiApModule already present (skipped)
-    ✓  add-status: SystemStatusModule already present (skipped)
-    ✓  add-driver: addModule DriverLayer/driver1
-    ✓  add-grid-16: addModule GridLayout/grid1
-    ✓  add-preview: addModule PreviewModule/preview1
-    ✓  add-effects: addModule EffectsLayer/effects1
-    ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=947  heap=131 KB free
-    ✓  resize-32: setControl grid1.width=32
-    ✓  resize-32h: setControl grid1.height=32
-    measure resize-32h  fps=606  heap=114 KB free
+    ✗  add-network: addModule NetworkModule/network1  [<urlopen error timed out>]
+    ✗  add-sta: addModule WifiStaModule/sta1  [<urlopen error timed out>]
+    ✗  add-ap: addModule WifiApModule/ap1  [<urlopen error timed out>]
+    ✗  add-status: addModule SystemStatusModule/sysinfo1  [<urlopen error timed out>]
+    ✗  add-driver: addModule DriverLayer/driver1  [<urlopen error timed out>]
+    ✗  add-grid-16: addModule GridLayout/grid1  [<urlopen error timed out>]
+    ✗  add-preview: addModule PreviewModule/preview1  [<urlopen error timed out>]
+    ✗  add-effects: addModule EffectsLayer/effects1  [<urlopen error timed out>]
+    ✗  add-ripples: addModule RipplesEffectModule/ripples1  [<urlopen error timed out>]
+    measure add-ripples  fps=n/a  heap=n/a KB free
+    ✗  resize-32: setControl grid1.width=32  [<urlopen error timed out>]
+    ✗  resize-32h: setControl grid1.height=32  [<urlopen error timed out>]
+    measure resize-32h  fps=n/a  heap=n/a KB free
 
 ── scenario_base_pipeline_64x64 ──────────────────────────────
    Scenario replay: base-pipeline-64x64
   [scenario] base-pipeline-64x64
-    ✓  add-network: NetworkModule already present (skipped)
-    ✓  add-sta: WifiStaModule already present (skipped)
-    ✓  add-ap: WifiApModule already present (skipped)
-    ✓  add-status: SystemStatusModule already present (skipped)
-    ✓  add-driver: addModule DriverLayer/driver1
-    ✓  add-grid-16: addModule GridLayout/grid1
-    ✓  add-preview: addModule PreviewModule/preview1
-    ✓  add-effects: addModule EffectsLayer/effects1
-    ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=995  heap=132 KB free
-    ✓  resize-32: setControl grid1.width=32
-    ✓  resize-32h: setControl grid1.height=32
-    measure resize-32h  fps=598  heap=114 KB free
-    ✓  resize-64: setControl grid1.width=64
-    ✗  resize-64h: setControl grid1.height=64  [not found]
-    measure resize-64h  fps=326  heap=95 KB free
-
-── scenario_base_pipeline_speed ──────────────────────────────
-   Scenario replay: base-pipeline-speed
-  [scenario] base-pipeline-speed
-    ✓  add-network: NetworkModule already present (skipped)
-    ✓  add-sta: WifiStaModule already present (skipped)
-    ✓  add-ap: WifiApModule already present (skipped)
-    ✓  add-status: SystemStatusModule already present (skipped)
-    ✓  add-driver: addModule DriverLayer/driver1
-    ✓  add-grid: addModule GridLayout/grid1
-    ✓  add-preview: addModule PreviewModule/preview1
-    ✓  add-effects: addModule EffectsLayer/effects1
-    ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=304  heap=94 KB free
-    ✓  speed-slow: setControl ripples1.speed=10
-    measure speed-slow  fps=298  heap=94 KB free
-    ✓  speed-default: setControl ripples1.speed=50
-    measure speed-default  fps=293  heap=94 KB free
-    ✓  speed-fast: setControl ripples1.speed=90
-    measure speed-fast  fps=309  heap=90 KB free
-
-── scenario_base_pipeline ────────────────────────────────────
-   Scenario replay: base-pipeline
-  [scenario] base-pipeline
-    ✓  add-network: NetworkModule already present (skipped)
-    ✓  add-sta: WifiStaModule already present (skipped)
-    ✓  add-ap: WifiApModule already present (skipped)
-    ✓  add-status: SystemStatusModule already present (skipped)
-    measure add-status  fps=17379  heap=143 KB free
-    ✓  add-driver: addModule DriverLayer/driver1
-    measure add-driver  fps=5143  heap=139 KB free
-    ✓  add-grid: addModule GridLayout/grid1
-    ✓  add-preview: addModule PreviewModule/preview1
-    ✓  add-effects: addModule EffectsLayer/effects1
-    ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=291  heap=95 KB free
-    ✗  add-ripples: fps 291 >= min 1000  [fps=291 below threshold 1000]
-    ✓  set-speed: setControl ripples1.speed=75
-    measure set-speed  fps=281  heap=95 KB free
-
-── scenario_four_layers ──────────────────────────────────────
-   Scenario replay: four-layers
-  [scenario] four-layers
-    ✓  add-network: NetworkModule already present (skipped)
-    ✓  add-sta: WifiStaModule already present (skipped)
-    ✓  add-ap: WifiApModule already present (skipped)
-    ✓  add-status: SystemStatusModule already present (skipped)
-    ✓  add-driver: addModule DriverLayer/driver1
-    ✓  add-grid: addModule GridLayout/grid1
-    ✓  add-preview: addModule PreviewModule/preview1
-    ✓  add-effects1: addModule EffectsLayer/effects1
-    ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=289  heap=95 KB free
-    ✓  add-effects2: addModule EffectsLayer/effects2
-    ✓  add-lines: addModule LinesEffectModule/lines1
-    measure add-lines  fps=254  heap=68 KB free
-    ✓  add-effects3: addModule EffectsLayer/effects3
-    ✓  add-gameoflife: addModule GameOfLifeEffect/gol1
-    measure add-gameoflife  fps=n/a  heap=n/a KB free
-    ✗  add-effects4: addModule EffectsLayer/effects4  [low heap]
-    ✗  add-noise: addModule NoiseEffect2D/noise1  [[Errno 54] Connection reset by peer]
-    measure add-noise  fps=n/a  heap=110 KB free
-
-── scenario_two_layers ───────────────────────────────────────
-   Scenario replay: two-layers
-  [scenario] two-layers
-    ✓  add-network: NetworkModule already present (skipped)
-    ✓  add-sta: WifiStaModule already present (skipped)
-    ✓  add-ap: WifiApModule already present (skipped)
-    ✓  add-status: SystemStatusModule already present (skipped)
-    ✓  add-driver: addModule DriverLayer/driver1
-    ✓  add-grid: addModule GridLayout/grid1
-    ✓  add-preview: addModule PreviewModule/preview1
-    ✓  add-effects1: addModule EffectsLayer/effects1
-    ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=n/a  heap=110 KB free
-    ✓  add-effects2: addModule EffectsLayer/effects2
-    ✓  add-lines: addModule LinesEffectModule/lines1
-    measure add-lines  fps=n/a  heap=110 KB free
-
-── scenario_xmas_tree_3d ─────────────────────────────────────
-   Scenario replay: xmas-tree-3d
-  [scenario] xmas-tree-3d
-    ✓  add-network: NetworkModule already present (skipped)
-    ✓  add-sta: WifiStaModule already present (skipped)
-    ✓  add-ap: WifiApModule already present (skipped)
-    ✓  add-status: SystemStatusModule already present (skipped)
-    ✓  add-driver: addModule DriverLayer/driver1
-    ✓  add-tree: addModule XmasTreeLayout/tree1
-    ✓  add-preview: addModule PreviewModule/preview1
-    ✓  add-effects: addModule EffectsLayer/effects1
-    ✓  add-ripples: addModule RipplesEffectModule/ripples1
-    measure add-ripples  fps=n/a  heap=110 KB free
-
-──────────────────────────────────────────────────────────────
-  Summary
-──────────────────────────────────────────────────────────────
-  PASS  test0                     ●●●●●  5/5
-  PASS  test1                     ●●●●●●●●●●●●●●●●●●  18/18
-  PASS  test2                     ●●●●●●●●  8/8
-  PASS  test3                     ●●●●●●●●●●  10/10
-  PASS  test4                     ●●●  3/3
-  PASS  test5                     ●●●●●●●●●●  10/10
-  PASS  test6                     ●●●●  4/4
-  PASS  test7                     ●●●●●●●●●●●●●●●●●●●●●●●  23/23
-  PASS  scenario_base_pipeline_32x32  ●●●●●●●●●●●  11/11
-  FAIL  scenario_base_pipeline_64x64  ●●●●●●●●●●●●○  12/13
-  PASS  scenario_base_pipeline_speed  ●●●●●●●●●●●●  12/12
-  FAIL  scenario_base_pipeline    ●●●●●●●●●●○  10/11
-  FAIL  scenario_four_layers      ●●●●●●●●●●●●●○○  13/15
-  PASS  scenario_two_layers       ●●●●●●●●●●●  11/11
-  PASS  scenario_xmas_tree_3d     ●●●●●●●●●  9/9
-──────────────────────────────────────────────────────────────
-
-  ip:       192.168.1.234
-  mac:      24:DC:C3:A0:C1:BC
-  version:  1.7.0
-  built:    2026-05-06 20:57:23
-  platform: arduino-esp32 3.3.7 (esp32dev)
-  chip:     ESP32-D0WD-V3 Rev 301
-  Results saved to deploy/live/live-results-esp32dev-MM-C1BC.json
-  wrote /Users/ewoud/Developer/GitHub/ewowi/projectMM/docs/status/live-results-esp32dev.md
+    ✗  add-network: addModule NetworkModule/network1  [<urlopen error timed out>]
+    ✗  add-sta: addModule WifiStaModule/sta1  [<urlopen error timed out>]
+    ✗  add-ap: addModule WifiApModule/ap1  [<urlopen error timed out>]
+    ✗  add-status: addModule SystemStatusModule/sysinfo1  [<urlopen error timed out>]
+    ✗  add-driver: addModule DriverLayer/driver1  [<urlopen error timed out>]
+    ✗  add-grid-16: addModule GridLayout/grid1  [<urlopen error timed out>]
+    ✗  add-preview: addModule PreviewModule/preview1  [<urlopen error timed out>]

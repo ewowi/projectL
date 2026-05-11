@@ -44,6 +44,10 @@ class DriverLayer : public StatefulModule<DriverLayer> {
 
   const char* name() const override { return "DriverLayer"; }
   const char* category() const override { return "layer"; }
+  const AutoWireSpec* autoWireKeys() const override {
+    static const AutoWireSpec spec[] = {{"source", "EffectsLayer", true, nullptr}, {nullptr, nullptr, false, nullptr}};
+    return spec;
+  }
   const char* allowedChildCategories() const override { return "layout driver"; }
 
   void addSource(EffectsLayer* src) {
