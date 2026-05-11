@@ -1,5 +1,7 @@
 # projectMM
 
+> ⚠️ **v1 is frozen — active development is in [projectMM v2](https://github.com/ewowi/projectMM-v2).** This repository is in maintenance-only mode. The restart decision is documented in [Release 9](https://ewowi.github.io/projectMM/development/release-09/). Tag `v1.8.0-pre-restart` marks v1's final pre-restart state.
+
 > **Working name:** projectMM (MM = MoonModules). Temporary name — may change before first release.
 
 A cross-platform, open-source runtime for **modular, loop-driven processes**. Small units of work (`Modules`) with a `setup()`/`loop()`/`teardown()` lifecycle, scheduled as fast as possible across ESP32 (D0, S3, P4 soon), Raspberry Pi (3/4/5), and PC (Windows and MacOS).

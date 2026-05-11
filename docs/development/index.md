@@ -1,5 +1,8 @@
 # Development History
 
+!!! warning "v1 is frozen — active development is in [projectMM v2](https://github.com/ewowi/projectMM-v2)"
+    This repository is in maintenance-only mode. The restart decision is documented in [Release 9](release-09.md#decision); the v2 plan to parity lives in [v2's Release 1](https://github.com/ewowi/projectMM-v2/blob/main/docs/development/release-01.md). Tag `v1.8.0-pre-restart` marks v1's final pre-restart state.
+
 > This section records how projectMM is built: the process, the decisions, and the history of each release. Vision, principles, and system overview live in the [home page](../index.md); architecture, design, and implementation details live in their respective documents.
 
 ---
